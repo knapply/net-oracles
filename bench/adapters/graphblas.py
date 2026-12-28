@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""NetworkX with the graphblas-algorithms backend; the conversion into the backend is part of each call."""
+"""NetworkX with the graphblas-algorithms backend; the graph converted for the backend is kept, as is
+NetworkX's default, so the conversion is in the first call only (published beside the timed ones)."""
 import os
 import sys
 
@@ -15,7 +16,15 @@ class Graphblas(NetworkXBase):
     tool = "graphblas"
     package = "graphblas-algorithms"
     backend = 'graphblas'
+    # graphblas-algorithms stores in the converted graph what its calls derive from it and uses it again
+    keeps = "matrices derived from the graph (its triangular halves, the matrix without the diagonal, row sums)"
     measures = {"bfs", "pagerank", "triangles"}  # what graphblas-algorithms implements of the measures
+
+    def forget_derived(self, G):
+        for owner in (G, *(made for _of, made in self.other.values())):
+            for of_backend in getattr(owner, "__networkx_cache__", {}).get("backends", {}).values():
+                for converted in of_backend.values():
+                    converted._cache.clear()
 
     def threads(self, requested):
         """SuiteSparse:GraphBLAS runs OpenMP threads (every CPU offered by default): set and report them."""

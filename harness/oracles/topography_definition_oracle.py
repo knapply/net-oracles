@@ -3,16 +3,14 @@
 harmonic centrality, centralization, and eigenvector centrality, computed
 directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate. All
-distances come from the Floyd-Warshall recurrence in exact rational
-arithmetic (the candidate uses breadth-first search, Dial's buckets, or
-Dijkstra's algorithm in floating point); components and fragmentation come
-from the boolean transitive closure (the candidate uses Tarjan's algorithm and
-breadth-first search); betweenness counts shortest paths pair by pair with
+All distances come from the Floyd-Warshall recurrence in exact rational
+arithmetic (no breadth-first search, bucket queue or Dijkstra's algorithm in
+floating point); components and fragmentation come from the boolean
+transitive closure; betweenness counts shortest paths pair by pair with
 exact integers; eigenvectors come from a dense eigendecomposition with
-numpy (the candidate uses power iteration).
+numpy (no power iteration).
 
-Undefined values (NaN) are written as -1, as the candidate adapter does.
+Undefined values (NaN) are written as -1.
 With the weights as lengths, a cycle of negative length (a negative loop, or a node
 whose distance to itself comes out negative; an undirected edge of negative length is
 one, walked along and back) leaves no shortest distance between the nodes whose walks
@@ -33,7 +31,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import exact_lengths  # noqa: E402
 import unit  # noqa: E402
+from eigen_check import exact_vector  # noqa: E402
 
 ORACLE = "definition"
 AREA = "topography"
@@ -78,31 +78,12 @@ def directed_arcs(fx, mode, simple=False):
 # ---- Distances by Floyd-Warshall in exact arithmetic ------------------------
 
 def distances(n, arc_list, weighted, strength=False):
-    d = [[INF] * n for _ in range(n)]
-    for v in range(n):
-        d[v][v] = Fraction(0)
+    lengths = []
     for a, b, w in arc_list:
-        if a == b:
-            continue
         if weighted and strength and w == 0:
             continue  # length 1/0 = +infinity: no path uses the edge
-        length = (1 / w if strength else w) if weighted else Fraction(1)
-        if d[a][b] is INF or length < d[a][b]:
-            d[a][b] = length
-    for k in range(n):
-        dk = d[k]
-        for i in range(n):
-            dik = d[i][k]
-            if dik is INF:
-                continue
-            di = d[i]
-            for j in range(n):
-                if dk[j] is INF:
-                    continue
-                alt = dik + dk[j]
-                if di[j] is INF or alt < di[j]:
-                    di[j] = alt
-    return d
+        lengths.append((a, b, (1 / w if strength else w) if weighted else Fraction(1)))
+    return exact_lengths.distances(n, lengths)
 
 
 def negative_loops(arc_list, weighted):
@@ -145,16 +126,16 @@ def closeness(n, d, rule, normalized, und=None):
             if r == 0 or row_undefined(i):
                 out.append(UNDEFINED)
             elif total == 0:
-                return None
+                return unit.nothing("the distances from a node are 0 in all: no reciprocal")
             else:
                 out.append(float(Fraction(r) / total if normalized else 1 / total))
         elif rule == "wasserman_faust":
             if r == 0:
-                out.append(0.0)
+                out.append(0.0)                 # reaches nobody: the share reached is 0, and so is the index
             elif row_undefined(i):
                 out.append(UNDEFINED)
             elif total == 0:
-                return None
+                return unit.nothing("the distances from a node are 0 in all: no reciprocal")
             else:
                 out.append(float((Fraction(r) / total) * Fraction(r, n - 1)))
         elif rule == "zero":
@@ -165,7 +146,7 @@ def closeness(n, d, rule, normalized, und=None):
             elif row_undefined(i):
                 out.append(UNDEFINED)
             elif total == 0:
-                return None
+                return unit.nothing("the distances from a node are 0 in all: no reciprocal")
             else:
                 out.append(float(Fraction(n - 1) / total if normalized else 1 / total))
         elif rule == "max_plus_one":
@@ -174,7 +155,7 @@ def closeness(n, d, rule, normalized, und=None):
                 continue
             total += (n - 1 - r) * (longest + 1)
             if total == 0:
-                return None
+                return unit.nothing("the distances from a node are 0 in all: no reciprocal")
             out.append(float(Fraction(n - 1) / total if normalized else 1 / total))
         else:
             raise ValueError(rule)
@@ -191,9 +172,12 @@ def harmonic(n, d, normalized, und=None):
             out.append(UNDEFINED)
             continue
         if any(d[i][j] == 0 for j in range(n) if j != i and d[i][j] is not INF):
-            return None
+            return unit.nothing("two nodes at distance 0: no reciprocal")
         h = sum((1 / d[i][j] for j in range(n) if j != i and d[i][j] is not INF), Fraction(0))
-        if normalized and n > 1:
+        if normalized:
+            if n == 1:
+                out.append(UNDEFINED)       # 0/0: no other node to average over
+                continue
             h /= n - 1
         out.append(float(h))
     return out
@@ -241,14 +225,16 @@ def fragmentation(fx, kind):
 
 # ---- Density -----------------------------------------------------------------
 
-def density(fx, loops, simple):
+def density(fx, loops, simple, count_loops=False):
+    """Ties over possible ties. A loop is a possible tie only with `loops`, and is counted only then;
+    `count_loops` counts it over the pairs of distinct nodes too (density_as_igraph)."""
     n = fx.n
     if simple:
         pairs = {(a, b) if fx.directed else tuple(sorted((a, b)))
                  for a, b in zip(fx.src, fx.tgt) if a != b}
         m = len(pairs)
     else:
-        m = len(fx.src)
+        m = sum(1 for a, b in zip(fx.src, fx.tgt) if a != b or loops or count_loops)
     if n == 0 or (n == 1 and not loops):
         return UNDEFINED
     if fx.directed:
@@ -281,11 +267,14 @@ def betweenness(fx, simple):
     distinct paths unless simple. Halved for undirected graphs."""
     n = fx.n
     a = arcs(fx, simple)
-    d = distances(n, a, weighted=False)
+    _, d = exact_lengths.whole_distances(n, [(s, t, 1) for s, t, _ in a])
     mult = {}
     for s, t, _ in a:
         if s != t:
             mult[(s, t)] = mult.get((s, t), 0) + 1
+    into = [[] for _ in range(n)]
+    for (s, t), k in mult.items():
+        into[t].append((s, k))
     sigma = [[0] * n for _ in range(n)]
     for s in range(n):
         sigma[s][s] = 1
@@ -293,8 +282,7 @@ def betweenness(fx, simple):
         for t in order:
             if t == s:
                 continue
-            sigma[s][t] = sum(sigma[s][u] * k for (u, w), k in mult.items()
-                              if w == t and d[s][u] is not INF and d[s][u] + 1 == d[s][t])
+            sigma[s][t] = sum(sigma[s][u] * k for u, k in into[t] if d[s][u] is not INF and d[s][u] + 1 == d[s][t])
     bc = [Fraction(0)] * n
     for s in range(n):
         for t in range(n):
@@ -310,9 +298,30 @@ def betweenness(fx, simple):
     return bc
 
 
-def freeman_max(n, directed, measure, mode, loops, convention):
-    """Largest possible sum of differences from the maximum, from each
-    tool's documentation (see the candidate's documentation)."""
+def freeman_max(n, directed, measure, mode, loops, convention, unreachable="undefined"):
+    """The divisor of the centralization index: Freeman's (1979) general form, the largest sum of
+    differences any network of n nodes has (held against every graph on 4 and 5 nodes and every
+    digraph on 3 and 4 by scripts/tests/test_centralization_maxima.py).
+
+    Undirected, the star attains it: (n - 1)(n - 2) for degree, (n - 1)^2 (n - 2) / 2 for
+    betweenness, (n - 1)(n - 2) / (2n - 3) for closeness. Directed, the star with arcs both ways for
+    betweenness and the total degree, the out-star for the out-degree.
+
+    Closeness on digraphs, every node reaching every other: the sum over i = 1 .. n - 1 of
+    1 - (n - 1) / B_i, B_i = (i + 1)(2n - 2 - i) / 2. A centre with arcs to all nodes and the way back
+    along one path has it: the i-th node from the end reaches the centre in i steps, the i - 1 nodes on
+    its way in 1 .. i - 1 and the others in i + 1, B_i in all. No digraph has more. Let c be the node of
+    the largest score, T_c = n - 1 + a its sum of distances, and v a node at distance k to c. The nodes on
+    a shortest path from v to c are at 1 .. k, and any other u at no more than k + d(c, u), so v's sum is
+    at most B_k + a, and c's score less v's at most (n - 1) / (n - 1 + a) - (n - 1) / (B_k + a), which
+    falls as a grows since B_k >= n - 1. B_k grows with k up to n - 1, and the nodes at distances
+    1, 2, ... fill every distance up to the largest, so the i-th nearest is at i at most.
+
+    With `unreachable: zero` a node that does not reach every other scores 0: the out-star gives n - 1,
+    and no sum of n differences of scores in [0, 1], one of them 0, is larger.
+
+    `convention: igraph | sna` divides closeness on digraphs by (n - 1)^2 / n, the tools' own number,
+    which is no maximum of the index (their readings)."""
     mode = mode if directed else "all"
     loops = loops and convention == "igraph"
     if measure == "degree":
@@ -324,14 +333,18 @@ def freeman_max(n, directed, measure, mode, loops, convention):
     if measure == "betweenness":
         t = Fraction((n - 1) ** 2 * (n - 2))
         return t if directed else t / 2
-    if convention == "ucinet" or mode == "all":
+    if mode == "all":
         return Fraction((n - 1) * (n - 2), 2 * n - 3)
-    return Fraction((n - 1) ** 2, n)
+    if convention in ("igraph", "sna"):
+        return Fraction((n - 1) ** 2, n)
+    if unreachable == "zero":
+        return Fraction(n - 1)
+    return sum((1 - Fraction(2 * (n - 1), (i + 1) * (2 * n - 2 - i)) for i in range(1, n)), Fraction(0))
 
 
 def centralization(fx, e):
     conv = e.get("convention", "igraph")
-    simple = conv in ("sna", "ucinet")
+    simple = conv in ("sna", "ucinet", "freeman")
     measure = e["measure"]
     mode = e.get("mode", "all") if fx.directed else "all"
     n = fx.n
@@ -343,9 +356,11 @@ def centralization(fx, e):
     elif measure == "betweenness":
         scores = betweenness(fx, simple)
     else:
-        rule = "zero" if conv == "sna" else "ignore"
+        # Closeness needs every node to reach every other; `unreachable: zero` gives 0 to one that does
+        # not (sna), and igraph takes the mean distance to the nodes reached.
+        rule = {"igraph": "ignore", "sna": "zero"}.get(conv, e.get("unreachable", "undefined"))
         d = distances(n, directed_arcs(fx, mode, simple), weighted=False)
-        if conv == "ucinet" and any(x is INF for row in d for x in row):
+        if rule == "undefined" and any(x is INF for row in d for x in row):
             return UNDEFINED
         scores = []
         for i in range(n):
@@ -357,7 +372,7 @@ def centralization(fx, e):
                 scores.append(Fraction(r) / total)
             else:
                 scores.append(Fraction(0) if r < n - 1 or n < 2 else Fraction(n - 1) / total)
-    tmax = freeman_max(n, fx.directed, measure, mode, e.get("loops", True), conv)
+    tmax = freeman_max(n, fx.directed, measure, mode, e.get("loops", True), conv, e.get("unreachable", "undefined"))
     if tmax == 0:
         return UNDEFINED
     top = max(scores)
@@ -366,10 +381,86 @@ def centralization(fx, e):
 
 # ---- Eigenvector centrality by dense eigendecomposition ---------------------
 
+def _principal(exact, undirected, whole=True):
+    """The eigenvector of the largest eigenvalue of `exact` (rows of fractions; x = m x / lambda), any length, or None
+    where there is none (see eigenvector)."""
+    m = np.array([[float(x) for x in row] for row in exact]).reshape(len(exact), len(exact))
+    n = m.shape[0]
+    top = float(np.abs(m).max(initial=0.0))
+    if top:                             # the bounds below are for a largest element between 1/2 and 1; a power of 2 rounds nothing
+        m = np.ldexp(m, -math.frexp(top)[1])
+    if undirected:
+        vals, vecs = np.linalg.eigh(m)
+    else:
+        vals, vecs = np.linalg.eig(m)
+    order = np.argsort(-vals.real)
+    lead = vals[order[0]].real
+    if lead <= 1e-12 and not (m < 0).any() and cycle(m):
+        return unit.nothing("the largest eigenvalue is too small beside the weights to be told from 0")
+    if lead <= 1e-12:
+        # No positive eigenvalue (an acyclic digraph or a network without ties: the matrix is
+        # nilpotent, its only eigenvalue 0 with multiplicity n). Bonacich's centrality is the
+        # eigenvector of the largest eigenvalue with x = A x / lambda, which needs lambda > 0:
+        # there is no principal eigenvector and no value. (One tool gives 1 to the nodes
+        # without an outgoing tie in the mode's direction and 0 to the rest; the manifest
+        # records it as that tool's rule.)
+        return unit.nothing("no positive eigenvalue: no leading eigenvector")
+    if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * lead:
+        # The eigenvalue is repeated. A symmetric matrix then has a plane of eigenvectors and
+        # nonnegative ones in it for every component that reaches the eigenvalue: no value.
+        # A nonnegative matrix that is not symmetric can still have one nonnegative
+        # eigenvector only: where the strongly connected classes that reach the eigenvalue
+        # feed one another in a chain, the vector lives on the nodes that receive from the
+        # last of them (perron.py; arcs 0 <-> 1, 1 -> 2, 2 <-> 3: in-scores 0, 0, 1, 1).
+        if undirected or not whole or (m < 0).any():
+            return unit.nothing("the largest eigenvalue is repeated: no one eigenvector")
+        import nx_power_definition_oracle as power
+        import perron
+        b = m.T                          # x b = lambda x: scores flow along the arcs of b
+        roots = power.perron_roots(b)
+        top = roots[0][0]
+        tied = [(root, cls) for root, cls in roots if root >= top * (1 - 1e-8)]
+        if len(tied) < 2 or any(root < top * (1 - power.SAME) for root, cls in tied):
+            return unit.nothing("the largest eigenvalue is repeated: no one eigenvector")  # not told from a tie, or from equal roots, in double precision
+        final = perron.final_classes(b, [cls for root, cls in tied])
+        if len(final) != 1 or len(final[0][1]) == n:
+            return unit.nothing("the largest eigenvalue is repeated: no one eigenvector")
+        support = final[0][1]
+        sub = _principal([[exact[i][j] for j in support] for i in support], False, whole=False)
+        if sub is None:
+            return None
+        x = np.zeros(n)
+        x[support] = sub
+        return x
+    if n > 1 and not determined(m, vals, vecs, order[0], undirected):
+        return unit.nothing("the leading eigenvector is not determined in double precision")
+    # the solver's vector is off by up to DETERMINED: worked out from the exact matrix and proved (harness/eigen_check.py)
+    x = exact_vector(exact, float(np.ldexp(lead, math.frexp(top)[1])), vecs[:, order[0]].real)
+    if x is None:
+        return unit.nothing("the leading eigenvector is not determined in double precision")
+    if x.sum() < 0:
+        x = -x
+    x[np.abs(x) < 1e-17] = 0.0          # what is left of an element that is 0
+    return x
+
+
+def cycle(m) -> bool:
+    """Whether the ties of m close a cycle (a loop is one, a tie of both directions another): a matrix of elements of 0
+    or more has an eigenvalue above 0 just then."""
+    left = np.ones(len(m), dtype=bool)
+    while True:                         # the nodes that no tie of the others enters go, until none does
+        into = (m[:, left] != 0).any(axis=1) & left
+        if (into == left).all():
+            return bool(left.any())
+        left = into
+
+
 def eigenvector(fx, e):
     """The principal eigenvector of the matrix whose rows sum the scores a
-    node receives. Returns None when the principal eigenvalue is repeated,
-    since the eigenvector is then not unique and no definition applies."""
+    node receives. Returns None when the eigenvector of the principal eigenvalue is
+    not unique (for nonnegative weights: more than one nonnegative eigenvector,
+    _principal), since no definition applies then, and when double precision does not
+    determine it (determined; fuzz.md, H14)."""
     n = fx.n
     if n == 0:
         return []
@@ -378,7 +469,7 @@ def eigenvector(fx, e):
         mode = "all"
     loops = e.get("loops", "twice")
     weighted = e.get("weighted", False) and fx.weighted
-    a = np.zeros((n, n))
+    a = [[Fraction(0)] * n for _ in range(n)]
     if e.get("symmetrize"):
         edges = [(s, t, w) for s, t, w in arcs(fx, symmetrize=True) if s < t]
         undirected = True
@@ -395,41 +486,88 @@ def eigenvector(fx, e):
         undirected = True  # direction ignored: A + A^T
     # An undirected loop is two edge endpoints (igraph) or one (NetworkX); a
     # directed loop is one arc.
-    loop_factor = {"twice": 2.0 if undirected else 1.0, "once": 1.0, "ignore": 0.0}[loops]
+    loop_factor = {"twice": 2 if undirected else 1, "once": 1, "ignore": 0}[loops]
     for s, t, w in edges:
-        x = float(w) if weighted else 1.0
+        x = Fraction(w) if weighted else Fraction(1)
         if s == t:
-            a[s, s] += loop_factor * x
+            a[s][s] += loop_factor * x
         elif undirected:
-            a[s, t] += x
-            a[t, s] += x
+            a[s][t] += x
+            a[t][s] += x
         else:
-            a[s, t] += x
+            a[s][t] += x
     # Row i of m sums the scores node i receives.
-    m = a.T if mode == "in" else a
-    if undirected:
-        vals, vecs = np.linalg.eigh(m)
-    else:
-        vals, vecs = np.linalg.eig(m)
-    order = np.argsort(-vals.real)
-    lead = vals[order[0]].real
-    if lead <= 1e-12:
-        # Every eigenvalue is 0 (no cycles): following igraph, nodes with no
-        # outgoing ties in the direction of the mode score 1, others 0.
-        has_out = (np.abs(m) > 0).any(axis=0)
-        x = np.where(has_out, 0.0, 1.0)
-    else:
-        if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
-            return None
-        x = vecs[:, order[0]].real
-        if x.sum() < 0:
-            x = -x
-        x[np.abs(x) < 1e-13] = 0.0
+    a = [list(row) for row in zip(*a)] if mode == "in" else a
+    m = np.array([[float(x) for x in row] for row in a])
+    x = _principal(a, undirected)
+    if x is None:
+        return None
     if e.get("scale", "max") == "max":
-        x = x / x.max()
+        # The largest absolute value is 1, which fixes the sign as well (an eigenvector has none of
+        # its own; with negative weights its entries have both signs, and the sum decides nothing).
+        # Where the largest absolute value is reached with both signs, nothing fixes it: no value.
+        top = np.abs(x).max()
+        if (x > top * (1 - 1e-9)).any() and (x < -top * (1 - 1e-9)).any():
+            return unit.nothing("the largest element is reached with both signs: nothing fixes the sign")
+        x = x / x[int(np.argmax(np.abs(x)))]
     else:
+        # Unit norm, the sum positive. NetworkX documents nonnegative values, which fixes the sign of a vector without
+        # entries of both signs; for one with both (negative weights) no document names a sign, and the sum decides, as in
+        # NetworkX's code (norm = sign(sum) * ||x||) and in a power iteration from equal numbers on a symmetric matrix; on a
+        # digraph such an iteration can end at the negative (fuzz.md, C54). Where the sum is 0 to the rounding of an eigensolver nothing fixes the sign: no value (the edge 0 - 1 of weight -0.15:
+        # (1, -1) / sqrt(2) or its negative). A power iteration from equal numbers misses the vector there (F381).
         x = x / np.linalg.norm(x)
+        if (x < 0).any() and abs(x.sum()) <= n * 1e-13 + 2 * math.sqrt(n) * angle(m, undirected):
+            return unit.nothing("the elements add up to 0: nothing fixes the sign")
     return [float(v) for v in x]
+
+
+# The largest angle (normwise) a backward-stable eigensolver may leave between the leading
+# eigenvector it returns and the exact one, above which double precision does not determine the
+# vector and the oracle declines, as for HITS (runner/hits_spectrum.py, DETERMINED). A solver
+# returns the exact eigenvector of A + E, ||E||_2 <= n u ||A||_2; to first order the vector moves
+# by S E x, S the group inverse of A - lambda I (the reduced resolvent; for a symmetric A,
+# ||S||_2 = 1 / delta, delta the distance from lambda to the rest of the spectrum). Over 1e-5 the
+# conditioned bounds of fuzz/compare.py give no bound either.
+DETERMINED = 1e-5
+
+
+def determined(m, vals, vecs, k, symmetric):
+    """Whether double precision determines the eigenvector k of m (eigenpairs vals, vecs) to an
+    angle of DETERMINED."""
+    return angle_of(m, vals, vecs, k, symmetric) <= DETERMINED
+
+
+def angle(m, symmetric):
+    """angle_of the leading eigenvector of m."""
+    vals, vecs = np.linalg.eigh(m) if symmetric else np.linalg.eig(m)
+    return angle_of(m, vals, vecs, int(np.argmax(vals.real)), symmetric) if len(vals) > 1 else 0.0
+
+
+def angle_of(m, vals, vecs, k, symmetric):
+    """n u ||m||_2 ||S||_2, S the group inverse of m - lambda I: the angle a backward-stable solver may leave between the
+    eigenvector k it returns and the exact one; infinite where S has no value."""
+    n = m.shape[0]
+    u = 2.0 ** -53
+    norm = float(np.linalg.norm(m, 2))
+    lam = vals[k]
+    if symmetric:
+        rest = np.abs(np.delete(vals, k) - lam)
+        s_norm = 1.0 / float(rest.min()) if rest.min() > 0 else math.inf
+    else:
+        x = vecs[:, k]
+        wl, yl = np.linalg.eig(m.T)
+        y = yl[:, int(np.argmin(np.abs(wl - lam)))]
+        yx = complex(y @ x)
+        if abs(yx) == 0:
+            return math.inf
+        p = np.outer(x, y) / yx
+        try:
+            s = np.linalg.inv(m - lam * np.eye(n) + p) - p
+        except np.linalg.LinAlgError:
+            return math.inf
+        s_norm = float(np.linalg.norm(s, 2))
+    return n * u * norm * s_norm
 
 
 # ---- Driver --------------------------------------------------------------------
@@ -437,7 +575,7 @@ def eigenvector(fx, e):
 def compute(fx, e):
     fn = e["fn"]
     if fn == "density":
-        return [density(fx, e["loops"], e.get("simple", False))]
+        return [density(fx, e["loops"], e.get("simple", False), e.get("count_loops", False))]
     if fn == "components":
         return membership(fx, e["kind"])
     if fn == "fragmentation":
@@ -470,10 +608,15 @@ def version() -> str:
     return DEFINITION_VERSION
 
 
+ZERO = "distances of 0 (weights of 0 or below): no reciprocal"
+
+
 def cell(variant, v, fx):
-    if fx.n > MAX_NODES:
-        return None
-    return compute(fx, v["params"])
+    unit.within(fx.n, MAX_NODES)
+    values = compute(fx, v["params"])
+    if values is None and not unit.WHY:         # else the function that has none gave its reason
+        raise unit.Declined(ZERO)
+    return values
 
 
 if __name__ == "__main__":

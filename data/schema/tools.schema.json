@@ -40,7 +40,11 @@
    },
    "version_tested": {
     "type": "string",
-    "description": "The version the lock installs that produced the tool's reference outputs (harness/tools/locks, harness/oracles/envs; scripts/version_lock.py check holds it there)."
+    "description": "The version the lock installs that produced the tool's reference outputs (harness/tools/locks, harness/oracles/envs; scripts/version_lock.py check holds it there). Empty for a tool that was not run."
+   },
+   "version_documented": {
+    "type": "string",
+    "description": "Only for role documented-only: the version whose documentation was read. The tool was not run."
    },
    "pack_version": {
     "type": "string",
@@ -67,11 +71,12 @@
    "role": {
     "enum": [
      "checked",
+     "run-not-compared",
      "documented-only",
      "benchmarked-only",
      "reference"
     ],
-    "description": "checked: run and compared; documented-only: capabilities taken from documentation, never run; benchmarked-only: appears only in the benchmark data; reference: evaluation of the published definition."
+    "description": "checked: run, and named by at least one manifest entry, so its values are compared; run-not-compared: run, but no manifest entry names it; documented-only: capabilities taken from documentation, never run; benchmarked-only: appears only in the benchmark data; reference: evaluation of the published definition."
    },
    "how_run": {
     "type": "string"

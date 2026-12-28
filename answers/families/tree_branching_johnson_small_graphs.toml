@@ -1,0 +1,482 @@
+# Known answers: ancestors, greedy branchings and Johnson's lengths on small networks, worked by hand.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "tree_branching_johnson_small_graphs"
+title = "Lowest common ancestors, greedy branchings and Johnson's reweighted lengths on small networks"
+area = "nx_shims"
+measure = "lowest common ancestors of all pairs; the greedy branching by largest and by smallest weight; the lengths of an acyclic network made nonnegative"
+covers = ["trees, where the ancestor is unique",
+          "equal weights, taken in the stated order",
+          "negative lengths"]
+source = """Johnson (1977), Efficient algorithms for shortest paths in sparse networks, Journal of the ACM 24: with
+potentials h the lengths l(u, v) + h(u) - h(v) are nonnegative and the shortest paths stay. Edmonds (1967),
+Optimum branchings: each node has one arc in at most and no cycle; the greedy rule and its order among equal
+weights are those written in harness/manifest/nx_shims.yaml, which NetworkX documents. No published worked
+example covers these networks; the values are worked here."""
+method = """The tree is the breadth-first tree of the component of 0, direction ignored, nodes numbered as they are met. The
+branching is worked arc by arc in the stated order. The potentials are read off the arcs from the smaller node
+on."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "nxs_tree_lca_set"
+derivation = """The path is a tree with root 0; two nodes meet at the smaller."""
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["0", "3", "0"], ["0", "4", "0"], ["0", "5", "0"],
+         ["0", "6", "0"], ["0", "7", "0"], ["0", "8", "0"], ["0", "9", "0"], ["1", "1", "1"], ["1", "2", "1"],
+         ["1", "3", "1"], ["1", "4", "1"], ["1", "5", "1"], ["1", "6", "1"], ["1", "7", "1"], ["1", "8", "1"],
+         ["1", "9", "1"], ["2", "2", "2"], ["2", "3", "2"], ["2", "4", "2"], ["2", "5", "2"], ["2", "6", "2"],
+         ["2", "7", "2"], ["2", "8", "2"], ["2", "9", "2"], ["3", "3", "3"], ["3", "4", "3"], ["3", "5", "3"],
+         ["3", "6", "3"], ["3", "7", "3"], ["3", "8", "3"], ["3", "9", "3"], ["4", "4", "4"], ["4", "5", "4"],
+         ["4", "6", "4"], ["4", "7", "4"], ["4", "8", "4"], ["4", "9", "4"], ["5", "5", "5"], ["5", "6", "5"],
+         ["5", "7", "5"], ["5", "8", "5"], ["5", "9", "5"], ["6", "6", "6"], ["6", "7", "6"], ["6", "8", "6"],
+         ["6", "9", "6"], ["7", "7", "7"], ["7", "8", "7"], ["7", "9", "7"], ["8", "8", "8"], ["8", "9", "8"],
+         ["9", "9", "9"]]
+[[case.plant]]
+why = "the root for every pair of two nodes"
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["0", "3", "0"], ["0", "4", "0"], ["0", "5", "0"],
+         ["0", "6", "0"], ["0", "7", "0"], ["0", "8", "0"], ["0", "9", "0"], ["1", "1", "1"], ["1", "2", "0"],
+         ["1", "3", "0"], ["1", "4", "0"], ["1", "5", "0"], ["1", "6", "0"], ["1", "7", "0"], ["1", "8", "0"],
+         ["1", "9", "0"], ["2", "2", "2"], ["2", "3", "0"], ["2", "4", "0"], ["2", "5", "0"], ["2", "6", "0"],
+         ["2", "7", "0"], ["2", "8", "0"], ["2", "9", "0"], ["3", "3", "3"], ["3", "4", "0"], ["3", "5", "0"],
+         ["3", "6", "0"], ["3", "7", "0"], ["3", "8", "0"], ["3", "9", "0"], ["4", "4", "4"], ["4", "5", "0"],
+         ["4", "6", "0"], ["4", "7", "0"], ["4", "8", "0"], ["4", "9", "0"], ["5", "5", "5"], ["5", "6", "0"],
+         ["5", "7", "0"], ["5", "8", "0"], ["5", "9", "0"], ["6", "6", "6"], ["6", "7", "0"], ["6", "8", "0"],
+         ["6", "9", "0"], ["7", "7", "7"], ["7", "8", "0"], ["7", "9", "0"], ["8", "8", "8"], ["8", "9", "0"],
+         ["9", "9", "9"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nxs_tree_lca_set"
+derivation = """The breadth-first tree from 0 is a star around 0: two nodes meet at 0, a node with itself at itself."""
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["0", "3", "0"], ["0", "4", "0"], ["0", "5", "0"],
+         ["0", "6", "0"], ["0", "7", "0"], ["1", "1", "1"], ["1", "2", "0"], ["1", "3", "0"], ["1", "4", "0"],
+         ["1", "5", "0"], ["1", "6", "0"], ["1", "7", "0"], ["2", "2", "2"], ["2", "3", "0"], ["2", "4", "0"],
+         ["2", "5", "0"], ["2", "6", "0"], ["2", "7", "0"], ["3", "3", "3"], ["3", "4", "0"], ["3", "5", "0"],
+         ["3", "6", "0"], ["3", "7", "0"], ["4", "4", "4"], ["4", "5", "0"], ["4", "6", "0"], ["4", "7", "0"],
+         ["5", "5", "5"], ["5", "6", "0"], ["5", "7", "0"], ["6", "6", "6"], ["6", "7", "0"], ["7", "7", "7"]]
+[[case.plant]]
+why = "the smaller node"
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["0", "3", "0"], ["0", "4", "0"], ["0", "5", "0"],
+         ["0", "6", "0"], ["0", "7", "0"], ["1", "1", "1"], ["1", "2", "1"], ["1", "3", "1"], ["1", "4", "1"],
+         ["1", "5", "1"], ["1", "6", "1"], ["1", "7", "1"], ["2", "2", "2"], ["2", "3", "2"], ["2", "4", "2"],
+         ["2", "5", "2"], ["2", "6", "2"], ["2", "7", "2"], ["3", "3", "3"], ["3", "4", "3"], ["3", "5", "3"],
+         ["3", "6", "3"], ["3", "7", "3"], ["4", "4", "4"], ["4", "5", "4"], ["4", "6", "4"], ["4", "7", "4"],
+         ["5", "5", "5"], ["5", "6", "5"], ["5", "7", "5"], ["6", "6", "6"], ["6", "7", "6"], ["7", "7", "7"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "nxs_tree_lca_set"
+derivation = """The breadth-first tree from 0 is a star around 0: two nodes meet at 0, a node with itself at itself."""
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["0", "3", "0"], ["0", "4", "0"], ["0", "5", "0"],
+         ["1", "1", "1"], ["1", "2", "0"], ["1", "3", "0"], ["1", "4", "0"], ["1", "5", "0"], ["2", "2", "2"],
+         ["2", "3", "0"], ["2", "4", "0"], ["2", "5", "0"], ["3", "3", "3"], ["3", "4", "0"], ["3", "5", "0"],
+         ["4", "4", "4"], ["4", "5", "0"], ["5", "5", "5"]]
+[[case.plant]]
+why = "the smaller node"
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["0", "3", "0"], ["0", "4", "0"], ["0", "5", "0"],
+         ["1", "1", "1"], ["1", "2", "1"], ["1", "3", "1"], ["1", "4", "1"], ["1", "5", "1"], ["2", "2", "2"],
+         ["2", "3", "2"], ["2", "4", "2"], ["2", "5", "2"], ["3", "3", "3"], ["3", "4", "3"], ["3", "5", "3"],
+         ["4", "4", "4"], ["4", "5", "4"], ["5", "5", "5"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "nxs_tree_lca_set"
+derivation = """The breadth-first tree from 0 is a star around 0: two nodes meet at 0, a node with itself at itself."""
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["0", "3", "0"], ["0", "4", "0"], ["1", "1", "1"],
+         ["1", "2", "0"], ["1", "3", "0"], ["1", "4", "0"], ["2", "2", "2"], ["2", "3", "0"], ["2", "4", "0"],
+         ["3", "3", "3"], ["3", "4", "0"], ["4", "4", "4"]]
+[[case.plant]]
+why = "the smaller node"
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["0", "3", "0"], ["0", "4", "0"], ["1", "1", "1"],
+         ["1", "2", "1"], ["1", "3", "1"], ["1", "4", "1"], ["2", "2", "2"], ["2", "3", "2"], ["2", "4", "2"],
+         ["3", "3", "3"], ["3", "4", "3"], ["4", "4", "4"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nxs_tree_lca_set"
+derivation = """The breadth-first tree from 0 is a star around 0 (of 0, 1, 2, the nodes reached): two nodes meet at 0, a node
+with itself at itself."""
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["1", "1", "1"], ["1", "2", "0"], ["2", "2", "2"]]
+[[case.plant]]
+why = "the smaller node"
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["1", "1", "1"], ["1", "2", "1"], ["2", "2", "2"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "nxs_tree_lca_set"
+derivation = """Direction ignored, a ring; nodes are numbered as the search from 0 meets them: 0, then its neighbours 1 and 2,
+theirs 3 and 4, then 5 and 6. The branches are 0-1-3-5 and 0-2-4-6: nodes of one branch meet at the smaller,
+others at 0."""
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["0", "3", "0"], ["0", "4", "0"], ["0", "5", "0"],
+         ["0", "6", "0"], ["1", "1", "1"], ["1", "2", "0"], ["1", "3", "1"], ["1", "4", "0"], ["1", "5", "1"],
+         ["1", "6", "0"], ["2", "2", "2"], ["2", "3", "0"], ["2", "4", "2"], ["2", "5", "0"], ["2", "6", "2"],
+         ["3", "3", "3"], ["3", "4", "0"], ["3", "5", "3"], ["3", "6", "0"], ["4", "4", "4"], ["4", "5", "0"],
+         ["4", "6", "4"], ["5", "5", "5"], ["5", "6", "0"], ["6", "6", "6"]]
+[[case.plant]]
+why = "the arcs followed: one branch"
+value = [["0", "0", "0"], ["0", "1", "0"], ["0", "2", "0"], ["0", "3", "0"], ["0", "4", "0"], ["0", "5", "0"],
+         ["0", "6", "0"], ["1", "1", "1"], ["1", "2", "1"], ["1", "3", "1"], ["1", "4", "1"], ["1", "5", "1"],
+         ["1", "6", "1"], ["2", "2", "2"], ["2", "3", "2"], ["2", "4", "2"], ["2", "5", "2"], ["2", "6", "2"],
+         ["3", "3", "3"], ["3", "4", "3"], ["3", "5", "3"], ["3", "6", "3"], ["4", "4", "4"], ["4", "5", "4"],
+         ["4", "6", "4"], ["5", "5", "5"], ["5", "6", "5"], ["6", "6", "6"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nxs_tree_lca_set"
+derivation = """1 is the child of 0."""
+value = [["0", "0", "0"], ["0", "1", "0"], ["1", "1", "1"]]
+[[case.plant]]
+why = "the larger node"
+value = [["0", "0", "0"], ["0", "1", "1"], ["1", "1", "1"]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_tree_lca_set"
+derivation = """One node."""
+value = [["0", "0", "0"]]
+[[case.plant]]
+why = "no pair"
+value = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_tree_lca_set"
+derivation = """Only node 0 is reached."""
+value = [["0", "0", "0"]]
+[[case.plant]]
+why = "no pair"
+value = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "nxs_greedy_branching_max"
+derivation = """All weights are equal, so the arcs are taken by source and target, the largest first, either way along an edge:
+9 to 8 is kept; 8 to 9 would close a cycle, 8 to 7 is kept, and so on down to 1 to 0."""
+value = [["1", "0"], ["2", "1"], ["3", "2"], ["4", "3"], ["5", "4"], ["6", "5"], ["7", "6"], ["8", "7"], ["9", "8"]]
+[[case.plant]]
+why = "the smallest first"
+value = [["0", "1"], ["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"], ["6", "7"], ["7", "8"], ["8", "9"]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "nxs_greedy_branching_min"
+derivation = """All weights are equal, so the arcs are taken by source and target, the smallest first: 0 to 1, then 1 to 2 (1 to
+0 closes a cycle), and so on."""
+value = [["0", "1"], ["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"], ["6", "7"], ["7", "8"], ["8", "9"]]
+[[case.plant]]
+why = "the largest first"
+value = [["1", "0"], ["2", "1"], ["3", "2"], ["4", "3"], ["5", "4"], ["6", "5"], ["7", "6"], ["8", "7"], ["9", "8"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nxs_greedy_branching_max"
+derivation = """All weights are equal, so the arcs are taken by source and target, the largest first: 7 to 0 is kept; 6 to 0 and
+the others have a target with a parent; then 0 to 7 closes a cycle, 0 to 6, ..., 0 to 1 are kept."""
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"], ["0", "6"], ["7", "0"]]
+[[case.plant]]
+why = "the smallest first"
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"], ["0", "6"], ["0", "7"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nxs_greedy_branching_min"
+derivation = """All weights are equal, so the arcs are taken by source and target, the smallest first: 0 to 1, ..., 0 to 7; then
+every target has a parent or closes a cycle."""
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"], ["0", "6"], ["0", "7"]]
+[[case.plant]]
+why = "the largest first"
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"], ["0", "6"], ["7", "0"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "nxs_greedy_branching_max"
+derivation = """All weights are equal, so the arcs are taken by source and target, the largest first: the arcs of 5 to all
+others are kept, and nothing is left without a parent but 5 itself."""
+value = [["5", "0"], ["5", "1"], ["5", "2"], ["5", "3"], ["5", "4"]]
+[[case.plant]]
+why = "the smallest first"
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "nxs_greedy_branching_min"
+derivation = """All weights are equal, so the arcs are taken by source and target, the smallest first: the arcs of 0 to all
+others are kept."""
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"]]
+[[case.plant]]
+why = "the largest first"
+value = [["5", "0"], ["5", "1"], ["5", "2"], ["5", "3"], ["5", "4"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "nxs_greedy_branching_max"
+derivation = """All weights are equal, so the arcs are taken by source and target, the largest first: the arcs of 4 to all
+others are kept, and nothing is left without a parent but 4 itself."""
+value = [["4", "0"], ["4", "1"], ["4", "2"], ["4", "3"]]
+[[case.plant]]
+why = "the smallest first"
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "nxs_greedy_branching_min"
+derivation = """All weights are equal, so the arcs are taken by source and target, the smallest first: the arcs of 0 to all
+others are kept."""
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"]]
+[[case.plant]]
+why = "the largest first"
+value = [["4", "0"], ["4", "1"], ["4", "2"], ["4", "3"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "nxs_greedy_branching_max"
+derivation = """All weights are equal, so the arcs are taken by source and target, the largest first: 6 to 0, 5 to 6, ..., 1 to
+2 are kept; 0 to 1 closes the cycle."""
+value = [["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"], ["6", "0"]]
+[[case.plant]]
+why = "all seven, the cycle"
+value = [["0", "1"], ["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"], ["6", "0"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "nxs_greedy_branching_min"
+derivation = """All weights are equal, so the arcs are taken by source and target, the smallest first: 0 to 1, ..., 5 to 6 are
+kept; 6 to 0 closes the cycle."""
+value = [["0", "1"], ["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"]]
+[[case.plant]]
+why = "all seven, the cycle"
+value = [["0", "1"], ["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"], ["6", "0"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nxs_greedy_branching_max"
+derivation = """All weights are equal, so the arcs are taken by source and target, the largest first: 5 to 4 and 5 to 3, then 2
+to 1 and 2 to 0."""
+value = [["2", "0"], ["2", "1"], ["5", "3"], ["5", "4"]]
+[[case.plant]]
+why = "the smallest first"
+value = [["0", "1"], ["0", "2"], ["3", "4"], ["3", "5"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nxs_greedy_branching_min"
+derivation = """All weights are equal, so the arcs are taken by source and target, the smallest first: 0 to 1 and 0 to 2, then 3
+to 4 and 3 to 5."""
+value = [["0", "1"], ["0", "2"], ["3", "4"], ["3", "5"]]
+[[case.plant]]
+why = "the largest first"
+value = [["2", "0"], ["2", "1"], ["5", "3"], ["5", "4"]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "nxs_greedy_branching_max"
+derivation = """All weights are equal, so the arcs are taken by source and target, the largest first. From 7: 5, 3, 2, 1. From
+6: 4 and 0 (2 has a parent). From 5, 4, 3: targets have parents, 5 to 7 and 3 to 7 close cycles. From 2: 7
+closes a cycle, 6 is kept, for 2 is not below 6."""
+value = [["2", "6"], ["6", "0"], ["6", "4"], ["7", "1"], ["7", "2"], ["7", "3"], ["7", "5"]]
+[[case.plant]]
+why = "the arc into 6 missed"
+value = [["6", "0"], ["6", "4"], ["7", "1"], ["7", "2"], ["7", "3"], ["7", "5"]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "nxs_greedy_branching_min"
+derivation = """All weights are equal, so the arcs are taken by source and target, the smallest first. From 0: 2, 4, 6. From 1:
+3, 5, 7 (2 has a parent). From 2: 0 closes a cycle, 1 is kept."""
+value = [["0", "2"], ["0", "4"], ["0", "6"], ["1", "3"], ["1", "5"], ["1", "7"], ["2", "1"]]
+[[case.plant]]
+why = "the arc into 1 missed"
+value = [["0", "2"], ["0", "4"], ["0", "6"], ["1", "3"], ["1", "5"], ["1", "7"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "nxs_greedy_branching_max"
+derivation = """By weight: 4 to 1 (4) is kept; 0 to 1 (3) and then 3 to 1 (2) find 1 with a parent; 1 to 2 (2) is kept, 0 to 2
+(2) finds 2 with one; of weight 1, 3 to 4 and 1 to 0 are kept."""
+value = [["1", "0"], ["1", "2"], ["3", "4"], ["4", "1"]]
+[[case.plant]]
+why = "the smallest weight first, with the weight 4 of the double arc"
+value = [["0", "2"], ["1", "0"], ["3", "1"], ["3", "4"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nxs_greedy_branching_max"
+derivation = """One arc."""
+value = [["0", "1"]]
+[[case.plant]]
+why = "none"
+value = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nxs_greedy_branching_min"
+derivation = """One arc."""
+value = [["0", "1"]]
+[[case.plant]]
+why = "none"
+value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_greedy_branching_max"
+derivation = """No arc."""
+value = []
+[[case.plant]]
+why = "an arc"
+value = [["0", "1"]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_greedy_branching_min"
+derivation = """No arc."""
+value = []
+[[case.plant]]
+why = "an arc"
+value = [["0", "1"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_greedy_branching_max"
+derivation = """No arc."""
+value = []
+[[case.plant]]
+why = "an arc"
+value = [["0", "1"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_greedy_branching_min"
+derivation = """No arc."""
+value = []
+[[case.plant]]
+why = "an arc"
+value = [["0", "1"]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "nxs_johnson_lengths"
+derivation = """The length of the arc a to b (a < b) is 3/2 - ((a + 2 b) mod 4); h(v) is the shortest distance to v from any
+node, 0 from v itself; the new length is l + h(a) - h(b). Lengths -1/2, 1/2, 3/2, -3/2, then again: -1/2, 1/2,
+3/2, -3/2, -1/2. h: 0, -1/2, 0, 0, -3/2, -2, -3/2, 0, -3/2, -2. New: 0 for all but 2 to 3: 3/2 + 0 - 0."""
+value = ["0", "0", "3/2", "0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the lengths unchanged"
+value = ["-1/2", "1/2", "3/2", "-3/2", "-1/2", "1/2", "3/2", "-3/2", "-1/2"]
+[[case.plant]]
+why = "h from node 0 alone: 3 at 3/2"
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "nxs_johnson_lengths"
+derivation = """The length of the arc a to b (a < b) is 3/2 - ((a + 2 b) mod 4); h(v) is the shortest distance to v from any
+node, 0 from v itself; the new length is l + h(a) - h(b). 0 to k: -1/2 for odd k, 3/2 for even k; h(k) is the
+smaller of that and 0. New: 0 and 3/2."""
+value = ["0", "3/2", "0", "3/2", "0", "3/2", "0"]
+[[case.plant]]
+why = "h from node 0 alone"
+value = ["0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "nxs_johnson_lengths"
+derivation = """The length of the arc a to b (a < b) is 3/2 - ((a + 2 b) mod 4); h(v) is the shortest distance to v from any
+node, 0 from v itself; the new length is l + h(a) - h(b). The arcs 0-1, 0-6 (from 6 to 0 turned to the larger),
+1-2, ..., 5-6: -1/2, 3/2, 1/2, 3/2, -3/2, -1/2, 1/2. h: 0, -1/2, 0, 0, -3/2, -2, -3/2. New: 0-6: 3/2 + 0 + 3/2 =
+3; 2-3: 3/2; the others 0."""
+value = ["0", "3", "0", "3/2", "0", "0", "0"]
+[[case.plant]]
+why = "0 to 6 left out"
+value = ["0", "0", "3/2", "0", "0", "0"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nxs_johnson_lengths"
+derivation = """The length of the arc a to b (a < b) is 3/2 - ((a + 2 b) mod 4); h(v) is the shortest distance to v from any
+node, 0 from v itself; the new length is l + h(a) - h(b). -1/2 + 0 + 1/2 = 0."""
+value = ["0"]
+[[case.plant]]
+why = "the length unchanged"
+value = ["-1/2"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "nxs_johnson_lengths"
+derivation = """The length of the arc a to b (a < b) is 3/2 - ((a + 2 b) mod 4); h(v) is the shortest distance to v from any
+node, 0 from v itself; the new length is l + h(a) - h(b). 0-1: -1/2, 0-2: 3/2, 1-2: 1/2; 3-4: -3/2, 3-5: 1/2,
+4-5: -1/2. h: 0, -1/2, 0, 0, -3/2, -2, 0. New: 0, 3/2, 1/2 - 1/2 = 0; 0, 1/2 + 2 = 5/2, -1/2 - 3/2 + 2 = 0."""
+value = ["0", "3/2", "0", "0", "5/2", "0"]
+[[case.plant]]
+why = "h with the sign turned"
+value = ["-1", "3/2", "1", "-3", "-3/2", "-1"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "nxs_johnson_lengths"
+derivation = """The length of the arc a to b (a < b) is 3/2 - ((a + 2 b) mod 4); h(v) is the shortest distance to v from any
+node, 0 from v itself; the new length is l + h(a) - h(b). Pairs in the order of their first arc, by source: 0-1:
+-1/2, 0-2: 3/2, 1-3: -3/2, 1-4: 1/2, 1-2: 1/2, 3-4: -3/2. h: 0, -1/2, 0, -2, -7/2. New: 0, 3/2, 0, 1/2 - 1/2 +
+7/2 = 7/2, 0, 0."""
+value = ["0", "3/2", "0", "7/2", "0", "0"]
+[[case.plant]]
+why = "the length unchanged"
+value = ["-1/2", "3/2", "-3/2", "1/2", "1/2", "-3/2"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_johnson_lengths"
+derivation = """No arc."""
+value = []
+[[case.plant]]
+why = "an arc"
+value = ["0"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_johnson_lengths"
+derivation = """No arc."""
+value = []
+[[case.plant]]
+why = "an arc"
+value = ["0"]

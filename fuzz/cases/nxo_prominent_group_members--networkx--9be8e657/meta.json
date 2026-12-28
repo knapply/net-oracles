@@ -1,0 +1,12 @@
+{
+  "n": 5,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "disconnected",
+    "isolates",
+    "onemode",
+    "symmetric_nodes"
+  ],
+  "source": "random graphs on 5 to 7 nodes (edge probability 0.3), disconnected, compared by hand"
+}

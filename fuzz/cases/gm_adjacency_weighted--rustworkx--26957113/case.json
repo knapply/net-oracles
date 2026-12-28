@@ -1,0 +1,8 @@
+{
+ "also": [
+  "gmx_adjacency_weighted"
+ ],
+ "class": "oracle_bug",
+ "entry": "gm_adjacency_weighted",
+ "tool": "rustworkx"
+}

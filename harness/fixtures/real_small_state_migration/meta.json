@@ -3,6 +3,7 @@
   "directed": true,
   "weighted": true,
   "tags": [
+    "complete",
     "integer_weights",
     "loops",
     "onemode",

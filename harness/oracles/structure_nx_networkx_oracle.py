@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
-structural tests (inputs and encodings: the candidate's adapter).
+structural tests (inputs and encodings: the area's definition oracle).
 
     python3 oracles/structure_nx_networkx_oracle.py
 """
@@ -13,7 +13,9 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "structure_nx"
@@ -48,7 +50,7 @@ def _dom(fx, e):
 def _cds(fx, e):
     g = sorted_graph(fx)
     if not nx.is_connected(g):
-        return [-1]
+        return [NA]
     return sorted(nx.connected_dominating_set(g))
 
 
@@ -62,7 +64,7 @@ def _reg(fx, e):
 def _kl(fx, e):
     g = sorted_graph(fx, fx.directed)
     if g.number_of_edges() > 300:
-        return None
+        return unit.nothing("not asked above 300 edges: NetworkX looks for paths of every edge")
     subs = [nx.kl_connected_subgraph(g, 2, l) for l in (2, 3)]
     return [tuple(int(s.has_edge(u, v)) for s in subs) for u, v in g.edges()]
 
@@ -71,7 +73,7 @@ def _kl(fx, e):
 def _tour(fx, e):
     g = sorted_graph(fx, True)
     t = nx.tournament.is_tournament(g)
-    return [int(t), int(nx.tournament.is_strongly_connected(g)) if t else -1]
+    return [int(t), int(nx.tournament.is_strongly_connected(g)) if t else NA]
 
 
 @measure("st_intersection")
@@ -80,7 +82,7 @@ def _ia(fx, e):
     try:
         b, c = nx.intersection_array(g)
     except nx.NetworkXError:
-        return [-1]
+        return [NA]         # not distance-regular
     return list(b) + list(c)
 
 
@@ -98,7 +100,7 @@ def _at(fx, e):
 def _ch(fx, e):
     g = sorted_graph(fx)
     if not nx.is_chordal(g):
-        return [0, -1]
+        return [0, NA]
     return [1, nx.chordal_graph_treewidth(g)]
 
 
@@ -107,22 +109,6 @@ def _fill(fx, e):
     g = sorted_graph(fx)
     h, alpha = nx.complete_to_chordal_graph(g)
     return [h.number_of_edges() - g.number_of_edges()] + [alpha[v] for v in range(fx.n)]
-
-
-def smooths_to_kuratowski(g):
-    """1 if g is a subdivision of K5 or K3,3."""
-    h = nx.Graph(g)
-    h.remove_nodes_from([v for v in list(h) if h.degree(v) == 0])
-    for v in sorted(h):
-        if h.degree(v) == 2:
-            a, b = list(h[v])
-            if h.has_edge(a, b):
-                return 0
-            h.remove_node(v)
-            h.add_edge(a, b)
-    if nx.is_isomorphic(h, nx.complete_graph(5)) or nx.is_isomorphic(h, nx.complete_bipartite_graph(3, 3)):
-        return 1
-    return 0
 
 
 def _cex(fx):
@@ -142,87 +128,81 @@ def _planar(fx, e):
 def _counterexample(fx, e):
     k = _cex(fx)
     if k is None:
-        return [-1]
+        return [NA]
     return [x for p in sorted((min(u, v), max(u, v)) for u, v in k.edges()) for x in p]
 
 
 @measure("st_kuratowski")
 def _kur(fx, e):
     k = _cex(fx)
-    return [-1] if k is None else [smooths_to_kuratowski(k)]
+    return [NA] if k is None else list(k.edges())
 
 
+@measure("st_embedding_euler")
 @measure("st_embedding")
 def _emb(fx, e):
     ok, emb = nx.check_planarity(sorted_graph(fx))
     if not ok:
-        return [-1]
+        return [NA]         # not planar
     data = emb.get_data()
     return [x for v in range(fx.n) for x in [len(data.get(v, []))] + list(data.get(v, []))]
 
 
-@measure("st_embedding_euler")
-def _euler(fx, e):
-    g = sorted_graph(fx)
-    ok, emb = nx.check_planarity(g)
-    if not ok:
-        return [-1]
-    seen, faces = set(), 0
-    for u, v in emb.edges():
-        if (u, v) not in seen:
-            emb.traverse_face(u, v, mark_half_edges=seen)
-            faces += 1
-    c = nx.number_connected_components(g)
-    nontrivial = sum(1 for comp in nx.connected_components(g) if len(comp) > 1)
-    return [int(g.number_of_nodes() - g.number_of_edges() + faces == c + nontrivial)]
-
-
-def weighted_graph(fx):
-    first = {}
+def weighted_graph(fx, keep=min):
+    """The simple undirected graph, parallel edges as the one of least weight (the shortest length), or of what `keep` says:
+    these functions take no multigraph, and of two parallel edges a tour or a matching uses one."""
+    kept = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a != b:
-            first.setdefault((min(a, b), max(a, b)), fx.weights[i] if fx.weights else 1.0)
+            p, w = (min(a, b), max(a, b)), fx.weights[i] if fx.weights else 1.0
+            kept[p] = keep(kept[p], w) if p in kept else w
     g = nx.Graph()
     g.add_nodes_from(range(fx.n))
-    g.add_weighted_edges_from((a, b, first[(a, b)]) for a, b in sorted(first))
+    g.add_weighted_edges_from((a, b, kept[(a, b)]) for a, b in sorted(kept))
     return g
 
 
 def _three(fx):
-    g = weighted_graph(fx)
-    return g, [nx.max_weight_matching(g), nx.max_weight_matching(g, True), nx.min_weight_matching(g)]
+    most, least = weighted_graph(fx, max), weighted_graph(fx, min)
+    return [(most, nx.max_weight_matching(most)), (most, nx.max_weight_matching(most, True)), (least, nx.min_weight_matching(least))]
 
 
 @measure("st_mwm")
 def _mwm(fx, e):
-    g, ms = _three(fx)
-    return [x for m in ms for x in (sum(g[u][v]["weight"] for u, v in m), len(m))]
+    return [x for g, m in _three(fx) for x in (sum(g[u][v]["weight"] for u, v in m), len(m))]
 
 
+def listed(pairs):
+    """Unordered pairs: their count, then the pairs in increasing order, each smaller end first."""
+    ps = sorted((min(p), max(p)) for p in pairs)
+    return [len(ps)] + [v for p in ps for v in p]
+
+
+@measure("st_mwm_pairs_valid")
 @measure("st_mwm_pairs")
 def _mwm_pairs(fx, e):
-    _, ms = _three(fx)
-    return [x for m in ms for x in [len(m)] + [y for p in sorted(m) for y in p]]
+    return [x for _, m in _three(fx) for x in listed(m)]
 
 
 def _kf(fx, k):
     try:
-        return nx.k_factor(weighted_graph(fx), k)
+        return nx.k_factor(weighted_graph(fx, max), k)
     except nx.NetworkXUnfeasible:
         return None
 
 
 @measure("st_kfactor")
 def _kfactor(fx, e):
-    return [-1 if (f := _kf(fx, k)) is None else f.number_of_edges() for k in (1, 2, 3)]
+    return [NA if (f := _kf(fx, k)) is None else f.number_of_edges() for k in (1, 2, 3)]
 
 
+@measure("st_kfactor_edges_valid")
 @measure("st_kfactor_edges")
 def _kfactor_edges(fx, e):
     out = []
     for k in (1, 2):
         f = _kf(fx, k)
-        out += [-1] if f is None else [f.number_of_edges()] + [y for p in f.edges() for y in p]
+        out += [NA] if f is None else listed(f.edges())
     return out
 
 
@@ -232,7 +212,7 @@ def _cover(fx, e):
     try:
         c = nx.min_edge_cover(g)
     except nx.NetworkXException:
-        return [-1]
+        return [NA]
     return [len({frozenset(p) for p in c})]
 
 
@@ -279,7 +259,7 @@ def _triads(fx, e):
 def _polys(fx, e):
     g = sorted_graph(fx)
     if g.number_of_edges() > 20:
-        return [-1]
+        raise unit.Refused("a limit of this script, not of NetworkX: not asked above 20 edges")
     try:
         import sympy
     except ImportError:  # goldens come from a run with sympy installed
@@ -302,35 +282,27 @@ def _walks(fx):
                ap.traveling_salesman_problem(g, cycle=False)]
 
 
+@measure("st_tsp_valid")
 @measure("st_tsp")
 def _tsp(fx, e):
     _, walks = _walks(fx)
-    return [-1] if walks is None else [x for wk in walks for x in [len(wk)] + wk]
-
-
-@measure("st_tsp_valid")
-def _tsp_valid(fx, e):
-    g, walks = _walks(fx)
-    if walks is None:
-        return [-1]
-    out = []
-    for i, wk in enumerate(walks):
-        ok = all(g.has_edge(a, b) for a, b in zip(wk, wk[1:])) and set(wk) == set(g)
-        if i < 2:
-            ok = ok and wk[0] == wk[-1]
-        out.append(int(ok))
-    return out
-
-
-@measure("st_asteroidal")
-def _asteroidal(fx, e):
-    t = nx.find_asteroidal_triple(sorted_graph(fx))
-    return [-1] if t is None else list(t)
+    return [NA] if walks is None else [x for wk in walks for x in [len(wk)] + wk]
 
 
 @measure("st_asteroidal_valid")
-def _asteroidal_valid(fx, e):
-    return [-1] if nx.find_asteroidal_triple(sorted_graph(fx)) is None else [1]
+@measure("st_asteroidal")
+def _asteroidal(fx, e):
+    t = nx.find_asteroidal_triple(sorted_graph(fx))
+    return [NA] if t is None else list(t)
+
+
+@measure("st_hampath_valid")
+def _hampath_valid(fx, e):
+    """A path is promised on a tournament only; elsewhere the list is the insertion order, a path or not
+    as it happens, and a check of it says nothing about NetworkX."""
+    if not nx.tournament.is_tournament(sorted_graph(fx, True)):
+        raise unit.Declined("not a tournament: the function promises no path")
+    return _hampath(fx, e)
 
 
 @measure("st_hampath")
@@ -347,37 +319,6 @@ def junction_encode(nodes, edges):
     return out + [(-1, pos[u], pos[v]) for u, v in edges]
 
 
-def junction_valid(fx, nodes, edges):
-    """[cliques cover every edge and none contains another, every
-    sepset is the intersection of its two cliques, the cliques holding
-    each node form a connected subtree (running intersection)]."""
-    cl = [set(v) for v, d in nodes if d["type"] == "clique"]
-    pairs = {(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b}
-    cover = int(all(any(a in c and b in c for c in cl) for a, b in pairs)
-                and all(any(v in c for c in cl) for v in range(fx.n))
-                and not any(i != j and cl[i] <= cl[j] for i in range(len(cl)) for j in range(len(cl))))
-    adj = {}
-    for u, v in edges:
-        adj.setdefault(u, []).append(v)
-        adj.setdefault(v, []).append(u)
-    seps = int(all(len(adj.get(v, [])) >= 2 and set(v) == set(adj[v][0]) & set(adj[v][1])
-                   for v, d in nodes if d["type"] == "sepset"))
-    ok = 1
-    for x in range(fx.n):
-        holders = [v for v, d in nodes if d["type"] == "clique" and x in v]
-        if not holders:
-            continue
-        seen, stack = {holders[0]}, [holders[0]]
-        while stack:
-            u = stack.pop()
-            for w in adj.get(u, []):
-                if x in w and w not in seen:
-                    seen.add(w)
-                    stack.append(w)
-        ok &= int(set(holders) <= seen)
-    return [cover, seps, ok]
-
-
 @measure("st_chordal_order")
 def _chordal_order(fx, e):
     h, _ = nx.complete_to_chordal_graph(sorted_graph(fx))
@@ -389,23 +330,25 @@ def _jt(fx):
     return list(t.nodes(data=True)), list(t.edges())
 
 
+@measure("st_junction_valid")
 @measure("st_junction")
 def _junction(fx, e):
     return junction_encode(*_jt(fx))
-
-
-@measure("st_junction_valid")
-def _junction_valid(fx, e):
-    return junction_valid(fx, *_jt(fx))
 
 
 def version() -> str:
     return f"networkx {nx.__version__}"
 
 
+# entries whose object goes through the runner's check, as a candidate's does; st_coloring_valid checks its own
+CHECKED = {"st_embedding_euler", "st_kuratowski", "st_tsp_valid", "st_asteroidal_valid", "st_junction_valid", "st_hampath_valid",
+           "st_mwm_pairs_valid", "st_kfactor_edges_valid"}
+
+
 def cell(variant, spec, fx):
     f = MEASURES.get(spec["params"]["fn"])
-    return f(fx, spec["params"]) if f else None
+    values = f(fx, spec["params"]) if f else None
+    return objects.of_fixture(spec, fx, values) if spec["params"]["fn"] in CHECKED else values
 
 
 if __name__ == "__main__":

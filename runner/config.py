@@ -6,11 +6,12 @@ the environment: `child_env()` builds theirs from the config.
 """
 import copy
 import os
+import platform
 import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.toml")
-ALLOWED_ENV = ("PATH", "HOME", "GITHUB_RUN_ID", "GITHUB_SHA", "SYSTEMROOT")
+ALLOWED_ENV = ("PATH", "HOME", "GITHUB_RUN_ID", "GITHUB_SHA", "SYSTEMROOT", "OPENED")
 
 
 def env(name, default=None):
@@ -49,12 +50,19 @@ def commit():
     return env("GITHUB_SHA") or None
 
 
+def opened_record():
+    """The folder a trace of opened files is written to (scripts/opened.py), or None."""
+    return os.path.realpath(env("OPENED")) if env("OPENED") else None
+
+
 def child_env(cfg, threads=None, extra=None):
     """The scrubbed environment of a child: PATH, the config's constants, the
-    thread pins for the declared thread count, PYTHONPATH, and `extra` (the
+    thread pins for the declared thread count, the BLAS kernel on x86-64, PYTHONPATH, and `extra` (the
     variables the tool's catalog entry names)."""
     e = {"PATH": env("PATH") or "/usr/local/bin:/usr/bin:/bin"}
     e.update({k: str(v) for k, v in cfg.get("children", {}).get("env", {}).items()})
+    if platform.machine().lower() in ("x86_64", "amd64"):
+        e.update({k: str(v) for k, v in cfg.get("children", {}).get("env_x86_64", {}).items()})
     if threads is not None:
         for name in cfg["children"]["thread_vars"]["names"]:
             e[name] = str(int(threads))

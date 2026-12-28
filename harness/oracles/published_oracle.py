@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# oracle-entries: published
 """Golden values transcribed from the literature: numbers that were printed
 in a paper or textbook table for a classic network, as an oracle that no
 software computed for this repository.

@@ -1,0 +1,45 @@
+# How the numbers of an entry go with the weights where the runs of scripts/scaled_entries.py do not settle it.
+# answer: fixed (they do not), mixed (made of weights and of numbers of its own), or the powers as `scaled` in the manifest
+entry	answer	why
+bcapprox_all_weighted	fixed	an estimate of numbers of shortest paths, and which paths are shortest does not hang on the size of the weights
+cx_load_weighted	fixed	loads count units that go along shortest paths; NetworkX's come out alike on weights / 4096
+betweenness_networkx_weighted	fixed	shares of shortest paths, which do not hang on the size of the weights
+cx_reaching_*_weighted	fixed	NetworkX divides by the total weight; on weights / 4096 it gives the same numbers
+infomap_*	fixed	a code length or a partition: the flow of a random walk, normalized to 1
+leiden_*	fixed	modularity divides by the total weight, and the constant Potts model of these entries counts edges
+louvain_*	fixed	modularity, which divides by the total weight
+modularity*_as_graphtool	fixed	modularity divides by the total weight, and the partition of the entry has one part on the networks of the runs
+modularity	fixed	modularity divides by the number of edges
+modularity_resolution	fixed	modularity divides by the number of edges
+modularity_weighted	fixed	modularity divides by the total weight; the entry's partition gives 0 on the networks of the runs
+spinglass_*	fixed	the entry reads no weights: an energy or a quality of whole edges
+strength_all	1	a sum of weights; no definition stands beside its tools
+ergm_*	fixed	the terms ask whether two nodes are tied and read no weight
+flow_max_flow_valid*	[1, 0]	the value of the flow, and a flag
+flow_gomory_hu_tree	[0, 0, 1]	two nodes and the value of a flow between them; several trees are right, so no definition gives one
+gt_match_half_bound	1	twice the weight of a matching
+gt_match_upper_bound	1	the weight of a matching
+gt_tsp_christofides_tour	[1, 0, "..."]	the length of a tour, then its nodes
+core_periphery_*_vs_cpnet	fixed	a correlation, or a residual of the pattern of edges without weights
+core_periphery_vs_cpnet	fixed	a correlation of the pattern of edges
+lr_qap_*	fixed	shares of permutations, which are p-values
+network_autocorrelation_*_exact	fixed	shares of permutations, which are p-values
+layout_stress_vs_kamada_kawai	fixed	the entry reads no weights: distances are numbers of steps
+layout_stress*_weighted	mixed	the stress sets lengths of the weights beside positions of a size of their own
+sbm_fit_*	fixed	description lengths of the pattern of edges without weights
+latent_posterior_*	fixed	the model asks whether two nodes are tied and reads no weight
+nxs_cd_index_delta0	fixed	counts of citations; the entry reads no weights
+small_world_*	fixed	ratios of clustering and of numbers of steps; the entries read no weights
+rich_club_normalized	fixed	a ratio of shares of edges; the entry reads no weights
+fragmentation	fixed	a share of pairs of nodes; no network of the runs falls apart
+walks_ppr_*	fixed	a distribution that adds up to 1
+bb_mlf*	mixed	weights are counts of unit edges: twice the weights are another null model, and its p-values are at most 1
+gm_bethe_hessian_weighted	mixed	the diagonal has (r * r - 1), whatever the weights, beside degrees and weights
+katz_*weighted*	mixed	each value is 1 + alpha times weights
+nxp_katz_weighted_raw	mixed	each value is 1 + alpha times weights
+bonacich_weighted*	mixed	powers of beta times weights added up, then brought to a length that does not hang on the weights
+paths_*_potential	mixed	a length minus a potential: weights and a shift that the entry adds to them
+paths_*_shift	mixed	the entry adds a number of its own to the weights before it searches
+eigenvector_weighted_as_networkit	mixed	NetworKit stops at a step of 1e-9, whatever the size of the matrix; the vector has length 1
+kpp_distance_*_weighted	mixed	sums of 1 / (1 + length)
+information_centrality_weighted_as_sna	1	on a directed network sna leaves out the weights, and the numbers have the size of 1 there; on every other they go with them

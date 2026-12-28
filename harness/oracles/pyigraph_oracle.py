@@ -10,7 +10,7 @@ Python binding, on the same graph built the same way, with undefined values writ
 each area's markers, as the R oracle writes them. Where the
 two disagree, the difference is in a binding's defaults or argument
 handling, not in the core. Variants whose R call has no Python
-counterpart are left out and noted in docs/drafts/convention_atlas.md.
+counterpart are left out and noted at the end of the variant table below.
 
 A second group of variants has no R call: python-igraph as a second source
 for entries that NetworkX or the definition oracle alone computed
@@ -20,7 +20,9 @@ edge betweenness of a source and target subset (centrality_extra), the end
 nodes of random walks (random_walks),
 betweenness over the lightest of parallel edges (topography), and the
 complement with loops of the fixed graphs of derived/generators_ext.py
-(written on the one fixture that carries them).
+(written on the one fixture that carries them), the modularity matrix
+(graph_matrices, spectral_matrices) and Newman's coefficient of the strengths
+(assortativity, spectral).
 
     ~/oracle-envs/pyigraph/bin/python oracles/pyigraph_oracle.py
 """
@@ -62,24 +64,12 @@ def flat(m):
     return [tuple(float(x) for x in row) for row in m]
 
 
-def spectral_radius_noloops(fx):
-    n = fx.n
-    a = np.zeros((n, n))
-    for u, v in zip(fx.src, fx.tgt):
-        if u == v:
-            continue
-        a[u, v] += 1
-        if not fx.directed:
-            a[v, u] += 1
-    return max(abs(np.linalg.eigvals(a))) if n else 0.0
-
-
 def personalized_pagerank(fx, alpha, weighted):
     """igraph's PRPACK personalized PageRank with restart weights 2 on node 0
     and 1 on node n - 1 (one node: all on it); an undirected self-loop is two
-    arc ends, parallel edges add up, as in the candidate's adjacency matrix."""
+    arc ends, parallel edges add up, as in the adjacency matrix the entries define."""
     if fx.n == 0:
-        return None
+        raise unit.Declined("no nodes")
     g = build(fx, weighted=weighted)
     reset = [0.0] * fx.n
     reset[0] += 2.0
@@ -99,11 +89,25 @@ def eccentric_nodes(fx, pick):
     return [v for v in range(fx.n) if ecc[v] == best]
 
 
+def eccentric_nodes_weighted(fx, pick):
+    """As eccentric_nodes with the weights as lengths: the largest finite distance from each node in
+    igraph's distances. Two eccentricities are one where the rounding of their sums can part them: a sum
+    of up to n - 1 lengths of 0 or more is right to n - 1 units of 2^-53, and the two ends of the longest route add the same
+    lengths in another order. A wider allowance would join lengths that differ (on a cycle of 166 nodes of the fuzz,
+    seed 20270112444, two eccentricities are 3.8e-13 of themselves apart)."""
+    if fx.n == 0:
+        return []
+    d = build(fx, weighted=True).distances(mode="out", weights=list(fx.weights))
+    ecc = [max(x for x in row if x != math.inf) for row in d]
+    best = pick(ecc)
+    return [v for v in range(fx.n) if abs(ecc[v] - best) <= 2 * fx.n * 2.0 ** -53 * max(ecc[v], best)]
+
+
 def edge_betweenness_subset(fx):
     """Edge betweenness over sources v % 2 == 0 and targets v % 3 == 0
     (igraph's sources and targets), on the network with parallel edges
     collapsed and loops dropped; each input edge gets its pair's value split
-    equally among the pair's parallel edges, a loop 0 (the candidate's
+    equally among the pair's parallel edges, a loop 0 (the entry's
     `parallel: collapse`)."""
     if fx.n == 0:
         return []
@@ -223,17 +227,17 @@ def flow_table(fx, use_weights):
             for v in range(n)]
     largest = max(raw, default=0.0)
     table = {"raw": raw, "fractional": frac, "normalized": norm,
-             "all_pairs": [x / total if total > 0 else 0.0 for x in raw],
-             "max": [x / largest if largest > 0 else 0.0 for x in raw]}
+             "all_pairs": [x / total if total > 0 else math.nan for x in raw],
+             "max": [x / largest if largest > 0 else math.nan for x in raw]}
     _FLOW_TABLES[key] = table
     return table
 
 
 def key_player(fx, e):
-    """Borgatti's (2006) key-player measures from igraph's shortest-path
-    lengths (Graph.distances, Dijkstra with weights), loops dropped:
-    distance-weighted fragmentation of G - S from the distances of
-    Graph.induced_subgraph, distance-weighted reach and m-reach from the
+    """Borgatti's (2006) key-player measures from igraph, loops dropped:
+    distance-weighted fragmentation of G - S, one less the mean of igraph's
+    normalized harmonic centralities in Graph.induced_subgraph; from
+    Graph.distances (Dijkstra with weights), distance-weighted reach and m-reach from the
     distances of G; one value per node for single sets, the maximum over
     every set of k nodes for the optimum (NaN where undefined)."""
     n = fx.n
@@ -258,10 +262,9 @@ def key_player(fx, e):
                 sub.delete_vertices(sorted(members))
             else:
                 sub = g.induced_subgraph(rest)
-            d = sub.distances(weights=ws, mode=mode)
-            total = sum(1 / x for i, row in enumerate(d) for j, x in enumerate(row)
-                        if i != j and x != math.inf)
-            return 1 - total / (len(rest) * (len(rest) - 1))
+            # igraph's harmonic centrality is each node's mean of 1/distance to the others, 0 where none is
+            each = sub.harmonic_centrality(mode=mode, weights=ws, normalized=True)
+            return 1 - math.fsum(each) / len(rest)
         near = [min((full[i][j] for i in members), default=math.inf)
                 for j in range(n) if j not in members]
         if measure == "m_reach":
@@ -278,24 +281,16 @@ def key_player(fx, e):
 
 def random_walk_ends(fx, weighted, walks=20000, steps=4):
     """Share of the end nodes of `walks` walks of `steps` moves from node 0 by igraph's
-    random_walk (stuck = "return": a walk ends at a node with no way out). igraph is given
-    the arcs as a directed graph: an undirected edge is two arcs and an undirected loop one,
-    as the measure counts them (undirected, igraph would take a loop twice); arcs of weight 0
-    are left out, as igraph would still take them at a node whose arcs all weigh 0. None with a
+    random_walk (stuck = "return": a walk ends at a node with no way out) on the network as it is.
+    An undirected self-loop is two of the ways out of its node to igraph, one to the entry: declared
+    (definition/rw_end_as_pyigraph). Edges of weight 0 are left out, as igraph would still take them
+    at a node whose edges all weigh 0, where a step has no probabilities (0/0). Declined with a
     negative weight, which igraph refuses (no transition probability)."""
-    arcs, w = [], []
-    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        x = fx.weights[i] if weighted else 1.0
-        if x == 0:
-            continue       # an arc of weight 0 is never taken; a node left without arcs is a sink
-        arcs.append((a, b))
-        w.append(x)
-        if not fx.directed and a != b:
-            arcs.append((b, a))
-            w.append(x)
-    if weighted and any(x < 0 for x in w):
-        return None
-    g = ig.Graph(n=fx.n, edges=arcs, directed=True)
+    w = list(fx.weights) if weighted else [1.0] * len(fx.src)
+    if any(x < 0 for x in w):
+        raise unit.Declined("a negative weight is no step probability")
+    g = ig.Graph(n=fx.n, edges=[(a, b) for a, b, x in zip(fx.src, fx.tgt, w) if x != 0], directed=fx.directed)
+    w = [x for x in w if x != 0]
     count = [0] * fx.n
     for _ in range(walks):
         count[g.random_walk(0, steps, mode="out", stuck="return",
@@ -309,6 +304,72 @@ def betweenness_lightest(fx):
     g = build(fx)
     g.simplify(multiple=True, loops=True, combine_edges="min")
     return g.betweenness(directed=fx.directed, weights="weight")
+
+
+def betweenness_of_pairs(fx, e):
+    """Shortest-path betweenness over the pairs of a source set and a target set, or of the sampled
+    sources and every node, with igraph's own sources and targets on the simple network (the
+    lightest of parallel edges). igraph halves the sum over the ordered pairs of an undirected
+    network, and a raw value is igraph's own, times n / k for k sampled sources. Normalized, the
+    whole sum is divided by the pairs, (n - 1)(n - 2). endpoints: a path also counts at both its
+    ends, added from igraph's distances, and the pairs are n (n - 1). Edges: n (n - 1) pairs, a
+    pair's value in equal parts to its parallel edges."""
+    n, weighted = fx.n, bool(e.get("weighted"))
+    if n == 0:
+        return []
+    g = ig.Graph(n=n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
+    g.es["weight"] = [float(x) for x in fx.weights] if weighted else [1.0] * len(fx.src)
+    g.simplify(multiple=True, loops=True, combine_edges="min")
+    w = "weight" if weighted else None
+    if weighted and g.ecount() and min(g.es[w]) > 0:
+        far = max((d for row in g.distances(weights=w) for d in row if d != math.inf), default=0.0)
+        if min(g.es[w]) < 1e-9 * far:
+            return None         # igraph takes two path lengths within 1e-10 of each other for equal
+    twice = 1 if fx.directed else 2
+    if "sample" in e:
+        k = min(int(e["sample"]), n)
+        src, tgt = random.Random(int(e["seed"])).sample(list(range(n)), k), list(range(n))
+    else:
+        k, src = n, [v for v in range(n) if v % 2 == 0]
+        tgt = [v for v in range(n) if v % 3 == 0]
+    if e.get("output") == "edges":
+        total = g.edge_betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)
+        at = {}
+        for edge, x in zip(g.get_edgelist(), total):
+            at[edge if fx.directed else tuple(sorted(edge))] = twice * x / (k * (n - 1)) if n > 1 else math.nan
+        ends = [(a, b) if fx.directed else (min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)]
+        loop = 0.0 if n > 1 else math.nan                           # one node has no pair: 0/0
+        return [at.get(p, loop) / ends.count(p) for p in ends]      # split among parallel edges
+    total = [twice * x for x in g.betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)]
+    pairs = n * (n - 1) if e.get("endpoints") else (n - 1) * (n - 2)
+    if e.get("endpoints"):
+        for i, row in zip(src, g.distances(source=src, target=tgt, weights=w, mode="out")):
+            for j, d in zip(tgt, row):
+                if i != j and d != math.inf:
+                    total[i] += 1
+                    total[j] += 1
+    if e.get("normalized"):
+        return [x * n / k / pairs if pairs > 0 else math.nan for x in total]
+    return [x / twice * n / k for x in total]
+
+
+def values_assortativity(fx, e):
+    """Newman's coefficient by igraph's assortativity(values, values_in) over the arcs a subset entry
+    counts, an undirected edge one arc each way and a loop one: those that leave an even node, for
+    keep both_ends those between two, for keep set_values those that end at a value some even node
+    has. The degrees are igraph's, of the whole network."""
+    g = build(fx, weighted=False)
+    if e["coefficient"] == "degree":
+        x, y = (g.degree(mode="out"), g.degree(mode="in")) if fx.directed else (g.degree(), g.degree())
+    else:
+        x = y = [(7 * v) % 5 for v in range(fx.n)]
+    held = {y[v] for v in range(0, fx.n, 2)} if e.get("keep") == "set_values" else set(y)
+    arcs = []
+    for a, b in zip(fx.src, fx.tgt):
+        arcs += [(a, b)] if fx.directed or a == b else [(a, b), (b, a)]
+    arcs = [(a, b) for a, b in arcs if a % 2 == 0 and y[b] in held and (b % 2 == 0 or e.get("keep") != "both_ends")]
+    h = ig.Graph(n=fx.n, edges=arcs, directed=True)
+    return [float(h.assortativity(x, y, directed=True))]
 
 
 def complement_loops():
@@ -340,7 +401,7 @@ def rich_club(g):
 def rich_club_normalized(fx, e):
     """The rich-club coefficient over its mean on n_samples degree-preserving
     rewirings (Graph.rewire with q * m trials each, igraph's generator seeded
-    by random.seed(7)); -1 where a mean is 0."""
+    by random.seed(7)); declined where a mean is 0."""
     import random
     g = simple_undirected(fx)
     rc = rich_club(g)
@@ -353,7 +414,7 @@ def rich_club_normalized(fx, e):
             total[k] += x
     mean = [t / int(e["n_samples"]) for t in total]
     if any(x == 0 for x in mean):
-        return [-1.0]
+        raise unit.Refused("a mean of 0 over the rewired graphs: no ratio")
     return [a / b for a, b in zip(rc, mean)]
 
 
@@ -365,18 +426,18 @@ def connected_reference(g, niter):
         h.rewire(n=2 * niter * g.ecount(), allowed_edge_types="simple")
         if h.is_connected():
             return h
-    raise RuntimeError("no connected rewiring in 100 draws")
+    raise unit.Declined("none of 100 rewirings is connected")
 
 
 def small_world_sigma(fx, e):
     """sigma = (C / C_r) / (L / L_r), C the transitivity and L the mean
     distance, C_r and L_r means over nrand connected rewirings; the mean of
-    sigma over seeds 0 .. seeds - 1 (random.seed); -1 for a disconnected
-    network, NaN when C_r is 0."""
+    sigma over seeds 0 .. seeds - 1 (random.seed); declined for a disconnected
+    network (no mean distance), NaN when C_r is 0."""
     import random
     g = simple_undirected(fx)
     if g.vcount() < 2 or not g.is_connected():
-        return [-1.0]
+        raise unit.Refused("disconnected or one node: no mean distance")
     c, ell = g.transitivity_undirected(), g.average_path_length()
     vals = []
     for seed in range(int(e["seeds"])):
@@ -431,6 +492,30 @@ def generator_cases(variant):
     raise ValueError(variant)
 
 
+def modularity_matrix(fx, weighted):
+    """Graph.modularity_matrix of the fixture as it is. igraph enters an undirected self-loop twice
+    in the matrix and in the degree (Newman's convention), the entries once: the difference is
+    declared (definition/gm_modularity_as_pyigraph)."""
+    g = build(fx)
+    if weighted and fx.src and math.fsum(g.es["weight"]) == 0:
+        return None  # k k' / 0: igraph writes infinities
+    m = g.modularity_matrix(weights="weight" if weighted and fx.weighted else None, directed=fx.directed)
+    return [float(x) for row in m for x in row]
+
+
+def strength_assortativity(fx):
+    """Graph.assortativity with igraph's own strengths as the node values: Newman's (2003)
+    coefficient of a scalar property, every edge counted once whatever its weight; the
+    out-strength at the tail and the in-strength at the head of an arc when directed. An undirected
+    self-loop counts twice in the strength of its node, and igraph counts it in both orientations among
+    the pairs, the entries once: declared (definition/assort_degree_weighted_as_pyigraph)."""
+    g = build(fx)
+    if fx.directed:
+        return [float(g.assortativity(g.strength(mode="out", weights="weight"),
+                                      g.strength(mode="in", weights="weight"), directed=True))]
+    return [float(g.assortativity(g.strength(weights="weight"), directed=False))]
+
+
 def compute(variant: str, spec: dict, fx):
     # python-igraph draws from Python's random module (the start vector of its eigenvector and
     # hub/authority solver): a fixed seed per cell makes a rerun write the same bytes
@@ -445,11 +530,22 @@ def compute(variant: str, spec: dict, fx):
         only = spec["oracles"][ORACLE].get("only_on", [])
         return complement_loops() if fx.name in only else None
     e = spec["params"]
+    if e["fn"] == "gm_modularity" or (e["fn"] == "matrix_operators" and e.get("kind") == "modularity"):
+        return modularity_matrix(fx, bool(e.get("weighted")))
+    if variant in ("assort_degree_weighted", "assortativity_degree_weighted"):
+        return strength_assortativity(fx)
     n = fx.n
     d = fx.directed
     g = build(fx)
     gu = build(fx, weighted=False)
     w = "weight" if fx.weighted else None
+    strong, lengths = g, None
+    if e.get("weights_as") == "strength":
+        # Lengths are 1 / weight: a tie of strength 0 is infinitely long, so no shortest path takes it.
+        # igraph counts a path of infinite length as one, so the tie is left out.
+        strong = g.copy()
+        strong.delete_edges([k for k, x in enumerate(g.es["weight"]) if x == 0])
+        lengths = [1 / x for x in strong.es["weight"]]
     su = simple_undirected(fx)
     simple = build(fx, weighted=False).simplify()
     everything = max(n, 1)
@@ -464,8 +560,8 @@ def compute(variant: str, spec: dict, fx):
         "strength_all": lambda: g.strength(mode="all", loops=True, weights=w),
         "betweenness": lambda: gu.betweenness(directed=d),
         "betweenness_weighted": lambda: g.betweenness(directed=d, weights=w),
-        "betweenness_weighted_strength": lambda: g.betweenness(
-            directed=d, weights=[1 / x for x in g.es["weight"]]),
+        "betweenness_weighted_strength": lambda: strong.betweenness(
+            directed=d, weights=lengths),
         "triad_census": lambda: list(g.triad_census()),
         # descriptive (r_descriptive.R)
         "reciprocity": lambda: [simple.reciprocity(mode="default")] if simple.ecount() else None,
@@ -481,8 +577,8 @@ def compute(variant: str, spec: dict, fx):
         "distances_in": lambda: flat(gu.distances(mode="in")),
         "distances_all": lambda: flat(gu.distances(mode="all")),
         "distances_weighted": lambda: flat(g.distances(mode="out", weights=w)),
-        "distances_weighted_strength": lambda: flat(g.distances(
-            mode="out", weights=[1 / x for x in g.es["weight"]])),
+        "distances_weighted_strength": lambda: flat(strong.distances(
+            mode="out", weights=lengths)),
         "mean_distance": lambda: [gu.average_path_length(directed=True, unconn=True)],
         "mean_distance_all": lambda: [gu.average_path_length(directed=False, unconn=True)],
         "mean_distance_connected": lambda: [gu.average_path_length(directed=True, unconn=False)],
@@ -511,8 +607,8 @@ def compute(variant: str, spec: dict, fx):
         "closeness_in": lambda: g.closeness(mode="in", weights=None, normalized=True),
         "closeness_all": lambda: g.closeness(mode="all", weights=None, normalized=True),
         "closeness_weighted": lambda: g.closeness(mode="out", weights=w, normalized=True),
-        "closeness_weighted_strength": lambda: g.closeness(
-            mode="out", weights=[1 / x for x in g.es["weight"]], normalized=True),
+        "closeness_weighted_strength": lambda: strong.closeness(
+            mode="out", weights=lengths, normalized=True),
         "harmonic": lambda: g.harmonic_centrality(mode="out", weights=None, normalized=False),
         "harmonic_normalized": lambda: g.harmonic_centrality(mode="out", weights=None,
                                                              normalized=True),
@@ -527,6 +623,8 @@ def compute(variant: str, spec: dict, fx):
         "pagerank_personalized": lambda: g.personalized_pagerank(
             damping=0.85, weights=None, reset=node_rule("mod3plus1", n)),
         "pagerank_undirected": lambda: g.pagerank(damping=0.85, directed=False, weights=None),
+        # two calls: python-igraph has none that returns both vectors, and where the leading singular
+        # value is repeated the two need not belong together (the manifest's `pair: separate`)
         "hits_authorities": lambda: gu.authority_score(scale=True),
         "hits_hubs": lambda: gu.hub_score(scale=True),
         "assortativity_degree": lambda: [g.assortativity_degree(directed=True)],
@@ -565,7 +663,15 @@ def compute(variant: str, spec: dict, fx):
         "walks_ppr_push_weighted": lambda: personalized_pagerank(fx, 0.3, True),
         "dm_center_reachable": lambda: eccentric_nodes(fx, min),
         "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
-        "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
+        "dm_center_reachable_weighted": lambda: eccentric_nodes_weighted(fx, min),
+        "dm_periphery_reachable_weighted": lambda: eccentric_nodes_weighted(fx, max),
+        **{name: (lambda: betweenness_of_pairs(fx, e)) for name in (
+            "cx_bc_subset_nx", "cx_bc_subset_nx_normalized", "cx_bc_subset_nx_weighted", "cx_bc_sampled",
+            "cx_bc_sampled_raw", "cx_bc_sampled_endpoints", "cx_bc_sampled_weighted", "cx_ebc_sampled")},
+        **{name: (lambda: values_assortativity(fx, e)) for name in (
+            "assort_degree_subset", "assort_degree_subset_both_ends", "assort_numeric_subset",
+            "assort_numeric_subset_set_values")},
+        "cx_ebc_subset_nx": lambda: edge_betweenness_subset(fx),
         "automorphic_equivalence": lambda: automorphism_orbits(fx),
         **{name: (lambda: key_player(fx, e)) for name in (
             "kpp_distance_fragmentation_single", "kpp_distance_fragmentation_single_weighted",
@@ -593,10 +699,10 @@ def compute(variant: str, spec: dict, fx):
     # power_centrality (R binding only), assortativity_nominal(normalized =
     # False) (python-igraph 1.0.0 raises SystemError on the argument), and
     # eigenvector_centrality(directed = False) on a directed graph (raises
-    # InternalError "Invalid mode"). See docs/drafts/convention_atlas.md.
-    f = table.get(variant)
-    if f is None:
+    # InternalError "Invalid mode").
+    if variant not in table:
         return None
+    f = table[variant]
     if variant.startswith("hits_") and not hasattr(gu, "authority_score"):
         return None
     out = f()

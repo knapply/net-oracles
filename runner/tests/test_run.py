@@ -1,6 +1,7 @@
 import copy
 import glob
 import os
+import platform
 import shutil
 import signal
 import subprocess
@@ -9,6 +10,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 from runner import config, graphio, plan as pm, run as rm, schema, selftest, store as storemod
 
@@ -150,6 +152,8 @@ class RunTests(unittest.TestCase):
         n = ex.blob_getter()(r["value"]["blob"])[0]
         expect = {"PATH", "PYTHONPATH", "LC_ALL", "PYTHONHASHSEED", "PYTHONDONTWRITEBYTECODE", "PYTHONUNBUFFERED"}
         expect |= set(self.cfg["children"]["thread_vars"]["names"])
+        if platform.machine().lower() in ("x86_64", "amd64"):
+            expect |= set(self.cfg["children"].get("env_x86_64", {}))    # a BLAS kernel, when one is fixed
         if os.name == "nt":
             expect.add("SYSTEMROOT")                 # config.child_env: Windows processes need it
         if sys.platform == "darwin":
@@ -321,12 +325,49 @@ class ChildKillTests(unittest.TestCase):
         self.assertEqual(rm.group_stats(ch.pgid), (0, 0))
 
 
+    @unittest.skipUnless(os.path.isdir("/proc/self"), "the group is found in /proc on Linux only")
+    def test_the_machine_is_scanned_once_per_sampling_interval(self):
+        lim = dict(config.load()["limits"], sample_s=1000.0)
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        ch = rm.Child(["sh", "-c", "read x; sleep 100 & sleep 100 & wait"], {"PATH": "/usr/bin:/bin"}, d,
+                      os.path.join(d, "log"), lim, time.monotonic(), lambda c: None)
+        self.addCleanup(ch.kill)
+        self.assertGreater(ch.stats()[1], 0)
+        self.assertEqual(ch.members, [str(ch.pid)])
+        ch.proc.stdin.write(b"\n")
+        ch.proc.stdin.flush()
+        with mock.patch.object(rm.os, "listdir", side_effect=AssertionError("the machine was scanned again")):
+            alone = ch.stats()
+        self.assertGreater(alone[1], 0)
+        for _ in range(100):                    # the interval is over: the processes started since are counted
+            ch.scanned = time.monotonic() - 2000
+            got = ch.stats()
+            if len(ch.members) == 3 and got[1] > alone[1]:
+                break
+            time.sleep(0.05)
+        self.assertEqual(len(ch.members), 3)
+        self.assertGreater(got[1], alone[1])
+        ch.kill()                               # none of the known ones is left: it looks again, and finds none
+        for _ in range(100):
+            if ch.stats()[1] == 0:
+                break
+            time.sleep(0.05)
+        self.assertEqual(ch.stats()[1], 0)
+
+
 class SelftestTests(unittest.TestCase):
     def test_selftest_passes(self):
         out = subprocess.run([sys.executable, "-m", "runner", "selftest"], capture_output=True, text=True,
                              cwd=config.REPO)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         last = out.stdout.strip().splitlines()[-1]
+        if out.returncode == 3:
+            # the machine stayed too busy to grant the threads plant its CPUs: a refused measurement
+            # (the selftest says so and the workflows fail on it), not a result of this code
+            self.assertRegex(last, r"^plants \d+, flagged \d+, refused 1 \(machine busy\)")
+            self.assertNotIn("MISSED", out.stdout)
+            self.skipTest(next(ln for ln in out.stdout.splitlines() if "REFUSED" in ln))
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertRegex(last, r"^plants (\d+), flagged \1\b")
 
 

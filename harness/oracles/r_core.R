@@ -55,6 +55,17 @@ load_fixture <- function(name) {
     }
     m
   }, eval.env = fx, assign.env = fx)
+  # The number of parallel edges of each pair, a loop once: sna's degree adds up the cells.
+  delayedAssign("counts", {
+    counts <- matrix(0, meta$n, meta$n)
+    for (k in seq_len(nrow(e))) {
+      i <- e$from[k] + 1L
+      j <- e$to[k] + 1L
+      counts[i, j] <- counts[i, j] + 1
+      if (!meta$directed && i != j) counts[j, i] <- counts[j, i] + 1
+    }
+    counts
+  }, eval.env = fx, assign.env = fx)
   fx
 }
 
@@ -66,6 +77,11 @@ jsonlite_free_read <- function(path) {
        directed = get("directed") == "true",
        weighted = get("weighted") == "true")
 }
+
+# The network whose ties are strengths, without those of strength 0: a length 1 / 0 is infinite, so no shortest
+# path takes the tie, but igraph counts a path of infinite length as one (betweenness) and its end as reached
+# (closeness).
+strong_ties <- function(g) igraph::delete_edges(g, which(igraph::E(g)$weight == 0))
 
 igraph_values <- function(variant, g, meta) {
   directed <- meta$directed
@@ -83,23 +99,24 @@ igraph_values <- function(variant, g, meta) {
     betweenness_weighted = igraph::betweenness(g, directed = directed,
                                                weights = igraph::E(g)$weight,
                                                normalized = FALSE),
-    betweenness_weighted_strength = igraph::betweenness(g, directed = directed,
-                                                        weights = 1 / igraph::E(g)$weight,
-                                                        normalized = FALSE),
+    betweenness_weighted_strength = {
+      s <- strong_ties(g)
+      igraph::betweenness(s, directed = directed, weights = 1 / igraph::E(s)$weight, normalized = FALSE)
+    },
     triad_census = suppressWarnings(igraph::triad_census(g)),
     NULL
   )
 }
 
-sna_values <- function(variant, m, meta) {
+sna_values <- function(variant, m, counts, meta) {
   gmode <- if (meta$directed) "digraph" else "graph"
   switch(variant,
-    degree_all = sna::degree(m, gmode = gmode,
+    degree_all = sna::degree(counts, gmode = gmode,
                              cmode = if (meta$directed) "freeman" else "indegree"),
-    degree_all_noloops = sna::degree(m, gmode = gmode, diag = FALSE,
+    degree_all_noloops = sna::degree(counts, gmode = gmode, diag = FALSE,
                                      cmode = if (meta$directed) "freeman" else "indegree"),
-    degree_out = sna::degree(m, gmode = gmode, cmode = "outdegree"),
-    degree_in = sna::degree(m, gmode = gmode, cmode = "indegree"),
+    degree_out = sna::degree(counts, gmode = gmode, cmode = "outdegree"),
+    degree_in = sna::degree(counts, gmode = gmode, cmode = "indegree"),
     betweenness = sna::betweenness(m, gmode = gmode,
                                    cmode = if (meta$directed) "directed" else "undirected"),
     triad_census = if (meta$directed) drop(sna::triad.census(m, mode = "digraph")) else NULL,
@@ -113,4 +130,5 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
              igraph_values(variant, fx$g, fx$meta)
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
-           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m, fx$meta))
+           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m, fx$counts, fx$meta) else
+             decline("no nodes"))

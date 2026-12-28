@@ -1,0 +1,58 @@
+# A tool that gives no value for an entry while its script ran to its end (fuzz/triage.py, Silence).
+# A line says the condition under which the tool gives none, as narrowly as it is known: tags, conditions of fuzz/conditions.py, a least number
+# of nodes. A network that meets it and has a value makes the night fail (wide_lines); scripts/silences.py asks the tools at hand the same on
+# small networks. `sometimes` marks a line that no condition of the network can narrow: the search is out of time on some of them; their
+# number is pinned (pins.toml sometimes_silences). Where a script says itself why it gives no value, the line is in stops.tsv.
+tool	entry	when	min_n	reason
+*	*	null_graph	0	a network without nodes, read off the network itself: whether a tool writes an empty answer or none there is no matter of the measure
+boost	layout_random_properties	never	0	positions drawn at random from committed inputs, by a script of its own outside the lane (layout_random_boost_oracle.py)
+cdlib	modularity	edgeless	0	cdlib divides by the number of edges, 0
+gephi	eigenvector	sometimes	40	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
+gephi	eigenvector_undirected	sometimes	60	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
+gephi	eigenvector_weighted	sometimes	60	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
+gephi	louvain_quality	never	0	oracles/gephi_oracle.py leaves Louvain out on generated graphs: a draw that no seed fixes (F015), of a search that sometimes does not return (F016)
+gephi	louvain_quality_weighted	never	0	oracles/gephi_oracle.py leaves Louvain out on generated graphs: a draw that no seed fixes (F015), of a search that sometimes does not return (F016)
+gephi	pagerank	sometimes	100	Gephi's PageRank does not end on some graphs of more than 100 nodes at the epsilon asked for, 1e-14 (as on real_small_senate_month within 300 s); the driver gives it 20 s on a generated graph
+gephi	pagerank_undirected	sometimes	100	Gephi's PageRank does not end on some graphs of more than 100 nodes at the epsilon asked for, 1e-14 (as on real_small_senate_month within 300 s); the driver gives it 20 s on a generated graph
+gephi	pagerank_weighted	sometimes	100	Gephi's PageRank does not end on some graphs of more than 100 nodes at the epsilon asked for, 1e-14 (as on real_small_senate_month within 300 s); the driver gives it 20 s on a generated graph
+graphtool	closeness_weighted	reaches_at_0	0	a node whose distances to all it reaches are 0: their sum has no reciprocal, graph-tool gives Infinity, and the script writes nothing
+graspologic	modularity_weighted	weights_sum_to_0	0	the tool divides by the total weight, 0
+homophily	assortativity_nominal_undirected	edgeless,undirected	0	every one of them is read off homophily's table of ties by group (as_mixing_matrix), which it does not make without a tie
+homophily	ei_index	edgeless,undirected	0	every one of them is read off homophily's table of ties by group (as_mixing_matrix), which it does not make without a tie
+homophily	ei_index_group	edgeless,undirected	0	every one of them is read off homophily's table of ties by group (as_mixing_matrix), which it does not make without a tie
+homophily	ei_index_group_homophily	edgeless,undirected	0	every one of them is read off homophily's table of ties by group (as_mixing_matrix), which it does not make without a tie
+homophily	group_shares	edgeless,undirected	0	every one of them is read off homophily's table of ties by group (as_mixing_matrix), which it does not make without a tie
+homophily	mixing_matrix	edgeless,undirected	0	every one of them is read off homophily's table of ties by group (as_mixing_matrix), which it does not make without a tie
+homophily	mixing_matrix_nodes_in	edgeless	0	read off homophily's table of ties by group (as_mixing_matrix), which it does not make without a tie
+homophily	ei_index_node_homophily	one_node	0	a single node has no other to be tied to, and homophily gives its index no value
+jgrapht	gt_tsp_christofides_ratio		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	gt_tsp_exact_length		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	gt_tsp_exact_valid		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	gt_tsp_heuristics_bound		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	clique_number	degeneracy_over_60,undirected	0	the driver does not enumerate the cliques of a graph of degeneracy above 60 (up to (n - d) 3^(d / 3) of them)
+jgrapht	max_cliques	degeneracy_over_60,undirected	0	the driver does not enumerate the cliques of a graph of degeneracy above 60 (up to (n - d) 3^(d / 3) of them)
+networkx	hits_authorities_networkx	edgeless	0	without an arc the matrix is 0, NetworkX's iteration does not converge, and the script writes nothing
+networkx	hits_hubs_networkx	edgeless	0	without an arc the matrix is 0, NetworkX's iteration does not converge, and the script writes nothing
+networkx	katz	one_node	0	nx.katz_centrality_numpy fails on one node, whose solution it squeezes to a scalar: the script does not ask it
+networkx	katz_alpha_010	one_node	0	nx.katz_centrality_numpy fails on one node, whose solution it squeezes to a scalar: the script does not ask it
+networkx	katz_alpha_080_weighted	one_node	0	nx.katz_centrality_numpy fails on one node, whose solution it squeezes to a scalar: the script does not ask it
+networkx	katz_weighted	one_node	0	nx.katz_centrality_numpy fails on one node, whose solution it squeezes to a scalar: the script does not ask it
+networkx	pagerank_weighted	loops,undirected	0	NetworkX counts an undirected loop once, the entry twice: the script does not ask it
+networkx	rst_edge_freq	one_node	0	one node has the empty tree alone, no edge to count: the script asks for two nodes (trees_random_networkx_oracle.py usable)
+networkx	rst_edge_freq_weighted	one_node	0	one node has the empty tree alone, no edge to count: the script asks for two nodes (trees_random_networkx_oracle.py usable)
+networkx	rst_pair_freq	one_node	0	one node has the empty tree alone, no edge to count: the script asks for two nodes (trees_random_networkx_oracle.py usable)
+networkx	rst_pair_freq_weighted	one_node	0	one node has the empty tree alone, no edge to count: the script asks for two nodes (trees_random_networkx_oracle.py usable)
+networkx	rst_valid	one_node	0	one node has the empty tree alone, no edge to count: the script asks for two nodes (trees_random_networkx_oracle.py usable)
+networkx	rst_valid_weighted	one_node	0	one node has the empty tree alone, no edge to count: the script asks for two nodes (trees_random_networkx_oracle.py usable)
+pyigraph	gm_modularity_weighted	edges_sum_to_0	0	the modularity matrix is 0/0 and igraph writes infinities: the script writes nothing
+pyigraph	gmx_modularity_weighted	edges_sum_to_0	0	the modularity matrix is 0/0 and igraph writes infinities: the script writes nothing
+pyigraph	reciprocity	no_tie	0	the share of ties that are returned, of no tie between two nodes: 0/0, and the script writes nothing
+pyigraph	reciprocity_ratio	no_tie	0	the share of ties that are returned, of no tie between two nodes: 0/0, and the script writes nothing
+pyigraph	transitivity	no_two_paths	0	the share of connected triples that are closed, of no triple: 0/0, and the script writes nothing
+rustworkx	layout_random_properties	never	0	positions drawn at random from committed inputs, by a script of its own outside the lane (layout_random_rustworkx_oracle.py)
+signnet	pn_centrality	two_nodes,tie_weight_below_0	0	signnet solves with I - (P - 2 N) / (2 n - 2), on two nodes joined by a tie below 0 the matrix of ones, which has no inverse
+pyigraph	cx_bc_sampled_weighted	length_below_1e-9_of_a_distance	0	igraph takes two path lengths within 1e-10 of each other for equal: the script does not ask it where an edge is shorter than 1e-9 of the largest distance
+pyigraph	cx_bc_subset_nx_weighted	length_below_1e-9_of_a_distance	0	igraph takes two path lengths within 1e-10 of each other for equal: the script does not ask it where an edge is shorter than 1e-9 of the largest distance
+networkx	hits_authorities_networkx	sometimes	70	the two largest singular values lie close together (0.003% apart on a star of 730 nodes): NetworkX's 200,000 steps do not meet 1e-13, and the script writes nothing
+networkx	hits_hubs_networkx	sometimes	70	the two largest singular values lie close together (0.003% apart on a star of 730 nodes): NetworkX's 200,000 steps do not meet 1e-13, and the script writes nothing
+igraph	max_cliques_min3	sometimes	127	the maximal cliques of a dense graph fill the memory limit, and R ends before it can say so (as for max_cliques in stops.tsv)

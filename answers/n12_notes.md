@@ -43,8 +43,8 @@ Batch 2 (known-answer families):
 - `approximation_small_graphs` gains `ap_tw_min_degree_valid` (the three checks on the traced
   decompositions).
 - `degree_realization_traces`: `gen_havel_hakimi`, `gen_kleitman_wang` (every sequence traced;
-  NetworkX's Havel-Hakimi realizes two of the fifteen sequences differently, a tie rule, kept as
-  a plant).
+  NetworkX's Havel-Hakimi realizes two of the fifteen sequences differently. Since 24 December 2026
+  the answer is the property every realization has, not the edges of one).
 - `io_text_readings`: `io_dimacs`, `io_tsplib_explicit`.
 - `nx_communities_forced`: `nx_greedy_modularity`, `nx_greedy_modularity_res`,
   `nx_naive_greedy_exact`, `nx_label_propagation`, `nx_louvain_seeded` on graphs where the stopping

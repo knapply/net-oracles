@@ -110,6 +110,61 @@ class TestOldPacks(RepoCase):
                          refpack.sha((self.dist("d") / "refpack-2026.12.1.tar.zst").read_bytes()))
 
 
+class TestUnreferencedRows(RepoCase):
+    """From 2026.12.6 on a row that claims a comparison has its reference output."""
+    def plant(self, manifest):
+        (self.root / "harness/manifest/basic.yaml").write_text(manifest)
+        (self.root / "harness/golden/nx/g1/degree.csv").unlink()
+        return self.commit_all("planted")
+
+    def test_a_complete_pack_is_built_and_verified(self):
+        self.build("2026.12.6", "d")
+        rc, out = self.verify(self.dist("d") / "refpack-2026.12.6.tar.zst")
+        self.assertEqual(rc, 0, out)
+
+    def test_each_class_without_its_output_is_refused(self):
+        for block in ("{}", "{compare: ge}", "{differs_on: [g1]}", "{pending_on: [g1]}"):
+            with self.subTest(block):
+                (self.root / "harness/golden/nx/g1/degree.csv").write_text("1\n")
+                c = self.plant(f"degree:\n  oracles:\n    nx: {block}\n")
+                with self.assertRaisesRegex(SystemExit, "refused.*1 value, bound or documented rows.*g1/degree/nx"):
+                    self.build("2026.12.6", "d", commit=c)
+                self.assertFalse((self.dist("d") / "refpack-2026.12.6.tar.zst").exists())
+
+    def test_a_declared_undefined_row_needs_none(self):
+        c = self.plant("degree:\n  oracles:\n    nx: {undefined_on: [g1]}\n")
+        self.assertEqual(self.build("2026.12.6", "d", commit=c)["rows_by_class"]["undefined"], 1)
+
+    def test_earlier_versions_are_built_as_they_were(self):
+        c = self.plant("degree:\n  oracles:\n    nx: {}\n")
+        self.build("2026.12.5", "d", commit=c)
+        rc, out = self.verify(self.dist("d") / "refpack-2026.12.5.tar.zst", c)
+        self.assertEqual(rc, 0, out)
+
+    def test_a_comparison_pack_with_a_lost_output_is_still_built(self):
+        c = self.plant("degree:\n  oracles:\n    nx: {}\n")
+        self.assertEqual(self.build("regenerated", "d", commit=c)["rows"], 1)
+
+    def test_verify_fails_a_pack_built_without_the_refusal(self):
+        c = self.plant("degree:\n  oracles:\n    nx: {}\n")
+        kept, refpack.unreferenced_problem = refpack.unreferenced_problem, lambda rs: None
+        try:
+            self.build("2026.12.6", "d", commit=c)
+        finally:
+            refpack.unreferenced_problem = kept
+        rc, out = self.verify(self.dist("d") / "refpack-2026.12.6.tar.zst", c)
+        self.assertEqual(rc, 1)
+        self.assertIn("have no reference output: g1/degree/nx", out)
+
+    def test_a_row_over_the_size_limit_is_no_row_of_a_real_small_network(self):
+        files = {f"fixtures/{g}/{f}": t.encode() for g in ("g1", "real_small_x") for f, t in
+                 (("meta.json", '{"directed": false, "n": 3}'), ("edges.csv", "source,target\n0,1\n1,2\n"))}
+        for limit, want in ((1, ["g1/degree/nx"]), (2, ["g1/degree/nx", "real_small_x/degree/nx"])):
+            files["manifest/a.yaml"] = f"degree:\n  oracles:\n    nx: {{size_limit: {{edges: {limit}}}}}\n".encode()
+            self.assertEqual([r["id"] for r in refpack.rows(files, True)], want)
+            self.assertEqual(len(refpack.rows(files)), 2)
+
+
 class TestRunnerAsset(RepoCase):
     def test_layout_and_pack_fields(self):
         r = self.build("2026.12.2", "d")
@@ -209,6 +264,30 @@ class TestRunnerAsset(RepoCase):
         with self.assertRaises(SystemExit) as e:
             self.build("2026.12.2", "d", commit=bare)
         self.assertIn("no runner/ tree", str(e.exception))
+
+    def listed(self, *names):
+        (self.root / "runner/asset_files.txt").write_text("# why\n" + "".join(n + "\n" for n in names))
+        sh(self.root, "git", "add", "-A")
+        return self.commit_all("a list")
+
+    def test_the_files_a_commit_lists_beside_its_runner(self):
+        (self.root / "harness/lists.tsv").write_text("a\n")
+        commit = self.listed("harness/lists.tsv")
+        self.build("2026.12.2", "d", commit=commit)
+        p = self.dist("d") / "refpack-2026.12.2.tar.zst"
+        run = refpack.read_tar_zst(self.dist("d") / "runner-2026.12.2.tar.zst")
+        self.assertEqual(run["harness/lists.tsv"], b"a\n")
+        self.assertEqual(json.loads(run["RUNNER.json"])["paths"], [*refpack.RUNNER_PATHS, "harness/lists.tsv"])
+        self.assertEqual([k for k in run if k.startswith("harness/")], ["harness/lists.tsv"])
+        for c in (None, commit):
+            rc, out = self.verify(p, c)
+            self.assertEqual(rc, 0, out)
+
+    def test_a_listed_file_that_is_not_there_is_refused(self):
+        commit = self.listed("harness/lists.tsv")
+        with self.assertRaises(SystemExit) as e:
+            self.build("2026.12.2", "d", commit=commit)
+        self.assertIn("names harness/lists.tsv, which the commit does not have", str(e.exception))
 
     def test_version_key(self):
         self.assertTrue(refpack.has_runner("2026.12.2"))

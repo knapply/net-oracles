@@ -1,0 +1,15 @@
+{
+  "n": 5,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "fuzz small 20261230384 power_law"
+}

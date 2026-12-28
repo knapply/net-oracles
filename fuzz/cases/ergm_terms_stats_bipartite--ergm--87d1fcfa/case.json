@@ -1,0 +1,8 @@
+{
+ "also": [
+  "ergm_terms_change_sums_bipartite"
+ ],
+ "class": "convention",
+ "entry": "ergm_terms_stats_bipartite",
+ "tool": "ergm"
+}

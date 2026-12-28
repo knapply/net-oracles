@@ -1,81 +1,160 @@
 {
  "schema": 1,
  "pack": {
-  "tag": "2026.12.4",
-  "commit": "86e9e1b97cda5f7022b6a31b0c57c36786b3c92c",
-  "refpack_sha256": "b8cb405c574c82fee22eac05936d454499fcd043a97a13b92d7774e831a3745a"
+  "tag": "2026.12.6",
+  "commit": "a1fe373767bf903c74e77894cb7de0c542e21bec",
+  "refpack_sha256": "b353dad6f15af13118d8b634917984a68511939cb78deefc114d91c7d77bc683"
  },
- "known_keys_sha256": "4f5cdc10ff1a225970eb9277b81e6c71375b746c572e8695b058cafee64eee44",
+ "fixtures": 41,
+ "fixtures_not_judged": [],
+ "known_keys_sha256": "4572b50ba62452f458792449104a1bbd19d0f57c2cf867ba570b770311ebfcc3",
  "pairs": {
-  "agree": 49979,
-  "bound": 85,
-  "constant": 944,
-  "documented": 2612,
-  "known": 1,
-  "vacuous": 1071,
-  "value_vs_undefined": 11
+  "agree": 111054,
+  "agree_no_value": 2313,
+  "bound": 315,
+  "constant": 2899,
+  "documented": 8284,
+  "no_value": 34,
+  "other_unjudged": 766,
+  "vacuous": 2145,
+  "value_vs_undefined": 250
  },
  "units": {
-  "agree": 26933,
-  "alone": 3825,
-  "bound": 103,
-  "constant": 623,
-  "convention": 851,
-  "defect": 1,
-  "outside": 42,
-  "unconfirmed": 1,
-  "undefined": 3869,
-  "undefined_valued": 125,
-  "vacuous": 725
+  "agree": 52335,
+  "agree_no_value": 1646,
+  "alone": 1562,
+  "bound": 389,
+  "constant": 2288,
+  "convention": 3233,
+  "no_value": 51,
+  "one_source": 4904,
+  "outside": 25,
+  "unconfirmed": 30,
+  "undefined": 9238,
+  "undefined_valued": 36,
+  "vacuous": 1290
  },
- "required": 54703,
- "judged": 54703,
- "stale_waivers": [],
+ "required": 128060,
+ "judged": 128060,
+ "stale_waivers": [
+  "davis_twomode/fast_greedy/networkx",
+  "gnp_und_dense/fast_greedy/networkx",
+  "path10/fast_greedy/networkx",
+  "path10/fast_greedy_resolution/networkx",
+  "real_small_activsg200/louvain_quality_weighted/gephi",
+  "real_small_senate_month/cx_cfb_approx/networkx",
+  "real_small_senate_month/cx_cfb_raw/networkx",
+  "real_small_senate_month/cx_cfb_subset/networkx",
+  "real_small_senate_month/cx_cfb_subset_nx/networkx",
+  "real_small_senate_month/cx_ecfb_raw/networkx",
+  "southern_women/fast_greedy/networkx",
+  "uniform_weights/fast_greedy/networkx",
+  "uniform_weights/fast_greedy_resolution/networkx",
+  "uniform_weights/fast_greedy_weighted/networkx",
+  "weighted_und/fast_greedy_resolution/networkx",
+  "weighted_und/fast_greedy_weighted/networkx"
+ ],
  "canaries": [
   {
+   "canary": "both_none",
+   "row": "complete5_dir/ap_densest/definition~networkx",
+   "expect": "agree_no_value",
+   "outcome": "agree_no_value",
+   "ok": true
+  },
+  {
+   "canary": "both_none_alone",
+   "row": "complete5_dir/bicomponents/igraph~networkit",
+   "expect": "no_value",
+   "outcome": "no_value",
+   "ok": true
+  },
+  {
+   "canary": "bound_far",
+   "row": "complete5_dir/ap_large_clique_size/definition~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "constant_far",
+   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "documented_far",
+   "row": "complete5_dir/max_cliques/definition~jgrapht",
+   "expect": "documented",
+   "outcome": "documented",
+   "ok": true
+  },
+  {
    "canary": "drop",
-   "row": "complete5_dir/automorphic_equivalence/definition~nauty",
+   "row": "complete5_dir/ap_dominating_set/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   },
   {
    "canary": "far",
-   "row": "complete5_dir/assort_attribute/definition~networkx",
+   "row": "complete5_dir/ap_densest/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   },
   {
    "canary": "nan",
-   "row": "complete5_dir/automorphic_equivalence/definition~nauty",
+   "row": "complete5_dir/ap_dominating_set/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   },
   {
    "canary": "near",
-   "row": "complete5_dir/assort_attribute/definition~networkx",
+   "row": "complete5_dir/ap_densest/definition~networkx",
    "expect": "agree",
    "outcome": "agree",
    "ok": true
   },
   {
    "canary": "ulp",
-   "row": "complete5_dir/automorphic_equivalence/definition~nauty",
+   "row": "complete5_dir/ap_dominating_set/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "declared",
+   "row": "complete5_dir/ergm_terms_change_sums_directed_contested/definition~ergm",
+   "expect": "documented",
+   "outcome": "documented",
+   "ok": true
+  },
+  {
+   "canary": "undeclared",
+   "row": "complete5_dir/ergm_terms_change_sums_directed_contested/definition~ergm",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "no_reading",
+   "row": "complete5_dir/ergm_terms_change_sums_directed_contested/definition~ergm",
+   "expect": "untested",
+   "outcome": "untested",
    "ok": true
   }
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "51f684c112f232cd9f892820202c619f20e139638a9f7c4b1c1eecf1ddde4d8d",
-   "lines": 54703
+   "sha256": "e43c20b964ed6ef249baafa6d9d3c0763db9f672641a130ae36f1fedc8a9b6d4",
+   "lines": 128060
   },
   "units.csv": {
-   "sha256": "a416cf9023b0d70f149e01b300cb07c954029ccb31029bf8007e68d9697ab171",
-   "lines": 37098
+   "sha256": "fd17467facf0220ebb113480d815c1e7be6f948a713fab1380ab7fc4416a9274",
+   "lines": 77027
   }
  }
 }

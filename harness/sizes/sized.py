@@ -8,7 +8,8 @@ pack per (oracle, fixture): golden-sized/<oracle>/<fixture>.json.gz,
     {"oracle": ..., "fixture": ..., "version": "networkx 3.x",
      "entries": {<entry>: <value record>, ...},
      "skipped": {<entry>: <reason>, ...},
-     "carried": {<entry>: <why no run recomputes it>, ...}}
+     "carried": {<entry>: <why no run recomputes it>, ...},
+     "graph_sha256": <the network the values were computed on (graph_digest)>}
 
 `carried` is present only where an update kept committed values that its run could not
 write (scripts/oracle_jobs.py carry_over): those values are not of the pack's `version`.
@@ -27,11 +28,17 @@ group, null for NaN), and for a longer one a summary (`{"summary": {...}}`):
     idx, val  SAMPLE entries at seeded positions (sample_indices(n)): the
               positions depend only on n, so another implementation's vector
               is sampled at the same places
-    sha       SHA-256 of the canonical text of the vector (kind "int" and
-              "tuple" only)
-    proj      kind "float" or "int": {"b", "k", "dot"}, the seeded random projections of the
-              finite values in 64 blocks of positions (see projections)
+    sha       SHA-256 of the canonical text of the vector (kind "int", and
+              "tuple" where every finite member is a whole number; NaN and
+              infinities are spelled out in the text, so an unreachable pair
+              does not take the hash from a distance matrix)
+    proj      {"b", "k", "dot"}, the seeded random projections of the
+              finite values in 64 blocks of positions (see projections); for
+              kind "tuple", of the members of every group laid end to end
     nonfin    SHA-256 of the positions and kinds of NaN and infinities
+    members, lens   kind "tuple": the number of members of all groups, and the
+              SHA-256 of the sizes of the groups in order (with nan, pinf, ninf
+              counted over the members; q, top, min and max are not kept)
 
 Comparison (summary_agree): length, kind-independent counts, and the
 sampled entries within the entry's tolerance; the sum, extremes, order
@@ -43,8 +50,12 @@ partitions, and clique lists are then compared exactly in full. A
 floating-point vector above FULL_MAX is also held element by element at the
 row's tolerance by `proj` and `nonfin` (a vector that agrees elementwise
 always passes; values at the wrong positions, or an error beyond the
-tolerance by more than a block of positions, fail). A summary written before
-`proj` has none and is judged by the statistics and the sample only.
+tolerance by more than a block of positions, fail). A vector of groups is
+bound row by row in the same way: the sizes of all groups by `lens`, and
+every member by the hash where the comparison is exact, by `proj` and
+`nonfin` over the members where it has a tolerance. A summary written before
+`proj` (or, for groups, before `lens`) has none and is judged by the
+statistics and the sample only.
 """
 
 from __future__ import annotations
@@ -85,6 +96,10 @@ _limits = None
 # entry (a script error: a run_sized.py group that records one fails); `plan`, the pair
 # was not run by this job (time budget) or is no longer planned. A reason of no known
 # shape is a script error, so a new kind of failure cannot pass unclassified.
+# A pair whose script ran to its end, wrote nothing and gave no reason (run_sized.decline).
+UNEXPLAINED = "unexplained: the oracle script wrote no value for this input and gave no reason"
+# What packs written before the reason was recorded say of such a pair (golden_audit.py sized fails on it).
+BARE = "declined: the oracle script wrote no value for this input"
 SKIP_STATES = (
     ("no result within", "size"),
     ("out of memory", "size"),
@@ -92,6 +107,8 @@ SKIP_STATES = (
     ("declined", "tool"),
     ("tool error", "tool"),
     ("script error", "script"),
+    ("unexplained", "script"),
+    ("no one answer", "plan"),
     ("not attempted", "plan"),
     ("not planned", "plan"),
     ("not computed on the pinned source file", "plan"),
@@ -125,6 +142,18 @@ def cost_class(params: dict) -> str | None:
     return lim["fns"].get(params["fn"])
 
 
+def no_one_answer(spec: dict, meta: dict) -> str | None:
+    """Why the entry has no one answer on the network of `meta`, whatever the tool, or None. The small
+    corpus lists such fixtures by name (undefined_on, held to runner/hits_spectrum.py); here the rule is
+    read from the network. HITS (`uniqueness: hits`): on an undirected bipartite network with edges every
+    component gives two blocks, one the transpose of the other, so the leading singular value is repeated
+    and the vector a tool returns follows its start and the machine's rounding."""
+    if (spec.get("uniqueness") == "hits" and not meta["directed"] and meta["m"]
+            and "bipartite" in meta.get("tags", [])):
+        return "no one answer: the leading singular value of an undirected bipartite network is repeated"
+    return None
+
+
 def measure(kind: str, n: int, m: int) -> float:
     return {"n_plus_m": n + m, "nm": n * m, "n": n}[kind]
 
@@ -153,11 +182,14 @@ def admitted(oracle: str, spec: dict, ospec: dict, n: int, m: int, tier: str) ->
 
 
 def oracle_name(script: Path) -> str | None:
-    """The oracle a Python oracle script writes (None for R scripts, which
-    serve several)."""
+    """The oracle a Python oracle script writes (None for R scripts, which serve several): its
+    `# oracle-entries:` line, its ORACLE (communities_pyigraph_oracle.py writes pyigraph), or
+    else its name."""
     import re
-    head = "\n".join(script.read_text().splitlines()[:10])
-    m = re.search(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)\s*$", head, re.M)
+    text = script.read_text()
+    head = "\n".join(text.splitlines()[:10])
+    m = (re.search(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)(?:\s+in((?:\s+[A-Za-z0-9_.-]+)+))?\s*$", head, re.M)
+         or re.search(r"^ORACLE\s*=\s*[\"']([A-Za-z0-9_.-]+)[\"']", text, re.M))
     if m:
         return m.group(1)
     stem = script.stem.removesuffix("_oracle")
@@ -191,14 +223,26 @@ def summarize(vals: list, proj: bool = True) -> dict:
     n = len(vals)
     if any(isinstance(v, tuple) for v in vals):
         tl = [_tup(v) for v in vals]
-        flat = [x for t in tl for x in t if x == x and not math.isinf(x)]
+        members = [x for t in tl for x in t]
+        flat = [x for x in members if x == x and not math.isinf(x)]
         idx = sample_indices(n)
-        s = {"n": n, "kind": "tuple", "members": sum(len(t) for t in tl),
+        s = {"n": n, "kind": "tuple", "members": len(members),
+             "nan": sum(1 for x in members if x != x),
+             "pinf": sum(1 for x in members if x == math.inf),
+             "ninf": sum(1 for x in members if x == -math.inf),
              "sum": math.fsum(flat), "sumabs": math.fsum(abs(x) for x in flat),
              "idx": idx, "len": [len(tl[i]) for i in idx],
-             "val": [list(tl[i][:ROW_CAP]) for i in idx]}
-        if len(flat) == s["members"] and all(x.is_integer() for x in flat):
+             "val": [list(tl[i][:ROW_CAP]) for i in idx],
+             "lens": hashlib.sha256(" ".join(str(len(t)) for t in tl).encode()).hexdigest()}
+        # whole numbers, with NaN and infinities spelled out in the canonical text (an unreachable
+        # pair in a distance matrix does not take the hash away from every other row)
+        if all(x.is_integer() for x in flat):
             s["sha"] = hashlib.sha256(_text(tl).encode()).hexdigest()
+        if proj and members:
+            s["proj"] = {"b": min(PROJ_BLOCKS, len(members)), "k": PROJ_K, "dot": projections(members)}
+            nf = nonfinite_sha(members)
+            if nf:
+                s["nonfin"] = nf
         return s
     fin = [v for v in vals if v == v and not math.isinf(v)]
     s = {"n": n, "nan": sum(1 for v in vals if v != v),
@@ -303,7 +347,7 @@ def nonfinite_sha(vals):
     return hashlib.sha256("\n".join(out).encode()).hexdigest() if out else None
 
 
-def proj_agree(ours, theirs, rel, abs_):
+def proj_agree(ours, theirs, rel, abs_, what="positions"):
     """(ok, detail): the projections of the vector `ours` against the summary's, within the row's
     tolerance (see above)."""
     if not 0 <= rel < 1:
@@ -317,7 +361,7 @@ def proj_agree(ours, theirs, rel, abs_):
         allow = abs_ * w + rel * (s + abs_ * w) / (1 - rel) + PROJ_ROUND * s
         if abs(d - t) > allow:
             blk = k // PROJ_K
-            return False, (f"positions {blk * size} to {min(len(ours), (blk + 1) * size) - 1}: projection "
+            return False, (f"{what} {blk * size} to {min(len(ours), (blk + 1) * size) - 1}: projection "
                            f"{k % PROJ_K} is {d!r} against {t!r}, further than the tolerance allows "
                            f"({allow:.3g}) (summary, element by element)")
     return True, ""
@@ -345,22 +389,37 @@ def summary_agree(ours: list, theirs: dict, rel: float, abs_: float,
             return False, "one side is a vector of groups, the other of numbers"
         if mine["members"] != theirs["members"]:
             return False, f"group members {mine['members']} vs {theirs['members']}"
+        for k in ("nan", "pinf", "ninf"):
+            if k in theirs and mine[k] != theirs[k]:
+                return False, f"{k} count {mine[k]} vs {theirs[k]}"
+        sample = list(zip(theirs["idx"], mine["val"], theirs["val"], mine["len"], theirs["len"]))
+        if "lens" in theirs and mine["lens"] != theirs["lens"]:
+            for i, a, b, la, lb in sample:
+                if la != lb:
+                    return False, f"index {i}: ours {a!r}, oracle {b!r}"
+            return False, "group sizes differ (hash)"
         if exact and "sha" in mine and "sha" in theirs:
             if mine["sha"] == theirs["sha"]:
                 return True, ""
-            for i, a, b, la, lb in zip(theirs["idx"], mine["val"], theirs["val"], mine["len"],
-                                       theirs["len"]):
+            for i, a, b, la, lb in sample:
                 if a != b or la != lb:
                     return False, f"index {i}: ours {a!r}, oracle {b!r}"
             return False, "groups differ (hash)"
+        # (a summary written before `lens` has no hash when its groups hold an infinity)
+        if exact and "lens" in theirs and ("sha" in mine) != ("sha" in theirs):
+            return False, "groups of whole numbers on one side only (exact)"
         nm = mine["members"]
         if abs(mine["sum"] - theirs["sum"]) > abs_ * nm + rel * max(mine["sumabs"], theirs["sumabs"]):
             return False, f"sum {mine['sum']!r} vs {theirs['sum']!r}"
-        for i, a, b, la, lb in zip(theirs["idx"], mine["val"], theirs["val"], mine["len"],
-                                   theirs["len"]):
+        for i, a, b, la, lb in sample:
             if la != lb or len(a) != len(b) or not all(
                     (x != x and y != y) or _close(x, y, rel, abs_) for x, y in zip(a, b)):
                 return False, f"index {i}: ours {a!r}, oracle {b!r}"
+        if "proj" in theirs:
+            flat = [x for t in ours for x in _tup(t)]
+            if nonfinite_sha(flat) != theirs.get("nonfin"):
+                return False, "the positions of NaN or infinite group members differ"
+            return proj_agree(flat, theirs, rel, abs_, "group members")
         return True, ""
     for k in ("nan", "pinf", "ninf"):
         if mine[k] != theirs[k]:
@@ -466,16 +525,21 @@ def graph_digest(n, directed, weighted, edges_csv):
 
 
 def write_pack(oracle: str, fixture: str, version: str, entries: dict, skipped: dict,
-               root: Path | None = None, source_sha256: str | None = None) -> Path:
+               root: Path | None = None, source_sha256: str | None = None,
+               graph_sha256: str | None = None) -> Path:
     """`source_sha256`: for a real network, the sha256 of the pinned source file the values were
     computed on (meta.json `source_sha256`); the judge refuses a pack that does not name the
-    pin. Generated fixtures have none."""
+    pin. Generated fixtures have none. `graph_sha256`: the network the values were computed on
+    (graph_digest), generated or real; scripts/provenance.py check holds it to
+    generated.lock.tsv and sources.lock.json."""
     p = pack_path(oracle, fixture, root)
     p.parent.mkdir(parents=True, exist_ok=True)
     rec = {"oracle": oracle, "fixture": fixture, "version": version,
            "entries": entries, "skipped": skipped}
     if source_sha256:
         rec["source_sha256"] = source_sha256
+    if graph_sha256:
+        rec["graph_sha256"] = graph_sha256
     blob = json.dumps(rec, separators=(",", ":"), allow_nan=True)
     with open(p, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0,
                                              compresslevel=9) as gz:
@@ -483,10 +547,15 @@ def write_pack(oracle: str, fixture: str, version: str, entries: dict, skipped: 
     return p
 
 
-def stale(pack: dict | None, source_sha: str | None) -> bool:
+def stale(pack: dict | None, source_sha: str | None, graph_sha: str | None = None) -> bool:
     """A pack of a real network computed on another file than the pinned one (or on none
-    recorded): its values must not be kept or extended."""
-    return bool(pack) and bool(source_sha) and pack.get("source_sha256") != source_sha
+    recorded), or one that names another graph (graph_sha256): its values must not be kept or
+    extended."""
+    if not pack:
+        return False
+    if graph_sha and pack.get("graph_sha256", graph_sha) != graph_sha:
+        return True
+    return bool(source_sha) and pack.get("source_sha256") != source_sha
 
 
 _cache: dict[tuple[str, str], dict | None] = {}

@@ -39,7 +39,7 @@ contact, so a walk from i to j is either that contact or goes round through the 
 same time), which no rule here lets it gain from. Node 6 reaches nothing and nothing reaches it;
 the two triangles never meet. Matrices are written row by row, row = origin, column = destination,
 49 numbers; inf marks no walk (-inf for a latest departure, the maximum over no walk)."""
-verified_by = ["worked by hand from the contact table; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the contact table; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

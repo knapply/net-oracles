@@ -68,6 +68,54 @@ class Audit(unittest.TestCase):
         self.assertEqual(ga.unwritten(self.root, ENTRIES, FIXTURES, {stale}, lambda p: "reason"), [])
         self.assertNotIn(orphan, ga.unwritten(self.root, ENTRIES, FIXTURES, set()))   # orphans are the other check
 
+    def test_an_update_run_is_audited_less_what_the_scripts_it_left_out_last_wrote(self):
+        """The plants, one for each way to be wrong: a file of a script that ran and wrote nothing; a file that its script,
+        now left out, did not write either when it last ran; and none for a file the left-out script did write then,
+        whatever area its entry stands in."""
+        import json
+        d = self.root / "artifacts" / "oracles-x"
+        d.mkdir(parents=True)
+        (d / "report-x.json").write_text(json.dumps({"results": [
+            {"script": "a.py", "status": "unchanged"}, {"script": "b.py", "status": "ran (1s)"},
+            {"script": "c.py", "status": "unchanged"}, {"script": "c.py", "status": "ran (2s)"}]}))
+        self.assertEqual(ga.left_out(d.parent), {"a.py"})
+        at = "harness/golden/{}/karate/{}.csv".format
+        owner = {at("ergm", "density"): ["a.py"], at("ergm", "gone"): ["a.py"], at("ergm", "norun"): ["a.py"],
+                 at("igraph", "density"): ["b.py"], at("gt", "density"): ["a.py", "b.py"], at("gt", "girth"): ["a.py", "b.py"],
+                 "harness/golden/gt/path5/girth.csv": ["a.py", "b.py"]}
+        listing = {at("ergm", "density"): ("x", "7/r", "9/r"), at("ergm", "gone"): ("x", "8/r", "-"),
+                   at("ergm", "norun"): ("x", "-", "-"), at("igraph", "density"): ("x", "7/r", "9/r"),
+                   at("gt", "density"): ("x", "9/g", "-"), at("gt", "girth"): ("x", "7/g", "-"),
+                   "harness/golden/gt/path5/girth.csv": ("x", "8/g", "-"), "harness/golden/ergm/VERSION": ("x", "9/r", "-")}
+        due, unsure = ga.still_due(listing, owner.__getitem__, {"a.py"})
+        shared = {at("gt", "density"), "harness/golden/gt/path5/girth.csv"}
+        self.assertEqual(due, {at("ergm", "density")} | shared)
+        self.assertEqual(unsure, shared)
+
+    def test_every_value_was_written_when_its_script_last_ran(self):
+        """With every script left out, no committed value is older than its script's last run, but for the areas whose
+        scripts stay with the candidates; and r_ergm.R is known for its values outside its own areas."""
+        import oracle_jobs
+        import reproduce
+        import value_trail
+        scripts, areas = value_trail.script_areas(ga.ROOT), oracle_jobs.entry_areas()
+        if not areas:
+            self.skipTest("no PyYAML")
+        listing = value_trail.read_listing(ga.ROOT)
+        across = value_trail.across_areas(ga.ROOT, oracle_jobs.entries())
+
+        def owners(path):
+            c = path.split("/")
+            return value_trail.scripts_of(c[2], c[4].split(".")[0], scripts, areas, across)
+        due, _ = ga.still_due(listing, owners, set(scripts))
+        old = [p for p in listing if p.startswith("harness/golden/") and p.count("/") == 4 and p not in due
+               and (p.split("/")[2], areas.get(p.split("/")[4].split(".")[0])) not in reproduce.KEPT_WITH_CANDIDATES]
+        self.assertEqual(old[:5], [])
+        self.assertEqual(owners("harness/golden/ergm/karate/density.csv"), ["r_ergm.R"])
+        # written from outside its area: with the area alone the run of that script made 294 files of the other one old
+        self.assertIn("communities_networkx_oracle.py", owners("harness/golden/networkx/karate/louvain_modularity.csv"))
+        self.assertEqual(owners("harness/golden/networkx/karate/clique_number.csv"), ["subgroups_networkx_oracle.py"])
+
     METAS = {"karate": {"directed": False, "weighted": False, "tags": []},
              "path5": {"directed": True, "weighted": True, "tags": ["loops"]}}
 
@@ -94,6 +142,42 @@ class Audit(unittest.TestCase):
         stale = ga.check_missing(self.root, entries, self.METAS, {gone: "r", ("igraph", "karate", "degree_all"): "r"})
         self.assertEqual(len(stale), 1)
         self.assertIn("remove the line", stale[0])
+
+    def test_a_value_outside_the_range_of_its_measure_is_refused(self):
+        """The plant: a normalized diversity of 3.8 from a negative weight, committed and read by nobody
+        until a reader noticed."""
+        entries = {"diversity": {"oracles": {"definition": {}, "igraph": {"differs_on": ["path5"]}}}}
+        ranges = {"diversity": (0.0, 1.0, "a normalized entropy")}
+        for o in ("definition", "igraph"):
+            for f in self.METAS:
+                self.put(o, f, "diversity.csv")
+        bad = self.root / "harness/golden/definition/karate/diversity.csv"
+        bad.write_text("value\n0.5\nnan\n1\n")
+        self.assertEqual(ga.range_problems(self.root, entries, self.METAS, ranges), [])
+        bad.write_text("value\n0.5\n3.8\n-2\n")
+        out = ga.range_problems(self.root, entries, self.METAS, ranges)
+        self.assertEqual(len(out), 1)
+        self.assertIn("definition/karate/diversity.csv: 2 of 3 values outside [0, 1]", out[0])
+        entries["diversity"]["oracles"]["definition"] = {"undefined_on": ["karate"]}
+        self.assertEqual(ga.range_problems(self.root, entries, self.METAS, ranges), [])
+        self.assertIn("no measure gone", ga.range_problems(self.root, entries, self.METAS, {"gone": (0, 1, "r")})[0])
+
+    def test_a_reference_beneath_its_absolute_tolerance_is_reported(self):
+        """1e-12 judged to 1e-8 lets 0 pass; the error of a calculation whose right value another side has as 0 does not
+        count, nor a rounding of 0, nor a vector with one number above the tolerance."""
+        entries = {"least": {"applies_to": "any", "tolerance": {"rel": 1e-8, "abs": 1e-8}, "oracles": {"definition": {}, "boost": {}}}}
+        d, b = (self.root / "harness" / "golden" / o / "karate" / "least.csv" for o in ("definition", "boost"))
+        for p in (d, b):
+            p.parent.mkdir(parents=True, exist_ok=True)
+        for mine, theirs, found in (("9.8e-13", "9.7e-13", 2), ("9.8e-13", "0", 1), ("2e-9", "0", 0), ("1e-16", "2e-9", 1), ("1e-9\n0.5", "1e-9\n0.5", 0)):
+            d.write_text(f"value\n{mine}\n")
+            b.write_text(f"value\n{theirs}\n")
+            out = ga.beneath_problems(self.root, entries, self.METAS)
+            self.assertEqual(len(out), found, (mine, theirs, out))
+        self.assertEqual(ga.beneath_problems(self.root, entries, self.METAS, {"least"}), [])
+        entries["least"]["tolerance"]["abs"] = 1e-300
+        d.write_text("value\n9.8e-13\n")
+        self.assertEqual(ga.beneath_problems(self.root, entries, self.METAS), [])
 
     def test_a_real_small_network_over_an_oracle_size_limit_is_not_planned(self):
         """size_limit keeps an oracle off a real small network over it (harness/common.py
@@ -160,6 +244,49 @@ class Audit(unittest.TestCase):
         self.assertIn("no manifest entry", ga.check_constant(self.root, ok, set(), {"gen_valid": one})[0])
         (self.root / self.put("networkx", "karate", "gen_answer.csv")).write_text("value\n0 1\n1 2\n")
         self.assertIn("besides pair", ga.check_constant(self.root, ok, set(), {"gen_answer": one, "gen_valid": one})[0])
+
+    def test_a_constant_is_found_by_number_and_through_markers(self):
+        """The plants: `1` beside `1.0`, and a -1 on some fixtures or in one cell, hid a constant."""
+        def write(name, *bodies):
+            for i, b in enumerate(bodies):
+                d = self.root / "harness" / "golden" / ("a" if i % 2 else "b") / f"g{i}"
+                d.mkdir(parents=True, exist_ok=True)
+                (d / f"{name}.csv").write_text("value\n" + b)
+        write("numbers", "1\n1\n", "1.0\n1\n", "1\n1\n")
+        write("marked", "1\n", "-1\n", "1\n", "NA\n", "1\n")
+        write("cell", "1\n-1\n", "1\n2\n", "1\n2\n")
+        write("few", "1\n", "-1\n", "-1\n", "1\n")          # two numbers are too few to say
+        write("varies", "1\n", "-1\n", "1\n", "2\n")
+        write("lengths", "1\n", "1\n1\n", "1\n")
+        found = ga.constant(self.root)
+        self.assertEqual({k: found.get(k) for k in ("numbers", "marked", "cell", "few", "varies", "lengths")},
+                         {"numbers": ("1.0;1", 3), "marked": ("1", 3), "cell": ("1;2", 3),
+                          "few": None, "varies": None, "lengths": None})
+
+    def test_an_answer_without_a_value_everywhere_is_refused(self):
+        """The plants: a candidate that answers NA on every network, against the references that hold an
+        answer on few networks or on none; and the list that says what refuses it, with a line gone, a check
+        named on a network without an answer, and an entry whose references hold one."""
+        _jobs, entries, _fx = ga._live()
+        metas = ga.small_metas(ga.ROOT)
+        text = (ga.ROOT / ga.UNANSWERED).read_text()
+        found = ga.unanswered(ga.ROOT, entries, metas)
+        self.assertEqual(ga.unanswered_problems(entries, metas, text, found), [])
+        self.assertEqual(set(found), {"nxs_cd_index_delta0", "st_asteroidal", "st_tsp"})
+        for k, networks in {"st_asteroidal": ("karate", "davis_twomode"), "st_tsp": ("complete6", "karate"),
+                            "st_embedding": ("florentine", "star8"), "pl_embedding": ("florentine", "star8")}.items():
+            for f in networks:
+                self.assertTrue(ga.marker_refused(ga.ROOT, entries[k], f, metas[f]), (k, f))
+        for k in ("st_embedding", "pl_embedding"):          # and the one network whose rotation is forced
+            self.assertEqual((ga.ROOT / "harness/golden/definition/pair" / f"{k}.csv").read_text().split()[-4:],
+                             ["1", "1", "1", "0"])
+        self.assertEqual(ga.marker_refused(ga.ROOT, entries["st_asteroidal"], "path10", metas["path10"]), "")
+        gone = "".join(ln for ln in text.splitlines(True) if not ln.startswith("st_tsp\t"))
+        for planted, says in ((gone, "st_tsp: none of its"), (text.replace("\tkarate\t", "\tpath10\t"), "no check refuses"),
+                              (text + "degree\ttheorem\t-\tthe degree has no value on any network of the corpus\n",
+                               "a reference of degree holds an answer")):
+            bad = ga.unanswered_problems(entries, metas, planted, found)
+            self.assertEqual((len(bad), says in bad[0]), (1, True), bad)
 
     def test_the_repository_lists_every_constant_reference(self):
         _oj, entries, _ = ga._live()
@@ -251,6 +378,15 @@ class NonNumbers(unittest.TestCase):
             self.assertIn(p, bad[0])
             self.assertIn("in-band marker", bad[0])
 
+    def test_a_reference_of_nothing_but_minus_ones_must_say_what_it_is(self):
+        """The plant: a script that writes -1 for "no answer", in one cell or one per node."""
+        for body in ("-1\n", "-1\n-1\n-1\n", "-1 -1\n"):
+            p = self.put("networkx", "plain", body)
+            bad = self.problems()
+            self.assertEqual(len(bad), 1, body)
+            self.assertIn(p, bad[0])
+        self.assertEqual(self.problems({("networkx", "plain", -1.0): ("a correlation", "not a marker")}), [])
+
     def test_a_listed_marker_passes_and_a_stale_line_fails(self):
         self.put("networkx", "plain", "-999\n")
         listed = {("networkx", "plain", -999.0): ("NaN", "not migrated")}
@@ -283,6 +419,106 @@ class NonNumbers(unittest.TestCase):
     def test_the_committed_tree_passes(self):
         entries, fixtures = ga._live()[1:]
         self.assertEqual(ga.nonnumber_problems(ga.ROOT, entries, ga.load_inband(ga.ROOT / ga.INBAND)), [])
+
+
+
+class SizedTest(unittest.TestCase):
+    def pack(self, root: Path, skipped: dict, carried: dict | None = None) -> None:
+        import gzip
+        import json
+        d = root / "harness" / "golden-sized" / "t"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "mid_x.json.gz").write_bytes(gzip.compress(json.dumps(
+            {"oracle": "t", "fixture": "mid_x", "entries": {"v": {}}, "skipped": skipped,
+             **({"carried": carried} if carried else {})}).encode()))
+
+    def test_planted_pairs_without_a_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.pack(root, {"a": "declined: t_oracle.py cell: if messy", "b": "no result within 180 s",
+                             "c": "rejected by the tool: no", "p": "not planned: undefined_on lists the input"})
+            bad, n = ga.sized_problems(root, {})
+            self.assertEqual((bad, n["tool"], n["size"], n["plan"]), ([], 2, 1, 1))
+            for why in ("declined: the oracle script wrote no value for this input", "declined", "declined: ",
+                        "unexplained: the oracle script wrote no value for this input and gave no reason",
+                        "script error: boom", "tool error: boom", "something new"):
+                self.pack(root, {"a": why})
+                self.assertEqual(len(ga.sized_problems(root, {})[0]), 1, why)
+
+    def test_a_bare_decline_needs_its_line_and_the_manifest(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.pack(root, {"a": "declined: the oracle script wrote no value for this input"})
+            line, named = {("t", "mid_x", "a"): "why"}, {"undefined_on": ["mid_x"]}
+            self.assertEqual(len(ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}})[0]), 1)     # the manifest's word alone
+            for block, k in ((named, 0), ({"undefined_on": ["mid_y"]}, 1), ({"undefined_when": ["directed"]}, 1), ({}, 1)):
+                bad, n = ga.sized_problems(root, {}, {"a": {"oracles": {"t": block}}}, line)
+                self.assertEqual((len(bad), n["plan"]), (2 * k, 1 - k), block)      # unexplained, and a stale line
+            self.pack(root, {"a": "unexplained: the oracle script wrote no value for this input and gave no reason"})
+            self.assertEqual(len(ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}}, line)[0]), 2)
+            self.pack(root, {"a": "not planned: undefined_on lists the input"})
+            self.assertIn("lower BARE_PIN", ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}}, line)[0][0])
+
+    def test_a_planted_non_number_fails_until_the_entry_declares_it(self):
+        import gzip
+        import json
+        summary = {"n": 9, "nan": 0, "pinf": 0, "ninf": 0, "min": 1.0, "max": 2.0}
+        plants = [({"summary": summary}, set()), ({"full": [1.0, [2.0, 3.0]]}, set()),
+                  ({"summary": dict(summary, ninf=9)}, {"-inf"}), ({"summary": dict(summary, pinf=1)}, {"inf"}),
+                  ({"summary": dict(summary, nan=1)}, {"nan"}), ({"summary": dict(summary, nan=1)}, {"NA"}),
+                  ({"full": [1.0, None]}, {"nan"}), ({"full": [1.0, [2.0, float("-inf")]]}, {"-inf"}),
+                  ({"full": [float("inf")]}, {"inf"})]
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            f = root / "harness" / "golden-sized" / "t" / "mid_x.json.gz"
+            f.parent.mkdir(parents=True)
+
+            def problems(rec, declared):
+                f.write_bytes(gzip.compress(json.dumps(
+                    {"oracle": "t", "fixture": "mid_x", "entries": {"v": rec}, "skipped": {}}).encode()))
+                return ga.sized_nonnumbers(root, {"v": {"non_numbers": sorted(declared)}})
+            for rec, words in plants:
+                self.assertEqual(problems(rec, words), ([], 1), rec)
+                self.assertEqual(len(problems(rec, ())[0]), len(words), rec)
+                others = {"nan", "inf", "-inf", "NA"} - words - ({"nan", "NA"} if words & {"nan", "NA"} else set())
+                self.assertEqual(len(problems(rec, others)[0]), len(words), rec)      # another word is no excuse
+            for rec in ({"full": [1.0, -999.0]}, {"summary": dict(summary, min=-1e9)}):
+                self.assertIn("in-band", problems(rec, ())[0][0])
+
+    def test_a_kept_value_must_be_listed_and_a_stale_line_goes(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.pack(root, {}, {"v": "kept from the committed pack, not recomputed: slow"})
+            self.assertEqual(len(ga.sized_problems(root, {})[0]), 1)
+            listed = {("t", "mid_x", "v"): "slow"}
+            self.assertEqual(ga.sized_problems(root, listed)[0], [])
+            self.pack(root, {})
+            self.assertIn("delete the line", ga.sized_problems(root, listed)[0][0])
+
+
+class ExitStatus(unittest.TestCase):
+    """The command's status is its own finding: 0 without a problem, 1 with one (a branch that falls
+    through to the usage text ends with 2, which reads as a wrong call)."""
+
+    def status(self, cmd: str, **found) -> int:
+        import contextlib
+        import io
+        from unittest import mock
+        with mock.patch.multiple(ga, _live=lambda: (None, {"e": {}}, {}), small_metas=lambda root: {}, **found), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return ga.main([cmd])
+
+    def test_ranges(self):
+        for bad in ([], ["a planted value outside its range"]):
+            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: bad, beneath_problems=lambda *a: []), len(bad))
+            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: [], beneath_problems=lambda *a: bad), len(bad))
+
+    def test_sized(self):
+        n = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}
+        for bad in ([], ["a planted pair without a reason"]):
+            self.assertEqual(self.status("sized", load_carried=lambda p: {}, sized_problems=lambda *a: (bad, n), BARE_PIN=0), len(bad))
+        for pin in (1, 2):      # a list shorter than its pin is a problem too
+            self.assertEqual(self.status("sized", load_carried=lambda p: {}, sized_problems=lambda *a: ([], n), BARE_PIN=pin), 1)
 
 
 if __name__ == "__main__":

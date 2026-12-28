@@ -5,25 +5,13 @@
 #
 #   Rscript oracles/r_centiserve.R
 #
-# Requires centiserve, igraph, and yaml; exits with status 3 without centiserve.
+# Requires centiserve, igraph, yaml, and expm (for communibet()), all installed from tools/locks/r.txt;
+# exits with status 3 without centiserve or expm.
 # Fixtures are passed as igraph graphs with parallel edges and loops kept;
 # the manifest records where centiserve reads them differently.
 
-# communibet() needs the expm package, which the runner image may lack: try a
-# private library for this run, and leave that measure out when it fails.
-if (!requireNamespace("expm", quietly = TRUE)) {
-  lib <- file.path(tempdir(), "rlib")
-  dir.create(lib, showWarnings = FALSE)
-  tryCatch(utils::install.packages("expm", lib = lib, repos = "https://cloud.r-project.org",
-                                   quiet = TRUE),
-           error = function(err) message("expm: install failed: ", conditionMessage(err)),
-           warning = function(w) message("expm: install warning: ", conditionMessage(w)))
-  .libPaths(c(lib, .libPaths()))
-  if (!requireNamespace("expm", quietly = TRUE)) message("expm is not available")
-}
-
-if (!requireNamespace("centiserve", quietly = TRUE)) {
-  cat("centiserve is not installed; no centiserve golden files written.\n")
+if (!requireNamespace("centiserve", quietly = TRUE) || !requireNamespace("expm", quietly = TRUE)) {
+  cat("centiserve or expm is not installed; no centiserve golden files written.\n")
   quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 
@@ -47,6 +35,7 @@ environment(communibet_shimmed) <- list2env(
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
 source(file.path(root, "oracles", "r_lib", "declared.R"))   # declared_skip: the real small networks
+source(file.path(root, "oracles", "r_lib", "radius.R"))     # spectral_radius: the parameter of Katz and Bonacich
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 
@@ -173,12 +162,16 @@ run_oracle <- function(oracle, version, compute) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) ||
           declared_skip(spec, oracle, name, fixtures_dir)) next
+      said$why <- NULL
       v <- tryCatch(suppressWarnings(compute(variant, spec, fx)), error = function(err) {
         errors <<- errors + 1L
-        message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
+        refused_line(oracle, variant, name, err)
         NULL
       })
-      if (is.null(v)) next
+      if (is.null(v)) {
+        declined_line(oracle, variant, name)
+        next
+      }
       write_values(oracle, name, variant, v)
       count <- count + 1L
     }
@@ -191,11 +184,9 @@ run_oracle <- function(oracle, version, compute) {
 
 # ---- end of shared plumbing ---------------------------------------------
 
-lambda_max <- function(m) if (length(m)) max(Mod(eigen(m, only.values = TRUE)$values)) else 0
-
 compute <- function(variant, spec, fx) {
   e <- spec$params
-  if (fx$n < 2) return(NULL)
+  if (fx$n < 2) return(decline("fewer than two nodes"))
   w <- isTRUE(e$weighted)
   g <- as_igraph(fx, weighted = w)
   wts <- if (w) igraph::E(g)$weight else NULL
@@ -214,7 +205,7 @@ compute <- function(variant, spec, fx) {
     katz = if (identical(e$loops, "ignore") && !isTRUE(e$normalized) && is.null(e$beta) &&
                identical(e$mode, "in") && !w) {
       m <- adjacency(fx, loops = FALSE)
-      lam <- lambda_max(m)
+      lam <- spectral_radius(m)
       alpha <- if (lam > 0) e$alpha_fraction / lam else e$alpha_fraction
       centiserve::katzcent(igraph::simplify(g, remove.multiple = FALSE, remove.loops = TRUE),
                            alpha = alpha)

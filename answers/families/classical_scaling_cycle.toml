@@ -1,0 +1,32 @@
+# Known answers: the stress of classical scaling of a cycle, where the coordinates are free to rotate
+# and the stress is not. Format: answers/README.md.
+
+[family]
+id = "classical_scaling_cycle"
+title = "Stress of the two-dimensional classical scaling of the 7-cycle"
+area = "roles"
+measure = "Kruskal stress-1 of classical scaling in two dimensions (classical_mds_stress)"
+covers = ["a repeated eigenvalue whose whole eigenspace is kept", "a directed cycle read as undirected"]
+source = """Torgerson (1952), Multidimensional scaling: I. Theory and method, Psychometrika 17 (coordinates from
+the leading eigenvectors of B = -1/2 J D^2 J); Kruskal (1964), Multidimensional scaling by optimizing goodness of
+fit to a nonmetric hypothesis, Psychometrika 29 (stress). No published example uses this graph."""
+method = """The hop distances of a cycle form a circulant matrix, so B has the discrete Fourier vectors as
+eigenvectors and the solution is a regular polygon, worked in closed form without the oracle's code."""
+verified_by = ["worked in closed form (cosines and sines of multiples of 2 pi / 7)"]
+signed_by = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "classical_mds_stress"
+derivation = """Node i is at distance 1, 2, 3, 3, 2, 1 from i + 1, ..., i + 6. With t = 2 pi / 7 the eigenvalue of B
+for frequency 1, and equally for 6, is -(cos t + 4 cos 2t + 9 cos 3t) = 8.375313745088; it is the largest
+and the next is 0.409698066074, so both of its dimensions are kept. They place the nodes on a regular
+heptagon of radius r = sqrt(2 * 8.375313745088 / 7) = 1.546915247941; any other basis only turns it. Its
+chords 2 r sin(pi j / 7) are 1.342362743749, 2.418854083100 and 3.016261705994 for the distances 1, 2, 3, seven
+pairs each, so the stress is sqrt((0.342362743749^2 + 0.418854083100^2 + 0.016261705994^2) /
+(1.342362743749^2 + 2.418854083100^2 + 3.016261705994^2)) = 0.132237791582."""
+value = 0.13223779158206764
+[[case.plant]]
+why = "divided by the sum of the squared input distances instead of the fitted ones"
+value = 0.14464622712924938

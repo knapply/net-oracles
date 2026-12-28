@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "eigenvector_weighted_networkx",
+ "group": "C54",
+ "tool": "graphblas"
+}

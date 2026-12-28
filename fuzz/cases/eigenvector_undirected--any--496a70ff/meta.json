@@ -1,0 +1,18 @@
+{
+  "n": 6,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "integer_weights",
+    "isolates",
+    "no_two_paths",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "s014_mutual of the fuzz of seed 20261225000: two pairs with one leading eigenvalue"
+}

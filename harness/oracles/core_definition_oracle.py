@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Golden values computed directly from textbook definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate or the
-other oracles. It is deliberately slow and simple, so it only runs on small
+This oracle shares no code or algorithmic strategy with the other
+oracles. It is deliberately slow and simple, so it only runs on small
 fixtures. For betweenness it evaluates Freeman's definition (Freeman 1977)
 over all ordered pairs, counting shortest paths with exact rational
 arithmetic. Parallel edges count as distinct paths, which arbitrates between
-the igraph and NetworkX conventions on multigraphs.
+the igraph and NetworkX conventions on multigraphs. With an edge of length 0
+or below the paths are listed one by one (listed_paths): a path visits no node twice.
 
     python3 oracles/core_definition_oracle.py
 """
@@ -14,15 +15,21 @@ the igraph and NetworkX conventions on multigraphs.
 from __future__ import annotations
 
 import heapq
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, closes_negative_cycle  # noqa: E402
+import exact_lengths  # noqa: E402
+import listed_paths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
+MOST_BITS_IN_ALL = 2 ** 29      # of the whole numbers that hold the distances of all pairs: 64 MB
 AREA = None
 MAX_NODES = 200
 
@@ -48,8 +55,8 @@ def shortest(adj, s):
     """Exact distances and path counts from s (parallel arcs count)."""
     n = len(adj)
     dist = [None] * n
-    dist[s] = Fraction(0)
-    heap = [(Fraction(0), s)]
+    dist[s] = 0
+    heap = [(0, s)]
     done = [False] * n
     order = []
     while heap:
@@ -72,24 +79,52 @@ def shortest(adj, s):
     return dist, sigma
 
 
-def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) -> list[float]:
+def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) -> list[float] | None:
+    if weighted and strength and any(w < 0 for w in fx.weights):
+        return unit.nothing("a strength below 0: 1 / w is no length")
+    if weighted and closes_negative_cycle(fx.n, list(zip(fx.src, fx.tgt)), fx.directed, fx.weights):
+        return unit.nothing("a cycle of negative length: no shortest path")  # round a cycle of negative length every walk has a shorter one
     adj = arcs(fx, weighted, strength)
     n = fx.n
-    table = [shortest(adj, s) for s in range(n)]
+    # in whole numbers of one unit: the same comparisons, sooner
+    unit_length = exact_lengths.scale_of((length for row in adj for _, length in row),
+                                         most=max(exact_lengths.MOST_BITS, MOST_BITS_IN_ALL // max(n * n, 1)))
+    adj = [[(b, exact_lengths.whole(length, unit_length)) for b, length in row] for row in adj]
+    listed = any(length <= 0 for row in adj for _, length in row)
+    # Dijkstra's search settles nodes by distance, which a length below 0 upsets: those by Floyd-Warshall
+    table = ([(d, None) for d in exact_lengths.distances(n, [(a, b, w) for a in range(n) for b, w in adj[a]])]
+             if listed else [shortest(adj, s) for s in range(n)])
     bc = [Fraction(0)] * n
-    for s in range(n):
+    if listed:
+        ones, budget = [[(b, w, 1) for b, w in row] for row in adj], [listed_paths.MAX_STEPS]
+        try:
+            for s in range(n):
+                count, through = listed_paths.from_source(n, ones, table[s][0], s, budget)
+                for t in range(n):
+                    for v, k in through[t].items():
+                        if isinstance(v, int):
+                            bc[v] += Fraction(k, count[t])
+        except listed_paths.TooMany:
+            raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one") from None
+    paths: list = [{} for _ in range(n)]      # by node: {number of paths of a pair: those through the node}, summed
+    # A node far from lying between a pair is told in double precision; those near it are compared exactly.
+    near = np.array([[math.inf if d is None else float(d / unit_length) for d in row] for row, _ in table]).reshape(n, n)
+    for s in range(0 if listed else n):
         ds, ss = table[s]
-        for t in range(n):
-            if t == s or ds[t] is None:
+        with np.errstate(invalid="ignore"):
+            between = near[s][:, None] + near - near[s] <= 1e-9 * near[s]
+        for v, t in np.argwhere(between).tolist():
+            if v == s or t in (s, v):
                 continue
-            for v in range(n):
-                if v in (s, t) or ds[v] is None:
-                    continue
-                dv, sv = table[v]
-                if dv[t] is not None and ds[v] + dv[t] == ds[t]:
-                    bc[v] += Fraction(ss[v] * sv[t], ss[t])
+            dv, sv = table[v]
+            if ds[v] + dv[t] == ds[t]:
+                paths[v][ss[t]] = paths[v].get(ss[t], 0) + ss[v] * sv[t]
+    for v in range(n):
+        bc[v] += sum(Fraction(through, count) for count, through in paths[v].items())
     scale = Fraction(1) if fx.directed else Fraction(1, 2)
-    if normalized and n > 2:
+    if normalized:
+        if n < 3:
+            return [math.nan] * n       # 0 / 0: no pair of other nodes to lie between
         pairs = (n - 1) * (n - 2)
         scale *= Fraction(1, pairs) if fx.directed else Fraction(2, pairs)
     return [float(b * scale) for b in bc]
@@ -174,12 +209,13 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     e = spec["params"]
     if e["fn"] == "betweenness":
         values = betweenness(fx, e["weighted"], e["normalized"],
                              e.get("weights_as") == "strength")
+        if values is None:
+            raise unit.Declined("a negative weight: no shortest paths")
     elif e["fn"] == "degree":
         values = degree(fx, e["mode"], e["loops"])
     elif e["fn"] == "triad_census":

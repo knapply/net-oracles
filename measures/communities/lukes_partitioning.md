@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 ## Definition {#concept-definition}
 
-Lukes tree partitioning. Entries grouped here: Lukes.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Lukes tree partitioning (Lukes 1974)</strong> <span class="applies">applies to: tree</span></p><div class="formula">\[\max_{\mathcal P}\sum_{e\text{ inside a cluster}}c_e\quad\text{s.t. }\sum_{v\in P}w_v\le M\ \ \forall P\in\mathcal P\]</div><p class="formula-where">Partition a tree into connected clusters of weight at most \(M\) so that the total weight of the edges kept inside clusters is maximal; solved exactly by dynamic programming on the tree. Defined for trees; the optimum value is unique, the partition need not be.</p></div>
 
@@ -34,21 +34,35 @@ Lukes tree partitioning. Entries grouped here: Lukes.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Two nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lukes1974efficient](../../references.html#lukes1974efficient) Lukes, J.A. (1974) Efficient Algorithm for the Partitioning of Trees. *IBM Journal of Research and Development*, 18(3), 217–224. doi:10.1147/rd.183.0217
+
 ## Lukes {#cnx_lukes}
 
 Measure id: `cnx_lukes`. Original family: Communities.
 
-**Definition.** Lukes.
+<p><strong>Definition.</strong> The partition (edges inside clusters and whether every cluster respects the size limit) of a tree with at most \(M\) nodes per cluster, unit node weights.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>lukes_partitioning</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>lukes_partitioning</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>nx_lukes_partitioning</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_lukes_partitioning</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if every cluster has at most 3 nodes); -1 if not a tree</code></td><td>NetworkX 3.7 fails with a KeyError on a tree of one node</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_lukes_partitioning</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if every cluster has at most 3 nodes); NA where NetworkX raises NotATree ('lukes_partitioning works only on trees') or finds no node</code></td><td>NetworkX 3.7 fails with a KeyError on a tree of one node</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/community_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/community_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>nx_lukes_partitioning</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/community_nx_networkx_oracle.py">community_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/nx_lukes_partitioning.csv">karate</a></td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

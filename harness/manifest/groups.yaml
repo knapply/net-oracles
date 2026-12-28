@@ -1,9 +1,9 @@
 # Cohesive subsets (bicomponents, n-cliques, n-clans, k-plexes, lambda
 # sets, factions), community partitions (Girvan-Newman, leading
 # eigenvector, greedy modularity), and topography (core-periphery,
-# compactness, small-world inputs). Format: see ../README.md.
+# compactness, small-world inputs). Format: see ../../README.md.
 #
-# Undefined results (NaN, or a candidate error for an input the method does
+# Undefined results (NaN, or an error for an input the method does
 # not accept, such as a core-periphery fit of a network whose ties are all
 # equal) are written as nan by every oracle (reference format 2:
 # ../../README.md, "Reference files").
@@ -22,18 +22,7 @@ bicomponents:
     igraph:
       call: "igraph::biconnected_components(simplify(as_undirected(g)))$components"
     networkit:
-      call: "nk.components.BiconnectedComponents(G simple).getComponents()"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_state_migration]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
-        Real small networks: these seven are directed; the script runs NetworKit's
-        BiconnectedComponents, an undirected algorithm, on undirected input only.
+      call: "nk.components.BiconnectedComponents(G simple).getComponents(); a directed network enters as its undirected reading"
 
 n_cliques_2:
   params: {fn: n_cliques, n: 2, min_size: 0}
@@ -55,7 +44,7 @@ n_cliques_2:
         no exact answer is written.
 
     networkx:
-      call: "nx.find_cliques on the graph joining nodes at distance <= 2 (single_source_shortest_path_length, cutoff 2)"
+      call: "nx.find_cliques(nx.power(G, 2)), the maximal cliques of the square of the network"
     pyigraph:
       call: "Graph.maximal_cliques() of the graph joining nodes at distance <= 2 (Graph.neighborhood, order 2), undirected simple reading (pyigraph_oracle.py)"
 
@@ -86,7 +75,7 @@ n_cliques_3_min4:
         26 s, state_migration 13 s), so no exact answer is written.
 
     networkx:
-      call: "nx.find_cliques on the distance-3 power graph, keeping cliques of at least 4"
+      call: "nx.find_cliques(nx.power(G, 3)), the maximal cliques of the cube of the network, those of at least 4"
     pyigraph:
       call: "Graph.maximal_cliques(min = 4) of the graph joining nodes at distance <= 3 (Graph.neighborhood, order 3), undirected simple reading (pyigraph_oracle.py)"
 
@@ -113,7 +102,7 @@ n_clans_2:
         written.
 
     networkx:
-      call: "2-cliques whose induced subgraph is connected with nx.diameter <= 2"
+      call: "2-cliques, nx.find_cliques(nx.power(G, 2)), whose induced subgraph is connected with nx.diameter <= 2"
     pyigraph:
       call: "Graph.maximal_cliques() of the distance-2 graph, kept when the induced subgraph is connected with Graph.diameter() <= 2 (pyigraph_oracle.py)"
 
@@ -189,12 +178,9 @@ lambda_sets:
     definition:
       call: "classes of connectivity >= k, each checked against the definition of a lambda set"
     networkx:
-      call: "classes of nx.edge_connectivity >= k with at least two members, for every k >= 1"
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
-        grows exponentially or with a high power of the size), and it did not finish within
-        90 s in a measured run on this network, so it is not computed here.
+      call: "nx.k_edge_components(G, k) with at least two members, for every k >= 1 until none is left"
+    igraph:
+      call: "the classes of igraph::edge_connectivity(g, source = u, target = v) >= k on simplify(as_undirected(g)), for every k >= 1, those with at least two members (r_groups.R)"
 
 factions_errors_k2:
   params: {fn: factions_errors, k: 2}
@@ -212,10 +198,9 @@ factions_errors_k2:
                      twomode_random, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search is limited to 200,000 partitions, so networks
-        above 17 nodes are skipped (the candidate's tabu search is validated on
-        the smaller fixtures, whose optimum is known exactly); single_node
-        has no partition into 2 groups (the candidate reports an error, written
-        as -1 by the runner, but the oracle writes nothing)
+        above 17 nodes are skipped (the smaller fixtures have an optimum
+        known exactly); single_node
+        has no partition into 2 groups 
     stats:
       call: "fewest mismatches over every partition into 2 non-empty groups, every labelling enumerated in R (r_groups.R)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
@@ -246,8 +231,8 @@ factions_errors_k3:
                      uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search is limited to 200,000 partitions, so networks
-        above 17 nodes are skipped (the candidate's tabu search is validated on
-        the smaller fixtures, whose optimum is known exactly); pair and
+        above 17 nodes are skipped (the smaller fixtures have an optimum
+        known exactly); pair and
         single_node have no partition into 3 groups
     stats:
       call: "fewest mismatches over every partition into 3 non-empty groups, every labelling enumerated in R (r_groups.R)"
@@ -268,7 +253,7 @@ factions_correlation_k2:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "largest correlation with the ideal pattern over every partition into 2 non-empty groups"
+      call: "largest correlation with the ideal pattern over every partition into 2 non-empty groups; no value where the ties, or the ideal pattern of every partition, do not vary (0 / 0)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, multi_loops_dir, multi_loops_und,
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
@@ -278,8 +263,8 @@ factions_correlation_k2:
                      twomode_random, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search is limited to 200,000 partitions, so networks
-        above 17 nodes are skipped (the candidate's tabu search is validated on
-        the smaller fixtures, whose optimum is known exactly); single_node
+        above 17 nodes are skipped (the smaller fixtures have an optimum
+        known exactly); single_node
         has no partition into 2 groups
     stats:
       call: "largest stats::cor with the ideal pattern over every partition into 2 non-empty groups, every labelling enumerated in R (r_groups.R)"
@@ -296,11 +281,12 @@ factions_correlation_k2:
 girvan_newman:
   non_numbers: [nan]
   params: {fn: girvan_newman}
+  uniqueness: girvan_newman    # any run of the division, whichever of the tied edges goes first, gives an answer
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "edge betweenness from distance tables, the candidate's tie rule, exact modularity of each component partition"
+      call: "edge betweenness from distance tables, the first of equally central edges removed (a choice of this harness), exact modularity of each component partition; no value without an edge (0 / 0)"
       undefined_on: [gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und,
         real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
@@ -319,21 +305,16 @@ girvan_newman:
         90 s in a measured run on this network, so it is not computed here.
     igraph:
       call: "max(modularity(cluster_edge_betweenness(simplify(g), weights = NULL)))"
-      differs_when: [symmetric_nodes]
-      reason: >-
-        Edges of exactly equal betweenness (symmetric positions) are removed
-        in a different order, igraph by its own rule, the candidate by edge
-        index, so the dendrograms and their best levels can differ.
 
 girvan_newman_membership:
-  non_numbers: [NA]
   params: {fn: girvan_newman, output: membership}
+  uniqueness: girvan_newman    # another run of the division, by the choice among tied edges, is not wrong
   applies_to: undirected
   compare: partition
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the component partition of highest modularity, with the candidate's tie rule"
+      call: "the component partition of highest modularity, the first where several have it, with the first of equally central edges removed (both choices of this harness)"
       undefined_on: [gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und,
         real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
@@ -343,95 +324,139 @@ girvan_newman_membership:
         on senate_month, above the script's 30,000,000).
 
     networkx:
-      call: "the first partition of highest modularity among the components and the partitions of nx.community.girvan_newman(simple graph)"
-      undefined_on: [real_small_senate_month]
+      call: "the first partition of highest modularity, compared as fractions, among the components and the partitions of nx.community.girvan_newman(simple graph)"
+      undefined_on: [kite, path10, twomode_weighted, real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
+        On kite, path10, twomode_weighted and activsg200 the partition is not uniquely defined: at
+        some step several edges have the same largest betweenness, Girvan and Newman
+        (cond-mat/0210146) remove one of them at random, and another draw ends at another partition
+        (scripts/tests/test_tie_choices.py tries them on the small ones; on activsg200 igraph
+        reaches two partitions as the nodes are renumbered), and NetworkX removes the first in its
+        own order. The definition's row judges a partition there (runner/equal_divisions.py).
         senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
-      differs_when: [edgeless]
-      reason: >-
-        Without edges: the candidate returns no membership level for the null
-        graph and the singletons otherwise, the NetworkX oracle no value (NA) for
-        the empty level.
+        Without edges nx.community.girvan_newman has no level to yield, so there is no partition to
+        read; the definition's is the one there is, into single nodes.
+      undefined_when: [edgeless]
+    igraph:
+      call: "membership(cluster_edge_betweenness(simplify(g), weights = NA, directed = FALSE)): igraph's level of highest modularity"
+      undefined_on: [kite, path10, twomode_weighted, real_small_activsg200]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        On the four listed networks the partition is not uniquely defined, as said for NetworkX:
+        igraph removes a tied edge by its own rule. Without edges there is no edge to remove and
+        no level to choose; the oracle script does not call igraph there.
+      note: >-
+        Edges of exactly equal betweenness can lead to different partitions: igraph removes one by its
+        own rule, the definition the first. runner/equal_divisions.py takes either as right. On every
+        fixture kept here igraph's partition is NetworkX's, and igraph gives the same one under 20
+        renumberings of the nodes (the four networks the definition does not reach included:
+        gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und; 4 on senate_month, where igraph
+        alone answers).
 
 
 leading_eigen:
   non_numbers: [nan]
   params: {fn: leading_eigen, weighted: false}
+  uniqueness: leading_eigen
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Newman (2006) with numpy.linalg.eigh on each generalized modularity matrix"
-      undefined_on: [kite, two_triangles_isolate]
-      undefined_reason: >-
-        the leading eigenvalue of a generalized modularity matrix met on the
-        way is degenerate (the network has a symmetry), so the eigenvector,
-        and the division, are not unique
+      call: "Newman (2006) with numpy.linalg.eigh on each generalized modularity matrix; no value without an edge (0 / 0)"
 
     igraph:
-      call: "modularity of igraph::cluster_leading_eigen(g) with the weight attribute removed"
-      undefined_on: [kite, two_triangles_isolate]
-      undefined_when: [loops, multi_edges, edge_case]
+      call: "modularity of igraph::cluster_leading_eigen(g, start = rep(1, n)) with the weight attribute removed"
+      note: >-
+        igraph's default is another procedure on a disconnected network. Without `start` igraph begins
+        from the connected components, where Newman (2006) divides the whole network first; `start` puts
+        every node in one community, so the two sides run one method. A call with the default can end in
+        another division, of higher or lower modularity: 0.2531 against 0.1790 on the 8 nodes 0-3, 0-5,
+        0-6, 1-2, 3-4, 3-5, 3-6, 4-6, 5-7, and it puts each node without ties in a group of its own (14
+        groups against 9 on gnp_und_sparse, the modularity the same). On a connected network the two
+        starts are one. scripts/tests/test_leading_division.py holds both statements.
+      undefined_on: [kite, two_triangles_isolate, large_messy_und_int_200k]
       undefined_reason: >-
-        kite and two_triangles_isolate have a degenerate leading eigenvalue
-        (see the definition oracle), so the division is not unique; igraph's
-        ARPACK-based routine is not run on multigraphs, networks with
-        self-loops, or trivial networks, where its conventions for loops and
-        its convergence are not those documented here
-      differs_when: [disconnected]
-      differs_on: [mid_plc_und_5000, mid_plc_und_real_3000]
-      reason: >-
-        On a disconnected network the leading eigenvector of a division's
-        modularity matrix can be degenerate (components with equal
-        eigenvalues, zero components for isolated nodes), and the definition
-        oracle declines; igraph's ARPACK vector and the candidate's then split
-        differently.
-        On the two sized power-law networks the modularities differ by 5e-7
-        (0.356872 against 0.356871): the division is decided by the signs of
-        eigenvector entries, and the entries below the solvers' stopping
-        tolerances are assigned differently (about one low-degree node).
+        On large_messy_und_int_200k igraph refuses: "ARPACK did not converge. No eigenvalues to
+        sufficient accuracy", from each of 20 starts (igraph 2.3.4).
+        Where the largest eigenvalue of a community's modularity matrix is repeated the method has no
+        one division, and the script declines by that computation, not by a list of networks: it divides
+        from two of ARPACK's random starts and compares the leading vectors step by step, and it declines
+        with igraph's message where ARPACK converges from none of 20 starts (r_groups.R, leading_division). On
+        mid_plc_und_real_3000 the 18th community is 14 nodes in 13 components with the eigenvalue
+        0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
+        On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
+        leading vectors, so the values once committed there were one draw each and are gone.
+        So are those of three more, each with the first division whose community has a repeated eigenvalue, the
+        gap from it to the next by a dense eigensolver (LAPACK) and the leading vectors two starts
+        give there (d: the largest difference of a component, up to the sign; igraph 1.6.0):
+        mid_plc_und_5000, 3 nodes with no tie among them, 0.000900540324194517, gap 0, d 0.88, 100 to
+        104 groups by the start; real_mid_string_ecoli, 11 nodes with no tie among them,
+        0.00379211005938033, gap 2.6e-18, d 0.23, 28 to 30 groups; real_mid_clics3, 128 nodes in 68
+        components, 0.0869205298013249, gap 3.2e-16, d 0.62.
 
 leading_eigen_membership:
   params: {fn: leading_eigen, weighted: false, output: membership}
+  uniqueness: leading_eigen
   applies_to: undirected
   compare: partition
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "Newman (2006) with numpy.linalg.eigh and the candidate's documented rules"
-      undefined_on: [kite, two_triangles_isolate]
+      call: "Newman (2006) with numpy.linalg.eigh; positive components on one side and all the rest, a node whose component is zero included, on the other, as in Newman's physics/0602124"
+      undefined_on: [gnp_und_sparse, kite, multi_loops_und, two_triangles_isolate]
       undefined_reason: >-
-        the leading eigenvalue of a generalized modularity matrix met on the
-        way is degenerate (the network has a symmetry), so the eigenvector,
-        and the division, are not unique
+        The partition is not unique: a node has component zero in the leading eigenvector of a
+        division (the unlinked nodes 12, 20, 22, 46 and 51 of gnp_und_sparse, 1 of multi_loops_und and 6
+        of two_triangles_isolate, and node 3 of kite in the second division), adds nothing to the
+        division on either side, and may go to either: Newman's two papers of 2006 place it on
+        opposite sides, with the negative components (physics/0602124, the one followed here) or
+        with the positive ones (physics/0605087), and an eigenvector's sign is arbitrary. Where the
+        partition is judged, every side such a node can take is accepted and nothing else
+        (runner/leading_eigen.py).
 
     igraph:
-      call: "igraph::membership(cluster_leading_eigen(g)) with the weight attribute removed"
-      undefined_when: [loops, multi_edges, edge_case]
+      call: "igraph::membership(cluster_leading_eigen(g, start = rep(1, n))) with the weight attribute removed"
+      note: >-
+        igraph's default is another procedure on a disconnected network. Without `start` igraph begins
+        from the connected components, where Newman (2006) divides the whole network first; `start` puts
+        every node in one community, so the two sides run one method. A call with the default can end in
+        another division, of higher or lower modularity: 0.2531 against 0.1790 on the 8 nodes 0-3, 0-5,
+        0-6, 1-2, 3-4, 3-5, 3-6, 4-6, 5-7, and it puts each node without ties in a group of its own (14
+        groups against 9 on gnp_und_sparse, the modularity the same). On a connected network the two
+        starts are one. scripts/tests/test_leading_division.py holds both statements.
       undefined_reason: >-
-        as for leading_eigen (the oracle script skips these fixtures; on other
-        graphs the tag declarations apply).
-      differs_when: [disconnected, symmetric_nodes]
-      reason: >-
-        igraph puts each isolated node in a group of its own; the candidate
-        leaves isolated nodes, whose eigenvector components are zero, on the
-        non-positive side of each division. Isolated nodes add nothing to
-        modularity, so the modularity of the two partitions is the same
-        (checked by leading_eigen). With symmetric positions the leading
-        eigenvector of a division can be repeated or have zero components,
-        which the two place differently.
-      undefined_on: [kite, two_triangles_isolate]
+        On gnp_und_sparse, multi_loops_und, kite and two_triangles_isolate the side of a node of
+        component zero is not defined (see the definition).
+        On large_messy_und_int_200k igraph refuses: "ARPACK did not converge. No eigenvalues to
+        sufficient accuracy", from each of 20 starts (igraph 2.3.4).
+        Where the largest eigenvalue of a community's modularity matrix is repeated the method has no
+        one division, and the script declines by that computation, not by a list of networks: it divides
+        from two of ARPACK's random starts and compares the leading vectors step by step, and it declines
+        with igraph's message where ARPACK converges from none of 20 starts (r_groups.R, leading_division). On
+        mid_plc_und_real_3000 the 18th community is 14 nodes in 13 components with the eigenvalue
+        0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
+        On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
+        leading vectors, so the values once committed there were one draw each and are gone.
+        So are those of three more, each with the first division whose community has a repeated eigenvalue, the
+        gap from it to the next by a dense eigensolver (LAPACK) and the leading vectors two starts
+        give there (d: the largest difference of a component, up to the sign; igraph 1.6.0):
+        mid_plc_und_5000, 3 nodes with no tie among them, 0.000900540324194517, gap 0, d 0.88, 100 to
+        104 groups by the start; real_mid_string_ecoli, 11 nodes with no tie among them,
+        0.00379211005938033, gap 2.6e-18, d 0.23, 28 to 30 groups; real_mid_clics3, 128 nodes in 68
+        components, 0.0869205298013249, gap 3.2e-16, d 0.62.
+      undefined_on: [gnp_und_sparse, multi_loops_und, kite, two_triangles_isolate, large_messy_und_int_200k]
 
 leading_eigen_weighted:
   params: {fn: leading_eigen, weighted: true}
+  uniqueness: leading_eigen
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Newman (2006) with weights, numpy.linalg.eigh"
+      call: "Newman (2006) with weights, numpy.linalg.eigh; no value without weight (0 / 0)"
       # The five weighted undirected fixtures were once listed as undefined
       # (a degenerate eigenvalue or an undetermined sign). The definition
       # oracle's own tests find none of that on them: the leading eigenvalue
@@ -440,33 +465,42 @@ leading_eigen_weighted:
       # oracle on all five).
 
     igraph:
-      call: "modularity of igraph::cluster_leading_eigen(g, weights = E(g)$weight)"
-      differs_when: [disconnected, loops]
+      call: "modularity of igraph::cluster_leading_eigen(g, start = rep(1, n), weights = E(g)$weight)"
+      note: >-
+        igraph's default is another procedure on a disconnected network. Without `start` igraph begins
+        from the connected components, where Newman (2006) divides the whole network first; `start` puts
+        every node in one community, so the two sides run one method. A call with the default can end in
+        another division, of higher or lower modularity: 0.2531 against 0.1790 on the 8 nodes 0-3, 0-5,
+        0-6, 1-2, 3-4, 3-5, 3-6, 4-6, 5-7, and it puts each node without ties in a group of its own (14
+        groups against 9 on gnp_und_sparse, the modularity the same). On a connected network the two
+        starts are one. scripts/tests/test_leading_division.py holds both statements.
       differs_on: [les_miserables, real_small_activsg200]
+      expect:
+        - {same_as: definition/leading_eigen_weighted_as_igraph}
       reason: >-
-        On a disconnected network the leading eigenvector of a division's modularity matrix can be
-        degenerate (components with equal eigenvalues, zero components for isolated nodes), and the
-        definition oracle declines; igraph's ARPACK vector and the candidate's then split
-        differently. On les_miserables igraph's ARPACK eigenvector (default tolerance) places a node
-        whose component is near zero on the other side, giving a slightly lower modularity
-        (0.5404499 against the exact eigenvector's 0.5404514). On the other weighted fixtures igraph
-        agrees with the definition oracle to 1e-15. On activsg200 igraph leaves the unlinked nodes 3
-        and 188 in one community although its leading eigenvalue is positive (F110): 0.8243233898
-        against 0.8243234091.
-        Loops: the definition oracle puts 2w on the diagonal for a loop of weight w, so that a
-        node's row sums to its strength, the convention of igraph's own modularity(). igraph's
-        leading eigenvector division can differ: on two nodes with loops of weight 2 at both and an
-        edge of weight 2 (fuzz seed 20261214000, graph s010_power_law; igraph 1.6.0 locally gives
-        the same) the modularity matrix with 2w on the diagonal is [[1, -1], [-1, 1]], whose leading
-        eigenvalue 2 splits the two nodes (modularity 1/6, the definition oracle's value), and
-        igraph's modularity() scores that split 1/6 too; cluster_leading_eigen keeps one group
-        (modularity 0), as a diagonal of w would, under which the modularity matrix is zero and no
-        split gains.
+        igraph never divides a community of two nodes, also where the leading eigenvalue of its
+        modularity matrix is positive and the division raises the modularity (F110). On activsg200
+        the unlinked nodes 3 and 188 stay together (0.8243233898 against 0.8243234091), on
+        les_miserables one pair does (0.5404499 against 0.5404514). With every community of two nodes
+        left whole Newman's method gives igraph's value on both, and on 1,491 random networks with
+        loops and parallel edges. A loop of weight w counts 2w on the diagonal on both sides.
       undefined_when: [negative_weights]
       undefined_reason: >-
         igraph's leading eigenvector method refuses a negative weight ('Negative weight in weight
         vector', senate_month, whose votes against are -1): the null model of modularity needs
         non-negative strengths.
+        Where the largest eigenvalue of a community's modularity matrix is repeated the method has no
+        one division, and the script declines by that computation, not by a list of networks: it divides
+        from two of ARPACK's random starts and compares the leading vectors step by step, and it declines
+        with igraph's message where ARPACK converges from none of 20 starts (r_groups.R, leading_division). On
+        mid_plc_und_real_3000 the 18th community is 14 nodes in 13 components with the eigenvalue
+        0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
+        On mid_gnm_und_int_2500 with its weights the starts give different leading vectors, so the
+        value once committed there was one draw and is gone.
+        So is real_mid_clics3's: 71 nodes in 51 components have the eigenvalue 0.0624661430119176,
+        4.9e-16 above the next by a dense eigensolver (LAPACK), the leading vectors of two starts
+        differ there by 0.86 in a component, and the division ends at 1439, 1442 or 1443 groups
+        (modularity 0.67625235 to 0.67625244; igraph 1.6.0).
 
 fast_greedy:
   non_numbers: [nan]
@@ -475,50 +509,52 @@ fast_greedy:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "every connected pair of groups scored in exact arithmetic, the candidate's tie rule"
+      call: "every connected pair of groups scored in exact arithmetic, the first of equally good pairs merged (a choice of this harness); no value without an edge (0 / 0)"
+      expect: [{within: {rel: 0, abs: 0.04}}]
+      differs_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, path10, real_small_activsg200,
+                   real_weights_und, southern_women, twomode_weighted, uniform_weights,
+                   weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: at some step several mergers have the same
+        largest gain in exact arithmetic, an order among them is no part of the rule as this catalogue writes it,
+        and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
+        them on the small fixtures): at most 0.0351 away in 13 other runs a fixture, inside the
+        distance stated. No closer form: each order of the ties ends at its own value, and their
+        number is too large to list.
     networkx:
       call: "modularity of nx.community.greedy_modularity_communities(multigraph)"
-      undefined_on: [gnp_und_sparse, real_small_activsg200, real_weights_und, twomode_weighted,
-                     weighted_und]
-      undefined_reason: >-
-        NetworkX breaks ties between equally good mergers by the order of its floating-point heap,
-        the candidate by node order; on these fixtures the oracle verified in exact arithmetic that
-        every merger NetworkX made was a best merger, so the two partitions differ only by
-        tie-breaking. On activsg200 every merger NetworkX made was a best merger (replayed in exact
-        arithmetic), and its tie-break ends at another modularity than the candidate's rule.
+      expect: [{within: {rel: 0, abs: 0.04}}]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX breaks the tied mergers by its own
+        order, one of the choices the definition's reason describes, within the same distance. No
+        closer form: see the definition's reason.
+      differs_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, path10, real_small_activsg200, real_weights_und,
+                   southern_women, twomode_weighted, uniform_weights, weighted_und]
 
     igraph:
-      call: "modularity of igraph::cluster_fast_greedy(simplify(g, edge.attr.comb = 'sum'), weights = multiplicity)"
-      undefined_when: [loops]
-      undefined_reason: >-
-        cluster_fast_greedy() needs a graph without multiple edges, so
-        parallel edges are collapsed into weights, and the self-loops dropped
-        with them count toward degree and modularity in the candidate (as in
-        NetworkX) but not in the simplified igraph graph; the listed fixtures
-        have tied mergers on the greedy path (verified in exact arithmetic),
-        which igraph breaks by its own order and so reaches a different
-        partition. On complete6 and star8, which have no community structure,
-        every merger along the candidate's path raises modularity and the path
-        ends in one group (modularity 0), while igraph reports a partition of
-        negative modularity (the oracle script skips these fixtures; on other
-        graphs the tag declarations apply).
-        On real_small_activsg200 the value itself is not unique: replayed in
-        exact arithmetic, 135 of the 199 mergers on the greedy path have
-        several best mergers (up to 35), and breaking those ties at random
-        (200 draws) reaches 177 different best modularities, 0.77209 to
-        0.79062; igraph 2.3.4 compares the gains in floating point, so the
-        rounding of the build picks among them (0.78447 on Linux and Windows,
-        0.77968 on macOS arm64, platforms run 49483039874).
+      everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
+      call: "modularity of igraph::cluster_fast_greedy(simplify(g, remove.loops = FALSE, edge.attr.comb = 'sum'), weights = multiplicity)"
       reason: >-
-        Exactly tied mergers on the greedy path are common (modularity gains
-        are sums of small fractions): igraph breaks them by its own order and
-        may reach a different dendrogram and best level. On networks without
-        community structure (complete6, star8, two nodes and one edge) every
-        merger along the candidate's path raises modularity and the path ends in
-        one group (modularity 0), while igraph reports a partition of negative
-        modularity. The definition oracle checks the candidate.
-      undefined_on: [gnp_und_sparse, real_weights_und, twomode_weighted, weighted_und, complete6, star8, davis_twomode, southern_women, uniform_weights, real_small_activsg200]
+        igraph's R function reports the partition before the last merger where the last one is the
+        best (F232, a defect): on a network without community structure (complete6, star8, two nodes
+        and one edge) the merges end in one group, of modularity 0, which
+        cluster_fast_greedy()$modularity holds as its largest value, while membership() gives two
+        groups of negative modularity. Exactly tied mergers on the greedy path are common
+        (modularity gains are sums of small fractions): igraph breaks them by its own order, in
+        floating point, and may reach a different dendrogram and best level (on activsg200 135 of
+        the 199 mergers have several best ones, up to 35; 200 random orders reach 177 best
+        modularities, 0.77209 to 0.79062).
+        It also joins two groups that are not the best pair, with no tie or rounding behind it (F480, a
+        defect): on 8 nodes and 10 edges the fourth merger gives 0.215 where 0.225 is there. The
+        partition reported can then be worse or better than that of the best mergers (0.0847 against
+        0.0825 on a weighted network of 160 nodes), and by which rule it picks the pair is not known.
+      undefined_on: [real_small_activsg200]
+      undefined_reason: >-
+        The value is not unique there: 135 of the 199 mergers on the greedy path have several best
+        mergers (replayed in exact arithmetic), and igraph 2.3.4 compares the gains in floating
+        point, so the rounding of the build picks among them (0.78447 on Linux and Windows, 0.77968
+        on macOS arm64, platforms run 49483039874).
 
 fast_greedy_membership:
   params: {fn: fast_greedy, resolution: 1.0, weighted: false, output: membership}
@@ -527,18 +563,34 @@ fast_greedy_membership:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the partition of highest modularity along the merges, with the candidate's tie rule"
-
+      call: "the partition of highest modularity along the merges, the first of equally good pairs merged (a choice of this harness)"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, kite, path10,
+                     real_small_activsg200, real_small_senate_month, real_weights_und, southern_women,
+                     twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        On the listed fixtures the partition is not uniquely defined: at some step several mergers have
+        the same largest gain in exact arithmetic, an order among them is no part of the rule
+        as this catalogue writes it, and another choice ends at another partition (scripts/tests/test_tie_choices.py tries
+        them on the small fixtures). fast_greedy holds the modularity reached.
     networkx:
       call: "membership of nx.community.greedy_modularity_communities(multigraph)"
+      everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
       reason: >-
-        Exactly tied mergers: NetworkX's greedy_modularity_communities breaks
-        ties by its heap and dict order, the candidate by group number.
-      undefined_on: [gnp_und_sparse, real_weights_und, twomode_weighted, weighted_und]
+        For generated networks only: exactly tied mergers can end at another partition (on the
+        witness, 60 nodes, 300 random choices among the ties give 300), and NetworkX breaks them by
+        its heap and dict order, the definition by group number. On our networks where that happens
+        the measure is declared undefined below, and on the nine left that can be compared NetworkX
+        agrees.
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, kite, path10,
+                     real_small_activsg200, real_small_senate_month, real_weights_und, southern_women,
+                     twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
-        as for fast_greedy (the oracle script skips these fixtures; on other
-        graphs the tag declarations apply).
+        On the listed fixtures the partition is not uniquely defined: at some step several mergers have
+        the same largest gain in exact arithmetic, an order among them is no part of the rule
+        as this catalogue writes it, and another choice ends at another partition (scripts/tests/test_tie_choices.py tries
+        them on the small fixtures); NetworkX
+        follows its own order.
 
 fast_greedy_weighted:
   params: {fn: fast_greedy, resolution: 1.0, weighted: true}
@@ -548,6 +600,15 @@ fast_greedy_weighted:
   oracles:
     definition:
       call: "greedy merges in exact arithmetic with weights"
+      expect: [{within: {rel: 0, abs: 0.04}}]
+      differs_on: [uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: at some step several mergers have the same
+        largest gain in exact arithmetic, an order among them is no part of the rule as this catalogue writes it,
+        and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
+        them on the small fixtures): at most 0.0266 away in 13 other runs a fixture, inside the
+        distance stated. No closer form: each order of the ties ends at its own value, and their
+        number is too large to list.
       undefined_when: [negative_weights]
       undefined_reason: >-
         Newman's modularity is not defined by this formula on a signed network (igraph refuses
@@ -561,6 +622,12 @@ fast_greedy_weighted:
         negative edges) are withdrawn with it.
     networkx:
       call: "modularity of nx.community.greedy_modularity_communities(G, weight = 'weight')"
+      expect: [{within: {rel: 0, abs: 0.04}}]
+      differs_on: [uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX breaks the tied mergers by its own
+        order, one of the choices the definition's reason describes, within the same distance. No
+        closer form: see the definition's reason.
       undefined_when: [negative_weights]
       undefined_reason: >-
         Newman's modularity is not defined by this formula on a signed network (igraph refuses
@@ -574,22 +641,28 @@ fast_greedy_weighted:
         negative edges) are withdrawn with it.
     igraph:
       call: "modularity of igraph::cluster_fast_greedy(g, weights = E(g)$weight)"
+      witness: [bb_disparity_kept--backbone--351cf331]
+      everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
-      reason: >-
-        Tied mergers as for fast_greedy; and self-loops, which igraph drops
-        (one node with a loop: igraph -1, the candidate 0).
-      undefined_on: [real_small_bea_use71, real_small_senate_month, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        the weighted greedy path has tied mergers on these fixtures (verified in exact
-        arithmetic), which igraph breaks by its own order (the oracle script skips these
-        fixtures; on other graphs the tag declarations apply). bea_use71 has one arc of
-        weight -156 and senate_month has 836 negative edges: negative weights. igraph's
-        modularity and its community algorithms that maximize it refuse a network with a
-        negative weight ('Weights must not be negative' / 'Negative weight in weight
-        vector'): the modularity of a signed network is not defined by this formula. The tag
-        negative_weights declares the same on every input with a negative weight (both small
-        networks that have one are listed), so the real networks of the sized tier are covered too.
+        igraph's modularity and its community algorithms that maximize it refuse a negative weight
+        ('Negative weight in weight vector'): the null model of modularity needs non-negative
+        strengths.
+      reason: >-
+        igraph's R function reports the partition before the last merger where the last one is the
+        best (F232, a defect): on a network without community structure (complete6, star8, two nodes
+        and one edge) the merges end in one group, of modularity 0, which
+        cluster_fast_greedy()$modularity holds as its largest value, while membership() gives two
+        groups of negative modularity. Exactly tied mergers on the greedy path are common
+        (modularity gains are sums of small fractions): igraph breaks them by its own order, in
+        floating point, and may reach a different dendrogram and best level (on activsg200 135 of
+        the 199 mergers have several best ones, up to 35; 200 random orders reach 177 best
+        modularities, 0.77209 to 0.79062).
+        It also joins two groups that are not the best pair, with no tie or rounding behind it (F480, a
+        defect): on 8 nodes and 10 edges the fourth merger gives 0.215 where 0.225 is there. The
+        partition reported can then be worse or better than that of the best mergers (0.0847 against
+        0.0825 on a weighted network of 160 nodes), and by which rule it picks the pair is not known.
 
 fast_greedy_resolution:
   non_numbers: [nan]
@@ -598,14 +671,25 @@ fast_greedy_resolution:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "greedy merges in exact arithmetic with resolution 1/2"
+      call: "greedy merges in exact arithmetic with resolution 1/2; no value without an edge (0 / 0)"
+      expect: [{within: {rel: 0, abs: 0.04}}]
+      differs_on: [gnp_und_sparse, path10, real_small_activsg200, real_weights_und, uniform_weights,
+                   weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: at some step several mergers have the same
+        largest gain in exact arithmetic, an order among them is no part of the rule as this catalogue writes it,
+        and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
+        them on the small fixtures): at most 0.0212 away in 13 other runs a fixture, inside the
+        distance stated. No closer form: each order of the ties ends at its own value, and their
+        number is too large to list.
     networkx:
       call: "modularity of nx.community.greedy_modularity_communities(G, resolution = 0.5)"
-      undefined_on: [gnp_und_sparse, real_small_activsg200, real_weights_und]
-      undefined_reason: >-
-        tie-breaking between equally good mergers, verified in exact arithmetic as for fast_greedy.
-        On activsg200 every merger NetworkX made was a best merger (replayed in exact arithmetic),
-        and its tie-break ends at another modularity than the candidate's rule.
+      expect: [{within: {rel: 0, abs: 0.04}}]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX breaks the tied mergers by its own
+        order, one of the choices the definition's reason describes, within the same distance. No
+        closer form: see the definition's reason.
+      differs_on: [gnp_und_sparse, path10, real_small_activsg200, real_weights_und, uniform_weights, weighted_und]
 
 
 core_periphery:
@@ -615,7 +699,7 @@ core_periphery:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "largest correlation over every core (exhaustive), core-periphery pairs left out"
+      call: "largest correlation over every core (exhaustive), core-periphery pairs left out; no value where the ties, or the ideal pattern of every core, do not vary (0 / 0)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, multi_loops_dir, multi_loops_und,
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
@@ -625,8 +709,7 @@ core_periphery:
                      uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so
-        networks above 17 nodes are skipped (the candidate's tabu search is
-        validated on the smaller fixtures, whose optimum is known exactly)
+        networks above 17 nodes are skipped
     stats:
       call: "largest stats::cor of the 0/1 ties with the ideal pattern over every core, core-periphery pairs left out (r_groups.R)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
@@ -646,7 +729,7 @@ core_periphery_ones:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "largest correlation over every core (exhaustive), core-periphery pairs expected tied"
+      call: "largest correlation over every core (exhaustive), core-periphery pairs expected tied; no value where the ties, or the ideal pattern of every core, do not vary (0 / 0)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, multi_loops_dir, multi_loops_und,
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
@@ -656,8 +739,7 @@ core_periphery_ones:
                      uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so
-        networks above 17 nodes are skipped (the candidate's tabu search is
-        validated on the smaller fixtures, whose optimum is known exactly)
+        networks above 17 nodes are skipped
     stats:
       call: "largest stats::cor of the 0/1 ties with the ideal pattern over every core, core-periphery pairs ideal 1 (r_groups.R)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
@@ -677,7 +759,7 @@ core_periphery_zeros:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "largest correlation over every core (exhaustive), core-periphery pairs expected untied"
+      call: "largest correlation over every core (exhaustive), core-periphery pairs expected untied; no value where the ties, or the ideal pattern of every core, do not vary (0 / 0)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, multi_loops_dir, multi_loops_und,
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
@@ -687,8 +769,7 @@ core_periphery_zeros:
                      uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so
-        networks above 17 nodes are skipped (the candidate's tabu search is
-        validated on the smaller fixtures, whose optimum is known exactly)
+        networks above 17 nodes are skipped
     stats:
       call: "largest stats::cor of the 0/1 ties with the ideal pattern over every core, core-periphery pairs ideal 0 (r_groups.R)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
@@ -717,11 +798,11 @@ core_periphery_weighted:
                      uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         the exhaustive search over cores is limited to 2^17 cores, so networks
-        above 17 nodes are skipped (the candidate's tabu search is validated on
-        the smaller fixtures, whose optimum is known exactly) Negative weights
+        above 17 nodes are skipped (the smaller fixtures have an optimum
+        known exactly) Negative weights
         are outside the measure's domain (lengths, transition probabilities,
-        attenuated walks): the candidate declines (no value) where the oracle
-        computes numbers from them.
+        attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
       undefined_when: [negative_weights]
     stats:
       call: "largest stats::cor of the tie values (edge weights, parallel edges summed) with the ideal pattern over every core, core-periphery pairs left out (r_groups.R)"
@@ -735,64 +816,162 @@ core_periphery_weighted:
 
 
 core_periphery_minres:
-  non_numbers: [nan]
   params: {fn: core_periphery_continuous, fit: minres, output: residual}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
+  note: >-
+    Two sources, the definition script and psych, and six hand-proved cases
+    (answers/families/core_periphery_minres_small_graphs.toml). A flat pattern (every pair tied,
+    or none, or no pair at all) has the least residual 0, as the formula gives it: the sum of
+    squares is 0 at c = 1 or c = 0, and psych reaches it (under 1e-22). Earlier references held
+    nan there ("no pattern to fit"), a convention of the script that the formula does not state.
   oracles:
     definition:
-      call: "scipy L-BFGS-B (c >= 0) from 21 starts minimizing sum (a_ij - c_i c_j)^2; the residual"
-      differs_when: [symmetric_nodes]
-      reason: >-
-        When structurally alike nodes share no ties (a star's leaves, the ends
-        of a path) the residual sum has no minimizer: it falls as a hub's
-        coreness grows without bound, and the candidate and the oracle stop at
-        their iteration limits with different small residuals.
+      call: "scipy L-BFGS-B (c >= 0) from 21 starts minimizing sum (a_ij - c_i c_j)^2; the residual (exactly 0 when every pair has one value v >= 0, without a search)"
+      note: >-
+        No difference is declared: psych reaches the same residual on the 14 fixtures with
+        structurally alike nodes that both sides answer. Where such nodes share no ties and hang on
+        one hub (a star's leaves) the residual sum has no minimizer: it falls as the hub's coreness
+        grows without bound, and any optimizer stops at its iteration limit (star8, undefined below).
       undefined_on: [real_small_activsg200, real_small_glottolog_chibchan,
                      star8]
       undefined_reason: >-
         a star's leaves share no ties, so the residual sum has no minimizer (it falls as the
-        hub's coreness grows without bound); both the candidate and the oracle stop at their
-        iteration limits with different residuals (the oracle script skips these fixtures;
-        on other graphs the tag declarations apply). activsg200 (200 nodes, 245 edges),
-        glottolog_chibchan (59 nodes, 58 edges):
-        the measure is an exhaustive search (its cost grows exponentially or with a high
-        power of the size), and it did not finish within 90 s in a measured run on these
-        networks, so it is not computed here.
+        hub's coreness grows without bound); an iterative minimizer stops at its iteration limit
+        with whatever residual it has reached (the oracle script skips these fixtures). activsg200
+        (200 nodes, 245 edges), glottolog_chibchan (59 nodes, 58 edges): the measure is an
+        exhaustive search (its cost grows exponentially or with a high power of the size), and it
+        did not finish within 90 s in a measured run on these networks, so it is not computed
+        here.
+    psych:
+      call: "psych::fa(s / k, nfactors = 1, fm = 'minres', rotate = 'none', smooth = FALSE, SMC =
+        FALSE) for k = 1, 2, 4, ..., 64, s the symmetric 0/1 ties ((a + t(a)) / 2 for a digraph)
+        with a unit diagonal; c = |loadings| sqrt(k); the smallest sum (a_ij - c_i c_j)^2 of the
+        seven (r_groups.R)"
+      tolerance: {rel: 1.0e-8, abs: 1.0e-10}
+      rerun: {rel: 1.0e-8, abs: 1.0e-10}
+      rerun_reason: >-
+        psych's optimizer stops where the residual is flat, at a point that follows the processor's
+        arithmetic kernels: with unchanged code the residual of go_slim moved by 1.6e-9 of its value
+        between two hosted runners. On the other fixtures it repeats to rounding, since the residual
+        moves only with the square of a small step from the minimum; on go_slim psych stops above
+        the minimum (see the reason), where it moves with the step itself.
+      note: >-
+        A second source of another lineage: minimum residual factor analysis (Comrey 1962) with
+        one factor minimizes the same off-diagonal residuals, and psych's optimizer and code are
+        its own (a black box here). The seven scalings are one problem posed seven ways (dividing
+        the ties by k divides the minimizing c by sqrt(k)); psych, written for correlation
+        matrices, stops short of the minimum when a coreness is near or above 1 (karate: 53.5099
+        at k = 1, 53.5052 at k = 2). On the fixtures below, the two declared differences apart,
+        psych's smallest residual is within 3e-11 (relative) of the definition's.
+      only_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine,
+        gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_dir, multi_loops_und, pair, path10, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+        real_small_osm_village, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, two_triangles_isolate, twomode_random,
+        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        psych is run on the fixtures where the definition has a residual to meet. Left out:
+        single_node (no pair to fit), star8 (no minimizer, as declared for the definition), and
+        activsg200 and glottolog_chibchan, where the definition has no value and psych's own
+        answer is not settled (over the seven scalings it stops between 235.126 and 236.683 on
+        activsg200 and between 55.5003 and 55.5649 on glottolog_chibchan). On generated graphs
+        psych is not run: its stops short of the minimum are not triaged there yet.
+        On senate_month psych::fa ends with "error code 1 from Lapack routine 'dsyevr'" at one or more of the
+        seven scalings. The input is in order: the scaled ties are finite and symmetric, and with the
+        reference LAPACK and BLAS all seven scalings give 1389.3290, the definition's value. Many nodes
+        have the same ties there (9 different rows among 130), so many eigenvalues coincide, and with
+        OpenBLAS the eigenvalue routine that psych calls fails at scalings that depend on the processor
+        (4 and 8 with one kernel, 4, 16 and 32 with another). The best of seven is then not known.
+      expect: [{ge: true}]
+      differs_on: [path10, real_small_go_slim]
+      reason: >-
+        psych stops above the minimum. path10: 6.784424 at every scaling against the definition's
+        6.783637, whose minimizer is not symmetric under reversing the path (see
+        core_periphery_minres_coreness). go_slim (61 nodes with ties, 53 edges, mostly stars around
+        a few hubs): 43.49506 at best (k = 64; 43.514 to 45.107 at the other scalings) against the
+        definition's 43.49469. In both cases the definition's coreness vector has the smaller
+        residual, which anyone can recompute from the vector, so psych's value is an upper bound
+        there, not the minimum. No closer form: where its optimizer stops depends on the scaling and
+        the processor.
 
 core_periphery_minres_coreness:
   non_numbers: [nan]
   params: {fn: core_periphery_continuous, fit: minres, output: coreness}
   applies_to: any
-  tolerance: {rel: 0, abs: 2.0e-9}
+  tolerance: {rel: 0, abs: 2.6e-10}
   note: >-
-    The coreness is the minimizer of a smooth objective: both sides stop
-    an iterative optimizer (largest difference seen 5.5e-10), so entries
-    agree to 1e-8 rather than to rounding.
+    The coreness c minimizes f = sum (a_ij - c_i c_j)^2. The definition's vector is within 1.4e-12
+    of a minimizer on every network, by the gradient and the Hessian at the vector itself
+    (Newton-Kantorovich; scripts/answer_bounds.py). The tolerance is derived from the objective: an
+    error e of every element of the unit vector raises f by at most half the largest eigenvalue
+    of its Hessian times n |c|^2 e^2, which stays within the rounding of f (u f, u = 2^-53) up to
+    e = 2.67e-10 on the strictest network compared, bea_use71 (the networks that a coreness fits
+    exactly have no such limit; their answers are known). So every vector within the tolerance has
+    the minimum objective in double precision, and one outside it was left before the minimizer
+    by its own stopping rule.
+    Two sources, the definition script and psych, and two hand-proved cases (complete6,
+    complete5_dir: answers/families/core_periphery_minres_small_graphs.toml).
   oracles:
     definition:
-      call: "scipy L-BFGS-B (c >= 0) from 21 starts minimizing sum (a_ij - c_i c_j)^2; unit-norm coreness"
-      differs_when: [symmetric_nodes, two_nodes]
-      reason: >-
-        Not unique: with no minimizer (see core_periphery_minres) the coreness
-        depends on where the iterations stop; on two nodes one arc fixes only
-        the product c_1 c_2; and a minimizer that is not invariant under the
-        graph's symmetry (path10 reversed) has a mirror image with the same
-        residual.
-      undefined_on: [star8, pair, path10, real_small_activsg200, real_small_glottolog_chibchan,
-                     real_small_go_slim]
+      call: "scipy L-BFGS-B (c >= 0) from 21 starts minimizing sum (a_ij - c_i c_j)^2; unit-norm coreness (1 / sqrt(n) for every node when every pair is tied on three or more nodes: the only minimizer is c = 1)"
+      note: >-
+        No difference is declared: psych gives the same vector on the fixtures with structurally
+        alike nodes that both sides answer. The coreness is not unique where there is no minimizer
+        (see core_periphery_minres) and where the minimizer is not invariant under the graph's
+        symmetry (path10 reversed: a mirror image with the same residual). The script writes nan where two of
+        its 21 starts end in different corenesses of the same residual.
+      undefined_on: [star8, pair, path10, two_triangles_isolate, empty, single_node, real_small_activsg200,
+                     real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_when: [two_nodes]
       undefined_reason: >-
         star8 has no minimizer (see core_periphery_minres), so the leaves' coreness depends
-        on where the iterations stop; pair has one arc, so only the product c_1 c_2 = 1/2 is
-        determined and the coreness direction is not unique; on path10 the minimizer is not
+        on where the iterations stop; two nodes have one residual term, so only the product
+        c_1 c_2 is determined (pair: 1/2) and the coreness direction is not unique;
+        with no tie at all (empty) the residual is 0 at every c with at most one positive entry,
+        and with one node (single_node) at every c, so the minimizer is not unique there either
+        (the script writes nan for such a network elsewhere); on path10 the minimizer is not
         symmetric, so its mirror image (nodes in reverse order) is a second minimizer with
         the same residual, and which one is found depends on the start (the oracle script
-        skips these fixtures; on other graphs the tag declarations apply). activsg200 (200
+        skips these fixtures). On two_triangles_isolate either triangle can be the core, with the same
+        residual. activsg200 (200
         nodes, 245 edges), glottolog_chibchan (59 nodes, 58 edges), go_slim (61 nodes, 53
         edges): the measure is an exhaustive
         search (its cost grows exponentially or with a high power of the size), and it did
         not finish within 90 s in a measured run on these networks, so it is not computed
         here.
+    psych:
+      call: "the loadings of the scaling with the smallest residual (see core_periphery_minres), c = |loadings| sqrt(k), at unit length (r_groups.R)"
+      tolerance: {rel: 0, abs: 5.0e-5}
+      rerun: {rel: 0, abs: 5.0e-5}
+      rerun_reason: >-
+        The stopping point follows the processor's arithmetic kernels (see core_periphery_minres):
+        with unchanged code the coreness of gnp_und_sparse moved by 2.2e-5 between two hosted
+        runners. Either point is as good an answer, so a rerun is held to this side's tolerance.
+      note: >-
+        psych's help says that it minimizes with R's optim, whose help gives the stopping rule: an
+        iteration that lowers the objective f by less than 1e7 machine epsilons of it (L-BFGS-B's
+        default; the other methods stop at 1e-8). An objective within d = 2.2e-9 max(f, 1) of its
+        minimum leaves the vector within sqrt(2 d / m) of the minimizer, m the smallest eigenvalue of
+        the Hessian there, which is 3.8e-4 of the unit vector on osm_village, the flattest network
+        compared (f = 211, m = 1.96). The tolerance of this side is held below that, at 5e-5; the
+        committed values use at most 1.6e-5 of it (osm_village), with a residual within 4e-9 of the
+        minimum. A wrong objective moves the vector far more (the correlation fit's coreness
+        differs from this one in the first digit).
+      only_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+        multi_loops_und, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_osm_village, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        As for core_periphery_minres, less the fixtures where the coreness is not unique or
+        psych stops above the minimum: pair (only the product c_1 c_2 is determined),
+        two_triangles_isolate (either triangle is the core; psych and the definition had taken the same one, which
+        showed nothing), empty
+        (every c with at most one positive entry fits), path10
+        and go_slim (psych's residual is not the minimum there, see core_periphery_minres), and
+        senate_month (psych ends with an error there, see core_periphery_minres).
 
 core_periphery_correlation:
   non_numbers: [nan]
@@ -801,7 +980,7 @@ core_periphery_correlation:
   tolerance: {rel: 0, abs: 1.0e-9}
   oracles:
     definition:
-      call: "scipy BFGS from 31 starts maximizing corr(a_ij, c_i c_j) over c = t^2, each end point scored without cancellation near a constant c, the limit of a constant c (multiple correlation of a_ij with the node indicators, least squares) and the limits of one dominant node (c_h to infinity: the correlation with the pairs at h weighted v_j >= 0, by nonnegative least squares), the largest"
+      call: "scipy BFGS from 31 starts maximizing corr(a_ij, c_i c_j) over c = t^2, each end point scored without cancellation near a constant c, the limit of a constant c (multiple correlation of a_ij with the node indicators, least squares) and the limits of one dominant node (c_h to infinity: the correlation with the pairs at h weighted v_j >= 0, by nonnegative least squares), the largest; no value where the ties do not vary (0 / 0)"
       undefined_on: [real_small_activsg200, real_small_go_slim, real_small_osm_village]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), osm_village (106
@@ -825,8 +1004,8 @@ core_periphery_correlation:
         this side to meet.
 
 # cpnet (Kojaku and Masuda) as a black box. Its algorithms are heuristics, so each
-# gives a feasible core set or coreness vector, scored here with the candidate's
-# objective; the candidate's optimum must be at least as good (`ge` for the
+# gives a feasible core set or coreness vector, scored here with the entry's
+# objective; an answer's optimum must be at least as good (`ge` for the
 # correlation, `le` for the residual). This reaches the networks above 17 nodes,
 # where the exhaustive definition oracle stops.
 
@@ -838,6 +1017,13 @@ core_periphery_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, links 'missing', of the core set of cpnet.BE().detect(G) (undirected, unweighted, no loops)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration, cut_node_multi, twomode_split]
+      undefined_reason: >-
+        On cut_node_multi and twomode_split the core set cpnet returns makes the ideal pattern constant, so it has no
+        correlation and bounds nothing.
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
@@ -850,8 +1036,13 @@ core_periphery_ones_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, core-periphery pairs expected tied, of the core set of cpnet.BE().detect(G)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration]
+      undefined_reason: >-
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
-      # for any reference (the -1 of an undefined row included)
+      # for any reference
       other_side: {abs: 1, rel: 1}
 
 core_periphery_zeros_vs_cpnet:
@@ -862,6 +1053,14 @@ core_periphery_zeros_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, core-periphery pairs expected untied, of the core set of cpnet.BE().detect(G)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration, les_miserables, cut_node_multi]
+      undefined_reason: >-
+        On les_miserables and cut_node_multi the core set cpnet returns makes the ideal pattern constant, so it has
+        no correlation and bounds nothing; the script wrote -1, which every candidate passes,
+        until 24 December 2026.
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
@@ -875,6 +1074,14 @@ core_periphery_weighted_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation with weighted values of the core set of cpnet.BE().detect(G) (unweighted)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [les_miserables, cut_node_multi, twomode_split]
+      undefined_reason: >-
+        On les_miserables, cut_node_multi and twomode_split the core set cpnet returns makes the ideal pattern constant, so it has
+        no correlation and bounds nothing; the script wrote -1, which every candidate passes,
+        until 24 December 2026.
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
@@ -886,7 +1093,12 @@ core_periphery_minres_vs_cpnet:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     cpnet:
-      call: "smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa (those installed)"
+      call: "smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa without a negative element; where one of the three fails there is no value"
+      undefined_when: [null_graph, one_node, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration]
+      undefined_reason: >-
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a residual sum of squares is never negative
       other_side: {abs: 0, rel: 1}
 
@@ -895,19 +1107,24 @@ compactness:
   params: {fn: compactness, mode: out, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-13, abs: 1.0e-15}
+  conditioned: reciprocal_mean  # a sum of n (n - 1) positive terms in double precision (fuzz.md, conditioned tolerances)
   oracles:
     definition:
-      call: "mean of 1/d over ordered pairs, distances by Floyd-Warshall in exact arithmetic"
+      call: "mean of 1/d over ordered pairs, distances by Floyd-Warshall in exact arithmetic; no value below two nodes (0 / 0)"
     networkx:
       call: "nx.global_efficiency (undirected), or mean of 1/d from nx.shortest_path_length (directed)"
     igraph:
-      call: "mean of 1 / igraph::distances(g, mode = 'out', weights = NA) off the diagonal"
+      call: "igraph::global_efficiency(g, weights = NA, directed = TRUE)"
+    bctpy:
+      call: "bct.efficiency_bin(A binary, local = False)"
 
 compactness_weighted:
   params: {fn: compactness, mode: out, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-15}
+  scaled: -1
+  conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   oracles:
     definition:
       call: "mean of 1/d with weights as distances, Floyd-Warshall in exact arithmetic; nan where a cycle of negative length exists, no value where two distinct nodes are at distance 0"
@@ -947,7 +1164,8 @@ compactness_weighted:
         negative weight (both small networks that have one are listed), so the real networks of the
         sized tier are covered too, and zero_weights the same for zero weights.
     igraph:
-      call: "mean of 1 / igraph::distances(g, mode = 'out', weights = E(g)$weight) off the diagonal"
+      call: "igraph::global_efficiency(g, weights = E(g)$weight, directed = TRUE)"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [zero_weights]
       undefined_reason: >-
@@ -962,6 +1180,13 @@ compactness_weighted:
         nearer still), and the tools part ways there, none of them with a finite reciprocal:
         igraph's mean of 1 / distances is Inf (igraph 1.6.0 on the path 0-1 (0), 1-2 (2)), the
         NetworkX script divides by zero, and the definition gives no value.
+    bctpy:
+      call: "bct.efficiency_wei(1 / W summed, local = False): BCT reads its matrix as connection strengths and takes 1 / strength as the length, so it is handed the reciprocal of each length"
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: >-
+        A length of 0 or less has no reciprocal BCT could read as the strength of a tie: the script
+        hands 0 over, which BCT reads as no connection, so what it returns is the efficiency of another
+        network.
 
 small_world_observed:
   non_numbers: [nan]
@@ -970,9 +1195,14 @@ small_world_observed:
   tolerance: {rel: 1.0e-13, abs: 1.0e-15}
   oracles:
     definition:
-      call: "transitivity from triangle and triple counts; mean distance over connected pairs"
+      call: "transitivity from triangle and triple counts; mean distance over connected pairs, nan without one"
     networkx:
-      call: "nx.transitivity and the mean of nx.shortest_path_length over connected pairs (simple undirected graph)"
+      call: "nx.transitivity and the mean of nx.shortest_path_length over connected pairs, nan written where there is none (simple undirected graph)"
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a path of two edges the transitivity is 0 / 0; NetworkX returns 0 (a convention for
+        the undefined value; transitivity_networkx holds it), igraph and the definition nan.
     igraph:
       call: "igraph::transitivity(type = 'global') and mean_distance(unconnected = TRUE) on simplify(as_undirected(g))"
 
@@ -983,8 +1213,8 @@ small_world_observed_local:
   tolerance: {rel: 1.0e-13, abs: 1.0e-15}
   oracles:
     definition:
-      call: "mean local clustering (0 below two neighbors) from triangle counts; mean distance"
+      call: "mean local clustering (0 below two neighbors, the convention of clustering_zero) from triangle counts; mean distance, nan without a connected pair"
     networkx:
-      call: "nx.average_clustering and the mean of nx.shortest_path_length over connected pairs"
+      call: "nx.average_clustering and the mean of nx.shortest_path_length over connected pairs, nan written where there is none"
     igraph:
       call: "igraph::transitivity(type = 'average', isolates = 'zero') and mean_distance(unconnected = TRUE)"

@@ -1,0 +1,22 @@
+# The verify lane's renamed-input probe (runner/verify.py, run_relabel): how an entry's answer follows a renaming of
+# the nodes is measured (runner/catalog/renaming.tsv, scripts/renaming.py); what is left out or read otherwise is here.
+
+[object]
+# An entry whose answer is an object that the runner checks (its manifest `object`) is asked again too: the
+# checks are made on the renamed graph itself, and the reference holds what they find of a right answer
+# (flags, counts of cycles or components), which no numbering changes. Left out:
+#   maximum_flow              the reference holds the flow's value, and the terminals are the first and the last
+#                             nodes by number, so the renamed network is another problem
+#   degree_realization_valid  the degree sequences stand in the entry; the network is not read
+#
+# edge_group_checks: a check that finds one group per edge of the simple graph, in the order of the edges'
+# ends, the groups numbered as they are met: the reference is put in the renamed order and numbered again.
+edge_group_checks = ["biconnected_components"]
+excluded_checks = ["maximum_flow", "degree_realization_valid"]
+
+[rules]
+# a parameter whose value is tied to the node numbering: an entry with one is not probed
+excluded_params = ["personalization", "nodes", "source", "target", "sources", "targets", "seeds"]
+# fixtures whose node numbering carries more than the edge list (the two modes of a two-mode
+# network are told by the numbering) are not renamed
+excluded_tags = ["twomode"]

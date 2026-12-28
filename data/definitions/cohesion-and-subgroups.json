@@ -52,23 +52,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -78,23 +78,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -104,23 +104,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -130,23 +130,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -156,23 +156,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
        "status": "no_value",
@@ -187,23 +187,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
        "status": "no_value",
@@ -218,23 +218,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
        "status": "no_value",
@@ -249,23 +249,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -275,23 +275,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -301,23 +301,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "networkit": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -363,18 +363,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -384,18 +384,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -405,18 +405,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -426,18 +426,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -447,18 +447,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
        "status": "no_value",
@@ -473,18 +473,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
        "status": "no_value",
@@ -499,18 +499,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
        "status": "no_value",
@@ -525,18 +525,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -546,18 +546,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -567,18 +567,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -627,9 +627,9 @@
      "definition_gives": "The \\(n\\) singletons.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -639,8 +639,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -650,8 +650,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -661,8 +661,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -672,8 +672,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -683,8 +683,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -694,8 +694,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -706,7 +706,7 @@
   },
   "is_clique": {
    "status": "partial",
-   "note": "Documented only (igraph, python-igraph), never run: the tools' handling of directed graphs, loops and the empty set is not recorded.",
+   "note": "The handling of loops and the empty set by the tools is not recorded.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -786,12 +786,115 @@
    "note": "Documented only (NetworKit and NetworkX conductance, expansion and boundary), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "simmelian_ties": {
-   "status": "name_only",
-   "note": "Documented only (ergm, sna and UCINET Simmelian ties), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "G=(V,E)",
+     "meaning": "network with node set \\(V\\), \\(n=|V|\\), and edge set \\(E\\)"
+    },
+    {
+     "symbol": "u\\leftrightarrow v",
+     "meaning": "\\(u\\) and \\(v\\) are tied; in a directed network, in both directions"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Simmelian tie (Krackhardt 1999)",
+     "latex": "u,v\\ \\text{have a Simmelian tie}\\iff u\\leftrightarrow v\\ \\wedge\\ \\exists k:\\ u\\leftrightarrow k\\ \\wedge\\ v\\leftrightarrow k",
+     "applies_to": [
+      "simple"
+     ],
+     "where": "Two nodes tied to each other and both tied to a third one."
+    }
+   ],
+   "variants": {
+    "simmelian": "The pairs of nodes with a Simmelian tie."
+   },
+   "edge_cases": [
+    {
+     "case": "self_loops",
+     "definition_gives": "Left out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "A pair with parallel edges is tied once."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Only pairs tied both ways count, and the ties to the third node must go both ways too."
+    },
+    {
+     "case": "small_n",
+     "definition_gives": "No pair with fewer than three nodes."
+    }
+   ],
+   "references": [
+    "krackhardt1999ties"
+   ]
   },
   "cocitation_coupling": {
-   "status": "name_only",
-   "note": "Documented only (igraph cocitation and bibliographic coupling), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "a_{ki}",
+     "meaning": "1 if there is an arc from node \\(k\\) to node \\(i\\), else 0; an undirected edge is two arcs, parallel arcs count once, loops are left out"
+    },
+    {
+     "symbol": "i,j",
+     "meaning": "two different nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Cocitation",
+     "latex": "C_{ij}=\\sum_{k}a_{ki}\\,a_{kj}",
+     "applies_to": [
+      "directed",
+      "raw",
+      "pair"
+     ],
+     "where": "The number of nodes that point to both \\(i\\) and \\(j\\) (Small 1973). In matrix form \\(A^{\\mathsf T}A\\) without its diagonal."
+    },
+    {
+     "name": "Bibliographic coupling",
+     "latex": "B_{ij}=\\sum_{k}a_{ik}\\,a_{jk}",
+     "applies_to": [
+      "directed",
+      "raw",
+      "pair"
+     ],
+     "where": "The number of nodes that both \\(i\\) and \\(j\\) point to (Kessler 1963). In matrix form \\(AA^{\\mathsf T}\\) without its diagonal. On an undirected network the two counts are the same: the number of common neighbours."
+    }
+   ],
+   "variants": {
+    "cocitation": "Both counts, for every pair \\(i<j\\) with a count above 0."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "Every count is 0."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "A node without arcs has count 0 with every other node."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "The formula with \\(k=i\\) would count a loop at \\(i\\) as a citation of itself; the reading here leaves loops out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "With \\(a_{ki}\\) in \\(\\{0,1\\}\\) parallel arcs count once; with \\(a_{ki}\\) a number of arcs the products count pairs of arcs, which is another reading."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "Reversing every arc exchanges the two counts."
+    }
+   ],
+   "references": [
+    "small1973cocitation",
+    "kessler1963bibliographic"
+   ]
   },
   "graphlets": {
    "status": "name_only",
@@ -802,8 +905,60 @@
    "note": "Documented only (RSiena mixed triad census), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "motif_census": {
-   "status": "name_only",
-   "note": "Documented only (BCT, graph-tool and igraph motif census), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "G[S]",
+     "meaning": "the network formed by the nodes \\(S\\) and every edge between them"
+    },
+    {
+     "symbol": "M",
+     "meaning": "a connected pattern of 3 or 4 nodes"
+    },
+    {
+     "symbol": "\\cong",
+     "meaning": "equal up to the names of the nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Motif census",
+     "latex": "N_M=|\\{S\\subseteq V:\\ |S|=|M|,\\ G[S]\\cong M\\}|",
+     "applies_to": [
+      "simple"
+     ],
+     "where": "The number of sets of nodes whose induced network is the pattern. Every edge inside the set counts, so a triangle holds no open path."
+    }
+   ],
+   "variants": {
+    "motif_census": "Undirected, 3 nodes: open path and triangle. Undirected, 4 nodes: star, path, cycle, triangle with a tail, diamond and clique. Directed: the 13 connected patterns of 3 nodes and the 199 of 4 nodes, where connected means joined when directions are ignored."
+   },
+   "edge_cases": [
+    {
+     "case": "small_n",
+     "definition_gives": "Fewer nodes than the pattern: every count is 0."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "The patterns have no loops; loops are left out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "The patterns are simple: parallel edges count once."
+    },
+    {
+     "case": "complete_graph",
+     "definition_gives": "Undirected: only the triangle (or the clique) is counted, \\(\\binom n3\\) (or \\(\\binom n4\\)) times."
+    },
+    {
+     "case": "star",
+     "definition_gives": "\\(\\binom{n-1}{2}\\) open paths and no triangle."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "The directed patterns tell the directions apart; reading a directed network without directions gives the undirected counts."
+    }
+   ]
   },
   "triad_enumeration": {
    "status": "name_only",
@@ -852,9 +1007,9 @@
      "definition_gives": "The single node of largest weight (if positive).",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -872,8 +1027,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -883,8 +1038,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -892,7 +1047,7 @@
   },
   "k_core": {
    "status": "partial",
-   "note": "cat_core_decomposition_sequence (NetworKit's core decomposition sequence) is documented only and was never run; its definition (presumably the removal order of the peeling) is not recorded in the sources.",
+   "note": "cat_core_decomposition_sequence (NetworKit's core decomposition sequence) is documented only and was never run; what the sequence contains is not recorded in the sources.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -945,13 +1100,13 @@
      "tools": {
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -961,13 +1116,13 @@
      "tools": {
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -977,13 +1132,13 @@
      "tools": {
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -993,19 +1148,19 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+       "behaviour": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
        "source": "conventions.json core_subset / core_corona_k1",
        "measure": "core_subset"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
        "status": "differs",
@@ -1026,19 +1181,19 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+       "behaviour": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
        "source": "conventions.json core_subset / core_corona_k1",
        "measure": "core_subset"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
        "status": "differs",
@@ -1071,13 +1226,13 @@
      "tools": {
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
        "status": "differs",
@@ -1116,13 +1271,13 @@
      "tools": {
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1132,13 +1287,13 @@
      "tools": {
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -1195,8 +1350,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1206,8 +1361,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair, single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1217,8 +1372,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1228,8 +1383,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1239,8 +1394,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1250,8 +1405,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1261,8 +1416,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1272,8 +1427,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -1324,8 +1479,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1335,8 +1490,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1346,8 +1501,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1357,8 +1512,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1368,8 +1523,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1379,8 +1534,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1390,8 +1545,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1401,8 +1556,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -1413,7 +1568,7 @@
   },
   "factions": {
    "status": "partial",
-   "note": "Both measures are documented only (UCINET) and were never run; the objective below is from the measure description (a partition into k groups fitting the ideal pattern of ties inside groups only, by tabu search from random starts) and no verified primary source is available, so no citation is given. The correlation form of the fit and UCINET's options are not recorded.",
+   "note": "UCINET's factions were never run; the objective below is from the measure description (a partition into k groups fitting the ideal pattern of ties inside groups only, by tabu search from random starts) and no verified primary source is available, so no citation is given. UCINET's options are not recorded.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -1440,7 +1595,7 @@
     }
    ],
    "variants": {
-    "cat_factions": "The factions partition as documented for UCINET; the options are not recorded.",
+    "cat_factions": "The partition into \\(k\\) groups whose ideal pattern, ties inside groups and none between them, has the largest correlation with the ties. UCINET's options are not recorded.",
     "factions_errors": "The partition into \\(k\\) groups with the fewest errors \\(E(p)\\) against the ideal pattern of ties inside groups only, by tabu search from random starts."
    },
    "edge_cases": [
@@ -1557,13 +1712,13 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1573,13 +1728,13 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1589,13 +1744,13 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1605,13 +1760,13 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1621,13 +1776,13 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1637,13 +1792,13 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1653,13 +1808,13 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1669,13 +1824,13 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1685,13 +1840,13 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -1735,8 +1890,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1746,8 +1901,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1757,8 +1912,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1768,8 +1923,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1779,8 +1934,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1790,8 +1945,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1801,8 +1956,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1812,8 +1967,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -1860,8 +2015,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1871,8 +2026,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1882,8 +2037,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1893,8 +2048,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1950,8 +2105,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1961,8 +2116,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1972,8 +2127,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },

@@ -5,7 +5,8 @@
 A tool module supplies:
     NAME                                  tool name (optional; default module name)
     version() -> str                      reported version, compared with the pin
-    prepare(graph) -> handle              graph = {path, n, directed, weighted}
+    prepare(graph) -> handle              graph = {path, n, directed, weighted}, and on a
+                                          network of two modes `type`, 0 or 1 a node
     measure(entry, settings, handle)      the timed call; returns the native result
 and may supply:
     configure(options)                    called once, before prepare
@@ -20,7 +21,9 @@ and may supply:
                                       computed from the fixture file would prove nothing about
                                       what the tool loaded.
     to_values(result) -> flat numbers     conversion, outside the clock; NaN, inf and -inf as floats,
-                                          no value (reference token NA) as None
+                                          no value (reference token NA) as None. Without it the host
+                                          converts: a number, a list of numbers (for a partition any
+                                          labels) or a list of lists (runner.references.as_answer)
     golden(entry, result, handle) -> str  the body of the golden file for the cell (a `value`
                                           header, one line per row); answered when a fetch offers
                                           `golden`, which is how a reference value is written
@@ -110,14 +113,19 @@ def _calib(kind):
     return time.perf_counter() - t0, extra
 
 
-def _default_values(result):
+def _default_values(result, mode=None):
+    """The answer of a module without `values` or `to_values`: with a comparison mode (settings.mode,
+    the verify lane) in the form the judge compares, so the module returns what it has."""
+    if mode is not None:
+        from runner import references
+        return references.as_answer(result, mode)
     if isinstance(result, (int, float)):
         return [float(result)]
     return [cells.NA if v is None else float(v) for v in result]
 
 
 def serve(mod, options, name):
-    results, counter = {}, [0]
+    results, modes, counter = {}, {}, [0]
     handle = [None]
     for line in sys.stdin.buffer:
         try:
@@ -176,7 +184,9 @@ def serve(mod, options, name):
                 counter[0] += 1
                 token = f"t{counter[0]}"
                 results.clear()
+                modes.clear()
                 results[token] = (entry, result)
+                modes[token] = settings.get("mode")
                 _send({"ok": True, "inner_s": inner, "token": token, "fn": entry})
             elif op == "fetch":
                 entry, result = results[req["token"]]
@@ -191,7 +201,7 @@ def serve(mod, options, name):
                 elif hasattr(mod, "to_values"):
                     values = mod.to_values(result)
                 else:
-                    values = _default_values(result)
+                    values = _default_values(result, modes.get(req["token"]))
                 # None is no value: NA (runner/cells.py), sent as its bits in a side file and as
                 # null inline, so it never reads as NaN
                 values = [cells.NA if v is None else float(v) for v in values]

@@ -1,6 +1,19 @@
 {
- "inputs": "e5e9aa0a9e96394b07a46a36035c478188bd37b00480fe712e42b373ea4339ba",
+ "inputs": "cb92ff40ad468c31beb54024c9a816bd9aa588a3795c96adbf00b13cb4b519d4",
  "oracles": [
   "blockmodeling"
+ ],
+ "parts": {
+  "script": "478569b706f3c1bce012aaf8a03293b650cbe0920bc0854ef214a517edd307a5",
+  "helpers": "b49581bf7665a76b8be3df14fa9c8703cfb2e1603c25435cb5dc2a7a61d541e9",
+  "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "3983ec4132564837568813097076f90f519cb771b08e40ec09f945e0c8ccd352"
+ },
+ "tools": [
+  "--args==missing",
+  "blockmodeling==1.1.8",
+  "igraph==2.3.4",
+  "yaml==2.3.12"
  ]
 }

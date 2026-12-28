@@ -3,5 +3,32 @@
  "entry": "lr_qap",
  "group": "C16",
  "not_runnable": "the definition oracle has no estimate on an edgeless graph (every dyad is 0, so the logistic fit has no finite maximum; the manifest declares both sides undefined on its empty fixture), so only sna answers",
- "tool": "sna"
+ "tool": "sna",
+ "value": {
+  "lr_qap": [
+   [
+    -23.566068523450728,
+    -9.453843121216915e-15,
+    8.897598947794374e-16
+   ],
+   [
+    322188.78985612537,
+    81035.66281139312,
+    38928.27323507969
+   ],
+   [
+    -7.314366379405766e-05,
+    -1.1666274814362057e-19,
+    2.2856392560912314e-20
+   ],
+   [
+    3.495737033074903e-10,
+    6.000000000349573,
+    3.295836866353903
+   ]
+  ]
+ },
+ "versions": {
+  "sna": "sna 2.8"
+ }
 }

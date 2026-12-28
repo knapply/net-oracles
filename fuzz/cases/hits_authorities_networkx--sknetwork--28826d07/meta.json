@@ -1,0 +1,16 @@
+{
+  "n": 4,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "integer_weights",
+    "multi_edges",
+    "onemode",
+    "periodic",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case lr_qap_p--sna--28826d07"
+}

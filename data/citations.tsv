@@ -1,0 +1,153 @@
+# What was opened of every work a source file names (scripts/citations.py: the columns and the check).
+file	citation	opened	where	holds
+agreement/lineage.toml	Brandes and Fleischer 2005	abstract	doi 10.1007/978-3-540-31856-9_44	current-flow closeness is information centrality; a randomized approximation of current-flow betweenness
+answers/families/cohesive_subsets_small_graphs.toml	Borgatti, Everett and Shirey 1990	paper	cse.iitkgp.ac.in/~bivasm/cnt_notes/borgatti.pdf	lambda sets: more paths without a common tie inside than to any outsider
+answers/families/cohesive_subsets_small_graphs.toml	Luce 1950	second	Mokken (1977), vvsor.nl MDN1977002003, which credits it	n-cliques
+answers/families/cohesive_subsets_small_graphs.toml	Mokken 1979	second	vvsor.nl MDN1977002003, the report of 1977	an n-clan is an n-clique of diameter n
+answers/families/compactness_small_graphs.toml	Borgatti 2006	abstract	scholars.uky.edu; doi 10.1007/s10588-006-7084-x	key players are a set whose loss breaks the network up, or that reaches the others best; the formulas are those of the file
+answers/families/compactness_small_graphs.toml	Latora and Marchiori 2001	paper	arXiv cond-mat/0101396	equation 1 is the global efficiency
+answers/families/could_be_isomorphic_small_graphs.toml	Read and Corneil 1977	record	doi 10.1002/jgt.3190010410	named alone
+answers/families/edge_and_beam_search_small_graphs.toml	Lowerre 1976	record	ADS 1976PhDT........81L	named alone
+answers/families/find_cycle_small_graphs.toml	Tarjan 1972	abstract	cs.cmu.edu/~cdm, Tarjan1972-sccs.pdf	depth-first search
+answers/families/fragmentation_small_graphs.toml	Borgatti 2006	abstract	scholars.uky.edu; doi 10.1007/s10588-006-7084-x	key players are a set whose loss breaks the network up, or that reaches the others best; the formulas are those of the file
+answers/families/group_geometry_small_graphs.toml	Bachi 1962	record	RePEc bla:presci:v:10:y:1962, doi 10.1111/j.1435-5597.1962.tb00872.x	named alone
+answers/families/group_shares_small_graphs.toml	Coleman 1958	second	documentation of netseg, coleman(); Human Organization 17, 28-36	the index that the package names after it
+answers/families/key_players_small_graphs.toml	Borgatti 2006	abstract	scholars.uky.edu; doi 10.1007/s10588-006-7084-x	key players are a set whose loss breaks the network up, or that reaches the others best; the formulas are those of the file
+answers/families/layout_stress_small_graphs.toml	Gansner, Koren and North 2005	abstract	graphviz.org/documentation/GKN04.pdf	the energy of Kamada and Kawai is the stress of scaling
+answers/families/layout_stress_small_graphs.toml	Kamada and Kawai 1989	second	arXiv 1201.3011; Information Processing Letters 31, 7-15	springs between all pairs, of the length of their distance
+answers/families/outerplanar_small_graphs.toml	Chartrand and Harary 1967	second	numdam AIHPB_1967__3_4_433_0; en.wikipedia.org/wiki/Outerplanar_graph	outerplanar networks by the two forbidden ones
+answers/families/panther_small_graphs.toml	Zhang, Tang, Ma, Tong, Jing and Li 2015	abstract	arXiv 1504.02577	nodes are similar where they lie on the same random paths of T steps
+answers/families/roles_small_graphs.toml	Burt 1992	second	arXiv 2511.05122	constraint as the squared sum of the direct and the indirect shares; hierarchy as an index of Coleman and Theil
+answers/families/roles_small_graphs.toml	Freeman 1978	second	cmu.edu/joss, volume 9, Freeman; doi 10.1016/0378-8733(78)90021-7	closeness of a node to all the others of a connected network; the formula is that of the file
+answers/families/roles_small_graphs.toml	Hwang, Kim, Ramanathan and Zhang 2008	record	Crossref 10.1145/1401890.1401934	named alone
+answers/families/temporal_hand_networks.toml	Goh and Barabasi 2008	second	arXiv 1907.12558, which gives both formulas; arXiv physics/0610233	burstiness from the mean and the deviation of the gaps, memory as the correlation of consecutive ones
+answers/families/temporal_hand_networks.toml	Holme and Saramaki 2012	record	arXiv 1108.1780	named alone
+answers/families/temporal_hand_networks.toml	Pan and Saramaki 2011	record	reference list of arXiv 2103.13586	named alone
+answers/families/ties_degrees_and_alters_small_graphs.toml	Agresti and Agresti 1978	record	Sociological Methodology 9, 204-237, jstor 270810; the author's page	named alone
+answers/families/ties_degrees_and_alters_small_graphs.toml	Blau 1977	record	library catalogue of the book Inequality and Heterogeneity	named alone
+answers/families/ties_degrees_and_alters_small_graphs.toml	Krackhardt 1998	second	cmu.edu/joss, simmbrok3.pdf, which quotes it	a tie embedded in a clique
+answers/families/tree_ancestors_and_orders_small_graphs.toml	Aho, Hopcroft and Ullman 1976	second	Harel and Tarjan (1984), which states the problem as theirs	the nearest common ancestor of two nodes of a tree
+answers/families/tree_ancestors_and_orders_small_graphs.toml	Knuth and Szwarcfiter 1974	record	Crossref 10.1016/0020-0190(74)90001-5	named alone
+answers/families/tree_branching_johnson_small_graphs.toml	Edmonds 1967	paper	nvlpubs.nist.gov, J. Res. NBS 71B, 233	branchings of greatest weight, which need not span
+answers/families/tree_branching_johnson_small_graphs.toml	Johnson 1977	second	khoury.northeastern.edu, a lecture on the algorithm; J. ACM 24(1), 1-13	lengths shifted by potentials are nonnegative and keep the shortest paths
+answers/families/voterank_small_graphs.toml	Zhang, Chen, Dong and Zhao 2016	paper	PMC4906276	votes, election and the weakening of the neighbours; the size of the weakening was not seen
+data/concepts.json	Banerjee et al. 2013	abstract	NBER working paper 17743; Science 341	diffusion centrality is of that paper; the rounds and the probability are as the tool documents them
+data/concepts.json	Bonacich 1972	second	Bonacich (1987), cse.cuhk.edu.hk/~cslui/CMSC5734/Bonacich-Centrality.pdf, which says so of its author's papers of 1972	the scores are an eigenvector of the relation, of its largest eigenvalue as a rule
+data/concepts.json	Boppana and Halldorsson 1992	abstract	staff.ru.is/mmh; BIT 32(2), 180-196	an approximation of the largest independent set
+data/concepts.json	Borgatti 2006	abstract	scholars.uky.edu; doi 10.1007/s10588-006-7084-x	key players are a set whose loss breaks the network up, or that reaches the others best; the formulas are those of the file
+data/concepts.json	Borgatti, Everett and Shirey 1990	paper	cse.iitkgp.ac.in/~bivasm/cnt_notes/borgatti.pdf	lambda sets: more paths without a common tie inside than to any outsider
+data/concepts.json	Brandes and Fleischer 2005	abstract	doi 10.1007/978-3-540-31856-9_44	current-flow closeness is information centrality; a randomized approximation of current-flow betweenness
+data/concepts.json	Chartrand and Harary 1967	second	numdam AIHPB_1967__3_4_433_0; en.wikipedia.org/wiki/Outerplanar_graph	outerplanar networks by the two forbidden ones
+data/concepts.json	Everett and Borgatti 1999	abstract	scholars.uky.edu, J. Math. Sociol. 23(3), 181-201	degree, closeness and betweenness of a group
+data/concepts.json	Freeman 1977	abstract	bibsonomy, doi 10.2307/3033543	a node is central where it lies on the shortest paths between others
+data/concepts.json	Freeman 1978	second	cmu.edu/joss, volume 9, Freeman; doi 10.1016/0378-8733(78)90021-7	closeness of a node to all the others of a connected network; the formula is that of the file
+data/concepts.json	Freeman, Borgatti and White 1991	second	escholarship.org/uc/item/5rd2w4qf and arXiv 2003.13338, which quotes pp. 147-148	the maximum flow between two nodes that passes through a third
+data/concepts.json	Girvan and Newman 2002	second	arXiv cond-mat/0308217, by the same authors	edges are ranked by the shortest paths along them
+data/concepts.json	Goh and Barabasi 2008	second	arXiv 1907.12558, which gives both formulas; arXiv physics/0610233	burstiness from the mean and the deviation of the gaps, memory as the correlation of consecutive ones
+data/concepts.json	Holme 2005	abstract	arXiv cond-mat/0410313	how much of a contact sequence can be reached
+data/concepts.json	Humphries and Gurney 2008	abstract	PMC2323569	small-world-ness sets clustering against path length, both beside random networks
+data/concepts.json	Johnson et al. 2014	paper	arXiv 1404.7728	trophic coherence is the spread of the level differences along the links
+data/concepts.json	Mones, Vicsek and Vicsek 2012	paper	PMC3314676	the largest reach against the reach of every node
+data/concepts.json	Newman 2005	abstract	arXiv cond-mat/0309045	betweenness by random walks
+data/concepts.json	Pan and Saramaki 2011	record	reference list of arXiv 2103.13586	named alone
+data/concepts.json	Pastor-Satorras et al. 2015	abstract	arXiv 1408.2701	a review with the models SIS and SIR
+data/concepts.json	Peixoto 2017	abstract	arXiv 1610.02703	partitions drawn with their probability instead of the best one
+data/concepts.json	Pons and Latapy 2006	abstract	arXiv cond-mat/0412368	groups merged by the distance of short random walks
+data/concepts.json	Raghavan, Albert and Kumara 2007	abstract	arXiv 0709.2938	every node takes the label most of its neighbours have
+data/concepts.json	Telesford et al. 2011	abstract	arXiv 1109.5454	clustering beside a lattice, path length beside random networks
+data/concepts.json	Watts and Strogatz 1998	second	en.wikipedia.org/wiki/Clustering_coefficient	the share of a node's pairs of neighbours that are tied, and its mean
+data/conventions.json	Valiant 1979	second	arXiv 2103.06102	counting simple paths between two nodes is #P-complete
+data/definitions/centrality.json	Frantz et al. 2009	none	the file itself says so	the file says that the paper could not be read
+data/definitions/centrality.json	Potamias et al. 2010	none	the file itself says so	the file says that the paper could not be read
+data/definitions/centrality.json	Sinclair 2009	record	centralityzoo.github.io/gil-schmidt-power-index, doi 10.1016/j.socnet.2009.04.004	named alone
+data/definitions/centrality.json	Smith and Moody 2013	none	the file itself says so	the file says that the paper could not be read
+data/definitions/cohesion-and-subgroups.json	Kessler 1963	abstract	RePEc bla:amedoc:v:14:y:1963:i:1:p:10-25	papers coupled by common references
+data/definitions/cohesion-and-subgroups.json	Krackhardt 1999	second	en.wikipedia.org/wiki/Simmelian_tie	a mutual tie of two nodes with a common third
+data/definitions/cohesion-and-subgroups.json	Small 1973	abstract	puma.uni-kassel.de	how often two documents are cited together
+data/definitions/communities.json	Shen, Cheng, Cai and Hu 2009	abstract	arXiv 0810.3093	modularity extended to a cover; the weights 1 / O are as the tool documents them
+data/definitions/components-and-connectivity.json	Chung and Lu 2004	second	documentation of networkx.algorithms.hybrid	at least l paths of at most k steps without a common tie
+data/definitions/data-transforms.json	Dianati 2016	abstract	arXiv 1503.04085	the weights as T single ties given to pairs at random; the binomial is as the tool documents it
+data/definitions/data-transforms.json	Foti et al. 2011	abstract	PMC3035633	an edge is judged by the weights at its node, without a null model
+data/definitions/data-transforms.json	Serrano et al. 2009	second	arXiv 0907.2393 and the abstract, arXiv 0904.2389	the share of a tie against shares drawn uniformly
+data/definitions/descriptive-statistics.json	Eagle, Macy and Claxton 2010	second	arXiv 1011.0208, a comment that gives the formula	the entropy of the shares over the logarithm of the number of ties
+data/definitions/generators-and-rewiring.json	Dorogovtsev, Goltsev and Mendes 2002	paper	arXiv cond-mat/0112143	the network grows from one edge, at t = -1
+data/definitions/generators-and-rewiring.json	Kleinberg 2000	paper	cs.cornell.edu/home/kleinber/swn.d/swn.html	every node within p steps of the lattice, and long ties by an inverse power of the distance
+data/definitions/graph-theory-and-combinatorics.json	Chartrand and Harary 1967	second	numdam AIHPB_1967__3_4_433_0; en.wikipedia.org/wiki/Outerplanar_graph	outerplanar networks by the two forbidden ones
+data/definitions/matrices-and-spectra.json	Biggs 1993	second	arXiv 1206.0860	the powers of the adjacency matrix count walks
+data/definitions/paths-and-distances.json	Karp 1978	abstract	doi 10.1016/0012-365X(78)90011-0	the least mean weight of a cycle over all directed cycles
+data/definitions/roles-and-positions.json	Boyd et al. 2010	abstract	doi 10.1016/j.socnet.2009.09.003	MINRES fits a coreness with the diagonal left out
+data/definitions/roles-and-positions.json	Krackhardt 1987	second	en.wikipedia.org/wiki/Cognitive_social_structures; Social Networks 9, 109-134	a tie that its own two ends report
+data/definitions/signed-and-multilayer.json	Everett and Borgatti 2014	abstract	scholars.uky.edu, Social Networks 38, 111-120	a centrality for positive and negative ties; the formula is as signnet documents it
+data/definitions/statistical-fitting.json	Cartwright and Harary 1956	second	Wikipedia, Balance theory; doi 10.1037/h0046049	a triad is balanced where the product of its signs is positive
+data/definitions/statistical-fitting.json	Pastor-Satorras et al. 2015	abstract	arXiv 1408.2701	a review with the models SIS and SIR
+data/definitions/statistical-fitting.json	Peixoto 2020	abstract	arXiv 2003.07070	a Markov chain that draws partitions
+data/definitions/temporal-and-events.json	Goh and Barabasi 2008	second	arXiv 1907.12558, which gives both formulas; arXiv physics/0610233	burstiness from the mean and the deviation of the gaps, memory as the correlation of consecutive ones
+data/definitions/temporal-and-events.json	Holme 2005	abstract	arXiv cond-mat/0410313	how much of a contact sequence can be reached
+data/definitions/temporal-and-events.json	Pan and Saramaki 2011	record	reference list of arXiv 2103.13586	named alone
+data/definitions/temporal-and-events.json	Pastor-Satorras et al. 2015	abstract	arXiv 1408.2701	a review with the models SIS and SIR
+data/definitions/traversal-trees-and-dags.json	Biggs 1993	second	arXiv 1206.0860	the powers of the adjacency matrix count walks
+data/definitions/traversal-trees-and-dags.json	Camerini et al. 1979	abstract	doi 10.1002/net.3230090403	an optimum branching by a repaired algorithm of Tarjan
+data/definitions/traversal-trees-and-dags.json	Prüfer 1918	second	mathworld.wolfram.com/PrueferCode.html	the neighbour of the smallest leaf, leaf by leaf
+data/definitions/traversal-trees-and-dags.json	Smart and Slater 1999	abstract	iaorifors.com/paper/37190	the centroid of a tree by its branches
+data/findings.json	Knuth 1993	second	networks.skewed.de/net/lesmis; cs.stanford.edu/~knuth/sgb.html	characters tied by the chapters they share, 77 of them and 254 pairs
+data/findings.json	Maccioni and Abadi 2016	abstract	par.nsf.gov/biblio/10156632	the ties of nodes of high degree are compressed
+data/measures.json	Bonacich 1972	second	Bonacich (1987), cse.cuhk.edu.hk/~cslui/CMSC5734/Bonacich-Centrality.pdf, which says so of its author's papers of 1972	the scores are an eigenvector of the relation, of its largest eigenvalue as a rule
+data/measures.json	Everett and Borgatti 1999	abstract	scholars.uky.edu, J. Math. Sociol. 23(3), 181-201	degree, closeness and betweenness of a group
+data/measures.json	Freeman 1977	abstract	bibsonomy, doi 10.2307/3033543	a node is central where it lies on the shortest paths between others
+data/measures.json	Freeman 1978	second	cmu.edu/joss, volume 9, Freeman; doi 10.1016/0378-8733(78)90021-7	closeness of a node to all the others of a connected network; the formula is that of the file
+data/measures.json	Freeman, Borgatti and White 1991	second	escholarship.org/uc/item/5rd2w4qf and arXiv 2003.13338, which quotes pp. 147-148	the maximum flow between two nodes that passes through a third
+data/measures.json	Girvan and Newman 2002	second	arXiv cond-mat/0308217, by the same authors	edges are ranked by the shortest paths along them
+data/measures.json	Mones, Vicsek and Vicsek 2012	paper	PMC3314676	the largest reach against the reach of every node
+data/measures.json	Pons and Latapy 2006	abstract	arXiv cond-mat/0412368	groups merged by the distance of short random walks
+fuzz/causes.py	Newman 2002	paper	arXiv cond-mat/0205405	the correlation of the degrees at the two ends of a tie
+fuzz/causes.py	Pons and Latapy 2006	abstract	arXiv cond-mat/0412368	groups merged by the distance of short random walks
+fuzz/known/harness.toml	Newman 2002	paper	arXiv cond-mat/0205405	the correlation of the degrees at the two ends of a tie
+harness/listed_paths.py	Brandes 2001	abstract	kops.uni-konstanz.de; doi 10.1080/0022250X.2001.9990249	an algorithm for betweenness; what it says of lengths was not seen
+harness/listed_paths.py	Freeman 1977	abstract	bibsonomy, doi 10.2307/3033543	a node is central where it lies on the shortest paths between others
+harness/oracles/codelength_exact.py	Rosvall and Bergstrom 2008	abstract	arXiv 0707.0609	groups by the shortest description of a random walk
+harness/oracles/graphtool_centrality_oracle.py	Peixoto 2014	record	doi 10.6084/m9.figshare.1164194	named alone
+harness/oracles/steiner_exact.py	Dreyfus and Wagner 1971	paper	web.vu.lt/mif/s.jukna/tropical/Dreyfus-Wagner.pdf	a dynamic programme over the subsets of the terminals and one more node
+harness/oracles/trees_random_definition_oracle.py	Bareiss 1968	second	en.wikipedia.org/wiki/Bareiss_algorithm; doi 10.1090/s0025-5718-1968-0226829-0	every division leaves no rest
+runner/again.py	Backstrom and Kleinberg 2014	paper	arXiv 1310.6753	pairs of common friends that have no tie and no common neighbour apart from the two; the rest is as NetworkX documents it
+runner/again.py	Barber 2007	abstract	arXiv 0707.1616	a modularity with a null model of its own for two-mode networks
+runner/again.py	Borgatti and Everett 1997	second	olizardo.github.io/SOCIOL208/cent-tm.html, which works its table 1 out	closeness of a two-mode network over N + 2 (M - 1)
+runner/again.py	Burt 1992	second	arXiv 2511.05122	constraint as the squared sum of the direct and the indirect shares; hierarchy as an index of Coleman and Theil
+runner/again.py	Chu and Liu 1965	second	en.wikipedia.org/wiki/Edmonds%27_algorithm; Scientia Sinica 14, 1396-1400	a spanning arborescence of least weight, by contracting cycles
+runner/again.py	Clauset, Newman and Moore 2004	paper	arXiv cond-mat/0408187	groups joined by the greatest gain of modularity
+runner/again.py	Dianati 2016	abstract	arXiv 1503.04085	the weights as T single ties given to pairs at random; the binomial is as the tool documents it
+runner/again.py	Eagle, Macy and Claxton 2010	second	arXiv 1011.0208, a comment that gives the formula	the entropy of the shares over the logarithm of the number of ties
+runner/again.py	Edmonds 1967	paper	nvlpubs.nist.gov, J. Res. NBS 71B, 233	branchings of greatest weight, which need not span
+runner/again.py	Estrada and Hatano 2008	record	arXiv 0707.0756	named alone
+runner/again.py	Estrada, Higham and Hatano 2009	abstract	arXiv 0905.4102	a betweenness from the exponential of the adjacency matrix
+runner/again.py	Everett and Borgatti 1999	abstract	scholars.uky.edu, J. Math. Sociol. 23(3), 181-201	degree, closeness and betweenness of a group
+runner/again.py	Everett and Borgatti 2014	abstract	scholars.uky.edu, Social Networks 38, 111-120	a centrality for positive and negative ties; the formula is as signnet documents it
+runner/again.py	Fagiolo 2007	abstract	arXiv physics/0612169	the clustering coefficient of directed and weighted networks
+runner/again.py	Foti, Hughes and Rockmore 2011	abstract	PMC3035633	an edge is judged by the weights at its node, without a null model
+runner/again.py	Freeman 1977	abstract	bibsonomy, doi 10.2307/3033543	a node is central where it lies on the shortest paths between others
+runner/again.py	Funk and Owen-Smith 2017	abstract	doi 10.1287/mnsc.2015.2366	an index of how far an invention consolidates or destabilizes what it builds on
+runner/again.py	Garlaschelli and Loffredo 2004	second	arXiv 1306.5538, which gives the formula; arXiv cond-mat/0404521	(r - p) / (1 - p)
+runner/again.py	Goh, Kahng and Kim 2001	abstract	arXiv cond-mat/0106565	the load is what passes a node when every pair sends along shortest paths; how it splits was not seen
+runner/again.py	Holland and Leinhardt 1970	abstract	Scilit, Am. J. Sociol. 76, 492-513	measures made of triads; the 16 types are as the tools document them
+runner/again.py	Horton 1987	abstract	doi 10.1137/0216026	a shortest cycle basis in polynomial time
+runner/again.py	Krackhardt and Stern 1988	second	arXiv 2208.01208; doi 10.2307/2786835	(external - internal) / all
+runner/again.py	Latapy, Magnien and Del Vecchio 2008	record	arXiv cond-mat/0611631	named alone
+runner/again.py	Newman 2003	paper	arXiv cond-mat/0209450, equation 2	(Tr e - |e^2|) / (1 - |e^2|)
+runner/again.py	Newman 2004	abstract	arXiv cond-mat/0407503	a weighted network taken as one with several ties per pair
+runner/again.py	Onnela et al. 2005	abstract	arXiv cond-mat/0408629	the intensity of a subgraph is the geometric mean of its weights
+runner/again.py	Piraveenan, Prokopenko and Hossain 2013	abstract	PMC3551907	betweenness weighted by the states of the nodes; the formula is as NetworkX documents it
+runner/again.py	Pons and Latapy 2006	abstract	arXiv cond-mat/0412368	groups merged by the distance of short random walks
+runner/again.py	Qi et al. 2012	second	documentation of networkx.laplacian_centrality; doi 10.1016/j.ins.2011.12.027	the drop of the Laplacian energy without the node
+runner/again.py	Robins and Alexander 2004	second	documentation of networkx robins_alexander_clustering	four times the 4-cycles over the paths of three ties
+runner/again.py	Rosvall, Axelsson and Bergstrom 2009	abstract	arXiv 0906.1405	the map equation; its terms are as Infomap documents them
+runner/again.py	Rothblum 1975	second	arXiv math/9802107, which states it as his theorem 3.1(2)	the index of the spectral radius is the length of the longest chain of classes that have it
+runner/again.py	Serrano, Boguna and Vespignani 2009	second	arXiv 0907.2393 and the abstract, arXiv 0904.2389	the share of a tie against shares drawn uniformly
+runner/again.py	Stephenson and Zelen 1989	record	Scilit, doi 10.1016/0378-8733(89)90016-6	named alone
+runner/again.py	Vinh, Epps and Bailey 2010	abstract	jmlr.org/papers/v11/vinh10a.html	the information of two divisions corrected for chance
+runner/again.py	Zhu, Ghahramani and Lafferty 2003	abstract	khoury.northeastern.edu, zgl_heatEQ.pdf	scores that are harmonic at the unlabeled nodes
+runner/catalog/sampling.toml	Brandes and Fleischer 2005	abstract	doi 10.1007/978-3-540-31856-9_44	current-flow closeness is information centrality; a randomized approximation of current-flow betweenness
+runner/catalog/sampling.toml	Burton and Pemantle 1993	paper	arXiv math/0404048	the probability that edges lie in a random spanning tree is a determinant of transfer impedances
+runner/eigen_space.py	Bonacich 1972	second	Bonacich (1987), cse.cuhk.edu.hk/~cslui/CMSC5734/Bonacich-Centrality.pdf, which says so of its author's papers of 1972	the scores are an eigenvector of the relation, of its largest eigenvalue as a rule
+runner/equal_divisions.py	Newman and Girvan 2004	abstract	arXiv cond-mat/0308217	a measure of how strong a division into groups is
+runner/objects.py	Puzis, Elovici and Dolev 2007	abstract	cris.bgu.ac.il, AI Communications 20(4), 287-296	a greedy search that adds one node at a time to a group by its betweenness
+runner/optima.py	Clauset, Newman and Moore 2004	paper	arXiv cond-mat/0408187	groups joined by the greatest gain of modularity
+runner/tool_rules.py	Burt 1992	second	arXiv 2511.05122	constraint as the squared sum of the direct and the indirect shares; hierarchy as an index of Coleman and Theil

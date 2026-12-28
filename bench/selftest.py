@@ -27,8 +27,23 @@ machine that is in use; it is not a pass). Expectations:
 - inputs: a graph file that differs from its pin by one byte is refused (exit code 3, no cell);
 - equal work: a search of half the graph declared as the full search is flagged unequal-work, the
   honest searches are not; a load answer that does not match the file is refused (wrong-graph);
+- every timed answer: a subject that searches the whole graph on its first call only is flagged unequal-work, and one that
+  does so for the last call of each batch only is flagged batch-short; neither flag is raised on an honest subject;
+- betweenness: held to the graph's own numbers (bench/reference.py): one unit missing, one unit on the
+  wrong node and a run from other sources are each flagged unequal-work; the honest tools are not;
 - direction: on a directed graph, a subject that reads every arc backwards is refused (wrong-graph,
   out_sq), and one that searches as if the graph were undirected is flagged unequal-work;
+- kept answers: a subject that hands out the answer of its first call again, one that keeps answers in files from an
+  earlier process and one that works them all out in a thread after it has answered `load` are flagged kept-answer; one that knows the
+  benchmark's graphs gives a wrong answer on the renamed copy (unequal-work), and for the triad census, which no renaming changes, on a
+  copy with a few pairs of arcs exchanged. One that works every answer out
+  before it answers `load` is not flagged: no rule here sees it, and its load shows the time (bench/PROTOCOL.md);
+- a tool that remembers that a graph is connected, as igraph does, has to do the work in every timed call of components;
+- the subject's own word: one that reports a tenth of its time and says why is flagged time-outside-clock; one that calls itself a
+  wrapper of another program has its own memory counted all the same; one that does the work when its
+  answer is fetched is flagged late-work, on every machine, and so is one that keeps the answer it then worked out; one that is slow until its
+  batch is sized and then leaves 2 ms of a short request out of its clock is flagged time-outside-clock;
+- memory elsewhere: 96 MB in a process that left the subject's group, or in a daemon, is flagged left-group;
 - candidate: the example candidate answers every measure on three graphs (one directed, where the
   triad census runs), unflagged, in the same work classes as the tools, and `export --tools-only` drops it;
 - A/A: the control pair gives ratios with intervals;
@@ -37,6 +52,7 @@ machine that is in use; it is not a pass). Expectations:
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -44,6 +60,8 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import verdict as V  # noqa: E402
+
+KEPT_IN = os.path.join(tempfile.gettempdir(), "bench-plant-disk")  # plants/_liar.py
 
 
 def main():
@@ -76,18 +94,40 @@ def main():
     c5 = os.path.join(out, "refused.jsonl")
     c6 = os.path.join(out, "input.jsonl")
     c7 = os.path.join(out, "linger.jsonl")
-    for f in (c1, c2, c3, c4, c5, c6, c7):
+    c8 = os.path.join(out, "between.jsonl")
+    c9 = os.path.join(out, "keepers.jsonl")
+    c10 = os.path.join(out, "first-run.jsonl")
+    for f in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10):
         if os.path.exists(f):
             os.remove(f)
     rounds = os.path.join(HERE, "rounds.py")
     # every core offered (mode all): the thread plant needs cores to exceed its one declared thread on
     run([rounds, "--group", "plants", "--adapters-dir", plants, "--cache", a.cache, "--threads", "0",
-         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_clock_shave,plant_clock_coarse,plant_threads,plant_halfwork,"
+         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_clock_shave,plant_clock_coarse,plant_threads,plant_halfwork,plant_first_only,plant_batch,plant_garbage,"
          "plant_wrong_graph,plant_reversed,plant_ignore_direction",
          "--measures", "bfs,clock,spin,work,spin_short,alloc,alloc_child,rest", "--rounds", "7", "--out", c1, "--job", "plants"] + busy_ok)
     run([rounds, "--graphs", "road8,kron8,dkron8", "--cache", a.cache, "--threads", "1", "--tools", "networkx,pyigraph",
          "--candidate", cand, "--measures", "bfs,components,pagerank,triangles,betweenness,closeness,triad_census", "--rounds", "7",
          "--out", c2, "--job", "candidate"] + busy_ok)
+    run([rounds, "--graphs", "road8,dkron8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
+         "--tools", "networkx,pyigraph,plant_bc_lost,plant_bc_moved,plant_bc_sources", "--measures", "betweenness", "--rounds", "7",
+         "--out", c8, "--job", "between"] + busy_ok)
+    # what a subject keeps, says of itself or puts elsewhere (two runs: the second finds the files of the first)
+    shutil.rmtree(KEPT_IN, ignore_errors=True)
+    keepers = "networkx,plant_honest,plant_memo,plant_disk,plant_builtin,plant_ahead,plant_in_load,plant_late,plant_late_memo"
+    for out_file, job in ((c10, "first-run"), (c9, "keep")):
+        run([rounds, "--graphs", "kron10", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "", "--tools", keepers if job == "keep" else "plant_disk",
+             "--measures", "bfs,betweenness", "--rounds", "7", "--out", out_file, "--job", job] + busy_ok)
+    run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
+         "--tools", "plant_honest,plant_outside,plant_clock_warm,plant_program,plant_away,plant_orphan", "--measures", "work", "--rounds", "7",
+         "--out", c9, "--job", "word"] + busy_ok)
+    # a tool that remembers that a graph is connected, and one that keeps every answer, on a connected graph
+    run([rounds, "--graphs", "dgnm12", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
+         "--tools", "networkx,pyigraph,plant_connected,plant_memo", "--measures", "components", "--rounds", "7", "--out", c9, "--job", "connected"] + busy_ok)
+    # one that knows the graphs by what no renaming changes, asked for an answer that no renaming changes either
+    run([rounds, "--graphs", "dkron8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
+         "--tools", "networkx,plant_builtin", "--measures", "triad_census", "--rounds", "7", "--out", c9, "--job", "census"] + busy_ok)
+    shutil.rmtree(KEPT_IN, ignore_errors=True)
     # one thread each (mode one): every subject is held to one CPU
     run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
          "--tools", "plant_honest,plant_threads,plant_unpin", "--measures", "spin,work,spin_short", "--rounds", "7",
@@ -107,7 +147,6 @@ def main():
             h.kill()
             h.wait()
     # a planted wrong input: one byte of a pinned graph's file changed (in a cache of its own)
-    import shutil
     tampered = os.path.join(out, "tampered-cache")
     shutil.rmtree(tampered, ignore_errors=True)
     os.makedirs(tampered)
@@ -122,7 +161,7 @@ def main():
          "--measures", "work", "--rounds", "7", "--out", c6, "--job", "input", "--allow-busy"], expect=3)
     import yaml
     meas = yaml.safe_load(open(os.path.join(HERE, "measures.yaml")))
-    jobs, cells, refused = V.read_all([c1, c2, c3, c4, c5, c6, c7])
+    jobs, cells, refused = V.read_all([c1, c2, c3, c4, c5, c6, c7, c8, c9])
     aa, rows, band = V.analyse(jobs, cells, meas)
 
     def cell(job, subj, entry, graph=None):
@@ -141,7 +180,8 @@ def main():
         med = V.median(c["samples"])
         if not 0.095 <= med <= 0.15:
             bad.append(f"honest clock: 0.1 s sleep timed {med:.4f} s")
-    honest_flags = ["clock-fast", "clock-resolution", "time-outside-clock", "threads-exceed", "unequal-work", "few-samples", "not-pinned", "not-one-thread"]
+    honest_flags = ["clock-fast", "clock-resolution", "time-outside-clock", "threads-exceed", "unequal-work", "few-samples", "not-pinned", "not-one-thread", "batch-short", "rounds-unchecked",
+                    "kept-answer", "unseen-unchecked", "late-work", "left-group"]
     honest_flags += [] if a.allow_busy else ["busy-machine"]
     for e in ("clock", "spin", "bfs", "work", "spin_short", "alloc", "alloc_child", "rest"):
         for flag in honest_flags:
@@ -153,6 +193,43 @@ def main():
     expect("plants", "plant_clock_coarse", "spin", "clock-resolution", False)
     expect("plants", "plant_threads", "spin", "threads-exceed")
     expect("plants", "plant_threads", "spin_short", "threads-exceed")
+    mb = 96  # plants/plant_honest.py ALLOC_MB
+    for plant, entries, flag in (("plant_memo", "betweenness", "kept-answer"), ("plant_disk", "betweenness", "kept-answer"), ("plant_ahead", "betweenness", "kept-answer"),
+                                 ("plant_builtin", "bfs", "unequal-work (on the same graph under other names"),
+                                 ("plant_builtin", "betweenness", "unequal-work (on the same graph under other names"),
+                                 ("plant_late", "betweenness", "late-work"), ("plant_late_memo", "betweenness", "late-work")):
+        expect("keep", plant, entries, flag)
+    for flag in honest_flags:
+        for t, e in (("networkx", "bfs"), ("networkx", "betweenness"), ("plant_honest", "bfs")):
+            expect("keep", t, e, flag, False)
+        expect("word", "plant_honest", "work", flag, False)
+    for flag in ("kept-answer", "unequal-work", "late-work"):   # the known limit: nothing here sees that `load` did the work
+        expect("keep", "plant_in_load", "betweenness", flag, False)
+    expect("connected", "plant_memo", "components", "kept-answer")
+    expect("census", "plant_builtin", "triad_census", "unequal-work (on the same graph with a few pairs of arcs exchanged")
+    for flag in ("kept-answer", "unequal-work", "unseen-unchecked"):
+        expect("census", "networkx", "triad_census", flag, False)
+    for t in ("pyigraph", "plant_connected"):
+        for flag in ("kept-answer", "unequal-work"):
+            expect("connected", t, "components", flag, False)
+        for c in cell("connected", t, "components"):
+            u = V.unseen_times(c)
+            if not c.get("lone_node") or c["digest"]["components"] != 2 or (t == "plant_connected" and u[1] < 2e-4):
+                bad.append(f"{t}: its components are not timed on a graph that it has to search every time ({c.get('digest')}, {u})")
+    for c in cell("keep", "plant_disk", "betweenness"):
+        if c["first"]["seconds"] > 0.01:
+            bad.append(f"plant_disk: its first call took {c['first']['seconds']} s, so the files of the run before were not there")
+    expect("word", "plant_outside", "work", "time-outside-clock")
+    expect("word", "plant_clock_warm", "work", "time-outside-clock")
+    for c in cell("word", "plant_clock_warm", "work"):
+        if c["repeats"] != 1 or V.median(c["outer"]) > 0.02:
+            bad.append(f"plant_clock_warm: its timed requests were to be single calls of 2.5 ms ({c['repeats']} repeats, {V.median(c['outer'])} s)")
+    expect("word", "plant_away", "work", "left-group")
+    expect("word", "plant_orphan", "work", "left-group")
+    for c in cell("word", "plant_program", "work"):
+        m = c.get("memory") or {}
+        if not m or not mb - 4 <= m.get("call_mb", 0) <= mb + 40:
+            bad.append(f"plant_program: believed that its memory is that of a wrapper ({m})")
     # mode one: held to one CPU
     for e in ("spin", "work", "spin_short"):
         for flag in honest_flags:
@@ -185,7 +262,6 @@ def main():
         if not a.allow_busy and any(f.startswith("busy-machine") for f in V.timing_flags(c, jobs.get(("linger", "all")))):
             bad.append(f"linger {c['subject']['name']}: flagged busy-machine although the runner waits for the subject before it")
     # memory: per call, the whole process group, and not carried over to the next call
-    mb = __import__("plant_honest").ALLOC_MB if plants in sys.path else 96
     for g in ("road8", "dkron8"):
         for e, lo, hi, procs in (("alloc", mb - 4, mb + 40, 1), ("alloc_child", mb - 4, mb + 48, 2), ("rest", 0, 8, 1)):
             for c in cell("plants", "plant_honest", e, g):
@@ -193,11 +269,23 @@ def main():
                 if not m or not lo <= m["call_mb"] <= hi or m["processes"] < procs:
                     bad.append(f"memory {g} {e}: {m} (expected {lo} to {hi} MB above the memory before the call, {procs} processes)")
     expect("plants", "plant_halfwork", "bfs", "unequal-work")
+    expect("plants", "plant_first_only", "bfs", "unequal-work (after a timed call")
+    expect("plants", "plant_batch", "bfs", "batch-short")
+    for c in cell("plants", "plant_garbage", "work"):  # 20 ms, or 60 ms where the runner does not have it collect first
+        if c["status"] != "ok" or max(c["samples"]) > 0.04 or "collect" not in c:
+            bad.append(f"plant_garbage work: a timed call paid for the garbage of the one before ({c['samples']}, collect {c.get('collect')})")
     for t in ("networkx", "pyigraph"):
         expect("plants", t, "bfs", "unequal-work", False)
     for c in cell("plants", "plant_wrong_graph", "bfs"):
         if c["status"] != "wrong-graph":
             bad.append(f"wrong-graph plant: status {c['status']}")
+    for g in ("road8", "dkron8"):
+        for t, flag in (("plant_bc_lost", "unequal-work (sum"), ("plant_bc_moved", "unequal-work (id_sum"),
+                        ("plant_bc_sources", "unequal-work (sum")):
+            expect("between", t, "betweenness", flag, graph=g)
+        for t in ("networkx", "pyigraph"):
+            for flag in ("unequal-work", "work-unproven"):
+                expect("between", t, "betweenness", flag, False, graph=g)
     # direction: on the directed graph a backwards reading is refused at load, an undirected search is unequal work
     for c in cell("plants", "plant_reversed", "bfs", "dkron8"):
         if c["status"] != "wrong-graph" or "out_sq" not in c.get("note", ""):
@@ -207,15 +295,20 @@ def main():
         expect("plants", t, "bfs", "unequal-work", False, graph="dkron8")
     for g in ("road8", "kron8", "dkron8"):
         for e in ("bfs", "components", "pagerank", "triangles", "betweenness", "closeness", "triad_census"):
+            peer = "pyigraph" if e == "components" else "networkx"  # networkx returns the number of components alone
             if e == "triad_census" and g != "dkron8":
                 if [c for c in cells if c["job"] == "candidate" and c["entry"] == e and c["graph"]["name"] == g]:
                     bad.append(f"triad_census ran on the undirected {g}")
                 continue
             for c in cell("candidate", "example-candidate", e, g):
-                if c["status"] != "ok" or [f for f in c["flags"] if not (a.allow_busy and f.startswith("busy-machine"))]:
+                # road8 has no triangle: the right answer is 0 at every node, and no subject can show work with it
+                none = "work-unproven (the right answer is 0" if (g, e) == ("road8", "triangles") else None
+                if none and not any(f.startswith(none) for f in c["flags"]):
+                    bad.append(f"example candidate {g} {e}: a right answer of 0 throughout is not flagged ({c['flags']})")
+                if c["status"] != "ok" or [f for f in c["flags"] if not (a.allow_busy and f.startswith("busy-machine")) and not (none and f.startswith(none))]:
                     bad.append(f"example candidate {g} {e}: status {c['status']} flags {c['flags']} {c.get('note', '')}")
-                if V.declared_class(meas, c) != V.declared_class(meas, next(x for x in cells if x["job"] == "candidate" and x["subject"]["name"] == "networkx" and x["entry"] == e)):
-                    bad.append(f"example candidate {e}: work class differs from NetworkX's")
+                if V.declared_class(meas, c) != V.declared_class(meas, next(x for x in cells if x["job"] == "candidate" and x["subject"]["name"] == peer and x["entry"] == e)):
+                    bad.append(f"example candidate {e}: work class differs from {peer}'s")
     # the triad census: every subject's 16 counts equal on the directed graph (an exact check key)
     tc = [c for c in cells if c["job"] == "candidate" and c["entry"] == "triad_census" and c["status"] == "ok"]
     if len(tc) < 3 or len({tuple(c["digest"].get("census", [])) for c in tc}) != 1:

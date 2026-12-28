@@ -191,7 +191,10 @@ class Tools(unittest.TestCase):
             {"id": "manynet", "role": "checked", "version_tested": "manynet 2.5.0 (netrics 1.2.0)",
              "pack_version": "manynet 2.4.0"},
             {"id": "definition", "role": "reference", "version_tested": ""},
-            {"id": "ucinet", "role": "documented-only", "version_tested": "6.x"}]
+            {"id": "ucinet", "role": "documented-only", "version_tested": "", "version_documented": "6.x"}]
+        (h / "manifest").mkdir()
+        (h / "manifest" / "a.yaml").write_text(
+            "degree:\n  oracles:\n    networkit:\n      call: x\n    sknetwork@b:\n      call: y\n    manynet:\n      call: z\n")
 
     def check(self):
         return vl.check_tools(self.root, self.claims, self.tools, self.pack)
@@ -206,6 +209,21 @@ class Tools(unittest.TestCase):
         self.assertEqual(vl.check_tools(), [])
 
     # ---- plants
+    def test_plant_a_role_the_manifest_contradicts(self):
+        """influenceR was `checked` with no manifest entry naming it, backbone `documented-only` with one,
+        and every documented-only tool carried a version_tested though it was not run."""
+        path = self.root / "harness" / "manifest" / "a.yaml"
+        path.write_text(path.read_text().replace("    manynet:\n      call: z\n", ""))
+        self.assertEqual(self.check(), ["tools.json manynet: role checked, but no manifest entry names it: "
+                                        "nothing of it is compared"])
+        self.tool("manynet")["role"] = "run-not-compared"
+        self.assertEqual(self.check(), [])
+        self.tool("networkit")["role"] = "documented-only"
+        self.assertEqual(len(self.check()), 2, self.check())
+        self.tool("networkit")["role"] = "checked"
+        self.tool("ucinet")["version_tested"] = "6.x"
+        self.assertIn("was not run", " ".join(self.check()))
+
     def test_plant_a_stale_version_tested(self):
         """The networkit case: 11.2.2 recorded, the lock installs 11.3."""
         self.tool("networkit")["version_tested"] = "11.2.2"
@@ -234,7 +252,7 @@ class Tools(unittest.TestCase):
 
     def test_plant_a_checked_tool_without_reference_outputs(self):
         self.tools.append({"id": "newtool", "role": "checked", "version_tested": "1.0"})
-        self.assertIn("no harness/golden/newtool", self.check()[0])
+        self.assertIn("no harness/golden/newtool", " ".join(self.check()))
 
     def test_a_sparse_checkout_without_tools_json_is_not_checked_here(self):
         self.assertEqual(vl.check_tools(self.root, self.claims, None, self.pack), [])

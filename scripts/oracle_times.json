@@ -68,7 +68,7 @@
    }
   }
  },
- "filled_from": "oracles run 49809352457 (verify of d762cf4f9 on ci-speed, 16 December 2026): the report-*.json of its small-corpus artifacts (r-7of8 failed before its report); oracles run 49706576435 (verify of 7713151e2, 16 December 2026): the report-*.json and emit-*.json of its small-corpus artifacts",
+ "filled_from": "oracles run 49809352457 (verify of d762cf4f9 on ci-speed, 16 December 2026): the report-*.json of its small-corpus artifacts (r-7of8 failed before its report); oracles run 49706576435 (verify of 7713151e2, 16 December 2026): the report-*.json and emit-*.json of its small-corpus artifacts; oracles run 51620419142 (update, 24 December 2026): rewiring_networkx_oracle.py with 160 draws of small_world_omega",
  "fixtures": {
   "community_nx_networkx_oracle.py": {
    "complete5_dir": 1,
@@ -487,7 +487,7 @@
   "resilience_definition_oracle.py": 541,
   "resilience_networkx_oracle.py": 2,
   "rewiring_definition_oracle.py": 0,
-  "rewiring_networkx_oracle.py": 281,
+  "rewiring_networkx_oracle.py": 1271,
   "roles_definition_oracle.py": 249,
   "roles_networkx_oracle.py": 540,
   "rustworkx_oracle.py": 5,

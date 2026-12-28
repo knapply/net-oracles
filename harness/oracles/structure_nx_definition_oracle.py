@@ -15,8 +15,7 @@ set, perfection above 16 nodes from bipartiteness or an odd hole found among
 the induced paths, and the maximum locally
 (2, l)-connected subgraph from Chung and Lu's definition by removing
 failing edges until none fails.
-Shares no code with the candidate. Inputs and encodings:
-the candidate's adapter.
+Inputs and encodings: manifest/structure_nx.yaml.
 
     python3 oracles/structure_nx_definition_oracle.py
 """
@@ -26,11 +25,14 @@ from __future__ import annotations
 import itertools
 import sys
 from collections import deque
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
+import forced  # noqa: E402
 import unit  # noqa: E402
+from runner import optima  # noqa: E402
 
 ORACLE = "definition"
 AREA = "structure_nx"
@@ -124,7 +126,7 @@ def _tour(fx, e):
     succ, _ = arcs(fx, True)
     t = all((b in succ[a]) != (a in succ[b]) for a, b in itertools.combinations(range(fx.n), 2))
     if not t:
-        return [0, -1]
+        return [0, NA]
 
     def reach(s):
         seen, stack = {s}, [s]
@@ -158,7 +160,7 @@ def distances(fx):
 def _ia(fx, e):
     succ, d = distances(fx)
     if fx.n == 0 or any(len(x) < fx.n for x in d) or len({len(succ[v]) for v in succ}) > 1:
-        return [-1]
+        return [NA]         # not distance-regular: no intersection array
     diam = max(max(x.values()) for x in d)
     b, c = {}, {}
     for u in range(fx.n):
@@ -167,7 +169,7 @@ def _ia(fx, e):
             bb = sum(1 for x in succ[v] if d[u][x] == i + 1)
             cc = sum(1 for x in succ[v] if d[u][x] == i - 1)
             if b.setdefault(i, bb) != bb or c.setdefault(i, cc) != cc:
-                return [-1]
+                return [NA]
     return [b.get(j, 0) for j in range(diam)] + [c.get(j + 1, 0) for j in range(diam)]
 
 
@@ -249,7 +251,7 @@ def _perf(fx, e):
         return [1]
     if odd_hole_witness(succ) or odd_hole_witness(comp):
         return [0]
-    return None
+    raise unit.Declined(f"more than {MAX_PERFECT} nodes, not bipartite and no short odd hole found")
 
 
 @measure("st_at_free")
@@ -292,7 +294,7 @@ def is_chordal(succ):
 def _ch(fx, e):
     succ, _ = arcs(fx, False)
     if not is_chordal(succ):
-        return [0, -1]
+        return [0, NA]
     best = 0
 
     def grow(c, cand):
@@ -444,7 +446,7 @@ def _planar(fx, e):
 
 @measure("st_kuratowski")
 def _kur(fx, e):
-    return [-1 if _planar(fx, e)[0] else 1]
+    return [NA if _planar(fx, e)[0] else 1]
 
 
 def planar_pairs(n, pairs):
@@ -478,7 +480,7 @@ def _counterexample(fx, e):
     """NetworkX's deletion order on the graph built from its sorted edges:
     the edges (u, v), u < v, in lexicographic order."""
     k = kuratowski_by_deletion(fx.n, sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b}))
-    return [-1] if k is None else [x for p in k for x in p]
+    return [NA] if k is None else [x for p in k for x in p]
 
 
 @measure("st_fill")
@@ -539,7 +541,7 @@ def _cds(fx, e):
                 seen.add(y)
                 stack.append(y)
     if len(seen) < fx.n:
-        return [-1]
+        return [NA]
     if fx.n == 1:
         return [0]
     root = max(range(fx.n), key=lambda v: len(succ[v]))
@@ -559,16 +561,18 @@ def _cds(fx, e):
 
 @measure("st_embedding_euler")
 def _euler(fx, e):
-    return [1 if _planar(fx, e)[0] else -1]
+    return [1 if _planar(fx, e)[0] else NA]
 
 
-def simple_weighted(fx):
-    first = {}
+def simple_weighted(fx, keep=min):
+    """The pairs joined by an edge, and of each pair the least weight of its parallel edges, or what `keep` says."""
+    kept = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a != b:
-            first.setdefault((min(a, b), max(a, b)), fx.weights[i] if fx.weights else 1.0)
-    pairs = sorted(first)
-    return pairs, [first[p] for p in pairs]
+            p, w = (min(a, b), max(a, b)), fx.weights[i] if fx.weights else 1.0
+            kept[p] = keep(kept[p], w) if p in kept else w
+    pairs = sorted(kept)
+    return pairs, [kept[p] for p in pairs]
 
 
 def edge_program(n, pairs, cost, node_lb, node_ub, total=None):
@@ -587,17 +591,42 @@ def edge_program(n, pairs, cost, node_lb, node_ub, total=None):
     cons = [LinearConstraint(a, lb=node_lb, ub=node_ub)]
     if total is not None:
         cons.append(LinearConstraint(np.ones((1, len(pairs))), lb=total, ub=total))
-    res = milp(np.array(cost, dtype=float), constraints=cons, integrality=np.ones(len(pairs)),
-               bounds=Bounds(0, 1))
+    # HiGHS stops 1e-6 from the best total, and by itself also at 1e-4 of it: no relative gap, and costs of up to 1e6
+    # (the longest total is a number of edges where every cost is 1)
+    most = max(map(abs, cost))
+    res = milp(np.array(cost, dtype=float) * (1e6 / most if most else 1), constraints=cons, integrality=np.ones(len(pairs)),
+               bounds=Bounds(0, 1), options={"mip_rel_gap": 0})
     if res.status != 0:
         return None
     x = [round(v) for v in res.x]
     return sum(c * xi for c, xi in zip(cost, x)), sum(x)
 
 
+def least_of_size(n, pairs, weights, size):
+    """The least total weight of a matching of `size` edges. A constant added to every weight adds the same to each such
+    matching, so the weights are counted from the least one, and an edge that alone weighs more than the best matching found
+    is in no better one: it is left out and the rest solved again, until the total stays. Without that, weights over many
+    orders of magnitude leave a total that the solver's tolerance does not see."""
+    exact = [Fraction(w) for w in weights]
+    base = min(exact, default=Fraction(0))
+    left, best = [(p, w - base) for p, w in zip(pairs, exact)], None
+    while True:
+        cost = [w for _p, w in left]
+        found = edge_program(n, [p for p, _w in left], cost, 0, 1, total=size)
+        if found is None or best is not None and found[0] >= best:
+            return None if best is None else float(best + size * base)
+        best = found[0]
+        fewer = [(p, w) for p, w in left if w <= best]
+        if len(fewer) == len(left):
+            return float(best + size * base)
+        left = fewer
+
+
 @measure("st_mwm")
 def _mwm(fx, e):
-    pairs, w = simple_weighted(fx)
+    # Of parallel edges a matching of largest weight takes the heaviest, one of least weight the lightest.
+    pairs, w = simple_weighted(fx, max)
+    least = simple_weighted(fx, min)[1]
     # Maximum weight: edges of non-positive weight never help.
     best, size = edge_program(fx.n, pairs, [-x for x in w], 0, 1)
     best = -best
@@ -609,30 +638,45 @@ def _mwm(fx, e):
     sizes = []
     for k in range(card + 1):
         r = edge_program(fx.n, pairs, [-x for x in w], 0, 1, total=k)
-        if r is not None and abs(-r[0] - best) <= 1e-9 * max(1.0, abs(best)):
+        if r is not None and abs(-r[0] - best) <= 1e-9 * abs(best):
             sizes.append(k)
     if len(sizes) > 1:
         size = float("nan")
-    hi, _ = edge_program(fx.n, pairs, [-x for x in w], 0, 1, total=card)
-    lo, _ = edge_program(fx.n, pairs, list(w), 0, 1, total=card)
-    return [best, size, -hi, card, lo, card]
+    hi, lo = -least_of_size(fx.n, pairs, [-x for x in w], card), least_of_size(fx.n, pairs, least, card)
+    return [best, size, hi, card, lo, card]
 
 
 @measure("st_kfactor")
 def _kfactor(fx, e):
+    if fx.n == 0:
+        return [0, 0, 0]                # the graph itself: no node lacks an edge
     pairs, _ = simple_weighted(fx)
     out = []
     for k in (1, 2, 3):
         r = edge_program(fx.n, pairs, [0.0] * len(pairs), k, k)
-        out.append(-1 if r is None else k * fx.n // 2)
+        out.append(NA if r is None else k * fx.n // 2)
     return out
+
+
+@measure("st_mwm_pairs_valid")
+def _matchings_valid(fx, e):
+    return [1, 1, 1]        # every network has such matchings, the empty one at least
+
+
+@measure("st_kfactor_edges_valid")
+def _factors_valid(fx, e):
+    pairs, _ = simple_weighted(fx)
+    # a part with an odd number of nodes has no 1-factor: every edge has two ends (the program would search for long)
+    odd = any(len(c) % 2 for c in forced.components(neighbours(fx)))
+    return [NA if k == 1 and odd or fx.n and edge_program(fx.n, pairs, [0.0] * len(pairs), k, k) is None else 1
+            for k in (1, 2)]
 
 
 @measure("st_edge_cover")
 def _cover(fx, e):
     pairs, _ = simple_weighted(fx)
     if len({x for p in pairs for x in p}) < fx.n:
-        return [-1]
+        return [NA]
     return [int(edge_program(fx.n, pairs, [1.0] * len(pairs), 1, len(pairs))[0])]
 
 
@@ -727,7 +771,7 @@ def _polys(fx, e):
 
     edges, _ = simple_weighted(fx)
     if len(edges) > 20:
-        return [-1]
+        raise unit.Refused("a limit of this script: the sum over edge subsets is not run above 20 edges")
     n = fx.n
     # Chromatic: Whitney's expansion, the sum over edge subsets A of
     # (-1)^|A| x^c(A) with c(A) = n - r(A) components
@@ -755,6 +799,8 @@ def _polys(fx, e):
 
 @measure("st_tsp_valid")
 def _tsp_valid(fx, e):
+    if fx.n == 0:
+        return None                     # no walk
     edges, _ = simple_weighted(fx)
     seen, stack = {0}, [0]
     adj = {v: set() for v in range(fx.n)}
@@ -767,17 +813,16 @@ def _tsp_valid(fx, e):
             seen.add(w)
             stack.append(w)
     if fx.n < 2 or len(seen) < fx.n:
-        return [-1]
+        return [NA]         # no walk
     # A connected graph always has such walks; every check holds.
     return [1, 1, 1]
 
 
 @measure("st_asteroidal_valid")
 def _asteroidal_valid(fx, e):
-    # Whether an asteroidal triple exists, by brute force (the candidate's
-    # value is 1 when the returned triple is asteroidal, -1 when none is
-    # returned).
-    return [-1 if _at(fx, e)[0] else 1]
+    # Whether an asteroidal triple exists, by brute force (the entry's value is 1 when the
+    # triple a tool returns is asteroidal, NA when it returns none).
+    return [NA if _at(fx, e)[0] else 1]
 
 
 
@@ -797,6 +842,92 @@ def _rows(values):
 
 def version() -> str:
     return DEFINITION_VERSION
+
+
+# The entries below carry NetworkX's own choices; here only where there is none to make (forced.py).
+
+def neighbours(fx):
+    return forced.simple(fx.n, fx.src, fx.tgt)
+
+
+@measure("st_embedding")
+def _embedding_forced(fx, e):
+    rings = forced.rings(neighbours(fx), bool(_planar(fx, e)[0]), False)
+    return [NA] if rings is None else [x for r in rings for x in [len(r)] + r]
+
+
+@measure("st_asteroidal")
+def _triple_forced(fx, e):
+    t = forced.only_asteroidal_triple(neighbours(fx))
+    return [NA] if t is None else list(t)
+
+
+@measure("st_chordal_order")
+def _chordal_forced(fx, e):
+    """A chordal graph is its own smallest chordal completion: its maximal cliques, in any order."""
+    if not forced.chordal(neighbours(fx)):
+        raise forced.Open("not chordal: which ties complete it is open")
+    return forced.maximal_cliques(neighbours(fx))
+
+
+@measure("st_junction")
+def _junction_forced(fx, e):
+    if not forced.complete(neighbours(fx)):
+        raise forced.Open("the order of the cliques, and the tree on them, is open")
+    return [(0, *range(fx.n))]
+
+
+@measure("st_coloring")
+def _colouring_forced(fx, e):
+    if fx.n != 1:
+        raise forced.Open("which node takes which colour is open")
+    return [0] * 5
+
+
+@measure("st_kfactor_edges")
+def _factor_forced(fx, e):
+    out = []
+    for k in (1, 2):
+        f = forced.only_factor(neighbours(fx), k)
+        out += [NA] if f is None else [len(f)] + [x for p in f for x in p]
+    return out
+
+
+@measure("st_mwm_pairs")
+def _matchings_forced(fx, e):
+    out = []
+    # of most weight; of most pairs, then either way: of parallel edges the heaviest counts, and for the least weight the lightest
+    for key, keep in ((lambda x: (x,), max), (lambda x: (1, x), max), (lambda x: (1, -x), min)):
+        pairs, weights = simple_weighted(fx, keep)
+        w = dict(zip(pairs, forced.whole(weights)))
+        m = forced.only_best_matching(neighbours(fx), w, key)
+        out += [len(m)] + [x for p in m for x in p]
+    return out
+
+
+@measure("st_tsp")
+def _walks_forced(fx, e):
+    if fx.n > 1 and len(forced.components(neighbours(fx))) == 1:
+        raise forced.Open("where a walk starts, and which way round it goes, is open")
+    return [NA]
+
+
+@measure("st_hampath_valid")
+def _path_valid(fx, e):
+    return [1]          # a path that meets every node once, or none where there is none: true of every right answer
+
+
+@measure("st_hampath")
+def _tournament_path(fx, e):
+    """The one Hamiltonian path of a tournament that has one (Redei 1934: their number is odd)."""
+    succ, _ = arcs(fx, True)
+    if any((b in succ[a]) == (a in succ[b]) for a in range(fx.n) for b in range(a)):
+        raise forced.Open("not a tournament: the procedure promises no path")
+    paths = optima.hamiltonian_paths([succ[v] for v in range(fx.n)])
+    if paths is None or len(paths) != 1:
+        raise forced.Open("the tournament has several Hamiltonian paths" if paths else "not decided: the search was cut short")
+    return list(paths[0])
+
 
 
 def cell(variant, v, fx):

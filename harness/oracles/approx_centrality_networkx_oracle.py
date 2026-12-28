@@ -33,8 +33,10 @@ AREA = "approx_centrality"
 TOP = 5
 
 
-def simple(fx, weighted):
-    g = nx.DiGraph() if fx.directed else nx.Graph()
+def network(fx, weighted):
+    """Every edge an edge of its own: the four functions take a multigraph (parallel edges are one
+    path to them, of the shortest one's length)."""
+    g = nx.MultiDiGraph() if fx.directed else nx.MultiGraph()
     g.add_nodes_from(range(fx.n))
     for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         g.add_edge(a, b, weight=fx.weights[e] if weighted and fx.weighted else 1.0)
@@ -47,7 +49,7 @@ def compute(fx, spec):
     weighted = bool(spec.get("weighted"))
     if weighted and fx.weighted and any(w <= 0 for w in fx.weights):
         return []
-    g = simple(fx, weighted)
+    g = network(fx, weighted)
     fn, stat = spec["fn"], spec["stat"]
     if fn == "betweenness_approx":
         c = nx.betweenness_centrality(g, normalized=False, weight="weight" if weighted else None)
@@ -61,7 +63,7 @@ def compute(fx, spec):
         return [c[v] for v in order] if stat == "values" else order
     result = group(fx)
     if result is None:
-        return []
+        raise unit.Refused("group closeness needs a connected network of two nodes or more")
     return [nx.group_closeness_centrality(g, result[0])]
 
 

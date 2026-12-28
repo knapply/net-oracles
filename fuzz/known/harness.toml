@@ -6,9 +6,13 @@
 [[key]]
 entry = "assort_degree"
 tool = "networkx"
-against = ["definition"]
+against = ["definition", "bctpy"]
 class = "harness"
 group = "H1"
+# the bound: the measure's relative tolerance, 1e-9, on the coefficient's own scale of 1 (60 times the
+# largest seen, 1.6e-11); a coefficient further off is not this cancellation
+within = {abs = 1.0e-9}
+cause = "degree_cancellation"
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
 
 [[key]]
@@ -17,6 +21,10 @@ tool = "networkx"
 against = ["definition"]
 class = "harness"
 group = "H1"
+# the bound: the measure's relative tolerance, 1e-9, on the coefficient's own scale of 1 (60 times the
+# largest seen, 1.6e-11); a coefficient further off is not this cancellation
+within = {abs = 1.0e-9}
+cause = "degree_cancellation_in_in"
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
 
 [[key]]
@@ -25,7 +33,55 @@ tool = "networkx"
 against = ["definition"]
 class = "harness"
 group = "H1"
+# the bound: the measure's relative tolerance, 1e-9, on the coefficient's own scale of 1 (60 times the
+# largest seen, 1.6e-11); a coefficient further off is not this cancellation
+within = {abs = 1.0e-9}
+cause = "degree_cancellation_out_out"
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
+
+[[key]]
+entry = "assort_degree_subset"
+tool = "pyigraph"
+against = ["definition", "networkx"]
+class = "harness"
+group = "H1"
+# the bound of the other keys of the group; the cause gives igraph's value to 1e-15
+within = {abs = 1.0e-9}
+cause = "igraph_cancellation_even"
+what = "igraph sums in floating point: on a coefficient near 0 over many arcs the cancellation shows (127 nodes, 16,004 arcs: -0.00017465987538 for -0.00017465988630)"
+
+[[key]]
+entry = "assort_degree_subset_both_ends"
+tool = "pyigraph"
+against = ["definition", "networkx"]
+class = "harness"
+group = "H1"
+# the bound of the other keys of the group; the cause gives igraph's value to 1e-15
+within = {abs = 1.0e-9}
+cause = "igraph_cancellation_both_ends"
+what = "igraph sums in floating point: on a coefficient near 0 over many arcs the cancellation shows (127 nodes, 16,004 arcs: -0.00049603177284 for -0.00049603174603)"
+
+[[key]]
+entry = "assort_degree_subset_both_ends"
+tool = "networkx"
+against = ["definition", "pyigraph"]
+class = "harness"
+group = "H1"
+# the bound of the other keys of the group; the cause gives NetworkX's value to a hundredth of the difference
+within = {abs = 1.0e-9}
+cause = "degree_cancellation_both_ends"
+what = "NetworkX sums in floating point: on the degrees of a nearly regular network (180 nodes, 16,115 edges, degrees of 179 to 181) the cancellation leaves -0.00179371128398 for -0.00179371121988, 3.6e-8 of the value, over its tolerance of 1e-8"
+
+[[key]]
+entry = "assort_degree_subset"
+tool = "networkx"
+against = ["definition", "pyigraph"]
+class = "harness"
+group = "H1"
+# another set of arcs (F133), so another coefficient: the two are at most 2 apart, and the cause computes both
+within = {abs = 2.0}
+cause = "degree_cancellation_even"
+what = "As assort_degree_subset_both_ends, the declared value of NetworkX here (F133): the same cancellation leaves it 3.6e-8 of the value from that, over the tolerance of 1e-8"
 
 [[key]]
 entry = "average_clustering_zero"
@@ -33,6 +89,9 @@ tool = "pyigraph"
 class = "harness"
 group = "H2"
 when = ["null_graph"]
+within = {nonfinite = "other"}
+gives = [0]
+other = [nan]
 what = "On the null graph python-igraph returns 0 like igraph, which the manifest declares undefined there; the python-igraph side lacks that declaration"
 
 [[key]]
@@ -41,6 +100,8 @@ tool = "*"
 class = "harness"
 group = "H3"
 when = ["null_graph"]
+within = {abs = 1.0}
+cause = "edit_of_nothing"
 what = "On the null graph the scripts' second graph of the pair is degenerate (an edge to node -1): NetworkX adds that node, the definition oracle does not"
 
 [[key]]
@@ -49,45 +110,13 @@ tool = "*"
 class = "harness"
 group = "H3"
 when = ["null_graph"]
+within = {abs = 1.0}
+cause = "edit_of_nothing"
 what = "On the null graph the scripts' second graph of the pair is degenerate (an edge to node -1): NetworkX adds that node, the definition oracle does not"
-
-[[key]]
-entry = "centralization_eigenvector"
-tool = "definition"
-class = "harness"
-group = "H4"
-against = ["igraph"]
-when = ["symmetric_nodes"]
-what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below). H5
 # (cx_communicability between components) retired 18 December 2026: the comparison judges those
 # entries against 0 at the rounding scale of exp(A) (manifest `between_components`).
-[[key]]
-entry = "eigenvector_ucinet"
-tool = "sna"
-class = "harness"
-group = "H7"
-against = ["definition"]
-when = ["loops"]
-what = "With loops ignored a network whose only edges are loops has the zero matrix, every vector is a leading eigenvector (sna a basis vector, the definition the uniform one); sna declares this undefined on edgeless networks, but such a network is not tagged edgeless"
-
-[[key]]
-entry = "gmx_ihara_bass"
-tool = "*"
-class = "harness"
-group = "H8"
-when = ["symmetric_nodes"]
-what = "At a zero of the Ihara-Bass determinant (u = 0.2 = 1/(k - 1) on a 6-regular network, K7) log |det| is -inf, and each side's value is rounding noise (-35.07 against -36.11)"
-
-[[key]]
-entry = "classical_mds_points"
-tool = "stats"
-class = "harness"
-group = "H10"
-within = {abs = 1.0e-12}
-what = "A coordinate that is 0 in exact arithmetic comes out as rounding of a few 1e-14 on each side (-8.6e-15 against 1.9e-14, points of size 2), just over the pair tolerance of 2e-14"
-
 [[key]]
 entry = "kpp_distance_fragmentation_single"
 tool = "keyplayer"
@@ -95,6 +124,10 @@ class = "harness"
 group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
+other = [1]
+within = {nonfinite = "tool"}
+gives = [nan]
+cause = "no_ties"
 what = "On a network whose only edges are loops keyplayer's fragmentation divides by the largest inverse distance, 0, and the oracle writes its no-value -1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"
 
 [[key]]
@@ -102,14 +135,29 @@ entry = "information_centrality"
 tool = "sna"
 class = "harness"
 group = "H12"
-within = {rel = 5.0e-11, abs = 1.0e-14}
-what = "On a 427-node path L + J has condition number 7.9e6 (its smallest eigenvalue, lambda_2 = 5.4e-5); sna's values lie up to 1.07e-11 from the exact ones, NetworkX's 7e-14, netrankr's 2.7e-12, all within cond * eps, over the pair tolerance of 2e-12 set from the fixtures"
+against = ["definition", "networkx", "netrankr"]
+within = {derived = "unit_information_digits"}
+cause = "other_is_unit_information"
+what = "On a 427-node path L + J has condition number 7.9e6 (its smallest eigenvalue, lambda_2 = 5.4e-5); sna's values lie up to 1.07e-11 from the exact ones, all within cond * eps, over the pair tolerance of 2e-12 set from the fixtures; on a path of 2,517 nodes, condition number 1.6e9, 7.0e-10"
+
+[[key]]
+entry = "information_centrality"
+tool = "networkx"
+class = "harness"
+group = "H12"
+against = ["definition", "sna", "netrankr"]
+within = {derived = "unit_information_digits"}
+cause = "other_is_unit_information"
+what = "As sna: on a path of 2,517 nodes, where L + J has the condition number 1.6e9, NetworkX's values lie up to 4.4e-12 from the exact ones"
 
 [[key]]
 entry = "css_consensus_romney_batchelder"
 tool = "sna"
 class = "harness"
 group = "H13"
+against = ["definition"]
+within = {labels = true}
+cause = "two_consensus_fits"
 what = "The informant reports the harness builds flip dyads by residue class mod 5, so informants k and k + 5 report alike and share their errors; the likelihood then has a higher maximum at such a shared report (those informants fitted as perfect) than at the network, which the definition oracle's EM reaches and sna's IPF fit, staying at the majority structure, does not"
 
 [[key]]
@@ -118,7 +166,23 @@ tool = "*"
 class = "harness"
 group = "H14"
 when = ["multi_edges", "loops"]
+within = {abs = 1.4}
+cause = "leading_eigenvalue_near_tie"
+outside = true
 what = "The leading eigenvalue is simple but separated from the next by less than double precision resolves: on a 165-node path whose doubled edges (at positions 38-39 and 106-107) each hold a state of eigenvalue 2.5, the two largest eigenvalues differ by 1.6e-17 (mpmath, 60 digits), so every double-precision tool returns a mixture of the two set by its start and stopping rule; for HITS (A^T A = A^2) the two states of eigenvalue -2.5 join them, four eigenvalues of A^2 within double precision of 6.25; NetworkX and rustworkx differ by 4% on eigenvector (node 3: 1.99e-7 and 2.07e-7, the exact value 2.92e-7) and by 2.5e-10 relative on HITS (node 61: 0.031249999996 and 0.031250000004), and neither eigenvector is the exact one"
+
+[[key]]
+entry = "kpp_distance_fragmentation_single_weighted"
+tool = "keyplayer"
+class = "harness"
+group = "H11"
+against = ["definition", "pyigraph"]
+when = ["loops"]
+other = [1]
+within = {nonfinite = "tool"}
+gives = [nan]
+cause = "no_ties"
+what = "As for kpp_distance_fragmentation_single, with the weights as lengths: on a network whose only edges are loops keyplayer divides by the largest inverse distance, 0, and gives no number, where the definition and python-igraph give 1; such a network is not tagged edgeless"
 
 [[key]]
 entry = "kpp_distance_fragmentation_optimum_k2"
@@ -127,31 +191,418 @@ class = "harness"
 group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
+other = [1]
+within = {nonfinite = "tool"}
+gives = [nan]
+cause = "no_ties"
 what = "On a network whose only edges are loops, removing any pair leaves no tie: keyplayer's fragmentation divides by the largest inverse distance, 0, and gives no number, where the definition and python-igraph give 1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"
 
-# Triaged from a deep fuzz on a 32-core Linux workstation, main 855fdea8c (seed 20261216505; fuzz.md, H15).
+# Triaged from the deep fuzz of seed 20261230525 (case-hits_hubs--igraph--8710e63c); fuzz.md, H17.
 [[key]]
-entry = "nxo_prominent_value"
-tool = "networkx"
+entry = "eigenvector"
+tool = "pyigraph"
 class = "harness"
-group = "H15"
-within = {abs = 0.0100000001}
-what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even (29/40 = 0.725 to 0.73, 5/8 = 0.625 to 0.62); the definition rounds the exact fraction, a half up"
+group = "H17"
+against = ["definition", "graphtool"]
+when = ["not_strongly_connected"]
+within = {derived = "chained_root"}
+cause = "chained_root_residual"
+what = "The leading eigenvalue is shared by two parts of a digraph of which one feeds the other, so it is defective and a solver's rounding e moves the vector by the root of e: on 31 nodes, loops at 28 and 26 joined by a path of 18 arcs, both with root 1, python-igraph (ARPACK) gives 3.7e-8 at 28 and along the path, where the one eigenvector is exactly 0; its vector solves x = A x / 1.0000000374 to 1.8e-15"
+
+# Hosted fuzz of seed 20261226000, case-betweenness_weighted--pyigraph--6cc95a6c; fuzz.md, H1.
+[[key]]
+entry = "assort_degree_weighted"
+tool = "bctpy"
+against = ["definition", "networkx", "pyigraph"]
+class = "harness"
+group = "H1"
+within = {derived = "newman_strength_digits"}
+cause = "strengths_cancel"
+what = "Strengths that are nearly equal: the numerator and the denominator of Newman's (2002) formula are differences of means that agree in all but the last digits, which a double keeps. On the 4 nodes 0-1, 1-3, 0-2 of weight 5e-6 and 2-3 of 5.0001e-6 the coefficient is 0 and bctpy gives 5.17e-6"
+
+# Hosted fuzz of seed 20261226000, case-betweenness_weighted--pyigraph--6cc95a6c; fuzz.md, H1.
+[[key]]
+entry = "assortativity_degree_weighted"
+tool = "bctpy"
+against = ["definition", "networkx", "pyigraph"]
+class = "harness"
+group = "H1"
+within = {derived = "newman_strength_digits"}
+cause = "strengths_cancel"
+what = "Strengths that are nearly equal: the numerator and the denominator of Newman's (2002) formula are differences of means that agree in all but the last digits, which a double keeps. On the 4 nodes 0-1, 1-3, 0-2 of weight 5e-6 and 2-3 of 5.0001e-6 the coefficient is 0 and bctpy gives 5.17e-6"
 
 [[key]]
-entry = "nxo_prominent_value_options"
+entry = "cx_cfb_raw"
+tool = "*"
+class = "harness"
+group = "H12"
+# four times the largest seen, 5.5e-8 at a largest value of 45369
+within = {peak = 5.0e-12}
+what = "On the 427-node path of H12 the two solves of L + J, of condition number 7.9e6, leave NetworkX and netrankr up to 1.2e-12 of the largest value apart (41647.99999995 and 41648), over the pair tolerance; no loop is there for C6"
+
+# Triaged from the deep fuzz of seed 20261230929 (m001_path); fuzz.md, H12.
+[[key]]
+entry = "cx_cfb"
 tool = "networkx"
 class = "harness"
-group = "H15"
-within = {abs = 0.0100000001}
-what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even; the definition rounds the exact fraction, a half up"
+group = "H12"
+against = ["definition", "graphtool"]
+within = {derived = "potential_digits"}
+cause = "other_is_unit_current_flow"
+what = "A current is the difference of two node potentials, which on a long path are as large as its length: an end node of a 118-node path carries no current and NetworkX gives it 2.0e-14, over the pair tolerance of 2e-14 set from the fixtures (1.5 times the rounding of the largest resistance, 122)"
+
+# Triaged from the deep fuzz of seed 20270101333 (m001_path); fuzz.md, H12.
+[[key]]
+entry = "cx_cfb_approx"
+tool = "networkx"
+class = "harness"
+group = "H12"
+against = ["definition"]
+within = {derived = "potential_digits"}
+what = "The mean of the currents through a node over some pairs, each a difference of two node potentials as large as the largest resistance: an end node of a 199-node path carries no current and NetworkX gives it 2.4e-14, 1.1 times the rounding of the resistance 198"
 
 [[key]]
-entry = "nxo_prominent_greedy"
+entry = "cx_ecfb_raw"
 tool = "networkx"
 class = "harness"
-group = "H15"
-within = {abs = 0.0100000001}
-what = "As for nxo_prominent_value, for the greedy group: NetworkX formats its floating-point value with two decimals, so an exact half goes to even (on s079_sbm of seed 20261224404, undirected, its group [2, 9, 8] is the definition's and has exactly 5/8 = 0.625, which NetworkX holds exactly and reports as 0.62); the definition rounds the exact fraction, a half up (0.63)"
+group = "H12"
+against = ["definition", "graphtool"]
+within = {derived = "potential_digits_pairs"}
+cause = "other_is_unit_edge_flow"
+what = "The currents through an edge added up over all n (n - 1) / 2 pairs, each held to the rounding of the largest resistance: the end edge of a 199-node path carries 198 / 2 = 99 and NetworkX gives it 4.1e-10 more, 0.94 times that rounding for each of the 19,701 pairs"
 
-# Triaged from fuzz runs of seeds 20261216303 and 20261216505 (fuzz.md).
+# Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, H18.
+[[key]]
+entry = "gm_modularity_weighted"
+tool = "*"
+class = "harness"
+group = "H18"
+against = ["definition", "graphtool", "networkx", "pyigraph"]
+# what a correct side may lose, by the bound the comparison uses, which gives none where it passes 1e-6 of the largest cell
+within = {derived = "modularity_matrix_digits"}
+cause = "modularity_in_doubles"
+what = "A cell of the modularity matrix is A - k k' / m, two terms of 1e16 that differ by 6 where one arc holds nearly the whole weight: 1e16 + 3 is no double (they are 2 apart there), so python-igraph's 4 and NetworkX's 6 are both as near to 5.999999999999995 as sums in double precision need be"
+
+[[key]]
+entry = "gm_modularity_weighted"
+tool = "graphtool"
+class = "harness"
+group = "H18"
+against = ["definition", "networkx", "pyigraph"]
+when = ["loops"]
+reading = "definition/gm_modularity_weighted_as_graphtool"
+cause = "other_is_modularity"
+within = {derived = "modularity_matrix_digits_loops_twice"}
+what = "The same two terms on a network with self-loops, which graph-tool enters twice: what is left of their rounding is held to its own reading"
+
+[[key]]
+entry = "gm_modularity_weighted"
+tool = "pyigraph"
+class = "harness"
+group = "H18"
+against = ["definition", "graphtool", "networkx"]
+when = ["loops"]
+reading = "definition/gm_modularity_weighted_as_pyigraph"
+cause = "other_is_modularity"
+within = {derived = "modularity_matrix_digits_loops_twice"}
+what = "The same two terms on a network with self-loops, which igraph enters twice: what is left of their rounding is held to its own reading"
+
+# Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, H18.
+[[key]]
+entry = "gmx_modularity_weighted"
+tool = "*"
+class = "harness"
+group = "H18"
+against = ["definition", "graphtool", "networkx", "pyigraph"]
+# what a correct side may lose, by the bound the comparison uses, which gives none where it passes 1e-6 of the largest cell
+within = {derived = "modularity_matrix_digits"}
+cause = "modularity_in_doubles"
+what = "A cell of the modularity matrix is A - k k' / m, two terms of 1e16 that differ by 6 where one arc holds nearly the whole weight: 1e16 + 3 is no double (they are 2 apart there), so python-igraph's 4 and NetworkX's 6 are both as near to 5.999999999999995 as sums in double precision need be"
+
+[[key]]
+entry = "gmx_modularity_weighted"
+tool = "graphtool"
+class = "harness"
+group = "H18"
+against = ["definition", "networkx", "pyigraph"]
+when = ["loops"]
+reading = "definition/gm_modularity_weighted_as_graphtool"
+cause = "other_is_modularity"
+within = {derived = "modularity_matrix_digits_loops_twice"}
+what = "The same two terms on a network with self-loops, which graph-tool enters twice: what is left of their rounding is held to its own reading"
+
+[[key]]
+entry = "gmx_modularity_weighted"
+tool = "pyigraph"
+class = "harness"
+group = "H18"
+against = ["definition", "graphtool", "networkx"]
+when = ["loops"]
+reading = "definition/gm_modularity_weighted_as_pyigraph"
+cause = "other_is_modularity"
+within = {derived = "modularity_matrix_digits_loops_twice"}
+what = "The same two terms on a network with self-loops, which igraph enters twice: what is left of their rounding is held to its own reading"
+
+# Found in batch 4 of seed 20261225000; fuzz.md, H19 and H20.
+[[key]]
+entry = "bb_disparity_kept"
+tool = "backbone"
+class = "harness"
+group = "H19"
+against = ["definition"]
+within = {labels = true}
+cause = "p_at_level"
+what = "An edge whose p is exactly the level: at a node of two edges with weights 8 and 2 the heavier has p = 1/5, which is not below 0.2; backbone computes 1 - 0.8, just below the double 0.2, and keeps it"
+
+[[key]]
+entry = "kpp_distance_fragmentation_single_weighted"
+tool = "keyplayer"
+class = "harness"
+group = "H20"
+against = ["definition", "pyigraph"]
+within = {derived = "smallest_tie_digits"}
+what = "keyplayer gives 1 - w x, w the smallest length of the network (F012), and the script takes x from it: with w = 4.6e-6 the spacing of the doubles below 1, divided by w, is 2.4e-11"
+
+[[key]]
+entry = "cx_communicability"
+tool = "networkx"
+class = "harness"
+group = "H21"
+against = ["definition", "graphtool", "netrankr"]
+when = ["disconnected"]
+# the tolerance of the entry in the largest part; in the others the cause computes the leak from the elements between the
+# parts that the tool gives itself, and leaves the rounding of a small part beside it. The bound grows with e^m, m the
+# largest eigenvalue: 1.0063 and 378.1 were seen for 1
+within = {derived = "communicability_leak"}
+cause = "communicability_leaks"
+# the products of the parts, exactly 0, come out below 0 too, each judged against its own bound
+outside = true
+what = "One eigendecomposition of the whole network: rounding gives an eigenvector of the largest part a length of about 1e-15 on the others, and its e^67 = 1.4e27 makes 1.0063 of the 1 that an isolated node has with itself (182 nodes); the definition's exponential keeps the parts apart"
+
+[[key]]
+entry = "cx_communicability"
+tool = "netrankr"
+class = "harness"
+group = "H21"
+against = ["definition", "graphtool", "networkx"]
+when = ["disconnected"]
+# as for NetworkX
+within = {derived = "communicability_leak"}
+cause = "communicability_leaks"
+outside = true
+what = "As NetworkX: netrankr's walks_exp of the whole network gives an isolated node 1.0000005972797 for 1 beside a dense part of 59 nodes and 1,638 edges"
+
+[[key]]
+entry = "cx_communicability"
+tool = "graphtool"
+class = "harness"
+group = "H21"
+against = ["definition", "netrankr", "networkx"]
+when = ["disconnected"]
+# as for NetworkX
+within = {derived = "communicability_leak"}
+cause = "communicability_leaks"
+outside = true
+what = "As NetworkX: graph-tool takes the exponential of an undirected network from the eigenvectors of its whole matrix, as documented, and gives the isolated node beside the dense part of 59 nodes 1.0000000073 for the 1 it has with itself"
+
+# Found by a round of seed 20270104666 (s036_isolates); fuzz.md, H22.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "networkit"
+class = "harness"
+group = "H22"
+against = ["definition", "graphtool", "igraph", "pyigraph"]
+when = ["undirected"]
+# the entries of a vector scaled to 1; the cause gives the tool's own to 1e-10
+within = {abs = 1.0}
+cause = ["iterate_at_a_rounded_stop", "other_is_perron_loops_twice"]
+what = "NetworKit stops its iteration when two successive lengths differ by at most 1e-9 (F064), and with weights up to 910,836 a length is known to 1e-9 only, so the step at which it stops is one of rounding: on 9 nodes NetworKit returns the iterate of step 188,848 (0.0317302 at node 2, to 1.2e-12), the reading that of step 197,822 (0.0317463 to 0.0320135 by the order of the sum), the eigenvector has 0.0319981"
+
+# Found by a round of seed 20270118111 (m002_cycle); fuzz.md, H23.
+[[key]]
+entry = "dm_center_reachable_weighted"
+tool = "pyigraph"
+class = "harness"
+group = "H23"
+against = ["definition", "graphtool"]
+within = {labels = true}
+cause = "least_within_rounding"
+what = "Eccentricities so close that a sum of lengths in double precision cannot part them: our script for python-igraph takes two within 2 n units of rounding for one, since the same route added from its two ends can differ by that, and so lists a node beside the right one. On a ring of 102 arcs with weights from 1.2e-6 to 9.8e5 the two largest are 5192148.886156339 (node 87) and 1.2e-8 less (node 34), 2.2e-15 of it, in fractions: the definition gives node 87, python-igraph's side both"
+
+[[key]]
+entry = "dm_periphery_reachable_weighted"
+tool = "pyigraph"
+class = "harness"
+group = "H23"
+against = ["definition", "graphtool"]
+within = {labels = true}
+cause = "largest_within_rounding"
+what = "Eccentricities so close that a sum of lengths in double precision cannot part them: our script for python-igraph takes two within 2 n units of rounding for one, since the same route added from its two ends can differ by that, and so lists a node beside the right one. On a ring of 102 arcs with weights from 1.2e-6 to 9.8e5 the two largest are 5192148.886156339 (node 87) and 1.2e-8 less (node 34), 2.2e-15 of it, in fractions: the definition gives node 87, python-igraph's side both"
+
+# Hosted fuzz of seed 20261226000 (case cx_trophic_levels_weighted--networkx--00157663); fuzz.md, H24.
+[[key]]
+entry = "gm_laplacian_weighted"
+tool = "networkx"
+class = "harness"
+group = "H24"
+against = ["definition"]
+when = ["loops"]
+within = {derived = "loop_digits"}
+cause = "loop_added_and_taken_off"
+what = "D - A in double precision: a loop's weight is added to the degree and taken off again, and the digits of the others below its last place are gone: 0.39699999988 for 0.397 at a node with an arc of 0.397 and a loop of 1e7"
+
+# Hosted fuzz of seed 20261226000 (case cx_trophic_levels_weighted--networkx--00157663); fuzz.md, H24.
+[[key]]
+entry = "gmx_laplacian_weighted"
+tool = "networkx"
+class = "harness"
+group = "H24"
+against = ["definition"]
+when = ["loops"]
+within = {derived = "loop_digits"}
+cause = "loop_added_and_taken_off"
+what = "D - A in double precision: a loop's weight is added to the degree and taken off again, and the digits of the others below its last place are gone: 0.39699999988 for 0.397 at a node with an arc of 0.397 and a loop of 1e7"
+
+# Hosted fuzz of seed 20261226000 (l001_path, 2,517 nodes); fuzz.md, H12.
+[[key]]
+entry = "cx_cfb"
+tool = "graphtool"
+class = "harness"
+group = "H12"
+against = ["definition", "networkx"]
+within = {derived = "potential_digits"}
+cause = "other_is_unit_current_flow"
+what = "As NetworkX: on a path of 2,517 nodes graph-tool lies 3.1e-12 from the exact value and NetworkX 2.5e-12, 11 and 9 times the rounding of the largest resistance, 2,516"
+
+# Hosted fuzz of seed 20261226000 (l001_path, 2,517 nodes); fuzz.md, H12.
+[[key]]
+entry = "cx_ecfb_raw"
+tool = "graphtool"
+class = "harness"
+group = "H12"
+against = ["definition", "networkx"]
+within = {derived = "potential_digits_pairs"}
+cause = "other_is_unit_edge_flow"
+what = "As NetworkX: on a path of 2,517 nodes graph-tool gives an edge 6.6e-6 more or less than the 775,075 it carries, 7 times the rounding of the largest resistance for each of the 3,166,386 pairs"
+
+# Hosted fuzz of seed 20261226000 (l001_path, 2,517 nodes); fuzz.md, H12.
+[[key]]
+entry = "cx_ecfb"
+tool = "networkx"
+class = "harness"
+group = "H12"
+against = ["definition", "graphtool"]
+within = {derived = "potential_digits"}
+cause = "other_is_unit_edge_flow_mean"
+what = "The mean of the currents through an edge, as cx_ecfb_raw: on a path of 2,517 nodes the end edge carries 1258 / 3163870 and NetworkX gives it 2.8e-9 of that more"
+
+# Hosted fuzz of seed 20261226000 (l001_path, 2,517 nodes); fuzz.md, H12.
+[[key]]
+entry = "cx_ecfb"
+tool = "graphtool"
+class = "harness"
+group = "H12"
+against = ["definition", "networkx"]
+within = {derived = "potential_digits"}
+cause = "other_is_unit_edge_flow_mean"
+what = "As NetworkX, on the same path: 2.1e-12 off at an edge that carries 0.245"
+
+# A round of seed 20270121444 (m013_messy); fuzz.md, H25.
+[[key]]
+entry = "rws_visits"
+tool = "networkx"
+class = "harness"
+group = "H25"
+against = ["definition"]
+within = {derived = "walk_stop_digits"}
+cause = "other_is_restarted_walk"
+what = "NetworkX's PageRank ends when a step moves the shares by less than n tol in all: on 123 nodes, tol = 1e-14, a node that node 0 does not reach keeps 2.3e-12 of its first share where it is due 0"
+
+# A round of seed 20270121444 (m013_messy); fuzz.md, H25.
+[[key]]
+entry = "rws_visits_weighted"
+tool = "networkx"
+class = "harness"
+group = "H25"
+against = ["definition"]
+within = {derived = "walk_stop_digits"}
+cause = "other_is_restarted_walk_weighted"
+what = "As rws_visits, a step drawn by the weights: 2.1e-12 at the same node"
+
+# Hosted fuzz of seed 20270213777 (run 52154082526): sums, stops and searches whose value is worked out again here.
+[[key]]
+entry = "bb_mlf_directed"
+tool = "backbone"
+against = ["definition"]
+class = "harness"
+group = "H26"
+when = ["integer_weights"]
+# the bound: a probability; the cause gives backbone's value and the exact one to 1e-9
+within = {abs = 1.0}
+cause = "weights_above_2_53"
+what = "Whole weights that add up to more than 2^53, which doubles no longer tell apart: for the arcs 0 -> 1 of weight 3, 0 -> 2 of 6 and 2 -> 1 of 1e16 the exact probability of the last is 0.0698537 and backbone's 0.0806261, the same formula with 1e16 + 9 read as 1e16 + 8 and w - 1 as w"
+
+[[key]]
+entry = "compactness_weighted"
+tool = "igraph"
+against = ["definition", "bctpy", "networkx"]
+class = "harness"
+group = "H27"
+when = ["undirected"]
+# the bound: (N - 1) u of N terms added one after another, N = 10^6 pairs; the cause gives igraph's
+# value to a few units of its last place
+within = {rel = 1.2e-10}
+cause = "reciprocals_in_one_sum"
+what = "igraph adds the reciprocal lengths of all pairs into one double: on a star of 730 nodes with ties of 0.5, 1.5 and 2.5 (532,170 pairs) the mean is 0.416107509505108 and igraph gives 0.4161075095065984"
+
+[[key]]
+entry = "core_periphery_correlation"
+tool = "stats"
+against = ["definition"]
+class = "harness"
+group = "H28"
+when = ["undirected"]
+# the bound: a correlation of two nonnegative fits; the cause finds the lesser maximum again to 1e-8
+within = {abs = 1.0}
+cause = "missed_one_dominating_node"
+what = "The largest correlation is a limit in which one node outgrows the others, and a search from random starts ends at a lesser maximum: on a path of 43 nodes 0.2126073 where the limit is 0.2133190"
+
+[[key]]
+entry = "dm_periphery_reachable_weighted"
+tool = "graphtool"
+against = ["definition", "pyigraph"]
+class = "harness"
+group = "H23"
+within = {labels = true}
+cause = "farthest_in_doubles"
+what = "Two nodes that tie exactly, the ends of the longest shortest path of an undirected network, have sums of the same lengths that differ in the last place, and graph-tool lists the node of the larger sum alone: nodes 37 and 65 of a network of 68, at 980696.9015824284"
+
+[[key]]
+entry = "dm_periphery_weighted"
+tool = "graphtool"
+against = ["definition", "networkx"]
+class = "harness"
+group = "H23"
+within = {labels = true}
+cause = "farthest_in_doubles_beside_none"
+what = "As for dm_periphery_reachable_weighted, where some node does not reach every other and the entry's own list is empty: graph-tool looks at the nodes reached, and lists one of the two that tie"
+
+[[key]]
+entry = "eigenvector"
+tool = "networkit"
+against = ["definition", "graphtool", "igraph", "pyigraph"]
+class = "harness"
+group = "H22"
+when = ["undirected"]
+within = {abs = 1.0}
+cause = ["iterate_at_a_rounded_stop_unweighted", "other_is_perron_loops_twice_unweighted"]
+what = "As for eigenvector_weighted, every tie of weight 1: on a star of 730 nodes with loops the lengths of steps 46,946 and 46,947 differ by 1.0005e-9, nearer 1e-9 than their rounding, and NetworKit gives the iterate of that step, the reading one of six steps later"
+
+[[key]]
+entry = "centralization_eigenvector"
+tool = "graphtool"
+against = ["definition", "igraph", "sna"]
+class = "harness"
+group = "H29"
+within = {derived = "centralization_of_an_iteration"}
+what = "graph-tool's eigenvector is a power iteration, asked to stop at a step of 1e-15: what that may leave on the centralization is more than a dense solver leaves. On a directed cycle whose value is 0 it is 1.6e-13 and graph-tool gives 8.2e-14"

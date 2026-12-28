@@ -19,12 +19,12 @@ which uses directed distances on directed fixtures.
 - Greedy modularity: the modularity of
   `nx.community.greedy_modularity_communities`. NetworkX breaks ties
   between equally good mergers by the order of its floating-point heap,
-  the candidate by node order, so the two can end in different partitions.
+  the entry by node order, so the two can end in different partitions.
   NetworkX's merge sequence is therefore replayed in exact arithmetic:
   when every merger it made was a best merger at the time (a pure
   tie-break difference) and its modularity differs from the one the
-  candidate's rule gives, no golden file is written and the fixture is
-  reported, so that the manifest can list it under `undefined_on`. A
+  entry's rule gives, the value is written on the fixtures the manifest
+  lists under `differs_on` and refused, with that reason, on any other. A
   merger that was not a best merger would be a NetworkX error, and the
   golden file is written so that the comparison fails loudly.
 - Compactness: `nx.global_efficiency` on undirected unweighted fixtures;
@@ -50,7 +50,6 @@ from networkx.algorithms.community.modularity_max import (
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
-from common import NA  # noqa: E402
 
 ORACLE = "networkx"
 AREA = None
@@ -74,13 +73,7 @@ def multigraph(fx, weighted: bool):
 
 
 def power_cliques(g: nx.Graph, n: int) -> list[tuple[int, ...]]:
-    p = nx.Graph()
-    p.add_nodes_from(g)
-    for v in g:
-        for u, d in nx.single_source_shortest_path_length(g, v, cutoff=n).items():
-            if u != v:
-                p.add_edge(u, v)
-    return [tuple(sorted(c)) for c in nx.find_cliques(p)]
+    return [tuple(sorted(c)) for c in nx.find_cliques(nx.power(g, n))]
 
 
 def is_clan(g: nx.Graph, members, n: int) -> bool:
@@ -100,32 +93,28 @@ def connectivity(g: nx.Graph):
     return m
 
 
-def lambda_sets(m, n):
-    top = max((max(r) for r in m), default=0)
+def lambda_sets(g: nx.Graph):
+    """NetworkX's k-edge-connected components (any two nodes joined by k edge-disjoint paths of the whole
+    network) with two nodes or more, for k = 1, 2, ... until none is left."""
     out = set()
-    for k in range(1, top + 1):
-        seen = [False] * n
-        for v in range(n):
-            if seen[v]:
-                continue
-            cls = [u for u in range(n) if u == v or m[v][u] >= k]
-            for u in cls:
-                seen[u] = True
-            if len(cls) > 1:
-                out.add(tuple(cls))
+    for k in range(1, g.number_of_nodes()):
+        found = [tuple(sorted(c)) for c in nx.k_edge_components(g, k) if len(c) > 1]
+        if not found:
+            break
+        out.update(found)
     return sorted(out)
 
 
 class TieBreak(Exception):
-    """NetworkX's greedy path differs from the candidate's only by tie-breaking."""
+    """NetworkX's greedy path differs from the entry's only by tie-breaking."""
 
 
 def greedy_with_tie_check(fx, weighted: bool, gamma: float):
     """NetworkX's greedy modularity partition, checked in exact arithmetic:
     every merger NetworkX makes must be a best merger at that step. Returns
-    (partition, consistent), where partition is the one
-    `greedy_modularity_communities` returns (the first at which no merger
-    would raise modularity)."""
+    (partition, consistent); the partition (the first at which no merger
+    would raise modularity) must be the one `greedy_modularity_communities`
+    returns, whose answer is what is recorded."""
     mg = multigraph(fx, weighted)
     n = fx.n
     gamma = Fraction(gamma)
@@ -205,7 +194,7 @@ def mean_reciprocal(fx, weighted: bool) -> float:
 
 
 def engine_rule_modularity(fx, weighted: bool, gamma: float) -> float:
-    """Modularity of the greedy partition under the candidate's tie rule
+    """Modularity of the greedy partition under the entry's tie rule
     (lowest-numbered groups merge first), in exact arithmetic, as the
     definition oracle computes it."""
     n = fx.n
@@ -251,6 +240,13 @@ def engine_rule_modularity(fx, weighted: bool, gamma: float) -> float:
     return float(q / two_m)
 
 
+def simple_modularity(g, groups) -> Fraction:
+    """The modularity of a partition of a simple graph without weights, exact."""
+    m = g.number_of_edges()
+    return sum((Fraction(g.subgraph(c).number_of_edges(), m) - Fraction(sum(d for _v, d in g.degree(c)), 2 * m) ** 2
+                for c in groups), Fraction(0))
+
+
 def compute(spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -266,16 +262,20 @@ def compute(spec: dict, fx):
         m = connectivity(g)
         return [m[i][j] for i in range(fx.n) for j in range(i + 1, fx.n)]
     if fn == "lambda_sets":
-        return lambda_sets(connectivity(g), fx.n)
+        return lambda_sets(g)
     if fn == "girvan_newman":
         if g.number_of_edges() == 0:
-            # no edge to remove: no level, so no membership (NA); its modularity is 0 / 0 (nan)
-            return [NA] if e.get("output") == "membership" else [math.nan]
+            # no edge to remove: no level, so no membership (no value); its modularity is 0 / 0 (nan)
+            if e.get("output") == "membership":
+                raise unit.Declined("no ties: no level of removals")
+            return [math.nan]
         parts = [list(nx.connected_components(g))] + [list(c) for c in nx.community.girvan_newman(g)]
         qs = [nx.community.modularity(g, c) for c in parts]
         if e.get("output") == "membership":
-            # the first partition of highest modularity along the removals
-            return membership_of(parts[qs.index(max(qs))], fx.n)
+            # the first partition of highest modularity along the removals: of those within the rounding of nx's sum the
+            # modularity is compared as a fraction, or the last digit would choose between two that are equal
+            near = [c for c, q in zip(parts, qs) if q >= max(qs) - 1e-9]
+            return membership_of(max(near, key=lambda c: simple_modularity(g, c)), fx.n)
         return [max(qs)]
     if fn == "fast_greedy":
         weight = "weight" if e.get("weighted", False) else None
@@ -284,11 +284,17 @@ def compute(spec: dict, fx):
             return list(range(fx.n)) if e.get("output") == "membership" else [math.nan]
         gamma = e.get("resolution", 1.0)
         groups, consistent = greedy_with_tie_check(fx, e.get("weighted", False), gamma)
+        returned = nx.community.greedy_modularity_communities(mg, weight=weight, resolution=float(gamma))
+        if {frozenset(c) for c in returned} != set(groups):
+            raise AssertionError(f"{fx.name}: the mergers checked are not those of greedy_modularity_communities")
         if e.get("output") == "membership":
             return membership_of(groups, fx.n)
         q = nx.community.modularity(mg, groups, weight=weight, resolution=gamma)
-        if consistent and abs(q - engine_rule_modularity(fx, e.get("weighted", False),
-                                                         gamma)) > 1e-9:
+        # Every merger was a best one and yet the value is another: a tied merger decided it. The
+        # manifest lists such fixtures (differs_on) and their value is written; on any other graph
+        # the value is not unique and the entry has no tag that says so.
+        if (consistent and fx.name not in spec["oracles"][ORACLE].get("differs_on", [])
+                and abs(q - engine_rule_modularity(fx, e.get("weighted", False), gamma)) > 1e-9):
             raise TieBreak
         return [q]
     if fn == "compactness":
@@ -298,11 +304,7 @@ def compute(spec: dict, fx):
         if e.get("local", False):
             c = nx.average_clustering(g) if fx.n else math.nan
         else:
-            c = nx.transitivity(g)
-            # NetworkX reports 0 when there are no connected triples; the
-            # candidate reports the value as undefined.
-            if sum(d * (d - 1) for _, d in g.degree()) == 0:
-                c = math.nan
+            c = nx.transitivity(g)      # 0 without connected triples (declared in the manifest)
         total, pairs = 0, 0
         for v, dist in nx.shortest_path_length(g):
             for u, d in dist.items():
@@ -325,7 +327,7 @@ def cell(variant, spec, fx):
     try:
         return compute(spec, fx)
     except TieBreak:
-        raise unit.Refused("tie-break difference (list under undefined_on)")
+        raise unit.Declined("a tie between best mergers, broken otherwise than by the definition's rule") from None
 
 
 if __name__ == "__main__":

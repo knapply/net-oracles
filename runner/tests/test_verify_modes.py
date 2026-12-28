@@ -1,10 +1,11 @@
 """References and comparison modes: pure functions, no candidate."""
+import hashlib
 import math
 import os
 import tempfile
 import unittest
 
-from runner import references as refs, schema, verify
+from runner import cells, references as refs, schema, verify
 
 NAN = float("nan")
 INF = math.inf
@@ -81,10 +82,28 @@ class OrderedTests(unittest.TestCase):
         self.assertEqual(verify.ordered_outcome("le", [5.0], [4.0], tol)[0], "mismatch.value")
         self.assertEqual(verify.ordered_outcome("le", [5.0], [4.0, 1.0], tol)[0], "mismatch.shape")
         self.assertEqual(verify.ordered_outcome("ge", [NAN], [1.0], tol)[0], "mismatch.value")
-        # M2: a one-sided row needs finite values on both sides
-        for a, b in ((NAN, NAN), (INF, 4.0), (-INF, 4.0), (4.0, INF), (INF, INF)):
+        # M2: a one-sided row needs finite values on both sides, or no value on both, said alike
+        for a, b in ((NAN, 4.0), (4.0, NAN), (NAN, cells.NA), (cells.NA, NAN), (0.0, cells.NA), (INF, 4.0), (-INF, 4.0), (4.0, INF),
+                     (INF, INF)):
             for mode in ("ge", "le"):
                 self.assertEqual(verify.ordered_outcome(mode, [a], [b], tol)[0], "mismatch.value", (mode, a, b))
+        for x in (NAN, cells.NA):
+            for mode in ("ge", "le"):
+                self.assertEqual(verify.ordered_outcome(mode, [x, 3.0], [x, 3.0], tol)[0], "match", (mode, x))
+                self.assertEqual(verify.ordered_outcome(mode, [x, x], [x, 3.0], tol)[0], "mismatch.value", (mode, x))
+
+    def test_where_no_value_exists_only_na_answers(self):
+        """The tour bounds on two_triangles_isolate: the reference is NA (no tour), and no answer,
+        NA itself included, was accepted (replay run 51696135289)."""
+        tol, na = {"abs": 0.0, "rel": 1e-9}, cells.NA
+        for mode in ("ge", "le"):
+            for other in (None, {"abs": 0.0, "rel": 8.0}):
+                self.assertEqual(verify.ordered_outcome(mode, [na], [na], tol, other)[0], "match")
+                for a, b in ((1.0, na), (-1.0, na), (0.0, na), (INF, na), (NAN, na), (na, NAN), (na, 4.0), (na, INF)):
+                    self.assertEqual(verify.ordered_outcome(mode, [a], [b], tol, other)[0], "mismatch.value",
+                                     (mode, a, b))
+        # the other indices are still held
+        self.assertEqual(verify.ordered_outcome("ge", [na, 3.0], [na, 4.0], tol)[0], "mismatch.value")
 
     def test_the_other_side_of_a_bound(self):
         tol = {"abs": 0.0, "rel": 1e-9}
@@ -115,7 +134,7 @@ class ReferenceDirTests(unittest.TestCase):
         refs_dir = os.path.join(config.REPO, "harness")
         self.assertEqual(refs.check_dir(refs_dir), [])
         c = verify.corpus(refs_dir)
-        self.assertEqual(len(c), 37)
+        self.assertEqual(len(c), 41)
         self.assertEqual(c["karate"]["n"], 34)
         self.assertEqual(c["karate"]["format"], "edges_csv")
 
@@ -124,13 +143,14 @@ class ReferenceDirTests(unittest.TestCase):
         d = tempfile.mkdtemp()
         for sub in ("fixtures", "manifest", "golden"):
             os.makedirs(os.path.join(d, sub))
+        cells.write_format(os.path.join(d, "golden"))
         with open(os.path.join(d, "golden", "x.csv"), "w") as f:
             f.write("value\n1\n")
         with open(os.path.join(d, "PACK.json"), "w") as f:
             json.dump({"schema": 1, "kind": "refpack", "version": "t", "harness_commit": "0" * 40}, f)
         import hashlib
         listing = {}
-        for rel in ("golden/x.csv", "PACK.json"):
+        for rel in ("golden/x.csv", "golden/FORMAT", "PACK.json"):
             listing[rel] = hashlib.sha256(open(os.path.join(d, rel), "rb").read()).hexdigest()
         with open(os.path.join(d, "FILES.sha256"), "w") as f:
             f.write("".join(f"{v}  {k}\n" for k, v in sorted(listing.items())))
@@ -142,6 +162,33 @@ class ReferenceDirTests(unittest.TestCase):
         with open(os.path.join(d, "golden", "y.csv"), "w") as f:
             f.write("value\n")
         self.assertIn("golden/y.csv: not in FILES.sha256", refs.check_dir(d))
+
+    def test_a_pack_of_another_format_is_refused_in_one_sentence(self):
+        """A format 1 pack wrote NaN as -999 or -1: judged by this runner, right answers came out as
+        mismatch.value. It is refused before a candidate starts, through --refs as through --pack."""
+        import contextlib
+        import io
+        import json
+        from runner import config, randomized
+        d = tempfile.mkdtemp()
+        for sub in ("fixtures", "manifest", "golden"):
+            os.makedirs(os.path.join(d, sub))
+        with open(os.path.join(d, "PACK.json"), "w") as f:
+            json.dump({"schema": 1, "kind": "refpack", "version": "2026.12.5", "harness_commit": "0" * 40}, f)
+        with open(os.path.join(d, "FILES.sha256"), "w") as f:
+            f.write(hashlib.sha256(open(os.path.join(d, "PACK.json"), "rb").read()).hexdigest() + "  PACK.json\n")
+        bad = refs.check_dir(d, pack=True)
+        self.assertEqual(len(bad), 1)
+        self.assertTrue(bad[0].startswith("pack 2026.12.5 is in reference format 1, which this runner cannot judge by"))
+        example = os.path.join(config.REPO, "examples", "candidate-networkx")
+        for main in (verify.main, randomized.main):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = main(["--candidate", example, "--refs", d, "--out", tempfile.mkdtemp()])
+            self.assertEqual(rc, 2)
+            self.assertIn("pack 2026.12.5 is in reference format 1", out.getvalue())
+        cells.write_format(os.path.join(d, "golden"), 7)
+        self.assertIn("unknown reference format '7'", refs.check_dir(d)[0])
 
 
 if __name__ == "__main__":

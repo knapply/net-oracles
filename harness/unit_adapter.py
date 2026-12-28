@@ -125,9 +125,11 @@ def measure(entry: str, settings: dict, fx):
             got = _batch_text(mod, fx.name, entry)
         else:
             try:
-                got = mod.cell(entry, spec, fx)
+                got = unit.answer(mod, entry, spec, fx)
             except unit.Refused as exc:
                 raise Unsupported(f"refused: {exc}"[:240])
+            except unit.Declined as exc:
+                raise Unsupported(f"no value: {exc}"[:240])
             got = None if got is None else unit.golden_text(got)
         if got is not None:
             if text is not None:

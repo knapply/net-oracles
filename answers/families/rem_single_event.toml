@@ -17,7 +17,7 @@ a stream of one event, 0 -> 1. Its history is every event before time 1, which i
 count, weight and last time is empty, so every statistic is 0 on both dyads of the risk set,
 (0, 1) and (1, 0). The line written for the event (own dyad, sum over the risk set, sum of
 squares) is 0 0 0 for every statistic, whatever its memory, rule, type or weights."""
-verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

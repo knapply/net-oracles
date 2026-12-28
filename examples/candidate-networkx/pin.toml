@@ -1,15 +1,14 @@
-# The reference pack this candidate is gated against (scripts/refpack.py; the
-# packs workflow publishes it). CI fetches or rebuilds the pack and refuses it
+# The reference pack this candidate is gated against (scripts/refpack.py; the packs workflow
+# publishes it), written by scripts/pins.py move. CI fetches or rebuilds the pack and refuses it
 # unless its sha256 is this one.
-tag = "2026.12.1"
-commit = "cfc03a06f4bbd7a98eece3d03eeda480af1cb34a"
-refpack_sha256 = "c3afb7a802eaa04b6e575ea933ba4f9cd442384f5c4bd86361494e5ffc1ffdb0"
-harness_sha256 = "bf1e9237dfc137bc21c3ee387a7d42a6b0f8339da374618f71f02a79add0b0de"
+tag = "2026.12.6"
+commit = "a1fe373767bf903c74e77894cb7de0c542e21bec"
+refpack_sha256 = "b353dad6f15af13118d8b634917984a68511939cb78deefc114d91c7d77bc683"
+harness_sha256 = "06617a086ecef195cf6c69ec5f07c528a0a214f9dfd7c085a700b88dcd8c79eb"
 
 # The sized asset of the mid tier (scripts/refpack.py sized): its fixtures, goldens, manifest and
-# admission rule at the harness commit named. CI rebuilds it from that commit and refuses it
-# unless its sha256 is this one.
+# admission rule at the same commit, refused unless its sha256 is this one.
 [sized.mid]
-tag = "2026.12.3"
-commit = "b9cab6a99fa9636bd069fc8bcad94f85ca4bee9b"
-sha256 = "a6e3a981909566acd58508db00f0cd18bb97b7b1e2f360c5b44f91490dbf6fc0"
+tag = "2026.12.6"
+commit = "a1fe373767bf903c74e77894cb7de0c542e21bec"
+sha256 = "4a34f561aed5798cd014ae3ecd00b1f966b0afd666e508e1c834f6db6c8ddba7"

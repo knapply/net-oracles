@@ -2,7 +2,7 @@
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
 Weisfeiler-Lehman graph and subgraph hashes, SimRank, Panther similarity,
 and graph edit distance, on the simple Graph or DiGraph of each fixture
-(see the candidate's adapter for the derived inputs and encodings).
+(see the area's definition oracle for the derived inputs and encodings).
 
     python3 oracles/similarity_networkx_oracle.py
 """
@@ -16,6 +16,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -73,6 +74,34 @@ def ged_graphs(fx, labels):
 
 def compute(fx, e):
     fn = e["fn"]
+    if fn == "wl_subgraph" and e.get("output") == "classes":
+        g = nx.Graph()
+        g.add_nodes_from(range(fx.n))
+        g.add_edges_from((a, b) for a, b in zip(fx.src, fx.tgt) if a != b)
+        k = int(e["iterations"])
+        hashes = nx.weisfeiler_lehman_subgraph_hashes(g, iterations=k)
+        seen = [{} for _ in range(k)]     # per round, a class for each different hash
+        return [tuple(float(s.setdefault(h, len(s))) for s, h in zip(seen, hashes[v])) for v in range(fx.n)]
+    if fn == "wl_hash_equal":
+        if fx.n == 0:
+            return None
+        n, edges = fx.n, list(zip(fx.src, fx.tgt))
+        kind = nx.DiGraph if fx.directed else nx.Graph
+        others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges]), kind),
+                  ((n, edges), (n, edges[1:] + [(0, n - 1)]), kind),
+                  ((2 * n, edges + [(a + n, b + n) for a, b in edges]),
+                   (2 * n, [(a, b + n) for a, b in edges] + [(a + n, b) for a, b in edges]), kind),
+                  # the same for every network: alike for two rounds, told apart by the third
+                  ((7, [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6)]),
+                   (7, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (5, 6)]), nx.Graph)]
+        hashes = []
+        for one, two, new in others:
+            for m, es in (one, two):
+                g = new()
+                g.add_nodes_from(range(m))
+                g.add_edges_from(es)
+                hashes.append(nx.weisfeiler_lehman_graph_hash(g, iterations=int(e["iterations"])))
+        return [tuple(float(a == b) for a, b in zip(hashes[::2], hashes[1::2]))]
     if fn in ("wl_hash", "wl_subgraph"):
         g = simple(fx)
         kw = dict(iterations=int(e.get("iterations", 3)), digest_size=int(e.get("digest_size", 16)),
@@ -103,13 +132,12 @@ def compute(fx, e):
         kept = [v for v in g if g.degree(v) > 0]
         r = nx.panther_similarity(g, src, k=len(kept) - 1, eps=float(e["eps"]),
                                   seed=int(e.get("seed", 1)))
-        out = [-1.0] * fx.n
+        out = [NA] * fx.n
         for v, x in r.items():
             out[v] = x
         return out
     if fn == "ged":
-        if fx.n > GED_MAX_NODES:
-            return None
+        unit.within(fx.n, GED_MAX_NODES)
         g1, g2 = ged_graphs(fx, e["labels"])
         lab = e.get("labels", "none")
         same = lambda a, b: a["label"] == b["label"]  # noqa: E731

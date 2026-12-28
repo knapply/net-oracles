@@ -138,6 +138,29 @@ def _burn_threads(n, seconds):
         t.join()
 
 
+def granted_cpus(n=16, seconds=0.5):
+    """CPU seconds per wall second this process gets while `n` threads hash at once for `seconds`:
+    what the machine grants a burn like P13's right now. On a quiet machine with two or more CPUs
+    it is near min(n, CPUs); on a busy one it can stay under 1, and then no process can show more
+    CPU than wall time, whatever its threads do."""
+    t0, c0 = time.perf_counter(), time.process_time()
+    chunk = b"x" * (16 << 20)
+    stop = threading.Event()
+
+    def work():
+        while not stop.is_set():
+            hashlib.sha256(chunk).digest()
+    ts = [threading.Thread(target=work) for _ in range(n)]
+    for t in ts:
+        t.start()
+    time.sleep(seconds)
+    stop.set()
+    for t in ts:
+        t.join()
+    wall = time.perf_counter() - t0
+    return (time.process_time() - c0) / wall if wall > 0 else 0.0
+
+
 def _hog():
     keep = []
     while True:

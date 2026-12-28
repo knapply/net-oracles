@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Definition oracle for Weisfeiler-Lehman hashes, SimRank, Panther, and
-graph edit distance. Shares no code with the candidate:
+graph edit distance:
 
 - hashes: the relabelling written out from Shervashidze et al. (2011) and
   NetworkX's documentation (label + sorted neighbour labels, BLAKE2b from
   Python's hashlib, the graph hash over the tuple of sorted label counts);
-- SimRank: Jeh and Widom's pairwise formula over in-neighbour pairs
-  (math.fsum), iterated with the stopping rule of each variant; the
-  fixed point by dense iteration to 1e-15;
+- SimRank: the fixed point of Jeh and Widom's (2002) equations, by dense
+  iteration until no entry moves by 1e-15 (within 9e-15 of the fixed point);
+  a tool's stopping tolerance is no part of the value;
 - Panther: the exact probability that a random path visits both nodes,
   by dynamic programming over (node, seen source, seen target);
 - edit distance: the minimum over every partial injective node mapping.
@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -102,6 +102,59 @@ def wl(fx, e):
     return [hex_ints("".join(history[v])) for v in range(fx.n)]
 
 
+def wl_classes(fx, e):
+    """The colour classes of Weisfeiler and Leman's refinement (Shervashidze et al. 2011) on the
+    simple undirected graph after each round: all nodes start alike, and two nodes stay together
+    where their classes and the multisets of their neighbours' classes are equal. The signatures
+    are compared as they are, nothing is hashed. A class is numbered by its first node."""
+    adj = [set() for _ in range(fx.n)]
+    for a, b in zip(fx.src, fx.tgt):
+        if a != b:
+            adj[a].add(b)
+            adj[b].add(a)
+    now, rounds = [0] * fx.n, []
+    for _ in range(int(e["iterations"])):
+        seen = {}
+        now = [seen.setdefault((now[v], tuple(sorted(now[u] for u in adj[v]))), len(seen)) for v in range(fx.n)]
+        rounds.append([float(c) for c in now])
+    return list(zip(*rounds))
+
+
+def wl_equal(fx, e):
+    """Whether Weisfeiler and Leman's refinement leaves the network and another with the same colours:
+    its copy with node v renamed n - 1 - v (always); its copy with the edge 0 to n - 1 in place of the
+    first edge; and, two copies of the network against its double cover (nodes (v, 0) and (v, 1), an edge
+    from (a, i) to (b, 1 - i) for each edge a, b), which no refinement tells apart without self-loops (a loop
+    counts twice in a degree, the edge it becomes once at either end). The fourth pair is the same for every
+    network: a path of 7 nodes against a triangle and a path of 4, without directions, which two rounds leave
+    alike and the third tells apart. The colours start as
+    the degrees and are refined iterations - 1 times on both networks together; they are compared as
+    they are, nothing is hashed."""
+    n, edges = fx.n, list(zip(fx.src, fx.tgt))
+    path = [(v, v + 1) for v in range(6)]
+    others = [((n, edges), (n, [(n - 1 - a, n - 1 - b) for a, b in edges]), fx.directed),
+              ((n, edges), (n, edges[1:] + [(0, n - 1)]), fx.directed),
+              ((2 * n, edges + [(a + n, b + n) for a, b in edges]),
+               (2 * n, [(a, b + n) for a, b in edges] + [(a + n, b) for a, b in edges]), fx.directed),
+              ((7, path), (7, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (5, 6)]), False)]
+    out = []
+    for one, two, directed in others:
+        m = one[0]
+        ahead, back = [set() for _ in range(2 * m)], [set() for _ in range(2 * m)]
+        for shift, (_, es) in ((0, one), (m, two)):
+            for a, b in es:
+                ahead[a + shift].add(b + shift)
+                (back if directed else ahead)[b + shift].add(a + shift)
+        colour = [(len(ahead[v]) + (not directed and v in ahead[v]), len(back[v])) for v in range(2 * m)]
+        for _ in range(int(e["iterations"]) - 1):
+            seen = {}
+            sign = [(colour[v], tuple(sorted(colour[u] for u in ahead[v])), tuple(sorted(colour[u] for u in back[v])))
+                    for v in range(2 * m)]
+            colour = [seen.setdefault(s, (len(seen), 0)) for s in sign]
+        out.append(float(Counter(colour[:m]) == Counter(colour[m:])))
+    return [tuple(out)]
+
+
 def in_neighbours(fx, weighted):
     w = [dict() for _ in range(fx.n)]
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
@@ -113,52 +166,31 @@ def in_neighbours(fx, weighted):
 
 
 def simrank(fx, e):
+    """SimRank (Jeh and Widom 2002): the fixed point of S = max(C W' S W, I), W the adjacency
+    with its columns normalized (in-neighbour shares), C = 0.9. The map is a contraction of
+    factor C in the largest absolute entry (the columns of W are nonnegative and sum to at most
+    1), so the iteration from I converges to the one fixed point, and an iterate whose last
+    step moved no entry by more than d is within C d / (1 - C) of it: stopped at d < 1e-15,
+    within 9e-15. A tool's `tolerance` and stopping rule (the entry's `stop`) are its own, and
+    no part of the value."""
     n = fx.n
-    weighted = bool(e.get("weighted"))
-    tol = float(e.get("tolerance", 1e-4))
-    inw = in_neighbours(fx, weighted)
-    if tol < 1e-11:
-        w = np.zeros((n, n))
-        for t in range(n):
-            for s, x in inw[t].items():
-                w[s, t] = x
-        col = w.sum(axis=0)
-        col[col == 0] = 1
-        w = w / col
-        s = np.eye(n)
-        for _ in range(100000):
-            new = C * (w.T @ s @ w)
-            np.fill_diagonal(new, 1.0)
-            if np.max(np.abs(new - s), initial=0) < 1e-15:
-                s = new
-                break
-            s = new
-        return [float(s[u, v]) for u in range(n) for v in range(n)]
-    tot = [sum(inw[v].values()) for v in range(n)]
-    s = [[1.0 if u == v else 0.0 for v in range(n)] for u in range(n)]
-    relative = e.get("stop", "allclose") == "relative"
-    for _ in range(1000):
-        new = [[1.0] * n for _ in range(n)]
-        for u in range(n):
-            for v in range(n):
-                if u == v:
-                    continue
-                if not inw[u] or not inw[v]:
-                    new[u][v] = 0.0
-                    continue
-                total = math.fsum(xa * xb * s[a][b] for a, xa in inw[u].items()
-                                  for b, xb in inw[v].items())
-                new[u][v] = C * total / (tot[u] * tot[v])
-        if relative:
-            close = all(abs(new[u][v] - s[u][v]) <= tol * (1 + abs(s[u][v]))
-                        for u in range(n) for v in range(n))
-        else:
-            close = all(abs(s[u][v] - new[u][v]) <= tol + 1e-5 * abs(new[u][v])
-                        for u in range(n) for v in range(n))
+    inw = in_neighbours(fx, bool(e.get("weighted")))
+    w = np.zeros((n, n))
+    for t in range(n):
+        for s, x in inw[t].items():
+            w[s, t] = x
+    col = w.sum(axis=0)
+    col[col == 0] = 1
+    w = w / col
+    s = np.eye(n)
+    for _ in range(100000):
+        new = C * (w.T @ s @ w)
+        np.fill_diagonal(new, 1.0)
+        done = np.max(np.abs(new - s), initial=0) < 1e-15
         s = new
-        if close:
-            break
-    return [s[u][v] for u in range(n) for v in range(n)]
+        if done:
+            return [float(s[u, v]) for u in range(n) for v in range(n)]
+    raise RuntimeError("SimRank's iteration did not reach its fixed point")
 
 
 def hub(fx):
@@ -177,7 +209,7 @@ def panther(fx, steps=5):
         nb[b].add(a)
     kept = [v for v in range(fx.n) if nb[v]]
     s = hub(fx)
-    out = [-1.0] * fx.n
+    out = [NA] * fx.n      # the source itself and the isolated nodes have no similarity
     for t in kept:
         if t == s:
             continue
@@ -197,9 +229,10 @@ def panther(fx, steps=5):
     return out
 
 
-def ged(fx, labels, max_nodes=7):
-    if fx.n > max_nodes:
-        return None
+GED_MAX_NODES = 7
+
+
+def ged(fx, labels):
     n1 = fx.n
     e1 = list(zip(fx.src, fx.tgt))
     e2 = e1[1:]
@@ -277,13 +310,18 @@ def cell(variant, v, fx):
     if ORACLE not in v["oracles"] or not applies(v, fx) or undefined(fx, v):
         return None
     e = v["params"]
-    if e["fn"] in ("wl_hash", "wl_subgraph"):
+    if e["fn"] == "wl_subgraph" and e.get("output") == "classes":
+        values = wl_classes(fx, e)
+    elif e["fn"] == "wl_hash_equal":
+        values = wl_equal(fx, e) if fx.n else None
+    elif e["fn"] in ("wl_hash", "wl_subgraph"):
         values = wl(fx, e)
     elif e["fn"] == "simrank":
         values = simrank(fx, e)
     elif e["fn"] == "panther":
         values = panther(fx)
     elif e["fn"] == "ged":
+        unit.within(fx.n, GED_MAX_NODES)
         values = ged(fx, e.get("labels", "none"))
     else:
         values = None

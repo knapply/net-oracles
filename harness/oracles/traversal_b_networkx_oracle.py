@@ -15,8 +15,11 @@ import networkx as nx
 from networkx.algorithms.flow import edmonds_karp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+import cpu_limit  # noqa: E402
 import unit  # noqa: E402
 from common import NA  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "traversal_b"
@@ -32,15 +35,44 @@ def multigraph(fx):
     return g
 
 
-def simple(M):
-    return (nx.DiGraph if M.is_directed() else nx.Graph)(M)
+def summed(M, key):
+    """The simple graph of a multigraph, `key` the summed weight of each pair's parallel edges: a cut
+    severs them all, and a flow runs through all of them at once."""
+    g = (nx.DiGraph if M.is_directed() else nx.Graph)()
+    g.add_nodes_from(M)
+    for a, b, w in M.edges(data="weight"):
+        g.add_edge(a, b, **{key: (g[a][b][key] if g.has_edge(a, b) else 0.0) + w})
+    return g
 
 
-def _try(f):
+# What NetworkX says of an input on which the entry has no value (the definition's NA too): its answer, written NA.
+NO_ANSWER = ("graph contains a cycle", "graph should be directed acyclic", "graph is not strongly connected", "has no nodes",
+             "graph has less than two nodes", "graph is not connected", "is not a tree", "no flow satisfies all node demands",
+             "negative cycle with infinite capacity found")
+
+
+def outcome(f):
+    """(True, answered(f)), or (False, the words of the refusal)."""
+    try:
+        return True, answered(f)
+    except unit.Refused as exc:
+        return False, str(exc)
+
+
+def answered(f):
+    """f(), or NA where NetworkX says that the entry has no value there. Any other failure is a refusal: written as NA it
+    would read as NetworkX's answer, and agree with a definition that has none."""
     try:
         return f()
-    except (nx.NetworkXException, ValueError):
-        return NONE
+    except (nx.NetworkXException, ValueError) as exc:
+        if any(x in str(exc).lower() for x in NO_ANSWER):
+            return NONE
+        raise unit.Refused(f"{type(exc).__name__}: {exc}") from exc
+
+
+def no_parallels(M):
+    if any(len(d) > 1 for _, nbrs in M.adj.items() for d in nbrs.values()):
+        raise unit.Declined("parallel edges: NetworkX's function takes no multigraph")
 
 
 def compute(spec, fx):
@@ -54,13 +86,13 @@ def compute(spec, fx):
                 for v in gen:
                     out[v] = float(k)
             return out
-        return _try(levels)
+        return answered(levels)
     if fn == "gb_lex_topo":
-        return _try(lambda: [float(v) for v in nx.lexicographical_topological_sort(M)])
+        return answered(lambda: [float(v) for v in nx.lexicographical_topological_sort(M)])
     if fn == "gb_longest_path_len":
-        return _try(lambda: [float(max(len(nx.dag_longest_path(M, weight=None)) - 1, 0))])
+        return answered(lambda: [float(max(len(nx.dag_longest_path(M, weight=None)) - 1, 0))])
     if fn == "gb_aperiodic":
-        return _try(lambda: [float(nx.is_aperiodic(M))])
+        return answered(lambda: [float(nx.is_aperiodic(M))])
     if fn == "gb_antichain_width":
         def width():
             if not nx.is_directed_acyclic_graph(M):
@@ -69,7 +101,7 @@ def compute(spec, fx):
             if width is None:  # older NetworkX
                 return [float(max(len(a) for a in nx.antichains(M)))]
             return [float(width(M))]
-        return _try(width)
+        return answered(width)
     if fn == "gb_is_eulerian":
         return [float(nx.is_eulerian(M))]
     if fn == "gb_spanning_trees":
@@ -83,27 +115,27 @@ def compute(spec, fx):
     if fn == "gb_maxflow":
         if n < 2:
             return NONE
-        D = simple(M)
-        for _, _, d in D.edges(data=True):
-            d["capacity"] = d["weight"]
-        return _try(lambda: [float(nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp))])
+        D = summed(M, "capacity")
+        return answered(lambda: [float(nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp))])
     if fn == "gb_mincost":
-        if n < 2 or (fx.weighted and any(x != int(x) for x in fx.weights)):
-            # NetworkX's network simplex does not stop on these (rounding).
+        if n < 2:
             return NONE
+        if fx.weighted and any(x != int(x) for x in fx.weights):
+            raise unit.Declined("fractional weights: NetworkX's network simplex need not end on them")
         H = M.copy()
         nx.set_node_attributes(H, 0, "demand")
         H.nodes[0]["demand"] = -1
         H.nodes[n - 1]["demand"] = 1
-        return _try(lambda: [float(nx.network_simplex(H)[0])])
+        # finding F476: beside a cycle of negative length the search may never end. A child process cannot raise here.
+        ok, x = cpu_limit.held(lambda: outcome(lambda: [float(nx.network_simplex(H)[0])]), "network_simplex", fx.name, 20)
+        if ok:
+            return x
+        raise unit.Refused(x)
     if fn == "gb_cycle_count":
-        if n > spec["params"].get("max_nodes", 12):
-            return NONE
+        unit.within(n, spec["params"].get("max_nodes", 12))
         return [float(sum(1 for _ in nx.simple_cycles(M)))]
     if fn == "gb_mcb_weight":
-        if M.is_multigraph() and any(len(d) > 1 for _, nbrs in M.adj.items()
-                                     for d in nbrs.values()):
-            return NONE
+        no_parallels(M)
         G = nx.Graph(M)
         total = 0.0
         for cyc in nx.minimum_cycle_basis(G, weight="weight"):
@@ -122,11 +154,11 @@ def compute(spec, fx):
         except nx.NetworkXNoPath:
             return [0.0]
     if fn == "gb_stoer_wagner":
-        return _try(lambda: [float(nx.stoer_wagner(nx.Graph(M))[0])])
+        return answered(lambda: [float(nx.stoer_wagner(summed(M, "weight"))[0])])
     if fn == "gb_d_separated":
         if n < 3:
             return NONE
-        return _try(lambda: [float(nx.is_d_separator(M, 0, n - 1, {1}))])
+        return answered(lambda: [float(nx.is_d_separator(M, 0, n - 1, {1}))])
     if fn == "gb_quotient_internal":
         k = min(3, n)
         if k == 0:
@@ -137,14 +169,12 @@ def compute(spec, fx):
     if fn == "gb_isolates":
         return [float(v) for v in nx.isolates(M)]
     if fn == "gb_walks":
-        if n > 40:
-            return NONE
         w = nx.number_of_walks(M, spec["params"].get("k", 2))
         return [float(w[u][v]) for u in range(n) for v in range(n)]
     if fn == "gb_chain_count":
-        return _try(lambda: [float(sum(1 for _ in nx.chain_decomposition(nx.Graph(M))))])
+        return answered(lambda: [float(sum(1 for _ in nx.chain_decomposition(nx.Graph(M))))])
     if fn == "gb_broadcast_time":
-        return _try(lambda: [float(nx.tree_broadcast_time(nx.Graph(M)))])
+        return answered(lambda: [float(nx.tree_broadcast_time(nx.Graph(M)))])
     if fn == "gb_moral_edges":
         H = nx.moral_graph(M)
         return [float(len({frozenset((u, v)) for u, v in H.edges()}))]
@@ -158,19 +188,13 @@ def compute(spec, fx):
             H.nodes[v]["parity"] = d % 2
         return [float(nx.snap_aggregation(H, node_attributes=("parity",)).number_of_nodes())]
     if fn == "gb_spanner_ok":
-        if M.is_multigraph() and any(len(d) > 1 for _, nbrs in M.adj.items()
-                                     for d in nbrs.values()):
-            return NONE
+        no_parallels(M)
         G = nx.Graph(M)
         k = spec["params"].get("stretch", 3)
         S = nx.spanner(G, k, weight="weight", seed=1)
-        dist = dict(nx.all_pairs_dijkstra_path_length(S, weight="weight"))
-        ok = all(u == v or dist[u].get(v, float("inf")) <= k * d["weight"] * (1 + 1e-12)
-                 for u, v, d in G.edges(data=True))
-        return [1.0 if ok else 0.0]
+        return objects.of_fixture(spec, fx, list(S.edges()))
     if fn == "gb_k_edge_subgraphs":
-        if any(len(d) > 1 for _, nbrs in M.adj.items() for d in nbrs.values()):
-            return NONE
+        no_parallels(M)
         label = [0.0] * n
         for i, part in enumerate(nx.k_edge_subgraphs(nx.Graph(M), spec["params"].get("k", 2))):
             for v in part:

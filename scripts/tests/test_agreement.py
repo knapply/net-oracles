@@ -2,11 +2,14 @@
 small hand-made sides, and `trace` on the committed data and on planted untraceable rows."""
 import collections
 import csv
+import json
+import math
 import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -24,9 +27,15 @@ def pair(a, b, outcome, known=""):
 
 
 class Pairs(unittest.TestCase):
-    def test_tolerance_is_twice_the_looser(self):
+    def test_tolerance_is_the_sum_of_the_two_sides(self):
         t = ag.pair_tol({"abs": 1e-12, "rel": 0.0}, {"abs": 0.0, "rel": 1e-9})
-        self.assertEqual(t, {"abs": 2e-12, "rel": 2e-9})
+        self.assertEqual(t, {"abs": 1e-12, "rel": 1e-9})
+        # equal tolerances: twice one, the bound of two references on either side of the value
+        self.assertEqual(ag.pair_tol({"abs": 0.005, "rel": 0.0}, {"abs": 0.005, "rel": 0.0}), {"abs": 0.01, "rel": 0.0})
+        # unequal: the looser side is not doubled (Gephi's 0.02 against a side exact to 2e-11)
+        t = ag.pair_tol({"abs": 0.02, "rel": 0.0}, {"abs": 2e-11, "rel": 2e-10})
+        self.assertEqual(ag.compare_values([0.0], [0.026], False, False, t)[0], "differs")
+        self.assertEqual(ag.compare_values([0.0], [0.019], False, False, t)[0], "agree")
 
     def test_compare(self):
         tol = {"abs": 0.0, "rel": 1e-9}
@@ -40,13 +49,23 @@ class Pairs(unittest.TestCase):
         self.assertEqual(ag.compare_values([1.0, 5.0], [float("nan"), float("nan")], False, True, tol)[0], "vacuous")
 
     def test_known_keys(self):
-        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O1", "when": ["loops"]}],
-                 ("e", "*"): [{"entry": "e", "tool": "*", "class": "harness", "group": "H1", "against": ["y"]}]}
-        self.assertEqual(ag.known_for(known, "e", "x", "y", {"directed"}), [])
-        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "z", {"loops"})], ["O1"])
-        self.assertEqual(sorted(r["group"] for r in ag.known_for(known, "e", "y", "x", {"loops"})), ["O1"])
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O1", "when": ["loops"],
+                               "within": {"abs": 1.0}}],
+                 ("e", "*"): [{"entry": "e", "tool": "*", "class": "harness", "group": "H1", "against": ["y"],
+                               "within": {"abs": 1.0}}]}
+        v = ([1.0], [2.0], False, False)
+        self.assertEqual(ag.known_for(known, "e", "x", "y", {"directed"}, v), [])
+        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "z", {"loops"}, v)], ["O1"])
+        self.assertEqual(sorted(r["group"] for r in ag.known_for(known, "e", "y", "x", {"loops"}, v)), ["O1"])
         # `against` of a `*` key names the other side of the pair
-        self.assertEqual(ag.known_for(known, "e", "q", "z", set()), [])
+        self.assertEqual(ag.known_for(known, "e", "q", "z", set(), v), [])
+        nan = float("nan")      # `other`: only where the other side has no value
+        o1 = {("e", "x"): [{"group": "O1", "entry": "e", "tool": "x", "against": ["y"], "other": [nan],
+                           "within": {"nonfinite": "any"}}]}
+        self.assertEqual(len(ag.known_for(o1, "e", "x", "y", set(), ([1e-8], [nan], False, False))), 1)
+        self.assertEqual(len(ag.known_for(o1, "e", "y", "x", set(), ([nan], [1e-8], False, False))), 1)
+        self.assertEqual(ag.known_for(o1, "e", "x", "y", set(), ([1e-8], [0.0], False, False)), [])
+        self.assertEqual(ag.known_for(o1, "e", "x", "y", set()), [])
 
     def test_known_key_within(self):
         # a key bound by `within` explains a disagreement of the size it records, not a larger one
@@ -58,8 +77,118 @@ class Pairs(unittest.TestCase):
         self.assertEqual(ag.known_for(known, "e", "x", "y", set(), large), [])
         self.assertEqual(ag.known_for(known, "e", "x", "y", set()), [])
 
+    def test_known_key_gives(self):
+        # a key that blames the tool for a constant output does not explain another wrong output
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O9",
+                               "against": ["y"], "gives": [0], "within": {"abs": 2}}]}
+        zeros, other = ([0.0, 0.0], [1.0, 2.0], False, False), ([1.0, 2.1], [1.0, 2.0], False, False)
+        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "y", set(), zeros)], ["O9"])
+        back = (zeros[1], zeros[0], False, False)
+        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "y", "x", set(), back)], ["O9"])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), other), [])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), back), [])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set()), [])
+
+    def test_a_key_without_within_explains_nothing(self):
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "harness", "group": "H9"}]}
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), ([1.0], [2.0], False, False)), [])
+
+    def test_an_infinite_first_value_is_no_group(self):
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "harness", "group": "H9",
+                               "within": {"nonfinite": "tool"}}]}
+        inf = float("inf")
+        self.assertEqual(len(ag.known_for(known, "e", "d", "x", set(), ([0.4], [-inf], False, False))), 1)
+        self.assertEqual(ag.known_for(known, "e", "d", "x", set(), ([-inf], [0.4], False, False)), [])
+
+    def test_within_reads_the_graph(self):
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "harness", "group": "H9",
+                               "within": {"pairs": 1.0, "weighted": True}}]}
+        v = ([20.0], [0.0], False, False)
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), v, "values", (2, 4.0)), [])
+        self.assertEqual(len(ag.known_for(known, "e", "x", "y", set(), v, "values", (2, 5.0))), 1)
+
+
+class Cells(unittest.TestCase):
+    """judge_pairs on a pack of one network made by hand: the outcomes that read a whole cell (runner/pairs.py)."""
+
+    def judge(self, spec: dict, goldens: dict, tags=("loops",)) -> dict:
+        import yaml
+
+        import refpack
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        files = {"fixtures/g/meta.json": json.dumps({"n": 3, "directed": False, "weighted": False, "tags": list(tags)}),
+                 "fixtures/g/edges.csv": "from,to\n0,1\n1,2\n", "manifest/m.yaml": yaml.safe_dump({"e": spec}),
+                 **{f"golden/{o}/g/e.csv": "value\n" + "".join(f"{x!r}\n" for x in v) for o, v in goldens.items()}}
+        for name, text in files.items():
+            (tmp / name).parent.mkdir(parents=True, exist_ok=True)
+            (tmp / name).write_text(text)
+        rows = refpack.rows({k: v.encode() for k, v in files.items()})
+        pairs, _sides = ag.judge_pairs(str(tmp), rows, {}, {})
+        return {(p["a"], p["b"]): (p["outcome"], p["detail"]) for p in pairs}
+
+    def one(self, spec, goldens, **more):
+        return {k: v[0] for k, v in self.judge(spec, goldens, **more).items()}
+
+    READING = {"tolerance": {"rel": 1e-12, "abs": 0.0}, "oracles": {
+        "definition": {}, "x": {"differs_when": ["loops"], "expect": [{"same_as": "definition/e_as_x"}]}, "y": {}}}
+
+    def test_a_reading_without_a_golden_file_documents_nothing(self):
+        got = self.judge(self.READING, {"definition": [1.0, 2.0, 3.0], "x": [0.123] * 3})
+        self.assertEqual(got["definition", "x"][0], "untested")
+        self.assertIn("definition/e_as_x", got["definition", "x"][1])
+
+    def test_a_limit_orders(self):
+        spec = {"compare": "le", "tolerance": {"rel": 1e-9, "abs": 0.0}, "oracles": {"definition": {}, "x": {}}}
+        self.assertEqual(self.one(spec, {"definition": [5.0], "x": [5.0]}, tags=()), {("definition", "x"): "bound"})
+        for a, b in ((5.0, 4.0), (4.0, 5.0), (math.nan, 5.0), (5.0, math.nan)):
+            self.assertEqual(self.one(spec, {"definition": [a], "x": [b]}, tags=()), {("definition", "x"): "differs"}, (a, b))
+
+    def test_two_sides_without_a_number_agree_on_no_value(self):
+        spec = {"tolerance": {"rel": 1e-12, "abs": 0.0}, "oracles": {"definition": {}, "x": {}, "y": {}}}
+        none, pair_ = [math.nan] * 3, ("definition", "x")
+        self.assertEqual(self.one(spec, {"definition": none, "x": none}), {pair_: "agree_no_value"})
+        self.assertEqual(self.one(spec, {"x": none, "y": none}), {("x", "y"): "no_value"})
+        # the definition gives numbers: two tools that decline alike establish nothing against it
+        got = self.one(spec, {"definition": [1.0, 2.0, 3.0], "x": none, "y": none})
+        self.assertEqual((got["x", "y"], got[pair_]), ("no_value", "differs"))
+        # one number makes it a value, and -1 is one
+        for v in ([math.nan, math.nan, 0.5], [-1.0] * 3, [math.nan, -1.0, math.nan]):
+            self.assertEqual(self.one(spec, {"definition": v, "x": v}), {pair_: "agree"})
+        # a script that stops at a size of its own has not said that there is no value
+        with mock.patch.object(ag, "script_limits", lambda: {"e"}):
+            self.assertEqual(self.one(spec, {"definition": none, "x": none}), {pair_: "no_value"})
+        spec["compare"] = "le"
+        self.assertEqual(self.one(spec, {"definition": none, "x": none}), {pair_: "agree_no_value"})
+
+    def test_a_value_that_nobody_judges(self):
+        spec = dict(self.READING, oracles=dict(self.READING["oracles"], x={"differs_when": ["loops"], "expect": [{"values": {"is": [0], "at": [0, 1, 2]}}]}))
+        for wrong in ([1.0, 2.0, 3.0], [9.0, 9.0, 9.0]):
+            self.assertEqual(self.one(spec, {"definition": wrong, "x": [0.0] * 3}), {("definition", "x"): "other_unjudged"})
+        self.assertEqual(self.one(spec, {"definition": [1.0, 2.0, 3.0], "x": [0.0] * 3, "y": [1.0, 2.0, 3.0]}),
+                         {("definition", "x"): "documented", ("definition", "y"): "agree", ("x", "y"): "documented"})
+        self.assertEqual(ag.unjudged_rows([{"fixture": "g", "entry": "e", "a": "definition", "b": "x", "outcome": "other_unjudged",
+                                            "unjudged": "definition"}]),
+                         [{"entry": "e", "side": "definition", "judged_on": 0, "unjudged_on": 1, "networks": "g"}])
+
 
 class Units(unittest.TestCase):
+    def test_an_untested_difference_is_no_convention(self):
+        sd = {"definition": side("definition"), "x": side("x", "documented", waiver="tag")}
+        self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "untested")])[0], "untested")
+        self.assertEqual(ag.settle_unit("definition", sd, [pair("x", "definition", "untested")])[0], "unconfirmed")
+        self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "other_unjudged")])[0], "convention")
+
+    def test_no_value_is_no_agreeing_value(self):
+        sd = {"definition": side("definition"), "x": side("x"), "y": side("y")}
+        for oc in ("agree_no_value", "no_value"):
+            self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", oc)])[0], oc)
+            self.assertIsNone(ag.state_of(collections.Counter({oc: 9, "constant": 2, "agree": 1})))
+        self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "agree_no_value"), pair("x", "y", "agree")])[0], "agree_no_value")
+        self.assertTrue(ag.documented_unjudged({"outcome": "agree_no_value", "waiver": "tag"}))
+        why = ag.not_judged_reason(("m", "x"), collections.Counter(agree_no_value=2), collections.defaultdict(list, agree_no_value=["a/e", "b/e"]))
+        self.assertEqual(why["short"], "Not judged: it agrees only where neither side has a value.")
+
     def test_definition_decides(self):
         sd = {"definition": side("definition"), "x": side("x"), "y": side("y")}
         mine = [pair("x", "definition", "differs"), pair("x", "y", "agree")]
@@ -91,14 +220,87 @@ class Units(unittest.TestCase):
 
     def test_states(self):
         C = collections.Counter
-        self.assertEqual(ag.state_of(C(agree=3), ""), "checked-agrees")
-        self.assertEqual(ag.state_of(C(agree=3, convention=1), ""), "checked-convention")
-        self.assertIsNone(ag.state_of(C(agree=3, differs=1), "checked-agrees"))
-        self.assertEqual(ag.state_of(C(agree=3, differs=1), "checked-defect"), "checked-defect")
-        self.assertIsNone(ag.state_of(C(agree=3, documented_unjudged=1), "checked-agrees"))
-        self.assertIsNone(ag.state_of(C(alone=5), "checked-agrees"))
-        self.assertEqual(ag.state_of(C(agree=3, defect=1), "not-judged"), "checked-defect")
-        self.assertIsNone(ag.state_of(C(agree=3, defect=1, differs=1), ""))
+        self.assertEqual(ag.state_of(C(agree=3)), "checked-agrees")
+        self.assertEqual(ag.state_of(C(agree=3, convention=1)), "checked-convention")
+        self.assertIsNone(ag.state_of(C(agree=3, differs=1)))
+        self.assertIsNone(ag.state_of(C(agree=3, convention=1, differs=1)))
+        self.assertIsNone(ag.state_of(C(agree=3, documented_unjudged=1)))
+        self.assertIsNone(ag.state_of(C(alone=5)))
+
+    def test_no_state_rests_on_a_network_outside_the_corpus(self):
+        """A difference documented on a larger network takes no state away and is written beside the entry; the
+        same difference documented on a network of the corpus still does (the planted case)."""
+        manifest = {"e": {"oracles": {"definition": None, "networkx": {"differs_on": ["large"]}}}}
+        agreed = [{"fixture": g, "entry": "e", "oracle": "networkx", "tool": "networkx", "outcome": "agree", "waiver": ""}
+                  for g in ("a", "b", "c")]
+
+        def state(units):
+            cnt = collections.Counter(u["outcome"] for u in units)
+            cnt["documented_unjudged"] = sum(map(ag.documented_unjudged, units))
+            return ag.state_of(cnt)
+        out = ag.outside_units(manifest, {"a", "b", "c"}, {"networkx": "networkx"})
+        self.assertEqual([(u["fixture"], u["outcome"]) for u in out], [("large", "outside")])
+        self.assertEqual(state(agreed + out), "checked-agrees")
+        self.assertEqual(ag.outside_rows([dict(u, measure="m") for u in agreed + out]),
+                         [{"measure": "m", "tool": "networkx", "entry": "e", "networks": "large"}])
+        for outcome in ("agree", "alone", "notrun", "bound", "constant", "vacuous", "one_source"):
+            planted = dict(agreed[0], fixture="d", outcome=outcome, waiver="cell")
+            self.assertIsNone(state(agreed + out + [planted]), outcome)
+        self.assertIsNone(state(agreed + [dict(agreed[0], fixture="d", outcome="undefined_valued")]))
+
+
+class StaleWaivers(unittest.TestCase):
+    def test_a_cell_that_agrees_needs_a_line_and_a_line_needs_such_a_cell(self):
+        def unit(g, outcome, waiver="cell"):
+            return {"fixture": g, "entry": "e", "oracle": "o", "against": "definition", "outcome": outcome, "waiver": waiver}
+        units = [unit("g", "agree"), unit("h", "convention"), unit("k", "agree", "tag")]
+        stale, bad = ag.stale_waivers(units, {("g", "e", "o"): "why"})
+        self.assertEqual(([u["fixture"] for u in stale], bad), (["g"], []))
+        self.assertIn("g/e/o is listed in differs_on", ag.stale_waivers(units, {})[1][0])
+        self.assertEqual(ag.stale_waivers(units, {("g", "e", "o"): "why", ("h", "e", "o"): "why"})[1],
+                         ["stale_waivers.toml: h/e/o is no cell that agrees against its listing: drop the line"])
+
+
+class OneSource(unittest.TestCase):
+    """Equality with a restatement of the tool, or with our own formula on its output, is no agreement."""
+    MANIFEST = {"e": {"oracles": {"definition": None, "networkx": None, "igraph": None}}}
+
+    def outcome(self, lin, *pairs, tool="networkx"):
+        full = {"library": {"networkx": "networkx", "igraph": "igraph"}, "wrapper": [], "shared": [], "restated": [], "delivers": {}, **lin}
+        units = [{"fixture": "g", "entry": "e", "oracle": tool, "tool": tool, "outcome": "agree"}]
+        ag.one_source(units, [pair(a, b, "agree") for a, b in pairs], self.MANIFEST, {"e": "area"}, full)
+        return units[0]["outcome"], units[0].get("steps")
+
+    def test_the_rule(self):
+        copy = {"restated": [{"area": "area", "lineage": "networkx", "entries": ["e"]}]}
+        steps = {"delivers": {("networkx", "e"): ("steps", "parts")}}
+        nd, ni = ("networkx", "definition"), ("networkx", "igraph")
+        self.assertEqual(self.outcome({}, nd), ("agree", None))
+        self.assertEqual(self.outcome(copy, nd), ("one_source", False))
+        self.assertEqual(self.outcome(steps, nd), ("one_source", True))
+        self.assertEqual(self.outcome(copy, nd, ni), ("agree", None))
+        # the definition that restates NetworkX is another source for igraph
+        self.assertEqual(self.outcome(copy, ("igraph", "definition"), tool="igraph"), ("agree", None))
+
+    def test_the_state(self):
+        self.assertIsNone(ag.state_of(collections.Counter(one_source=5)))
+        self.assertEqual(ag.state_of(collections.Counter(one_source=5, agree=2)), "checked-agrees")
+        z = ag.not_judged_reason(("m", "t"), collections.Counter(one_source=1), collections.defaultdict(list, restated=["karate/e"]))
+        self.assertIn("restates this tool's own procedure", z["why"])
+        self.assertTrue(z["short"].startswith("Not judged: one source."))
+
+
+class Unexplained(unittest.TestCase):
+    def test_a_difference_names_itself_without_an_option(self):
+        """The counts say that something differs; the log says what."""
+        tables = {"rows.csv": "fixture,entry,a,b,outcome,detail\nkarate,x,definition,igraph,differs,index 3: 1 against 2\n"
+                              "karate,x,definition,sna,agree,\n",
+                  "units.csv": "fixture,entry,oracle,outcome,against\nkarate,x,igraph,differs,definition\n"
+                               "karate,x,sna,agree,\n"}
+        self.assertEqual(ag.unexplained_lines(tables),
+                         ["differs: pair karate/x definition against igraph: index 3: 1 against 2",
+                          "differs: unit karate/x/igraph against definition"])
+        self.assertEqual(ag.unexplained_lines(tables, 1)[1], "... and 1 more (rows.csv, units.csv)")
 
 
 class Trace(unittest.TestCase):
@@ -109,6 +311,7 @@ class Trace(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)
         shutil.copytree(ag.DATA / "agreement", tmp / "agreement")
+        shutil.copy(ag.DATA / "findings.json", tmp / "findings.json")
         rows = list(csv.DictReader((ag.DATA / "capabilities.csv").open(newline="")))
         planted = edit(rows)
         with (tmp / "capabilities.csv").open("w", newline="") as f:
@@ -145,6 +348,7 @@ class Trace(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)
         shutil.copy(ag.DATA / "capabilities.csv", tmp / "capabilities.csv")
+        shutil.copy(ag.DATA / "findings.json", tmp / "findings.json")
         (tmp / "agreement").mkdir()
         rows = list(csv.DictReader((ag.DATA / "agreement" / "states.csv").open(newline="")))
         r = next(r for r in rows if r["state"] == "checked-agrees")
@@ -210,9 +414,37 @@ class Precision(unittest.TestCase):
         self.assertEqual(ag.compare_values(self.EXACT, [x * (1 + 1e-13) for x in self.EXACT], False, False,
                                            tol)[0], "agree")
 
-    def test_a_sampled_side_keeps_the_entry_tolerance(self):
-        tol = ag.pair_tol(self.row, self.row, ag.precision(self.spec, "definition"), None)
-        self.assertEqual(tol, {"abs": 0.05, "rel": 0.0})
+    def test_an_estimate_beside_an_exact_value_has_its_own_tolerance_alone(self):
+        """The exact side's row allows for a candidate's draws, and the exact value has none: 0.03 away from it
+        is outside the 0.025 of the estimate and inside the sum of the two tolerances."""
+        pd = ag.precision(self.spec, "definition")
+        for tol in (ag.pair_tol(self.row, self.row, pd, None), ag.pair_tol(self.row, self.row, None, pd)):
+            self.assertAlmostEqual(tol["abs"], 0.025, places=11)
+            self.assertEqual(ag.compare_values([0.5, 0.2], [0.53, 0.2], False, False, tol)[0], "differs")
+            self.assertEqual(ag.compare_values([0.5, 0.2], [0.524, 0.2], False, False, tol)[0], "agree")
+        self.assertEqual(ag.pair_tol(self.row, self.row), {"abs": 0.05, "rel": 0.0})       # neither side exact
+
+    def test_an_exact_side_says_its_precision(self):
+        """Every side whose call says that it is exact, on an entry with a sampling tolerance, declares it."""
+        import yaml
+        for name in ("random_walks", "readings", "ergm", "similarity", "trees_random"):
+            with open(ROOT / "harness" / "manifest" / f"{name}.yaml") as f:
+                for e, spec in yaml.safe_load(f).items():
+                    tol = spec.get("tolerance") or {}
+                    if spec.get("compare", "values") != "values" or float(tol.get("abs", 0)) < 5e-4:
+                        continue
+                    d = (spec["oracles"].get("definition") or {})
+                    call = d.get("call", "")
+                    if ("exact" in call or e.startswith(("rw_end", "rws_visits"))) and "larger fixtures the mean" not in call:
+                        self.assertIn("precision", d, e)
+
+
+class Rows(unittest.TestCase):
+    def test_a_number_of_minus_infinity_is_no_header(self):
+        inf = math.inf
+        self.assertEqual(ag.unflatten([-inf, 2.0, 1.0, 5.0, 2.0, 6.0, 7.0]), [(5.0,), (6.0, 7.0)])
+        for v in ([-inf, -inf, 3.0], [-inf, 4.0, 4.0], [-inf]):
+            self.assertEqual(ag.unflatten(v), [(x,) for x in v])
 
 
 class PlatformRows(unittest.TestCase):

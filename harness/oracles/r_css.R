@@ -6,8 +6,8 @@
 #
 #   Rscript oracles/r_css.R
 #
-# Each call has a time limit of 300 seconds and iterative methods at most
-# 30 iterations. Requires sna, yaml; exits with status 3 without sna.
+# Each call has a time limit of 540 seconds (NETORACLES_FIT_LIMIT) and
+# iterative methods at most 30 iterations. Requires sna, yaml; exits with status 3 without sna.
 
 if (!requireNamespace("sna", quietly = TRUE)) {
   cat("sna is not installed; no sna golden files written.\n")
@@ -19,10 +19,9 @@ if (!requireNamespace("sna", quietly = TRUE)) {
 
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
-source(file.path(root, "oracles", "r_lib", "declared.R"))   # declared_skip: the real small networks
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
-source(file.path(root, "oracles", "r_lib", "pair.R"))
 
 # Every manifest entry, and the area (manifest file) each comes from.
 manifest <- list()
@@ -114,37 +113,8 @@ adjacency <- function(fx, weighted = FALSE, loops = TRUE, simple = FALSE) {
   m
 }
 
-# Runs compute(variant, spec, fx) for every variant that lists `oracle` on
-# every fixture it applies to. An error on one input is reported and writes
-# nothing, so the comparison shows it as not run until the manifest records
-# it as undefined.
-run_oracle <- function(oracle, version, compute) {
-  # Served over the adapter protocol (runner/adapters/host.R): register, do not loop.
-  if (exists("unit_register", mode = "function")) return(unit_register(oracle, version, compute))
-  count <- 0L
-  errors <- 0L
-  for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
-    if (!file.exists(file.path(fixtures_dir, name, "meta.json"))) next
-    fx <- load_fixture(name)
-    for (variant in names(manifest)) {
-      spec <- manifest[[variant]]
-      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) ||
-          declared_skip(spec, oracle, name, fixtures_dir)) next
-      v <- pair_call(sprintf("%s %s on %s", oracle, variant, name),
-                     function() suppressWarnings(compute(variant, spec, fx)))
-      if (is.null(v)) {
-        errors <- errors + 1L
-        next
-      }
-      write_values(oracle, name, variant, v)
-      count <- count + 1L
-    }
-  }
-  dir.create(file.path(golden_dir, oracle), recursive = TRUE, showWarnings = FALSE)
-  writeLines(version, file.path(golden_dir, oracle, "VERSION"))
-  cat(sprintf("%s: wrote %d golden files (%d inputs rejected by the tool)\n",
-              version, count, errors))
-}
+# The loop over entries and fixtures is run_oracle of harness/unit.R, which prints why a cell has no
+# value: the tool's error (refused) or the script's own reason (decline).
 
 # Node attributes and dyadic covariates from the node index, as the area
 # manifests define them: num7 (7 v) % 11; dmat (i + 2 j) % 5, smat
@@ -159,8 +129,13 @@ dyad_rule <- function(rule, n) {
   m
 }
 
-# A call under the per-fit time limit of 300 seconds.
-FIT_LIMIT <- 300
+# A call under a time limit of its own. The consensus of Romney, Weller and
+# Batchelder on real_small_go_slim (140 nodes) took 107, 217 and 244 s on hosted
+# machines, 129 s here, and passed the former limit of 300 s in one run more. The
+# limit must stay under wall_s of runner/config.toml (600 s for a whole cell):
+# above it the runner stops the cell, and there is no refusal to compare. The
+# fuzz sets 300 (fuzz/run.py).
+FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_FIT_LIMIT", "540"))
 limited <- function(expr) {
   setTimeLimit(elapsed = FIT_LIMIT, transient = TRUE)
   on.exit(setTimeLimit(elapsed = Inf))
@@ -195,7 +170,7 @@ compute <- function(variant, spec, fx) {
   if (!(e$fn %in% c("css_accuracy", "oracle_only")) || is.null(e$method)) return(NULL)
   if (!(e$method %in% names(methods))) return(NULL)
   n <- fx$n
-  if (n < 2) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   dat <- css_reports(fx)
   cons <- limited(sna::consensus(dat, mode = "digraph", diag = FALSE,
                                  method = methods[[e$method]], maxiter = 30))
@@ -218,4 +193,5 @@ compute <- function(variant, spec, fx) {
   }
 }
 
-run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), compute)
+run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
+           function(variant, spec, fx) suppressWarnings(compute(variant, spec, fx)))

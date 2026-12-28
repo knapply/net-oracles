@@ -9,7 +9,7 @@
 #
 #   Rscript oracles/r_inference.R
 #
-# Each fit has a time limit of 300 seconds; glm inside netlogit keeps its
+# Each fit has a time limit of 540 seconds (NETORACLES_FIT_LIMIT), lnam one of 300; glm inside netlogit keeps its
 # default of at most 25 iterations (under the cap of 30). Requires sna,
 # yaml; exits with status 3 without sna.
 
@@ -25,8 +25,7 @@ root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
-source(file.path(root, "oracles", "r_lib", "pair.R"))
-source(file.path(root, "oracles", "r_lib", "declared.R"))
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 
 # Every manifest entry, and the area (manifest file) each comes from.
 manifest <- list()
@@ -118,36 +117,8 @@ adjacency <- function(fx, weighted = FALSE, loops = TRUE, simple = FALSE) {
   m
 }
 
-# Runs compute(variant, spec, fx) for every variant that lists `oracle` on
-# every fixture it applies to. An error on one input is reported and writes
-# nothing, so the comparison shows it as not run until the manifest records
-# it as undefined.
-run_oracle <- function(oracle, version, compute) {
-  # Served over the adapter protocol (runner/adapters/host.R): register, do not loop.
-  if (exists("unit_register", mode = "function")) return(unit_register(oracle, version, compute))
-  count <- 0L
-  errors <- 0L
-  for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
-    if (!file.exists(file.path(fixtures_dir, name, "meta.json"))) next
-    fx <- load_fixture(name)
-    for (variant in names(manifest)) {
-      spec <- manifest[[variant]]
-      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) || declared_skip(spec, oracle, name, fixtures_dir)) next
-      v <- pair_call(sprintf("%s %s on %s", oracle, variant, name),
-                     function() suppressWarnings(compute(variant, spec, fx)))
-      if (is.null(v)) {
-        errors <- errors + 1L
-        next
-      }
-      write_values(oracle, name, variant, v)
-      count <- count + 1L
-    }
-  }
-  dir.create(file.path(golden_dir, oracle), recursive = TRUE, showWarnings = FALSE)
-  writeLines(version, file.path(golden_dir, oracle, "VERSION"))
-  cat(sprintf("%s: wrote %d golden files (%d inputs rejected by the tool)\n",
-              version, count, errors))
-}
+# The loop over entries and fixtures is run_oracle of harness/unit.R, which prints why a cell has no
+# value: the tool's error (refused) or the script's own reason (decline).
 
 # Node attributes and dyadic covariates from the node index, as the area
 # manifests define them: num7 (7 v) % 11; dmat (i + 2 j) % 5, smat
@@ -162,12 +133,22 @@ dyad_rule <- function(rule, n) {
   m
 }
 
-# A call under the per-fit time limit of 300 seconds.
-FIT_LIMIT <- 300
-limited <- function(expr) {
-  setTimeLimit(elapsed = FIT_LIMIT, transient = TRUE)
+# A call under a time limit of its own. The refusal names the function that ran into it, so that
+# fuzz/known/stops.tsv can say for each from which size on that is expected. netlogit on
+# real_small_go_slim took 188 s on a hosted machine, and those vary more than twofold (r_css.R):
+# 540 s in place of the former 300. The limit must stay under wall_s of runner/config.toml (600 s for a
+# whole cell): above it the runner stops the cell, and there is no refusal to compare. The fuzz sets
+# 300 (fuzz/run.py). lnam keeps 300 everywhere: where it does not end, its likelihood has no maximum
+# (four nodes or fewer, a complete network), and more time finds none.
+FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_FIT_LIMIT", "540"))
+LNAM_LIMIT <- 300
+limited <- function(what, expr, seconds = FIT_LIMIT) {
+  setTimeLimit(elapsed = seconds, transient = TRUE)
   on.exit(setTimeLimit(elapsed = Inf))
-  expr
+  tryCatch(expr, error = function(e) {
+    if (!grepl("time limit", conditionMessage(e), fixed = TRUE)) stop(e)
+    stop(what, " reached the limit of ", seconds, " s", call. = FALSE)
+  })
 }
 
 # ---- end of shared plumbing ---------------------------------------------
@@ -176,10 +157,22 @@ limited <- function(expr) {
 # read it back as the method name "y".
 method_of <- function(e) if (isTRUE(e$method)) "y" else as.character(e$method)
 
+# Whether some draw equals the observed statistic, or its size, up to rounding (d: one column of draws
+# per coefficient). netlogit's comparison d <= t0 then falls either way with the last bit.
+reported_depends_on_rounding <- function(d, t0) {
+  any(vapply(seq_along(t0), function(k) {
+    h <- 1e-9 * max(1, abs(t0[k]))
+    !is.finite(t0[k]) || any(abs(d[, k] - t0[k]) <= h | abs(abs(d[, k]) - abs(t0[k])) <= h)
+  }, NA))
+}
+
 compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
-  if (n < 2 || (isTRUE(e$exhaustive) && !identical(e$fn, "network_autocorrelation"))) return(NULL)
+  # This script reads the whole manifest: an entry of another script gets no value here, and no reason.
+  if (!(e$fn %in% c("lr_qap", "network_autocorrelation_model", "network_autocorrelation"))) return(NULL)
+  if (isTRUE(e$exhaustive) && !identical(e$fn, "network_autocorrelation")) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   m <- adjacency(fx, weighted = FALSE, loops = FALSE, simple = TRUE)
   mode <- if (fx$directed) "digraph" else "graph"
   switch(e$fn,
@@ -188,9 +181,17 @@ compute <- function(variant, spec, fx) {
       x2 <- dyad_rule("adiff", n)
       nullhyp <- if (method_of(e) == "y") "qapy" else "qapspp"
       set.seed(as.integer(e$seed))
-      fit <- limited(sna::netlogit(m, list(x1, x2), intercept = TRUE, mode = mode,
+      fit <- limited("netlogit", sna::netlogit(m, list(x1, x2), intercept = TRUE, mode = mode,
                                    diag = FALSE, nullhyp = nullhyp, reps = as.integer(e$reps)))
-      if (identical(e$part, "p")) {
+      if (identical(e$part, "p_reported")) {
+        # netlogit's own numbers. It compares its draws with the observed statistic exactly, so where a
+        # draw reproduces the statistic up to rounding they depend on the processor: no value there.
+        d <- as.matrix(fit$dist)
+        t0 <- as.numeric(fit$tstat)
+        if (reported_depends_on_rounding(d, t0))
+          return(decline("a draw of netlogit equals the observed statistic up to rounding, or the estimate is not finite"))
+        list(as.numeric(fit$pleeq), as.numeric(fit$pgreq), as.numeric(fit$pgreqabs))
+      } else if (identical(e$part, "p")) {
         # The tails from netlogit's own draws (fit$dist) and observed statistics, counting a draw
         # within 1e-10 max(1, |observed|) of the observed value as tied (in both tails), as the
         # definition oracle does. netlogit compares exactly (its pleeq is mean(dist <= tstat)),
@@ -215,25 +216,24 @@ compute <- function(variant, spec, fx) {
       w[rs != 0, ] <- w[rs != 0, ] / rs[rs != 0]
       y <- num7(n)
       x <- cbind(1, (3 * (seq_len(n) - 1)) %% 5)
-      fit <- if (identical(e$model, "error")) limited(sna::lnam(y, x = x, W2 = w, control = list(maxit = 30)))
-             else limited(sna::lnam(y, x = x, W1 = w, control = list(maxit = 30)))
+      # two coefficients, rho and sigma: four numbers fitted to n
+      what <- if (n <= 4) "lnam on four nodes or fewer" else "lnam"
+      fit <- if (identical(e$model, "error")) limited(what, sna::lnam(y, x = x, W2 = w, control = list(maxit = 30)), LNAM_LIMIT)
+             else limited(what, sna::lnam(y, x = x, W1 = w, control = list(maxit = 30)), LNAM_LIMIT)
       rho <- if (identical(e$model, "error")) fit$rho2 else fit$rho1
       list(as.numeric(fit$beta), c(rho, fit$sigma, fit$lnlik.model))
     },
     network_autocorrelation = {
       y <- num7(n)
       lag_max <- as.integer(e$lag_max)
-      ac <- function(v) as.numeric(sna::nacf(m, v, lag.max = lag_max, type = e$kind,
-                                             neighborhood.type = e$neighborhood, mode = mode))
+      nacf <- function(v, type) as.numeric(sna::nacf(m, v, lag.max = lag_max, type = type,
+                                                     neighborhood.type = e$neighborhood, mode = mode))
+      ac <- function(v) nacf(v, e$kind)
+      # nacf's own 'correlation', as it returns it: 1 at lag 0, 0 at a lag without pairs, and var(y),
+      # whose divisor is n - 1, below the autocovariance at every other lag.
+      if (identical(e$kind, "correlation")) return(limited("nacf", ac(y)))
       if (!isTRUE(e$exhaustive)) {
-        out <- limited(ac(y))
-        # A lag with no pairs at that distance (S0 = 0) has no value; nacf reports 0 there,
-        # so such a lag is written NaN. The pairs are nacf's own: sna::neighborhood, as nacf
-        # builds them (partial, the same neighborhood type and mode).
-        nb <- sna::neighborhood(m, order = lag_max, neighborhood.type = e$neighborhood,
-                                mode = mode, partial = TRUE, return.all = TRUE)
-        for (l in seq_len(lag_max)) if (sum(nb[l, , ]) == 0) out[l + 1L] <- NaN
-        return(out)
+        return(limited("nacf", ac(y)))      # 0 at a lag without pairs, as nacf gives it
       }
       if (!(fx$name %in% unlist(spec$oracles$sna$only_on))) return(NULL)
       # Exhaustive: nacf of every relabeling of y (Heap's algorithm, from
@@ -241,7 +241,7 @@ compute <- function(variant, spec, fx) {
       # distance has no value (nacf reports 0 there), so its tails are NaN.
       gd <- sna::geodist(m, inf.replace = Inf)$gdist
       observed <- ac(y)
-      draws <- limited(vapply(permutations(n), function(p) ac(y[p]), numeric(lag_max + 1L)))
+      draws <- limited("nacf", vapply(permutations(n), function(p) ac(y[p]), numeric(lag_max + 1L)))
       lapply(seq_len(lag_max + 1L), function(l) {
         if (!any(gd == l - 1L)) return(c(NaN, NaN))
         tails(draws[l, ], observed[l])[1:2]
@@ -314,7 +314,7 @@ tails <- function(draws, observed) {
 
 exact_p <- function(fx, m, cells, x, y, method) {
   observed <- z_of(x, y)
-  if (anyNA(observed)) return(NULL)
+  if (anyNA(observed)) return(decline("the logistic likelihood has no maximum: separated or collinear covariates"))
   perms <- permutations(fx$n)
   k <- ncol(x)
   tl <- matrix(NA_real_, 3, k)
@@ -337,7 +337,8 @@ exact_p <- function(fx, m, cells, x, y, method) {
 compute_stats <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
-  if (n < 2 || !identical(e$fn, "lr_qap")) return(NULL)
+  if (!identical(e$fn, "lr_qap")) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   m <- adjacency(fx, weighted = FALSE, loops = FALSE, simple = TRUE)
   cells <- lrqap_cells(fx)
   x1 <- dyad_rule(if (fx$directed) "dmat" else "smat", n)
@@ -350,10 +351,13 @@ compute_stats <- function(variant, spec, fx) {
   }
   if (identical(e$part, "null_deviance")) {
     f <- suppressWarnings(stats::glm.fit(x[, 1, drop = FALSE], y, family = stats::binomial()))
-    return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else NULL)
+    return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else
+      decline("the logistic likelihood has no maximum: separated or collinear covariates"))
   }
   NULL
 }
 
-run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), compute)
-run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()), compute_stats)
+run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
+           function(variant, spec, fx) suppressWarnings(compute(variant, spec, fx)))
+run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
+           function(variant, spec, fx) suppressWarnings(compute_stats(variant, spec, fx)))

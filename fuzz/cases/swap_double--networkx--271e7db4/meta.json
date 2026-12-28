@@ -1,0 +1,15 @@
+{
+  "n": 5,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "disconnected",
+    "isolates",
+    "loops",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "three loops and a path of two edges"
+}

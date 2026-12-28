@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Golden values from the definitions for manifest/construct.yaml (encodings
-in the candidate's adapter): brute-force set logic on the edge lists of
+"""Golden values from the definitions for manifest/construct.yaml (which gives
+the encodings): brute-force set logic on the edge lists of
 derived/construct.py, and closed-form edge lists for the generators.
 
     python3 oracles/construct_definition_oracle.py
@@ -108,8 +108,8 @@ def simple_paths(fx, cutoff):
             if v not in path and (path[-1], v) in arcs:
                 extend(path + [v])
 
-    if n >= 2:
-        extend([0])
+    if n:
+        extend([0])          # one node: the path of no edges, from node 0 to itself
     return sorted(found)
 
 

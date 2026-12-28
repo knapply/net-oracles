@@ -61,7 +61,7 @@ earlier than the arrival. The walks (traversal zero):
 Because the walk from each origin is unique, it is at once the earliest-arriving, the
 latest-departing, the fastest and the shortest walk to every node it reaches; the four
 matrices are read off the table above."""
-verified_by = ["worked by hand from the contact table; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the contact table; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

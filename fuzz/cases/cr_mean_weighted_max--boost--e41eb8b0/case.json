@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "cr_mean_weighted_max",
+ "group": "O43",
+ "tool": "boost"
+}

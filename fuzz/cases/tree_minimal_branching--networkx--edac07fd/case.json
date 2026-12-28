@@ -1,0 +1,5 @@
+{
+ "class": "convention",
+ "entry": "tree_minimal_branching",
+ "tool": "networkx"
+}

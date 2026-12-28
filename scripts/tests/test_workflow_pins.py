@@ -1,7 +1,8 @@
 """What the workflows run is pinned (finding B21): every action a workflow or a local action uses is
-named by a full commit sha with the release it is in a comment (a tag can be moved to other code; a
+named by a full commit sha with the release it is in a comment, a container by its digest, the theme of the pages by its commit (a tag can be moved to other code; a
 commit cannot); a workflow that writes (any `write` permission) runs on a named runner image, not one
-that moves; every package `pip install` names outside a lock is pinned by version; and the installer of
+that moves; every `pip install` goes through harness/tools/pip_lock.py, which takes the packages of a
+lock and requires the sha256 the lock holds for them; and the installer of
 the conda environments, micromamba, comes only through harness/tools/micromamba.sh, from the conda-forge
 package (immutable under its name) and never from the release assets of micromamba-releases (replaced in
 place on 18 December 2026), and the script refuses a package, binary or version that is not the one in
@@ -22,10 +23,11 @@ SCRIPT = ROOT / "harness" / "tools" / "micromamba.sh"
 
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)(.*)$")
 PINNED = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?@[0-9a-f]{40}")
+IMAGE = re.compile(r"docker://[a-z0-9./_-]+@sha256:[0-9a-f]{64}")
+THEME = re.compile(r"^remote_theme:\s*[\w.-]+/[\w.-]+@[0-9a-f]{40}\s*(?:#.*)?$", re.M)
 COMMENT = re.compile(r"\s+#\s*v\d+\.\d+\.\d+\s*$")
 WRITES = re.compile(r"^\s*[a-z-]+:\s*write\s*$", re.M)
 RUNS_ON = re.compile(r"^\s*runs-on:\s*(.+?)\s*$", re.M)
-PIP = re.compile(r"pip install\b(.*)$", re.M)
 
 
 def workflow_files(root: Path = ROOT) -> list[Path]:
@@ -40,7 +42,7 @@ def unpinned_uses(text: str) -> list[str]:
         if not m:
             continue
         ref, rest = m.group(1), m.group(2)
-        if ref.startswith("./"):
+        if ref.startswith("./") or IMAGE.fullmatch(ref):
             continue
         if not PINNED.fullmatch(ref) or not COMMENT.fullmatch(rest):
             bad.append(f"{n}: {line.strip()}")
@@ -54,27 +56,11 @@ def moving_runners(text: str) -> list[str]:
     return [r for r in RUNS_ON.findall(text) if "latest" in r or "${{" in r]
 
 
-def unpinned_pip(text: str) -> list[str]:
-    """Packages a `pip install` names without `==VERSION` (a `-r FILE` lock, or a list read from a lock
-    with `$(...)`, is pinned where it is written)."""
-    bad = []
-    for args in PIP.findall(text):
-        words = args.split()
-        i = 0
-        while i < len(words):
-            w = words[i]
-            if w.startswith("$(") or w.startswith("#") or w in ("&&", "||", ";", ">", "2>&1", "|"):
-                break
-            if w in ("-r", "--requirement", "-c", "--constraint", "-e"):
-                i += 2
-                continue
-            if w.startswith("-") or w.startswith(">"):
-                i += 1
-                continue
-            if "==" not in w:
-                bad.append(w)
-            i += 1
-    return bad
+def unhashed_pip(text: str) -> list[str]:
+    """Lines that call pip themselves: a version alone does not fix the bytes, and pip fetches a
+    dependency a requirements file forgets at whatever version is newest."""
+    return [line.strip() for line in text.splitlines()
+            if not line.lstrip().startswith("#") and re.search(r"\b(?:pip3?|uv pip|pipx) install\b|\buv(?:x| tool| run --with)\b", line)]
 
 
 def unchecked_micromamba(text: str) -> list[str]:
@@ -87,7 +73,17 @@ def unchecked_micromamba(text: str) -> list[str]:
 
 def installers() -> list[Path]:
     """The files that may install micromamba: every workflow and the harness's shell tools."""
-    return workflow_files() + sorted((ROOT / "harness" / "tools").glob("*.sh"))
+    return workflow_files() + sorted((ROOT / "harness" / "tools").glob("*.sh")) + sorted((ROOT / "bench").glob("*.sh"))
+
+
+def newest_of_the_day(text: str) -> list[str]:
+    """Lines that take conda or R packages at whatever version is served: a micromamba environment of packages named in
+    the line (not an explicit lock; platforms.yml and oracle_env.sh hand on a list where a platform has no lock), and
+    install.packages of a repository that is no dated snapshot."""
+    code = [ln for ln in text.splitlines() if not ln.lstrip().startswith("#")]
+    dated = re.search(r"packagemanager\.posit\.co/cran/.+/\$day\"", text) and '"snapshot" {print $2}' in text
+    return [ln.strip() for ln in code if re.search(r"\bcreate -y\b.* -c conda-forge [a-z]", ln)
+            or "install.packages(" in ln and not (dated and "options(repos = c(CRAN = '$repo')" in ln)]
 
 
 class Workflows(unittest.TestCase):
@@ -99,13 +95,63 @@ class Workflows(unittest.TestCase):
         bad = {str(p.relative_to(ROOT)): moving_runners(p.read_text()) for p in workflow_files()}
         self.assertEqual({k: v for k, v in bad.items() if v}, {})
 
-    def test_pip_installs_are_pinned(self):
-        bad = {str(p.relative_to(ROOT)): unpinned_pip(p.read_text()) for p in workflow_files()}
+    def test_every_pip_install_requires_hashes(self):
+        bad = {str(p.relative_to(ROOT)): unhashed_pip(p.read_text()) for p in installers()}
         self.assertEqual({k: v for k, v in bad.items() if v}, {})
+
+    def test_conda_and_r_packages_come_from_a_lock_or_a_dated_snapshot(self):
+        bad = {str(p.relative_to(ROOT)): newest_of_the_day(p.read_text()) for p in installers()}
+        self.assertEqual({k: v for k, v in bad.items() if v}, {})
+
+    def test_the_bench_times_the_versions_the_oracles_checked(self):
+        """bench/requirements.txt against the oracles' locks: the tool itself and numpy, scipy and networkx."""
+        def version(path, name):
+            return re.search(rf"(?m)^{re.escape(name)}==(\S+)", (ROOT / path).read_text())[1]
+        envs = "harness/oracles/envs/"
+        for name, path in (("numpy", "harness/tools/locks/main.txt"), ("scipy", "harness/tools/locks/main.txt"),
+                           ("networkx", "harness/tools/locks/main.txt"), ("igraph", envs + "pyigraph.txt"),
+                           ("networkit", envs + "networkit.txt"), ("graphblas-algorithms", envs + "graphblas.txt"),
+                           ("python-graphblas", envs + "graphblas.txt"), ("suitesparse-graphblas", envs + "graphblas.txt")):
+            self.assertEqual(version("bench/requirements.txt", name), version(path, name), name)
+        r = re.search(r"(?m)^R (\S+)", (ROOT / "harness/tools/locks/r.txt").read_text())[1]
+        bench = (ROOT / ".github/workflows/bench.yml").read_text()
+        self.assertEqual(re.findall(r'r-version: "(.*?)"', bench), [r] * bench.count("actions/setup-r@"))
+
+    @unittest.skipUnless(shutil.which("Rscript"), "R is not installed")
+    def test_an_r_package_at_another_version_stops_the_bench(self):
+        def run(*lines, pkgs=("utils",)):
+            with tempfile.TemporaryDirectory() as d:
+                (Path(d) / "r.txt").write_text("# a lock\nsnapshot 2026-11-30\n" + "\n".join(lines) + "\n")
+                return subprocess.run(["Rscript", str(ROOT / "bench/versions.R"), str(Path(d) / "r.txt"), *pkgs], capture_output=True).returncode
+        r = subprocess.run(["Rscript", "-e", "cat(as.character(getRversion()))"], capture_output=True, text=True).stdout
+        self.assertEqual(run(f"R {r}", f"utils {r}"), 0)
+        self.assertEqual(run(f"R {r}"), 0)                                 # not in the lock: printed
+        self.assertEqual(run(f"R {r}", "utils 0.0.1"), 1)
+        self.assertEqual(run("R 0.0.1", f"utils {r}"), 1)
+        self.assertEqual(run(f"R {r}", pkgs=("nosuchpackage",)), 1)
+
+    def test_plant_the_newest_of_the_day(self):
+        """The bench's installs as they were before 25 December 2026."""
+        self.assertEqual(len(newest_of_the_day('          "$RUNNER_TEMP/micromamba" create -y -q -n gt -c conda-forge python=3.12 graph-tool numpy\n'
+                                               "  Rscript -e \"install.packages($pk, Ncpus = 4)\"\n")), 2)
+        self.assertEqual(len(unhashed_pip('python -m pip install -q "${py[@]}"\n')), 1)
 
     def test_micromamba_only_through_the_checked_script(self):
         bad = {str(p.relative_to(ROOT)): unchecked_micromamba(p.read_text()) for p in installers()}
         self.assertEqual({k: v for k, v in bad.items() if v}, {})
+
+    def test_the_theme_of_the_pages_is_pinned_by_commit(self):
+        self.assertTrue(THEME.search((ROOT / "_config.yml").read_text()))
+
+    def test_plant_the_theme_or_the_container_by_name_alone(self):
+        self.assertFalse(THEME.search("remote_theme: just-the-docs/just-the-docs\n"))
+        self.assertFalse(THEME.search("remote_theme: just-the-docs/just-the-docs@v0.12.0\n"))
+        self.assertEqual(len(unpinned_uses("      - uses: docker://ghcr.io/actions/jekyll-build-pages:v1.0.13\n")), 1)
+
+    def test_no_action_runs_a_container_by_its_tag(self):
+        """actions/jekyll-build-pages, at any commit, is a tag of an image, so its image is used itself."""
+        self.assertEqual([p.name for p in workflow_files() if "actions/jekyll-build-pages@" in p.read_text().replace(
+            "docker://ghcr.io/actions/jekyll-build-pages@sha256:", "")], [])
 
     # ---- plants: the workflows as they were before the fix
     def test_plant_a_movable_tag(self):
@@ -126,10 +172,12 @@ class Workflows(unittest.TestCase):
         self.assertEqual(moving_runners(old), ["ubuntu-latest"])
         self.assertEqual(moving_runners(old.replace("write", "read")), [])
 
-    def test_plant_unpinned_pip(self):
-        self.assertEqual(unpinned_pip("      - run: python -m pip install -q numpy pyyaml\n"), ["numpy", "pyyaml"])
-        self.assertEqual(unpinned_pip("      - run: python -m pip install -q -r harness/tools/locks/main.txt\n"
-                                      "      - run: python -m pip install -q PyYAML==6.0.4\n"), [])
+    def test_plant_pip_without_hashes(self):
+        """The installs as they were before 23 December 2026."""
+        self.assertEqual(len(unhashed_pip("      - run: python -m pip install -q -r harness/tools/locks/main.txt\n"
+                                          "      - run: python -m pip install -q PyYAML==6.0.4\n"
+                                          "  if \"$vpy\" -m pip install -q --no-cache-dir -r \"$req\"; then\n")), 3)
+        self.assertEqual(unhashed_pip("      - run: python harness/tools/pip_lock.py install packs/requirements.txt\n"), [])
 
     def test_plant_setup_micromamba(self):
         self.assertEqual(len(unchecked_micromamba("      - uses: mamba-org/setup-micromamba@v2\n")), 1)

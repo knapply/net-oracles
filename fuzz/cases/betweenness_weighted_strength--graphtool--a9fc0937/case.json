@@ -1,0 +1,9 @@
+{
+ "also": [
+  "edge_betweenness_weighted_strength"
+ ],
+ "class": "convention",
+ "entry": "betweenness_weighted_strength",
+ "group": "C9",
+ "tool": "graphtool"
+}

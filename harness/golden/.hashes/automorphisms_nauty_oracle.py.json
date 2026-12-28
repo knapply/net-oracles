@@ -1,6 +1,16 @@
 {
- "inputs": "208f08ce8d0dcefe6a208cfa2d0e5b7dfb843d572302d19b1707e964bd127057",
+ "inputs": "2cf34961888254e77600c7eec8130576ddba5a0bd8e7fb4ba014a215e8b711c3",
  "oracles": [
   "nauty"
+ ],
+ "parts": {
+  "script": "1287836e1696c61ff5f74b0947b99baba7892252adc3f59add841eb1d993b4f9",
+  "helpers": "fb5acb26bcdef2af3835ab2244e633b90885a44fca5a553c67533acbc1538c72",
+  "lock": "e909baeeaaaa58999d3748deea6eda4a0e754c6531e35e63a218015bbaffb1a1",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "cc6ae957f43e3fb4b6139d7413120136e1d28a511c7713f06b7dec5b8123a231"
+ },
+ "tools": [
+  "pynauty==2.8.8.1"
  ]
 }

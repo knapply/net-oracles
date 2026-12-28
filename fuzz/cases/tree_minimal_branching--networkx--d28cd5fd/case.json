@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "tree_minimal_branching",
+ "group": "O41",
+ "tool": "networkx"
+}

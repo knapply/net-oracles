@@ -1,13 +1,12 @@
 # Exponential-family random graph models (ERGMs) and stochastic
 # actor-oriented models (SAOMs): statistics, change statistics, MPLE,
 # simulation from given coefficients, MCMC-MLE, and SAOM simulation.
-# Format: see ../README.md; terms and candidate options:
-# the candidate's adapter (ergm_fit: the candidate's adapter).
+# Format: see ../../README.md; runners in a candidate's adapter.
 #
 # Every model runs on the simple graph underlying the fixture (loops
 # dropped, repeated pairs once), as an ergm network object holds it.
 # Node attributes come from the node index: mod3 (v % 3) and num7
-# ((7 v) % 11). The candidate lists nodefactor levels 1 and 2 of mod3; ergm's
+# ((7 v) % 11). The entries list nodefactor levels 1 and 2 of mod3; ergm's
 # nodefactor("mod3") drops the first level (0) by default and gives the
 # same two statistics, so the R oracle writes one nodefactor() term for
 # the consecutive nodefactor entries.
@@ -36,10 +35,11 @@ ergm_stats_undirected:
         summary(nw ~ edges + isolates + kstar(2:3) + triangle + gwdegree(0.5, fixed = TRUE, cutoff = 100)
         + gwesp(0.5, fixed = TRUE, cutoff = 100) + gwdsp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3")
         + nodefactor("mod3") + nodecov("num7"))
-      undefined_on: [single_node]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
-        With one node only level 0 of mod3 occurs, so nodefactor() has no
-        statistics left after dropping the first level.
+        Below three nodes mod3 does not take all its levels: with one node
+        nodefactor() has no statistic left after dropping the first level, with
+        two it gives one instead of two; a network without nodes ergm refuses.
 
 ergm_stats_directed:
   params:
@@ -58,10 +58,10 @@ ergm_stats_directed:
         + triangle + gwidegree(0.5, fixed = TRUE, cutoff = 100) + gwodegree(0.5, fixed = TRUE, cutoff = 100)
         + gwesp(0.5, fixed = TRUE, cutoff = 100) + gwdsp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3")
         + nodefactor("mod3") + nodecov("num7"))
-      undefined_on: [pair]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
-        With two nodes mod3 takes only levels 0 and 1, so nodefactor() gives
-        one statistic instead of two.
+        Below three nodes mod3 does not take all its levels, so nodefactor() gives
+        one statistic instead of two, or none (see ergm_stats_undirected).
 
 ergm_change_sums_undirected:
   params:
@@ -78,10 +78,10 @@ ergm_change_sums_undirected:
       call: >-
         mple <- ergmMPLE(nw ~ <the terms of ergm_stats_undirected>, output = "matrix");
         colSums(mple$predictor * mple$weights)
-      undefined_on: [single_node]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
-        A network of one node has no dyads, and nodefactor() has no level
-        left (see ergm_stats_undirected).
+        nodefactor() lacks a statistic below three nodes, and a network of one
+        node has no dyads (see ergm_stats_undirected).
 
 ergm_change_sums_directed:
   params:
@@ -98,18 +98,18 @@ ergm_change_sums_directed:
       call: >-
         mple <- ergmMPLE(nw ~ <the terms of ergm_stats_directed>, output = "matrix");
         colSums(mple$predictor * mple$weights)
-      undefined_on: [pair]
-      undefined_reason: nodefactor() gives one statistic on two nodes (see ergm_stats_directed).
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: nodefactor() lacks a statistic below three nodes (see ergm_stats_directed).
 
 ergm_mple_undirected:
   params: {fn: ergm_mple, terms: [edges, "gwesp:0.5", "nodematch:mod3"]}
   applies_to: undirected
-  tolerance: {rel: 1.0e-7, abs: 1.0e-10}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-11}
   note: >-
-    Maximum pseudo-likelihood is a logistic regression: the definition
-    oracle and the candidate agree to 1e-14; ergm's glm() iteration stops on a
-    relative deviance change of 1e-8, which leaves coefficients within
-    4.3e-8 relative (largest seen), hence rel 1e-7.
+    Maximum pseudo-likelihood is a logistic regression, whose log likelihood is concave, so the
+    score and the information matrix at a returned estimate bound its distance from the maximum
+    (scripts/answer_bounds.py, the second-order term included). At the definition's estimates
+    the bound is at most 6e-10 of a coefficient or 3e-12, nearly all of it the rounding of the score.
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
@@ -119,6 +119,11 @@ ergm_mple_undirected:
       undefined_reason: >-
         The other fixtures have no finite estimate (as for ergm).
     ergm:
+      tolerance: {rel: 5.0e-8, abs: 1.0e-11}
+      note: >-
+        glm() stops on a relative deviance change of 1e-8. At its returned coefficients the
+        distance from the maximum is at most 4.3e-8 of a coefficient (multi_loops_und; 3.8e-8 on
+        gnp_dir_dense, 1.9e-8 on florentine), its second-order term 7e-14 or less.
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
                 gnp_und_sparse, les_miserables, uniform_weights, real_weights_und,
@@ -130,12 +135,12 @@ ergm_mple_undirected:
 ergm_mple_directed:
   params: {fn: ergm_mple, terms: [edges, mutual, "gwesp:0.5", "nodematch:mod3"]}
   applies_to: directed
-  tolerance: {rel: 1.0e-7, abs: 1.0e-10}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-11}
   note: >-
-    Maximum pseudo-likelihood is a logistic regression: the definition
-    oracle and the candidate agree to 1e-14; ergm's glm() iteration stops on a
-    relative deviance change of 1e-8, which leaves coefficients within
-    4.3e-8 relative (largest seen), hence rel 1e-7.
+    Maximum pseudo-likelihood is a logistic regression, whose log likelihood is concave, so the
+    score and the information matrix at a returned estimate bound its distance from the maximum
+    (scripts/answer_bounds.py, the second-order term included). At the definition's estimates
+    the bound is at most 6e-10 of a coefficient or 3e-12, nearly all of it the rounding of the score.
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
@@ -143,6 +148,11 @@ ergm_mple_directed:
       undefined_reason: >-
         The other fixtures have no finite estimate (as for ergm).
     ergm:
+      tolerance: {rel: 5.0e-8, abs: 1.0e-11}
+      note: >-
+        glm() stops on a relative deviance change of 1e-8. At its returned coefficients the
+        distance from the maximum is at most 4.3e-8 of a coefficient (multi_loops_und; 3.8e-8 on
+        gnp_dir_dense, 1.9e-8 on florentine), its second-order term 7e-14 or less.
       call: coef(ergm(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
       undefined_reason: >-
@@ -164,6 +174,7 @@ ergm_sim_dyadind_undirected:
   tolerance: {rel: 0.01, abs: 0.05}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "exact expectation, dyads independent (ergm_definition_oracle.py)"
     ergm:
       call: >-
@@ -188,6 +199,7 @@ ergm_sim_dyadind_directed:
   tolerance: {rel: 0.01, abs: 0.05}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "exact expectation, unordered pairs independent (ergm_definition_oracle.py)"
     ergm:
       call: >-
@@ -261,18 +273,26 @@ ergm_mcmle_dyadind:
     chains: 4
     seed: 1
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.015}
+  tolerance: {rel: 0, abs: 0.036}
   note: >-
-    Seeds are fixed on both sides, so the comparison is repeatable; the
-    tolerance (was 0.03) is about twice the largest difference seen (0.0071).
+    A Monte Carlo estimate is judged against the exact one. Tolerance: the standard error of the
+    estimate is sqrt(tau (I^-1)_jj / 8000), with I the exact Fisher information (dyads
+    independent), 8000 the draws the parameters ask for (4 chains of 2000) and tau the
+    autocorrelation that single-dyad toggles leave between draws 500 apart; times 4.0, the
+    normal quantile at which 16 coefficients (8 fixtures) all pass with probability 0.999. The
+    largest is 0.0351 (florentine, nodematch); it follows from the model and the draws alone.
   oracles:
     definition:
       call: "maximum likelihood by logistic regression, dyads independent (ergm_definition_oracle.py)"
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       only_on: [florentine, karate, kite, gnp_und_dense, gnp_und_sparse, les_miserables,
                 southern_women, weighted_und]
       undefined_reason: Fixtures where the likelihood has a finite maximum, a selection.
     ergm:
       call: coef(ergm(nw ~ edges + nodematch("mod3")))
+      # its iteration stops when the deviance moves by less than 1e-8 of itself: at most 2.1e-7 from the
+      # definition's coefficients over the eight networks (weighted_und, nodematch)
+      precision: {rel: 3.0e-7, abs: 1.0e-10}
       only_on: [florentine, karate, kite, gnp_und_dense, gnp_und_sparse, les_miserables,
                 southern_women, weighted_und]
       undefined_reason: >-
@@ -290,10 +310,14 @@ ergm_mcmle_gwesp:
     chains: 4
     seed: 1
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.02}
+  tolerance: {rel: 0, abs: 0.029}
   note: >-
-    Seeds are fixed on both sides, so the comparison is repeatable; the
-    tolerance (was 0.06) is about twice the largest difference seen (0.0072).
+    Two Monte Carlo estimates are compared. Tolerance: 3.7 times the standard error of their
+    difference (the normal quantile at which the 4 coefficients all pass with probability
+    0.999), for the 16000 draws the parameters ask for against the 4096 of ergm. Each variance
+    is the delta method's, I^-1 L I^-1 / draws, with I the covariance of the statistics at the
+    estimate and L their long-run covariance over draws 500 toggles apart, both from 256 chains
+    of the definition oracle's sampler: 0.0250 on florentine, 0.0287 on karate (edges).
     ergm's Monte Carlo estimates are written to 12 significant digits
     (mc_digits in r_ergm.R): with the seed fixed its chains repeat, but the
     last binary digits of its fit did not (karate, 12 December 2026).
@@ -315,11 +339,11 @@ ergm_mcmle_gwesp:
 ergm_fit_mple:
   params: {fn: ergm_fit, method: mple, terms: [edges, "gwesp:0.5", "nodematch:mod3"]}
   applies_to: undirected
-  tolerance: {rel: 1.0e-7, abs: 1.0e-10}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-11}
   note: >-
     ergm_fit with method mple is the logistic regression of
-    ergm_mple_undirected; the tolerance is that entry's (ergm's glm()
-    stopping rule).
+    ergm_mple_undirected; the tolerances and their bounds are that entry's
+    (scripts/answer_bounds.py).
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
@@ -328,6 +352,11 @@ ergm_fit_mple:
       undefined_reason: >-
         The other fixtures have no finite estimate (as for ergm).
     ergm:
+      tolerance: {rel: 5.0e-8, abs: 1.0e-11}
+      note: >-
+        glm() stops on a relative deviance change of 1e-8. At its returned coefficients the
+        distance from the maximum is at most 4.3e-8 of a coefficient (multi_loops_und; 3.8e-8 on
+        gnp_dir_dense, 1.9e-8 on florentine), its second-order term 7e-14 or less.
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
                 gnp_und_sparse, les_miserables]
@@ -345,7 +374,8 @@ ergm_fit_dyadind_loglik:
     its maximum likelihood estimate, and its log-likelihood is exact. The
     values are the coefficients, the log-likelihood at the estimate and
     that of the null model (every coefficient zero: -dyads log 2). The
-    tolerance is that of the MPLE entries (ergm's glm() stopping rule).
+    tolerance allows the relative deviance change of 1e-8 on which ergm's
+    glm() stops.
   oracles:
     definition:
       call: "maximum likelihood by logistic regression, dyads independent; sum over dyads of y eta - log(1 + e^eta) (ergm_definition_oracle.py)"
@@ -359,12 +389,11 @@ ergm_fit_dyadind_loglik:
       undefined_reason: Fixtures where the likelihood has a finite maximum, a selection.
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       note: >-
-        ergm's glm() iteration stops on a relative deviance change of 1e-8:
-        on gnp_und_sparse its estimate leaves a score (gradient of the exact
-        log-likelihood) of up to 2.2e-5, where the candidate's and the
-        definition oracle's leave 5e-14, and the second coefficient (-0.0996)
-        differs by 2.6e-8; the absolute tolerance allows ergm's stopping
-        rule on small coefficients.
+        ergm's glm() iteration stops on a relative deviance change of 1e-8: on
+        gnp_und_sparse its estimate leaves a score (gradient of the exact log-likelihood) of
+        up to 2.2e-5, where the definition oracle's leaves 5e-14, and the second coefficient
+        (-0.0996) differs by 2.6e-8; the absolute tolerance allows ergm's stopping rule on
+        small coefficients.
 
 ergm_fit_exact6_triangle:
   params:
@@ -381,14 +410,16 @@ ergm_fit_exact6_triangle:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
-    The subgraph induced by the first six nodes of each fixture. The
-    definition oracle is the exact maximum likelihood estimate (all 2^15
-    graphs enumerated); the candidate and ergm are Monte Carlo estimates.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.013, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    The
+    subgraph induced by the first six nodes of each fixture. The definition oracle is the exact
+    maximum likelihood estimate (all 2^15 graphs enumerated); ergm's is a Monte Carlo estimate.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood by enumerating every graph on six nodes (ergm_definition_oracle.py)"
       only_on: [florentine, gnp_und_dense, karate, kite, two_triangles_isolate]
       undefined_reason: The six-node subgraphs with a finite maximum, a selection.
@@ -422,6 +453,7 @@ ergm_fit_exact6_gwesp:
     GWESP term.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood by enumerating every graph on six nodes (ergm_definition_oracle.py)"
       only_on: [florentine, gnp_und_dense, karate, kite, two_triangles_isolate]
       undefined_reason: The six-node subgraphs with a finite maximum, a selection.
@@ -453,14 +485,16 @@ ergm_fit_exact6_missing:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
-    Missing-data maximum likelihood (Handcock and Gile 2010) on the
-    six-node subgraph with three dyads unobserved: the definition oracle
-    sums the 2^3 completions of the missing dyads out exactly.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.023, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    Missing-data maximum likelihood (Handcock and Gile 2010) on the six-node subgraph with three
+    dyads unobserved: the definition oracle sums the 2^3 completions of the missing dyads out
+    exactly.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact missing-data maximum likelihood by enumeration, the missing dyads summed out (ergm_definition_oracle.py)"
       only_on: [florentine, karate, kite, two_triangles_isolate]
       undefined_reason: The six-node subgraphs with a finite maximum, a selection.
@@ -510,11 +544,11 @@ ergm_fit_mcmle_gwesp:
 ergm_fit_mple_directed:
   params: {fn: ergm_fit, method: mple, terms: [edges, mutual, "gwesp:0.5", "nodematch:mod3"]}
   applies_to: directed
-  tolerance: {rel: 1.0e-7, abs: 1.0e-10}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-11}
   note: >-
     ergm_fit with method mple is the logistic regression of
-    ergm_mple_directed; the tolerance is that entry's (ergm's glm()
-    stopping rule).
+    ergm_mple_directed; the tolerances and their bounds are that entry's
+    (scripts/answer_bounds.py).
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
@@ -522,6 +556,8 @@ ergm_fit_mple_directed:
       undefined_reason: >-
         The other fixtures have no finite estimate (as for ergm).
     ergm:
+      tolerance: {rel: 5.0e-8, abs: 1.0e-11}
+      note: The distance from the maximum is bounded as for ergm_mple_directed.
       call: coef(ergm(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
       undefined_reason: >-
@@ -552,10 +588,9 @@ ergm_fit_dyadind_loglik_directed:
       undefined_reason: Fixtures with a finite maximum (some mutual pair, not all).
       tolerance: {rel: 0.002, abs: 0.05}
       note: >-
-        ergm treats mutual as dyad dependent: its coefficients are MCMC
-        estimates and its log-likelihood comes from bridge sampling, both
-        Monte Carlo, so the tolerance allows several of their standard
-        errors; the candidate's values are exact (see the definition oracle).
+        ergm treats mutual as dyad dependent: its coefficients are MCMC estimates and its
+        log-likelihood comes from bridge sampling, both Monte Carlo, so the tolerance allows
+        several of their standard errors; the exact values are the definition oracle's.
 
 ergm_fit_exact5_dir_stars:
   params:
@@ -572,12 +607,18 @@ ergm_fit_exact5_dir_stars:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
-    Five-node induced subgraphs of directed fixtures (node lists per fixture, chosen so the maximum is finite: a window of gnp_dir_dense and the five largest-degree nodes of real_weights_dir). The definition oracle is the exact maximum likelihood estimate from the tally of all 2^20 directed graphs; the candidate and ergm are Monte Carlo estimates. The directed counterpart of ergm_fit_exact6_triangle's design, with mutual and in- and out-two-stars.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.033, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    Five-node induced subgraphs of directed fixtures (node lists per fixture, chosen so the
+    maximum is finite: a window of gnp_dir_dense and the five largest-degree nodes of
+    real_weights_dir). The definition oracle is the exact maximum likelihood estimate from the
+    tally of all 2^20 directed graphs; ergm's is a Monte Carlo estimate. The directed
+    counterpart of ergm_fit_exact6_triangle's design, with mutual and in- and out-two-stars.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -607,12 +648,16 @@ ergm_fit_exact5_dir_ttriple:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
-    As ergm_fit_exact5_dir_stars with transitive triples (the directed counterpart of ergm_fit_exact6_triangle).
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.006, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    As
+    ergm_fit_exact5_dir_stars with transitive triples (the directed counterpart of
+    ergm_fit_exact6_triangle).
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -642,12 +687,16 @@ ergm_fit_exact5_dir_gwesp:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
-    As ergm_fit_exact5_dir_stars with a fixed-decay GWESP term (outgoing two-paths; the directed counterpart of ergm_fit_exact6_gwesp).
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.022, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    As
+    ergm_fit_exact5_dir_stars with a fixed-decay GWESP term (outgoing two-paths; the directed
+    counterpart of ergm_fit_exact6_gwesp).
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -679,12 +728,17 @@ ergm_fit_exact5_dir_missing:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
-    Missing-data maximum likelihood (Handcock and Gile 2010) on the five-node subgraphs of ergm_fit_exact5_dir_stars with the arcs 0 -> 1, 2 -> 3 and 4 -> 0 unobserved; the definition oracle sums their 2^3 completions out exactly (the directed counterpart of ergm_fit_exact6_missing).
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.033, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    Missing-data maximum likelihood (Handcock and Gile 2010) on the five-node subgraphs of
+    ergm_fit_exact5_dir_stars with the arcs 0 -> 1, 2 -> 3 and 4 -> 0 unobserved; the definition
+    oracle sums their 2^3 completions out exactly (the directed counterpart of
+    ergm_fit_exact6_missing).
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact missing-data maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [gnp_dir_dense, real_weights_dir]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -700,9 +754,9 @@ ergm_fit_exact5_dir_missing:
         On real_weights_dir: ergm stops with "Unconstrained MCMC sampling did not mix at all" (from its MPLE start the chains sit at the empty or complete graph).
       tolerance: {rel: 0, abs: 0.2}
       note: >-
-        ergm's missing-data estimate lands further from the exact value than
-        the candidate's (gnp_dir_dense, edges coefficient: exact 1.657, candidate
-        1.668, ergm 1.535); the definition oracle holds the candidate to abs 0.1.
+        ergm's missing-data estimate lands further from the exact value than the entry's
+        tolerance allows (gnp_dir_dense, edges coefficient: exact 1.657, ergm 1.535), so it
+        has its own; an answer is held to abs 0.1 of the definition.
 
 ergm_fit_exact7_triangle:
   params:
@@ -719,12 +773,16 @@ ergm_fit_exact7_triangle:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
-    The subgraph induced by the first seven nodes; the definition oracle is the exact maximum likelihood estimate from the tally of all 2^21 graphs.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.014, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    The
+    subgraph induced by the first seven nodes; the definition oracle is the exact maximum
+    likelihood estimate from the tally of all 2^21 graphs.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [florentine, gnp_und_dense, karate, kite, les_miserables, two_triangles_isolate]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -754,14 +812,18 @@ ergm_fit_exact7_kstar:
     chains: 4
     seed: 1
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.1}
+  tolerance: {rel: 0, abs: 0.2}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
-    As ergm_fit_exact7_triangle with two-stars (on kite the triple sits at the edge of the space of statistics, so the maximum is not finite there).
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.2; the largest standard error is 0.064, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    As
+    ergm_fit_exact7_triangle with two-stars (on kite the triple sits at the edge of the space of
+    statistics, so the maximum is not finite there).
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [florentine, gnp_und_dense, karate, les_miserables]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -778,12 +840,11 @@ ergm_fit_exact7_kstar:
         On karate: ergm's fit does not finish within the oracle's 300 s limit per fit (its chains sit near the complete graph).
       tolerance: {rel: 0.06, abs: 0.1}
       note: >-
-        Two-stars and triangles move almost together on seven nodes, so the
-        estimate is poorly determined along one direction and ergm's Monte
-        Carlo estimate lands further from the exact value than the candidate's
-        (gnp_und_dense, edges coefficient: exact 8.873, candidate 8.904, ergm
-        8.565 with 10,000 draws); the relative tolerance allows for ergm's
-        error, the definition oracle holds the candidate to abs 0.1.
+        Two-stars and triangles move almost together on seven nodes, so the estimate is
+        poorly determined along one direction and ergm's Monte Carlo estimate lands further
+        from the exact value than the entry's tolerance allows (gnp_und_dense, edges
+        coefficient: exact 8.873, ergm 8.565 with 10,000 draws); the relative tolerance
+        allows for ergm's error, and an answer is held to abs 0.1 of the definition.
 
 ergm_fit_exact7_missing:
   params:
@@ -799,14 +860,18 @@ ergm_fit_exact7_missing:
     chains: 4
     seed: 1
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.1}
+  tolerance: {rel: 0, abs: 0.23}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
-    Missing-data maximum likelihood on the seven-node subgraphs of ergm_fit_exact7_triangle with the dyads {0, 1}, {2, 4}, {3, 5} and {1, 6} unobserved; their 2^4 completions are summed out exactly.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.23; the largest standard error is 0.076, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    Missing-data maximum likelihood on the seven-node subgraphs of ergm_fit_exact7_triangle with
+    the dyads {0, 1}, {2, 4}, {3, 5} and {1, 6} unobserved; their 2^4 completions are summed out
+    exactly.
   oracles:
     definition:
+      precision: {rel: 1.0e-7, abs: 1.0e-10}
       call: "exact missing-data maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
       only_on: [florentine, gnp_und_dense, karate, kite, les_miserables, two_triangles_isolate]
       undefined_reason: The subgraphs with a finite maximum, a selection.
@@ -873,19 +938,15 @@ saom_sim_density:
   tolerance: {rel: 0.01, abs: 0.3}
   oracles:
     definition:
+      precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "exact expectation: per actor, exp(Q) of the chain on (initial ties kept, ties added) (ergm_definition_oracle.py)"
     rsiena:
-      call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1 and basic rate 3, both fixed; the statistics are computed from the simulated networks (r_siena.R)"
-      undefined_on: [empty, pair, single_node]
+      call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with
+        density = -1 and basic rate 3, both fixed; on a symmetric first wave the second wave has
+        one arc flipped, so that RSiena simulates the directed model (finding F085); the
+        statistics are computed from the simulated networks (r_siena.R)"
+      undefined_on: [pair, single_node]
       undefined_reason: RSiena needs at least three actors.
-      differs_on: [complete5_dir, real_small_state_migration]
-      reason: >-
-        From a complete starting network RSiena returns a mean tie count of about 5.0 (the
-        stationary value of the model, 5.4), where the candidate and the exact definition oracle
-        relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9
-        under RSiena (tools/probe_rsiena.R), in line with the candidate, so RSiena treats an
-        all-ones first wave differently; the cause is not identified. state_migration also starts
-        complete (all 2,652 arcs): RSiena's mean is 2348 against the exact 2498.
       tolerance: {rel: 0.02, abs: 0.5}
       note: >-
         Both sides are Monte Carlo estimates (4000 and 8000 runs); the standard
@@ -912,21 +973,12 @@ saom_sim_reciprocity:
         reciprocity. Its standard errors are under 0.1 (tie count and
         changed ties) on every fixture, well inside the tolerance.
     rsiena:
-      call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1, reciprocity = 1 and basic rate 3, all fixed; the statistics are computed from the simulated networks (r_siena.R)"
-      undefined_on: [empty, pair, single_node]
+      call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with
+        density = -1, reciprocity = 1 and basic rate 3, all fixed; on a symmetric first wave the
+        second wave has one arc flipped, so that RSiena simulates the directed model (finding
+        F085); the statistics are computed from the simulated networks (r_siena.R)"
+      undefined_on: [pair, single_node]
       undefined_reason: RSiena needs at least three actors.
-      differs_on: [complete5_dir, real_small_state_migration]
-      reason: >-
-        From a complete starting network RSiena returns a mean tie count of
-        about 5.0, where the definition's simulation relaxes from 20 ties to
-        11.8 within the period (as for saom_sim_density, where the exact
-        expectation is 9.3 and RSiena gives about 5.0). The same network with one tie removed gives 8.9 under RSiena
-        (tools/probe_rsiena.R), in line with the candidate, so RSiena treats an
-        all-ones first wave differently; the cause is not identified.
-        real_small_state_migration is complete too (all 2652 ordered pairs of its 52 states,
-        loops left out): RSiena gives 2347.99 ties, every one reciprocated (2347.99), and 304.01
-        changed ties, the definition 2506.60 ties, 2380.40 reciprocated and 145.40 changed
-        (measured); the other six directed real networks, none complete, agree.
       note: >-
         With reciprocity the actors' choices interact, so no exact expectation
         is available: the definition oracle simulates the model. The statistics are
@@ -934,9 +986,10 @@ saom_sim_reciprocity:
         number of mutual pairs), and the mean number of changed ties.
 
 # ---------------------------------------------------------------------------
-# Term catalog: every ergm term page (docs/drafts/models_inventory.md), as
-# oracle-only entries (candidate fn `oracle_only`: no candidate measure yet; the
-# comparison counts the golden files as "oracle only" and a missing one as
+# Term catalog: every ergm term page (help("ergmTerm"), package ergm), as
+# oracle-only entries (fn `oracle_only`: a reference recorded before any
+# runner asks for it; the comparison counts the golden files as "oracle only"
+# and a missing one as
 # "not run"). Each entry lists ergm terms exactly as written in a formula;
 # the golden file has one line per listed term, in order: the term's
 # statistics (summary(nw ~ term)) or, for the change-sum entries, the sum
@@ -1046,33 +1099,31 @@ ergm_terms_stats_undirected:
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
   note: >-
-    Oracle-only: the candidate has none of these terms yet; the definition
-    oracle counts each term from its published definition.
+    The definition oracle counts each term from its published definition.
   oracles:
     definition:
-      call: each term counted from its published definition (ergm_definition_oracle.py)
-      undefined_on: [single_node]
+      call: "each term counted from its published definition (ergm_definition_oracle.py); a term that is 0 / 0 on a network has no value"
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
-        On one node several terms have no statistic or an undefined one,
-        which ergm writes in its own ways: density 0 (no pair), NaN for
-        concurrentties(by), absdiffcat and attrcov, zeros for the two
-        missing nodes of sociality(nodes = 1:3), and no statistic for
-        cycle(3) and cycle(3:4).
-      differs_on: [gnp_und_dense, karate, les_miserables, multi_loops_und, real_small_activsg200, weighted_und]
-      reason: &tripercent_single >-
-        Every term agrees except tripercent, which ergm computes in single
-        precision: its ratio T / (T + O) is rounded to a 32-bit float
-        before the factor 100 (karate: 100 x float32(3/38) =
-        7.8947365283966064 against 300/38 = 7.894736842105263), so ergm's
-        value is off by up to about 4e-8 relative wherever the ratio is
-        not exact in binary, beyond the 1e-12 compared. The statistics of
-        real_small_activsg200 differ in one more term: ergm wrote NaN for
-        hamming(sbin) where the definition counts 6720 (measured); as for
-        hamming(dbin) on real_small_go_slim (ergm_terms_stats_directed), where
-        one hosted run of ergm wrote a value and another NaN, the cause in
-        ergm is not established.
+        Two terms of the list need three nodes: sociality(nodes = 1:3) names a third node, and a
+        3-cycle needs three. ergm writes the statistics of such networks in its own ways: on one
+        node density 0 (no pair) and zeros for the
+        missing nodes of sociality(nodes = 1:3), no statistic for cycle(3) and cycle(3:4), and it refuses
+        concurrentties(by), absdiffcat and attrcov.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (undirected)"
+      expect: [{same_as: definition/ergm_terms_stats_undirected_as_ergm}]
+      differs_when: [undirected]
+      everywhere: the rounding depends on the ratio, and no tag marks a network without two-paths of like nodes
+      reason: >-
+        Every term agrees except tripercent, which ergm computes in single precision: its ratio T /
+        (T + O) is rounded to a 32-bit float before the factor 100 (karate: 100 x float32(3/38) =
+        7.8947365283966064 against 300/38 = 7.894736842105263), and which it writes as 0 where there
+        is no two-path among the nodes of the term, 0 / 0 by the definition. degcrossprod is 0 / 0
+        without an edge as well, and ergm writes 0; on three nodes it writes no statistic for
+        cycle(4), where the definition counts none.
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: Several terms have no statistic below three nodes; ergm's own ways of writing that are listed at the definition.
 
 ergm_terms_change_sums_undirected:
   non_numbers: [nan]
@@ -1162,25 +1213,31 @@ ergm_terms_change_sums_undirected:
   oracles:
     definition:
       call: >-
-        sum over unordered pairs of g(x with the tie) - g(x without it),
-        each side counted from the term's definition (ergm_definition_oracle.py)
+        sum over unordered pairs of g(x with the tie) - g(x without it), each side counted from the
+        term's definition (ergm_definition_oracle.py); no value where a term is 0 / 0 on some of
+        those networks
       only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
+      random_graphs: [small]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Counted only on the undirected fixtures of at most 20 nodes, as
         for the directed catalog: each pair needs two counts of every term.
-      differs_on: [multi_loops_und, twomode_weighted]
-      reason: *tripercent_single
+        Below three nodes some terms have no statistic (ergm_terms_stats_undirected).
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (undirected)
-      undefined_on: [real_small_activsg200]
-      undefined_reason: >-
-        activsg200 (200 nodes, 19,900 dyads): r_ergm.R counts a term that takes more than 20 s
-        on one fixture as rejected (NaN), and one term here runs close to that limit: in update
-        run 48990996335 the script wrote NaN for it while the adapter protocol, run on the same
-        machine, wrote a value (the byte comparison failed on that line). The row depends on
-        the machine's speed, so no value is recorded until the term is timed apart.
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: ergm refuses several terms, or writes them in its own way, below three nodes (see the definition).
+      expect: [{same_as: definition/ergm_terms_change_sums_undirected_as_ergm}]
+      differs_when: [undirected]
+      everywhere: the rounding depends on the ratio, and no tag marks a network without two-paths of like nodes
+      reason: >-
+        Every term agrees except tripercent, which ergm computes in single precision: its ratio T /
+        (T + O) is rounded to a 32-bit float before the factor 100 (karate: 100 x float32(3/38) =
+        7.8947365283966064 against 300/38 = 7.894736842105263), and which it writes as 0 where there
+        is no two-path among the nodes of the term, 0 / 0 by the definition. A change statistic that
+        starts from no two-path is the whole value in ergm and undefined here.
 
 ergm_terms_change_sums_undirected_contested:
   non_numbers: [nan, inf]
@@ -1202,22 +1259,21 @@ ergm_terms_change_sums_undirected_contested:
   oracles:
     definition:
       call: >-
-        sum over unordered pairs of g(x with the tie) - g(x without it),
-        each side counted from the term's definition (ergm_definition_oracle.py)
+        sum over unordered pairs of g(x with the tie) - g(x without it), each side counted from the
+        term's definition (ergm_definition_oracle.py); no value where a term is 0 / 0 on some of
+        those networks
       only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
+      random_graphs: [small]
       undefined_reason: >-
         Counted only on the undirected fixtures of at most 20 nodes, as
-        for the other change sums of the catalog.
+        for the other change sums of the catalog; a network without nodes has no pair to sum over.
+      undefined_when: [null_graph]
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (undirected)
-      undefined_on: [real_small_activsg200]
-      undefined_reason: >-
-        activsg200 (200 nodes, 19,900 dyads): as for ergm_terms_change_sums_undirected, from which
-        these three terms were split; r_ergm.R counts a term that takes more than 20 s on one
-        fixture as rejected (NaN), the catalog ran close to that limit on this network (update run
-        48990996335), and no value is recorded until the terms are timed apart.
+      undefined_when: [null_graph]
+      undefined_reason: a network without nodes has no pair to sum over, and is not read
       differs_when: [undirected]
       reason: >-
         ergm's change statistics for these terms are not the differences
@@ -1280,8 +1336,6 @@ ergm_terms_stats_directed:
       - ttriple(attr = "mod3")
       - ctriple
       - ctriple(attr = "mod3")
-      - transitive
-      - intransitive
       - transitiveties
       - transitiveties(attr = "mod3")
       - cyclicalties
@@ -1311,7 +1365,6 @@ ergm_terms_stats_directed:
       - nodecov("num7")
       - nodeicov("num7")
       - nodeocov("num7")
-      - nodecovrange("num7")
       - nodeicovrange("num7")
       - nodeocovrange("num7")
       - nodefactor("mod3")
@@ -1338,26 +1391,62 @@ ergm_terms_stats_directed:
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
   note: >-
-    Oracle-only: the candidate has none of these terms yet; the definition
-    oracle arrives with each candidate term.
+    ergm's own statistics alone: the definition oracle covers the terms it lists.
   oracles:
     definition:
       call: "each term counted from its published definition (ergm_definition_oracle.py)"
-      undefined_on: [pair]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Three terms of the list need three nodes: sender(nodes = 1:3) and
         receiver(nodes = 1:3) name a third node, and a directed 3-cycle needs
         three. On pair ergm returns 0 for the missing node, no statistic for
-        cycle(3), NaN for attrcov and 3 for hamming(dbin), where one ordered
-        pair of the two differs from dbin.
+        cycle(3), and refuses attrcov.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (directed)"
-      undefined_on: [real_small_go_slim]
+      expect: [{same_as: definition/ergm_terms_stats_directed_as_ergm}]
+      differs_when: [three_nodes]
+      witness: [ergm_terms_stats_directed--ergm--e3052f59]
+      reason: On three nodes ergm writes no statistic for the longer cycle of cycle(3:4), where the definition counts none.
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
-        real_small_go_slim: two hosted runs of summary(nw ~ ...) agreed on every term but hamming(dbin),
-        the 94th, for which one run wrote 6409 and the other NaN (measured); the value of that term is
-        not reproducible, and the entry holds all terms of the network in one file, so the network is
-        declared undefined for it.
+        Three terms need three nodes, and what ergm writes for them below that is its own (see the definition).
+
+ergm_terms_stats_directed_contested:
+  params:
+    fn: oracle_only
+    kind: stats
+    terms: &directed_contested_terms
+      - transitive
+      - intransitive
+      - nodecovrange("num7")
+  applies_to: directed
+  tolerance: {rel: 1.0e-12, abs: 1.0e-9}
+  note: >-
+    The three directed terms whose ergm statistic is not what the term's help page (ergm 4.12.0)
+    says it is: transitive is "the number of triads in the network that are transitive", those "of
+    type 120D, 030T, 120U, or 300 in the categorization of Davis and Leinhardt (1972)", intransitive
+    the same for the types 111D, 201, 111U, 021C and 030C, and nodecovrange "the sum over the nodes
+    of the range of its neighbors' values". The definition counts what the pages say; the known
+    answers of answers/families/ergm_directed_terms_contested.toml are the second source.
+  oracles:
+    definition:
+      call: >-
+        the triads of the documented types, counted one by one; the range over the neighbours by an
+        arc of either direction (ergm_definition_oracle.py)
+      undefined_when: [null_graph]
+      undefined_reason: a network without nodes has no triad and no neighbour whose values have a range
+    ergm:
+      call: "summary(nw ~ <term>) for each term of the list (directed)"
+      undefined_when: [null_graph]
+      undefined_reason: a network without nodes has no triad and no neighbour whose values have a range
+      differs_when: [directed]
+      reason: >-
+        F129: transitive gives the number of transitive triples, the ttriple statistic, though its
+        page says "Note the distinction from the ttriple term" (complete5_dir: 60, where the 10
+        triads are all of type 300); intransitive gives the open two-paths i -> j -> k without
+        i -> k, so a triad with several counts several times; nodecovrange gives the range over the
+        in-neighbours plus the range over the out-neighbours (complete5_dir: 88, where each node's
+        neighbours are the same four nodes in both directions and their ranges sum to 44).
 
 ergm_terms_change_sums_directed:
   non_numbers: [nan]
@@ -1376,28 +1465,61 @@ ergm_terms_change_sums_directed:
         sum over ordered pairs of g(x with the tie) - g(x without it), each
         side counted from the term's definition (ergm_definition_oracle.py)
       only_on: [complete5_dir, cycle7_dir, empty, multi_loops_dir]
+      random_graphs: [small]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Counted only on the directed fixtures of at most 20 nodes: each
-        ordered pair needs two counts of all 96 terms (about 9 s on 20
-        nodes, growing as n^5 for the triad census).
-      differs_on: [multi_loops_dir]
-      reason: >-
-        Every term agrees except Symmetrize(~triangle, rule = "weak"): ergm
-        gives 332, the definition 382 (toggling i -> j changes the weak
-        symmetrization only when j -> i is absent; summed over the 141 empty
-        pairs twice and the 45 one-tie pairs once, the shared partners give
-        2 x 172 + 38). The fixture has loops and parallel ties, which the
-        network object drops; the cause in ergm is not established.
+        ordered pair needs two counts of every term (about 9 s on 20
+        nodes, growing as n^5 for the triad census). Below three nodes some terms have
+        no statistic (ergm_terms_stats_directed).
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (directed)
-      undefined_on: [real_small_go_slim]
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: ergm refuses several terms, or writes them in its own way, below three nodes (see the definition).
+      expect: [{same_as: definition/ergm_terms_change_sums_directed_as_ergm}]
+      differs_when: [directed]
+      everywhere: no tag marks a network with a pair tied both ways
+      reason: >-
+        Every term agrees except two. Symmetrize(~triangle, rule = "weak"), F420: ergm's change
+        statistic counts the shared partners of a pair in the symmetrized network without the pairs
+        tied both ways (multi_loops_dir: 332, the definition 382), while its own statistic, summary()
+        with the tie less summary() without it, gives the definition's change at every pair.
+        cycle(3:4) on three nodes: ergm writes no statistic for the longer cycle, where the definition
+        counts none.
+
+ergm_terms_change_sums_directed_contested:
+  params:
+    fn: oracle_only
+    kind: change_sums
+    terms: *directed_contested_terms
+  applies_to: directed
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  note: >-
+    The summed change statistics of the three terms of ergm_terms_stats_directed_contested.
+  oracles:
+    definition:
+      call: >-
+        sum over ordered pairs of g(x with the tie) - g(x without it), each
+        side counted from the term's definition (ergm_definition_oracle.py)
+      only_on: [complete5_dir, cycle7_dir, empty, multi_loops_dir]
+      random_graphs: [small]
       undefined_reason: >-
-        real_small_go_slim: the committed golden and verify run 48779367813 agree on every term but
-        hamming(dbin), the 94th, which came out 6672 in one and NaN in the other (measured), as for
-        ergm_terms_stats_directed; the entry holds all terms of the network in one file, so the
-        network is declared undefined for it.
+        Counted only on the directed fixtures of at most 20 nodes, as for
+        ergm_terms_change_sums_directed; a network without nodes has no triad
+        and no neighbour whose values have a range.
+      undefined_when: [null_graph]
+    ergm:
+      call: >-
+        mple <- ergmMPLE(nw ~ <term>, output = "matrix");
+        colSums(mple$predictor * mple$weights), for each term of the list (directed)
+      undefined_when: [null_graph]
+      undefined_reason: a network without nodes has no triad and no neighbour whose values have a range
+      differs_when: [directed]
+      reason: >-
+        F129: the changes of the statistics that ergm_terms_stats_directed_contested names, which are
+        not those the help pages describe.
 
 ergm_terms_stats_bipartite:
   params:
@@ -1460,21 +1582,32 @@ ergm_terms_stats_bipartite:
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
   note: >-
-    Oracle-only: the candidate has none of these terms yet; the definition
-    oracle arrives with each candidate term.
+    ergm's own statistics alone: the definition oracle covers the terms it lists.
   oracles:
     definition:
       call: "each term counted from its published definition (ergm_definition_oracle.py)"
       only_on: [davis_twomode, twomode_random, twomode_weighted]
+      random_graphs: [small, twomode]
+      undefined_when: [null_graph, one_node]
       undefined_reason: >-
         Bipartite terms need the two modes; only the fixtures with a `type`
-        array have them.
+        array have them, and those with a node in each mode.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (bipartite)"
+      expect: [{same_as: definition/ergm_terms_stats_bipartite_as_ergm}]
+      differs_when: [twomode]
+      witness: [ergm_terms_stats_bipartite--ergm--87d1fcfa]
+      reason: >-
+        The term coincidence counts the shared partners of each pair of second-mode nodes. Where the
+        second mode has one node there is no pair, and ergm writes one statistic of 0 where the
+        definition writes none; every other value agrees.
       only_on: [davis_twomode, twomode_random, twomode_weighted]
+      random_graphs: [small, twomode]
+      undefined_when: [null_graph, one_node]
       undefined_reason: >-
         ergm's bipartite terms need a two-mode network with the first mode
         numbered first; only the fixtures with a `type` array are two-mode.
+        A network of one node has a node in one mode only.
 
 ergm_terms_change_sums_bipartite:
   params:
@@ -1491,17 +1624,29 @@ ergm_terms_change_sums_bipartite:
     definition:
       call: "sum over first-mode by second-mode pairs of g(x with the tie) - g(x without it), each counted from the term's definition (ergm_definition_oracle.py)"
       only_on: [davis_twomode, twomode_random, twomode_weighted]
+      random_graphs: [small, twomode]
+      undefined_when: [null_graph, one_node]
       undefined_reason: >-
         Bipartite terms need the two modes; only the fixtures with a `type`
-        array have them.
+        array have them, and those with a node in each mode.
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (bipartite)
+      expect: [{same_as: definition/ergm_terms_change_sums_bipartite_as_ergm}]
+      differs_when: [twomode]
+      witness: [ergm_terms_stats_bipartite--ergm--87d1fcfa]
+      reason: >-
+        The term coincidence counts the shared partners of each pair of second-mode nodes. Where the
+        second mode has one node there is no pair, and ergm writes one statistic of 0 where the
+        definition writes none; every other value agrees.
       only_on: [davis_twomode, twomode_random, twomode_weighted]
+      random_graphs: [small, twomode]
+      undefined_when: [null_graph, one_node]
       undefined_reason: >-
         ergm's bipartite terms need a two-mode network with the first mode
         numbered first; only the fixtures with a `type` array are two-mode.
+        A network of one node has a node in one mode only.
 
 ergm_terms_valued_only:
   params:
@@ -1512,6 +1657,7 @@ ergm_terms_valued_only:
   oracles:
     ergm:
       call: "none: the term cannot run on the fixtures"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: >-
         These ergm pages are valued-only (or, for B, wrap binary terms for valued
@@ -1528,6 +1674,7 @@ ergm_terms_operators:
   oracles:
     ergm:
       call: "none: the term cannot run on the fixtures"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: >-
         Operators take inner terms, a second formula, a derived network or
@@ -1545,6 +1692,7 @@ ergm_terms_tergm_undefined:
   oracles:
     ergm:
       call: "none: the term cannot run on the fixtures"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: >-
         tergm pages: the operators (Change, Cross, Diss, EdgeAges, Form, Persist)

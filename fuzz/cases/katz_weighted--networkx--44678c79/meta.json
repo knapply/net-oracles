@@ -1,0 +1,14 @@
+{
+  "n": 6,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "fractional_weights",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "made for O49: an acyclic digraph with weights from 0.06 to 1.9e5"
+}

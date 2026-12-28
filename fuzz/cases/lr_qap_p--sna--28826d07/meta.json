@@ -7,6 +7,7 @@
     "integer_weights",
     "multi_edges",
     "onemode",
+    "periodic",
     "symmetric_nodes",
     "unsorted_edges",
     "weighted"

@@ -2,5 +2,6 @@
  "class": "harness",
  "entry": "nxo_prominent_greedy",
  "group": "H15",
+ "settled": "the definition no longer rounds the value, and NetworkX's two decimals lie within the half hundredth its side is allowed, an exact half included",
  "tool": "networkx"
 }

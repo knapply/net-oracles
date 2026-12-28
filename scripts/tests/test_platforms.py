@@ -123,7 +123,7 @@ class RerunBand(unittest.TestCase):
 class Retry(unittest.TestCase):
     """platforms-retry reruns a failed run only when a job of it never had a machine (the
     annotation GitHub writes on such a job, as on r (macos-latest) of run 49397793588), and stops
-    at attempt 3; a run that failed on its own is not rerun."""
+    at attempt platforms.MAX_ATTEMPTS; a run that failed on its own is not rerun."""
 
     NO_MACHINE = [{"annotation_level": "failure",
                    "message": "The job was not acquired by Runner of type hosted even after multiple attempts"},
@@ -148,9 +148,20 @@ class Retry(unittest.TestCase):
         rerun, _ = platforms.retry_decision(self.run_of(), self.jobs(), {1: [], 2: self.UNRECORDED})
         self.assertFalse(rerun)
 
-    def test_third_attempt_not_rerun(self):
-        rerun, _ = platforms.retry_decision(self.run_of(attempt=3), self.jobs(), {1: self.NO_MACHINE})
+    def test_last_attempt_not_rerun(self):
+        rerun, _ = platforms.retry_decision(self.run_of(attempt=platforms.MAX_ATTEMPTS), self.jobs(),
+                                            {1: self.NO_MACHINE})
         self.assertFalse(rerun)
+        rerun, _ = platforms.retry_decision(self.run_of(attempt=platforms.MAX_ATTEMPTS - 1), self.jobs(),
+                                            {1: self.NO_MACHINE})
+        self.assertTrue(rerun)
+
+    def test_a_third_attempt_without_a_machine_is_rerun(self):
+        """Run 51301722316: base-a and graph-tool on macOS had no machine in attempts 1, 2 and 3, and
+        the run ended there, red on main for want of a machine."""
+        rerun, why = platforms.retry_decision(self.run_of(attempt=3), self.jobs(), {1: self.NO_MACHINE})
+        self.assertTrue(rerun, why)
+
 
     def test_success_not_rerun(self):
         rerun, _ = platforms.retry_decision(self.run_of(conclusion="success"), self.jobs(), {1: self.NO_MACHINE})
@@ -160,6 +171,29 @@ class Retry(unittest.TestCase):
         # a job that ran and passed keeps its capacity notice; it is not one that had no machine
         jobs = [{"id": 3, "name": "base (macos-latest)", "conclusion": "success"}]
         self.assertEqual(platforms.infra_jobs(jobs, {3: self.NO_MACHINE}), [])
+
+
+class Workflows(unittest.TestCase):
+    """What kept `differences` from ever finishing green on main (21 to 23 December 2026)."""
+
+    WF = Path(__file__).resolve().parent.parent.parent / ".github" / "workflows"
+
+    def test_a_push_to_main_does_not_cancel_the_platforms_run_in_progress(self):
+        """macOS jobs wait an hour or more for a machine, so with cancel-in-progress every push to
+        main cancelled the run before its differences job: runs 51122061658, 51142096439 and
+        51249809958 in a row, and no run of main completed between 21 and 23 December. A run in
+        progress on main now finishes; a newer push waits (GitHub keeps the newest waiting run)."""
+        import yaml
+        wf = yaml.safe_load((self.WF / "platforms.yml").read_text())
+        expr = str(wf["concurrency"]["cancel-in-progress"])
+        self.assertIn("github.ref != 'refs/heads/main'", expr, "a run on main must not be cancelled by the next push")
+        self.assertIn("github.ref", wf["concurrency"]["group"])
+
+    def test_the_retry_workflow_leaves_the_attempt_limit_to_the_script(self):
+        """One place holds the limit (platforms.MAX_ATTEMPTS): the workflow's own condition named 3."""
+        text = (self.WF / "platforms-retry.yml").read_text()
+        self.assertNotIn("run_attempt", text)
+
 
 
 class BaseSplit(unittest.TestCase):

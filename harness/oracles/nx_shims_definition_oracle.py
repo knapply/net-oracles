@@ -1,8 +1,7 @@
 # oracle-entries: definition
 """Golden values for the routines of manifest/nx_shims.yaml from their
-definitions (encodings in the candidate's adapter, derived inputs in
-derived/nx_shims.py): union-find and brute force on the derived graphs,
-sharing no code with the candidate.
+definitions (encodings in the manifest, derived inputs in
+derived/nx_shims.py): union-find and brute force on the derived graphs.
 
     python3 oracles/nx_shims_definition_oracle.py
 """
@@ -15,8 +14,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 from derived import nx_shims as D  # noqa: E402
 
 ORACLE = "definition"
@@ -68,7 +68,7 @@ def forest_flags(fx):
     comps, acyclic = components(fx)
     tree = acyclic and comps == 1
     if not fx.directed:
-        return [int(tree), int(acyclic), -1, -1]
+        return [int(tree), int(acyclic), NA, NA]
     one_parent = max_in_degree(fx) <= 1
     return [int(tree), int(acyclic), int(tree and one_parent), int(acyclic and one_parent)]
 
@@ -109,8 +109,8 @@ def tree_centroid(fx):
 
 def prufer(fx):
     t = D.tree_fixture(fx)
-    if t.n < 3:
-        return []
+    if t.n < 2:
+        return [NA]    # a sequence encodes a tree of two nodes or more
     adj = adjacency(t)
     seq = []
     for _ in range(t.n - 2):
@@ -124,8 +124,8 @@ def prufer(fx):
 
 def from_prufer(fx):
     k, _ = D.bfs_tree(fx)
-    if k < 3:
-        return []
+    if k < 2:
+        return [NA]    # a sequence encodes a tree of two nodes or more
     seq = D.prufer_sequence(k)
     degree = [1] * k
     for v in seq:
@@ -163,7 +163,7 @@ def greedy_branching(fx, kind):
     in-arc and the underlying undirected graph has no cycle. The greedy rule
     takes the arcs by weight, then source, then target, keeping each arc that
     keeps both conditions."""
-    s = D.simple_digraph(fx)
+    s = D.simple_digraph(fx, min if kind == "min" else max)
     order = sorted(zip(s.src, s.tgt, s.weights), key=lambda e: (e[2], e[0], e[1]),
                    reverse=(kind == "max"))
     uf = UnionFind(s.n)
@@ -226,19 +226,17 @@ def cd_index(fx, delta, weighted):
     return out
 
 
-class Undefined(Exception):
-    """The definition gives no golden value for this fixture."""
-
-
 def recursive_cycles(fx, ordered):
     """Every simple directed cycle (a self-loop is a cycle of one node) of
     the derived digraph, each rotated to start at its smallest node: a
     search from each start over larger nodes only. Fixtures above twelve
     nodes are left out (dense ones have exponentially many cycles)."""
     if not D.small(fx):
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     s = D.simple_graph(fx, loops=True)
     adj = D.rows(s)
+    if D.more_cycles(adj, D.MOST_CYCLES):
+        raise unit.Declined("more than 100000 cycles")
     found = []
 
     def extend(start, path, on_path):
@@ -337,7 +335,7 @@ def contracted(fx, self_loops, ordered=True):
     when directed) in file order, renamed, each pair once, as written."""
     s = D.simple_graph(fx, loops=True)
     if s.n < 2:
-        return []
+        raise unit.Refused("one node: there is no second node to contract into it")
     u, v = 0, s.n - 1
     edges = list(zip(s.src, s.tgt))
     if ordered:
@@ -462,7 +460,7 @@ def fw_tree(fx, negative, part):
     s = D.fw_graph(fx, negative)
     dist = floyd_warshall(s)
     if negative_cycle(dist):
-        return None
+        return unit.nothing("a cycle of negative length: no shortest paths")
     inf = float("inf")
     if part == "dist":
         return sorted((u, v, dist[u][v]) for u in range(s.n) for v in range(s.n)
@@ -499,11 +497,11 @@ TOPO_LIMIT = 5000
 
 def topological_sorts(fx):
     """Every topological order of the derived DAG (up to twelve nodes), by
-    taking any node whose predecessors are all placed at each step; Undefined
+    taking any node whose predecessors are all placed at each step; declined
     when there are more than TOPO_LIMIT orders."""
     s = D.sort_graph(fx)
     if s is None:
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     pred = [set() for _ in range(s.n)]
     for a, b in zip(s.src, s.tgt):
         pred[b].add(a)
@@ -521,7 +519,7 @@ def topological_sorts(fx):
 
     extend([], frozenset())
     if len(out) > TOPO_LIMIT:
-        raise Undefined
+        raise unit.Declined(f"more than {TOPO_LIMIT} topological orders")
     return sorted(out)
 
 
@@ -753,8 +751,8 @@ def from_prufer_order(fx):
     the decoding adds the edges: the smallest leaf joined to each label in turn, then the last
     two nodes joined."""
     k, _ = D.bfs_tree(fx)
-    if k < 3:
-        return []
+    if k < 2:
+        return [NA]    # a sequence encodes a tree of two nodes or more
     seq = D.prufer_sequence(k)
     degree = [1] * k
     for v in seq:
@@ -780,7 +778,7 @@ def contracted_order(fx, self_loops):
     node by node, each node's neighbours in insertion order, an undirected edge once."""
     s = D.simple_graph(fx, loops=True)
     if s.n < 2:
-        return []
+        raise unit.Refused("one node: there is no second node to contract into it")
     u, v = 0, s.n - 1
     succ = [dict.fromkeys(r) for r in D.rows(s)]
     pred = [dict.fromkeys(r) for r in D.rows(s, 2)] if s.directed else succ
@@ -817,7 +815,7 @@ def fw_tree_pred(fx, negative):
     path through w takes w's predecessor. No value on a negative cycle (`negative_cycle`)."""
     s = D.fw_graph(fx, negative)
     if negative_cycle(floyd_warshall(s)):
-        return None
+        return unit.nothing("a cycle of negative length: no shortest paths")
     n = s.n
     inf = float("inf")
     w_of = {}
@@ -868,9 +866,11 @@ def recursive_cycles_order(fx):
     than one node, its smallest node is the start of a blocked depth-first search over
     successors in insertion order, each closed path recorded from that start."""
     if not D.small(fx):
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     s = D.simple_graph(fx, loops=True)
     succ = D.rows(s)
+    if D.more_cycles(succ, D.MOST_CYCLES):
+        raise unit.Declined("more than 100000 cycles")
     result = [[v] for v in range(s.n) if v in succ[v]]
     succ = [[w for w in r if w != v] for v, r in enumerate(succ)]
 
@@ -935,7 +935,7 @@ def topological_sorts_order(fx, limit):
     from collections import deque
     s = D.sort_graph(fx)
     if s is None:
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     succ = D.rows(s)
     count = [0] * s.n
     for b in s.tgt:
@@ -979,8 +979,24 @@ def euler_circuit_order(fx):
     re-added in out-edge order); at each node the first remaining edge (first neighbour,
     lowest key) is taken and removed, and a step is reported when the walk backs out of a
     node with no edge left. An undirected graph is walked on its copy (G.copy()), whose
-    neighbours follow the order in which the copy re-adds the edges."""
+    neighbours follow the order in which the copy re-adds the edges. None when the graph has
+    no node or is not connected, every node counted (an isolated node too): the walk from
+    node 0 would then cover only node 0's component, and NetworkX refuses such a graph."""
     e = D.eulerian(fx)
+    if e.n == 0:
+        raise unit.Declined("no nodes")
+    root = list(range(e.n))
+
+    def find(x):
+        while root[x] != x:
+            root[x] = root[root[x]]
+            x = root[x]
+        return x
+
+    for a, b in zip(e.src, e.tgt):
+        root[find(a)] = find(b)
+    if len({find(x) for x in range(e.n)}) > 1:
+        raise unit.Declined("more than one component: no walk covers every node")
     adj = [dict() for _ in range(e.n)]
     for a, b in zip(e.src, e.tgt):
         k = 0
@@ -1054,12 +1070,12 @@ ORIENT = {"none": None, "original": "original", "reverse": "reverse", "ignore": 
 def find_cycle(fx, orientation, source):
     """The cycle nx.find_cycle reports on the simple graph with loops, in its order: (u, v) per
     edge, with a third value 1 for an arc travelled against its direction when directed with
-    orientation reverse or ignore; [(-1, -1)] when there is none."""
+    orientation reverse or ignore; [NA] when there is none."""
     s = D.simple_graph(fx, loops=True)
     g = InsertionGraph(s.n, list(zip(s.src, s.tgt)), s.directed)
     found = find_cycle_edges(g, None if source < 0 else s.n // 2, ORIENT[orientation])
     if found is None:
-        return [(-1, -1)]
+        return [NA]
     if s.directed and orientation in ("reverse", "ignore"):
         return [(e[0], e[1], int(e[-1] == REVERSE)) for e in found]
     return [(e[0], e[1]) for e in found]
@@ -1134,7 +1150,7 @@ def compute(spec, fx):
         for a, b in zip(e.src, e.tgt):
             uf.union(a, b)
         if any(uf.find(a) != uf.find(0) for a in e.src):
-            raise Undefined  # edges outside the component of node 0 are never reached
+            raise unit.Declined("ties outside the component of node 0, which no walk from it reaches")
         return [1, 1, 1]
     raise ValueError(fn)
 
@@ -1148,10 +1164,9 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    try:
-        values = compute(v["params"], fx)
-    except Undefined:
-        return None
+    values = compute(v["params"], fx)
+    if v.get("object") and values is not None and variant != "nxs_euler_valid":
+        return objects.of_fixture(v, fx, values)
     return values
 
 

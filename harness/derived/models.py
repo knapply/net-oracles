@@ -1,6 +1,6 @@
 """Deterministic inputs for the block model and latent space validation.
 
-The candidate adapters (the candidate's adapter) and the definition
+The entry adapters (the area's definition oracle) and the definition
 oracles (oracles/sbm_definition_oracle.py and
 latent_definition_oracle.py) read every fixture with these rules, so both
 evaluate the same partitions and positions:

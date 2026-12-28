@@ -1,0 +1,19 @@
+{
+  "n": 11,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "disconnected",
+    "integer_weights",
+    "isolates",
+    "loops",
+    "multi_edges",
+    "negative_weights",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "fuzz small 20261230456 messy"
+}

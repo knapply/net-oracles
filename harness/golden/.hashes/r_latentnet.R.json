@@ -1,6 +1,20 @@
 {
- "inputs": "bd6875545ff88a20ada19ef9aafe53c376c2f3cd19ea1459f0a8292b22ba7003",
+ "inputs": "1be6758192823d2807b5844887022bd96bae4df689d1a1eb46f7bdffaee0c8ee",
  "oracles": [
   "latentnet"
+ ],
+ "parts": {
+  "script": "c54081f1cc056825836afa027df68976ee214a2c45c02aa214d66321174ffefe",
+  "helpers": "52615633d029942c959143af5dd4a18ce2b714bdd5461344592169a4c612a3ea",
+  "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "34d4bb78313cac6c65247dffe46f5e64507c516579323f2bf7bb0bb77e6dea65"
+ },
+ "tools": [
+  "--args==missing",
+  "igraph==2.3.4",
+  "latentnet==2.12.0",
+  "network==1.20.0",
+  "yaml==2.3.12"
  ]
 }

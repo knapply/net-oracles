@@ -123,6 +123,7 @@ windows	scipy	1195	0	324	0	0	0	0	0	0	0	0
 windows	script:automorphisms_nauty_oracle.py	0	0	0	0	0	0	0	0	0	1	0
 windows	script:bct_oracle.py	0	0	0	0	0	0	0	0	0	1	0
 windows	script:boost_oracle.py	0	0	0	0	0	0	0	0	0	1	0
+windows	script:graphtool_core_oracle.py	0	0	0	0	0	0	0	0	0	1	0
 windows	script:graphtool_oracle.py	0	0	0	0	0	0	0	0	0	1	0
 windows	script:layout_random_boost_oracle.py	0	0	0	0	0	0	0	0	0	1	0
 windows	script:nauty_oracle.py	0	0	0	0	0	0	0	0	0	1	0

@@ -1,0 +1,388 @@
+# Known answers: trophic levels where no level exists. Format: answers/README.md.
+
+[family]
+id = "trophic_levels_absent"
+title = "Trophic levels on networks without a basal node, or with a node that none reaches"
+area = "centrality_extra"
+measure = "trophic levels and the coherence measures built on them (cx_trophic_levels, cx_trophic_levels_weighted, cx_trophic_differences, cx_trophic_incoherence, cx_trophic_incoherence_cannibalism)"
+covers = ["directed", "no node without incoming arcs", "a node reached from no basal node"]
+source = """Levine (1980), Several measures of trophic structure applicable to complex food webs, Journal of
+Theoretical Biology 83(2): a basal node, one without incoming arcs, has level 1, and any other node
+1 plus the mean level of the nodes it has arcs from. The levels are the expected number of steps of
+a walk up the arcs until a basal node, plus 1, so they exist where a basal node reaches every node."""
+method = """For each network the nodes without an incoming arc are counted from the edge list. Where there is
+none, a walk against the arcs never ends and no level is finite: every level is undefined, and with them
+the differences over the arcs and their spread (nan, one per node, per arc and per network). Arc weights
+change the mean, not which nodes are basal."""
+verified_by = ["the basal nodes and what they reach counted from the edge lists by a program; compared with NetworkX, which raises 'This graph has no basal nodes' or its message for a node that none reaches"]
+signed_by = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "cx_trophic_levels"
+derivation = """5 nodes, 20 arcs. Every node has an incoming arc: there is no basal node. No level exists: 5 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "cx_trophic_differences"
+derivation = """5 nodes, 20 arcs. Every node has an incoming arc: there is no basal node. No level exists: 20 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every difference 0"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "cx_trophic_incoherence"
+derivation = """5 nodes, 20 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "cx_trophic_incoherence_cannibalism"
+derivation = """5 nodes, 20 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "cx_trophic_levels"
+derivation = """7 nodes, 7 arcs. Every node has an incoming arc: there is no basal node. No level exists: 7 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "cx_trophic_differences"
+derivation = """7 nodes, 7 arcs. Every node has an incoming arc: there is no basal node. No level exists: 7 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every difference 0"
+value = [0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "cx_trophic_incoherence"
+derivation = """7 nodes, 7 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "cx_trophic_incoherence_cannibalism"
+derivation = """7 nodes, 7 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "gnp_dir_dense"
+graph_sha256 = "8e73e93d7997838c13e2e0887370c8881a3fb1e22300f33984a1ef6821dfca57"
+entry = "cx_trophic_levels"
+derivation = """40 nodes, 784 arcs. Every node has an incoming arc: there is no basal node. No level exists: 40 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "gnp_dir_dense"
+graph_sha256 = "8e73e93d7997838c13e2e0887370c8881a3fb1e22300f33984a1ef6821dfca57"
+entry = "cx_trophic_incoherence"
+derivation = """40 nodes, 784 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "gnp_dir_dense"
+graph_sha256 = "8e73e93d7997838c13e2e0887370c8881a3fb1e22300f33984a1ef6821dfca57"
+entry = "cx_trophic_incoherence_cannibalism"
+derivation = """40 nodes, 784 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "real_small_bea_use71"
+graph_sha256 = "175f4299539c60deb8866705e995ba43042313e15b0ddf2bfbedc74ff19b7278"
+entry = "cx_trophic_levels"
+derivation = """71 nodes, 3881 arcs. Every node has an incoming arc: there is no basal node. No level exists: 71 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "real_small_bea_use71"
+graph_sha256 = "175f4299539c60deb8866705e995ba43042313e15b0ddf2bfbedc74ff19b7278"
+entry = "cx_trophic_incoherence"
+derivation = """71 nodes, 3881 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "real_small_bea_use71"
+graph_sha256 = "175f4299539c60deb8866705e995ba43042313e15b0ddf2bfbedc74ff19b7278"
+entry = "cx_trophic_incoherence_cannibalism"
+derivation = """71 nodes, 3881 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "real_small_borders_africa"
+graph_sha256 = "9aab19609f6331745b6195ade091092e5713d80700ea50a044d07d41e2910976"
+entry = "cx_trophic_levels"
+derivation = """54 nodes, 239 arcs. One node has no incoming arc, the isolated node 10, which reaches no other; the other 53, each with an incoming arc, are reached from no basal node. No level exists: 54 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "real_small_borders_africa"
+graph_sha256 = "9aab19609f6331745b6195ade091092e5713d80700ea50a044d07d41e2910976"
+entry = "cx_trophic_differences"
+derivation = """54 nodes, 239 arcs. One node has no incoming arc, the isolated node 10, which reaches no other; the other 53, each with an incoming arc, are reached from no basal node. No level exists: 239 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every difference 0"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "real_small_borders_africa"
+graph_sha256 = "9aab19609f6331745b6195ade091092e5713d80700ea50a044d07d41e2910976"
+entry = "cx_trophic_incoherence"
+derivation = """54 nodes, 239 arcs. One node has no incoming arc, the isolated node 10, which reaches no other; the other 53, each with an incoming arc, are reached from no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "real_small_borders_africa"
+graph_sha256 = "9aab19609f6331745b6195ade091092e5713d80700ea50a044d07d41e2910976"
+entry = "cx_trophic_incoherence_cannibalism"
+derivation = """54 nodes, 239 arcs. One node has no incoming arc, the isolated node 10, which reaches no other; the other 53, each with an incoming arc, are reached from no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "real_small_osm_village"
+graph_sha256 = "29c6529fe511cf0db25320b3d4b78a9c4964c305f68ed4f66734e854bc6821ee"
+entry = "cx_trophic_levels"
+derivation = """106 nodes, 220 arcs. Every node has an incoming arc: there is no basal node. No level exists: 106 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "real_small_osm_village"
+graph_sha256 = "29c6529fe511cf0db25320b3d4b78a9c4964c305f68ed4f66734e854bc6821ee"
+entry = "cx_trophic_levels_weighted"
+derivation = """106 nodes, 220 arcs. Every node has an incoming arc: there is no basal node. No level exists: 106 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "real_small_osm_village"
+graph_sha256 = "29c6529fe511cf0db25320b3d4b78a9c4964c305f68ed4f66734e854bc6821ee"
+entry = "cx_trophic_differences"
+derivation = """106 nodes, 220 arcs. Every node has an incoming arc: there is no basal node. No level exists: 220 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every difference 0"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "real_small_osm_village"
+graph_sha256 = "29c6529fe511cf0db25320b3d4b78a9c4964c305f68ed4f66734e854bc6821ee"
+entry = "cx_trophic_incoherence"
+derivation = """106 nodes, 220 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "real_small_osm_village"
+graph_sha256 = "29c6529fe511cf0db25320b3d4b78a9c4964c305f68ed4f66734e854bc6821ee"
+entry = "cx_trophic_incoherence_cannibalism"
+derivation = """106 nodes, 220 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "cx_trophic_levels"
+derivation = """52 nodes, 2704 arcs. Every node has an incoming arc: there is no basal node. No level exists: 52 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "cx_trophic_levels_weighted"
+derivation = """52 nodes, 2704 arcs. Every node has an incoming arc: there is no basal node. No level exists: 52 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "cx_trophic_incoherence"
+derivation = """52 nodes, 2704 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "cx_trophic_incoherence_cannibalism"
+derivation = """52 nodes, 2704 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "real_weights_dir"
+graph_sha256 = "bdf0ff046657d44b4f5edfa9bcda7db29bf94b0c1fb7f79162f7ffa94fee6346"
+entry = "cx_trophic_levels"
+derivation = """45 nodes, 208 arcs. Every node has an incoming arc: there is no basal node. No level exists: 45 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "real_weights_dir"
+graph_sha256 = "bdf0ff046657d44b4f5edfa9bcda7db29bf94b0c1fb7f79162f7ffa94fee6346"
+entry = "cx_trophic_levels_weighted"
+derivation = """45 nodes, 208 arcs. Every node has an incoming arc: there is no basal node. No level exists: 45 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "real_weights_dir"
+graph_sha256 = "bdf0ff046657d44b4f5edfa9bcda7db29bf94b0c1fb7f79162f7ffa94fee6346"
+entry = "cx_trophic_differences"
+derivation = """45 nodes, 208 arcs. Every node has an incoming arc: there is no basal node. No level exists: 208 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every difference 0"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "real_weights_dir"
+graph_sha256 = "bdf0ff046657d44b4f5edfa9bcda7db29bf94b0c1fb7f79162f7ffa94fee6346"
+entry = "cx_trophic_incoherence"
+derivation = """45 nodes, 208 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "real_weights_dir"
+graph_sha256 = "bdf0ff046657d44b4f5edfa9bcda7db29bf94b0c1fb7f79162f7ffa94fee6346"
+entry = "cx_trophic_incoherence_cannibalism"
+derivation = """45 nodes, 208 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "weighted_dir"
+graph_sha256 = "03c1f029200515d212513e0cfeefb7ce062827a44ea55a787ae8262af292d630"
+entry = "cx_trophic_levels"
+derivation = """50 nodes, 232 arcs. Every node has an incoming arc: there is no basal node. No level exists: 50 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "weighted_dir"
+graph_sha256 = "03c1f029200515d212513e0cfeefb7ce062827a44ea55a787ae8262af292d630"
+entry = "cx_trophic_levels_weighted"
+derivation = """50 nodes, 232 arcs. Every node has an incoming arc: there is no basal node. No level exists: 50 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every level 1, the nodes read as basal"
+value = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "weighted_dir"
+graph_sha256 = "03c1f029200515d212513e0cfeefb7ce062827a44ea55a787ae8262af292d630"
+entry = "cx_trophic_differences"
+derivation = """50 nodes, 232 arcs. Every node has an incoming arc: there is no basal node. No level exists: 232 undefined values."""
+value = ["nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "every difference 0"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+[[case]]
+graph = "weighted_dir"
+graph_sha256 = "03c1f029200515d212513e0cfeefb7ce062827a44ea55a787ae8262af292d630"
+entry = "cx_trophic_incoherence"
+derivation = """50 nodes, 232 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0
+
+[[case]]
+graph = "weighted_dir"
+graph_sha256 = "03c1f029200515d212513e0cfeefb7ce062827a44ea55a787ae8262af292d630"
+entry = "cx_trophic_incoherence_cannibalism"
+derivation = """50 nodes, 232 arcs. Every node has an incoming arc: there is no basal node. No level exists: 1 undefined value."""
+value = "nan"
+[[case.plant]]
+why = "0, the value of a perfectly coherent network"
+value = 0

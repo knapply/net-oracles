@@ -6,7 +6,7 @@ weighted, have weight above zero), solved exactly by HiGHS through
 scipy.optimize.milp with a zero optimality gap; fixtures of at most 18
 usable edges are also solved by exhaustive search and the two must agree.
 Direction is ignored and parallel edges are separate variables. The
-capacity of node v is b(v) = 1 + v % 3 (the candidate's adapter).
+capacity of node v is b(v) = 1 + v % 3 (manifest/bmatching.yaml).
 
     python3 oracles/bmatching_definition_oracle.py
 
@@ -57,7 +57,8 @@ def optimum(fx, weighted):
         a[u, k] += 1
         a[v, k] += 1
     w = np.array([e[2] for e in edges])
-    res = milp(-w, constraints=LinearConstraint(a.tocsr(), -np.inf, np.array(b, dtype=float)),
+    # HiGHS stops 1e-6 from the best total: the greatest weight counts as 1e6
+    res = milp(-w * (1e6 / w.max()), constraints=LinearConstraint(a.tocsr(), -np.inf, np.array(b, dtype=float)),
                integrality=np.ones(len(edges)), bounds=Bounds(0, 1),
                options={"mip_rel_gap": 0.0})
     assert res.status == 0, res.message
@@ -72,21 +73,26 @@ def optimum(fx, weighted):
                     used[v] += 1
             if all(x <= c for x, c in zip(used, b)):
                 best = max(best, sum(e[2] for t, e in zip(pick, edges) if t))
-        assert abs(best - value) <= 1e-9 * max(1.0, abs(best)), (best, value)
+        assert abs(best - value) <= 1e-9 * abs(best), (best, value)
     return value
 
 
 def greedy(fx):
     """Greedy b-matching: the usable edges by decreasing weight, each taken
-    while both ends have capacity left; its weight. Fixed by the weights
-    alone when no two of them tie."""
+    while both ends have capacity left; its weight. Declined where edges of
+    equal weight compete for the capacity of a node: which of them is taken is
+    then the tie-break's choice, and the weight of the whole can hang on it."""
     left = capacity(fx)
     total = 0.0
-    for u, v, w in sorted(usable(fx, True), key=lambda x: -x[2]):
-        if left[u] and left[v]:
+    edges = usable(fx, True)
+    for w in sorted({e[2] for e in edges}, reverse=True):
+        tied = [(u, v) for u, v, x in edges if x == w and left[u] and left[v]]
+        for u, v in tied:
             left[u] -= 1
             left[v] -= 1
             total += w
+        if min(left, default=0) < 0:
+            raise unit.Refused("edges of equal weight compete for a node: the greedy matching is not fixed by the weights")
     return total
 
 

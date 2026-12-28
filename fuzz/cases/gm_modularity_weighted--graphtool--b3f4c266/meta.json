@@ -1,0 +1,17 @@
+{
+  "n": 1,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "edge_case",
+    "fractional_weights",
+    "isolates",
+    "loops",
+    "multi_edges",
+    "no_two_paths",
+    "one_node",
+    "onemode",
+    "weighted"
+  ],
+  "source": "fuzz small 20261231187 star (seed 20261231131, s056_star)"
+}

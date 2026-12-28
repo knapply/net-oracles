@@ -1,0 +1,11 @@
+{
+ "also": [
+  "cyc_chordless",
+  "cyc_chordless_bound5",
+  "cyc_chordless_bound5_digest"
+ ],
+ "class": "oracle_bug",
+ "entry": "cyc_chordless_digest",
+ "group": "O51",
+ "tool": "networkx"
+}

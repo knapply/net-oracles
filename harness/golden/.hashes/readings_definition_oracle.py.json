@@ -1,0 +1,17 @@
+{
+ "inputs": "fe39b64f3d34ba409b5289c68b8bd67c03d2f73c911d2c6320d0d96f3aa97e61",
+ "oracles": [
+  "definition"
+ ],
+ "parts": {
+  "script": "f3fd0542a1e3ad047735320f0856762c2fdbd42389a2cb1e669e11af27ea5f22",
+  "helpers": "7c7115ad640b30bca9e4bc7ec835de173cb4526080a2d5adb7364d555aeab048",
+  "lock": "eb9e9556d08a88fe02f196d962997a51b140f4a1b3738b437996a3f04c88ad63",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "b0497d1cefc43aa172adfb19fac2947c0990f1f9665a517a25afd244730cecd7"
+ },
+ "tools": [
+  "numpy==2.5.5",
+  "PyYAML==6.0.4"
+ ]
+}

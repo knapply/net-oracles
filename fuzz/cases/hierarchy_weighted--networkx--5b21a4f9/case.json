@@ -1,0 +1,11 @@
+{
+ "also": [
+  "constraint_weighted",
+  "effective_size_weighted"
+ ],
+ "class": "convention",
+ "entry": "hierarchy_weighted",
+ "group": "C21",
+ "settled": "Burt's proportions are not defined with a negative weight, whatever the graph",
+ "tool": "networkx"
+}

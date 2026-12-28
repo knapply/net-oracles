@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Golden values from the definitions for manifest/implicit.yaml (encodings
-in the candidate's adapter, case tables and node numbering in
+"""Golden values from the definitions for manifest/implicit.yaml (which gives
+the encodings; case tables and node numbering in
 derived/implicit.py): each family's edge set from its defining rule on the
 node pairs or words.
 

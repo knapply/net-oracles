@@ -1,8 +1,8 @@
 """Coordinates for the spatial entries (manifest/spatial.yaml).
 
-The fixtures carry no coordinates, so the oracles and the candidate adapter
+The fixtures carry no coordinates, so the oracles and the entry adapter
 derive them from the fixture size by this rule, which describes data, not
-the measures. The runner (the candidate's adapter) repeats it.
+the measures. The runner (the area's definition oracle) repeats it.
 
 - Cartesian and planar coordinates are whole numbers in 0..9, one hash per
   axis, so many points coincide and many pairs tie in distance, and every

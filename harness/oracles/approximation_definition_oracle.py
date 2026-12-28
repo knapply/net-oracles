@@ -10,7 +10,7 @@ import). The clique size bound is the clique number where the greedy is exact
 by construction, and the validity entries hold by construction. The Ramsey
 recursions, the minimum-degree decomposition and the seeded procedures follow
 Python's set order or NetworkX's draws and have no value here (see the
-manifest). Inputs and encodings: the candidate's adapter.
+manifest). Inputs and encodings: manifest/approximation.yaml.
 
     python3 oracles/approximation_definition_oracle.py
 """
@@ -24,7 +24,8 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
+import forced  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -170,15 +171,15 @@ def greedy_connectivity(g, start):
 def _nc(fx, e):
     """The greedy approximation on the simple undirected graph, from the
     least degree."""
-    return [greedy_connectivity(Graph(fx), lambda g, v: g.degree[v])]
+    return [greedy_connectivity(Graph(fx), lambda g, v: g.degree[v])] if fx.n else None
 
 
 @measure("ap_node_connectivity_any")
 def _nc_any(fx, e):
     """The same procedure on the fixture as given (direction and loops kept,
     parallel edges merged), from the least loop-free degree (least of out-
-    and in-degree in a digraph: the candidate's `simple` start, a bound on
-    the node connectivity) or from NetworkX's least degree (`networkx`)."""
+    and in-degree in a digraph, a bound on the node connectivity: the
+    `simple` start) or from NetworkX's least degree (`networkx`)."""
     if fx.n == 0:
         return None
     g = Graph(fx, simple=False)
@@ -198,9 +199,9 @@ def _nc_any(fx, e):
 @measure("ap_local_connectivity")
 def _lc(fx, e):
     """The greedy count from 0 to n - 1, then from n - 1 to 1 capped at 2, on the
-    simple undirected graph ([-1, -1] below three nodes)."""
+    simple undirected graph."""
     if fx.n < 3:
-        return [-1, -1]
+        raise unit.Refused("fewer than three nodes: a source would be its own target")
     g = Graph(fx)
     return [disjoint_paths(g, 0, fx.n - 1), disjoint_paths(g, fx.n - 1, 1, 2)]
 
@@ -375,16 +376,7 @@ def _nx_ramsey_valid(fx, e):
     return [1, 1, 1, 1, 1, 1]
 
 
-@measure("ap_nx_random_valid")
-def _nx_random_valid(fx, e):
-    # Each procedure's output satisfies its definition by construction.
-    return [-1] if fx.n == 0 else [1, 1, 1, 1, 1]
-
-
-@measure("ap_nx_anneal_valid")
-def _nx_anneal_valid(fx, e):
-    # Every move keeps a tour a permutation of the nodes; connected fixtures
-    # with three or more nodes give four valid tours.
+def connected(fx):
     adj = {v: set() for v in range(fx.n)}
     for a, b in zip(fx.src, fx.tgt):
         if a != b:
@@ -395,7 +387,23 @@ def _nx_anneal_valid(fx, e):
         for y in adj[stack.pop()] - seen:
             seen.add(y)
             stack.append(y)
-    return [-1] if fx.n < 3 or len(seen) < fx.n else [1, 1, 1, 1]
+    return len(seen) == fx.n
+
+
+@measure("ap_nx_random_valid")
+def _nx_random_valid(fx, e):
+    # Each procedure's output satisfies its definition by construction; a
+    # disconnected graph has no diameter to bound.
+    return None if fx.n == 0 else [1, 1, 1 if connected(fx) else NA, 1, 1]
+
+
+@measure("ap_nx_anneal_valid")
+def _nx_anneal_valid(fx, e):
+    # Every move keeps a tour a permutation of the nodes; connected fixtures
+    # with three or more nodes give four valid tours.
+    if fx.n < 3 or not connected(fx):
+        return [NA]         # no tour
+    return [1, 1, 1, 1]
 
 
 
@@ -404,7 +412,7 @@ def _twmd_valid(fx, e):
     # Elimination orderings give tree decompositions (Bodlaender and Koster
     # 2010): every node and edge lies in a bag, the bags holding a node form
     # a subtree, and the width is the largest bag less one.
-    return [1, 1, 1]
+    return [1, 1, 1] if fx.n else None
 
 
 def _rows(values):
@@ -413,6 +421,25 @@ def _rows(values):
 
 def version() -> str:
     return DEFINITION_VERSION
+
+
+# The entries below carry NetworkX's own choices; here only where there is none to make (forced.py).
+
+@measure("ap_nx_ramsey")
+def _ramsey_forced(fx, e):
+    """One node: each of the sets and the one clique is that node, and the bound is 1."""
+    if fx.n != 1:
+        raise forced.Open("which clique and which independent set is kept is open")
+    return [1, 0] * 3 + [1, 1, 0] + [1, 0] * 2 + [1]
+
+
+@measure("ap_tw_min_degree")
+def _min_degree_forced(fx, e):
+    """A complete graph has one tree decomposition without a bag inside another: all nodes in one bag."""
+    if not forced.complete(forced.simple(fx.n, fx.src, fx.tgt)):
+        raise forced.Open("the order of the bags is open")
+    return [(fx.n - 1,), tuple(range(fx.n))]
+
 
 
 def cell(variant, v, fx):

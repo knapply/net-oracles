@@ -3,8 +3,8 @@
 networks (`ego_graph`) and two-mode networks (the `bipartite` module).
 
 Ego measures use the simple graph (parallel edges collapsed, self-loops
-dropped), as the candidate does. Undefined values are written as -1, as the
-candidate adapter does.
+dropped), as the entry does. Undefined values are written as -1, as the
+entry adapter does.
 
     python3 oracles/twomode_networkx_oracle.py
 """
@@ -48,7 +48,11 @@ def weighted_graph(fx):
     g = nx.Graph()
     g.add_nodes_from(range(fx.n))
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        g.add_edge(a, b, weight=fx.weights[i] if fx.weighted else 1.0)
+        w = fx.weights[i] if fx.weighted else 1.0
+        if g.has_edge(a, b):
+            g[a][b]["weight"] += w  # NetworkX's bipartite functions take a simple graph: parallel edges add
+        else:
+            g.add_edge(a, b, weight=w)
     return g
 
 
@@ -116,9 +120,9 @@ def numpy_projection(g, first, second, onto_second, weight, loops=False):
             norm = np.sqrt(a.sum(axis=1))
             m = shared / np.outer(norm, norm)
         elif weight == "covariance":
-            m = np.cov(a)
+            m = np.atleast_2d(np.cov(a))        # of one row numpy gives a number, not a matrix
         else:
-            m = np.corrcoef(a)
+            m = np.atleast_2d(np.corrcoef(a))
     out = []
     for i in range(len(rows)):
         for j in range(i if loops else i + 1, len(rows)):
@@ -180,7 +184,11 @@ def twomode_values(fx, types, e):
             g, first, normalized=e.get("unreachable") == "wasserman_faust")
     elif measure == "betweenness":
         if e.get("normalized", True):
-            d = bipartite.betweenness_centrality(g, first)
+            try:
+                d = bipartite.betweenness_centrality(g, first)
+            except ZeroDivisionError:
+                raise unit.Refused("the normalization divides by the largest betweenness a node of the mode "
+                                   "can have, which is 0 when the other mode has one node or none") from None
         else:
             d = nx.betweenness_centrality(g, normalized=False)
     else:

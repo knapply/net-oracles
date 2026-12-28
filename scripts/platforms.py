@@ -18,8 +18,8 @@ platform answers beyond that is recorded here as data, with its size and its rea
 `retry` (the platforms-retry workflow, when a platforms run ends) reruns the failed and cancelled
 jobs of a failed run, and the jobs that need them, when one of its jobs never had a machine (GitHub's
 message in the job's annotations: macOS arm64 runners are short at times, and a job that waits
-too long is cancelled before its first step), at most up to attempt 3. A run that failed on its
-own is left as it is.
+too long is cancelled before its first step), at most up to attempt MAX_ATTEMPTS. A run that
+failed on its own is left as it is.
 
 Sets (one CI job each per platform): base-a and base-b (the first and second half of base-1..4: the
 main interpreter; one job ran 5 h 45 min on Windows in run 50511720460 and was stopped at the job
@@ -587,7 +587,11 @@ INFRA_MESSAGES = (
     "The runner has received a shutdown signal",
     "lost communication with the server",
 )
-MAX_ATTEMPTS = 3
+# Three attempts were too few: run 51301722316 (main, 23 December 2026) had five macOS jobs without
+# a machine in attempt 1, two in attempt 2 and the same two (base-a, graph-tool) in attempt 3, so
+# its differences job failed on "no collected results" with nothing of the repository's at fault.
+# A rerun repeats only the jobs that had no machine; the others keep their artifacts.
+MAX_ATTEMPTS = 6
 
 
 def infra_jobs(jobs: list[dict], annotations: dict[int, list[dict]]) -> list[str]:

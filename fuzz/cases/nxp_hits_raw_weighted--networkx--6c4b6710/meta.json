@@ -1,0 +1,15 @@
+{
+  "n": 101,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "fractional_weights",
+    "loops",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case nxp_hits_raw_weighted--networkx--6c4b6710"
+}

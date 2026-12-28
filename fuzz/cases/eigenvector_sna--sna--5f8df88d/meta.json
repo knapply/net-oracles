@@ -1,0 +1,15 @@
+{
+  "n": 4,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "fractional_weights",
+    "onemode",
+    "periodic",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case eigenvector_sna--sna--5f8df88d"
+}

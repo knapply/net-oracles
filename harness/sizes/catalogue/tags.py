@@ -14,7 +14,37 @@ against a stated threshold far from the values met in practice).
 """
 from __future__ import annotations
 
+import math
 from collections import Counter, deque
+from fractions import Fraction
+
+
+def closes_negative_cycle(n: int, edges: list[tuple[int, int]], directed: bool, weights: list[float]) -> bool:
+    """Whether a walk between two different nodes can pass a cycle of negative length, the weights taken as
+    lengths, in exact arithmetic (Bellman and Ford's relaxation from every node at once)."""
+    if not any(float(w) < 0 for w in weights):
+        return False
+    exact = [Fraction(w) for w in weights]
+    unit = math.lcm(*{w.denominator for w in exact})
+    least: dict[tuple[int, int], int] = {}
+    for (a, b), w in zip(edges, exact):
+        x = int(w * unit)
+        for arc in ((a, b),) if directed else ((a, b), (b, a)):
+            least[arc] = min(x, least.get(arc, x))
+    joined = {v for a, b in least if a != b for v in (a, b)}
+    for (a, b), x in least.items():         # a loop below 0, or there and back
+        if x + (0 if a == b else least.get((b, a), -x)) < 0 and a in joined:
+            return True
+    d = [0] * n
+    for _ in range(n):
+        nearer = False
+        for (a, b), x in least.items():
+            if a != b and d[a] + x < d[b]:
+                d[b], nearer = d[a] + x, True
+        if not nearer:
+            return False
+    return True
+
 
 def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
                    weights: list[float] | None, types: list[int] | None) -> set[str]:
@@ -26,6 +56,12 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
     weighted, integer_weights, fractional_weights, negative_weights,
     zero_weights       weights given; all whole numbers; some not a whole
                        number; some < 0; some == 0
+    negative_cycle     with the weights as lengths, a walk between two different
+                       nodes can pass a cycle of negative length, so that they
+                       have no shortest distance: an undirected edge below 0
+                       (walked along it and back), a loop below 0 on a node
+                       with an edge to another one, or a directed cycle whose
+                       lengths add up to less than 0 (closes_negative_cycle)
     loops, multi_edges self-loops; parallel edges (same direction if directed)
     disconnected       more than one weak component (n > 0)
     not_strongly_connected  directed, n > 0, not strongly connected
@@ -36,6 +72,12 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
                        direction and loops): no connected triple
     bipartite          no self-loop and no odd cycle ignoring direction
                        (n > 0)
+    complete           n >= 3 and every pair of distinct nodes joined (every
+                       ordered pair when directed)
+    periodic           directed, n > 1, strongly connected, and with the
+                       self-loops left out the cycle lengths have a common
+                       divisor above 1: that many eigenvalues share the
+                       largest modulus, so plain power iteration alternates
     symmetric_nodes    colour refinement (1-dimensional Weisfeiler-Leman on
                        the multigraph: loops, out- and in-neighbour colours
                        with multiplicity; weights ignored), on the graph or,
@@ -61,6 +103,8 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
             tags.add("negative_weights")
         if any(float(w) == 0 for w in weights):
             tags.add("zero_weights")
+        if closes_negative_cycle(n, edges, directed, weights):
+            tags.add("negative_cycle")
     tags.add("twomode" if types is not None else "onemode")
     if n == 0:
         tags.add("null_graph")
@@ -97,10 +141,14 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
                 pred[b].add(a)
             if not (_reaches_all(n, succ) and _reaches_all(n, pred)):
                 tags.add("not_strongly_connected")
+            elif n > 1 and _period(n, succ) > 1:
+                tags.add("periodic")
         if "loops" not in tags and _two_colourable(n, nbrs):
             tags.add("bipartite")
     if all(len(s) <= 1 for s in nbrs):
         tags.add("no_two_paths")
+    if n >= 3 and len({k for k in keys if k[0] != k[1]}) == (n * (n - 1) if directed else n * (n - 1) // 2):
+        tags.add("complete")
     if _refinement_ties(n, edges, directed) or (directed and _refinement_ties(n, edges, False)):
         tags.add("symmetric_nodes")
     return tags
@@ -134,6 +182,21 @@ def _reaches_all(n: int, adj) -> bool:
                 seen[u] = True
                 stack.append(u)
     return all(seen)
+
+
+def _period(n: int, succ) -> int:
+    """The greatest common divisor of the cycle lengths of a strongly connected digraph: of
+    level(u) + 1 - level(v) over its arcs u -> v but the self-loops, the
+    levels a breadth-first search gives."""
+    level = [-1] * n
+    level[0] = 0
+    queue = [0]
+    for v in queue:
+        for u in succ[v]:
+            if level[u] < 0:
+                level[u] = level[v] + 1
+                queue.append(u)
+    return math.gcd(*(level[v] + 1 - level[u] for v in range(n) for u in succ[v] if u != v))
 
 
 def _two_colourable(n: int, nbrs) -> bool:
@@ -449,7 +512,8 @@ def tags(g, tier: str | None = None) -> list[str]:
 
 
 TAG_NAMES = set(COVERAGE) | {
-    "weighted", "integer_weights", "fractional_weights", "negative_weights", "zero_weights",
+    "weighted", "integer_weights", "fractional_weights", "negative_weights", "negative_cycle",
+    "zero_weights",
     "loops", "multi_edges", "disconnected", "not_strongly_connected", "null_graph", "one_node",
     "two_nodes", "three_nodes", "edgeless", "isolates", "no_two_paths", "bipartite", "symmetric_nodes",
-    "unsorted_edges", "twomode", "onemode", "size_small", "size_mid", "size_large", "size_xlarge"}
+    "unsorted_edges", "twomode", "onemode", "complete", "periodic", "size_small", "size_mid", "size_large", "size_xlarge"}

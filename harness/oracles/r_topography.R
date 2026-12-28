@@ -6,7 +6,7 @@
 #   Rscript oracles/r_topography.R
 #
 # Requires the igraph, sna, and yaml packages. Run from the repository root.
-# Undefined values (NaN or NA) are written as -1, as the candidate adapter does.
+# Undefined values (NaN or NA) are written as -1, as every oracle script of the area does.
 
 suppressPackageStartupMessages({
   library(igraph)
@@ -54,6 +54,11 @@ fragmentation <- function(g, mode) {
   1 - sum(size * (size - 1)) / (n * (n - 1))
 }
 
+# The network whose ties are strengths, without those of strength 0: a length 1 / 0 is infinite, so no shortest
+# path takes the tie, but igraph counts a path of infinite length as one (betweenness) and its end as reached
+# (closeness).
+strong_ties <- function(g) igraph::delete_edges(g, which(igraph::E(g)$weight == 0))
+
 igraph_values <- function(variant, g, meta) {
   w <- if (meta$weighted) igraph::E(g)$weight else NULL
   quiet <- function(expr) suppressWarnings(expr)
@@ -69,8 +74,10 @@ igraph_values <- function(variant, g, meta) {
     closeness_in = igraph::closeness(g, mode = "in", weights = NA, normalized = TRUE),
     closeness_all = igraph::closeness(g, mode = "all", weights = NA, normalized = TRUE),
     closeness_weighted = igraph::closeness(g, mode = "out", weights = w, normalized = TRUE),
-    closeness_weighted_strength = igraph::closeness(g, mode = "out", weights = 1 / w,
-                                                    normalized = TRUE),
+    closeness_weighted_strength = {
+      s <- strong_ties(g)
+      igraph::closeness(s, mode = "out", weights = 1 / igraph::E(s)$weight, normalized = TRUE)
+    },
     harmonic = igraph::harmonic_centrality(g, mode = "out", weights = NA, normalized = FALSE),
     harmonic_normalized = igraph::harmonic_centrality(g, mode = "out", weights = NA,
                                                       normalized = TRUE),
@@ -96,21 +103,42 @@ igraph_values <- function(variant, g, meta) {
 
 ucinet_closeness <- function(m, meta, out) {
   n <- meta$n
-  if (n < 2) return(NULL)
-  d <- sna::geodist(m, inf.replace = Inf)$gdist
-  if (!out) d <- t(d)
-  longest <- max(c(0, d[is.finite(d)]))
-  d[!is.finite(d)] <- longest + 1
-  diag(d) <- 0
-  (n - 1) / rowSums(d)
+  if (n < 2) return(decline("fewer than two nodes"))
+  if (!out) m <- t(m)
+  d <- sna::geodist(m)$gdist
+  # sna's own replacement of an unreachable distance, and its closeness on those distances
+  d <- sna::geodist(m, inf.replace = max(d[is.finite(d)]) + 1)
+  sna::closeness(m, gmode = "digraph", cmode = "directed", geodist.precomp = d)
+}
+
+# The number of parallel ties of each pair, a self-tie once.
+tie_counts <- function(fx) {
+  counts <- matrix(0, fx$n, fx$n)
+  for (i in seq_along(fx$from)) {
+    a <- fx$from[i] + 1L
+    b <- fx$to[i] + 1L
+    counts[a, b] <- counts[a, b] + 1
+    if (!fx$directed && a != b) counts[b, a] <- counts[b, a] + 1
+  }
+  counts
+}
+
+# Freeman's index over the largest value a network with a tie from every node to itself allowed can
+# have: diag = TRUE of sna's degree, for the scores and for its maximum. The matrix holds the number
+# of ties of each pair, self-ties on the diagonal, which sna adds up.
+sna_degree_in_loops <- function(fx) {
+  sna::centralization(tie_counts(fx), sna::degree, mode = "digraph", diag = TRUE, cmode = "indegree")
 }
 
 sna_values <- function(variant, m, meta) {
   gmode <- if (meta$directed) "digraph" else "graph"
   path_mode <- if (meta$directed) "directed" else "undirected"
   switch(variant,
-    density = sna::gden(m, mode = gmode, diag = FALSE),
     density_simple = sna::gden(m, mode = gmode, diag = FALSE),
+    # one less the share of the pairs that Krackhardt's connectedness finds joined, directions ignored; one less
+    # the density of the pairs that sna finds able to reach each other both ways
+    fragmentation = if (meta$n < 2) NA_real_ else 1 - sna::connectedness(m),
+    fragmentation_strong = 1 - sna::gden(sna::symmetrize(sna::reachability(m), rule = "strong"), diag = FALSE),
     degree_sna = sna::degree(m, gmode = gmode,
                              cmode = if (meta$directed) "freeman" else "indegree"),
     betweenness_networkx = sna::betweenness(m, gmode = gmode, cmode = path_mode),
@@ -125,7 +153,7 @@ sna_values <- function(variant, m, meta) {
       }
       v <- Re(v)
       # sna returns NA where the leading eigenvector is undefined.
-      if (anyNA(v) || all(v == 0)) return(NULL)
+      if (anyNA(v) || all(v == 0)) return(decline("sna gives NA or zeros: no leading eigenvector"))
       if (sum(v) < 0) v <- -v
       v / sqrt(sum(v^2))
     },
@@ -135,14 +163,9 @@ sna_values <- function(variant, m, meta) {
                                                      cmode = path_mode),
     centralization_closeness_sna = sna::centralization(m, sna::closeness, mode = gmode,
                                                        cmode = path_mode),
-    # UCINET's conventions through sna's own functions: out-degree in a digraph,
-    # and closeness centralized over the undirected maximum (n-1)(n-2)/(2n-3),
-    # which sna's closeness(tmaxdev = TRUE) returns for gmode = "graph".
+    # UCINET's convention through sna's own function: the out-degree in a digraph.
     centralization_degree_ucinet = sna::centralization(
       m, sna::degree, mode = gmode, cmode = if (meta$directed) "outdegree" else "indegree"),
-    centralization_closeness_ucinet = sna::centralization(
-      m, sna::closeness, mode = gmode, cmode = path_mode, normalize = FALSE) /
-      sna::closeness(m, gmode = "graph", tmaxdev = TRUE),
     # UCINET's closeness: an unreachable distance counts as the longest
     # finite distance of sna's geodist plus 1.
     closeness_ucinet = ucinet_closeness(m, meta, out = TRUE),
@@ -151,7 +174,7 @@ sna_values <- function(variant, m, meta) {
       s <- pmax(m, t(m))
       diag(s) <- 0
       v <- Re(sna::evcent(s, gmode = "graph", diag = FALSE, use.eigen = TRUE))
-      if (anyNA(v) || all(v == 0)) return(NULL)
+      if (anyNA(v) || all(v == 0)) return(decline("sna gives NA or zeros: no leading eigenvector"))
       if (sum(v) < 0) v <- -v
       v / sqrt(sum(v^2))
     },
@@ -190,4 +213,10 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
              igraph_values(variant, fx$g, fx$meta)
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
-           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m, fx$meta))
+           function(variant, spec, fx) {
+             if (fx$n == 0) return(decline("no nodes"))
+             if (variant == "centralization_degree_in") return(sna_degree_in_loops(fx))
+             if (variant == "density")       # the cells hold the parallel ties, which gden adds up
+               return(sna::gden(tie_counts(fx), mode = if (fx$directed) "digraph" else "graph", diag = FALSE))
+             sna_values(variant, fx$m, fx$meta)
+           })

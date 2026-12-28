@@ -1,6 +1,8 @@
 fixture	variant	error
 complete5_dir	transitivity	IllegalArgumentException: Graph must be undirected
 complete5_dir	coreness_all	IllegalArgumentException: Graph must be undirected
+cut_node_multi	coreness_all	IllegalArgumentException: Graph must be simple
+cut_node_multi	max_cliques	IllegalArgumentException: Graph must be simple
 cycle7_dir	transitivity	IllegalArgumentException: Graph must be undirected
 cycle7_dir	coreness_all	IllegalArgumentException: Graph must be undirected
 empty	transitivity	IllegalArgumentException: Graph must be undirected
@@ -39,5 +41,10 @@ real_small_state_migration	coreness_all	IllegalArgumentException: Graph must be 
 real_small_state_migration	max_cliques	IllegalArgumentException: Graph must be simple
 real_weights_dir	transitivity	IllegalArgumentException: Graph must be undirected
 real_weights_dir	coreness_all	IllegalArgumentException: Graph must be undirected
+repeated_arc_dir	transitivity	IllegalArgumentException: Graph must be undirected
+repeated_arc_dir	coreness_all	IllegalArgumentException: Graph must be undirected
+repeated_arc_dir	max_cliques	IllegalArgumentException: Graph must be simple
+twomode_split	coreness_all	IllegalArgumentException: Graph must be simple
+twomode_split	max_cliques	IllegalArgumentException: Graph must be simple
 weighted_dir	transitivity	IllegalArgumentException: Graph must be undirected
 weighted_dir	coreness_all	IllegalArgumentException: Graph must be undirected

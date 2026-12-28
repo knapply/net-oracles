@@ -3,5 +3,8 @@
  "entry": "eig_adjacency_largest_lanczos",
  "group": "O10",
  "tool": "networkit",
- "unstable": "the eigenvalue 2 cos(pi/30) of a 60-node cycle is repeated and NetworKit's eigensolver gives different results from call to call on the same graph: run locally 40 times (NetworKit 11.3) it returned the repeat 38 times and dropped it twice, so the tools may or may not differ from run to run"
+ "unstable": "the eigenvalue 2 cos(pi/30) of a 60-node cycle is repeated and NetworKit's eigensolver gives different results from call to call on the same graph: run locally 40 times (NetworKit 11.3) it returned the repeat 38 times and dropped it twice, so the tools may or may not differ from run to run",
+ "versions": {
+  "networkit": "networkit 11.3"
+ }
 }

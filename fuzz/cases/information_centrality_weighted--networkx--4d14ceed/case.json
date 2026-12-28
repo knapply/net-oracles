@@ -1,4 +1,7 @@
 {
+ "also": [
+  "cx_cfb_weighted"
+ ],
  "class": "convention",
  "entry": "information_centrality_weighted",
  "group": "C22",

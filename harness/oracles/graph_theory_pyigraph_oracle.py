@@ -3,7 +3,7 @@
 """Golden values from python-igraph (Csardi and Nepusz 2006) for the graph
 theory and combinatorics measures: completeness and cliques, the minimum
 feedback arc set size (exact integer program), diversity, and power-law fits
-(plfit). Inputs and encodings: the candidate's adapter. igraph is run as a
+(plfit). Inputs and encodings: the area's definition oracle. igraph is run as a
 black box.
 
     ~/oracle-envs/pyigraph/bin/python oracles/graph_theory_pyigraph_oracle.py
@@ -23,6 +23,9 @@ except ImportError:  # the tool is not installed here
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import applies  # noqa: E402
 import unit  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cpu_limit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "graph_theory"
@@ -61,13 +64,7 @@ def _clique(fx, e):
 
 @measure("gt_fas_size")
 def _fas(fx, e):
-    # The exact (integer programming) method; the keyword was renamed from
-    # `algo` to `method` between python-igraph releases.
-    g = build(fx)
-    try:
-        return [len(g.feedback_arc_set(method="ip"))]
-    except TypeError:
-        return [len(g.feedback_arc_set(algo="ip"))]
+    return [len(feedback_arcs(fx, "ip"))]      # the exact (integer programming) method
 
 
 def degrees(fx):
@@ -78,29 +75,26 @@ def degrees(fx):
     return d
 
 
-def below_two_edges_undefined(fx, values):
-    """The normalized entropy of fewer than two edge shares is 0 / 0. igraph
-    fills it by convention (1.0 for every node of the unweighted call, 0.0 for
-    one edge of the weighted call, NaN for none); the candidate leaves it NaN, so
-    these nodes carry no igraph value and are written as NaN."""
-    return [float("nan") if d < 2 else float(x) for x, d in zip(values, degrees(fx))]
-
-
 @measure("gt_diversity")
 def _diversity(fx, e):
-    return below_two_edges_undefined(fx, build(fx).diversity(weights=None))
+    return [float(x) for x in build(fx).diversity(weights=None)]
 
 
 @measure("gt_diversity_weighted")
 def _diversity_weighted(fx, e):
-    return below_two_edges_undefined(fx, build(fx).diversity(weights="weight"))
+    return [float(x) for x in build(fx).diversity(weights="weight")]
 
 
 def fit(fx, xmin, method):
     positive = [x for x in degrees(fx) if x >= 1]
-    if len({x for x in positive if x >= max(xmin or 1, 1)}) < 2:
-        return None
-    return ig.power_law_fit(positive, xmin=xmin, method=method)
+    if xmin and not any(x > xmin for x in positive):
+        raise unit.Refused("no degree above the cut-off: the likelihood has no maximum")
+    if not xmin and len(set(positive)) < 2:
+        raise unit.Refused("no cut-off with two distinct degrees in its tail")
+    try:
+        return ig.power_law_fit(positive, xmin=xmin, method=method)
+    except ig.InternalError as exc:
+        raise unit.Refused(f"igraph: {exc}") from exc
 
 
 def plfit_runner(attribute):
@@ -108,13 +102,13 @@ def plfit_runner(attribute):
         xmin = e.get("xmin")
         method = "discrete" if e.get("discrete", True) else "continuous"
         result = fit(fx, float(xmin) if xmin else None, method)
-        return [-1] if result is None else [float(getattr(result, attribute))]
+        return [float(getattr(result, attribute))]
     return run
 
 
 # igraph applies the finite-size correction alpha (n - 1) / n + 1 / n when the data
 # vector has fewer than 50 entries, so alpha and the log-likelihood are compared
-# with the candidate's `small_sample_below: 50` variants.
+# with the entry's `small_sample_below: 50` variants.
 measure("gt_plfit_alpha_small", "gt_plfit_alpha_continuous_small")(plfit_runner("alpha"))
 measure("gt_plfit_loglik_small")(plfit_runner("L"))
 measure("gt_plfit_distance")(plfit_runner("D"))
@@ -138,23 +132,29 @@ def acyclic_without(fx, nodes=(), edge_ids=()):
 
 @measure("gt_fvs_size")
 def _fvs_size(fx, e):
-    return [len(build(fx).feedback_vertex_set())]
+    return [len(feedback_vertices(fx))]
 
 
 @measure("gt_fvs_valid")
 def _fvs_valid(fx, e):
     """1 when removing igraph's minimum feedback vertex set leaves no cycle and its members are
     distinct: the property the entry asks of the candidate's set, checked on igraph's."""
-    fvs = build(fx).feedback_vertex_set()
+    fvs = feedback_vertices(fx)
     return [int(len(set(fvs)) == len(fvs) and acyclic_without(fx, nodes=fvs))]
 
 
+def feedback_vertices(fx):
+    return cpu_limit.held(lambda: build(fx).feedback_vertex_set(), "feedback_vertex_set", fx.name)
+
+
 def feedback_arcs(fx, method):
-    g = build(fx)
-    try:
-        return g.feedback_arc_set(method=method)
-    except TypeError:
-        return g.feedback_arc_set(algo=method)
+    def call():
+        g = build(fx)
+        try:                    # the keyword was renamed from `algo` between python-igraph releases
+            return g.feedback_arc_set(method=method)
+        except TypeError:
+            return g.feedback_arc_set(algo=method)
+    return cpu_limit.held(call, "feedback_arc_set's integer program", fx.name) if method == "ip" else call()
 
 
 @measure("gt_fas_valid")
@@ -176,8 +176,8 @@ def _fas_eades_valid(fx, e):
 def _fas_eades_bound(fx, e):
     """1 when igraph's Eades-Lin-Smyth set on the simple digraph without 2-cycles (loops
     dropped; of each antiparallel pair the arc from the smaller node kept) has at most
-    m / 2 - n / 6 arcs (Eades, Lin and Smyth 1993), or is empty: the bound is stated for
-    connected digraphs, and on an edgeless one it is negative while nothing needs removing."""
+    m / 2 - n / 6 arcs (Eades, Lin and Smyth 1993), n the nodes with an arc: the bound is proved
+    for connected digraphs with arcs and holds in each weak component (the manifest entry)."""
     pairs = {(a, b) for a, b in zip(fx.src, fx.tgt) if a != b}
     arcs = sorted((a, b) for a, b in pairs if (b, a) not in pairs or a < b)
     g = ig.Graph(n=fx.n, edges=arcs, directed=True)
@@ -185,7 +185,8 @@ def _fas_eades_bound(fx, e):
         fas = g.feedback_arc_set(method="eades")
     except TypeError:
         fas = g.feedback_arc_set(algo="eades")
-    return [int(len(fas) <= len(arcs) / 2 - fx.n / 6 + 1e-12 or not fas)]
+    held = len({v for a in arcs for v in a})
+    return [int(len(fas) <= len(arcs) / 2 - held / 6 + 1e-12)]
 
 
 def version() -> str:

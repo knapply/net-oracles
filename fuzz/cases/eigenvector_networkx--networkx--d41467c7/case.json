@@ -2,5 +2,9 @@
  "class": "oracle_bug",
  "entry": "eigenvector_networkx",
  "group": "O20",
- "tool": "networkx"
+ "tool": "networkx",
+ "unstable": "NetworkX's answer is not reproducible: ARPACK's eigs(k = 1) starts from a random vector, and on this period-99 digraph the same call returns a complex eigenvalue's vector (the O20 defect), the Perron vector, or no convergence (no value) from call to call (O20); push fuzz run 51336142280 met the Perron vector, run 51325748499 the defect",
+ "versions": {
+  "networkx": "networkx 3.7"
+ }
 }

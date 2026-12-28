@@ -28,7 +28,9 @@ class Records(unittest.TestCase):
         bad = []
         for p in sorted(ro.HASHES.glob("*.json")):
             s = ro.ORACLES / p.name[:-5]
-            if s.exists() and p.read_text() != ro.record_text(json.loads(p.read_text())["inputs"], ro.declared_oracles(s)):
+            rec = json.loads(p.read_text())
+            # a record without `parts` is older than them: scripts/provenance.py check names it as waiting for an update
+            if s.exists() and "parts" in rec and p.read_text() != ro.record_text(rec["inputs"], ro.declared_oracles(s), rec):
                 bad.append(p.name)
         self.assertEqual(bad, [])
 

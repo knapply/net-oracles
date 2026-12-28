@@ -15,7 +15,7 @@ A pack is cut from the tree of harness/ at one commit, read from git objects
         PACK.json         schema, version, harness commit, tree digest, tool
                           versions, counts
         FILES.sha256      sha256 of every other file of the archive
-        fixtures/ fixtures-extra/ manifest/ golden/ golden-sized/
+        fixtures/ fixtures-extra/ manifest/ golden/ golden-sized/ provenance/
                           byte for byte the files of harness/ at the commit,
                           at the same relative paths
         rows.tsv          one line per (fixture, entry, oracle) of the small
@@ -28,7 +28,10 @@ A pack is cut from the tree of harness/ at one commit, read from git objects
     runner-TAG.tar.zst    from 2026.12.2 on: runner/ (judge, planner, executor,
                           selftest, adapters, catalog, tests) and
                           examples/candidate-networkx/ at the same commit, at
-                          their repository paths (no __pycache__), with
+                          their repository paths (no __pycache__), and the
+                          files of the commit's runner/asset_files.txt: what
+                          the runner reads outside runner/ (a commit without
+                          that list has none), with
                           RUNNER.json and FILES.sha256; extracted, it runs
                           `python3 -m runner selftest` and the example.
                           PACK.json names it (runner_asset) and records its
@@ -50,13 +53,18 @@ covers it (an oracle `base/variant` only on its `only_on` fixtures). Classes:
 `undefined_when`, or outside a plain oracle's `only_on`), `documented` (a
 convention difference: `differs_when` tags of the fixture, `differs_on`,
 `pending_on`), `bound` (compare mode `ge` or `le`: one-sided), `value`
-otherwise. A row id is FIXTURE/ENTRY/ORACLE. A candidate's plan is the rows
+otherwise. From 2026.12.6 on `build` refuses, and `verify` fails, a pack in which
+a `value`, `bound` or `documented` row has no golden file: such a row claims a
+comparison nobody can make. A row over the oracle's declared `size_limit` on a
+real small network is not a row of these packs, as the runner plans none. Earlier
+packs keep their rows and bytes. A row id is FIXTURE/ENTRY/ORACLE. A candidate's plan is the rows
 whose entry it implements.
 
 Sized assets. `sized` builds sized-TIER-TAG.tar.zst from a commit whose harness/
 has sizes/gen.py: the fixtures of the tier that gen.py generates (seeded), built
 by that commit's own generator in a scratch directory, with the commit's
-golden-sized/ packs of those fixtures, manifest/ and sizes/limits.yaml, at their
+golden-sized/ packs of those fixtures and their lines of provenance/ (the sha256, run and
+machine of each: scripts/provenance.py), manifest/ and sizes/limits.yaml, at their
 harness/ paths, plus SIZED.json (schema, kind "sized", tier, version, harness
 commit, fixture names, generator sha256) and FILES.sha256; written like the other
 archives, so two builds give the same bytes. With `--sources DIR` (verified copies
@@ -88,12 +96,18 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from runner import declared, scaled  # noqa: E402
+from runner.sized import over_size_limit  # noqa: E402
+
 SOURCES = ROOT / "packs" / "sources.toml"
 PACK_SCHEMA = 1
 ZSTD_LEVEL = 19
 RUNNER_FROM = (2026, 12, 2)
+COMPLETE_FROM = (2026, 12, 6)
 RUNNER_PATHS = ("runner", "examples/candidate-networkx")
-PACK_DIRS = ("fixtures", "fixtures-extra", "manifest", "golden", "golden-sized")
+BESIDE = "runner/asset_files.txt"        # the commit's own list, so that the asset of an earlier commit keeps its bytes
+PACK_DIRS = ("fixtures", "fixtures-extra", "manifest", "golden", "golden-sized", "provenance")
 CLASSES = ("value", "bound", "documented", "undefined")
 
 
@@ -127,6 +141,14 @@ def has_runner(tag: str) -> bool:
     return k is not None and k >= RUNNER_FROM
 
 
+def is_complete(tag: str) -> bool:
+    """A pack of this version holds a reference output for every row it claims to compare (2026.12.6
+    and later). A tag that is no version is never released: the `reproduce` job of the oracles workflow
+    builds such packs to compare them, and reports a lost output itself."""
+    k = version_key(tag)
+    return k is not None and k >= COMPLETE_FROM
+
+
 def tree_files(commit: str, paths: tuple[str, ...]) -> dict[str, tuple[bytes, bool]]:
     """{repository path: (bytes, executable)} of the files under `paths` at the commit,
     __pycache__ and compiled files left out."""
@@ -142,12 +164,24 @@ def tree_files(commit: str, paths: tuple[str, ...]) -> dict[str, tuple[bytes, bo
     return out
 
 
-def runner_tree(commit: str) -> dict[str, tuple[bytes, bool]]:
-    """The files of the runner asset at the commit; every path of RUNNER_PATHS must exist there."""
+def runner_paths(commit: str) -> tuple[str, ...]:
+    """RUNNER_PATHS and the files that the commit's runner reads outside runner/."""
     try:
-        files = tree_files(commit, RUNNER_PATHS)
+        text = git("show", f"{commit}:{BESIDE}")
     except subprocess.CalledProcessError:
+        return RUNNER_PATHS
+    return (*RUNNER_PATHS, *(ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#")))
+
+
+def runner_tree(commit: str) -> dict[str, tuple[bytes, bool]]:
+    """The files of the runner asset at the commit; every one of runner_paths must exist there."""
+    paths = runner_paths(commit)
+    try:
+        files = tree_files(commit, paths)
+    except subprocess.CalledProcessError as e:
         files = {}
+        if (missing := [p for p in paths[len(RUNNER_PATHS):] if p in e.stderr.decode()]):
+            sys.exit(f"{commit}: {BESIDE} names {', '.join(missing)}, which the commit does not have")
     for p in RUNNER_PATHS:
         if not any(k.startswith(p + "/") for k in files):
             sys.exit(f"{commit}: no {p}/ tree (a pack from {'.'.join(map(str, RUNNER_FROM))} on carries it)")
@@ -211,9 +245,10 @@ def applies(spec: dict, meta: dict) -> bool:
 def manifest(files: dict[str, bytes]) -> list[tuple[str, str, dict]]:
     """[(file, entry, spec)] in file order; an entry key appears once."""
     import yaml
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)      # the same values, ten times as fast
     out, seen = [], set()
     for rel in sorted(p for p in files if p.startswith("manifest/") and p.endswith(".yaml")):
-        for key, spec in (yaml.safe_load(files[rel]) or {}).items():
+        for key, spec in (yaml.load(files[rel], Loader=loader) or {}).items():
             if key in seen:
                 sys.exit(f"manifest entry {key!r} defined twice")
             seen.add(key)
@@ -230,7 +265,50 @@ def fixtures(files: dict[str, bytes]) -> dict[str, dict]:
     return out
 
 
-def rows(files: dict[str, bytes]) -> list[dict]:
+def over_limit(files: dict[str, bytes], gid: str, meta: dict, oracle_spec: dict) -> bool:
+    """The oracle's `size_limit` keeps it off this real small network (harness/common.py size_skip): the
+    runner plans no row there (runner/verify.py)."""
+    limit = oracle_spec.get("size_limit")
+    if not limit or not gid.startswith("real_small_"):
+        return False
+    m = len(files[f"fixtures/{gid}/edges.csv"].splitlines()) - 1         # edge rows, below the header
+    return over_size_limit(limit, meta["n"], m)
+
+
+def unreferenced(rs: list[dict]) -> list[str]:
+    """The ids of the rows that claim a comparison (value, bound, documented) and have no reference output."""
+    return [r["id"] for r in rs if r["class"] != "undefined" and r["golden"] == "-"]
+
+
+def unreferenced_problem(rs: list[dict]) -> str | None:
+    bad = unreferenced(rs)
+    if not bad:
+        return None
+    return (f"{len(bad)} value, bound or documented rows have no reference output: {', '.join(bad[:10])}"
+            + (", ..." if len(bad) > 10 else "")
+            + " (write the output, or declare the row undefined in the manifest with its reason)")
+
+
+def golden_values(files: dict[str, bytes], path: str, lines=None) -> list | None:
+    """The lines of a reference output, those of `lines` alone where its block names some; None where its cells are refused."""
+    from runner import cells, references as refs
+    fmt = int(files["golden/FORMAT"].decode()) if "golden/FORMAT" in files else 1
+    try:
+        values = cells.parse_text(files[path].decode(), fmt)
+    except cells.CellError:
+        return None
+    return values if lines is None else refs.lines_of(values, lines)
+
+
+def edge_weights(files: dict[str, bytes], gid: str) -> list[float]:
+    """The weights of a network of the pack, none where it has none."""
+    head, *rows_ = files[f"fixtures/{gid}/edges.csv"].decode().split()
+    return [float(x.split(",")[2]) for x in rows_] if head.endswith(",weight") else []
+
+
+def rows(files: dict[str, bytes], complete: bool = False) -> list[dict]:
+    """The rows of the manifest on the fixtures. `complete`, for packs from 2026.12.6 on: without those an
+    oracle's `size_limit` keeps it from running."""
     fx = fixtures(files)
     out = []
     for _f, key, spec in manifest(files):
@@ -245,13 +323,15 @@ def rows(files: dict[str, bytes]) -> list[dict]:
                 o = o or {}
                 if "/" in oracle and gid not in o.get("only_on", []):
                     continue
+                if complete and over_limit(files, gid, meta, o):
+                    continue
                 omode = o.get("compare", mode)
                 otol = o.get("tolerance", tol)
                 if (gid in o.get("undefined_on", []) or tags & set(o.get("undefined_when", []))
                         or ("only_on" in o and gid not in o["only_on"])):
                     klass = "undefined"
                 elif (gid in o.get("pending_on", []) or gid in o.get("differs_on", [])
-                      or tags & set(o.get("differs_when", []))):
+                      or tags & declared.difference_tags(o, gid)):
                     klass = "documented"
                 elif omode in ("ge", "le"):
                     klass = "bound"
@@ -264,8 +344,11 @@ def rows(files: dict[str, bytes]) -> list[dict]:
                     flags.append("lines=" + ",".join(str(i) for i in o["lines"]))
                 src, var = golden_source(oracle, key)
                 gpath = f"golden/{src}/{gid}/{var}.csv"
+                size = 1.0
+                if spec.get("scaled") and gpath in files:
+                    size = scaled.size(spec, golden_values(files, gpath, o.get("lines")), lambda gid=gid: edge_weights(files, gid))
                 out.append({"id": f"{gid}/{key}/{oracle}", "fixture": gid, "entry": key, "oracle": oracle,
-                            "compare": omode, "rel": float(otol.get("rel", 0)), "abs": float(otol.get("abs", 0)),
+                            "compare": omode, "rel": float(otol.get("rel", 0)), "abs": float(otol.get("abs", 0)) * size,
                             "class": klass, "flags": ";".join(flags) or "-",
                             "golden": gpath if gpath in files else "-",
                             "golden_sha256": sha(files[gpath]) if gpath in files else "-"})
@@ -350,8 +433,11 @@ def build(tag: str, commit: str, out: Path) -> dict:
     mtime = int(git("show", "-s", "--format=%ct", commit))
     pack = {k: v for k, v in files.items() if k.split("/")[0] in PACK_DIRS}
     rest = {k: v for k, v in files.items() if k not in pack}
-    rs = rows(files)
-    counts = {"files": {d: sum(1 for k in pack if k.split("/")[0] == d) for d in PACK_DIRS},
+    rs = rows(files, is_complete(tag))
+    if is_complete(tag) and (why := unreferenced_problem(rs)):
+        sys.exit(f"{tag} refused: at {commit} {why}")
+    counts = {"files": {d: sum(1 for k in pack if k.split("/")[0] == d) for d in PACK_DIRS
+                        if d != "provenance" or any(k.startswith("provenance/") for k in pack)},    # older commits: none
               "fixtures": len({r["fixture"] for r in rs}), "entries": len({r["entry"] for r in rs}),
               "rows": len(rs), "rows_by_class": {c: sum(1 for r in rs if r["class"] == c) for c in CLASSES},
               "rows_with_golden": sum(1 for r in rs if r["golden"] != "-")}
@@ -372,7 +458,7 @@ def build(tag: str, commit: str, out: Path) -> dict:
         rtree = runner_tree(commit)
         run = {k: v[0] for k, v in rtree.items()}
         rmeta = {"schema": PACK_SCHEMA, "kind": "runner", "version": tag, "source_commit": commit,
-                 "paths": list(RUNNER_PATHS), "refpack_asset": f"refpack-{tag}.tar.zst",
+                 "paths": list(runner_paths(commit)), "refpack_asset": f"refpack-{tag}.tar.zst",
                  "files": len(run), "files_sha256": sha(files_sha256(run))}
         run["RUNNER.json"] = (json.dumps(rmeta, indent=1, sort_keys=True) + "\n").encode()
         run["FILES.sha256"] = files_sha256(run)
@@ -427,6 +513,21 @@ def real_pack_problem(tree: dict, name: str, want: str) -> str | None:
         if have != want:
             return f"{rel} was computed on {have!r}, not the pinned file {want}"
     return None
+
+
+def sized_provenance(tree: dict[str, bytes], names: list[str]) -> dict[str, bytes]:
+    """The lines of harness/provenance for the sized packs of these networks, and the runs they name
+    (a commit before the listing has none)."""
+    out, runs = {}, set()
+    for rel, data in tree.items():
+        if rel.startswith("provenance/golden-sized/"):
+            head, *lines = data.decode().splitlines()
+            lines = [ln for ln in lines if ln.split("\t")[0].removesuffix(".json.gz") in names]
+            runs |= {k.split("/")[0] for ln in lines for k in ln.split("\t")[2:]}
+            if lines:
+                out[rel] = "\n".join([head, *lines, ""]).encode()
+    out.update({rel: tree[rel] for rel in (f"provenance/runs/{r}.json" for r in sorted(runs)) if rel in tree})
+    return out
 
 
 def sized_build(tag: str, commit: str, tier: str, out: Path, sources: Path | None = None) -> dict:
@@ -494,6 +595,7 @@ def sized_build(tag: str, commit: str, tier: str, out: Path, sources: Path | Non
             files[rel] = data
         elif p[0] == "golden-sized" and len(p) == 3 and p[2].removesuffix(".json.gz") in allnames:
             files[rel] = data
+    files.update(sized_provenance({k: v[0] for k, v in tree.items()}, allnames))
     meta = {"schema": 1, "kind": "sized", "tier": tier, "version": tag, "harness_commit": commit,
             "fixtures": allnames, "generator_sha256": sha(tree["sizes/gen.py"][0]),
             "counts": {"fixtures": len(allnames),
@@ -558,8 +660,12 @@ def verify(pack_path: Path, commit: str | None) -> int:
         errs.append(f"tree digest {tree_digest(tree)} differs from PACK.json's {meta['tree_digest']}")
     if json.loads(har["HARNESS.json"])["tree_digest"] != meta["tree_digest"]:
         errs.append("HARNESS.json and PACK.json record different tree digests")
-    if rows_tsv(rows(tree)) != pack["rows.tsv"] or expect_toml(rows(tree)) != pack["expect.toml"]:
+    complete = is_complete(meta["version"])
+    rs = rows(tree, complete)
+    if rows_tsv(rs) != pack["rows.tsv"] or expect_toml(rs) != pack["expect.toml"]:
         errs.append("rows.tsv or expect.toml does not follow from the manifest and fixtures of the pack")
+    if complete and (why := unreferenced_problem(rs)):
+        errs.append(why)
     commit = commit or meta["harness_commit"]
     if commit != meta["harness_commit"]:
         errs.append(f"pack is of {meta['harness_commit']}, expected {commit}")
@@ -607,8 +713,10 @@ def verify_runner(pack_path: Path, meta: dict, commit: str, have_commit: bool) -
         rmeta = json.loads(run["RUNNER.json"])
     except (KeyError, ValueError):
         return errs + ["runner: no readable RUNNER.json"]
+    beside = run.get(BESIDE, b"").decode().splitlines()
+    paths = (*RUNNER_PATHS, *(ln for ln in beside if ln.strip() and not ln.startswith("#")))
     want = {"schema": PACK_SCHEMA, "kind": "runner", "version": version, "source_commit": meta.get("harness_commit"),
-            "paths": list(RUNNER_PATHS), "refpack_asset": pack_path.name}
+            "paths": list(paths), "refpack_asset": pack_path.name}
     for k, v in want.items():
         if rmeta.get(k) != v:
             errs.append(f"RUNNER.json: {k} {rmeta.get(k)!r}, expected {v!r}")
@@ -616,20 +724,20 @@ def verify_runner(pack_path: Path, meta: dict, commit: str, have_commit: bool) -
     if rmeta.get("files") != len(tree) or rmeta.get("files_sha256") != sha(files_sha256(tree)):
         errs.append("RUNNER.json: files or files_sha256 do not follow from the archive")
     for p in sorted(tree):
-        if not any(p.startswith(r + "/") for r in RUNNER_PATHS) or "__pycache__" in p.split("/"):
+        if not any(p == r or p.startswith(r + "/") for r in paths) or "__pycache__" in p.split("/"):
             errs.append(f"runner: unexpected file {p}")
     if have_commit:
         try:
-            git_tree = {k: v[0] for k, v in tree_files(commit, RUNNER_PATHS).items()}
+            git_tree = {k: v[0] for k, v in tree_files(commit, runner_paths(commit)).items()}
         except subprocess.CalledProcessError:
-            return errs + [f"runner: {commit} has no {', '.join(RUNNER_PATHS)}"]
+            return errs + [f"runner: {commit} has no {', '.join(paths)}"]
         for p in sorted(set(git_tree) ^ set(tree)):
             errs.append(f"runner: {p}: {'missing from the archive' if p in git_tree else 'not in the commit'}")
         for p in sorted(set(git_tree) & set(tree)):
             if sha(git_tree[p]) != sha(tree[p]):
                 errs.append(f"runner: {p}: sha256 differs from the commit's file")
         if not set(git_tree) ^ set(tree):
-            print(f"{len(git_tree)} files of {', '.join(RUNNER_PATHS)} at {commit[:12]} in the runner asset")
+            print(f"{len(git_tree)} files of {', '.join(paths)} at {commit[:12]} in the runner asset")
     return errs
 
 

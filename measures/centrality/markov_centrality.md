@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-Markov centrality. Entries grouped here: Markovcent.
+
 
 *Definition partly written:* The exact weighting of the first-passage times is not stated in the documentation read.
 
@@ -36,19 +36,24 @@ Markov centrality. Entries grouped here: Markovcent.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [white2003algorithms](../../references.html#white2003algorithms) White, S.; Smyth, P. (2003) Algorithms for Estimating Relative Importance in Networks. *Proceedings of the Ninth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 266–275.
+- [cornish2014santa](../../references.html#cornish2014santa) Cornish, A.J.; Markowetz, F. (2014) SANTA: Quantifying the Functional Content of Molecular Networks. *PLOS Computational Biology*, 10(9), e1003808. doi:10.1371/journal.pcbi.1003808
+
 ## Markovcent {#cat_markovcent}
 
 Measure id: `cat_markovcent`. Original family: Centrality.
 
-**Definition.** Markovcent.
+<p><strong>Definition.</strong> The formula above (the implementation takes its code from the SANTA package).</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: listed in the tool's public API listing; no comparison set up for this measure yet. <a href="#why-cat_markovcent-centiserve">details</a></td><td><code>markovcent</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_markovcent-centiserve">details</a></td><td><code>markovcent</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_markovcent-centiserve"></a>**[centiserve](../../tools/centiserve.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. centiserve 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (R package centiserve: exported functions and help titles); API names: markovcent.
+- <a id="why-cat_markovcent-centiserve"></a>**[centiserve](../../tools/centiserve.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. centiserve 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package centiserve: exported functions and help titles.
 
 **Tools cited:** [jalili2015centiserver](../../references.html#jalili2015centiserver)
 {% endraw %}

@@ -1,0 +1,139 @@
+# Known answers: CONCOR with missing correlations kept missing, on networks where no correlation exists. Format: answers/README.md.
+
+[family]
+id = "concor_missing_unsplit"
+title = "CONCOR under the missing-correlation rule on networks it cannot split: no ties, one node, complete"
+area = "positions"
+measure = "concor_missing, concor_missing_depth2 (positions.yaml), compared as partitions"
+covers = ["directed", "undirected", "self-loops ignored", "isolates", "structurally equivalent nodes", "correlations that do not exist"]
+source = """Breiger, Boorman and Arabie (1975), An algorithm for clustering relational data with applications
+to social network analysis and comparison with multidimensional scaling, Journal of Mathematical
+Psychology 12: repeated correlation of the profiles until the entries are +1 or -1, then a split by sign.
+The paper does not treat a correlation that does not exist; the rule here (positions.yaml, concor_missing)
+keeps it missing, sets the isolates apart in one block and leaves whole a block none of whose correlations
+exists, as the documentation of the concorR package states for a group of structurally equivalent nodes.
+No published example uses these networks; the partitions are worked here."""
+method = """A node's profile is its row and its column of the 0/1 matrix with its own entry left out, and
+two profiles are correlated over the entries of neither node. A profile that is constant there (all 0, or
+all 1) has no variance, so the correlation is 0/0 and does not exist. Where no correlation of a block
+exists there is nothing to iterate and the block stays whole."""
+verified_by = ["worked by hand from the definition"]
+signed_by = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "concor_missing"
+derivation = """The five nodes have no ties: all are isolates, and the isolates form one block."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "every isolate a block of its own"
+value = [0, 1, 2, 3, 4]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "concor_missing"
+derivation = """One node is one block; there is no pair of profiles to correlate."""
+value = [0]
+[[case.plant]]
+why = "no block (the correlation of one profile does not exist)"
+value = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "concor_missing"
+derivation = """Every node is tied to the five others, so with the entries of any two nodes left out each profile is all ones: constant, no variance. No correlation exists, the block of six is not split."""
+value = [0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "split in halves"
+value = [0, 0, 0, 1, 1, 1]
+[[case.plant]]
+why = "the first node against the rest"
+value = [0, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "concor_missing"
+derivation = """Every ordered pair of distinct nodes carries an arc, so each node's row and column are all ones off the diagonal and every profile is constant once two nodes' entries are left out. No correlation exists, the block of five is not split."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "split in halves"
+value = [0, 0, 1, 1, 1]
+[[case.plant]]
+why = "the first node against the rest"
+value = [0, 1, 1, 1, 1]
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "concor_missing"
+derivation = """The fixture lists a flow for every ordered pair of the 52 states (2652 = 52 x 51 arcs between distinct nodes, and 52 loops, which are ignored), so the 0/1 matrix is complete: every profile is all ones and constant, no correlation exists, and the block of 52 is not split."""
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "split in halves"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+[[case.plant]]
+why = "the first node against the rest"
+value = [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "concor_missing_depth2"
+derivation = """The five nodes have no ties: all are isolates, and the isolates form one block. The second round has no other block to split."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "every isolate a block of its own"
+value = [0, 1, 2, 3, 4]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "concor_missing_depth2"
+derivation = """One node is one block; there is no pair of profiles to correlate."""
+value = [0]
+[[case.plant]]
+why = "no block (the correlation of one profile does not exist)"
+value = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "concor_missing_depth2"
+derivation = """Every node is tied to the five others, so with the entries of any two nodes left out each profile is all ones: constant, no variance. No correlation exists, the block of six is not split. A second round has the same block to split and no correlation either."""
+value = [0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "split in halves"
+value = [0, 0, 0, 1, 1, 1]
+[[case.plant]]
+why = "the first node against the rest"
+value = [0, 1, 1, 1, 1, 1]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "concor_missing_depth2"
+derivation = """Every ordered pair of distinct nodes carries an arc, so each node's row and column are all ones off the diagonal and every profile is constant once two nodes' entries are left out. No correlation exists, the block of five is not split. A second round has the same block to split and no correlation either."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "split in halves"
+value = [0, 0, 1, 1, 1]
+[[case.plant]]
+why = "the first node against the rest"
+value = [0, 1, 1, 1, 1]
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "concor_missing_depth2"
+derivation = """The fixture lists a flow for every ordered pair of the 52 states (2652 = 52 x 51 arcs between distinct nodes, and 52 loops, which are ignored), so the 0/1 matrix is complete: every profile is all ones and constant, no correlation exists, and the block of 52 is not split. A second round has the same block to split and no correlation either."""
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "split in halves"
+value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+[[case.plant]]
+why = "the first node against the rest"
+value = [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

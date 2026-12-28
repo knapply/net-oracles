@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
 """Definition oracle for centrality across sampled possible worlds
-(manifest/worlds.yaml; statistics as in the candidate's adapter).
+(manifest/worlds.yaml).
+
+The worlds are an input, not a result. No paper fixes which tie exists in
+which world for a seed: the scheme below is this harness's, stated here so
+that any tool can rebuild the same worlds, and every source of these
+entries computes on the same rebuilt worlds. What the sources corroborate
+is the value in each world (closeness, harmonic, reach, the summary), not
+the sampling; the sampling is checked for what can be checked without a
+second tool (the Philox block against its published known-answer vectors,
+the kept fraction against the keep probability).
 
 Worlds. Edge e (fixture order) exists in world w when bit w % 64 of its
 mask word w // 64 is set. The word is drawn from Philox4x32-10 (Salmon et
@@ -10,20 +19,19 @@ taken high word first. Bit b is set when the uniform number
 U = 0.r1 r2 r3 ... (r_i = bit b of the i-th draw) is below the keep
 probability, compared bit by bit with the probability's binary expansion
 until every bit is decided or the expansion ends (an exact Bernoulli
-draw). Implemented here from those definitions, sharing no code with the
-candidate.
+draw). Implemented here from those definitions.
 
 Values. In each world, from scratch: breadth-first distances (edge
 weights ignored, loops never on a path), then
 
   closeness   Wasserman-Faust: (r / S) (r / (n - 1)) for r nodes reached at
-              total distance S, 0 when none (distances into the node when
-              directed)
+              total distance S (distances into the node when directed);
+              0 for a node that no other reaches: the share r / (n - 1) is 0
   harmonic    sum of 1 / d over the nodes reaching the node (Fractions,
               rounded once)
   reach       number of other nodes reaching the node
-  summary     per node over the worlds: mean, standard deviation (divisor
-              k - 1), quantiles 0.05, 0.5, 0.95 (linear, Hyndman-Fan type
+  summary     per node over the k worlds: mean, standard deviation (divisor
+              k - 1; no value for one world), k itself, quantiles 0.05, 0.5, 0.95 (linear, Hyndman-Fan type
               7), from the oracle's own closeness values
 
     python3 oracles/worlds_definition_oracle.py
@@ -31,6 +39,7 @@ weights ignored, loops never on a path), then
 
 from __future__ import annotations
 
+import math
 import sys
 from collections import deque
 from fractions import Fraction
@@ -161,7 +170,7 @@ def compute(fx, spec):
         xs = [matrix[w][v] for w in range(worlds)]
         k = len(xs)
         mean = float(sum(Fraction(x) for x in xs) / k)
-        var = float(sum((Fraction(x) - Fraction(mean)) ** 2 for x in xs) / (k - 1))
+        var = float(sum((Fraction(x) - Fraction(mean)) ** 2 for x in xs) / (k - 1)) if k > 1 else math.nan
         xs.sort()
         out.append([mean, var ** 0.5, k] + [quantile(xs, q) for q in LEVELS])
     return out

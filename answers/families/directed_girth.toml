@@ -13,7 +13,7 @@ cycle follows the arcs' directions, and a loop is a cycle of length 1
 method = """A cycle has at least one arc. A loop is a cycle of one arc, so with a loop the girth is 1. Without a
 loop, two arcs u -> v and v -> u make a cycle of two arcs, the shortest possible: girth 2. The
 directed 7-cycle has exactly one cycle."""
-verified_by = ["witnesses read off the edge lists; compared with the definition oracle's goldens"]
+verified_by = ["witnesses read off the edge lists; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

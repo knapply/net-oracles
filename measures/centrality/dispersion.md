@@ -36,7 +36,7 @@ Dispersion of the tie between each given pair of nodes (Backstrom and Kleinberg)
 
 ## References {#concept-references}
 
-[qi2012laplacian](../../references.html#qi2012laplacian), [zhang2016identifying](../../references.html#zhang2016identifying)
+- [backstrom2014romantic](../../references.html#backstrom2014romantic) Backstrom, L.; Kleinberg, J. (2014) Romantic Partnerships and the Dispersion of Social Ties: A Network Analysis of Relationship Status on Facebook. *Proceedings of the 17th ACM Conference on Computer Supported Cooperative Work and Social Computing*, 831–841.
 
 ## Dispersion {#cx_dispersion}
 
@@ -44,13 +44,21 @@ Measure id: `cx_dispersion`. Original family: Centrality.
 
 **Definition.** Dispersion of the tie between each given pair of nodes (Backstrom and Kleinberg), one value per pair.
 
+<p><strong>What is computed.</strong> The count above for given pairs of nodes, with optional normalization and embeddedness-based variants as parameters of the tool.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: a documented difference that no other side can judge. <a href="#why-cx_dispersion-networkx">details</a></td><td><code>dispersion</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cx_dispersion-networkx">details</a></td><td><code>dispersion</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 3 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>cx_dispersion</code>, <code>cx_dispersion_params</code>, <code>cx_dispersion_raw</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_dispersion-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on complete5\_dir/cx\_dispersion, complete5\_dir/cx\_dispersion\_params, complete5\_dir/cx\_dispersion\_raw, cycle7\_dir/cx\_dispersion, cycle7\_dir/cx\_dispersion\_params, cycle7\_dir/cx\_dispersion\_raw and 24 more, and no other side judges it there; no other tool or definition oracle has a value on complete5\_dir/cx\_dispersion, complete5\_dir/cx\_dispersion\_params, complete5\_dir/cx\_dispersion\_raw, cycle7\_dir/cx\_dispersion, cycle7\_dir/cx\_dispersion\_params, cycle7\_dir/cx\_dispersion\_raw and 24 more; it agrees on 51 units.
+- <a id="why-cx_dispersion-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5\_dir, cut\_node\_multi, cycle7\_dir, empty, gnp\_dir\_dense, gnp\_dir\_sparse and 13 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5\_dir, cut\_node\_multi, cycle7\_dir, empty, gnp\_dir\_dense, gnp\_dir\_sparse and 13 more. Of 63 comparisons with the reference value 63 agree and 0 differ.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -58,7 +66,9 @@ Measure id: `cx_dispersion`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [qi2012laplacian](../../references.html#qi2012laplacian), [zhang2016identifying](../../references.html#zhang2016identifying)
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>cx_dispersion</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_dispersion.csv">karate</a></td></tr><tr><td><code>cx_dispersion_params</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_dispersion_params.csv">karate</a></td></tr><tr><td><code>cx_dispersion_raw</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_dispersion_raw.csv">karate</a></td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

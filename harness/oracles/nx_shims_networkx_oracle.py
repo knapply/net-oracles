@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for the
 routines of manifest/nx_shims.yaml that reproduce its results and order
-(encodings in the candidate's adapter, derived inputs in derived/nx_shims.py).
+(encodings in a candidate's adapter, derived inputs in derived/nx_shims.py).
 
 Graphs are built by adding nodes 0..n - 1 and then the edges in file order,
 as a MultiGraph/MultiDiGraph where the function accepts one.
@@ -19,7 +19,9 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 from derived import nx_shims as D  # noqa: E402
 
 ORACLE = "networkx"
@@ -43,7 +45,7 @@ def simple(fx):
 def forest_flags(fx):
     g = multigraph(fx)
     if not fx.directed:
-        return [nx.is_tree(g), nx.is_forest(g), -1, -1]
+        return [nx.is_tree(g), nx.is_forest(g), NA, NA]
     return [nx.is_tree(g), nx.is_forest(g), nx.is_arborescence(g), nx.is_branching(g)]
 
 
@@ -56,15 +58,16 @@ def tree_centroid(fx):
 
 def prufer(fx):
     t = D.tree_fixture(fx)
-    if t.n < 3:
-        return []
-    return list(nx.to_prufer_sequence(simple(t)))
+    try:
+        return list(nx.to_prufer_sequence(simple(t)))
+    except nx.NetworkXPointlessConcept:    # NetworkX's answer on a tree of fewer than two nodes
+        return [NA]
 
 
 def from_prufer(fx, ordered):
     k, _ = D.bfs_tree(fx)
-    if k < 3:
-        return []
+    if k < 2:
+        raise unit.Refused("a tree of one node has no sequence to hand to NetworkX")
     t = nx.from_prufer_sequence(D.prufer_sequence(k))
     if ordered:
         return [tuple(t.adj[v]) for v in range(k)]
@@ -81,7 +84,7 @@ def tree_lca(fx, ordered=True):
 
 
 def greedy_branching(fx, kind):
-    s = D.simple_digraph(fx)
+    s = D.simple_digraph(fx, min if kind == "min" else max)
     g = nx.DiGraph()
     g.add_nodes_from(range(s.n))
     for a, b, w in zip(s.src, s.tgt, s.weights):
@@ -107,7 +110,9 @@ def simple_nx(s):
 def recursive_cycles(fx, ordered=True):
     s = D.simple_graph(fx, loops=True)
     if not D.small(fx):
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
+    if D.more_cycles([[b for a, b in zip(s.src, s.tgt) if a == v] for v in range(s.n)], D.MOST_CYCLES):
+        raise unit.Declined("more than 100000 cycles")
     found = [tuple(c) for c in nx.recursive_simple_cycles(simple_nx(s))]
     if ordered:
         return found
@@ -133,7 +138,7 @@ def find_cycle(fx, orientation, source):
         edges = nx.find_cycle(simple_nx(s), source=None if source < 0 else s.n // 2,
                               orientation=ORIENT[orientation])
     except nx.NetworkXNoCycle:
-        return [(-1, -1)]
+        return [NA]
     if s.directed and orientation in ("reverse", "ignore"):
         return [(e[0], e[1], int(e[2] == "reverse")) for e in edges]
     return [(e[0], e[1]) for e in edges]
@@ -142,7 +147,7 @@ def find_cycle(fx, orientation, source):
 def contracted(fx, self_loops, ordered=True):
     s = D.simple_graph(fx, loops=True)
     if s.n < 2:
-        return []
+        raise unit.Refused("one node: there is no second node to contract into it")
     g = nx.contracted_nodes(simple_nx(s), 0, s.n - 1, self_loops=self_loops)
     edges = [tuple(e) for e in g.edges()]
     if ordered:
@@ -161,7 +166,9 @@ def cd_index(fx, delta, weighted):
     for v in range(s.n):
         try:
             val = nx.cd_index(g, v, time_delta=delta, weight="w" if weighted else None)
-        except (ZeroDivisionError, nx.NetworkXError):
+        except nx.NetworkXError as exc:
+            if "cannot be defined" not in str(exc):         # NetworkX's answer for a node that no one cites
+                raise
             val = math.nan
         out.append(float(val))
     return out
@@ -217,7 +224,7 @@ def dag_reach(fx):
 def topo_sorts(fx, limit, ordered=True):
     s = D.sort_graph(fx)
     if s is None:
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     if ordered:
         return [tuple(o) for o in itertools.islice(nx.all_topological_sorts(simple_nx(s)), limit)]
     # The set: every order (one more is read to tell a complete list from a cut one), sorted.
@@ -305,11 +312,12 @@ def find_cycle_check(fx, orientation, source):
 def fw_tree_valid(fx, negative):
     """One flag per reachable pair of distinct nodes: 1 when following NetworkX's
     predecessors from the target leads back to the source along arcs whose lengths sum to the
-    distance NetworkX reports (within 1e-9 relative)."""
+    distance NetworkX reports (within 1e-9 of the longest distance)."""
     s = D.fw_graph(fx, negative)
     g = weighted_digraph(s)
     pred, dist = nx.floyd_warshall_tree(g)
     out = []
+    longest = max((abs(x) for r in dist.values() for x in r.values() if x != float("inf")), default=0.0)
     for u in range(s.n):
         for v in range(s.n):
             d = dist[u].get(v, float("inf"))
@@ -325,26 +333,20 @@ def fw_tree_valid(fx, negative):
                     break
                 total += g[p][x]["weight"]
                 x = p
-            ok = ok and x == u and abs(total - d) <= 1e-9 * max(1.0, abs(d))
+            ok = ok and x == u and abs(total - d) <= 1e-9 * longest
             out.append(int(ok))
     return out
 
 
 def euler_valid(fx):
-    """[every edge used once, each step starts where the last ended, the walk starts and ends at
-    node 0] for nx.eulerian_circuit on the multigraph of the edges (nodes without edges left out,
-    since NetworkX asks for a connected graph)."""
+    """nx.eulerian_circuit from node 0 on the multigraph of the edges (nodes without edges left out,
+    since NetworkX asks for a connected graph); the entry's checks are made on it."""
     e = D.eulerian(fx)
     g = (nx.MultiDiGraph if e.directed else nx.MultiGraph)()
     g.add_node(0)
     for k, (a, b) in enumerate(zip(e.src, e.tgt)):
         g.add_edge(a, b, key=k)
-    walk = list(nx.eulerian_circuit(g, source=0, keys=True))
-    used = sorted(k for _, _, k in walk)
-    once = int(used == list(range(len(e.src))))
-    chain = int(all(walk[i][1] == walk[i + 1][0] for i in range(len(walk) - 1)))
-    ends = int(not walk or (walk[0][0] == 0 and walk[-1][1] == 0))
-    return [once, chain, ends]
+    return [tuple(t) for t in nx.eulerian_circuit(g, source=0, keys=True)]
 
 
 def euler_circuit(fx):
@@ -356,7 +358,7 @@ def euler_circuit(fx):
 def compute(spec, fx):
     fn = spec["fn"]
     if fn == "nxs_forest_flags":
-        return [int(x) if x != -1 else -1 for x in forest_flags(fx)]
+        return [x if isinstance(x, float) else int(x) for x in forest_flags(fx)]
     if fn == "nxs_tree_centroid":
         return tree_centroid(fx)
     if fn == "nxs_prufer":
@@ -414,7 +416,10 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     try:
-        return compute(spec["params"], fx)
+        values = compute(spec["params"], fx)
+        return objects.of_fixture(spec, fx, values) if spec.get("object") else values
+    except (unit.Declined, unit.Refused):
+        raise
     except Exception as exc:  # NetworkX rejects this input
         raise unit.Refused(f"{type(exc).__name__}: {str(exc)[:120]}")
 

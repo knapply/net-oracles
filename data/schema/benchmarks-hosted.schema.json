@@ -12,11 +12,16 @@
   "tool",
   "tool_version",
   "seconds",
+  "first_call_seconds",
+  "baseline_megabytes",
   "peak_megabytes",
   "threads",
+  "cores_used",
   "thread_mode",
   "job",
-  "status"
+  "status",
+  "replicates",
+  "flag"
  ],
  "properties": {
   "suite": {
@@ -48,6 +53,14 @@
    "type": "string",
    "pattern": "^([0-9.eE+-]+)?$"
   },
+  "first_call_seconds": {
+   "type": "string",
+   "pattern": "^([0-9.eE+-]+)?$"
+  },
+  "baseline_megabytes": {
+   "type": "string",
+   "pattern": "^([0-9.eE+-]+)?$"
+  },
   "peak_megabytes": {
    "type": "string",
    "pattern": "^([0-9.eE+-]+)?$"
@@ -55,6 +68,10 @@
   "threads": {
    "type": "string",
    "pattern": "^[0-9a-z]*$"
+  },
+  "cores_used": {
+   "type": "string",
+   "pattern": "^$|^[0-9.eE+-]+$"
   },
   "thread_mode": {
    "type": "string",
@@ -69,6 +86,13 @@
     "over-budget",
     "error"
    ]
+  },
+  "replicates": {
+   "type": "string",
+   "pattern": "^[0-9]+$"
+  },
+  "flag": {
+   "type": "string"
   }
  }
 }

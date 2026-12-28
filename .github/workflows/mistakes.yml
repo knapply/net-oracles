@@ -1,0 +1,29 @@
+name: mistakes
+
+# scripts/mistakes.py makes each of its mistakes in the tree (a value moved, a tolerance widened, a step cut out of a
+# workflow, a test skipped) and says which check of a push sees it. Red when one passes that is not listed there as
+# open, or when the tree no longer holds what a mistake changes. It takes most of an hour, so it runs weekly.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "19 9 * * 2"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
+jobs:
+  mistakes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      - name: Every mistake is seen by a check
+        run: python scripts/mistakes.py | tee -a "$GITHUB_STEP_SUMMARY"

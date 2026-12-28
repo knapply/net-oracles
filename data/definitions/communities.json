@@ -75,19 +75,18 @@
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sknetwork": {
        "status": "no_value",
-       "behaviour": "scikit-network reads the adjacency matrix, where an undirected self-loop is 1 on the diagonal and adds 1 to the degree; the reference, like igraph and NetworkX, counts it twice in both (exact rational evaluation of both conventions reproduces each tool's value on multi_loops_und). scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
-       "source": "conventions.json modularity / modularity",
-       "measure": "modularity"
+       "behaviour": "scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
+       "source": "harness/manifest, modularity"
       }
      }
     },
@@ -96,19 +95,19 @@
      "definition_gives": "Without a loop \\(m=0\\): not defined; with a loop, \\(Q=0\\) for the one community.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: nx_modularity_nx, modularity, modularity_resolution).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -118,18 +117,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (empty: nx_modularity_nx, modularity, modularity_resolution; single_node: nx_modularity_nx, modularity, modularity_resolution).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -139,24 +138,23 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sknetwork": {
-       "status": "differs",
-       "behaviour": "scikit-network reads the adjacency matrix, where an undirected self-loop is 1 on the diagonal and adds 1 to the degree; the reference, like igraph and NetworkX, counts it twice in both (exact rational evaluation of both conventions reproduces each tool's value on multi_loops_und).",
-       "source": "conventions.json modularity / modularity",
-       "measure": "modularity"
+       "status": "documented",
+       "behaviour": "scikit-network reads the adjacency matrix as it is given. With 2 on the diagonal for an undirected loop, as its own from_edge_list builds it, its value is the reference's; with 1 there a loop counts once and the value is another.",
+       "source": "harness/manifest, modularity"
       },
       "graspologic": {
        "status": "differs",
@@ -172,18 +170,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "cdlib": {
        "status": "differs",
@@ -199,18 +197,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "cdlib": {
        "status": "no_value",
@@ -232,18 +230,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -265,18 +263,18 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -370,13 +368,12 @@
    "variants": {
     "louvain_modularity": "Louvain communities of an undirected network by greedy modularity moves and aggregation, scored by modularity (a randomized procedure; the resulting \\(Q\\) differs between runs).",
     "louvain_quality": "The same Louvain procedure judged by the modularity it reaches, averaged over seeds (the comparison is of distributions, not of single runs).",
-    "cnx_louvain_seeded": "Louvain with a fixed random seed: one reproducible run of the procedure.",
+    "cnx_louvain_seeded": "Louvain with a fixed random seed: one reproducible run of the procedure. Another seed or order of the nodes can end in another partition, so the reference tests only networks where the procedure leaves no choice. On each of these the answer is the connected components, and a tool that returned the components on every network would pass. The separate check of the answer itself, nx_louvain_seeded_valid, tests more.",
     "leiden": "Leiden communities of an undirected network: local moving, refinement into connected groups and aggregation.",
     "cnx_leiden_seeded": "Leiden with a fixed random seed.",
     "fast_greedy": "The greedy agglomeration of Clauset, Newman and Moore: returns the best level, its modularity and the merge sequence.",
     "cnx_greedy_modularity": "Greedy modularity communities by repeated best merges (the Clauset-Newman-Moore procedure).",
-    "cnx_naive_greedy": "The greedy merging written as a direct search over all pairs of communities (the same objective, compared by the modularity of the whole merged partition).",
-    "cnx_naive_greedy_nx": "The same naive greedy merging, with whole-partition modularities compared in set order.",
+    "cnx_naive_greedy_nx": "The greedy merging written as a direct search over all pairs of communities (the same objective, compared by the modularity of the whole merged partition).",
     "leading_eigen": "The leading eigenvector method: repeated modularity-matrix splits; returns the membership, its modularity and the number of splits.",
     "optimal_modularity": "A partition of maximum modularity found exactly (a Russian doll search or integer programming): the maximum value is determined, the partition need not be unique.",
     "cat_hierarchy_louvain": "Documented for scikit-network as the Louvain hierarchy (levels of aggregation); not recorded in detail.",
@@ -409,10 +406,9 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and the definition oracle declines; kite and two_triangles_isolate have a degenerate leading eigenvalue (see the definition oracle), so the division is not unique;",
+       "behaviour": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and a direct evaluation of the definition gives no value there; kite and two_triangles_isolate have a degenerate leading eigenvalue (see the direct evaluation of the definition), so the division is not unique;",
        "source": "conventions.json leading_eigen / leading_eigen",
-       "measure": "leading_eigen",
-       "finding": "F011"
+       "measure": "leading_eigen"
       }
      }
     },
@@ -422,7 +418,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here, while the reference counts parallel edges with their multiplicity; without edges modularity is undefined (the reference reports -1, NetworkX 0)",
+       "behaviour": "Without edges modularity is undefined (the reference reports -1, NetworkX 0)",
        "source": "conventions.json leiden / leiden_quality"
       },
       "igraph": {
@@ -438,16 +434,15 @@
      "definition_gives": "Parallel edges add to \\(A_{ij}\\): a multigraph is scored with multiplicity.",
      "tools": {
       "networkx": {
-       "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here, while the reference counts parallel edges with their multiplicity;",
-       "source": "conventions.json leiden / leiden_quality"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "no_value",
        "behaviour": "igraph's ARPACK-based routine is not run on multigraphs, networks with self-loops, or trivial networks, where its conventions for loops and its convergence are not those documented here",
        "source": "conventions.json leading_eigen / leading_eigen",
-       "measure": "leading_eigen",
-       "finding": "F011"
+       "measure": "leading_eigen"
       }
      }
     },
@@ -457,13 +452,13 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides; the reference compares gains and takes the first pair.",
-       "source": "conventions.json cnx_naive_greedy / nx_naive_greedy_modularity",
-       "measure": "cnx_naive_greedy"
+       "behaviour": "Merges that tie exactly go by the order of NetworkX's nodes; and since the whole partition's modularity is added up anew for every pair, rounding can make a merge of gain 0 look like a gain (F391).",
+       "source": "conventions.json cnx_naive_greedy_nx / nx_naive_greedy_exact",
+       "measure": "cnx_naive_greedy_nx"
       },
       "igraph": {
        "status": "differs",
-       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. The definition oracle checks the reference.",
+       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. A direct evaluation of the definition confirms the reference value.",
        "source": "conventions.json fast_greedy / fast_greedy",
        "measure": "fast_greedy"
       }
@@ -479,10 +474,9 @@
      "tools": {
       "igraph": {
        "status": "differs",
-       "behaviour": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and the definition oracle declines;",
+       "behaviour": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and a direct evaluation of the definition gives no value there;",
        "source": "conventions.json leading_eigen / leading_eigen",
-       "measure": "leading_eigen",
-       "finding": "F011"
+       "measure": "leading_eigen"
       }
      }
     },
@@ -492,7 +486,7 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. The definition oracle checks the reference.",
+       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. A direct evaluation of the definition confirms the reference value.",
        "source": "conventions.json fast_greedy / fast_greedy",
        "measure": "fast_greedy"
       }
@@ -504,7 +498,7 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. The definition oracle checks the reference.",
+       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. A direct evaluation of the definition confirms the reference value.",
        "source": "conventions.json fast_greedy / fast_greedy",
        "measure": "fast_greedy"
       }
@@ -518,8 +512,7 @@
        "status": "differs",
        "behaviour": "igraph puts each isolated node in a group of its own; the reference leaves isolated nodes, whose eigenvector components are zero, on the non-positive side of each division. Isolated nodes add nothing to modularity, so the modularity of the two partitions is the same (checked by leading_eigen). With symmetric positions the leading eigenvector of a division can be repeated or have zero components, which the two place differently. as for leading_eigen (the oracle script skips these fixtures; on other graphs the tag declarations apply)",
        "source": "conventions.json leading_eigen / leading_eigen_membership",
-       "measure": "leading_eigen",
-       "finding": "F011"
+       "measure": "leading_eigen"
       }
      }
     }
@@ -565,7 +558,7 @@
       "connected",
       "undirected"
      ],
-     "where": "Minimizing \\(\\mathcal H\\) is maximizing modularity at \\(\\gamma=1\\); minimized by simulated annealing, so the result is stochastic. Traag and Bruggeman 2009 add negative weights. Stated for connected networks."
+     "where": "Minimizing \\(\\mathcal H\\) is maximizing modularity at \\(\\gamma=1\\); minimized by simulated annealing, so the result is stochastic. Any partition is accepted as long as the energy stated is that of the partition stated; on connected graphs of at most 10 nodes the least energy over all partitions is listed. Traag and Bruggeman 2009 add negative weights. Stated for connected networks."
     }
    ],
    "variants": {
@@ -660,8 +653,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -671,8 +664,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -682,8 +675,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -693,8 +686,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -704,8 +697,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -715,8 +708,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -726,8 +719,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -737,8 +730,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -916,8 +909,60 @@
    "note": "Documented only (NetworKit partition fragmentation), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "overlapping_communities": {
-   "status": "name_only",
-   "note": "Checked against NetworkX (overlapping_modularity of a cover on the simple undirected graph), but the sources record no formula for it; the modularity-density extension of Chen, Kuzmin and Szymanski 2014 is a related but different quantity, so no definition is written."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "m",
+     "meaning": "number of edges of the simple undirected graph"
+    },
+    {
+     "symbol": "k_v",
+     "meaning": "degree of node \\(v\\)"
+    },
+    {
+     "symbol": "O_v",
+     "meaning": "number of communities that hold node \\(v\\), at least 1"
+    },
+    {
+     "symbol": "\\mathcal C",
+     "meaning": "the cover: a list of communities that may share nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Extended modularity (Shen, Cheng, Cai and Hu 2009)",
+     "latex": "EQ=\\frac{1}{2m}\\sum_{C\\in\\mathcal C}\\ \\sum_{v,w\\in C}\\frac{1}{O_vO_w}\\Bigl(a_{vw}-\\frac{k_vk_w}{2m}\\Bigr)",
+     "applies_to": [
+      "undirected",
+      "simple"
+     ],
+     "where": "Over ordered pairs \\(v,w\\) of one community, \\(v=w\\) included. A node in several communities counts in each with weight \\(1/O_v\\). For communities that share no node it is the modularity."
+    }
+   ],
+   "variants": {
+    "cnx_overlapping": "The value of a given cover; no communities are searched for."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "\\(m=0\\): 0/0, not defined; the reference value is written 0."
+    },
+    {
+     "case": "group_input",
+     "definition_gives": "Every node must be in a community, or \\(1/O_v\\) is not defined."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "The graph is read as simple: loops are left out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "The graph is read as simple: parallel edges count once."
+    }
+   ],
+   "references": [
+    "shen2009detect"
+   ]
   },
   "fluid_communities": {
    "status": "complete",
@@ -1017,7 +1062,7 @@
      "applies_to": [
       "undirected"
      ],
-     "where": "Edges between communities carry many shortest paths and are removed first; the removal sequence defines a dendrogram. The level of the dendrogram with highest modularity (Newman and Girvan 2004) or a requested number of groups is reported. Edges of equal betweenness are removed in an order the definition does not fix."
+     "where": "Edges between communities carry many shortest paths and are removed first; the removal sequence defines a dendrogram. The level of the dendrogram with highest modularity (Newman and Girvan 2004) or a requested number of groups is reported. Edges of equal betweenness are removed in an order the definition does not fix, and different orders can give different divisions. The comparison holds a tool to one division only where every order gives the same; elsewhere any division that some lawful sequence of removals gives is accepted."
     },
     {
      "name": "Current-flow variant",
@@ -1058,8 +1103,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1069,8 +1114,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1080,8 +1125,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "no_value",
@@ -1096,8 +1141,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "no_value",
@@ -1112,8 +1157,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "no_value",
@@ -1128,8 +1173,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1139,8 +1184,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1171,8 +1216,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -1219,7 +1264,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "Expected description length per step of a random walk under a two-level code for partition \\(\\mathsf M\\); \\(H(\\mathcal Q)\\) is the entropy of the module-exit rates \\(q_{i\\curvearrowright}/q_\\curvearrowright\\) and \\(H(\\mathcal P^i)\\) that of the module-exit and node rates within module \\(i\\) over \\(p^i_\\circlearrowright\\). The partition minimizing \\(L\\) is reported; the minimization is a stochastic heuristic. Needs a random walk, so at least one edge."
+     "where": "Expected description length per step of a random walk under a two-level code for partition \\(\\mathsf M\\); \\(H(\\mathcal Q)\\) is the entropy of the module-exit rates \\(q_{i\\curvearrowright}/q_\\curvearrowright\\) and \\(H(\\mathcal P^i)\\) that of the module-exit and node rates within module \\(i\\) over \\(p^i_\\circlearrowright\\). The partition minimizing \\(L\\) is reported; the minimization is a stochastic heuristic. The partition a search ends at is its own, so any partition is accepted as long as the codelength stated is that of the partition stated; on graphs of at most 10 nodes the least codelength over all partitions is listed. Needs a random walk, so at least one edge."
     }
    ],
    "variants": {
@@ -1235,9 +1280,9 @@
      "definition_gives": "No random walk: not defined.",
      "tools": {
       "infomap": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1246,9 +1291,9 @@
      "definition_gives": "Trivial one-module code (needs a loop for a walk).",
      "tools": {
       "infomap": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1257,9 +1302,9 @@
      "definition_gives": "A walker never visits an isolate (no flow): it has no code.",
      "tools": {
       "infomap": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1279,9 +1324,9 @@
      "definition_gives": "Weights add to the transition probabilities.",
      "tools": {
       "infomap": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1290,9 +1335,9 @@
      "definition_gives": "Directed flow uses the stationary distribution of the (teleporting) walk; undirected flow is proportional to degree.",
      "tools": {
       "infomap": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1301,9 +1346,9 @@
      "definition_gives": "Transition probabilities from weights.",
      "tools": {
       "infomap": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1312,9 +1357,9 @@
      "definition_gives": "Equal codelengths: the search returns one partition.",
      "tools": {
       "infomap": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1323,9 +1368,9 @@
      "definition_gives": "Flow does not cross components: modules cannot span them.",
      "tools": {
       "infomap": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1379,7 +1424,7 @@
    ],
    "variants": {
     "label_propagation": "Every node repeatedly takes the dominant label among the nodes it reads (asynchronous, random order, random tie-breaking).",
-    "cnx_label_propagation": "Label propagation communities by the asynchronous procedure.",
+    "cnx_label_propagation": "Label propagation communities by the semi-synchronous procedure of Cordasco and Gargano (2010), which updates the colour classes of a proper colouring in turn. Not established. NetworkX's page names the procedure and the paper, which was not read here, and does not say which colouring to take, in which order its classes move or how the labels are numbered. With every proper colouring allowed, one label for a whole connected part is always a right answer: a node \\(r\\) moves first and takes the largest label, that of a neighbour, and the others follow in the order of their distance from \\(r\\); each sees that label at least as often as any other. (Checked on every connected network of 2 to 6 nodes, by every colouring and class order.) So the connected components are a right answer on every network, a tool that returns them cannot be told from the procedure, and a match here says nothing. A bound on the number of colours would change that: on a path of 10 nodes one label is an end only from 5 colours on.",
     "cnx_seeded_labels": "Per node, the community index produced by asynchronous label propagation, fast label propagation and asynchronous fluid communities (\\(k=\\min(3,n)\\)) with a fixed seed (random procedures run once)."
    },
    "edge_cases": [
@@ -1393,8 +1438,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1404,8 +1449,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1415,8 +1460,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1426,10 +1471,9 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
+       "behaviour": "Not uniquely defined: NetworkX's answer follows the order in which Python iterates the nodes, which decides its ties and starting points",
        "source": "conventions.json label_propagation / label_prop_semisync",
-       "measure": "label_propagation",
-       "finding": "F029"
+       "measure": "label_propagation"
       }
      }
     },
@@ -1439,10 +1483,9 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
+       "behaviour": "Not uniquely defined: NetworkX's answer follows the order in which Python iterates the nodes, which decides its ties and starting points",
        "source": "conventions.json label_propagation / label_prop_semisync",
-       "measure": "label_propagation",
-       "finding": "F029"
+       "measure": "label_propagation"
       }
      }
     },
@@ -1451,9 +1494,9 @@
      "definition_gives": "A node reads the labels of its in-neighbours, out-neighbours or both (a choice).",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1462,9 +1505,9 @@
      "definition_gives": "Votes are weighted by \\(A_{vu}\\).",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1474,8 +1517,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1484,9 +1527,9 @@
      "definition_gives": "Ties between equally frequent labels are broken at random: the result is a distribution, not a single partition.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1496,8 +1539,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1506,9 +1549,9 @@
      "definition_gives": "Synchronous updates can oscillate on a bipartite graph (labels swap between sides); asynchronous updates do not.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -1576,9 +1619,9 @@
      "definition_gives": "No propagation: unlabelled nodes keep zero scores.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1588,8 +1631,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (two_triangles_isolate: nxo_harmonic_function; gnp_und_sparse: nxo_harmonic_function).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1598,9 +1641,9 @@
      "definition_gives": "A component without a labelled node has no information: scores 0 and the class is undetermined.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (two_triangles_isolate: nxo_harmonic_function; gnp_und_sparse: nxo_harmonic_function; multi_loops_und: nxo_harmonic_function).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1610,8 +1653,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite). It differs as the manifest declares on others (les_miserables: nxo_local_global_weighted).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1621,8 +1664,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (real_weights_und). It differs as the manifest declares on others (weighted_und: nxo_local_global_weighted).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1638,7 +1681,7 @@
   },
   "voronoi_communities": {
    "status": "partial",
-   "note": "cat_community_voronoi (python-igraph) and cat_cells_voronoi (igraph, NetworkX) are documented only and were never run; their generator choice and tie handling are not recorded in the sources. The checked entry's radius selection is described under its variant.",
+   "note": "cat_community_voronoi (python-igraph) was never run, and its choice of generators is not recorded in the sources. The checked entry's radius selection is described under its variant.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -1670,7 +1713,7 @@
    "variants": {
     "voronoi": "Voronoi communities: generators chosen by local relative density, cells by nearest generator, radius chosen to maximize modularity (the reference tries every distinct distance; a tool may use a local optimizer).",
     "cat_community_voronoi": "Documented for python-igraph as Voronoi communities; not recorded in detail.",
-    "cat_cells_voronoi": "Documented for igraph and NetworkX as Voronoi cells of given generators; not recorded in detail."
+    "cat_cells_voronoi": "Voronoi cells of given nodes: the nearest of them for every node, and its distance. No radius is chosen and no modularity enters."
    },
    "edge_cases": [
     {
@@ -1695,9 +1738,8 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "igraph chooses the radius with Brent's method, a local search, while the reference tries every distinct distance; where they differ the reference value's modularity is the higher. igraph's result also depends on the random number generator (the seed is fixed at 1). Listed for inspection, not expected to match igraph requires a simple network, and on cycle7_dir its radius search stops with \"optimizer did not converge\"",
-       "source": "conventions.json voronoi / voronoi_modularity",
-       "measure": "voronoi"
+       "behaviour": "igraph requires a simple network.",
+       "source": "harness/manifest, voronoi_modularity"
       }
      }
     },
@@ -1707,9 +1749,8 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "igraph chooses the radius with Brent's method, a local search, while the reference tries every distinct distance; where they differ the reference value's modularity is the higher. igraph's result also depends on the random number generator (the seed is fixed at 1). Listed for inspection, not expected to match igraph requires a simple network, and on cycle7_dir its radius search stops with \"optimizer did not converge\"",
-       "source": "conventions.json voronoi / voronoi_modularity",
-       "measure": "voronoi"
+       "behaviour": "igraph requires a simple network.",
+       "source": "harness/manifest, voronoi_modularity"
       }
      }
     },
@@ -1788,10 +1829,9 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F-SIZES-1), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
+       "behaviour": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
        "source": "conventions.json walktrap / walktrap_cut2",
-       "measure": "walktrap",
-       "finding": "F010"
+       "measure": "walktrap"
       }
      }
     },
@@ -1800,11 +1840,10 @@
      "definition_gives": "A loop is a step staying in place and enters \\(P\\) and \\(d(k)\\); how it is counted is a convention.",
      "tools": {
       "igraph": {
-       "status": "no_value",
-       "behaviour": "on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F-SIZES-1), which leads to a different best level igraph's treatment of parallel edges and self-loops in the walk is not documented",
+       "status": "differs",
+       "behaviour": "How igraph's walks treat self-loops and parallel edges was not found. On the compared network that has both, its partition is the reference's for walks of 4 steps and another for walks of 2.",
        "source": "conventions.json walktrap / walktrap",
-       "measure": "walktrap",
-       "finding": "F010"
+       "measure": "walktrap"
       }
      }
     },
@@ -1813,11 +1852,10 @@
      "definition_gives": "Weights add to \\(P\\).",
      "tools": {
       "igraph": {
-       "status": "no_value",
-       "behaviour": "on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F-SIZES-1), which leads to a different best level igraph's treatment of parallel edges and self-loops in the walk is not documented",
+       "status": "differs",
+       "behaviour": "How igraph's walks treat self-loops and parallel edges was not found. On the compared network that has both, its partition is the reference's for walks of 4 steps and another for walks of 2.",
        "source": "conventions.json walktrap / walktrap",
-       "measure": "walktrap",
-       "finding": "F010"
+       "measure": "walktrap"
       }
      }
     },
@@ -1831,10 +1869,9 @@
      "tools": {
       "igraph": {
        "status": "differs",
-       "behaviour": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule;",
+       "behaviour": "Exact ties between pairs of groups occur during the merges; the reference breaks them by group names and igraph by a rule of its own, so the partitions can differ.",
        "source": "conventions.json walktrap / walktrap",
-       "measure": "walktrap",
-       "finding": "F010"
+       "measure": "walktrap"
       }
      }
     },
@@ -1922,7 +1959,7 @@
   },
   "partition_quality": {
    "status": "partial",
-   "note": "Documented only (NetworKit, NetworkX), never run. The formulas are the usual coverage and performance of a partition, stated from the NetworkX documentation; the original papers are not in the bibliography, so no citation is given.",
+   "note": "The formulas are the usual coverage and performance of a partition, stated from the NetworkX documentation; the original papers are not in the bibliography, so no citation is given.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -2029,8 +2066,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2040,8 +2077,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2051,8 +2088,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2062,8 +2099,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2119,9 +2156,9 @@
      "definition_gives": "Cannot bisect one node.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2130,9 +2167,9 @@
      "definition_gives": "One node on each side.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2142,8 +2179,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2152,9 +2189,9 @@
      "definition_gives": "Never cut.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2163,9 +2200,9 @@
      "definition_gives": "Add to the cut weight.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2174,9 +2211,9 @@
      "definition_gives": "Weights are cut costs.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (real_weights_und: nx_kernighan_lin).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2186,8 +2223,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2405,10 +2442,8 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "on two nodes both fixed partitions are all singletons, so the two are identical and Hubert and Arabie's formula is 0/0; the reference reports 1, the value for every other pair of identical partitions (as scikit-learn's adjusted_rand_score() does), and igraph NaN igraph raises an error for fewer than two nodes; the reference reports NaN.",
-       "source": "conventions.json compare_partitions / compare_adjusted_rand",
-       "measure": "compare_partitions",
-       "finding": "F036"
+       "behaviour": "igraph raises an error for fewer than two nodes, where the measure is 0/0.",
+       "source": "harness/manifest, compare_adjusted_rand"
       }
      }
     },
@@ -2418,10 +2453,8 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "on two nodes both fixed partitions are all singletons, so the two are identical and Hubert and Arabie's formula is 0/0;",
-       "source": "conventions.json compare_partitions / compare_adjusted_rand",
-       "measure": "compare_partitions",
-       "finding": "F036"
+       "behaviour": "igraph raises an error for fewer than two nodes, where the measure is 0/0.",
+       "source": "harness/manifest, compare_adjusted_rand"
       }
      }
     },
@@ -2430,10 +2463,9 @@
      "definition_gives": "With two elements the two all-singleton or the two one-class partitions are identical but the ARI formula is 0/0.",
      "tools": {
       "igraph": {
-       "status": "differs",
-       "behaviour": "on two nodes both fixed partitions are all singletons, so the two are identical and Hubert and Arabie's formula is 0/0; the reference reports 1, the value for every other pair of identical partitions (as scikit-learn's adjusted_rand_score() does), and igraph NaN igraph raises an error for fewer than two nodes;",
-       "source": "conventions.json compare_partitions / compare_adjusted_rand",
-       "measure": "compare_partitions",
+       "status": "no_value",
+       "behaviour": "On two nodes both fixed partitions are all singletons, so the formula of Hubert and Arabie is 0/0: igraph gives NaN, as the reference does. scikit-learn gives 1, the value of every other pair of identical partitions.",
+       "source": "harness/manifest, compare_adjusted_rand",
        "finding": "F036"
       }
      }

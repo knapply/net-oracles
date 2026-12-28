@@ -1,0 +1,15 @@
+{
+  "n": 6,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "loops",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "drawn by hand: node 0 cuts the block of the nodes 0, 1, 2, 3 from the triangle 0, 4, 5; the edge 0-3 is there twice and node 2 has two loops"
+}

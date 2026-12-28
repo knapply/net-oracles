@@ -52,6 +52,9 @@ PYTHONHASHSEED = "0"
 PYTHONDONTWRITEBYTECODE = "1"
 PYTHONUNBUFFERED = "1"
 
+# [children.env_x86_64] adds variables on x86-64. An OpenBLAS kernel fixed for the reference scripts
+# (KERNEL of harness/run_oracles.py) belongs there too; none is, for the reason given there.
+
 [children.thread_vars]
 names = ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "RAYON_NUM_THREADS",
          "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"]

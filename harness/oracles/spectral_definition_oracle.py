@@ -3,16 +3,15 @@
 hubs and authorities, assortativity, mixing matrices, the E-I index, and
 within-group tie shares, computed directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate. The
-candidate iterates (power iteration, fixed-point series, the Lanczos method);
-here every walk-based measure is the solution of its defining linear
+Nothing here iterates (no power iteration, fixed-point series or Lanczos
+method): every walk-based measure is the solution of its defining linear
 system or eigenproblem on the dense adjacency matrix, found with numpy
 (LU solves and symmetric eigendecomposition). Assortativity, mixing
 matrices, the E-I index, and tie shares are counted pair by pair in exact
 rational arithmetic.
 
 Undefined values are written as nan. Node attributes come from the
-rules in the candidate's adapter (restated here, not imported).
+rules manifest/spectral.yaml gives (restated here).
 
     python3 oracles/spectral_definition_oracle.py
 """
@@ -29,6 +28,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+from eigen_check import leading_pair  # noqa: E402
+from spectral_radius import spectral_radius  # noqa: E402
 from runner import hits_spectrum  # noqa: E402
 
 ORACLE = "definition"
@@ -88,10 +89,7 @@ def adjacency(fx, weighted=False, loops="twice", undirected=False, simple=False)
     return a
 
 
-def spectral_radius(a):
-    if a.shape[0] == 0:
-        return 0.0
-    return float(max(abs(np.linalg.eigvals(a))))
+SOLVED = 1e-12         # how far, relative to its size, a solution of the PageRank system may be from the exact one
 
 
 # ---- Walk-based measures ----------------------------------------------------------
@@ -116,6 +114,10 @@ def pagerank(fx, e):
         else:
             m[:, j] = a[j, :] / out[j]
     x = np.linalg.solve(np.eye(n) - d * m, (1 - d) * p)
+    # The columns of M add up to 1, so the solution of (I - d M) x = b is within |r| / (1 - d) of x in the sum of
+    # absolute values, r = b - (I - d M) x: a check of the solver, on which bctpy's pagerank_centrality stands too.
+    if not np.abs((1 - d) * p + d * (m @ x) - x).sum() <= SOLVED * (1 - d) * np.abs(x).sum():
+        raise ArithmeticError("the PageRank system is not solved")
     return list(x / x.sum())
 
 
@@ -136,9 +138,49 @@ def katz(fx, e):
     beta = np.array(rule(b, n), dtype=float) if isinstance(b, str) else np.full(n, float(b))
     m = a.T if mode == "in" else a
     x = np.linalg.solve(np.eye(n) - alpha * m, beta)
+    if (m >= 0).all() and (beta >= 0).all() and (np.abs(beta + alpha * (m @ x) - x) > 1e-13 * np.abs(x)).any():
+        x = walks_summed(alpha * m, beta)
+    if (m < 0).any() or (beta < 0).any():       # terms of both signs cancel, and the residual alone does not bound the error
+        system = np.eye(n) - alpha * m
+        inverse = np.linalg.inv(system)
+        if not float(np.abs(np.eye(n) - inverse @ system).sum(axis=1).max()) < 0.5:
+            return unit.nothing("the system is singular in double precision")
+        x = refined(m, alpha, inverse, x, beta)
     if e.get("normalized", True):
         x = x / np.linalg.norm(x)
     return list(x)
+
+
+def walks_summed(m, beta):
+    """x = beta + m beta + m^2 beta + ..., which solves (I - m) x = beta for m >= 0 of spectral radius below 1. Every term
+    is non-negative, so nothing cancels and each element has its own digits, which elimination does not give a small
+    element beside large ones: with weights up to 9e5 on a digraph without cycles (108 nodes, seed 20261225000,
+    m008_power_law) one of 2.5e-7 beside 1 came out as 3.1e-7."""
+    x, term = beta.copy(), beta
+    for _ in range(100_000):
+        term = m @ term
+        if (term <= 2.0 ** -60 * x).all():
+            return x
+        x = x + term
+    raise ArithmeticError("the sum over the walks has not converged")
+
+
+def refined(a, beta, inverse, y, b):
+    """The solution y of (I - beta A) y = b, corrected by the residual in fractions until the correction no longer
+    shrinks: right to the last digits of a double, where the solver alone loses what the condition of the matrix takes, by
+    the processor's kernels (2.5 times the entry's tolerance on a drawn network of 98 nodes)."""
+    n, beta = len(b), Fraction(float(beta))
+    ties = [[(int(j), beta * Fraction(float(a[i, j]))) for j in np.flatnonzero(a[i])] for i in range(n)]
+    last = math.inf
+    for _ in range(20):
+        z = [Fraction(float(x)) for x in y]
+        left = np.array([float(Fraction(float(b[i])) - z[i] + sum((w * z[j] for j, w in ties[i]), Fraction(0))) for i in range(n)])
+        step = inverse @ left
+        size = float(np.abs(step).max())
+        if not size < last:
+            break
+        y, last = y + step, size
+    return y
 
 
 def bonacich(fx, e):
@@ -154,8 +196,15 @@ def bonacich(fx, e):
         return [float("nan")] * n
     system = np.eye(n) - beta * a
     if np.linalg.cond(system) > 1e12:
-        return None
+        return unit.nothing("the system is singular in double precision")
     y = np.linalg.solve(system, b)
+    # y is within |W r| / (1 - |I - W S|) of the solution of S y = b, W any matrix near the inverse of S and
+    # r = b - S y (largest row sums and elements): a check of the solver, on which R's solve() stands too.
+    inverse = np.linalg.inv(system)
+    slack = 1.0 - float(np.abs(np.eye(n) - inverse @ system).sum(axis=1).max())
+    if not (slack > 0.5 and np.abs(inverse @ (b - system @ y)).max() <= 1e-9 * slack * np.abs(y).max()):
+        return unit.nothing("the system is singular in double precision")
+    y = refined(a, beta, inverse, y, b)
     if e.get("rescale", False):
         return list(y / y.sum())
     return list(y * math.sqrt(n / float(y @ y)))
@@ -172,9 +221,11 @@ def hits(fx, e):
     if sp.cls == "no_edges":
         return [float("nan")] * n
     if sp.cls != "unique":
-        return None
-    x = hits_spectrum.basis(sp, e["which"])[:, 0]
-    x = np.abs(x)        # the Perron vector of a block: nonnegative, signed by its sum
+        return unit.nothing("the largest singular value is repeated: no one vector")
+    x = leading_pair(fx, sp, e.get("loops", "twice"), w)
+    if x is None:
+        return unit.nothing("the leading singular vector is not determined in double precision")
+    x = x[e["which"]]
     scale = e.get("scale", "max")
     x = x / (x.max() if scale == "max" else x.sum() if scale == "sum" else np.linalg.norm(x))
     return list(x)
@@ -204,7 +255,7 @@ def degrees(fx, weighted):
     n = fx.n
     out, inc = [Fraction(0)] * n, [Fraction(0)] * n
     for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
-        w = Fraction(fx.weights[i]) if weighted else Fraction(1)
+        w = Fraction(repr(fx.weights[i])) if weighted else Fraction(1)
         out[s] += w
         inc[t] += w
         if not fx.directed:
@@ -351,8 +402,8 @@ def shares(fx, e):
                     else:
                         external += 1
         total = internal + external
-        observed = internal / total if total else -1.0
-        expected = (size - 1) / (fx.n - 1) if fx.n >= 2 else -1.0
+        observed = internal / total if total else math.nan
+        expected = (size - 1) / (fx.n - 1) if fx.n >= 2 else math.nan
         out.append((float(size), float(internal), float(external), observed, expected))
     return out
 
@@ -394,11 +445,15 @@ UNCAPPED = {"mixing_matrix", "ei_index", "group_shares", "assortativity_values",
 
 def cell(variant, v, fx):
     cap = HITS_MAX_NODES if v["params"]["fn"] == "hits" else MAX_NODES
-    if fx.n == 0 or (fx.n > cap and v["params"]["fn"] not in UNCAPPED):
-        return None
+    if fx.n == 0:
+        raise unit.Declined("no nodes")
+    if v["params"]["fn"] not in UNCAPPED:
+        unit.within(fx.n, cap)
     values = compute(fx, v["params"])
     if values is None:
-        return None
+        raise unit.Declined({"bonacich": "the system I - beta A is singular within rounding",
+                             "hits": "the largest singular value is repeated: hubs and authorities are not unique",
+                             }.get(v["params"]["fn"], "no unique value"))
     return defined(values)
 
 

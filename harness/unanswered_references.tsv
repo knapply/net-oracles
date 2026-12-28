@@ -1,0 +1,10 @@
+# Measures whose references never hold an answer: every reference output that no side declares as its own
+# difference is a marker (NA, nan). What refuses a candidate that answers the marker everywhere
+# (scripts/golden_audit.py constant, which holds this list to the tree and runs each named check):
+#   property   a side that differs names a check of the answer itself; it refuses the marker on `network`,
+#              which has an answer
+#   theorem    no network has an answer
+measure	refused	network	why
+nxs_cd_index_delta0	theorem	-	the index of Funk and Owen-Smith over a window of length 0: no paper is published after the focal one and at most 0 later, so the index is 0 / 0 at every node of every network; nxs_cd_index_delta1 and the wider windows hold the values
+st_asteroidal	property	karate	a network with one triple alone would fix the answer, and no network of the corpus has exactly one; where there are several, any is right and the check of the answer (asteroidal_triple_valid) decides; st_asteroidal_valid checks the answered triple too
+st_tsp	property	complete6	a round trip can start anywhere and run either way, so on no network with a tour is one list of nodes the only right one; the check of the answer (tour_walks_valid) decides, and st_tsp_valid checks the answered walks too

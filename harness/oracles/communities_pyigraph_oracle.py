@@ -8,25 +8,24 @@ the edges in file order, unweighted).
   program (Brandes et al. 2008, solved with GLPK) on the multigraph
   (self-loops and parallel edges kept); the value written is igraph's own
   modularity of the partition it returns at the same resolution. Modularity
-  without edges is undefined (igraph returns NaN); it is written as -1, as
-  the candidate and the other oracles of the area write it.
+  without edges is undefined (igraph returns NaN): the cell is declined.
 - Voronoi communities with a fixed radius (Deritei et al. 2014):
   igraph's community_voronoi with edge lengths 1 / ECC (its default) and the
   entry's mode. igraph leaves out of the generator search every node within
-  distance <= r of a generator, the candidate those within distance < r;
+  distance <= r of a generator, the entry those within distance < r;
   igraph is therefore given the largest double below the entry's radius,
   for which the two tests agree on every double distance. igraph breaks
   ties at random (Python's generator): the seed is fixed at 1. Without a
   radius in the entry, igraph chooses the radius of highest modularity
-  itself (Brent's method, a local search), where the candidate tries every
+  itself (Brent's method, a local search), where the entry tries every
   distance; the manifest lists where the two choices part.
 - Weighted Voronoi communities: igraph's community_voronoi with lengths
   1 / weight (igraph divides them by the ECC) and the weights for the
   generator search, at the largest double below every distinct distance
-  between two nodes (the radii where the partition can change; distances
+  between two nodes and an unbounded one (the radii where the partition can change; distances
   with lengths 1 / (weight ECC), the ECC computed here), keeping the
   partition of highest weighted modularity (igraph's modularity; the
-  smallest radius on a tie): the candidate's exhaustive radius search run
+  smallest radius on a tie): the entry's exhaustive radius search run
   over igraph's partitions. Seed 1 before each call, as above.
 - Leiden with the modularity or the CPM objective (Traag, Waltman and van
   Eck 2019):
@@ -38,7 +37,7 @@ the edges in file order, unweighted).
   within 1e-11 counted as one). A single seed's result is a draw from these
   outcomes; the most frequent one is igraph's stable answer, and the
   manifest declares the fixtures where the outcomes spread. A network
-  without edges is written as -1.
+  without edges has no quality (0 / 0) and is declined.
 - Spinglass communities (Reichardt and Bornholdt 2006): igraph's
   community_spinglass (25 spins, its default annealing) on the simple
   graph, once for each of Python's seeds 0..49; the value written is the
@@ -47,8 +46,8 @@ the edges in file order, unweighted).
   (gamma 1) H = -(m Q + sum_i k_i^2 / 4m), Q igraph's modularity of its
   partition; with the simple null model (update_rule "simple", p = 2m /
   (n (n - 1))) H = -(edges inside - gamma p pairs inside), counted on
-  igraph's partition. igraph rejects a disconnected network, written -1 as
-  the candidate writes it; one node has no pair, H = 0.
+  igraph's partition. igraph rejects a disconnected network, which is
+  declined; one node has no pair, H = 0.
 
 - Seed samples (the randomized lane, harness/randomized.md): for each of
   Python's seeds 0..N-1 (the entry's `seeds`), one line `quality groups` of
@@ -83,11 +82,21 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import common  # noqa: E402
 from common import applies  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from runner import objects  # noqa: E402
 import unit  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cpu_limit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "communities"
+# The integer program of the exact maximum takes up to a minute at this size and grows
+# exponentially (about n^3 constraints, more than a gigabyte at 190 nodes); the definition oracle's own
+# program stops at the same size (partitions_exact.py).
+IP_MAX_NODES = 36
 
 
 def canonical(membership):
@@ -102,7 +111,7 @@ def spinglass_energy(e, fx):
     if fx.n == 1:
         return [0.0]  # no pair i < j: the sum is empty
     if not g.is_connected():
-        return [-1.0]
+        raise unit.Refused("igraph's spinglass refuses a disconnected network")
     m = g.ecount()
     simple = e.get("null_model") == "simple"
     gamma = float(e.get("gamma", 1.0))
@@ -144,12 +153,18 @@ def voronoi_weighted(e, fx):
     """igraph's Voronoi partition (lengths 1 / weight, which igraph divides by the ECC; weights
     for the generator search and modularity) at every radius where the partition can change,
     and the one of highest weighted modularity (the smallest such radius on a tie)."""
+    if common.FIXTURES != common.HERE / "fixtures":     # a generated graph: a partition for each distinct distance,
+        unit.within(fx.n, 60)                           # up to n^2 of them, takes minutes
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
     w = list(fx.weights)
+    if min(w, default=1.0) <= 0.0:
+        raise unit.Refused("a weight of 0 or below has no finite positive length 1 / w")
     lengths = [1.0 / x for x in w]
     scaled = [a / c for a, c in zip(lengths, edge_clustering(g))]
     radii = sorted({d for row in g.distances(weights=scaled) for d in row
                     if 0.0 < d < math.inf})
+    # past the largest distance every node a generator reaches is its own: one community per component
+    radii.append(math.inf)
     best = None
     for r in radii:
         random.seed(1)
@@ -162,7 +177,8 @@ def voronoi_weighted(e, fx):
 
 
 def seed_sample(e, fx):
-    """[(quality, groups)] of igraph's partition for each of Python's seeds 0..seeds-1."""
+    """[(quality, groups)] of igraph's partition for each of Python's seeds 0..seeds-1 (unit.sample_params:
+    the reference sample, then the screen blocks)."""
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
     w = list(fx.weights) if e.get("weighted") else None
     res = float(e.get("resolution", 1.0))
@@ -180,6 +196,8 @@ def seed_sample(e, fx):
             cl = g.community_multilevel(weights=w, resolution=res)
             q = g.modularity(cl.membership, weights=w, resolution=res)
         elif e["fn"] == "fluid_communities":
+            if int(e["k"]) > fx.n:
+                raise unit.Refused("fewer nodes than communities to start")
             memb = g.community_fluid_communities(int(e["k"])).membership
             out.append((float(g.modularity(memb)),))
             continue
@@ -213,7 +231,7 @@ def compute(e, fx):
         if fx.directed:
             return None
         if not fx.src:
-            return [-1.0]
+            raise unit.Refused("no edges: the quality is 0 / 0")
         g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
         w = list(fx.weights) if e.get("weighted") else None
         counts: Counter = Counter()
@@ -232,15 +250,27 @@ def compute(e, fx):
             first.setdefault(key, q)
         top = max(counts.values())
         return [float(first[max(k for k, c in counts.items() if c == top)])]
+    if e["fn"] == "spinglass" and e.get("output") == "value_and_labels":
+        g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False).simplify()
+        m = g.ecount()
+        if not m or not g.is_connected():
+            return unit.nothing("igraph's search is for connected networks with an edge")
+        random.seed(e["seed"])
+        memb = g.community_spinglass().membership
+        return [-(m * g.modularity(memb) + sum(k * k for k in g.degree()) / (4.0 * m)), *memb]
     if e["fn"] == "spinglass" and "output" not in e:
+        if common.FIXTURES != common.HERE / "fixtures":
+            return unit.nothing("50 annealing runs, not made on a generated network: no other tool answers there")
         return spinglass_energy(e, fx)
     if e["fn"] != "optimal_modularity" or e.get("weighted"):
         return None
+    if fx.n > IP_MAX_NODES:
+        raise unit.Refused(f"integer program not run above {IP_MAX_NODES} nodes")
     res = float(e.get("resolution", 1.0))
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
-    cl = g.community_optimal_modularity(resolution=res)
-    q = g.modularity(cl.membership, resolution=res)
-    return [-1.0 if math.isnan(q) else float(q)]
+    memb = cpu_limit.held(lambda: g.community_optimal_modularity(resolution=res).membership,
+                          "community_optimal_modularity's integer program", fx.name)
+    return [float(g.modularity(memb, resolution=res))]      # nan without edges (0 / 0), as igraph gives it
 
 
 def version() -> str:
@@ -253,7 +283,14 @@ def cell(variant, v, fx):
     if (ospec is None or not applies(v, fx) or fx.name in ospec.get("undefined_on", [])
             or tags & set(ospec.get("undefined_when", []))):
         return None
-    return compute(v["params"], fx)
+    try:
+        out = seed_sample(unit.sample_params(v, fx), fx) if v["params"].get("output") == "seed_sample" \
+            else compute(v["params"], fx)
+    except (ig.InternalError, ValueError) as x:     # igraph turns the network down; the other entries go on
+        raise unit.Refused(f"igraph: {' '.join(str(x).split())[:200]}")
+    if v.get("object") and out is not None:
+        return objects.of_fixture(v, fx, out)       # the entry's checks of igraph's own answer
+    return out
 
 
 if __name__ == "__main__":

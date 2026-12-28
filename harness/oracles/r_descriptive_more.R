@@ -4,12 +4,12 @@
 # implements: dyad census, degree distribution, Krackhardt's dimensions
 # (sna), symmetrize, dichotomize (sna::event2dichot), cocitation and
 # bibliographic coupling (igraph), and the motif census (igraph::motifs,
-# igraph::triad_census, sna::triad.census). Encodings: the candidate's adapter.
+# igraph::triad_census, sna::triad.census). Encodings: the area's definition oracle.
 #
 #   Rscript oracles/r_descriptive_more.R
 #
 # Requires igraph, sna and yaml. Run from the repository root. NaN and NA are
-# written as -999, as the candidate adapter does. A tool that has no value on a
+# written as -999, as every oracle script of the area does. A tool that has no value on a
 # fixture writes nothing and the manifest declares it with undefined_on.
 # Both tools are black boxes: the calls below only run their exported
 # functions.
@@ -83,7 +83,7 @@ pair_rows <- function(m, directed) {
   matrix(idx - 1, ncol = 2)
 }
 
-# Population statistics of a degree sequence, as the candidate reports them.
+# Population statistics of a degree sequence, as the entry reports them.
 degree_summary <- function(deg) {
   n <- length(deg)
   s <- sort(deg)
@@ -147,7 +147,7 @@ igraph_values <- function(variant, e, g, gs, W, Wd, meta) {
           m <- igraph::as_adjacency_matrix(u, attr = "weight", sparse = FALSE)
           tie_rows(m)
         },
-        # The candidate reads an absent direction as weight 0. min(a, 0) and a * 0 leave no
+        # The entry reads an absent direction as weight 0. min(a, 0) and a * 0 leave no
         # tie where only one direction exists (for a > 0), so igraph's mutual mode, which keeps
         # the pairs with both directions, gives the same ties; (a + 0) / 2 is half of igraph's
         # summed weight.
@@ -226,12 +226,12 @@ sna_values <- function(variant, e, m0, W, Wd, meta, tie) {
 
 attempt <- function(oracle, variant, name, expr) {
   tryCatch(expr, error = function(err) {
-    message(sprintf("%s %s on %s failed: %s", oracle, variant, name, conditionMessage(err)))
+    refused_line(oracle, variant, name, err)
     NULL
   })
 }
 
-# The 4-node undirected classes of igraph::motifs in the candidate's order
+# The 4-node undirected classes of igraph::motifs in the entry's order
 # (star, path, cycle, paw, diamond, clique), found by asking igraph which
 # of its 11 classes each shape is.
 FOUR <- {
@@ -262,7 +262,7 @@ load_fixture <- function(name) {
     if (meta$weighted) igraph::E(g)$weight <- e$weight
   }
   # The simple unweighted reading: parallel edges once, loops dropped.
-  gs <- igraph::simplify(if (meta$weighted) igraph::delete_edge_attr(g, "weight") else g)
+  gs <- igraph::simplify(without_weight(g))
   # Summed weights with the diagonal (W) and without it (Wd); an undirected
   # edge fills both triangles, a loop the diagonal once.
   W <- matrix(0, n, n)
@@ -295,5 +295,6 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
            function(variant, spec, fx) {
-             if (fx$n > 0) sna_values(variant, spec$params, fx$m0, fx$W, fx$Wd, fx$meta, fx$tie)
+             if (fx$n > 0) sna_values(variant, spec$params, fx$m0, fx$W, fx$Wd, fx$meta, fx$tie) else
+               decline("no nodes")
            })

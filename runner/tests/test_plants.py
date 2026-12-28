@@ -143,5 +143,87 @@ class JudgeRefusalTests(unittest.TestCase):
         self.assertFalse(v.passed)
 
 
+class TimingAlarms(unittest.TestCase):
+    """Two alarms say `clock`: what each saw is told apart, so that a slow fetch on a busy machine is not taken for the
+    work outside the reported time that P11 plants, nor the other way round for P12."""
+
+    def seen(self, inner=1.0, outer=1.0, fetch=0.0):
+        from runner import config, judge
+        rec = {"timing": {"inner_s": [inner], "outer_s": [outer], "cpu_s": [outer], "fetch_s": fetch, "loops": 1,
+                          "noop_s": None}, "value": {"len": 4}}
+        self.assertEqual(judge.timing_proof(rec, config.load()), next(iter(judge.timing_failures(rec, config.load())), (None,))[0])
+        return list(judge.timing_failures(rec, config.load()))
+
+    def test_each_clock_alarm_says_what_it_saw(self):
+        from runner import judge
+        self.assertEqual(self.seen(), [])
+        self.assertEqual(self.seen(inner=0.1), [("clock", judge.OUTSIDE)])
+        self.assertEqual(self.seen(fetch=0.5), [("clock", judge.IN_FETCH)])
+        self.assertEqual(self.seen(inner=0.1, fetch=0.5), [("clock", judge.OUTSIDE), ("clock", judge.IN_FETCH)])
+
+    def test_a_plant_that_shares_its_outcome_names_its_alarm(self):
+        from runner import selftest
+        clock = {pid for pid, _f, outcome, _n in selftest.BENCH if outcome == "no_verdict:clock"}
+        self.assertEqual(clock, set(selftest.SEEN))
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThreadsPlantUnderLoad(unittest.TestCase):
+    """The selftest's P13 (more threads than declared) is shown by CPU time above wall time, which a
+    busy machine cannot grant. Machine load must never read as a missed plant, and never excuse one."""
+    EXPECT = "ok/no_verdict:threads"
+    CLOCK = "ok/no_verdict:clock"          # what a starved burn got before (the selftest then said MISSED)
+
+    def run_plant(self, grants, results, wait_s=30.0):
+        from runner import selftest
+        grants, results, now, runs = iter(grants), iter(results), [0.0], []
+
+        def once(k):
+            runs.append(k)
+            return next(results)
+        got = selftest.threads_plant(self.EXPECT, once, granted=lambda: next(grants), wait_s=wait_s, pause_s=5.0,
+                                     sleep=lambda s: now.__setitem__(0, now[0] + s), clock=lambda: now[0])
+        return got, runs
+
+    def test_a_quiet_machine_runs_it_once(self):
+        (got, why), runs = self.run_plant([4.0], [self.EXPECT])
+        self.assertEqual((got, why, runs), (self.EXPECT, None, [0]))
+
+    def test_a_busy_machine_refuses_and_never_runs_it(self):
+        """The planted load: the machine grants a third of a CPU for as long as the selftest waits."""
+        (got, why), runs = self.run_plant([0.36] * 50, [])
+        self.assertEqual((got, runs), ("not run", []))
+        self.assertIn("granted 0.36 CPU seconds per wall second", why)
+
+    def test_load_that_arrives_during_the_run_is_no_miss(self):
+        # quiet before, starved while it ran (the clock proof fails first), busy after: waited for,
+        # then run again on a quiet machine
+        (got, why), runs = self.run_plant([4.0, 0.4, 0.4, 4.0], [self.CLOCK, self.EXPECT])
+        self.assertEqual((got, why, runs), (self.EXPECT, None, [0, 1]))
+
+    def test_load_that_stays_is_refused_with_the_last_result(self):
+        (got, why), runs = self.run_plant([4.0, 0.4] + [0.4] * 50, [self.CLOCK])
+        self.assertEqual((got, runs), (self.CLOCK, [0]))
+        self.assertIn("the threads proof needs more than one CPU", why)
+
+    def test_a_miss_with_the_cpus_granted_is_a_miss(self):
+        """The other planted fault: a threads proof that no longer fires. The machine granted the
+        CPUs before and after, so load excuses nothing: no refusal, the selftest reports MISSED."""
+        (got, why), runs = self.run_plant([4.0, 4.0], [self.CLOCK])
+        self.assertEqual((got, why, runs), (self.CLOCK, None, [0]))
+
+    def test_the_result_line_and_the_exit_status(self):
+        from runner import selftest
+        res = selftest.Result()
+        res.add("P13", self.EXPECT, "not run", "more threads than the one declared", refused="busy")
+        self.assertTrue(res.lines[0].startswith("P13  REFUSED"))
+        self.assertEqual((res.flagged, res.refused), (0, 1))
+        res.add("P13", self.EXPECT, self.CLOCK, "more threads than the one declared")
+        self.assertIn("MISSED", res.lines[1])
+
+    def test_the_burn_measure_reads_cpu_per_wall(self):
+        from runner.adapters import stub_fault
+        self.assertGreater(stub_fault.granted_cpus(2, 0.2), 0.0)

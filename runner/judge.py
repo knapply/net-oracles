@@ -20,6 +20,11 @@ STALE_WAIVER = "stale_waiver"  # a waived cell now matches, or a cell declared u
 UNPINNED = "unpinned"          # a waived cell with no value to hold it to
 
 
+# The outcome of a canary that rides on a row whose own answer is wrong: it shows that answer, not the planted fault
+# (known_run.undecided_canaries).
+NOT_DECIDED = "not_decided"
+
+
 @dataclasses.dataclass
 class Row:
     id: str
@@ -61,8 +66,10 @@ class Verdict:
                 out.append(f"{r.klass} {r.id}: {r.outcome}" + (f" ({r.detail})" if r.detail else ""))
         canaries = [r for r in self.rows if r.canary]
         if canaries:
-            exact = sum(1 for r in canaries if r.klass == "pass")
-            out.append(f"canaries at their planted outcome {exact} of {len(canaries)}")
+            exact = sum(1 for r in canaries if r.klass == "pass" and r.outcome != NOT_DECIDED)
+            nothing = sum(r.outcome == NOT_DECIDED for r in canaries)
+            out.append(f"canaries at their planted outcome {exact} of {len(canaries)}"
+                       + (f", {nothing} on a row whose own answer is wrong" if nothing else ""))
         out.append(f"required {self.required}, judged {self.judged}")
         out.append("gate " + ("passes" if self.passed else "fails"))
         return out
@@ -80,6 +87,74 @@ def _eq(a, b, tol):
     if math.isinf(a) or math.isinf(b):
         return False
     return abs(a - b) <= tol["abs"] + tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0) * max(1.0, abs(b))
+
+
+# A vector with no variation says nothing about which node or step is which. Where the reference
+# varies, such an answer can only pass because the tolerance is wider than the reference's whole
+# range, and then the row tells a real answer from the reference's mean no better than from the
+# answer itself. FLAT_FLOOR is the spread below which a reference counts as flat: the residue of an
+# iterative solver on a value that is the same everywhere (across the committed reference values,
+# every exactly constant vector of one source that passes another exact source's varying vector
+# has a spread under 1e-9 and under 1e-6 of its scale).
+FLAT_FLOOR = {"abs": 1e-9, "rel": 1e-6}
+# A row's own tolerance may state a coarser solver. A reference that varies by less than NEARLY_FLAT of
+# its level, all of it within the tolerance of one constant, is what such a solver gives for a constant.
+NEARLY_FLAT = 1e-3
+
+
+def flat_against_varied(ours, lo, hi, noise=0.0, tol=None):
+    """Why a candidate vector of two or more finite values without variation cannot pass a reference whose
+    finite values span lo .. hi, or "". Without variation: a spread of at most FLAT_FLOOR, so that a last-bit
+    difference in one value decides nothing. The reference varies by more than FLAT_FLOOR, more than
+    `noise`, the spread its own sampling error can produce (0 for an exact reference;
+    runner/catalog/sampling.toml), and more than the residue that the row's tolerance `tol` states
+    (NEARLY_FLAT)."""
+    if len(ours) < 2 or lo is None or hi is None or not all(map(math.isfinite, ours)):
+        return ""
+    level = lambda a, b: FLAT_FLOOR["abs"] + FLAT_FLOOR["rel"] * max(abs(a), abs(b))
+    a, z = min(ours), max(ours)
+    if z - a > level(a, z):
+        return ""
+    floor = max(float(noise), level(lo, hi))
+    if tol is not None:
+        top = max(abs(lo), abs(hi))
+        floor = max(floor, min(2 * (tol.get("abs", 0.0) + tol.get("rel", 0.0) * top), NEARLY_FLAT * top))
+    if hi - lo > floor:
+        return (f"the {len(ours)} values lie within {z - a:.3g} of {a!r}, and the reference varies from {lo!r} to {hi!r} "
+                f"(more than {floor:.3g}): a vector with no variation does not pass a reference with variation")
+    return ""
+
+
+def cannot_tell(lo, hi, tol, n=2):
+    """Why a row whose reference's `n` finite values span lo .. hi tells an answer from a constant no
+    better than from the reference, or "".
+
+    The reference varies (by more than FLAT_FLOOR), and one number c equals both extremes within
+    the tolerance (_eq): the vector of c at every index matches, as does c with any jitter inside
+    what is left of the tolerance, and the reference in any other order. Such a row checks the
+    level of the answer and nothing about which index is which.
+
+    Or the reference does not vary (one value, or the same value everywhere), is not zero (beyond
+    FLAT_FLOOR's absolute part) and equals zero within the tolerance: an answer of nothing matches,
+    so the row does not tell the value from none.
+
+    A reference without variation that the tolerance separates from zero is not such a row: the
+    constant is the answer there."""
+    if lo is None or hi is None or not (math.isfinite(lo) and math.isfinite(hi)):
+        return ""
+    if hi - lo <= FLAT_FLOOR["abs"] + FLAT_FLOOR["rel"] * max(abs(lo), abs(hi)):
+        if max(abs(lo), abs(hi)) > FLAT_FLOOR["abs"] and _eq(0.0, lo, tol) and _eq(0.0, hi, tol):
+            return (f"cannot tell: the reference is {lo!r} and zero equals it within the row's tolerance, so the "
+                    "row does not tell the value from none")
+        return ""
+    if n < 2:
+        return ""
+    reach = lambda x: tol.get("abs", 0.0) + tol.get("rel", 0.0) * abs(x)
+    for c in ((lo + hi) / 2.0, lo + reach(lo), hi - reach(hi)):
+        if _eq(c, lo, tol) and _eq(c, hi, tol):
+            return (f"cannot tell: the reference varies from {lo!r} to {hi!r} and the constant {c!r} equals all of "
+                    "it within the row's tolerance, so the row holds the level of the answer and not its order")
+    return ""
 
 
 def tolerance_at(b, tol):
@@ -160,29 +235,40 @@ def _per_call(rec):
     return [x / loops for x in t["inner_s"]]
 
 
-def timing_proof(rec, cfg, threads=1):
-    """The first failed timing proof of a record: 'clock', 'threads', 'unresolved',
-    'implausible', or None."""
+OUTSIDE = "work outside the reported time"
+IN_FETCH = "the fetch takes longer than its bytes allow"
+
+
+def timing_failures(rec, cfg, threads=1):
+    """The timing proofs that a record fails, in a fixed order: {(proof, what it saw): None}, the proof one of
+    'clock', 'threads', 'unresolved', 'implausible'. Several alarms are a 'clock', so each says what it saw: a slow
+    fetch on a busy machine must not stand in for work outside the reported time."""
     c = cfg["timing"]
     t = rec["timing"]
+    out = {}
     for outer, cpu in zip(t["outer_s"], t["cpu_s"]):
         if outer >= c["threads_min_wall_s"] and cpu > outer * (threads + c["threads_margin"]):
-            return "threads"
+            out["threads", "more CPU time than its threads give"] = None
     for inner, outer in zip(t["inner_s"], t["outer_s"]):
         if inner < 0 or outer <= 0:
-            return "implausible"
+            out["implausible", "a time below 0"] = None
         if inner > outer + c["inner_over_outer_s"]:
-            return "clock"
+            out["clock", "a reported time above the time observed"] = None
         if outer - inner > max(c["clock_abs_s"], c["clock_rel"] * outer):
-            return "clock"
+            out["clock", OUTSIDE] = None
     nbytes = 8 * (rec["value"] or {}).get("len", 0)
     if t["fetch_s"] is not None and t["fetch_s"] > c["fetch_base_s"] + c["fetch_per_byte_s"] * nbytes:
-        return "clock"
+        out["clock", IN_FETCH] = None
     if any(x <= 0 for x in t["inner_s"]):
-        return "implausible"
+        out["implausible", "a time of 0"] = None
     if t.get("noop_s") is not None and min(_per_call(rec)) < c["unresolved_factor"] * t["noop_s"]:
-        return "unresolved"
-    return None
+        out["unresolved", "a call too short beside an empty one"] = None
+    return out
+
+
+def timing_proof(rec, cfg, threads=1):
+    """The first failed timing proof of a record, or None."""
+    return next((proof for proof, _saw in timing_failures(rec, cfg, threads)), None)
 
 
 def bootstrap_ratio(a, b, n, seed):
@@ -214,9 +300,10 @@ def judge_bench(subj, base, cfg, j):
     if subj["graph"]["sha256"] != base["graph"]["sha256"] or subj["graph"]["loaded_proof"] != base["graph"]["loaded_proof"]:
         return no_verdict("unequal_work"), "the two sides did not load the same graph", False
     for name, rec in (("subject", subj), ("baseline", base)):
-        why = timing_proof(rec, cfg, j.threads)
-        if why:
-            return no_verdict(why), f"{name} fails the {why} proof", False
+        failed = list(timing_failures(rec, cfg, j.threads))
+        if failed:
+            why = failed[0][0]
+            return no_verdict(why), f"{name} fails the {why} proof: {'; '.join(saw for _p, saw in failed)}", False
     a, b = _per_call(subj), _per_call(base)
     if len(a) < c["min_samples"] or len(b) < c["min_samples"]:
         return no_verdict("noisy"), f"{len(a)} and {len(b)} samples, {c['min_samples']} needed", False

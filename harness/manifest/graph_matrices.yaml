@@ -1,7 +1,7 @@
 # Graph matrices (adjacency, Laplacian, normalized Laplacian, incidence,
 # Bethe Hessian, modularity), the Fiedler pair, and aperiodicity, with the
-# conventions of NetworkX 3.7's linalg package. Format: see ../README.md;
-# runners and encodings in the candidate's adapter.
+# conventions of NetworkX 3.7's linalg package. Format: see ../../README.md;
+# runners and encodings in a candidate's adapter.
 #
 # Oracles: `definition` is graph_matrices_definition_oracle.py (exact
 # fractions for the matrices, NumPy's dense eigensolver for the Fiedler
@@ -18,17 +18,51 @@ gm_adjacency:
       call: "A[u][v] += 1 per edge (both ways when undirected; an undirected self-loop once)"
     networkx:
       call: "nx.adjacency_matrix(G, weight = None).toarray()"
+    graphtool:
+      call: >-
+        graph_tool.spectral.adjacency(g) transposed (graph-tool writes the arc j -> i at row i)
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_adjacency_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
+    rustworkx:
+      call: "rx.adjacency_matrix(g, weight_fn = 1): parallel edges added up, an undirected self-loop once"
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_adjacency_as_rustworkx}]
+      reason: >-
+        rustworkx adds the second and every further self-loop of a node of an undirected graph twice
+        (F210, a defect), but once where the loops before it cancel to 0. With one loop at a node, and
+        on every directed network, the two agree.
 
 gm_adjacency_weighted:
   params: {fn: gm_adjacency, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "A[u][v] += w per edge"
     networkx:
       call: "nx.adjacency_matrix(G, weight = 'weight').toarray()"
+    graphtool:
+      call: >-
+        graph_tool.spectral.adjacency(g, weight) transposed (graph-tool writes the arc j -> i at row
+        i)
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_adjacency_weighted_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
+    rustworkx:
+      call: "rx.adjacency_matrix(g, weight_fn = the weight): parallel edges added up, an undirected self-loop once"
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_adjacency_weighted_as_rustworkx}]
+      reason: >-
+        rustworkx adds the second and every further self-loop of a node of an undirected graph twice
+        (F210, a defect), but once where the loops before it cancel to 0. With one loop at a node, and
+        on every directed network, the two agree.
 
 gm_laplacian:
   params: {fn: gm_laplacian}
@@ -45,6 +79,7 @@ gm_laplacian_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "D - A with weights"
@@ -57,18 +92,22 @@ gm_normalized_laplacian:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "D^-1/2 (D - A) D^-1/2, 0 for zero degrees"
+      call: "D^-1/2 (D - A) D^-1/2, and a node of degree 0 has a row of zeros, where 1 / sqrt(0) has no value: the convention NetworkX, graspologic and graph-tool share"
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = None).toarray()"
     graspologic:
-      call: "graspologic.utils.to_laplacian(A, form = 'I-DAD')"
-      differs_when: [directed]
+      call: "graspologic.utils.to_laplacian(A', form = 'I-DAD') transposed: the tool scales by in-degrees, which are the out-degrees when every arc is reversed"
+    graphtool:
+      call: >-
+        graph_tool.spectral.laplacian(g, deg = 'out', norm = True) transposed (graph-tool writes the
+        arc j -> i at row i)
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_normalized_laplacian_as_graphtool}]
       reason: >-
-        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)
-        D_in^-1/2 with in-degrees (graspologic/utils/utils.py, to_laplacian),
-        and a node without in-links gets 0 on the diagonal; the candidate, like
-        NetworkX's normalized_laplacian_matrix, normalizes by out-degrees.
-        Undirected fixtures agree.
+        graph-tool leaves the self-loops out of the normalized Laplacian (its documented formula has
+        D on the diagonal and -A off it): 1 on the diagonal where D^-1/2 (D - A) D^-1/2 has 1 - a_vv
+        / d_v. An undirected self-loop also counts twice in d (Newman's convention, documented),
+        once in the entry.
 
 gm_normalized_laplacian_weighted:
   params: {fn: gm_laplacian, normalized: true, weighted: true}
@@ -77,33 +116,48 @@ gm_normalized_laplacian_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "D^-1/2 (D - A) D^-1/2 with weights"
-      undefined_on: [real_small_senate_month]
+      call: "D^-1/2 (D - A) D^-1/2 with weights (Chung 1997), and a node of degree 0 has a row of zeros, as in gm_normalized_laplacian; no value with a negative weight"
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: negative weights. The normalized Laplacian takes D^(-1/2) of the
-        weighted degrees, and the weighted degree of some node is not positive, so the
-        matrix has no real value.
+        Chung (1997, section 1.4) defines the weighted normalized Laplacian for weights
+        w(u, v) >= 0. With a negative weight a weighted degree can be negative (one edge
+        of weight -1: both degrees -1; senate_month: 33 of its 130 nodes), D^(-1/2) is
+        then not real and the matrix has no real value. The rule covers every input with
+        a negative weight, bea_use71 included, whose weighted degrees happen to be all
+        non-negative.
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = 'weight').toarray()"
-      undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        As for the definition (a weighted degree that is not positive has no real D^(-1/2));
-        NetworkX and graspologic return matrices with NaN in 1,825 and 7,491 of the 16,900
-        entries instead.
+        Outside the definition's domain (weights >= 0, see the definition). The tool returns a
+        matrix all the same: with NaN where a weighted degree is not positive (senate_month:
+        NetworkX in 1,825 and graspologic in 7,491 of the 16,900 entries), and on bea_use71,
+        whose weighted degrees are all positive, the formula's real matrix. Neither is a value
+        of the measure.
     graspologic:
-      call: "graspologic.utils.to_laplacian(W, form = 'I-DAD')"
-      undefined_on: [real_small_senate_month]
+      call: "graspologic.utils.to_laplacian(W', form = 'I-DAD') transposed: the tool scales by in-degrees, which are the out-degrees when every arc is reversed"
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        As for the definition (a weighted degree that is not positive has no real D^(-1/2));
-        NetworkX and graspologic return matrices with NaN in 1,825 and 7,491 of the 16,900
-        entries instead.
-      differs_when: [directed]
+        Outside the definition's domain (weights >= 0, see the definition). The tool returns a
+        matrix all the same: with NaN where a weighted degree is not positive (senate_month:
+        NetworkX in 1,825 and graspologic in 7,491 of the 16,900 entries), and on bea_use71,
+        whose weighted degrees are all positive, the formula's real matrix. Neither is a value
+        of the measure.
+    graphtool:
+      call: >-
+        graph_tool.spectral.laplacian(g, deg = 'out', norm = True, weight) transposed (graph-tool
+        writes the arc j -> i at row i)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Outside the definition's domain (weights >= 0, see the definition): D^(-1/2) is not real
+        where a weighted degree is negative.
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_normalized_laplacian_weighted_as_graphtool}]
       reason: >-
-        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)
-        D_in^-1/2 with in-degrees (graspologic/utils/utils.py, to_laplacian),
-        and a node without in-links gets 0 on the diagonal; the candidate, like
-        NetworkX's normalized_laplacian_matrix, normalizes by out-degrees.
-        Undirected fixtures agree.
+        graph-tool leaves the self-loops out of the normalized Laplacian (its documented formula has
+        D on the diagonal and -A off it): 1 on the diagonal where D^-1/2 (D - A) D^-1/2 has 1 - a_vv
+        / d_v. An undirected self-loop also counts twice in d (Newman's convention, documented),
+        once in the entry.
 
 gm_incidence:
   params: {fn: gm_incidence}
@@ -114,12 +168,20 @@ gm_incidence:
       call: "1 at both endpoints of each edge's column; self-loops empty"
     networkx:
       call: "nx.incidence_matrix(G, edgelist = the fixture's edges in order).toarray()"
+    graphtool:
+      call: "graph_tool.spectral.incidence(g) of the edges read without direction, one column per edge in the fixture's order"
+      differs_when: [loops]
+      expect: [{values: {is: [2], at: ends_of_loops}}]
+      reason: >-
+        graph-tool writes 2 at the node of a self-loop, whose column the entry leaves empty as
+        NetworkX does; other columns agree.
 
 gm_incidence_oriented_weighted:
   params: {fn: gm_incidence, oriented: true, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "-w at the source and w at the target of each edge's column"
@@ -133,11 +195,23 @@ gm_bethe_hessian:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(r^2 - 1) I - r A + D, r = sum d^2 / sum d - 1"
+      call: "(r^2 - 1) I - r A + D (Saade, Krzakala and Zdeborova 2014) at r = sqrt(sum d^2 / sum d - 1), the regularizer of Le and Levina (2015, section 3.2); degrees count a self-loop twice"
     networkx:
-      call: "nx.bethe_hessian_matrix(G).toarray() (graph built without weights)"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement the Bethe Hessian for multigraphs.
+      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136); parallel edges, which the function does not take, as one edge with their number as its weight"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the r that is
+        passed to it is 0 / 0, so there is nothing to call it with.
+    graphtool:
+      call: >-
+        graph_tool.spectral.bethe_hessian(g, r = sqrt(sum d^2 / sum d - 1)); r is passed, though it
+        is the documented default, because graph-tool takes 1 where the formula gives less (finding
+        F408)
+      undefined_when: [edgeless, loops]
+      undefined_reason: >-
+        graph-tool leaves a self-loop out of A and counts it twice in D, as documented, where the
+        entry has it once in both, as NetworkX does: it is not asked there. Without edges the
+        regularizer is 0 / 0.
 
 gm_bethe_hessian_weighted:
   params: {fn: gm_bethe_hessian, weighted: true}
@@ -146,11 +220,22 @@ gm_bethe_hessian_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(r^2 - 1) I - r A + D with weighted A and D, r from unweighted degrees"
+      call: "(r^2 - 1) I - r A + D with weighted A and D, r = sqrt(sum d^2 / sum d - 1) from the unweighted degrees (r as without weights; reading the weights into A and D only is NetworkX's)"
     networkx:
-      call: "nx.bethe_hessian_matrix(G).toarray() (it reads the attribute 'weight')"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement the Bethe Hessian for multigraphs.
+      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian); parallel edges, which the function does not take, as one edge with the sum of their weights"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the r that is
+        passed to it is 0 / 0, so there is nothing to call it with.
+    graphtool:
+      call: >-
+        graph_tool.spectral.bethe_hessian(g, r = sqrt(sum d^2 / sum d - 1), weight): weighted A and
+        D, as documented; r from the unweighted degrees, passed as in gm_bethe_hessian
+      undefined_when: [edgeless, loops]
+      undefined_reason: >-
+        graph-tool leaves a self-loop out of A and counts it twice in D, as documented, where the
+        entry has it once in both, as NetworkX does: it is not asked there. Without edges the
+        regularizer is 0 / 0.
 
 gm_modularity:
   non_numbers: [nan]
@@ -161,22 +246,62 @@ gm_modularity:
     definition:
       call: "A - k k' / 2m (A - k_out k_in' / m when directed); NaN without edges"
     networkx:
-      call: "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G)"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
+      call: "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G); parallel edges, which the function does not take, as one edge with their number as its weight"
+    graphtool:
+      call: >-
+        graph_tool.spectral.modularity_matrix(g) transposed (graph-tool writes the arc j -> i at row
+        i)
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the matrix is 0/0 (nan in the entry); graph-tool fills it with zeros, so it is not
+        asked there, nor where the weights add up to 0.
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_modularity_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
+    pyigraph:
+      call: "Graph.modularity_matrix(directed) of the graph as it is"
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_modularity_as_pyigraph}]
+      reason: >-
+        igraph enters an undirected self-loop twice in the matrix and in the degree (Newman's
+        convention), the entry once. Without such a loop the two agree.
 
 gm_modularity_weighted:
   params: {fn: gm_modularity, weighted: true}
+  # each side within the rounding of its sums and of A - k k' / m, which nearly cancel where one edge
+  # holds nearly the whole weight (fuzz.md, conditioned tolerances)
+  conditioned: modularity_matrix
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "as gm_modularity with weights"
     networkx:
-      call: "nx.modularity_matrix(G, weight = 'weight') or the directed version"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
+      call: "nx.modularity_matrix(G, weight = 'weight') or the directed version; parallel edges, which the function does not take, as one edge with the sum of their weights"
+    graphtool:
+      call: >-
+        graph_tool.spectral.modularity_matrix(g, weight) transposed (graph-tool writes the arc j ->
+        i at row i)
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the matrix is 0/0 (nan in the entry); graph-tool fills it with zeros, so it is not
+        asked there, nor where the weights add up to 0.
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_modularity_weighted_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
+    pyigraph:
+      call: "Graph.modularity_matrix(weights, directed) of the graph as it is"
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_modularity_weighted_as_pyigraph}]
+      reason: >-
+        igraph enters an undirected self-loop twice in the matrix and in the degree (Newman's
+        convention), the entry once. Without such a loop the two agree.
 
 gm_fiedler_value:
   non_numbers: [NA]
@@ -203,38 +328,56 @@ gm_fiedler_value_normalized_weighted:
 gm_fiedler_vector:
   non_numbers: [NA]
   params: {fn: gm_fiedler, output: vector}
+  uniqueness: eigenpairs
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "unit eigenvector of the second smallest eigenvalue, first entry negative"
+      call: >-
+        unit eigenvector of the second smallest eigenvalue; the vector is defined up to its sign,
+        and both sides are brought to one sign before they are compared (the first entry above 1e-9
+        of the largest is negative), so the comparison is up to sign
     networkx:
-      call: "nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1)"
+      call: >-
+        nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1),
+        negated where its sign is not this entry's (the first entry of the
+        exact vector that is not 0 is negative)
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
-        TraceMIN with its direct (LU) inner solve to a residual of 1e-12: the
-        vector lies within 1e-11 of the dense eigenvector on every fixture
-        (7.1e-12 the largest seen). The default tracemin_pcg stops at a
-        residual of 1e-8, which left entries up to 2e-6 from the eigenvector
-        and, its iterates following the BLAS kernel, reruns on two runner CPUs
-        3e-4 apart (relative) from the same seed. The side's tolerance is
-        unchanged; the candidate agrees with the definition oracle to 1e-11.
+        TraceMIN with its direct (LU) inner solve to a residual of 1e-12: the vector lies
+        within 1e-11 of the dense eigenvector on every fixture (7.1e-12 the largest seen).
+        The default tracemin_pcg stops at a residual of 1e-8, which left entries up to 2e-6
+        from the eigenvector and, its iterates following the BLAS kernel, reruns on two
+        runner CPUs 3e-4 apart (relative) from the same seed. The side's tolerance is
+        unchanged.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the candidate
-        returns the unit vector with its first entry negative (the backend
-        returns NetworkX's [1, -1]).
+        For two nodes NetworkX returns [1, -1] without solving; the definition
+        gives the unit vector with its first entry negative.
+      expect: [{values: {is: [-1], at: [0]}}, {values: {is: [1], at: [1]}}]
       differs_when: [two_nodes]
+    networkit:
+      call: "nk.algebraic.laplacianEigenvectors(G, cutoff = 1, reverse = True), the second, signed as the entry; G without directions and loops, the edges of a pair as one of their number; NA where G is not connected or the second eigenvalue is repeated"
+      tolerance: {rel: 1.0e-7, abs: 1.0e-7}
+      undefined_when: [one_node, two_nodes]
+      undefined_reason: >-
+        The Krylov solver behind the call finds fewer eigenvectors than the network has nodes: two
+        of them need three nodes.
 
 gm_fiedler_vector_normalized:
   non_numbers: [NA]
   params: {fn: gm_fiedler, output: vector, normalized: true}
+  uniqueness: eigenpairs
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "as gm_fiedler_vector for the normalized Laplacian"
+      call: >-
+        as gm_fiedler_vector for the normalized Laplacian, up to sign in the same way
     networkx:
-      call: "nx.fiedler_vector(G, normalized = True, tol = 1e-12, method = 'tracemin_lu', seed = 1)"
+      call: >-
+        nx.fiedler_vector(G, normalized = True, tol = 1e-12, method =
+        'tracemin_lu', seed = 1), negated where its sign is not this entry's
+        (the first entry of the exact vector that is not 0 is negative)
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
         As gm_fiedler_vector: within 1e-11 of the dense eigenvector on every
@@ -243,9 +386,17 @@ gm_fiedler_vector_normalized:
         until the LU solve replaced it) and reran 6.5e-6 apart (relative) on
         two runner CPUs.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the candidate
-        returns the unit vector with its first entry negative.
+        For two nodes NetworkX returns [1, -1] without solving; the definition returns the unit
+        vector with its first entry negative.
+      expect: [{values: {is: [-1], at: [0]}}, {values: {is: [1], at: [1]}}]
       differs_when: [two_nodes]
+    sknetwork:
+      call: "Spectral(n_components = 1, regularization = 0, normalized = False).fit_transform(A)[:, 0] * sqrt(degree), signed as the entry; A without directions and loops; NA where the network is not connected or the second eigenvalue is repeated"
+      tolerance: {rel: 1.0e-7, abs: 1.0e-7}
+      undefined_when: [one_node, two_nodes]
+      undefined_reason: >-
+        The Krylov solver behind the call finds fewer eigenvectors than the network has nodes: two
+        of them need three nodes.
 
 gm_aperiodic:
   non_numbers: [NA]
@@ -256,7 +407,7 @@ gm_aperiodic:
     definition:
       call: "some power of the adjacency matrix is positive (Wielandt's bound)"
     networkx:
-      call: "nx.is_aperiodic(G) on strongly connected graphs"
+      call: "nx.is_aperiodic(G); NA where NetworkX raises 'Graph is not strongly connected.'"
 
 gm_class_matrix:
   params: {fn: gm_class_matrix}
@@ -267,14 +418,19 @@ gm_class_matrix:
       call: "edges between classes v % 3 (both entries for undirected edges across classes, once within)"
     networkx:
       call: "nx.attr_matrix(G, node_attr = lambda v: v % 3, rc_order = [0, 1, 2])"
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, class, class), three bins, g with every edge as one arc; undirected, the two cells of a pair of classes added and written in both"
 
 gm_class_matrix_weighted:
   params: {fn: gm_class_matrix, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     definition:
       call: "as gm_class_matrix summing weights"
     networkx:
       call: "nx.attr_matrix(G, edge_attr = 'weight', node_attr = lambda v: v % 3, rc_order = [0, 1, 2])"
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, class, class, weight), as gm_class_matrix"

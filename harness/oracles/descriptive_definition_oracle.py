@@ -3,21 +3,21 @@
 mean distance, diameter, eccentricity, radius, reachability, cut points,
 and bridges, computed directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate:
+How each is computed:
 - reciprocity counts dyads in an adjacency set, and its correlation form
-  is a Pearson correlation computed by numpy (the candidate uses the closed
-  form of Garlaschelli and Loffredo);
+  is a Pearson correlation computed by numpy (not the closed form of
+  Garlaschelli and Loffredo);
 - transitivity counts ordered two-paths and the closed ones by brute
-  force, and local coefficients enumerate every pair of neighbors (the
-  candidate lists each triangle once over a degree ordering);
+  force, and local coefficients enumerate every pair of neighbors (no
+  triangle listing over a degree ordering);
 - weighted coefficients evaluate the published sums over ordered neighbor
   pairs, in exact rational arithmetic for Barrat's;
 - distances come from the Floyd-Warshall recurrence in exact rational
-  arithmetic (the candidate uses breadth-first search, Dial's buckets, or
-  Dijkstra's algorithm in floating point);
+  arithmetic (no breadth-first search, bucket queue or Dijkstra's
+  algorithm in floating point);
 - reachability comes from the boolean transitive closure;
 - cut points and bridges are found by deleting each node or edge and
-  counting components (the candidate uses one depth-first search).
+  counting components (not by one depth-first search).
 
 NaN is written as nan and infinity as inf (reference format 2).
 
@@ -35,6 +35,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import exact_lengths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -160,6 +161,9 @@ def local(fx, weighting):
     at a strength of zero)."""
     nb = neighbor_sets(fx)
     w = weight_matrix(fx) if weighting != "none" else None
+    if weighting == "onnela" and w:         # its products are over the cube of the largest: any unit does
+        scale = exact_lengths.scale_of(w.values())
+        w = {p: exact_lengths.whole(x, scale) for p, x in w.items()}
 
     def wt(a, b):
         return w[(min(a, b), max(a, b))]
@@ -183,6 +187,8 @@ def local(fx, weighting):
             total = sum((wt(i, j) + wt(i, h)) / 2 for j, h in ordered if h in nb[j])
             out.append(total / (s * (k - 1)))
         elif weighting == "onnela":
+            if top == 0 and any(h in nb[j] for j, h in ordered):
+                return unit.nothing("the largest weight is 0: a weight over the largest is 0 / 0")
             total = sum(math.cbrt(float(wt(i, j) * wt(i, h) * wt(j, h) / top ** 3))
                         for j, h in ordered if h in nb[j])
             out.append(total / (k * (k - 1)))
@@ -192,12 +198,14 @@ def local(fx, weighting):
 
 
 def clustering(fx, weighting, undefined):
-    return [(0.0 if undefined == "zero" else UNDEFINED) if c is None else float(c)
-            for c in local(fx, weighting)]
+    c = local(fx, weighting)
+    return None if c is None else [(0.0 if undefined == "zero" else UNDEFINED) if x is None else float(x) for x in c]
 
 
 def average_clustering(fx, weighting, undefined):
     c = local(fx, weighting)
+    if c is None:
+        return None
     if undefined == "zero":
         values = [Fraction(0) if x is None else x for x in c]
     else:
@@ -211,29 +219,6 @@ def average_clustering(fx, weighting, undefined):
 
 # ---- Distances ----------------------------------------------------------------
 
-def floyd_warshall(n, arcs):
-    d = [[INF] * n for _ in range(n)]
-    for v in range(n):
-        d[v][v] = Fraction(0)
-    for a, b, length in arcs:
-        if a != b and (d[a][b] is INF or length < d[a][b]):
-            d[a][b] = length
-    for k in range(n):
-        dk = d[k]
-        for i in range(n):
-            dik = d[i][k]
-            if dik is INF:
-                continue
-            di = d[i]
-            for j in range(n):
-                if dk[j] is INF:
-                    continue
-                alt = dik + dk[j]
-                if di[j] is INF or alt < di[j]:
-                    di[j] = alt
-    return d
-
-
 def distance_matrix(fx, e):
     """All-pairs shortest distances, or None when a cycle of negative length exists: a walk
     round it can be repeated without end, so no shortest distance is defined (an undirected
@@ -241,10 +226,27 @@ def distance_matrix(fx, e):
     Floyd-Warshall itself would return finite numbers that depend on its order of updates."""
     arcs = path_arcs(fx, e.get("mode", "out"), e.get("weighted", False),
                      e.get("weights_as") == "strength")
-    d = floyd_warshall(fx.n, arcs)
+    d = exact_lengths.distances(fx.n, arcs)
     if any(a == b and length < 0 for a, b, length in arcs) or any(d[v][v] < 0 for v in range(fx.n)):
-        return None
+        return unit.nothing("a cycle of negative length: no shortest distances")
     return d
+
+
+def distances(fx, e):
+    """All-pairs shortest distances, the pair i, j without a value where a walk from i to j can go round a cycle of
+    negative length: each round makes it shorter, so none is the shortest. Every other pair keeps its distance, since
+    no walk between the two meets such a cycle (0 from a node to itself, infinite where there is no walk)."""
+    arcs = path_arcs(fx, e.get("mode", "out"), e.get("weighted", False),
+                     e.get("weights_as") == "strength")
+    d = exact_lengths.distances(fx.n, arcs)
+    # A node of each negative cycle's strong component has a negative d[v][v] or a negative loop
+    round_ = {a for a, b, length in arcs if a == b and length < 0} | {v for v in range(fx.n) if d[v][v] < 0}
+    out = [[mark(x) for x in row] for row in d]
+    for i in range(fx.n):
+        for v in round_:
+            if d[i][v] is not INF:
+                out[i] = [x if d[v][j] is INF else UNDEFINED for j, x in enumerate(out[i])]
+    return [tuple(row) for row in out]
 
 
 def finite_pairs(d):
@@ -344,10 +346,16 @@ def cut_points(fx):
 def bridges(fx):
     edges = list(zip(fx.src, fx.tgt))
     base = count_components(fx.n, [e for e in edges if e[0] != e[1]])
-    out = []
+    # An edge between two nodes that the edges before it join closes a cycle with them: taking it away parts nothing. The
+    # at most n - 1 others are tried one by one.
+    group, tried = list(range(fx.n)), []
     for k, (a, b) in enumerate(edges):
-        if a == b:
-            continue
+        if group[a] != group[b]:
+            tried.append((k, a, b))
+            old, new = group[b], group[a]
+            group = [new if g == old else g for g in group]
+    out = []
+    for k, a, b in tried:
         rest = [e for i, e in enumerate(edges) if i != k and e[0] != e[1]]
         if count_components(fx.n, rest) > base:
             out.append((float(min(a, b)), float(max(a, b))))
@@ -365,15 +373,14 @@ def compute(fx, e):
     if fn == "clustering":
         return clustering(fx, e.get("weighting", "none"), e.get("undefined", "nan"))
     if fn == "average_clustering":
-        return [average_clustering(fx, e.get("weighting", "none"), e.get("undefined", "nan"))]
-    if fn in ("distances", "mean_distance", "diameter", "eccentricity", "radius"):
-        d = distance_matrix(fx, e)
-        if d is None:  # a negative cycle: no shortest distance exists
-            if fn == "distances":
-                return [tuple(UNDEFINED for _ in range(fx.n)) for _ in range(fx.n)]
-            return [UNDEFINED] * (fx.n if fn == "eccentricity" else 1)
+        c = average_clustering(fx, e.get("weighting", "none"), e.get("undefined", "nan"))
+        return None if c is None else [c]
     if fn == "distances":
-        return [tuple(mark(x) for x in row) for row in d]
+        return distances(fx, e)
+    if fn in ("mean_distance", "diameter", "eccentricity", "radius"):
+        d = distance_matrix(fx, e)
+        if d is None:  # a negative cycle: some shortest distance does not exist
+            return [UNDEFINED] * (fx.n if fn == "eccentricity" else 1)
     if fn == "mean_distance":
         return [mean_distance(d, e.get("unconnected", True))]
     if fn == "diameter":
@@ -401,8 +408,7 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     return compute(fx, v["params"])
 
 

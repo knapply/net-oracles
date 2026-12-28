@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# oracle-entries: boost
 """Golden values from the Boost Graph Library, run as a black box through a
 small C++ driver (system/boost/oracle.cpp) that reads the fixture files and
 writes golden files. Needs the private tool prefix (tools/oracle_env.sh:
@@ -40,10 +41,9 @@ def batch(fixtures: Path, out: Path) -> None:
     if not gxx or not (sr.ENV / "include" / "boost" / "graph").exists():
         sr.skip("g++ or Boost headers not found (run tools/oracle_env.sh)")
     src = sr.ROOT / "oracles" / "system" / "boost" / "oracle.cpp"
-    with tempfile.TemporaryDirectory() as tmp:
-        exe = Path(tmp) / "oracle"
-        sr.run([gxx, "-std=c++17", "-O1", f"-isystem{sr.ENV}/include", str(src), "-o", str(exe)])
-        _VERSION[:] = [sr.run([str(exe), str(fixtures), str(out)]).stdout.strip()]
+    with sr.built("boost", lambda d: sr.run([gxx, "-std=c++17", "-O1", f"-isystem{sr.ENV}/include", str(src),
+                                             "-o", str(d / "oracle")])) as d:
+        _VERSION[:] = [sr.run([str(d / "oracle"), str(fixtures), str(out)]).stdout.strip()]
     out.mkdir(parents=True, exist_ok=True)
 
 

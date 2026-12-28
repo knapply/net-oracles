@@ -34,6 +34,7 @@ TICK = os.sysconf("SC_CLK_TCK") if hasattr(os, "sysconf") else 100
 THREAD_VARS = ("OMP_NUM_THREADS", "OMP_THREAD_LIMIT", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_NUM_THREADS",
                "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS", "RAYON_NUM_THREADS", "NUMBA_NUM_THREADS")
 WATCH_S = 0.01  # sampling interval of the group's resident memory during a watched request
+WATCH_CHILD_S = 0.002  # the same for a subject whose kernel is a process of its own, which may live a few ms
 
 
 def thread_env(threads, base=None):
@@ -196,11 +197,24 @@ def proc_status_mb(pid, key):
     return None
 
 
+def adopt_orphans():
+    """Make this process the parent of every descendant whose own parent ends (Linux: PR_SET_CHILD_SUBREAPER), so that a
+    subject's process that leaves its group, and its parent, can still be found (Session.strays)."""
+    try:
+        import ctypes
+        return ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0) == 0
+    except (OSError, AttributeError):
+        return False
+
+
 class Session:
     """One adapter process speaking protocol 1. `request` returns (answer or None, outer s, cpu s)."""
 
+    ours = set()  # the main process of every session, and what an earlier session left behind
+
     def __init__(self, cmd, env=None, cwd=None, cpus=None):
         self.cmd = cmd
+        self.left = set()  # processes seen outside the subject's group
         self.err = tempfile.TemporaryFile()
         self.cpus = set(cpus) if cpus else None
         pin = None
@@ -211,10 +225,13 @@ class Session:
                 os.sched_setaffinity(0, want)
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err,
                                   start_new_session=True, env=env, cwd=cwd, preexec_fn=pin)
+        Session.ours.add(self.p.pid)
         self.foreign = 0.0   # foreign CPU seconds over the last request (None: not measurable)
         self.watch_peak = 0.0  # largest group resident size sampled during the last watched request, MB
         self.watch_procs = 0   # most processes seen in the group during it
         self.reset_ok = False
+        self.kernel = "own"     # "child": the subject starts a process of another program for each call
+        self.kernel_seen = False  # and one was running at a sample of the last watched request
         self.sel = selectors.DefaultSelector()
         self.sel.register(self.p.stdout, selectors.EVENT_READ)
         self.buf = b""
@@ -227,12 +244,19 @@ class Session:
         except (OSError, ValueError):
             return ""
 
+    def _exe(self, pid):
+        try:
+            return os.readlink(f"/proc/{pid}/exe")
+        except OSError:
+            return None
+
     def _readline(self, deadline, watch=False):
+        step = WATCH_S if self.kernel == "own" else WATCH_CHILD_S
         while b"\n" not in self.buf:
             left = deadline - time.perf_counter()
             if left <= 0:
                 return None
-            if not self.sel.select(min(left, WATCH_S) if watch else left):
+            if not self.sel.select(min(left, step) if watch else left):
                 if watch:
                     self._sample()
                 continue
@@ -245,6 +269,16 @@ class Session:
 
     def _sample(self):
         pids = group_pids(self.p.pid)
+        if self.kernel == "child":
+            # the wrapper and the processes that run another program than it does: a fork that has not started
+            # its program yet is the wrapper's memory a second time. Each kernel counts with its own high-water mark.
+            own = self._exe(self.p.pid)
+            kernels = [p for p in pids if p != self.p.pid and self._exe(p) not in (None, own)]
+            self.kernel_seen = self.kernel_seen or bool(kernels)
+            self.watch_procs = max(self.watch_procs, 1 + len(kernels))
+            self.watch_peak = max(self.watch_peak, (proc_status_mb(self.p.pid, "VmRSS:") or 0.0)
+                                  + sum(proc_status_mb(p, "VmHWM:") or 0.0 for p in kernels))
+            return
         self.watch_procs = max(self.watch_procs, len(pids))
         self.watch_peak = max(self.watch_peak, sum(proc_status_mb(p, "VmRSS:") or 0.0 for p in pids))
 
@@ -256,7 +290,7 @@ class Session:
         data = (json.dumps(msg) + "\n").encode()
         self.foreign = None
         if watch:
-            self.watch_peak, self.watch_procs = 0.0, 0
+            self.watch_peak, self.watch_procs, self.kernel_seen = 0.0, 0, self.kernel == "own"
             self._sample()
         # the CPU readings sit right next to the clock readings: what the subject's threads do after
         # their answer (idle spinning) is not counted to the request
@@ -303,10 +337,22 @@ class Session:
         while time.perf_counter() - t0 < limit:
             time.sleep(step)
             now = tree_cpu(self.p.pid)
-            if now <= last:
+            if now <= last and not self._runnable():
                 return time.perf_counter() - t0
             last = now
         return None
+
+    def _runnable(self):
+        """Whether a thread of the subject wants a CPU now: on a busy machine it may have got none for a while."""
+        for p in tree_pids(self.p.pid):
+            try:
+                for t in os.listdir(f"/proc/{p}/task"):
+                    with open(f"/proc/{p}/task/{t}/stat") as f:
+                        if f.read().rsplit(")", 1)[1].split()[0] == "R":
+                            return True
+            except (OSError, IndexError):
+                continue
+        return False
 
     def peak_mb(self):
         return proc_status_mb(self.p.pid, "VmHWM:")
@@ -334,6 +380,8 @@ class Session:
         sampled group size and, where the high-water mark could be reset, the main process's mark."""
         hwm = self.peak_mb() if self.reset_ok else None
         peak = max(self.watch_peak, hwm or 0.0)
+        if self.kernel == "child":
+            return peak, "sampled (high-water mark of each kernel process)"
         return peak, ("hwm+sampled" if hwm is not None else "sampled")
 
     def allowed_cpus(self):
@@ -351,16 +399,46 @@ class Session:
                     pass
         return cpus or None
 
+    def strays(self):
+        """The processes of the subject that left its process group (a session of their own, a daemon), whose memory no
+        reading here would hold: its descendants in another group, and those adopted by the runner (adopt_orphans)
+        since the last look. Only one subject works at a time, so what is new is this one's."""
+        for pid in tree_pids(self.p.pid)[1:]:
+            try:
+                if int(_stat(pid)[2]) != self.p.pid:
+                    self.left.add(pid)
+            except (OSError, IndexError):
+                continue
+        for t in os.listdir("/proc/self/task") if HAS_CHILDREN else ():
+            try:
+                with open(f"/proc/self/task/{t}/children") as f:
+                    new = {int(x) for x in f.read().split()} - Session.ours
+                for p in new:
+                    state = _stat(p)
+                    if state[0] != "Z" and int(state[2]) != self.p.pid:
+                        self.left.add(p)
+                Session.ours |= new
+            except (OSError, ValueError, IndexError):
+                continue
+        return self.left
+
     def kill(self, why="killed"):
+        self.strays()
         if self.p.poll() is None:
             try:
                 os.killpg(self.p.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
             self.p.wait()
+        for pid in self.left:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
         self.dead = self.dead or why
 
     def close(self, timeout=10):
+        self.strays()
         if not self.dead and self.p.poll() is None:
             self.request({"op": "quit"}, timeout)
         self.kill("closed")

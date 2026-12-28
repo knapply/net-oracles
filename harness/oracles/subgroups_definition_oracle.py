@@ -12,7 +12,10 @@ is in plus out).
 Maximal cliques, on the undirected simple graph without loops: the cliques
 no node outside them is adjacent to all of, by Bron and Kerbosch's
 backtracking with Tomita's pivot; an isolated node is a clique of one. The
-clique number is the size of the largest.
+clique number is the size of the largest. Their number can grow
+exponentially with the network, so the search ends after CLIQUE_STEPS steps
+without a value, and the entries after it have their turn. No committed
+network takes more than 5,368 steps.
 
 Modularity of the partition blocks3 (node v of n in group floor(3 v / n)),
 as an exact rational: Q = (1 / 2m) sum_ij [A_ij - gamma k_i k_j / 2m]
@@ -84,6 +87,9 @@ def simple_neighbours(fx):
     return nb
 
 
+CLIQUE_STEPS = 2_000_000
+
+
 def maximal_cliques(fx):
     """Bron and Kerbosch (1973): R the clique, P the nodes that extend it, X the
     nodes that extended it before; R is maximal when P and X are both empty.
@@ -95,8 +101,13 @@ def maximal_cliques(fx):
         return []          # the null graph has no clique (the empty set is not counted)
     nb = simple_neighbours(fx)
     out = []
+    steps = 0
 
     def extend(r, p, x):
+        nonlocal steps
+        steps += 1
+        if steps > CLIQUE_STEPS:
+            raise unit.Declined("more than 2000000 steps of the search for the maximal cliques")
         if not p and not x:
             out.append(tuple(sorted(r)))
             return

@@ -1,0 +1,2258 @@
+[
+ {
+  "entry": "ap_large_clique_size",
+  "tool": "definition",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_state_migration"
+  ],
+  "why": "bea_use71 (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "automorphic_equivalence",
+  "tool": "nauty",
+  "networks": [
+   "real_small_glottolog_chibchan"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_count",
+  "tool": "nauty",
+  "networks": [
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here. pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_count_colored",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_count_colored",
+  "tool": "nauty",
+  "networks": [
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_count_multi",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_generators",
+  "tool": "nauty",
+  "networks": [
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here. pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_orbits",
+  "tool": "nauty",
+  "networks": [
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here. pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_orbits_colored",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_orbits_colored",
+  "tool": "nauty",
+  "networks": [
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_orbits_multi",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_order",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_order",
+  "tool": "nauty",
+  "networks": [
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here. pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_order_colored",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_order_colored",
+  "tool": "nauty",
+  "networks": [
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "automorphism_order_multi",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "canonical_pairs",
+  "tool": "nauty",
+  "networks": [
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here. pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "canonical_pairs",
+  "tool": "networkx",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_senate_month"
+  ],
+  "why": "activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "canonical_pairs_colored",
+  "tool": "nauty",
+  "networks": [
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "canonical_pairs_colored",
+  "tool": "networkx",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_senate_month"
+  ],
+  "why": "activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "canonical_pairs_multi",
+  "tool": "networkx",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_go_slim"
+  ],
+  "why": "activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "canonical_relabelings",
+  "tool": "nauty",
+  "networks": [
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here. pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "canonical_relabelings_colored",
+  "tool": "nauty",
+  "networks": [
+   "real_small_go_slim"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "conn_all_pairs_node",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the brute-force search for every pair is limited to fixtures of at most 12 nodes"
+ },
+ {
+  "entry": "conn_k_components",
+  "tool": "networkx",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "conn_local_node",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the brute-force search over node subsets is limited to fixtures of at most 20 nodes"
+ },
+ {
+  "entry": "core_periphery",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the exhaustive search over cores is limited to 2^17 cores, so networks above 17 nodes are skipped"
+ },
+ {
+  "entry": "core_periphery_correlation",
+  "tool": "definition",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_go_slim",
+   "real_small_osm_village"
+  ],
+  "why": "activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), osm_village (106 nodes, 220 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "core_periphery_correlation",
+  "tool": "stats",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_go_slim"
+  ],
+  "why": "The search costs the pairs times the iterations of 30 starts: 78 s on senate_month (130 nodes, 8385 pairs), 30 s locally on a 106-node digraph of the fuzz (11130 pairs), and in the fuzz the larger medium graphs (up to 200 nodes, 39800 pairs) held one R shard for 102 minutes. r_groups.R writes no value above 130 nodes (the largest fixture with a value is senate_month), so no committed golden changes."
+ },
+ {
+  "entry": "core_periphery_minres",
+  "tool": "definition",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_glottolog_chibchan"
+  ],
+  "why": "activsg200 (200 nodes, 245 edges), glottolog_chibchan (59 nodes, 58 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "core_periphery_minres_coreness",
+  "tool": "definition",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim"
+  ],
+  "why": "activsg200 (200 nodes, 245 edges), glottolog_chibchan (59 nodes, 58 edges), go_slim (61 nodes, 53 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "core_periphery_ones",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the exhaustive search over cores is limited to 2^17 cores, so networks above 17 nodes are skipped"
+ },
+ {
+  "entry": "core_periphery_weighted",
+  "tool": "definition",
+  "networks": [
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the exhaustive search over cores is limited to 2^17 cores, so networks above 17 nodes are skipped (the smaller fixtures have an optimum known exactly) Negative weights are outside the measure's domain (lengths, transition probabilities, attenuated walks): no value is defined, although the oracle computes numbers from them."
+ },
+ {
+  "entry": "core_periphery_zeros",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the exhaustive search over cores is limited to 2^17 cores, so networks above 17 nodes are skipped"
+ },
+ {
+  "entry": "cx_load_weighted_definition",
+  "tool": "sna",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "On senate_month, whose edges below 0 are negative cycles, sna::geodist did not end and held more than 15 GB of memory within 90 s (measured, sna 2.7.2)."
+ },
+ {
+  "entry": "cyc_min_basis_check",
+  "tool": "networkx",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "A minimum cycle basis of a graph this size (Horton's candidate set, then Gaussian elimination over all candidate cycles) did not finish within 90 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "cyc_min_basis_weights",
+  "tool": "networkx",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "A minimum cycle basis of a graph this size (Horton's candidate set, then Gaussian elimination over all candidate cycles) did not finish within 90 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "cyc_simple",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the brute-force enumeration is limited to fixtures of at most 15 nodes"
+ },
+ {
+  "entry": "cyc_simple",
+  "tool": "networkx",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "cyc_simple_bound4 covers them (on activsg200, bea_use71, borders_africa, borders_europe and state_migration the enumeration used up 3 GB of memory before it finished, on senate_month it ran past 90 s)"
+ },
+ {
+  "entry": "dag_longest_length",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "enumerating every path is limited to fixtures of at most 20 nodes"
+ },
+ {
+  "entry": "factions_correlation_k2",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the exhaustive search is limited to 200,000 partitions, so networks above 17 nodes are skipped (the smaller fixtures have an optimum known exactly);"
+ },
+ {
+  "entry": "factions_errors_k2",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the exhaustive search is limited to 200,000 partitions, so networks above 17 nodes are skipped (the smaller fixtures have an optimum known exactly);"
+ },
+ {
+  "entry": "factions_errors_k3",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the exhaustive search is limited to 200,000 partitions, so networks above 17 nodes are skipped (the smaller fixtures have an optimum known exactly);"
+ },
+ {
+  "entry": "flow_betweenness",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "The brute-force maximum flows are limited to networks of at most 25 nodes."
+ },
+ {
+  "entry": "flow_betweenness",
+  "tool": "sna",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_osm_village",
+   "real_small_senate_month"
+  ],
+  "why": "activsg200 (200 nodes), osm_village (106) and senate_month (130): sna's flowbet computes a maximum flow for every pair and node and did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "flow_betweenness_all_pairs",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "The brute-force maximum flows are limited to networks of at most 25 nodes."
+ },
+ {
+  "entry": "flow_betweenness_all_pairs",
+  "tool": "sna",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_osm_village",
+   "real_small_senate_month"
+  ],
+  "why": "activsg200 (200 nodes), osm_village (106) and senate_month (130): as for flow_betweenness, sna's flowbet computes a maximum flow for every pair and node and did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "flow_betweenness_capacity",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "The brute-force maximum flows are limited to networks of at most 25 nodes."
+ },
+ {
+  "entry": "flow_betweenness_capacity",
+  "tool": "sna",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "activsg200 (200 nodes), bea_use71 (71 nodes, 3,881 arcs) and senate_month (130 nodes): sna's flowbet with capacities computes a maximum flow for every pair and node and did not finish within 150 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "flow_betweenness_fractional",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "The brute-force maximum flows are limited to networks of at most 25 nodes."
+ },
+ {
+  "entry": "flow_betweenness_fractional",
+  "tool": "sna",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_osm_village",
+   "real_small_senate_month"
+  ],
+  "why": "activsg200 (200 nodes), osm_village (106) and senate_month (130): sna's flowbet computes a maximum flow for every pair and node and did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "flow_betweenness_max",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "The brute-force maximum flows are limited to networks of at most 25 nodes."
+ },
+ {
+  "entry": "flow_betweenness_max",
+  "tool": "sna",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_osm_village",
+   "real_small_senate_month"
+  ],
+  "why": "activsg200 (200 nodes), osm_village (106) and senate_month (130): as for flow_betweenness, sna's flowbet computes a maximum flow for every pair and node and did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "flow_betweenness_normalized",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "The brute-force maximum flows are limited to networks of at most 25 nodes."
+ },
+ {
+  "entry": "flow_betweenness_normalized",
+  "tool": "sna",
+  "networks": [
+   "pair",
+   "real_small_activsg200",
+   "real_small_osm_village",
+   "real_small_senate_month"
+  ],
+  "why": "activsg200 (200 nodes), osm_village (106) and senate_month (130): sna's flowbet computes a maximum flow for every pair and node and did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "flow_max_value",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "enumerating every node subset is limited to fixtures of at most 20 nodes;"
+ },
+ {
+  "entry": "gb_antichain_width",
+  "tool": "definition",
+  "networks": [
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "multi_loops_dir",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "weighted_dir"
+  ],
+  "why": "Enumerating node subsets is not run on fixtures of more than 12 nodes."
+ },
+ {
+  "entry": "gb_edge_disjoint",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "Enumerating bipartitions is not run on fixtures of more than 12 nodes."
+ },
+ {
+  "entry": "gb_k_edge_subgraphs",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "Enumerating cuts is not run on fixtures of more than 12 nodes."
+ },
+ {
+  "entry": "gb_maxflow",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "Enumerating bipartitions is not run on fixtures of more than 12 nodes."
+ },
+ {
+  "entry": "gb_mcb_weight",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "Not computed on senate_month: its negative weights leave no shortest-path tree, so no Horton candidates, and the minimum over every simple cycle, which exists, is not run above 12 nodes."
+ },
+ {
+  "entry": "gb_node_disjoint",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "Enumerating node subsets is not run on fixtures of more than 12 nodes."
+ },
+ {
+  "entry": "gb_stoer_wagner",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "Enumerating bipartitions is not run on fixtures of more than 12 nodes."
+ },
+ {
+  "entry": "girvan_newman",
+  "tool": "definition",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_senate_month"
+  ],
+  "why": "edge betweenness from the definition costs about m^2 n^2 steps per network, over the oracle's budget of 3e7 on these networks Real small networks: the definition recomputes exact edge betweenness after every removal, about m^2 n^2 steps, and stops above 30,000,000 (GN_MAX_WORK in groups_definition_oracle.py): activsg200 needs 2.4e9 and senate_month 1.3e11."
+ },
+ {
+  "entry": "girvan_newman",
+  "tool": "networkx",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "girvan_newman_membership",
+  "tool": "definition",
+  "networks": [
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "les_miserables",
+   "weighted_und"
+  ],
+  "why": "edge betweenness from the definition costs about m^2 n^2 steps per network, over the oracle's budget of 3e7 on these networks Real small networks: as girvan_newman (about m^2 n^2 steps;"
+ },
+ {
+  "entry": "girvan_newman_membership",
+  "tool": "networkx",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "gt_fas_size",
+  "tool": "pyigraph",
+  "networks": [
+   "gnp_dir_dense",
+   "real_small_bea_use71"
+  ],
+  "why": "igraph's integer program had not finished after a minute of processor time (igraph 1.0.0)"
+ },
+ {
+  "entry": "gt_fas_valid",
+  "tool": "pyigraph",
+  "networks": [
+   "gnp_dir_dense",
+   "real_small_bea_use71"
+  ],
+  "why": "igraph's integer program for the smallest had not finished after a minute of processor time (igraph 1.0.0)"
+ },
+ {
+  "entry": "gt_fvs_size",
+  "tool": "pyigraph",
+  "networks": [
+   "gnp_und_dense",
+   "les_miserables",
+   "real_small_senate_month",
+   "real_weights_und",
+   "weighted_und"
+  ],
+  "why": "igraph's integer program had not finished after a minute of processor time (igraph 1.0.0)"
+ },
+ {
+  "entry": "gt_fvs_valid",
+  "tool": "pyigraph",
+  "networks": [
+   "gnp_und_dense",
+   "les_miserables",
+   "real_small_senate_month",
+   "real_weights_und",
+   "weighted_und"
+  ],
+  "why": "igraph's integer program for the smallest had not finished after a minute of processor time (igraph 1.0.0)"
+ },
+ {
+  "entry": "gt_tsp_christofides_ratio",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_und"
+  ],
+  "why": "The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes."
+ },
+ {
+  "entry": "gt_tsp_exact_length",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_und"
+  ],
+  "why": "The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes."
+ },
+ {
+  "entry": "gt_tsp_heuristics_bound",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "uniform_weights",
+   "weighted_und"
+  ],
+  "why": "The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes."
+ },
+ {
+  "entry": "infomap_codelength",
+  "tool": "infomap",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_osm_village"
+  ],
+  "why": "No reference output is kept on these fixtures: the oracle does not run them."
+ },
+ {
+  "entry": "k_plexes_2",
+  "tool": "definition",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_state_migration"
+  ],
+  "why": "bea_use71 (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "k_plexes_3_min5",
+  "tool": "definition",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_state_migration"
+  ],
+  "why": "bea_use71 (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "kpp_distance_fragmentation_optimum_k2",
+  "tool": "keyplayer",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_senate_month"
+  ],
+  "why": "On activsg200, senate_month the exhaustive search over every set of the given size did not finish within 150 s in a measured hosted run (four vCPUs, nine R processes running at once);"
+ },
+ {
+  "entry": "kpp_distance_reach_optimum_k2",
+  "tool": "keyplayer",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month"
+  ],
+  "why": "On activsg200, bea_use71, go_slim, osm_village, senate_month the exhaustive search over every set of the given size did not finish within 150 s in a measured hosted run (four vCPUs, nine R processes running at once);"
+ },
+ {
+  "entry": "kpp_m_reach_optimum_k3",
+  "tool": "keyplayer",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On activsg200, bea_use71, borders_africa, borders_europe, glottolog_chibchan, go_slim, osm_village, senate_month, state_migration the exhaustive search over every set of the given size did not finish within 150 s in a measured hosted run (four vCPUs, nine R processes running at once);"
+ },
+ {
+  "entry": "lambda_connectivity",
+  "tool": "networkx",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "latent_loglik_case_control_all",
+  "tool": "latentnet",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_osm_village"
+  ],
+  "why": "On activsg200, osm_village the maximum-likelihood fit that builds the model object did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once);"
+ },
+ {
+  "entry": "latent_loglik_d1",
+  "tool": "latentnet",
+  "networks": [
+   "real_small_activsg200"
+  ],
+  "why": "On activsg200 the maximum-likelihood fit that builds the model object did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once);"
+ },
+ {
+  "entry": "latent_loglik_d2",
+  "tool": "latentnet",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_osm_village",
+   "real_small_senate_month"
+  ],
+  "why": "On activsg200, osm_village, senate_month the maximum-likelihood fit that builds the model object did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once);"
+ },
+ {
+  "entry": "latent_loglik_d3",
+  "tool": "latentnet",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_osm_village",
+   "real_small_senate_month"
+  ],
+  "why": "On activsg200, bea_use71, osm_village, senate_month the maximum-likelihood fit that builds the model object did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once);"
+ },
+ {
+  "entry": "latent_move_delta_d2",
+  "tool": "latentnet",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_osm_village"
+  ],
+  "why": "On activsg200, osm_village the maximum-likelihood fit that builds the model object did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once);"
+ },
+ {
+  "entry": "leiden_cpm",
+  "tool": "pyigraph",
+  "networks": [
+   "real_small_activsg200"
+  ],
+  "why": "No reference output is kept on these fixtures: the oracle does not run them."
+ },
+ {
+  "entry": "leiden_modularity",
+  "tool": "pyigraph",
+  "networks": [
+   "real_small_activsg200"
+  ],
+  "why": "No reference output is kept on these fixtures: the oracle does not run them."
+ },
+ {
+  "entry": "leiden_modularity_weighted",
+  "tool": "pyigraph",
+  "networks": [
+   "uniform_weights"
+  ],
+  "why": "No reference output is kept on uniform_weights or with negative weights: the oracle does not run them."
+ },
+ {
+  "entry": "motif_census_4",
+  "tool": "networkx",
+  "networks": [
+   "gnp_und_sparse",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_und",
+   "weighted_und"
+  ],
+  "why": "The oracle enumerates the 4-subsets with a graph isomorphism test for each, which is limited to 40 nodes."
+ },
+ {
+  "entry": "n_clans_2",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "n_cliques_3_min4",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "nx_edge_betweenness_partition",
+  "tool": "definition",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "on bea_use71, senate_month and state_migration, dense networks with many ties, the search is cut short."
+ },
+ {
+  "entry": "nx_edge_betweenness_partition",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "on bea_use71, senate_month and state_migration, dense networks with many ties, the search is cut short."
+ },
+ {
+  "entry": "nx_edge_betweenness_partition",
+  "tool": "pyigraph",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "on bea_use71, senate_month and state_migration, dense networks with many ties, the search is cut short."
+ },
+ {
+  "entry": "nx_edge_betweenness_partition_lawful",
+  "tool": "definition",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "Dense networks on which so many edges tie that the search over the choices is cut short (runner/objects.py GN_WORK), so whether a division is lawful is not decided."
+ },
+ {
+  "entry": "nx_edge_betweenness_partition_lawful",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "Dense networks on which so many edges tie that the search over the choices is cut short (runner/objects.py GN_WORK), so whether a division is lawful is not decided."
+ },
+ {
+  "entry": "nx_edge_betweenness_partition_lawful",
+  "tool": "pyigraph",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "Dense networks on which so many edges tie that the search over the choices is cut short (runner/objects.py GN_WORK), so whether a division is lawful is not decided."
+ },
+ {
+  "entry": "nx_edge_current_flow_partition",
+  "tool": "definition",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71 and state_migration the search over tied choices is cut short by its limits (5000 edge sets, or the allowance of its exact comparisons, counted in operations): bea_use71 (71 nodes, 94% of all pairs tied) meets near-equal scores that need an exact comparison at step after step, and state_migration is a complete graph, where every edge ties (not unique by symmetry: any relabelling of the nodes maps one answer to another)."
+ },
+ {
+  "entry": "nx_edge_current_flow_partition",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71"
+  ],
+  "why": "On bea_use71 the definition's search over the tied choices is cut short (94% of the pairs are tied), so nothing shows that the scheme has one answer there, and NetworkX's follows from how its rounding ranks tied edges."
+ },
+ {
+  "entry": "nx_girvan_newman",
+  "tool": "definition",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "on bea_use71, senate_month and state_migration, dense networks with many ties, the search is cut short."
+ },
+ {
+  "entry": "nx_girvan_newman",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "on bea_use71, senate_month and state_migration, dense networks with many ties, the search is cut short."
+ },
+ {
+  "entry": "nx_girvan_newman",
+  "tool": "pyigraph",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "on bea_use71, senate_month and state_migration, dense networks with many ties, the search is cut short."
+ },
+ {
+  "entry": "nx_girvan_newman_lawful",
+  "tool": "definition",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "Dense networks on which so many edges tie that the search over the choices is cut short (runner/objects.py GN_WORK), so whether a division is lawful is not decided."
+ },
+ {
+  "entry": "nx_girvan_newman_lawful",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "Dense networks on which so many edges tie that the search over the choices is cut short (runner/objects.py GN_WORK), so whether a division is lawful is not decided."
+ },
+ {
+  "entry": "nx_girvan_newman_lawful",
+  "tool": "pyigraph",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "Dense networks on which so many edges tie that the search over the choices is cut short (runner/objects.py GN_WORK), so whether a division is lawful is not decided."
+ },
+ {
+  "entry": "nx_naive_greedy_exact",
+  "tool": "networkx",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_osm_village",
+   "real_small_senate_month"
+  ],
+  "why": "activsg200 (200 nodes, 245 edges), bea_use71 (71 nodes, 3881 edges), osm_village (106 nodes, 220 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "nxo_prominent_group_options",
+  "tool": "networkx",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_osm_village"
+  ],
+  "why": "activsg200 (200 nodes, 245 edges), osm_village (106 nodes, 220 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "nxo_prominent_value_options",
+  "tool": "networkx",
+  "networks": [
+   "real_small_activsg200",
+   "real_small_osm_village"
+  ],
+  "why": "activsg200 and osm_village did not finish within 90 s."
+ },
+ {
+  "entry": "optimal_modularity",
+  "tool": "definition",
+  "networks": [
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the exact search is not run."
+ },
+ {
+  "entry": "optimal_modularity",
+  "tool": "igraph",
+  "networks": [
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the exact search is not run on these larger fixtures (see the note above), and GLPK would take too long on several of them; on the real small networks (49 to 200 nodes) igraph's cluster_optimal the script holding it did not end within 150 min in a hosted run, and this is the only exact search in it"
+ },
+ {
+  "entry": "optimal_modularity_resolution",
+  "tool": "definition",
+  "networks": [
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the exact search is not run."
+ },
+ {
+  "entry": "optimal_modularity_resolution",
+  "tool": "pyigraph",
+  "networks": [
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "the exact search is not run on these larger fixtures (see the note above), and GLPK would take too long on several of them"
+ },
+ {
+  "entry": "optimal_modularity_weighted",
+  "tool": "definition",
+  "networks": [
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "les_miserables",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the exact search is not run."
+ },
+ {
+  "entry": "pagerank",
+  "tool": "gephi",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "real_small_senate_month: the toolkit's PageRank (epsilon 1e-14) did not end within 300 s on this network of 130 nodes and 2 791 edges (measured, recorded in golden/gephi/ERRORS.tsv);"
+ },
+ {
+  "entry": "paths_all_shortest_weighted",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "A shortest path visits no node twice (a convention of this catalogue, as for betweenness_weighted), so the paths are finitely many, but listing them from node 0 did not end within 10^8 steps (41 s, measured), and counting simple paths is #P-complete in general (Valiant 1979)."
+ },
+ {
+  "entry": "paths_all_shortest_weighted",
+  "tool": "graphtool",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_state_migration"
+  ],
+  "why": "As paths_count_weighted: bea_use71 and state_migration have cycles of length 0, on which gt.all_shortest_paths does not end;"
+ },
+ {
+  "entry": "paths_all_shortest_weighted",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "A shortest path visits no node twice, so the paths are finitely many, but listing them did not finish within 60 s, and counting simple paths is #P-complete in general (Valiant 1979)."
+ },
+ {
+  "entry": "paths_count_weighted",
+  "tool": "definition",
+  "networks": [
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "A shortest path visits no node twice (a convention of this catalogue, as for betweenness_weighted), so the paths are finitely many, but listing them from node 0 did not end within 10^8 steps (41 s, measured), and counting simple paths is #P-complete in general (Valiant 1979)."
+ },
+ {
+  "entry": "paths_count_weighted",
+  "tool": "graphtool",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_state_migration"
+  ],
+  "why": "bea_use71 and state_migration have cycles of length 0 between distinct nodes (arcs of weight 0 both ways): graph-tool's predecessor lists then contain a cycle and gt.all_shortest_paths does not end (it runs out of memory), where the entry counts simple paths;"
+ },
+ {
+  "entry": "paths_count_weighted",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "A shortest path visits no node twice, so the paths are finitely many, but listing them did not finish within 60 s, and counting simple paths is #P-complete in general (Valiant 1979)."
+ },
+ {
+  "entry": "paths_k_shortest_unweighted",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "Exhaustive enumeration of simple paths is limited to networks with at most 10 nodes;"
+ },
+ {
+  "entry": "paths_k_shortest_weighted",
+  "tool": "definition",
+  "networks": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ],
+  "why": "Exhaustive enumeration of simple paths is limited to networks with at most 10 nodes;"
+ },
+ {
+  "entry": "rem_fit_activity",
+  "tool": "remstats",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered pairs);"
+ },
+ {
+  "entry": "rem_fit_activity",
+  "tool": "survival",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71 (7 632 events over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1 million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events over 16 770 pairs, 93.6 million rows) is larger than both and was not run."
+ },
+ {
+  "entry": "rem_fit_basic",
+  "tool": "remstats",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered pairs);"
+ },
+ {
+  "entry": "rem_fit_basic",
+  "tool": "survival",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71 (7 632 events over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1 million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events over 16 770 pairs, 93.6 million rows) is larger than both and was not run."
+ },
+ {
+  "entry": "rem_fit_closure",
+  "tool": "remstats",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71, senate_month, state_migration the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered pairs);"
+ },
+ {
+  "entry": "rem_fit_closure",
+  "tool": "survival",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71 (7 632 events over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1 million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events over 16 770 pairs, 93.6 million rows) is larger than both and was not run."
+ },
+ {
+  "entry": "rem_fit_decay",
+  "tool": "remstats",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "On senate_month the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered pairs);"
+ },
+ {
+  "entry": "rem_fit_decay",
+  "tool": "survival",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71 (7 632 events over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1 million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events over 16 770 pairs, 93.6 million rows) is larger than both and was not run."
+ },
+ {
+  "entry": "rem_fit_recency",
+  "tool": "survival",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71 (7 632 events over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1 million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events over 16 770 pairs, 93.6 million rows) is larger than both and was not run."
+ },
+ {
+  "entry": "rem_fit_ties",
+  "tool": "survival",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71 (7 632 events over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1 million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events over 16 770 pairs, 93.6 million rows) is larger than both and was not run."
+ },
+ {
+  "entry": "rem_fit_window",
+  "tool": "survival",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "On bea_use71 (7 632 events over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1 million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events over 16 770 pairs, 93.6 million rows) is larger than both and was not run."
+ },
+ {
+  "entry": "rem_inertia_type1",
+  "tool": "remstats",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "On real_small_senate_month (130 nodes, 2791 events, n * m = 362,830) the R child's resident memory reached 14,000 MB during this call and crossed the 13,934 MB limit of a 15,982 MB runner. The figure is the child's whole resident memory, which includes what it held from earlier cells, so the cell's own need lies between about 9,300 MB and 14,000 MB; it has not been measured in a fresh child, and a fresh child may stay under the limit (runner/JUDGE_FINDINGS.md R3 item 7). On bea_use71 (n * m = 275,551) it peaked at 6,222 MB, and at 3,100 MB or less on every other fixture. The typed risk set holds the statistic for every (sender, receiver, type) at every event."
+ },
+ {
+  "entry": "rem_transitive_type1",
+  "tool": "remstats",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "On real_small_senate_month (130 nodes, 2791 events, n * m = 362,830) the R child's resident memory reached 13,944 MB during this call and crossed the 13,934 MB limit of a 15,982 MB runner. The figure is the child's whole resident memory, which includes what it held from earlier cells, so the cell's own need lies between about 9,200 MB and 13,944 MB; it has not been measured in a fresh child, and a fresh child may stay under the limit (runner/JUDGE_FINDINGS.md R3 item 7). On bea_use71 (n * m = 275,551) it peaked at 6,470 MB, and at 3,250 MB or less on every other fixture. The typed risk set holds the statistic for every (sender, receiver, type) at every event, as rem_inertia_type1's."
+ },
+ {
+  "entry": "sbm_dl_b1",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_dl_b2",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_dl_b3",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_dl_b5",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_dl_dc_b1",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_dl_dc_b2",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_dl_dc_b3",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_dl_dc_b5",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_fit_dc_vs_graphtool",
+  "tool": "graphtool",
+  "networks": [
+   "empty",
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network with fewer than two nodes or without edges."
+ },
+ {
+  "entry": "sbm_fit_vs_graphtool",
+  "tool": "graphtool",
+  "networks": [
+   "empty",
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network with fewer than two nodes or without edges."
+ },
+ {
+  "entry": "sbm_move_delta_b1",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_move_delta_b3",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_move_delta_dc_b1",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "sbm_move_delta_dc_b3",
+  "tool": "graphtool",
+  "networks": [
+   "single_node"
+  ],
+  "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
+ },
+ {
+  "entry": "st_kfactor",
+  "tool": "definition",
+  "networks": [
+   "real_small_bea_use71"
+  ],
+  "why": "bea_use71 (71 nodes, 3881 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "st_kfactor",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_state_migration"
+  ],
+  "why": "bea_use71 (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "st_kfactor_edges",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "bea_use71 (71 nodes, 3881 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "st_kfactor_edges_valid",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "bea_use71 (71 nodes, 3881 edges), senate_month (130 nodes, 2791 edges): NetworkX's k_factor did not finish within 90 s in a measured run on these networks, so it is not computed here."
+ },
+ {
+  "entry": "st_kl",
+  "tool": "networkx",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ],
+  "why": "NetworkX deep-copies the graph once per edge and searches paths in the whole graph for each (F097), so its time grows about as m^2: measured for both l on one core of a loaded 4-core machine, 1 to 2 s on the real networks of 220 to 245 edges, 73 s on state_migration (2,652 arcs), 151 s on senate_month (2,791 edges) and 305 s on bea_use71 (3,817 arcs). The script has always stopped above 300 edges, which this limit now declares; NetworkX's reading differs from the definition on most inputs anyway (the reason below), so the three large networks would add only more differing rows."
+ },
+ {
+  "entry": "st_polynomials",
+  "tool": "definition",
+  "networks": [
+   "twomode_weighted"
+  ],
+  "why": "A limit of our script: the polynomials exist for every graph, but the sum runs over all 2^m edge subsets, so it is not run above 20 edges (the smallest network left out has 27, twomode_weighted)."
+ },
+ {
+  "entry": "temporal_closeness_max_wait",
+  "tool": "reticula",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
+ },
+ {
+  "entry": "temporal_earliest_arrival_duration",
+  "tool": "reticula",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
+ },
+ {
+  "entry": "temporal_earliest_arrival_max_wait",
+  "tool": "reticula",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
+ },
+ {
+  "entry": "temporal_latest_departure_max_wait",
+  "tool": "reticula",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
+ },
+ {
+  "entry": "temporal_reach_out_max_wait",
+  "tool": "reticula",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
+ },
+ {
+  "entry": "temporal_shortest",
+  "tool": "reticula",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
+ },
+ {
+  "entry": "temporal_shortest_in",
+  "tool": "reticula",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
+ },
+ {
+  "entry": "temporal_shortest_max_wait",
+  "tool": "reticula",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
+ },
+ {
+  "entry": "temporal_shortest_window",
+  "tool": "reticula",
+  "networks": [
+   "real_small_bea_use71",
+   "real_small_senate_month"
+  ],
+  "why": "the slotted copy multiplies the contacts by up to N (64 on bea_use71) and a search from each first contact took about 300 s per entry on senate_month (2791 edges): the networks up to state_migration (2704 edges)"
+ },
+ {
+  "entry": "vf2pp_iso",
+  "tool": "nauty",
+  "networks": [
+   "real_small_glottolog_chibchan"
+  ],
+  "why": "pynauty's searches (autgrp, certificate) did not finish within 30 s in a measured run, so it is not computed here."
+ },
+ {
+  "entry": "vf2pp_iso_labels",
+  "tool": "graphtool",
+  "networks": [
+   "real_small_go_slim"
+  ],
+  "why": "graph-tool's VF2 (not VF2++) does not finish the labelled search on go_slim in 7 minutes;"
+ },
+ {
+  "entry": "vf2pp_iso_labels",
+  "tool": "networkx",
+  "networks": [
+   "real_small_senate_month"
+  ],
+  "why": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
+ },
+ {
+  "entry": "walktrap_cut2",
+  "tool": "igraph",
+  "networks": [
+   "large_plc_und_300k"
+  ],
+  "why": "on large_plc_und_300k igraph runs out of memory (see walktrap)"
+ },
+ {
+  "entry": "walktrap_merges",
+  "tool": "igraph",
+  "networks": [
+   "large_plc_und_300k"
+  ],
+  "why": "On large_plc_und_300k igraph runs out of memory (see walktrap)."
+ }
+]

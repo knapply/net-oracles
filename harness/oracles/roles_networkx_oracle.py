@@ -10,7 +10,7 @@ proximity prestige, edge betweenness, and information centrality
   which NetworkX computes over paths *to* each node with the Wasserman-Faust
   scaling; on undirected graphs it is the same index.
 - Edge betweenness is `edge_betweenness_centrality()` on the multigraph,
-  which keys parallel edges separately and so agrees with the candidate's
+  which keys parallel edges separately and so agrees with the entry's
   one-value-per-edge convention.
 - Information centrality is `information_centrality()` on the simple
   undirected graph with tie weights summed over parallel edges, multiplied
@@ -40,6 +40,7 @@ import sys
 from pathlib import Path
 
 import networkx as nx
+from scipy.stats import entropy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
@@ -78,7 +79,7 @@ def reach(fx, e):
     for v in range(fx.n):
         if weighted:
             lengths = nx.single_source_dijkstra_path_length(g, v, weight="weight")
-            # Floating-point sums: admit lengths within the candidate's tolerance.
+            # Floating-point sums: admit lengths within the entry's tolerance.
             count = sum(1 for u, d in lengths.items() if u != v and d <= k * (1 + 1e-10))
         else:
             cutoff = None if k == math.inf else int(k)
@@ -129,7 +130,7 @@ def information_centrality(fx, e):
             continue
         w = fx.weights[i] if weighted else 1.0
         if fx.directed and weighted:
-            # The candidate sums each direction and keeps the larger total.
+            # The entry sums each direction and keeps the larger total.
             g.add_edge(a, b)
             d = g[a][b]
             d.setdefault("fwd", 0.0)
@@ -147,7 +148,7 @@ def information_centrality(fx, e):
         for a, b, d in g.edges(data=True):
             d["weight"] = max(d.get("fwd", 0.0), d.get("bwd", 0.0))
     if fx.n < 2 or not nx.is_connected(g):
-        return None
+        return unit.nothing("NetworkX asks for a connected network of two nodes or more")
     c = nx.information_centrality(g, weight="weight")
     return [c[v] * fx.n for v in range(fx.n)]
 
@@ -172,8 +173,8 @@ def hierarchy(fx, e):
             out.append(math.nan)
             continue
         c = [nx.local_constraint(g, i, j, weight="weight") for j in contacts]
-        total = sum(c)
-        out.append(sum(x * nn / total * math.log(x * nn / total) for x in c) / (nn * math.log(nn)))
+        # the divergence of the constraints' shares from equal shares, to the base of the number of contacts
+        out.append(float(entropy(c, [1.0] * nn, base=nn)))
     return out
 
 

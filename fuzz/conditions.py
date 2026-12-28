@@ -1,0 +1,411 @@
+"""What a line of fuzz/known/silent.tsv or stops.tsv may ask of a network beside its tags (harness/common.py structure_tags):
+conditions under which tools have no value, each worked out from the edges and the weights as the network is written.
+
+A line names them in `when` like a tag. They are kept apart from the tags, which the manifest and the packs hold: nothing here is
+written into a network, and only the triage asks for them, of the networks that a line speaks of.
+"""
+from __future__ import annotations
+
+import heapq
+import math
+import re
+from collections import defaultdict
+from fractions import Fraction
+
+
+class Network:
+    """The edges and weights (1 where there are none) and what several conditions ask of them."""
+
+    def __init__(self, n: int, directed: bool, edges: list, weights: list | None):
+        self.n, self.directed, self.edges = n, directed, edges
+        self.weights = [Fraction(w) for w in weights] if weights is not None else [Fraction(1)] * len(edges)
+        self.weighted = weights is not None
+        self.ties = [(a, b, w) for (a, b), w in zip(edges, self.weights) if a != b]
+
+    def strengths(self) -> tuple[dict, dict]:
+        """The weights that leave a node and those that enter it, added up; both ends of an edge without directions."""
+        out, into = defaultdict(Fraction), defaultdict(Fraction)
+        for (a, b), w in zip(self.edges, self.weights):
+            out[a] += w
+            into[b] += w
+            if not self.directed:
+                out[b] += w
+                into[a] += w
+        return out, into
+
+    def pairs(self) -> dict:
+        """{(a, b): the weights of its edges}, each pair once without directions."""
+        out = defaultdict(list)
+        for a, b, w in self.ties:
+            out[(a, b) if self.directed else (min(a, b), max(a, b))].append(w)
+        return out
+
+
+def acyclic(g: Network, but_0=False) -> bool:
+    """Whether no walk along the arcs comes back, a loop included (with `but_0`: along those whose weights are not 0)."""
+    into, after = defaultdict(int), defaultdict(list)
+    for a, b in [e for e, w in zip(g.edges, g.weights) if w or not but_0]:
+        into[b] += 1
+        after[a].append(b)
+    free, seen = [v for v in range(g.n) if not into[v]], 0
+    while free:
+        v = free.pop()
+        seen += 1
+        for w in after[v]:
+            into[w] -= 1
+            if not into[w]:
+                free.append(w)
+    return seen == g.n
+
+
+def reaches_at_0(g: Network) -> bool:
+    """Whether some node reaches others, all of them at distance 0 (the weights as lengths, along the arcs)."""
+    zero, tied = defaultdict(set), defaultdict(set)
+    for a, b, w in g.ties:
+        for x, y in ((a, b),) if g.directed else ((a, b), (b, a)):
+            tied[x].add(y)
+            if w == 0:
+                zero[x].add(y)
+    for v in list(zero):
+        near, todo = {v}, [v]
+        while todo:
+            new = zero[todo.pop()] - near
+            near |= new
+            todo += new
+        if all(tied[x] <= near for x in near):
+            return True
+    return False
+
+
+def pieces(g: Network, ties: list) -> int:
+    """How many parts the ties hold the nodes together in, whatever their directions."""
+    top = list(range(g.n))
+
+    def find(v):
+        while top[v] != v:
+            top[v] = v = top[top[v]]
+        return v
+    for a, b, _w in ties:
+        top[find(a)] = find(b)
+    return len({find(v) for v in range(g.n)})
+
+
+def triangle(g: Network) -> bool:
+    """Whether three nodes are tied to one another, whatever the directions."""
+    nbrs = defaultdict(set)
+    for a, b, _w in g.ties:
+        nbrs[a].add(b)
+        nbrs[b].add(a)
+    return any(nbrs[a] & nbrs[b] for a, b, _w in g.ties)
+
+
+def degeneracy(g: Network) -> int:
+    """The largest least degree of a part of the simple network without directions."""
+    nbrs = defaultdict(set)
+    for a, b, _w in g.ties:
+        nbrs[a].add(b)
+        nbrs[b].add(a)
+    most = 0
+    while nbrs:
+        v = min(nbrs, key=lambda x: len(nbrs[x]))
+        most = max(most, len(nbrs[v]))
+        for u in nbrs.pop(v):
+            nbrs[u].discard(v)
+    return most
+
+
+def negative_closed_walk(g: Network, strengths=False, loops=True) -> bool:
+    """Whether a walk that comes back to its start is shorter than 0, a loop (unless not `loops`) and an edge there and back
+    included; the weights are the lengths, or with `strengths` 1 over them, where an edge of weight 0 is no edge."""
+    arcs = [(a, b, 1 / w if strengths else w) for (a, b), w in zip(g.edges, g.weights) if (w or not strengths) and (loops or a != b)]
+    if not any(w < 0 for *_ab, w in arcs):
+        return False
+    if not g.directed:
+        return True
+    dist = [Fraction(0)] * g.n
+    for _ in range(g.n + 1):
+        moved = False
+        for a, b, w in arcs:
+            if dist[a] + w < dist[b]:
+                dist[b], moved = dist[a] + w, True
+        if not moved:
+            return False
+    return True
+
+
+def not_from_basal(g: Network, weighted: bool, loops=True) -> bool:
+    """Whether some node is reached from no basal node, one that nothing enters (with `weighted`: whose incoming weights add up to 0;
+    unless `loops`, a loop enters none)."""
+    into, after = defaultdict(Fraction), defaultdict(set)
+    for (a, b), w in zip(g.edges, g.weights):
+        if a == b and not loops:
+            continue
+        into[b] += w if weighted else 1
+        after[a].add(b)
+    seen = {v for v in range(g.n) if into[v] == 0}
+    todo = list(seen)
+    while todo:
+        new = after[todo.pop()] - seen
+        seen |= new
+        todo += new
+    return len(seen) < g.n
+
+
+def shortest(g: Network, start: int, loops=True) -> tuple[dict, list] | None:
+    """The distances from a node (the weights as lengths, along the arcs) with the arcs, those of an edge without directions both
+    ways; None where a walk from it comes round to a length below any."""
+    arcs = [(a, b, w) for (a, b), w in zip(g.edges, g.weights) if loops or a != b]
+    arcs += [] if g.directed else [(b, a, w) for a, b, w in arcs]
+    dist = {start: Fraction(0)}
+    for _ in range(g.n + 1):
+        moved = False
+        for a, b, w in arcs:
+            if a in dist and (b not in dist or dist[a] + w < dist[b]):
+                dist[b], moved = dist[a] + w, True
+        if not moved:
+            return dist, arcs
+    return None
+
+
+def ring_of_length_0(g: Network, to_last=False) -> bool:
+    """Whether shortest paths from the first node can go round a cycle of length 0 (with `to_last`: those to the last node), one
+    that does not pass the first node, at which every path starts."""
+    if g.n == 0 or not any(w <= 0 for *_ab, w in g.ties) or (found := shortest(g, 0, loops=False)) is None:
+        return False
+    dist, arcs = found
+    before = defaultdict(set)
+    for a, b, w in arcs:
+        if b != 0 and a in dist and dist[a] + w == dist[b]:
+            before[b].add(a)
+    keep = set(dist)
+    if to_last:
+        keep = {g.n - 1} & set(dist)
+        todo = list(keep)
+        while todo:
+            new = before[todo.pop()] - keep
+            keep |= new
+            todo += new
+    after, into = defaultdict(list), {v: len(before[v] & keep) for v in keep}
+    for v in keep:
+        for a in before[v] & keep:
+            after[a].append(v)
+    free, seen = [v for v in keep if not into[v]], 0
+    while free:
+        seen += 1
+        for v in after[free.pop()]:
+            into[v] -= 1
+            if not into[v]:
+                free.append(v)
+    return seen < len(keep)
+
+
+def ways_out(g: Network) -> tuple[dict, dict]:
+    """{node: {node: the weight a walk goes there by}} and the weights that leave each node, added up; a loop once."""
+    to, out = defaultdict(lambda: defaultdict(Fraction)), defaultdict(Fraction)
+    for (a, b), w in zip(g.edges, g.weights):
+        for x, y in ((a, b),) if g.directed or a == b else ((a, b), (b, a)):
+            to[x][y] += w
+            out[x] += w
+    return to, out
+
+
+def walk_gets_stuck(g: Network, moves=6, walks=200) -> bool:
+    """Whether walks from the first node, each step drawn by the weights, come to a node that no weight leaves before their last move:
+    all `walks` of them miss it with a probability below 1e-9."""
+    if g.n == 0 or _negative_somewhere(g):
+        return False
+    to, out = ways_out(g)
+    at, stuck = {0: 1.0}, False
+    for _ in range(moves):
+        then = defaultdict(float)
+        for v, p in at.items():
+            stuck |= out[v] == 0
+            for u, w in to[v].items() if out[v] else ():
+                if w:
+                    then[u] += p * float(w / out[v])
+        at = then
+    return stuck and sum(at.values()) ** walks < 1e-9
+
+
+def length_below(g: Network, share=1e-9) -> bool:
+    """Whether the shortest edge between two nodes is below `share` of the largest distance, all edges having a length above 0."""
+    near = defaultdict(dict)
+    for a, b, w in g.ties:
+        for x, y in ((a, b),) if g.directed else ((a, b), (b, a)):
+            near[x][y] = min(float(w), near[x].get(y, math.inf))
+    lengths = [w for d in near.values() for w in d.values()]
+    if not lengths or min(lengths) <= 0 or min(lengths) >= share * sum(lengths):
+        return False
+    enough = min(lengths) / share
+    for s in range(g.n):
+        dist, todo = {}, [(0.0, s)]
+        while todo:
+            d, v = heapq.heappop(todo)
+            if v in dist:
+                continue
+            if d > enough:
+                return True
+            dist[v] = d
+            for u, w in near[v].items():
+                if u not in dist:
+                    heapq.heappush(todo, (d + w, u))
+    return False
+
+
+def nilpotent_iteration_unfinished(g: Network, steps=100_000, tol=1e-14) -> bool:
+    """Whether the power iteration x <- x + A^T x, made of length 1 after each step, is still moving after `steps` steps on a digraph
+    without a cycle, by n tol or more over all nodes: NetworkX's rule to stop. A is nilpotent there, so step k is the sum of
+    C(k, j) (A^T)^j x over the lengths j of the walks, and the last step is read off that, in whole numbers. It moves by about 1 / k^2,
+    and 100,000 steps are enough on a star of some thousand nodes, not on a small network."""
+    if not g.directed or not g.edges or not acyclic(g):
+        return False
+    arcs, x, walks = {(a, b) for a, b, _w in g.ties}, [1] * g.n, []
+    while any(x):                                        # the walks of j arcs that end at each node
+        walks.append(x)
+        x, last = [0] * g.n, x
+        for a, b in arcs:
+            x[b] += last[a]
+
+    def at(k: int) -> list[float]:
+        total, pick = [0] * g.n, 1
+        for j, w in enumerate(walks):
+            total = [t + pick * v for t, v in zip(total, w)]
+            pick = pick * (k - j) // (j + 1)
+        most = max(total)
+        y = [t / most for t in total]
+        length = math.sqrt(math.fsum(t * t for t in y))
+        return [t / length for t in y]
+    return math.fsum(abs(p - q) for p, q in zip(at(steps), at(steps - 1))) >= g.n * tol
+
+
+def error_model_without_maximum(g: Network) -> bool:
+    """Whether every other node of a digraph is tied to one and the same node and to no other, and that node lies off the line of the
+    others in the data of our scripts' network models (y = 7 v mod 11, x = 3 v mod 5). In y = a + b x + e, e = rho W e + nu, the
+    others then share the term rho e_c of the centre c, a second constant. The best fit takes e_c to 0 and rho without end, and none
+    is reached; on the line rho may be anything. With one more node that has no tie the constant is held, and there is a maximum."""
+    ties = {(a, b) for a, b, _w in g.ties}
+    if not g.directed or g.n < 3 or len(ties) != g.n - 1 or len({b for _a, b in ties}) != 1:
+        return False
+    c = next(iter(ties))[1]
+    x, y = [3 * v % 5 for v in range(g.n)], [7 * v % 11 for v in range(g.n)]
+    rest = [v for v in range(g.n) if v != c]
+    mx, my = Fraction(sum(x[v] for v in rest), len(rest)), Fraction(sum(y[v] for v in rest), len(rest))
+    sxx = sum((x[v] - mx) ** 2 for v in rest)
+    return sxx != 0 and y[c] != my + sum((x[v] - mx) * (y[v] - my) for v in rest) / sxx * (x[c] - mx)
+
+
+def flat_profile(g: Network) -> bool:
+    """Whether the ties of some node to all the others but one, there and back, are all there or all not (isolates and parallel
+    edges left out): its correlation with that one is 0 / 0."""
+    ties = defaultdict(lambda: defaultdict(int))
+    for a, b in {(x, y) for a, b, _w in g.ties for x, y in (((a, b),) if g.directed else ((a, b), (b, a)))}:
+        ties[a][b] += 1
+        ties[b][a] += 1
+    n = len(ties)
+    for to in ties.values():
+        counts = {*to.values()} | ({0} if len(to) < n - 1 else set())
+        if any(sum(to.values()) - k in (0, 2 * (n - 2)) for k in counts):
+            return True
+    return False
+
+
+CONDITIONS = {
+    "no_tie": lambda g: not g.ties,                                                       # no edge between two different nodes
+    "no_tie_first_bare": lambda g: g.n > 0 and not g.ties and not any(a == 0 for a, _b in g.edges),     # nor a loop at the first node
+    "ties_on_one_side": lambda g: bool(g.ties) and not any((a - b) % 2 for a, b in g.edges),   # no tie joins an even and an odd node
+    "all_weights_0": lambda g: g.weighted and bool(g.edges) and not any(g.weights),
+    "tie_weights_0": lambda g: g.weighted and not any(w for _a, _b, w in g.ties),         # every edge between two nodes, or none
+    "no_weight_above_0": lambda g: g.weighted and not any(w > 0 for w in g.weights),
+    "weights_sum_to_0": lambda g: g.weighted and sum(g.weights) == 0,
+    "edges_sum_to_0": lambda g: g.weighted and bool(g.edges) and sum(g.weights) == 0,
+    "pair_sums_to_0": lambda g: g.weighted and any(sum(ws) == 0 for ws in g.pairs().values()),
+    "strength_0": lambda g: g.weighted and any(s == 0 for d in g.strengths() for s in d.values()),
+    "strength_below_0": lambda g: g.weighted and any(s < 0 for d in g.strengths() for s in d.values()),
+    "tie_weight_0": lambda g: g.weighted and any(w == 0 for _a, _b, w in g.ties),
+    "tie_weight_below_0": lambda g: g.weighted and any(w < 0 for _a, _b, w in g.ties),
+    "connected": lambda g: g.n > 0 and pieces(g, g.ties) == 1,                              # in one piece, whatever the directions
+    "apart_without_0": lambda g: g.weighted and pieces(g, [t for t in g.ties if t[2]]) > 1,      # the edges of weight 0 taken away
+    "triangle": triangle,
+    "reaches_at_0": lambda g: g.weighted and reaches_at_0(g),
+    "degeneracy_over_60": lambda g: g.n > 61 and degeneracy(g) > 60,
+    "negative_closed_walk": lambda g: g.weighted and negative_closed_walk(g),
+    "negative_closed_walk_ties": lambda g: g.weighted and negative_closed_walk(g, loops=False),      # without the loops
+    "negative_closed_walk_strength": lambda g: g.weighted and negative_closed_walk(g, True),
+    "not_from_basal": lambda g: g.directed and not_from_basal(g, False),
+    "not_from_basal_ties": lambda g: g.directed and not_from_basal(g, False, loops=False),
+    "not_from_basal_weighted": lambda g: g.directed and not_from_basal(g, True),
+    "returned_arc": lambda g: g.directed and bool({(b, a) for a, b, _w in g.ties} & {(a, b) for a, b, _w in g.ties}),
+    "acyclic": lambda g: g.directed and acyclic(g),
+    "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,
+    "error_model_without_maximum": error_model_without_maximum,
+    "acyclic_with_an_arc": lambda g: g.directed and bool(g.edges) and acyclic(g),
+    "first_without_tie": lambda g: g.n > 0 and not any(0 in (a, b) for a, b, _w in g.ties),
+    "no_arc_from_even": lambda g: not any(a % 2 == 0 or not g.directed and b % 2 == 0 for a, b in g.edges),   # nor an edge at one
+    "no_edge_at_even": lambda g: not any(a % 2 == 0 or b % 2 == 0 for a, b in g.edges),
+    "out_strength_0": lambda g: g.weighted and any(out == 0 for out in g.strengths()[0].values()),     # of a node that has an edge
+    "weights_1e7_apart": lambda g: g.weighted and (w := [abs(x) for x in g.weights if x]) != [] and max(w) >= 10**7 * min(w),
+    "length_below_1e-9_of_a_distance": lambda g: g.weighted and length_below(g),
+    "negative_closed_walk_from_ends": lambda g: g.weighted and any(w < 0 for w in g.weights) and any(shortest(g, v) is None for v in {0, g.n - 1}),
+    "ring_of_length_0": lambda g: g.weighted and ring_of_length_0(g),
+    "ring_of_length_0_to_last": lambda g: g.weighted and ring_of_length_0(g, True),
+    "walk_gets_stuck": lambda g: g.weighted and walk_gets_stuck(g),
+    "flat_profile": flat_profile,
+}
+
+
+def met(names, n: int, directed: bool, edges: list, weights: list | None) -> set[str]:
+    """Those of the conditions `names` that the network meets."""
+    g = Network(n, directed, edges, weights)
+    return {k for k in names if CONDITIONS[k](g)}
+
+
+def _negative_somewhere(g: Network) -> bool:
+    return any(w < 0 for w in g.weights)
+
+
+# What a script says itself of a network it has no value on ("declined: no nodes"), each with what must then be so. Said of a network where it
+# is not, the reason hides that the script lost a value, whatever line of stops.tsv lists the words.
+# An edge of weight 0 may be read as none, a self-loop as none, and a length as the weight or 1 over it.
+SAID = [(re.compile(p), so) for p, so in (
+    (r"^(?:the network has )?no (?:nodes\b|node(?=$|:))", lambda g, m: g.n == 0),
+    (r"^one node\b", lambda g, m: g.n == 1),
+    (r"^fewer than (two|three) nodes(?=$|:| have)", lambda g, m: g.n < {"two": 2, "three": 3}[m[1]]),
+    (r"^more than (\d+) nodes", lambda g, m: g.n > int(m[1])),
+    (r"^more than (\d+) edges", lambda g, m: len(g.edges) > int(m[1])),
+    (r"^no edges: there is no neighbour to average over$",         # of a subset's entry: the even nodes, whichever end of an edge they are
+     lambda g, m: not any(a % 2 == 0 or not g.directed and b % 2 == 0 for a, b in g.edges) or not any(b % 2 == 0 or not g.directed and a % 2 == 0 for a, b in g.edges)),
+    (r"^(?:the graph has )?(?:no edges?\b(?!: there is no neighbour to average over$)|no ties?\b(?!,? or))", lambda g, m: not any(w for *_ab, w in g.ties)),
+    (r"^a negative (?:weight|length)\b", lambda g, m: _negative_somewhere(g)),
+    (r"^a (?:strength|capacity) below 0\b", lambda g, m: _negative_somewhere(g)),
+    (r"^a cycle of negative length\b", lambda g, m: negative_closed_walk(g) or negative_closed_walk(g, True)),
+    (r"^parallel edges:", lambda g, m: any(len(ws) > 1 for ws in g.pairs().values())),
+    (r"^a (?:self-)?loop:", lambda g, m: any(a == b for a, b in g.edges)),
+    (r"^(?:a resistance of 0|every weight 0)\b", lambda g, m: 0 in g.weights),
+    (r"^(?:the weights|the arcs) (?:add up to|weigh) 0\b", lambda g, m: sum(g.weights) == 0 or not g.ties),
+    (r"^fractional weights\b", lambda g, m: any(w.denominator != 1 for w in g.weights)),
+    (r"^a weight of 0 or below\b", lambda g, m: any(w <= 0 for w in g.weights)),
+    (r"^two nodes at distance 0\b", lambda g, m: any(w <= 0 for *_ab, w in g.ties)),
+    (r"^no cycle\b", lambda g, m: acyclic(g, True) if g.directed else not any(g.weights)),
+    (r"^more than one component\b", lambda g, m: parts(g) > 1 or pieces(g, [t for t in g.ties if t[2]]) > 1),
+)]
+
+
+def parts(g: Network) -> int:
+    """The number of components without directions."""
+    top = list(range(g.n))
+
+    def find(v):
+        while top[v] != v:
+            top[v] = v = top[top[v]]
+        return v
+
+    for a, b in g.edges:
+        top[find(a)] = find(b)
+    return len({find(v) for v in range(g.n)})
+
+
+def untrue(words, n: int, directed: bool, edges: list, weights: list | None) -> set[str]:
+    """Those of the reasons `words` ("declined: no nodes") that the network shows to be wrong."""
+    asked = [(x, m, so) for x in words if x.startswith("declined: ") for p, so in SAID if (m := p.match(x.removeprefix("declined: ")))]
+    g = Network(n, directed, edges, weights) if asked else None
+    return {x for x, m, so in asked if not so(g, m)}

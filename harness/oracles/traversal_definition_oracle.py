@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Definition oracle for traversals and order-exact shortest paths.
 
-Independent of the candidate and of NetworkX's code: each search is written
+Independent of NetworkX's code: each search is written
 from its textbook definition (Moore's breadth-first search, Tarjan's
 depth-first search, Dijkstra's algorithm with a queue ordered by distance
 and then insertion, the bidirectional and A* variants, and the
 Bellman-Ford-Moore FIFO queue), visiting each node's neighbours in the
 adjacency order of a graph built from the fixture as NetworkX builds it
 (nodes 0..n - 1, then edges in file order). Distances are
-as floating-point sums, as NetworkX compares them. Encodings follow the candidate's adapter.
+as floating-point sums, as NetworkX compares them. Encodings: manifest/traversal.yaml.
 
     python3 oracles/traversal_definition_oracle.py
 """
@@ -16,11 +16,14 @@ as floating-point sums, as NetworkX compares them. Encodings follow the candidat
 from __future__ import annotations
 
 import heapq
+import math
+from collections import deque
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -157,17 +160,21 @@ def edge_offers(fx, orientation):
     return offers
 
 
-def edge_bfs(fx, orientation):
+def edge_bfs(fx, orientation, source=None):
+    """The edges in the order a breadth-first search meets them, each once: from `source`, or, without one,
+    with every node in the queue from the start, in node order, as NetworkX has it (F431)."""
     offers = edge_offers(fx, orientation)
-    seen_nodes = set(range(fx.n))
-    seen_edges = set()
-    out = []
-    for v in range(fx.n):  # every node starts in the queue
-        for t, h, e, r in offers[v]:
-            if e not in seen_edges:
-                seen_edges.add(e)
+    queue = deque(range(fx.n) if source is None else [source])
+    queued, seen, out = set(queue), set(), []
+    while queue:
+        for t, h, e, r in offers[queue.popleft()]:
+            if e not in seen:
+                seen.add(e)
                 out.append((t, h, e, r))
-    del seen_nodes
+                other = t if r else h
+                if other not in queued:
+                    queued.add(other)
+                    queue.append(other)
     return out
 
 
@@ -220,7 +227,26 @@ def dijkstra(adj, s, want_preds=False):
                 preds[u].append(v)
     if want_preds:
         return [tuple([v] + preds[v]) for v in reached]
-    return [(v, dist[v], parent.get(v, -1)) for v in order]
+    return [(v, dist[v], parent.get(v, NA)) for v in order]
+
+
+def falling(adj, s, n):
+    """Whether a walk from s reaches a cycle of negative length (a tie of negative length walked to and fro is one): the
+    lengths then have no least, and a search that goes on as long as a length falls never ends. Bellman and Ford: without
+    such a cycle no length falls after n - 1 rounds. In fractions, so that a cycle of length 0 is none by rounding."""
+    exact = [[(v, Fraction(w)) for v, w in row] for row in adj]
+    if all(w >= 0 for row in exact for _v, w in row):
+        return False
+    dist = {s: Fraction(0)}
+    for _ in range(n):
+        fell = False
+        for u in list(dist):
+            for v, w in exact[u]:
+                if v not in dist or dist[u] + w < dist[v]:
+                    dist[v], fell = dist[u] + w, True
+        if not fell:
+            return False
+    return True
 
 
 def bellman_ford(adj, s, n):
@@ -273,7 +299,7 @@ def bidir_bfs(out_adj, in_adj, s, t):
                         rf.append(w)
                     if w in pred:
                         return walk(pred, succ, w)
-    return []
+    return [NA]    # no path
 
 
 def walk(pred, succ, w):
@@ -330,7 +356,7 @@ def bidir_dijkstra(out_adj, in_adj, s, t):
                     fw = nd + seen[1 - d_][w]
                     if final is None or final > fw:
                         final, meet = fw, w
-    return []
+    return [NA, math.inf]    # no path
 
 
 def astar(adj, s, t):
@@ -357,7 +383,7 @@ def astar(adj, s, t):
             enq[w] = nd
             heapq.heappush(heap, (nd, c, w, nd, cur))
             c += 1
-    return []
+    return [NA]    # no path
 
 
 def compute(spec, fx):
@@ -381,11 +407,13 @@ def compute(spec, fx):
     if fn == "trav_dfs_events":
         return [tuple(f(x) for x in t) for t in dfs_events(adj, fx.n)]
     if fn == "trav_edge_bfs":
-        return [tuple(f(x) for x in t) for t in edge_bfs(fx, e.get("orientation", "none"))]
+        return [tuple(f(x) for x in t) for t in edge_bfs(fx, e.get("orientation", "none"), e.get("source"))]
     if fn == "trav_edge_dfs":
         return [tuple(f(x) for x in t) for t in edge_dfs(fx, e.get("orientation", "none"))]
     if fn == "ord_dijkstra":
         return [tuple(f(x) for x in t) for t in dijkstra(adj, 0, e.get("preds", False))]
+    if fn in ("ord_bellman_ford", "ord_astar") and falling(adj, 0, fx.n):
+        raise unit.Declined("a cycle of negative length: no shortest distances")
     if fn == "ord_bellman_ford":
         return [tuple(f(x) for x in t) for t in bellman_ford(adj, 0, fx.n)]
     if fn == "ord_bidir_bfs":

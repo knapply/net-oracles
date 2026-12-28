@@ -1,0 +1,15 @@
+{
+  "n": 5,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "disconnected",
+    "fractional_weights",
+    "isolates",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "weighted"
+  ],
+  "source": "case voronoi_radius1--pyigraph--c61d7171"
+}

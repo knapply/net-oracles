@@ -39,7 +39,7 @@ change for existing candidates; four additions are optional and additive.
 | op | today | addition |
 |---|---|---|
 | `hello` | `tool`, `version`, `build`, `pid`, `threads` | `packages`: `{name: version}` of everything the tool's values depend on (the tool, its numeric libraries, the interpreter). `version` stays the line written to `golden/<tool>/VERSION` |
-| `load` | `path`, `n`, `directed`, `weighted`, `format` | nothing. The fixture's directory (the parent of `path`) holds `meta.json` and any side data, as in a pack |
+| `load` | `path`, `n`, `directed`, `weighted`, `format` | `type`, 0 or 1 for each node, on a network of two modes. A judged candidate is told no more (`runner/run.py`, `HANDED`); a tool that writes references finds the fixture's directory (the parent of `path`), which holds `meta.json` and any side data, as in a pack |
 | `call` | `entry`, `settings` (`call`, `mode`), `loops` | `settings.call` for a tool tracked in the manifest is the entry's `params`; `settings.seed` when the entry is randomized (today the seed lives in `params`; it moves to its own field with the seed samples of the plan's package N13). Refusal: `{ok: false, unsupported: REASON}` as today; the reason is kept |
 | `fetch` | flat values in the entry's comparison mode, inline or in the offered side file | when the request offers `golden: true` the adapter may answer `{ok, len, golden: TEXT}`: the body of a golden file (`value` header, one line per row, numbers separated by spaces). The driver parses it with the one golden parser (`runner.references.parse_golden`) and applies the comparison mode itself, exactly as it treats a stored golden |
 
@@ -375,11 +375,31 @@ Which tools need care:
      affected goldens once under the pin (with N6). Then `identical` can
      be required for every entry that is not iterative. Not done here: it
      rewrites goldens. This branch adds the recording step only.
-4. **The runner has two degree digests**: `graphio.degree_digest`
+     (Tried on 23 December 2026 and withdrawn on 24 December: no kernel can
+     be fixed on the hosted runners. In update run 51653293033 three groups
+     ended in a segmentation fault inside a matrix product, a determinant or
+     an eigenvalue call, and probe run 51665150157 put every kernel through
+     those calls on 16 runners, five tries each, with NumPy's OpenBLAS and
+     the conda one, on one thread and on the default. Haswell (and Zen,
+     which runs the Haswell kernel there) fails on every try on the EPYC
+     9V45 and 9V74 and never on the EPYC 7763 or the Xeon 8573C, 6973P-C
+     and 6975P-C; left to itself OpenBLAS never fails. Sandybridge and Nehalem
+     never fail and give the same matrix products everywhere, but their
+     determinants and eigenvalues have one set of last digits on the 9V45
+     and 9V74 and another on the other four, so fixing one would not make
+     reruns exact either (an assumption, not tested: OpenBLAS sizes its
+     blocks from the cache it finds at start, so these two CPUs cut the
+     same work differently). The kernel is recorded with each group instead
+     (`host.txt` of its artifact) and reruns are held to a tolerance. Such
+     a crash fails the script and its group and is never read as "no
+     change": the old file does not pass for a new one,
+     `run_oracles.py` and the `unwritten` job.)
+4. **The runner had two degree digests**: `graphio.degree_digest`
    (decimal text; the host's `describe` path) and `known.digest_degrees`
-   (u32; the verify lane's catalog). A tool module that answers
-   `describe` fails the verify lane's load proof; units answer
-   `load_report` with the verify lane's digest.
+   (u32; the verify lane's catalog), so a tool module that answered
+   `describe` failed the verify lane's load proof. Settled: there is one,
+   `graphio.degree_digest` (u32), and `describe` is tested through
+   `verify` (`runner/tests/test_verify_run.py`).
 5. **`golden/networkx/VERSION` depended on which script wrote last**
    (`automorphisms` wrote `networkx 3.7 (vf2pp_is_isomorphic)`, the rest
    `networkx 3.7`). Units of one tool must name one version; the adapter

@@ -1,6 +1,6 @@
 # Reciprocity, transitivity and clustering, distances, mean distance,
 # diameter, eccentricity, radius, reachability, cut points, and bridges.
-# Format: see ../README.md.
+# Format: see ../../README.md.
 #
 # Non-finite results are written as the tokens nan and inf by every oracle
 # (reference format 2: ../../README.md, "Reference files").
@@ -26,7 +26,7 @@ reciprocity:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "reciprocated distinct arcs / distinct arcs between distinct nodes (descriptive_definition_oracle.py)"
+      call: "reciprocated distinct arcs / distinct arcs between distinct nodes (descriptive_definition_oracle.py); no value without an arc (0 / 0)"
     networkx:
       call: "nx.overall_reciprocity(DiGraph without self-loops)"
       undefined_on: [empty]
@@ -54,6 +54,10 @@ reciprocity:
       undefined_reason: >-
         As in NetworkX, overall_reciprocity raises 'Not defined for empty
         graphs'.
+    graphtool:
+      call: >-
+        gt.edge_reciprocity(g) on the simple digraph (one arc per ordered pair, loops dropped)
+        (graphtool_core_oracle.py)
 
 reciprocity_ratio:
   non_numbers: [nan]
@@ -62,7 +66,7 @@ reciprocity_ratio:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "mutual dyads / non-null dyads"
+      call: "mutual dyads / non-null dyads; no value without such a dyad (0 / 0)"
     igraph:
       call: "igraph::reciprocity(igraph::simplify(g), mode = 'ratio')"
       undefined_on: [empty]
@@ -93,18 +97,17 @@ reciprocity_correlation:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Pearson correlation of x_ij and x_ji over ordered pairs i != j, by numpy (Garlaschelli and Loffredo 2004 show it equals (r - p) / (1 - p))"
+      call: "Pearson correlation of x_ij and x_ji over ordered pairs i != j, by numpy (Garlaschelli and Loffredo 2004 show it equals (r - p) / (1 - p)); no value where x_ij does not vary (0 / 0)"
     sna:
       call: "sna::grecip(m with its diagonal set to 0, measure = 'correlation')"
       undefined_on: [empty, complete5_dir, real_small_state_migration]
       undefined_reason: >-
-        Every tie between distinct nodes is absent (or present), so the
-        correlation is 0 / 0. This candidate reports NaN; sna defines it as 1.
-        Not compared.
-        state_migration: every ordered pair of distinct states has an arc (2,652 of 2,652; the zero
-        flows are arcs of weight 0 and the binary matrix the script hands sna counts them), so the
-        correlation is 0 / 0 as on complete5_dir.
-      differs_when: [edge_case]
+        Every tie between distinct nodes is absent (or present), so the correlation is 0 / 0; sna
+        defines it as 1. Not compared. state_migration: every ordered pair of distinct states has
+        an arc (2,652 of 2,652; the zero flows are arcs of weight 0 and the binary matrix the
+        script hands sna counts them), so the correlation is 0 / 0 as on complete5_dir.
+      expect: [{values: {is: [0], at: {established: -1}}}]
+      differs_when: [two_nodes]
       reason: >-
         On a two-node network with one arc the two ordered pairs give the
         perfectly anticorrelated values (1, 0) and (0, 1), so the correlation
@@ -117,7 +120,7 @@ transitivity:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "closed / connected ordered paths i - j - k over the simple undirected reading, by enumeration"
+      call: "closed / connected ordered paths i - j - k over the simple undirected reading, by enumeration; no value without a connected path i - j - k (0 / 0)"
     igraph:
       call: "igraph::transitivity(simplify(as_undirected(g)), type = 'global')"
       undefined_on: [empty, pair, single_node]
@@ -132,18 +135,18 @@ transitivity:
         real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
         real_small_state_migration]
+      undefined_when: [directed]
       undefined_reason: >-
         The statistic is computed for undirected networks with at least three
         nodes only.
         The seven directed real small networks likewise.
     networkit:
       call: "nk.globals.ClusteringCoefficient.exactGlobal(G simple)"
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
-      undefined_when: [no_two_paths]
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a path of two edges the ratio is 0 / 0; NetworKit returns 0, as NetworkX does (a
+        convention for the undefined value; transitivity_networkx holds it).
     published:
       call: global clustering coefficient of the karate club as reported in the literature (0.2557)
       only_on: [karate]
@@ -154,35 +157,31 @@ transitivity:
     jgrapht:
       call: 'JGraphT 1.5.2: new ClusteringCoefficient<>(g).getGlobalClusteringCoefficient() on
         a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      differs_on:
-      - multi_loops_und
-      reason: JGraphT counts loops and parallel edges as extra neighbours/triangles in a pseudograph;
-        the candidate uses simple neighbour sets.
-      undefined_reason: ClusteringCoefficient.getGlobalClusteringCoefficient throws 'Graph must
-        be undirected' on a directed graph.
+      expect: [{same_as: definition/transitivity_as_jgrapht}]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        JGraphT counts triples and triangles with the parallel edges, and a loop adds 2 to its node's
+        degree; the definition reads simple neighbour sets. In a triangle whose node of least degree has
+        degree below floor(sqrt(n)), the edges opposite that node count once (F172).
       undefined_when:
       - directed
+      undefined_reason: ClusteringCoefficient.getGlobalClusteringCoefficient throws 'Graph must
+        be undirected' on a directed graph.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: transitivity_bu / transitivity_bd,
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      differs_on:
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - weighted_dir
+      expect: [{same_as: definition/transitivity_as_bct}]
+      differs_when: [directed]
       reason: >-
         BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
         coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree;
-        the candidate takes the undirected neighbourhood. Undirected simple networks agree. The real
-        networks listed were checked by re-running Fagiolo's binary directed coefficient (t_i over
-        d_tot(d_tot - 1) - 2 d_bi; transitivity the ratio of their sums): it gives BCT's values
-        exactly.
+        the definition takes the undirected neighbourhood. Undirected simple networks agree. The
+        real networks listed were checked by re-running Fagiolo's binary directed coefficient (t_i
+        over d_tot(d_tot - 1) - 2 d_bi; transitivity the ratio of their sums): it gives BCT's
+        values exactly.
+    graphtool:
+      call: "gt.global_clustering(g)[0] on the simple undirected reading
+        (graphtool_core_oracle.py)"
 
 transitivity_networkx:
   non_numbers: [nan]
@@ -200,28 +199,31 @@ transitivity_networkx:
         real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
         real_small_state_migration]
+      undefined_when: [directed]
       undefined_reason: >-
         The statistic is computed for undirected networks with at least three
         nodes only.
         The seven directed real small networks likewise.
     networkit:
       call: "nk.globals.ClusteringCoefficient.exactGlobal(G simple)"
-      undefined_on: [empty, pair, single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
     rustworkx:
       call: "rx.transitivity(G simple)"
     graphblas:
       call: "nx.transitivity(G simple without loops, backend = 'graphblas')"
     bctpy:
       call: "bct.transitivity_bu(A binary, no diagonal)"
-      undefined_on: [empty, pair, single_node]
+      undefined_when: [no_two_paths]
       undefined_reason: >-
         No connected triples: transitivity_bu() divides 0 by 0 and returns NaN,
         where this variant (NetworkX's convention) is 0.
+    graphtool:
+      call: "gt.global_clustering(g)[0] on the simple undirected reading (graphtool_core_oracle.py)"
+      expect: [{values: {is: [nan], at: {established: 0}}}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a path of two edges (a connected triple) the global clustering coefficient is 0 / 0:
+        the entry writes 0 (NetworkX's convention), graph-tool nan, the convention of the
+        transitivity entry, where it agrees with the definition on every fixture.
 
 clustering:
   non_numbers: [nan]
@@ -236,7 +238,22 @@ clustering:
     pyigraph:
       call: "python-igraph: su.transitivity_local_undirected(mode=\"nan\")"
     networkit:
-      call: "nk.centrality.LocalClusteringCoefficient(G simple, turbo = False), NaN below degree 2"
+      call: "nk.centrality.LocalClusteringCoefficient(G simple, turbo = False)"
+      expect: [{values: [0]}]
+      differs_when: [directed, undirected]
+      everywhere: no tag marks a node with fewer than two neighbours
+      reason: >-
+        A node with fewer than two neighbours has no pair of them that could be joined: 0 / 0, no
+        value. NetworKit writes 0, the convention of clustering_zero.
+    graphtool:
+      call: >-
+        gt.local_clustering(g) on the simple undirected reading (graphtool_core_oracle.py)
+      expect: [{values: [0]}]
+      differs_when: [directed, undirected]
+      everywhere: no tag marks a node with fewer than two neighbours
+      reason: >-
+        A node with fewer than two neighbours has no pair of them that could be joined: 0 / 0, no
+        value. graph-tool writes 0, the convention of clustering_zero.
 
 clustering_zero:
   params: {fn: clustering, weighting: none, undefined: zero}
@@ -245,19 +262,18 @@ clustering_zero:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient (setDirected(false)), node column 'clustering' (oracles/system/gephi/Oracle.java)"
-      differs_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71,
-                   real_small_state_migration]
+      expect: [{same_as: definition/clustering_zero_as_gephi}]
+      differs_when: [loops]
       reason: >-
-        Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges
-        kept) its coefficients and triangle counts equal the simple-graph definition, which this
-        candidate and the definition oracle follow; parallel edges do not change them (checked on
-        multi_loops_und and multi_loops_dir). The two real networks with self-loops show it too. On
-        state_migration (all 1,326 pairs linked, a loop at every node) Gephi gives 1319/1326 at 45
-        nodes and 1275/1326 at nodes 0 to 6, where the loop-free coefficient is 1: the loop puts the
-        node in its own neighbourhood (1,326 pairs), and the links it adds depend on node order, so
-        the loop reading is a defect of Gephi's, not a convention.
+        Gephi counts a node with a self-loop as its own neighbour (F235): the pairs of its
+        neighbourhood are k (k + 1) / 2 for its k other neighbours, and its triangles are those of
+        the simple graph with one more, the node itself twice and a neighbour, for each neighbour
+        outside the floor(sqrt n) nodes of most neighbours; a node that is one of those gets none.
+        This rule, fitted to its output, gives every coefficient and every triangle count of the
+        four networks with loops (multi_loops_dir, multi_loops_und, bea_use71, state_migration), and
+        with the loops removed they equal the simple-graph definition.
     definition:
-      call: "as clustering, 0 below two neighbors"
+      call: "as clustering, 0 below two neighbors, where the quotient is 0 / 0: the convention NetworkX, BCT, graph-tool and NetworKit share and igraph's documentation offers by name (isolates = \"zero\")"
     networkx:
       call: "nx.clustering(nx.Graph of the network, self-loops removed)"
     igraph:
@@ -268,68 +284,49 @@ clustering_zero:
       call: "nk.centrality.LocalClusteringCoefficient(G simple, turbo = False)"
     graphblas:
       call: "nx.clustering(G simple without loops, backend = 'graphblas')"
-      differs_when: [multi_edges]
-      reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;
+        the definition counts each edge.
     bctpy:
       call: "bct.clustering_coef_bu(A binary, no diagonal)"
     jgrapht:
       call: 'JGraphT 1.5.2: new ClusteringCoefficient<>(g).getScores() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      differs_on:
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_small_state_migration
-      - real_weights_dir
-      - weighted_dir
+      expect: [{same_as: definition/clustering_zero_as_jgrapht}]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
-        JGraphT's local clustering on a directed graph counts ordered pairs of neighbours
-        (denominator k(k-1) per arc direction), while the candidate, like NetworkX and igraph,
-        treats the neighbourhood as undirected; on a pseudograph JGraphT also counts loops and
-        parallel edges, while the candidate uses simple neighbour sets. Values agree whenever every
-        arc is reciprocated (complete5_dir). The real networks listed were checked by re-running
-        that reading (neighbours the in- and out-neighbours, the node itself when it has a loop;
-        every arc among them counted, loops included, over k(k - 1)): it gives JGraphT's values
-        exactly, including 52/51 = 1.0196 on every node of state_migration, a complete digraph with
-        a loop at every node (F051).
+        JGraphT's local clustering on a directed graph counts ordered pairs of neighbours (denominator k
+        (k - 1) per arc direction), while the definition treats the neighbourhood as undirected; on a
+        pseudograph JGraphT also counts loops and parallel edges, while the definition uses simple
+        neighbour sets. Values agree whenever every arc is reciprocated (complete5_dir). On
+        state_migration, a complete digraph with a loop at every node, every node has 52/51 = 1.0196
+        (F051).
     boost:
       call: Boost Graph Library clustering_coefficient(g, v) (oracles/system/boost/oracle.cpp)
-      differs_on:
-      - multi_loops_und
+      expect: [{same_as: definition/clustering_zero_as_boost}]
+      differs_when: [loops, multi_edges]
       reason: BGL's clustering_coefficient counts parallel edges and loops as extra neighbours;
-        the candidate uses simple neighbour sets.
-      undefined_reason: BGL's clustering_coefficient, mean_clustering_coefficient and articulation_points
-        are defined for undirected graphs only; the driver does not call them on directed input.
+        the definition uses simple neighbour sets.
       undefined_when:
       - directed
+      undefined_reason: BGL's clustering_coefficient, mean_clustering_coefficient and articulation_points
+        are defined for undirected graphs only; the driver does not call them on directed input.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: clustering_coef_bu / clustering_coef_bd,
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      differs_on:
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - weighted_dir
+      expect: [{same_as: definition/nxo_directed_clustering}]
+      differs_when: [directed]
       reason: >-
         BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
         coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree;
-        the candidate takes the undirected neighbourhood. Undirected simple networks agree. The real
-        networks listed were checked by re-running Fagiolo's binary directed coefficient (t_i over
-        d_tot(d_tot - 1) - 2 d_bi; transitivity the ratio of their sums): it gives BCT's values
-        exactly.
+        the definition takes the undirected neighbourhood. Undirected simple networks agree. The
+        real networks listed were checked by re-running Fagiolo's binary directed coefficient (t_i
+        over d_tot(d_tot - 1) - 2 d_bi; transitivity the ratio of their sums): it gives BCT's
+        values exactly. Fagiolo's coefficient is an entry of its own, whose definition oracle
+        gives BCT's values.
+    graphtool:
+      call: "gt.local_clustering(g) on the simple undirected reading (graphtool_core_oracle.py)"
 
 average_clustering:
   non_numbers: [nan]
@@ -339,23 +336,27 @@ average_clustering:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient.getAverageClusteringCoefficient() (setDirected(false)) (oracles/system/gephi/Oracle.java)"
-      differs_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71,
-                   real_small_state_migration]
+      expect: [{same_as: definition/average_clustering_as_gephi}]
+      differs_when: [loops]
       reason: >-
-        Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges
-        kept) its coefficients and triangle counts equal the simple-graph definition, which this
-        candidate and the definition oracle follow; parallel edges do not change them (checked on
-        multi_loops_und and multi_loops_dir). The two real networks with self-loops show it too. On
-        state_migration (all 1,326 pairs linked, a loop at every node) Gephi gives 1319/1326 at 45
-        nodes and 1275/1326 at nodes 0 to 6, where the loop-free coefficient is 1: the loop puts the
-        node in its own neighbourhood (1,326 pairs), and the links it adds depend on node order, so
-        the loop reading is a defect of Gephi's, not a convention.
+        The mean of Gephi's coefficients (clustering_zero, whose reason states how it counts a node
+        with a self-loop, F235) over the nodes with two neighbours or more, a node with a loop among
+        its own neighbours: so a node with a loop and one other neighbour counts, where the
+        definition leaves it out. With the loops removed (parallel edges kept) it equals the
+        simple-graph definition.
     definition:
       call: "mean local coefficient over nodes with at least two neighbors (NaN if none)"
     igraph:
       call: "igraph::transitivity(simplify(as_undirected(g)), type = 'average', isolates = 'NaN')"
     pyigraph:
       call: "python-igraph: [su.transitivity_avglocal_undirected(mode=\"nan\")]"
+    graphtool:
+      call: >-
+        mean of gt.local_clustering(g) on the simple undirected reading over the nodes with two
+        neighbours or more (graphtool_core_oracle.py)
+      undefined_when: [no_two_paths]
+      undefined_reason: >-
+        No node has two neighbours: the mean over no node is 0 / 0, no value, and the script takes none.
 
 average_clustering_zero:
   params: {fn: average_clustering, weighting: none, undefined: zero}
@@ -363,15 +364,15 @@ average_clustering_zero:
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "mean local coefficient over all nodes, 0 below two neighbors"
+      call: "mean local coefficient over all nodes, 0 below two neighbors, the convention of clustering_zero"
     networkx:
       call: "nx.average_clustering(nx.Graph of the network, self-loops removed)"
     igraph:
       call: "igraph::transitivity(simplify(as_undirected(g)), type = 'average', isolates = 'zero')"
       undefined_when: [null_graph]
       undefined_reason: >-
-        The null graph has no nodes to average over; igraph returns 0, the
-        candidate reports undefined.
+        The null graph has no nodes to average over, so the average is undefined; igraph
+        returns 0.
     pyigraph:
       call: "python-igraph: [su.transitivity_avglocal_undirected(mode=\"zero\")]"
     networkit:
@@ -383,60 +384,42 @@ average_clustering_zero:
     jgrapht:
       call: 'JGraphT 1.5.2: new ClusteringCoefficient<>(g).getAverageClusteringCoefficient() on
         a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      differs_on:
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_small_state_migration
-      - real_weights_dir
-      - weighted_dir
+      expect: [{same_as: definition/average_clustering_zero_as_jgrapht}]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
-        JGraphT's local clustering on a directed graph counts ordered pairs of neighbours
-        (denominator k(k-1) per arc direction), while the candidate, like NetworkX and igraph,
-        treats the neighbourhood as undirected; on a pseudograph JGraphT also counts loops and
-        parallel edges, while the candidate uses simple neighbour sets. Values agree whenever every
-        arc is reciprocated (complete5_dir). The real networks listed were checked by re-running
-        that reading (neighbours the in- and out-neighbours, the node itself when it has a loop;
-        every arc among them counted, loops included, over k(k - 1)): it gives JGraphT's values
-        exactly, including 52/51 = 1.0196 on every node of state_migration, a complete digraph with
-        a loop at every node (F051).
+        JGraphT's local clustering on a directed graph counts ordered pairs of neighbours (denominator k
+        (k - 1) per arc direction), while the definition treats the neighbourhood as undirected; on a
+        pseudograph JGraphT also counts loops and parallel edges, while the definition uses simple
+        neighbour sets. Values agree whenever every arc is reciprocated (complete5_dir). On
+        state_migration, a complete digraph with a loop at every node, every node has 52/51 = 1.0196
+        (F051).
+      undefined_when: [null_graph]
+      undefined_reason: "Without nodes there is no value to take a mean or an extreme of; JGraphT answers 0."
     boost:
       call: Boost Graph Library mean_clustering_coefficient (oracles/system/boost/oracle.cpp)
-      differs_on:
-      - multi_loops_und
+      expect: [{same_as: definition/average_clustering_zero_as_boost}]
+      differs_when: [loops, multi_edges]
       reason: BGL's clustering_coefficient counts parallel edges and loops as extra neighbours;
-        the candidate uses simple neighbour sets.
-      undefined_reason: BGL's mean_clustering_coefficient is defined for undirected graphs only;
-        the driver does not call it on directed input.
+        the definition uses simple neighbour sets.
       undefined_when:
       - directed
+      undefined_reason: BGL's mean_clustering_coefficient is defined for undirected graphs only;
+        the driver does not call it on directed input.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: mean(clustering_coef_bu / _bd),
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      differs_on:
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - weighted_dir
+      expect: [{same_as: definition/average_clustering_zero_as_bct}]
+      differs_when: [directed]
       reason: >-
         BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
         coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree;
-        the candidate takes the undirected neighbourhood. Undirected simple networks agree. The real
-        networks listed were checked by re-running Fagiolo's binary directed coefficient (t_i over
-        d_tot(d_tot - 1) - 2 d_bi; transitivity the ratio of their sums): it gives BCT's values
-        exactly.
+        the definition takes the undirected neighbourhood. Undirected simple networks agree. The
+        real networks listed were checked by re-running Fagiolo's binary directed coefficient (t_i
+        over d_tot(d_tot - 1) - 2 d_bi; transitivity the ratio of their sums): it gives BCT's
+        values exactly.
+    graphtool:
+      call: >-
+        mean of gt.local_clustering(g) on the simple undirected reading (graphtool_core_oracle.py)
 
 clustering_barrat:
   non_numbers: [nan]
@@ -446,22 +429,39 @@ clustering_barrat:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Barrat et al. (2004): sum over ordered neighbor pairs (j, h) of (w_ij + w_ih) / 2 a_jh, over s_i (k_i - 1), in exact arithmetic"
+      call: "Barrat et al. (2004): sum over ordered neighbor pairs (j, h) of (w_ij + w_ih) / 2 a_jh, over s_i (k_i - 1), in exact arithmetic; no value at a node with fewer than two neighbors (0 / 0)"
     igraph:
       call: "igraph::transitivity(g, type = 'barrat', weights = E(g)$weight, isolates = 'NaN')"
       differs_when: [loops]
+      expect: [{property: barrat_igraph}]
       reason: >-
-        Self-loops: a node whose only tie is a loop has no pair of distinct
-        neighbours, so the candidate reports it undefined; igraph counts the loop
-        in the strength and degree and reports a number (2 for one loop of
-        weight 1).
+        Self-loops: a node whose only tie is a loop has no pair of distinct neighbours, so its
+          coefficient is undefined; igraph counts the loop in the strength and degree and reports
+          a number (2 for one loop of weight 1). At a node with neighbours a loop changes igraph's
+          value too, in either direction, where the definition leaves loops out: the node is its own
+          neighbour, twice (runner/tool_rules.py barrat_igraph, fitted to its output; it gives the
+          values of all 106 networks of the fuzz run of seed 20261225000 that show a difference).
+      undefined_when: [multi_edges]
+      undefined_reason: >-
+        igraph refuses parallel edges: "Barrat's weighted transitivity measure works only if the
+        graph has no multi-edges" (its answer on real_mid_activsg2000, real_mid_activsg10k and
+        large_messy_und_int_200k in the sized run 49444625152). No weighted small fixture has
+        parallel edges, so the tag declares it for the sized tier.
     pyigraph:
       call: "python-igraph: g.transitivity_local_undirected(mode=\"nan\", weights=w)"
+      undefined_when: [multi_edges]
+      undefined_reason: >-
+        igraph refuses parallel edges: "Barrat's weighted transitivity measure works only if the
+        graph has no multi-edges" (sized run 51437316063).
       differs_when: [loops]
+      expect: [{property: barrat_pyigraph}]
       reason: >-
-        Self-loops: a node whose only tie is a loop has no pair of distinct
-        neighbours, so the candidate reports it undefined; python-igraph reports
-        0.
+        Self-loops: a node whose only tie is a loop has no pair of distinct neighbours, so its
+          coefficient is undefined; python-igraph reports 0. At a node with neighbours a loop
+          changes python-igraph's value too, in either direction, where the definition leaves loops
+          out: it counts twice in the strength and the degree, and an edge to a node with a loop can
+          pass for triangles (runner/tool_rules.py barrat_pyigraph, fitted to its output: equal on
+          4,000 random networks and on the 106 of the fuzz run of seed 20261225000).
     tnet:
       call: "tnet::clustering_local_w(net, measure = 'am')"
       differs_when: [zero_weights]
@@ -472,70 +472,124 @@ clustering_barrat:
       undefined_reason: >-
         tnet refuses an edge list with a negative weight ('There are negative weights in the
         edgelist', senate_month).
+    graphtool:
+      call: >-
+        gt.local_clustering(g, weight = g.ep.weight, weight_type = 'barrat') on the multigraph
+        (graphtool_core_oracle.py)
+      expect: [{values: [0]}]
+      differs_when: [undirected]
+      everywhere: no tag marks a node with fewer than two neighbours
+      reason: >-
+        A node with fewer than two neighbours has no pair of them that could be joined: 0 / 0, no
+        value. graph-tool writes 0, the convention of clustering_zero.
 
 clustering_onnela:
+  non_numbers: ["-inf"]
   params: {fn: clustering, weighting: onnela, undefined: zero}
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Onnela et al. (2005): sum over ordered neighbor pairs of the cube root of the product of the three normalized weights, over k_i (k_i - 1); 0 below two neighbors"
+      call: "Onnela et al. (2005): sum over ordered neighbor pairs of the cube root of the product of the three normalized weights, over k_i (k_i - 1); 0 below two neighbors, where that is 0 / 0: the convention of clustering_zero, which NetworkX and BCT share here"
     networkx:
       call: "nx.clustering(G, weight = 'weight')"
+      expect: [{same_as: definition/clustering_onnela_as_networkx}]
       undefined_when: [multi_edges]
       differs_when: [loops]
       reason: >-
         NetworkX divides every weight by the largest edge weight of the network, a self-loop's
-        included (its documentation: "normalized by the maximum weight in the network"); the
+        included (its documentation: "normalized by the maximum weight in the network", F403); the
         definition, after Onnela et al. (2005), reads clustering over ties between distinct
         nodes and takes the largest of those, as bctpy does on the matrix without its diagonal.
         On s032_messy of fuzz seed 20261216202 (edges 3-1 2.001446, 4-1 2.669365, 1-0 2.974064,
         4-4 3.778844, 0-4 0.118693, 2-3 3.21633) node 0 has one triangle, 0-1-4, and
         cbrt(2.974064 x 2.669365 x 0.118693) = 0.980380; over the loop's 3.778844 that is
         0.259439 (NetworkX), over 3.21633 it is 0.304813 (the definition). NetworkX leaves the
-        loop out of the degree, so the scale is the only difference; no fixture is weighted,
-        undirected and has loops.
+        loop out of the degree, so the scale is the only difference; the one small fixture
+        that is weighted, undirected and has loops, cut_node_multi, has parallel edges too.
       undefined_reason: >-
-        NetworkX's Graph keeps one weight per pair of nodes, so with parallel weighted edges the
-        tool would use whichever weight came last; the oracle script refuses such input
-        (descriptive_networkx_oracle.weighted_undirected raises) rather than pick one. Seen on
-        real_mid_activsg2000 and real_mid_activsg10k (hosted run 49399974428); no small fixture
-        is weighted, undirected and has parallel edges.
+        nx.clustering refuses a multigraph (NetworkXNotImplemented), and a Graph keeps one weight
+        per pair of nodes, so parallel weighted edges cannot be handed to it. So on
+        cut_node_multi, real_mid_activsg2000 and real_mid_activsg10k.
     bctpy:
       call: "bct.clustering_coef_wu(W / max(W))"
+      expect: [{same_as: definition/clustering_onnela_as_bctpy}]
+      witness: [nxo_prominent_greedy--networkx--a862c0aa]
+      differs_when: [zero_weights, multi_edges]
+      reason: >-
+        BCT reads a matrix of weights in which 0 means no connection, so an edge of weight 0 leaves the
+        degrees, where the definition counts it as a tie. So do parallel edges whose weights add up to 0:
+        with 4-3 of weight 2 and 3-4 of weight -2 node 3 has two connections where it has three ties, and three
+        times the value.
+    graphtool:
+      call: >-
+        gt.local_clustering(g, weight = g.ep.weight, weight_type = 'onnela') on the multigraph
+        (graphtool_core_oracle.py)
+      expect: [{values: {is: [-inf], at: triangle_nodes_without_positive_weight}}]
+      witness: [clustering_onnela--graphtool--0cfa15b3]
+      differs_when: [negative_weights]
+      reason: >-
+        No weight above 0 (loops apart): graph-tool 4.1 and 4.6 divide by 0, as if the largest
+        weight were 0, and give -inf to every node in a triangle. The definition divides by the
+        largest weight, whatever its sign: a triangle of three weights of -1 has the coefficient 1,
+        by NetworkX too. Where a weight is positive the two agree. The formula of Onnela et
+        al. (2005) is taken here with the largest weight as it is. On real_mid_fem_mesh2d, a stiffness matrix whose
+        37,830 edges weigh -1/2 or -1/4, graph-tool's 9,604 values are all -inf.
 
 average_clustering_onnela:
+  non_numbers: ["-inf"]
   params: {fn: average_clustering, weighting: onnela, undefined: zero}
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "mean of the Onnela coefficients, 0 below two neighbors"
+      call: "mean of the Onnela coefficients, 0 below two neighbors, as clustering_onnela"
     networkx:
       call: "nx.average_clustering(G, weight = 'weight')"
+      expect: [{same_as: definition/average_clustering_onnela_as_networkx}]
       undefined_when: [multi_edges]
       differs_when: [loops]
       reason: >-
         NetworkX divides every weight by the largest edge weight of the network, a self-loop's
-        included (its documentation: "normalized by the maximum weight in the network"); the
+        included (its documentation: "normalized by the maximum weight in the network", F403); the
         definition, after Onnela et al. (2005), reads clustering over ties between distinct
         nodes and takes the largest of those, as bctpy does on the matrix without its diagonal.
         On s032_messy of fuzz seed 20261216202 (edges 3-1 2.001446, 4-1 2.669365, 1-0 2.974064,
         4-4 3.778844, 0-4 0.118693, 2-3 3.21633) node 0 has one triangle, 0-1-4, and
         cbrt(2.974064 x 2.669365 x 0.118693) = 0.980380; over the loop's 3.778844 that is
         0.259439 (NetworkX), over 3.21633 it is 0.304813 (the definition). NetworkX leaves the
-        loop out of the degree, so the scale is the only difference; no fixture is weighted,
-        undirected and has loops.
+        loop out of the degree, so the scale is the only difference; the one small fixture
+        that is weighted, undirected and has loops, cut_node_multi, has parallel edges too.
       undefined_reason: >-
-        NetworkX's Graph keeps one weight per pair of nodes, so with parallel weighted edges the
-        tool would use whichever weight came last; the oracle script refuses such input
-        (descriptive_networkx_oracle.weighted_undirected raises) rather than pick one. Seen on
-        real_mid_activsg2000 and real_mid_activsg10k (hosted run 49399974428); no small fixture
-        is weighted, undirected and has parallel edges.
+        nx.clustering refuses a multigraph (NetworkXNotImplemented), and a Graph keeps one weight
+        per pair of nodes, so parallel weighted edges cannot be handed to it. So on
+        cut_node_multi, real_mid_activsg2000 and real_mid_activsg10k.
     bctpy:
       call: "mean(bct.clustering_coef_wu(W / max(W)))"
+      expect: [{same_as: definition/average_clustering_onnela_as_bctpy}]
+      witness: [nxo_prominent_greedy--networkx--a862c0aa]
+      differs_when: [zero_weights, multi_edges]
+      reason: >-
+        BCT reads a matrix of weights in which 0 means no connection, so an edge of weight 0 leaves the
+        degrees, where the definition counts it as a tie. So do parallel edges whose weights add up to 0:
+        with 4-3 of weight 2 and 3-4 of weight -2 node 3 has two connections where it has three ties, and three
+        times the value.
+    graphtool:
+      call: >-
+        mean of gt.local_clustering(g, weight = g.ep.weight, weight_type = 'onnela')
+        (graphtool_core_oracle.py)
+      expect: [{values: {is: [-inf], at: triangle_without_positive_weight}}]
+      witness: [clustering_onnela--graphtool--0cfa15b3]
+      differs_when: [negative_weights]
+      reason: >-
+        No weight above 0 (loops apart): graph-tool 4.1 and 4.6 divide by 0, as if the largest
+        weight were 0, and the mean is -inf where the network has a triangle. The definition divides
+        by the largest weight, whatever its sign: a triangle of three weights of -1 has the
+        coefficient 1, by NetworkX too. Where a weight is positive the two agree. The formula of
+        Onnela et al. (2005) is taken here with the largest weight as it is. On real_mid_fem_mesh2d, a stiffness
+        matrix whose 37,830 edges weigh -1/2 or -1/4, graph-tool's mean is -inf.
 
 distances:
   non_numbers: [inf]
@@ -554,15 +608,11 @@ distances:
     pyigraph:
       call: "python-igraph: flat(gu.distances(mode=\"out\"))"
     networkit:
-      call: "nk.distance.APSP(G).getDistances()"
+      call: "nk.distance.APSP(G).getDistances(); the largest double (unreachable) written inf"
     rustworkx:
       call: "rx.digraph_distance_matrix(G, null_value = inf) (graph_distance_matrix when undirected)"
     sknetwork:
-      call: "sknetwork.path.get_distances(A simple, source = s) for each s"
-      undefined_on: [empty, single_node]
-      undefined_reason: >-
-        scikit-network rejects an adjacency matrix without entries ('The input
-        matrix is empty').
+      call: "sknetwork.path.get_distances(A simple, source = s) for each s; -1 (unreachable) written inf"
     graphblas:
       call: "nx.single_source_shortest_path_length(G simple, s, backend = 'graphblas') for each s"
     bctpy:
@@ -570,10 +620,12 @@ distances:
     jgrapht:
       call: 'JGraphT 1.5.2: DijkstraShortestPath(g).getPathWeight(i, j) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
     boost:
-      call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths (unit weights) (oracles/system/boost/oracle.cpp)
+      call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths (unit weights); the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: distance_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+    graphtool:
+      call: "gt.shortest_distance(g) (all pairs, BFS) (graphtool_core_oracle.py)"
 
 distances_in:
   non_numbers: [inf]
@@ -589,6 +641,8 @@ distances_in:
       call: "igraph::distances(g, mode = 'in', weights = NA)"
     pyigraph:
       call: "python-igraph: flat(gu.distances(mode=\"in\"))"
+    graphtool:
+      call: "gt.shortest_distance(g with arcs reversed) (graphtool_core_oracle.py)"
 
 distances_all:
   non_numbers: [inf]
@@ -605,15 +659,13 @@ distances_all:
     pyigraph:
       call: "python-igraph: flat(gu.distances(mode=\"all\"))"
     networkit:
-      call: "nk.distance.APSP(undirected G).getDistances()"
+      call: "nk.distance.APSP(undirected G).getDistances(); the largest double (unreachable) written inf"
     rustworkx:
       call: "rx.graph_distance_matrix(undirected G, null_value = inf)"
     sknetwork:
-      call: "sknetwork.path.get_distances(A simple symmetrized, source = s) for each s"
-      undefined_on: [empty, single_node]
-      undefined_reason: >-
-        scikit-network rejects an adjacency matrix without entries ('The input
-        matrix is empty').
+      call: "sknetwork.path.get_distances(A simple symmetrized, source = s) for each s; -1 (unreachable) written inf"
+    graphtool:
+      call: "gt.shortest_distance(g read undirected) (graphtool_core_oracle.py)"
 
 distances_weighted:
   non_numbers: [inf]
@@ -621,9 +673,10 @@ distances_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: 1
   oracles:
     definition:
-      call: "Floyd-Warshall on the weights in exact arithmetic"
+      call: "Floyd-Warshall on the weights in exact arithmetic; no value for the pairs with a walk that can go round a cycle of negative length"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
@@ -643,26 +696,33 @@ distances_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::distances(g, mode = 'out', weights = E(g)$weight)"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
-        network is a negative cycle (walk along it and back), so shortest paths are not defined (as
-        for the definition); igraph refuses ('Undirected graph with negative weight. Negative loop
-        detected while calculating shortest paths').
+        A cycle of negative length, so no shortest distance exists (as for the definition):
+        senate_month and house_session are undirected with negative edges (each is a cycle
+        walked along and back; igraph: 'Undirected graph with negative weight') and copenhagen
+        has a directed negative cycle (igraph: 'Negative cycle in graph while calculating
+        distances with Bellman-Ford algorithm'). igraph refuses each (sized run 49444625152;
+        on senate_month the script writes no value). On bea_use71, whose one negative arc
+        closes no negative cycle, igraph's Bellman-Ford distances are the shortest ones and stay.
     pyigraph:
       call: "python-igraph: flat(g.distances(mode=\"out\", weights=w))"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
-        On senate_month: igraph refuses negative lengths ('Negative edge weight (-1) found in
-        undirected graph').
+        A cycle of negative length, so no shortest distance exists, as for igraph: senate_month and
+        house_session are undirected with negative edges ('Negative edge weight (-1) found in
+        undirected graph') and copenhagen has a directed negative cycle ('Negative cycle in graph
+        while calculating distances with Bellman-Ford algorithm').
     networkit:
-      call: "nk.distance.APSP(G_weighted).getDistances()"
-      undefined_on: [real_small_senate_month]
+      call: "nk.distance.APSP(G_weighted).getDistances(); the largest double (unreachable) written inf"
+      undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
-        NetworKit's all-pairs search does not terminate on it (stopped after 60 s).
+        NetworKit's all-pairs search does not terminate on it (stopped after 60 s), nor on
+        the undirected house_session, nor on copenhagen, a digraph with a negative cycle (neither
+        ended in 180 s, sized run 49444625152).
     rustworkx:
       call: "rx.floyd_warshall_numpy(G, weight_fn = float)"
       undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
@@ -671,23 +731,24 @@ distances_weighted:
         negative edges (each is a cycle walked along and back) and copenhagen has a directed
         negative cycle (igraph: 'Negative cycle detected'), so no shortest distance exists. The
         script's floyd_warshall_numpy raises nothing and returns finite numbers that depend on
-        its order of updates (-1.6e21 to -3.1e21 on every pair of senate_month off the
-        diagonal, which the script sets to 0; -3 for the pair 0, 1 of the path 0-1 weight -1,
+        its order of updates (-1.6e21 to -3.1e21 on every pair of senate_month, and
+        a diagonal below 0, which marks the cycle; -3 for the pair 0, 1 of the path 0-1 weight -1,
         1-2 weight 2), which were committed as reference values until 15 December 2026
         (fuzz.md, O19). On bea_use71, whose one negative arc closes no negative cycle,
         Floyd-Warshall's distances are the shortest ones and stay.
     bctpy:
       call: "bct.distance_wei(L)[0]"
-      differs_on: [real_small_state_migration]
+      expect: [{same_as: definition/distances_weighted_as_bctpy}]
+      differs_when: [zero_weights]
       reason: >-
-        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
-        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
-        positive length reproduces BCT exactly on state_migration (254 zero weights).
+        BCT reads a matrix of lengths in which 0 means no connection, so an edge of length 0 is dropped
+        (of parallel edges the script hands the shortest over).
       undefined_when: [negative_weights]
       undefined_reason: >-
-        BCT's distance_wei is Dijkstra's search, which needs non-negative lengths; on bea_use71
-        (one arc of -156) its distances are not the shortest ones (up to 1000 apart from the
-        definition's Floyd-Warshall), and on senate_month every negative edge is a negative cycle.
+        BCT's distance_wei is Dijkstra's search, for non-negative lengths, and does not check them
+        (a limitation): on bea_use71 (one arc of -156, no negative cycle) it returns numbers up to
+        1000 from the shortest distances, and on senate_month every negative edge is a negative
+        cycle, where no shortest distance exists.
     jgrapht:
       call: 'JGraphT 1.5.2: DijkstraShortestPath(g_weighted).getPathWeight(i, j) on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
@@ -700,12 +761,27 @@ distances_weighted:
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
     boost:
-      call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map) (oracles/system/boost/oracle.cpp)
+      call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map); the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        senate_month: every negative edge of an undirected network is a negative cycle, so
+        Boost's function returns false where a node's distance to itself falls below 0
+        (floyd_warshall_shortest.hpp), its word for a cycle of negative length, and what the matrix then
+        holds depends on the order of its steps: -4 for a loop of -2 passed twice, where rustworkx has -2.
+        The tag negative_cycle declares it. senate_month: every negative edge of an undirected network is a negative cycle, so
         shortest paths are not defined (as for the definition); BGL's Floyd-Warshall returns
         values below -1e20 on every pair (most -1.6e21) instead of reporting the cycle.
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, weights = g.ep.weight, negative_weights = any w < 0) (Johnson)
+        (graphtool_core_oracle.py)
+      undefined_on: [real_small_senate_month, real_mid_copenhagen]
+      undefined_reason: >-
+        senate_month: a negative edge of an undirected network is a negative cycle, so no shortest
+        distance exists (the definition oracle declares the same); graph-tool raises ('Graph
+        contains negative loops').
+        copenhagen has a directed cycle of negative length (199 to 74 and back, length -2),
+        refused the same way ('the graph contains a negative cycle', graph-tool 4.6).
 
 distances_weighted_strength:
   non_numbers: [inf]
@@ -713,9 +789,10 @@ distances_weighted_strength:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: -1
   oracles:
     definition:
-      call: "Floyd-Warshall on lengths 1/w in exact arithmetic"
+      call: "Floyd-Warshall on lengths 1/w in exact arithmetic; no value for the pairs with a walk that can go round a cycle of negative length"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight, so 836 lengths 1/w are
@@ -723,18 +800,32 @@ distances_weighted_strength:
         and back), so shortest paths are not defined: relaxation never settles on a minimum.
     igraph:
       call: "igraph::distances(g, mode = 'out', weights = 1 / E(g)$weight)"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight, so 836 lengths 1/w are negative.
-        A negative edge of an undirected network is a negative cycle (walk along it and back), so
-        shortest paths are not defined (as for the definition); igraph refuses ('Undirected graph
-        with negative weight. Negative loop detected while calculating shortest paths').
+        A cycle of negative length among the lengths 1/w, so no shortest distance exists (as
+        for the definition): senate_month and house_session are undirected with negative edges
+        (igraph: 'Undirected graph with negative weight') and copenhagen has a directed
+        negative cycle (igraph: 'Negative cycle in graph while calculating distances with
+        Bellman-Ford algorithm'). igraph refuses each (sized run 49444625152; on senate_month
+        the script writes no value).
     pyigraph:
-      call: "python-igraph: flat(g.distances( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]]))"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      call: "python-igraph: flat(g.distances( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]])), without the ties of weight 0 (infinitely long)"
+      undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
-        On bea_use71, senate_month and state_migration: zero weights read as strengths are lengths
-        1/0, where the script divides by zero.
+        A cycle of negative length among the lengths 1/w, as for igraph above: senate_month and
+        house_session are undirected with negative weights, copenhagen has a directed negative cycle.
+    graphtool:
+      call: >-
+        gt.shortest_distance(g without weight-0 edges, weights = 1 / w, negative_weights = any w <
+        0) (graphtool_core_oracle.py)
+      undefined_on: [real_small_senate_month, real_mid_copenhagen]
+      undefined_reason: >-
+        senate_month: a negative edge of an undirected network is a negative cycle, so no shortest
+        distance exists (the definition oracle declares the same); graph-tool raises ('Graph
+        contains negative loops').
+        copenhagen has a directed cycle of negative length among the lengths 1 / w (140 to
+        139 and back, length -0.999), refused the same way ('the graph contains a negative
+        cycle', graph-tool 4.6).
 mean_distance:
   non_numbers: [nan]
   params: {fn: mean_distance, mode: out, unconnected: true}
@@ -744,7 +835,7 @@ mean_distance:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance.getPathLength() (setDirected as the network) (oracles/system/gephi/Oracle.java)"
     definition:
-      call: "mean of the finite exact distances between distinct nodes"
+      call: "mean of the finite exact distances between distinct nodes; no value without a pair to take the mean over (0 / 0)"
     networkx:
       call: "mean of nx.all_pairs_shortest_path_length over distinct pairs (equal to nx.average_shortest_path_length where NetworkX defines it, which the oracle checks)"
       undefined_on: [empty, single_node]
@@ -758,6 +849,15 @@ mean_distance:
       call: "python-igraph: [gu.average_path_length(directed=True, unconn=True)]"
     bctpy:
       call: "bct.charpath(D, include_diagonal = False, include_infinite = False)[0]"
+    graphtool:
+      call: "gt.average_shortest_path_length(g) (graphtool_core_oracle.py)"
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 mean_distance_all:
   non_numbers: [nan]
@@ -768,11 +868,20 @@ mean_distance_all:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance.getPathLength() (setDirected(false)) (oracles/system/gephi/Oracle.java)"
     definition:
-      call: "mean finite distance, direction ignored"
+      call: "mean finite distance, direction ignored; no value without a pair to take the mean over (0 / 0)"
     igraph:
       call: "igraph::mean_distance(g, directed = FALSE, unconnected = TRUE, weights = NA)"
     pyigraph:
       call: "python-igraph: [gu.average_path_length(directed=False, unconn=True)]"
+    graphtool:
+      call: "gt.average_shortest_path_length(g read undirected) (graphtool_core_oracle.py)"
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 mean_distance_connected:
   non_numbers: [nan, inf]
@@ -781,16 +890,28 @@ mean_distance_connected:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "mean distance, infinite if some node does not reach every other"
+      call: "mean distance, infinite if some node does not reach every other; no value without a pair to take the mean over (0 / 0)"
     igraph:
       call: "igraph::mean_distance(g, directed = TRUE, unconnected = FALSE, weights = NA)"
     pyigraph:
       call: "python-igraph: [gu.average_path_length(directed=True, unconn=False)]"
+    graphtool:
+      call: >-
+        gt.average_shortest_path_length(g), inf unless gt.label_components finds one (strong)
+        component (graphtool_core_oracle.py)
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 mean_distance_weighted:
   params: {fn: mean_distance, mode: out, weighted: true, unconnected: true}
   applies_to: any
   requires_weights: true
+  conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
@@ -814,17 +935,23 @@ mean_distance_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::mean_distance(g, directed = TRUE, unconnected = TRUE, weights = E(g)$weight)"
-      undefined_on: [real_small_senate_month, real_small_bea_use71]
+      distance_offset: 1
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         senate_month: every negative edge of an undirected network is a negative cycle, so
         shortest distances are not defined (as for the definition); igraph refuses ('Weight
         vector must be non-negative, got -1').
-        bea_use71 has one arc of weight -156: igraph's weighted diameter and mean distance run
-        Dijkstra's algorithm and refuse it ('Weight vector must be non-negative, got -156'); the
-        definition, which relaxes every arc until no distance falls, has the value (no negative
-        cycle).
+        igraph refuses every input with a negative weight the same way, a negative cycle or
+        not: bea_use71 (one arc of -156; the script writes no value there) and, in the sized
+        run 49444625152, real_mid_activsg10k (-0.216946), real_mid_copenhagen (-1),
+        real_mid_fem_mesh2d (-0.5) and real_mid_house_session (-1). The tag negative_weights
+        declares it on every such input (both small networks that have one are listed).
+        The definition, which relaxes every arc until no distance falls, has the value on bea_use71
+        (no negative cycle).
     pyigraph:
       call: "python-igraph: [g.average_path_length(directed=True, unconn=True, weights=w)]"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -836,16 +963,34 @@ mean_distance_weighted:
         the sized tier are covered too.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[0]"
-      differs_on: [real_small_state_migration]
+      expect: [{same_as: definition/mean_distance_weighted_as_bctpy}]
+      differs_when: [zero_weights]
       reason: >-
-        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
-        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
-        positive length reproduces BCT exactly on state_migration (254 zero weights).
+        BCT reads a matrix of lengths in which 0 means no connection, so an edge of length 0 is dropped
+        (of parallel edges the script hands the shortest over).
       undefined_when: [negative_weights]
       undefined_reason: >-
-        BCT's distance_wei is Dijkstra's search, which needs non-negative lengths; on bea_use71
-        (one arc of -156) its distances are not the shortest ones (up to 1000 apart from the
-        definition's Floyd-Warshall), and on senate_month every negative edge is a negative cycle.
+        BCT's distance_wei is Dijkstra's search, for non-negative lengths, and does not check them
+        (a limitation): on bea_use71 (one arc of -156, no negative cycle) it returns numbers up to
+        1000 from the shortest distances, and on senate_month every negative edge is a negative
+        cycle, where no shortest distance exists.
+    graphtool:
+      call: "gt.average_shortest_path_length(g, weights = g.ep.weight) (graphtool_core_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        senate_month: no shortest distance exists (a negative edge of an undirected network is a
+        negative cycle; the definition oracle declares the same). bea_use71 and every input with a
+        negative weight: graph-tool's average_shortest_path_length does not return on an undirected
+        graph with a negative edge (the other distance functions raise, F123), so the script does
+        not call it there.
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 diameter:
   non_numbers: [nan, inf]
@@ -855,6 +1000,8 @@ diameter:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance.getDiameter() (setDirected as the network) (oracles/system/gephi/Oracle.java)"
+      undefined_when: [null_graph]
+      undefined_reason: "A graph without nodes has no distance to take an extreme of; Gephi answers 0."
     definition:
       call: "largest finite exact distance"
     networkx:
@@ -865,28 +1012,19 @@ diameter:
       call: "python-igraph: [gu.diameter(directed=True, unconn=True)]"
     networkit:
       call: "nk.distance.Diameter(G simple, algo = DiameterAlgo.EXACT)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_state_migration]
+      undefined_when: [directed, null_graph]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
-        Real small networks: these seven are directed; the script runs NetworKit's Diameter on
-        undirected input only.
+        NetworKit refuses a directed graph ('Error, the diameter of directed graphs cannot be
+        computed yet.'); a graph without nodes has no diameter.
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[4]"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
-                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, single_node,
-                     two_triangles_isolate, weighted_dir]
-      undefined_reason: >-
-        bctpy's charpath() keeps unreachable pairs in the eccentricities and the diameter (reported
-        as 1e20) even with include_infinite = False, which only drops them from the characteristic
-        path length; the candidate ignores unreachable pairs. The real networks listed are directed
-        and not strongly connected: bctpy's diameter is 1e20 on each (measured).
+      expect: [{same_as: definition/diameter_as_bctpy}]
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        bctpy's charpath with include_infinite = False gives a node that reaches no other node an
+        eccentricity of 1e20, which is numpy's fill value of a masked entry and not a distance (F200);
+        BCT gives NaN there. The diameter is the largest eccentricity, so one such node makes it 1e20.
+        The definition takes the largest finite distance.
     published:
       call: diameter as reported (karate 5, kite 4)
       only_on: [karate, kite]
@@ -894,56 +1032,34 @@ diameter:
       undefined_reason: the literature value is printed for these classic networks only
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getDiameter() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{values: {is: [inf], at: some_pair_unreached}}]
+      differs_when: [disconnected, not_strongly_connected]
       reason: >-
-        JGraphT's GraphMeasurer returns Infinity when some node cannot reach another; the candidate
-        reports the longest finite shortest path (unconnected: true). Fixtures listed are not
-        (strongly) connected. The real networks listed were checked by re-running that reading
-        (breadth-first search along the arcs, infinity where a node does not reach every other): it
-        gives the tool's values exactly.
+        JGraphT's GraphMeasurer follows edge direction and returns Infinity when some node cannot reach
+        another; the definition takes the longest finite distance (unconnected: true).
+      undefined_when: [null_graph]
+      undefined_reason: "Without nodes there is no value to take a mean or an extreme of; JGraphT answers 0."
     boost:
-      call: Boost Graph Library radius_and_diameter().second (oracles/system/boost/oracle.cpp)
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - two_triangles_isolate
-      - weighted_dir
+      call: Boost Graph Library radius_and_diameter().second; the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)
+      expect: [{values: {is: [inf], at: some_pair_unreached}}]
+      differs_when: [disconnected, not_strongly_connected]
       reason: >-
-        BGL's radius_and_diameter gives DBL_MAX when some node cannot reach another; the candidate
-        reports the longest finite shortest path (unconnected: true). Listed fixtures are not
-        (strongly) connected. The real networks listed were checked by re-running that reading
-        (breadth-first search along the arcs, infinity where a node does not reach every other): it
-        gives the tool's values exactly.
+        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX (written
+        inf) when some node cannot reach another; the definition takes the longest finite distance
+        (unconnected: true).
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: charpath(distance_bin(A), 0, 0)
         diameter, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      differs_on:
-      - empty
-      - single_node
-      reason: charpath gives NaN where no node reaches another (empty and one-node networks);
-        the candidate returns 0.
+      expect: [{values: {is: [nan], at: {established: 0}}}]
+      differs_when: [edgeless, loops]
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        A network without nodes has no distance to take an extreme of; charpath gives an empty matrix, no number.
+      reason: >-
+        charpath gives NaN where no node reaches another (no edge, or loops alone, which its matrix does
+        not hold); the definition returns 0.
+    graphtool:
+      call: "gt.diameter(g, epsilon = 0)[0] (graphtool_core_oracle.py)"
 
 diameter_connected:
   non_numbers: [inf]
@@ -957,6 +1073,10 @@ diameter_connected:
       call: "igraph::diameter(g, directed = TRUE, unconnected = FALSE, weights = NA)"
     pyigraph:
       call: "python-igraph: [gu.diameter(directed=True, unconn=False)]"
+    graphtool:
+      call: >-
+        gt.diameter(g, epsilon = 0)[0], inf unless gt.label_components finds one (strong) component
+        (graphtool_core_oracle.py)
 
 diameter_all:
   params: {fn: diameter, mode: all, unconnected: true}
@@ -965,17 +1085,22 @@ diameter_all:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance.getDiameter() (setDirected(false)) (oracles/system/gephi/Oracle.java)"
+      undefined_when: [null_graph]
+      undefined_reason: "A graph without nodes has no distance to take an extreme of; Gephi answers 0."
     definition:
       call: "largest finite distance, direction ignored"
     igraph:
       call: "igraph::diameter(g, directed = FALSE, unconnected = TRUE, weights = NA)"
     pyigraph:
       call: "python-igraph: [gu.diameter(directed=False, unconn=True)]"
+    graphtool:
+      call: "gt.diameter(g read undirected, epsilon = 0)[0] (graphtool_core_oracle.py)"
 
 diameter_weighted:
   params: {fn: diameter, mode: out, weighted: true, unconnected: true}
   applies_to: any
   requires_weights: true
+  conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
@@ -999,17 +1124,23 @@ diameter_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::diameter(g, directed = TRUE, unconnected = TRUE, weights = E(g)$weight)"
-      undefined_on: [real_small_senate_month, real_small_bea_use71]
+      distance_offset: 1
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         senate_month: every negative edge of an undirected network is a negative cycle, so
         shortest distances are not defined (as for the definition); igraph refuses ('Weight
         vector must be non-negative, got -1').
-        bea_use71 has one arc of weight -156: igraph's weighted diameter and mean distance run
-        Dijkstra's algorithm and refuse it ('Weight vector must be non-negative, got -156'); the
-        definition, which relaxes every arc until no distance falls, has the value (no negative
-        cycle).
+        igraph refuses every input with a negative weight the same way, a negative cycle or
+        not: bea_use71 (one arc of -156; the script writes no value there) and, in the sized
+        run 49444625152, real_mid_activsg10k (-0.216946), real_mid_copenhagen (-1),
+        real_mid_fem_mesh2d (-0.5) and real_mid_house_session (-1). The tag negative_weights
+        declares it on every such input (both small networks that have one are listed).
+        The definition, which relaxes every arc until no distance falls, has the value on bea_use71
+        (no negative cycle).
     pyigraph:
       call: "python-igraph: [g.diameter(directed=True, unconn=True, weights=w)]"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1021,36 +1152,45 @@ diameter_weighted:
         the sized tier are covered too.
     networkit:
       call: "nk.distance.Diameter(G_weighted simple (shortest parallel edge), algo = DiameterAlgo.EXACT)"
-      undefined_on: [les_miserables, real_small_senate_month, real_weights_dir, real_weights_und,
-                     twomode_weighted, uniform_weights, weighted_dir, weighted_und,
-                     real_small_activsg200, real_small_bea_use71, real_small_osm_village,
-                     real_small_state_migration]
+      undefined_when: [disconnected, not_strongly_connected, negative_weights, null_graph]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md.
-        senate_month: every negative edge of an undirected network is a negative cycle, so the
-        diameter of shortest distances is not defined (as for the definition); the oracle writes no
-        value.
-        Real small networks: the script runs NetworKit's Diameter unweighted only, as on the other
-        weighted fixtures listed.
+        NetworKit refuses a weighted graph that is not (strongly) connected ('Graph not connected -
+        diameter is infinite'), where the entry takes the largest finite distance. With a negative
+        length its search does not end (measured on a path of three nodes, one length -1), and every
+        negative edge of an undirected network is a negative cycle, so the diameter of shortest
+        distances is not defined (as for the definition). A graph without nodes has no diameter.
+      expect: [{same_as: definition/diameter_weighted_as_networkit}]
+      differs_when: [fractional_weights]
+      reason: >-
+        F140: the weighted diameter is returned cut to a whole number (a path of two edges of
+        lengths 1.5 and 2.25 has diameter 3.75, NetworKit gives 3). What is cut is the sum in double
+        precision: lengths 0.7, 0.6, 0.7 along a path sum to 1.9999999999999998 and give 1, where the
+        exact diameter is 2. With whole-number lengths it is the largest distance.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[4]"
-      differs_on: [real_small_state_migration]
+      expect: [{same_as: definition/diameter_weighted_as_bctpy}]
+      differs_when: [isolates, not_strongly_connected, zero_weights]
       reason: >-
-        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
-        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
-        positive length reproduces BCT exactly on state_migration (254 zero weights).
+        bctpy's charpath with include_infinite = False gives a node that reaches no other node an
+        eccentricity of 1e20, which is numpy's fill value of a masked entry and not a distance (F200);
+        BCT gives NaN there. The diameter is the largest eccentricity, so one such node makes it 1e20.
+        BCT also reads a matrix of lengths in which 0 means no connection, so an edge of length 0 is
+        dropped.
       undefined_when: [negative_weights]
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
       undefined_reason: >-
-        bctpy's charpath() keeps unreachable pairs in the eccentricities and
-        the diameter (reported as 1e20) even with include_infinite = False,
-        which only drops them from the characteristic path length; the candidate
-        ignores unreachable pairs.
-        With negative weights BCT's distance_wei (Dijkstra's search) is not defined: on bea_use71
-        its distances are not the shortest ones, and on senate_month every negative edge is a
-        negative cycle.
+        BCT's distance_wei is Dijkstra's search, for non-negative lengths, and does not check them
+        (a limitation): on bea_use71 (one arc of -156, no negative cycle) it returns numbers up to
+        1000 from the shortest distances, and on senate_month every negative edge is a negative
+        cycle, where no shortest distance exists.
+    graphtool:
+      call: "gt.diameter(g, weights = g.ep.weight, epsilon = 0)[0] (graphtool_core_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        senate_month: no shortest distance exists (a negative edge of an undirected network is a
+        negative cycle; the definition oracle declares the same). bea_use71 and every input with a
+        negative length: graph-tool's eccentricity search refuses negative lengths ('The edge
+        weights must be non-negative').
 
 eccentricity:
   non_numbers: [nan, inf]
@@ -1069,108 +1209,50 @@ eccentricity:
     pyigraph:
       call: "python-igraph: gu.eccentricity(mode=\"all\")"
     networkit:
-      call: "nk.distance.Eccentricity.getValue(G simple, v)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_state_migration]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
-        Real small networks: these seven are directed; the script runs NetworKit's Eccentricity on
-        undirected input only.
+      call: "nk.distance.Eccentricity.getValue(G simple, v); a directed network enters as its undirected reading (mode 'all')"
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[2]"
-      undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      expect: [{same_as: definition/eccentricity_as_bctpy}]
+      differs_when: [isolates]
+      reason: >-
+        bctpy's charpath with include_infinite = False gives a node that reaches no other node an
+        eccentricity of 1e20, which is numpy's fill value of a masked entry and not a distance (F200);
+        BCT gives NaN there. The definition gives such a node 0. Every other node has its longest finite
+        distance in both.
       undefined_when: [directed]
       undefined_reason: >-
-        bctpy's charpath() keeps unreachable pairs in the eccentricities
-        (reported as 1e20) even with include_infinite = False, which only drops
-        them from the characteristic path length; the candidate ignores
-        unreachable pairs. Directed fixtures are not passed: this variant (mode
-        'all') reads them as undirected, which charpath() does not do.
+        Directed fixtures are not passed: this variant (mode 'all') reads them as undirected,
+        which charpath() does not do.
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{same_as: definition/eccentricity_as_jgrapht}]
+      differs_when: [directed, disconnected]
       reason: >-
-        JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot
-        reach every other node; the candidate's eccentricity and radius here are in mode 'all'
-        (direction ignored) and over reachable nodes. Fixtures listed are directed or not connected.
-        The real networks listed were checked by re-running that reading (breadth-first search along
-        the arcs, infinity where a node does not reach every other): it gives the tool's values
-        exactly.
+        JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot reach
+        every other node; the entry is in mode 'all' (direction ignored) and takes the longest finite
+        distance.
     boost:
-      call: Boost Graph Library all_eccentricities (oracles/system/boost/oracle.cpp)
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - two_triangles_isolate
-      - weighted_dir
+      call: Boost Graph Library all_eccentricities; the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)
+      expect: [{same_as: definition/eccentricity_as_boost}]
+      differs_when: [directed, disconnected]
       reason: >-
-        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX for
-        a node that cannot reach every other node; the candidate's eccentricity and radius here are
-        in mode 'all' (direction ignored) over reachable nodes. Listed fixtures are directed or not
-        connected. The real networks listed were checked by re-running that reading (breadth-first
-        search along the arcs, infinity where a node does not reach every other): it gives the
-        tool's values exactly.
+        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX (written
+        inf) for a node that cannot reach every other node; the entry is in mode 'all' (direction
+        ignored) and takes the longest finite distance.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: charpath eccentricity, on the binary
         adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - single_node
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{same_as: definition/eccentricity_as_bct}]
+      differs_when: [directed, isolates]
       reason: >-
         charpath(distance_bin(A), 0, 0) takes the longest finite distance and gives NaN to a node
-        that reaches nobody; on directed networks it follows edge direction (the candidate's mode
-        here ignores it). The real networks listed were checked by re-running that reading
+        that reaches nobody; on directed networks it follows edge direction (the entry's mode
+        ignores it). The real networks listed were checked by re-running that reading
         (breadth-first search along the arcs, the longest finite distance, NaN for a node that
         reaches nobody): it gives the tool's values exactly.
+    graphtool:
+      call: "gt.eccentricity(g read undirected, epsilon = 0) (graphtool_core_oracle.py)"
 
 eccentricity_out:
   non_numbers: [inf]
@@ -1191,27 +1273,22 @@ eccentricity_out:
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
-      differs_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-                   real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, weighted_dir]
+      expect: [{values: {is: [inf], at: nodes_not_reaching_all}}]
+      differs_when: [not_strongly_connected]
       reason: >-
-        JGraphT's GraphMeasurer returns Infinity for a node that cannot reach every other node along
-        arcs; the candidate returns the longest finite distance. The listed fixtures are the
-        directed ones that are not strongly connected (agreement on the other four). The real
-        networks listed were checked by re-running that reading (breadth-first search along the
-        arcs, infinity where a node does not reach every other): it gives the tool's values exactly.
+        JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot reach
+        every other node along the arcs; the definition takes the longest finite distance.
     boost:
-      call: Boost Graph Library all_eccentricities over floyd_warshall_all_pairs_shortest_paths
+      call: Boost Graph Library all_eccentricities over floyd_warshall_all_pairs_shortest_paths; the largest double, Boost's infinity, written inf
         (oracles/system/boost/oracle.cpp)
-      differs_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-                   real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, weighted_dir]
+      expect: [{values: {is: [inf], at: nodes_not_reaching_all}}]
+      differs_when: [not_strongly_connected]
       reason: >-
-        BGL's all_eccentricities gives DBL_MAX for a node that cannot reach every other node along
-        arcs; the candidate returns the longest finite distance. The listed fixtures are the
-        directed ones that are not strongly connected (agreement on the other four). The real
-        networks listed were checked by re-running that reading (breadth-first search along the
-        arcs, infinity where a node does not reach every other): it gives the tool's values exactly.
+        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX (written
+        inf) for a node that cannot reach every other node along the arcs; the definition takes the
+        longest finite distance.
+    graphtool:
+      call: "gt.eccentricity(g, epsilon = 0) (graphtool_core_oracle.py)"
 
 eccentricity_weighted:
   params: {fn: eccentricity, mode: out, weighted: true}
@@ -1238,6 +1315,15 @@ eccentricity_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: "gt.eccentricity(g, weights = g.ep.weight, epsilon = 0) (graphtool_core_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        senate_month: no shortest distance exists (a negative edge of an undirected network is a
+        negative cycle; the definition oracle declares the same). bea_use71 and every input with a
+        negative length: graph-tool's eccentricity search refuses negative lengths ('The edge
+        weights must be non-negative').
 
 radius:
   non_numbers: [nan, inf]
@@ -1247,6 +1333,9 @@ radius:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance.getRadius() (setDirected(false)) (oracles/system/gephi/Oracle.java)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        A graph without nodes has no distance to take an extreme of; Gephi answers 2147483647.
     definition:
       call: "smallest eccentricity, direction ignored"
     igraph:
@@ -1255,86 +1344,49 @@ radius:
       call: "python-igraph: [gu.radius(mode=\"all\")]"
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[3]"
-      undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      expect: [{same_as: definition/radius_as_bctpy}]
+      differs_when: [isolates]
+      reason: >-
+        bctpy's radius is its smallest eccentricity, and a node that reaches no other has 1e20 there
+        (see eccentricity), so it is the smallest over the nodes that are not isolated, or 1e20 where
+        all are. The definition's is 0: the eccentricity of an isolated node.
       undefined_when: [directed]
       undefined_reason: >-
-        bctpy's charpath() keeps unreachable pairs in the eccentricities
-        (reported as 1e20) even with include_infinite = False, which only drops
-        them from the characteristic path length; the candidate ignores
-        unreachable pairs. The radius is the smallest of those eccentricities.
         Directed fixtures are not passed (mode 'all').
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getRadius() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{same_as: definition/radius_as_jgrapht}]
+      differs_when: [directed, disconnected]
       reason: >-
-        JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot
-        reach every other node; the candidate's eccentricity and radius here are in mode 'all'
-        (direction ignored) and over reachable nodes. Fixtures listed are directed or not connected.
-        The real networks listed were checked by re-running that reading (breadth-first search along
-        the arcs, infinity where a node does not reach every other): it gives the tool's values
-        exactly.
+        JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot reach
+        every other node; the entry is in mode 'all' (direction ignored) and takes the longest finite
+        distance.
+      undefined_when: [null_graph]
+      undefined_reason: "Without nodes there is no value to take a mean or an extreme of; JGraphT answers 0."
     boost:
-      call: Boost Graph Library radius_and_diameter().first (oracles/system/boost/oracle.cpp)
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - two_triangles_isolate
-      - weighted_dir
+      call: Boost Graph Library radius_and_diameter().first; the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)
+      expect: [{same_as: definition/radius_as_boost}]
+      differs_when: [directed, disconnected]
       reason: >-
-        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX for
-        a node that cannot reach every other node; the candidate's eccentricity and radius here are
-        in mode 'all' (direction ignored) over reachable nodes. Listed fixtures are directed or not
-        connected. The real networks listed were checked by re-running that reading (breadth-first
-        search along the arcs, infinity where a node does not reach every other): it gives the
-        tool's values exactly.
+        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX (written
+        inf) for a node that cannot reach every other node; the entry is in mode 'all' (direction
+        ignored) and takes the longest finite distance.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: charpath radius, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_und
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - single_node
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{same_as: definition/radius_as_bct}]
+      differs_when: [directed, isolates]
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        A network without nodes has no distance to take an extreme of; charpath gives an empty matrix, no number.
       reason: >-
         charpath's radius is the minimum eccentricity over nodes that reach at least one other, so
-        isolated nodes are ignored (the candidate counts them as 0), NaN when no node reaches
+        isolated nodes are ignored (the definition counts them as 0), NaN when no node reaches
         another; it follows edge direction on directed networks. The real networks listed were
-        checked by re-running that reading (breadth-first search along the arcs, the longest finite
-        distance, NaN for a node that reaches nobody): it gives the tool's values exactly.
+        checked by re-running that reading (breadth-first search along the arcs, the longest
+        finite distance, NaN for a node that reaches nobody): it gives the tool's values exactly.
+    graphtool:
+      call: "gt.radius(g read undirected, epsilon = 0)[0] (graphtool_core_oracle.py)"
 
 reachability:
   params: {fn: reachability, mode: out}
@@ -1349,6 +1401,8 @@ reachability:
       call: "igraph::ego_size(g, order = vcount(g), mode = 'out') - 1"
     pyigraph:
       call: "python-igraph: [x - 1 for x in gu.neighborhood_size(order=everything, mode=\"out\")]"
+    graphtool:
+      call: "gt.count_reachable(g) - 1 (graphtool_core_oracle.py)"
 
 reachability_in:
   params: {fn: reachability, mode: in}
@@ -1363,6 +1417,8 @@ reachability_in:
       call: "igraph::ego_size(g, order = vcount(g), mode = 'in') - 1"
     pyigraph:
       call: "python-igraph: [x - 1 for x in gu.neighborhood_size(order=everything, mode=\"in\")]"
+    graphtool:
+      call: "gt.count_reachable(g with arcs reversed) - 1 (graphtool_core_oracle.py)"
 
 reachability_all:
   params: {fn: reachability, mode: all}
@@ -1377,6 +1433,8 @@ reachability_all:
       call: "igraph::ego_size(g, order = vcount(g), mode = 'all') - 1"
     pyigraph:
       call: "python-igraph: [x - 1 for x in gu.neighborhood_size(order=everything, mode=\"all\")]"
+    graphtool:
+      call: "gt.count_reachable(g read undirected) - 1 (graphtool_core_oracle.py)"
 
 cut_points:
   params: {fn: cut_points}
@@ -1405,6 +1463,10 @@ cut_points:
         does not call it on directed input.
       undefined_when:
       - directed
+    graphtool:
+      call: >-
+        gt.label_biconnected_components(g read undirected)[1] (articulation points)
+        (graphtool_core_oracle.py)
 
 bridges:
   params: {fn: bridges}
@@ -1418,27 +1480,22 @@ bridges:
       call: "nx.bridges(nx.MultiGraph of the network)"
     igraph:
       call: "igraph::ends(u, igraph::bridges(u)) with u = as_undirected(g, mode = 'each')"
-      undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir,
-                     multi_loops_und, real_weights_dir, weighted_dir,
-                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_go_slim, real_small_osm_village, real_small_state_migration]
-      undefined_reason: >-
-        The undirected reading of these networks has parallel edges (or arcs
-        in both directions), and igraph's documentation does not say how
-        bridges() treats them, so it is compared only where there are none.
-        Real small networks: in the undirected reading of these six directed networks the
-        reciprocated arcs are parallel edges (1,471, 118, 91, 2, 97 and 1,326 of them), so igraph is
-        not compared there.
     rustworkx:
       call: "rx.bridges(G)"
+      expect: [{same_as: definition/bridges_as_rustworkx}]
       undefined_when: [directed]
       undefined_reason: >-
         rx.bridges() accepts only an undirected PyGraph.
+      witness: [eigenvector_networkx--any--410db386]
       differs_when: [multi_edges]
       reason: >-
-        Two parallel edges between the same nodes are never a bridge for the
-        candidate (removing one leaves the other); rx.bridges() reads the
-        multigraph as a simple graph and reports the pair as a bridge.
+        Two parallel edges between the same nodes are never a bridge (removing one leaves the
+        other); rx.bridges() reads the multigraph as a simple graph and reports the pair as a
+        bridge.
+    graphtool:
+      call: >-
+        gt.find_bridges(g read undirected), each bridge as its node pair
+        (graphtool_core_oracle.py)
 
 # ---- parameter values other than the defaults (second audit) -----------------
 #
@@ -1452,11 +1509,20 @@ mean_distance_in:
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "mean of the finite exact distances along incoming arcs"
+      call: "mean of the finite exact distances along incoming arcs; no value without a pair to take the mean over (0 / 0)"
     networkx:
       call: "mean of the finite lengths of nx.all_pairs_shortest_path_length(G.reverse())"
       undefined_on: [empty]
       undefined_reason: a network without nodes has no mean distance (the oracle writes nothing).
+    graphtool:
+      call: "gt.average_shortest_path_length(g with arcs reversed) (graphtool_core_oracle.py)"
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 diameter_in:
   params: {fn: diameter, mode: in, unconnected: true}
@@ -1467,6 +1533,8 @@ diameter_in:
       call: "largest finite exact distance along incoming arcs"
     networkx:
       call: "largest finite length of nx.all_pairs_shortest_path_length(G.reverse())"
+    graphtool:
+      call: "gt.diameter(g with arcs reversed, epsilon = 0)[0] (graphtool_core_oracle.py)"
 
 eccentricity_in:
   params: {fn: eccentricity, mode: in}
@@ -1477,6 +1545,8 @@ eccentricity_in:
       call: "largest finite exact distance along incoming arcs"
     networkx:
       call: "largest value of nx.single_source_shortest_path_length(G.reverse(), v)"
+    graphtool:
+      call: "gt.eccentricity(g with arcs reversed, epsilon = 0) (graphtool_core_oracle.py)"
 
 mean_distance_weighted_strength:
   params: {fn: mean_distance, mode: out, weighted: true, weights_as: strength, unconnected: true}
@@ -1492,7 +1562,10 @@ mean_distance_weighted_strength:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
-      call: "mean of the finite lengths of nx.all_pairs_dijkstra_path_length with length 1 / weight"
+      call: >-
+        mean of the finite lengths of nx.all_pairs_dijkstra_path_length with
+        length 1 / weight; an edge of weight 0 is left out of the graph
+        NetworkX is given (length 1/0: on no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1503,6 +1576,25 @@ mean_distance_weighted_strength:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.average_shortest_path_length(g without weight-0 edges, weights = 1 / w)
+        (graphtool_core_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        senate_month: no shortest distance exists (a negative edge of an undirected network is a
+        negative cycle; the definition oracle declares the same). bea_use71 and every input with a
+        negative weight: graph-tool's average_shortest_path_length does not return on an undirected
+        graph with a negative edge (the other distance functions raise, F123), so the script does
+        not call it there.
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a pair of distinct nodes joined by a path the mean distance is an empty mean (nan in
+        the entry); graph-tool's average_shortest_path_length returns 0 there. Such a network has no
+        path of two edges either, so the tag no_two_paths holds wherever this applies (it agrees
+        elsewhere).
 
 diameter_weighted_strength:
   params: {fn: diameter, mode: out, weighted: true, weights_as: strength, unconnected: true}
@@ -1518,7 +1610,10 @@ diameter_weighted_strength:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
-      call: "largest finite length of nx.all_pairs_dijkstra_path_length with length 1 / weight"
+      call: >-
+        largest finite length of nx.all_pairs_dijkstra_path_length with
+        length 1 / weight; an edge of weight 0 is left out of the graph
+        NetworkX is given (length 1/0: on no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1529,6 +1624,15 @@ diameter_weighted_strength:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: "gt.diameter(g without weight-0 edges, weights = 1 / w, epsilon = 0)[0] (graphtool_core_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        senate_month: no shortest distance exists (a negative edge of an undirected network is a
+        negative cycle; the definition oracle declares the same). bea_use71 and every input with a
+        negative length: graph-tool's eccentricity search refuses negative lengths ('The edge
+        weights must be non-negative').
 
 eccentricity_weighted_strength:
   params: {fn: eccentricity, mode: out, weighted: true, weights_as: strength}
@@ -1544,7 +1648,10 @@ eccentricity_weighted_strength:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
-      call: "largest value of nx.single_source_dijkstra_path_length with length 1 / weight"
+      call: >-
+        largest value of nx.single_source_dijkstra_path_length with length 1
+        / weight; an edge of weight 0 is left out of the graph NetworkX is
+        given (length 1/0: on no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1555,3 +1662,12 @@ eccentricity_weighted_strength:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: "gt.eccentricity(g without weight-0 edges, weights = 1 / w, epsilon = 0) (graphtool_core_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        senate_month: no shortest distance exists (a negative edge of an undirected network is a
+        negative cycle; the definition oracle declares the same). bea_use71 and every input with a
+        negative length: graph-tool's eccentricity search refuses negative lengths ('The edge
+        weights must be non-negative').

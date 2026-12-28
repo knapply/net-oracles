@@ -1,0 +1,16 @@
+{
+  "n": 9,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "disconnected",
+    "integer_weights",
+    "isolates",
+    "negative_weights",
+    "not_strongly_connected",
+    "onemode",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case nxo_prominent_greedy--networkx--b41f098b"
+}

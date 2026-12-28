@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
-approximation package (inputs and encodings: the candidate's adapter).
+approximation package (inputs and encodings: the area's definition oracle).
 
     python3 oracles/approximation_networkx_oracle.py
 """
@@ -14,7 +14,10 @@ import networkx as nx
 from networkx.algorithms import approximation as apx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "approximation"
@@ -60,7 +63,7 @@ def _nc_any(fx, e):
 @measure("ap_local_connectivity")
 def _lc(fx, e):
     if fx.n < 3:
-        return [-1, -1]
+        raise unit.Refused("fewer than three nodes: a source would be its own target")
     g = sorted_graph(fx)
     return [apx.local_node_connectivity(g, 0, fx.n - 1),
             apx.local_node_connectivity(g, fx.n - 1, 1, cutoff=2)]
@@ -148,47 +151,32 @@ def _nx_random_all(fx):
     ap = nx.algorithms.approximation
     g = sorted_graph(fx)
     if fx.n == 0:
-        return None
+        raise unit.Declined("no nodes")
     mis = sorted(nx.maximal_independent_set(g, seed=7))
     closed = round(ap.average_clustering(g, trials=200, seed=7) * 200)
     try:
         d = ap.diameter(g, seed=7)
     except nx.NetworkXError:
-        d = -1
+        d = NA              # disconnected: no diameter
     rs, (rc, _) = ap.randomized_partitioning(g, seed=7)
     os_, (oc, _) = ap.one_exchange(g, seed=7)
     return mis, closed, d, (int(rs), sorted(rc)), (int(os_), sorted(oc))
 
 
+@measure("ap_nx_random_valid")
 @measure("ap_nx_random")
 def _nx_random(fx, e):
     r = _nx_random_all(fx)
     if r is None:
-        return [-1]
+        return None
     mis, closed, d, rp, oe = r
     return [len(mis)] + mis + [closed, d] + [rp[0], len(rp[1])] + rp[1] + [oe[0], len(oe[1])] + oe[1]
-
-
-@measure("ap_nx_random_valid")
-def _nx_random_valid(fx, e):
-    r = _nx_random_all(fx)
-    if r is None:
-        return [-1]
-    mis, closed, d, rp, oe = r
-    g = sorted_graph(fx)
-    s = set(mis)
-    ok_mis = not any(g.has_edge(a, b) for a in s for b in s if a < b) and \
-        all(v in s or set(g[v]) & s for v in g)
-    connected = nx.is_connected(g)
-    ok_d = (d == -1 and not connected) or (connected and d <= nx.diameter(g))
-    return [int(ok_mis), int(0 <= closed <= 200), int(ok_d),
-            int(nx.cut_size(g, set(rp[1])) == rp[0]), int(nx.cut_size(g, set(oe[1])) == oe[0])]
 
 
 def _anneal_all(fx):
     g = sorted_graph(fx)
     if fx.n < 3 or not nx.is_connected(g):
-        return None
+        raise unit.Refused("no closed tour: fewer than three nodes, or not connected; the annealers are not called")
     dist = dict(nx.all_pairs_shortest_path_length(g))
     k = nx.complete_graph(fx.n)
     for i, j in k.edges():
@@ -204,16 +192,12 @@ def _anneal_all(fx):
 @measure("ap_nx_anneal")
 def _nx_anneal(fx, e):
     tours = _anneal_all(fx)
-    if tours is None:
-        return [-1]
     return [x for t in tours for x in [len(t)] + list(t)]
 
 
 @measure("ap_nx_anneal_valid")
 def _nx_anneal_valid(fx, e):
     tours = _anneal_all(fx)
-    if tours is None:
-        return [-1]
     return [int(t[0] == t[-1] and sorted(t[:-1]) == list(range(fx.n))) for t in tours]
 
 
@@ -225,34 +209,13 @@ def _twmd_parts(fx):
     return w, bags, [(pos[a], pos[b]) for a, b in d.edges]
 
 
+@measure("ap_tw_min_degree_valid")
 @measure("ap_tw_min_degree")
 def _twmd(fx, e):
+    if fx.n == 0:
+        raise unit.Declined("no nodes")        # NetworkX's one bag is empty: no row of a table
     w, bags, edges = _twmd_parts(fx)
     return [(w,)] + [tuple(b) for b in bags] + [(-1, i, j) for i, j in edges]
-
-
-@measure("ap_tw_min_degree_valid")
-def _twmd_valid(fx, e):
-    w, bags, edges = _twmd_parts(fx)
-    pairs = {(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b}
-    cover = int(all(any(v in b for b in bags) for v in range(fx.n))
-                and all(any(a in b and c in b for b in bags) for a, c in pairs))
-    adj = {i: set() for i in range(len(bags))}
-    for i, j in edges:
-        adj[i].add(j)
-        adj[j].add(i)
-    ok = 1
-    for v in range(fx.n):
-        hold = [i for i, b in enumerate(bags) if v in b]
-        seen, stack = {hold[0]}, [hold[0]]
-        while stack:
-            x = stack.pop()
-            for y in adj[x]:
-                if y not in seen and v in bags[y]:
-                    seen.add(y)
-                    stack.append(y)
-        ok &= int(len(seen) == len(hold))
-    return [cover, ok, int(w == max(len(b) for b in bags) - 1)]
 
 
 def version() -> str:
@@ -261,7 +224,10 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     f = MEASURES.get(spec["params"]["fn"])
-    return f(fx, spec["params"]) if f else None
+    values = f(fx, spec["params"]) if f else None
+    if spec["params"]["fn"] in ("ap_nx_random_valid", "ap_tw_min_degree_valid"):
+        return objects.of_fixture(spec, fx, values)         # the runner's check, as of a candidate's object
+    return values
 
 
 if __name__ == "__main__":

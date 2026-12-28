@@ -6,9 +6,8 @@
 #
 # Requires the igraph and yaml packages (cluster_optimal() needs igraph
 # built with GLPK). Run from the repository root. Undefined modularity
-# (no edges) is written as -1, as the candidate adapters do. A call that
-# igraph rejects, or an argument this igraph version lacks, writes nothing
-# for that fixture.
+# (no edges) is written as -1, as every oracle script of the area does. A call that
+# igraph rejects writes nothing for that fixture, and its message is reported.
 
 suppressPackageStartupMessages(library(igraph))
 
@@ -44,9 +43,11 @@ applies <- function(spec, meta) {
 read_meta <- function(path) {
   txt <- paste(readLines(path), collapse = "")
   get <- function(key) sub(sprintf('.*"%s": *([^,}]+).*', key), "\\1", txt)
+  tags <- strsplit(sub('.*"tags": *\\[([^]]*)\\].*', "\\1", txt), ",")[[1]]
   list(n = as.integer(get("n")),
        directed = get("directed") == "true",
-       weighted = get("weighted") == "true")
+       weighted = get("weighted") == "true",
+       tags = gsub('[" ]', "", tags))
 }
 
 # The two fixed partitions compared by the comparison measures (1-based
@@ -54,7 +55,7 @@ read_meta <- function(path) {
 blocks <- function(n) (3L * (seq_len(n) - 1L)) %/% n + 1L
 stripes <- function(n) (7L * (seq_len(n) - 1L)) %% 4L + 1L
 
-# NaN (modularity without edges) is written as -1, as the candidate does.
+# NaN (modularity without edges) is written as -1, as the entry does.
 q0 <- function(x) x                   # NaN stays NaN (written nan)
 
 # Modularity of a membership on graph h with weights w (NULL = unweighted
@@ -199,6 +200,9 @@ load_fixture <- function(name) {
 
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
   if (fx$name %in% unlist(spec$oracles$igraph$undefined_on)) return(NULL)
+  # a merge list has no comparable form on the inputs the manifest names by tag
+  if (identical(spec$params$output, "merges") &&
+        any(fx$meta$tags %in% unlist(spec$oracles$igraph$undefined_when))) return(NULL)
   set.seed(1)    # igraph's iterative solvers start from R's random numbers
-  tryCatch(igraph_values(spec, fx$g, fx$gu, fx$meta), error = function(err) NULL)
+  igraph_values(spec, fx$g, fx$gu, fx$meta)    # an error is reported by run_oracle and writes nothing
 })

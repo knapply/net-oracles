@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
 matchings, greedy colouring, maximal independent sets, square clustering,
-and generalized degree (see the candidate's adapter for the derived inputs
+and generalized degree (see the area's definition oracle for the derived inputs
 and encodings).
 
     python3 oracles/matching_networkx_oracle.py
@@ -16,6 +16,7 @@ import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "matching"
@@ -120,7 +121,10 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    return compute(fx, spec["params"])
+    values = compute(fx, spec["params"])
+    if (spec.get("object") or {}).get("check") == "maximal_matching":
+        return objects.of_fixture(spec, fx, values)
+    return values
 
 
 if __name__ == "__main__":

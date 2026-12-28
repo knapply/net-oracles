@@ -1,0 +1,28 @@
+# One-sided rows (compare: ge or le) whose other side the manifest's `other_side` bounds by a theorem
+# about the answer itself: an approximation ratio or an exhaustive optimum. Such a row holds the
+# value in an interval proven on both sides (runner/verify.py: class bounded). Every other
+# `other_side` is the quantity's range alone (a codelength is not negative, a modularity is at least
+# -1/2, a p-value at most 1): it keeps an impossible answer out and judges nothing on that side, so
+# the row stays one_sided, "not judged below" (or above) its bound.
+# harness/check_manifest.py holds every line to a one-sided block with an other_side.
+# entry	oracle	theorem
+blockmodel_search_generalized_k3	definition	the reference is the least criterion over every partition, so no partition scores below it
+blockmodel_search_regular	definition	the reference is the least criterion over every partition, so no partition scores below it
+blockmodel_search_structural	definition	the reference is the least criterion over every partition, so no partition scores below it
+blockmodel_search_structural_k3	definition	the reference is the least criterion over every partition, so no partition scores below it
+bmatching_greedy_half	definition	the greedy weight is at most the optimum, so twice it is at most twice the optimum
+bmatching_greedy_half	networkx	the greedy weight is at most the optimum, so twice it is at most twice the optimum
+bmatching_greedy_upper	definition	greedy b-matching on positive weights is a 1/2-approximation (Khan et al. 2016): at least half the optimum
+bmatching_greedy_upper	networkx	greedy b-matching on positive weights is a 1/2-approximation (Khan et al. 2016): at least half the optimum
+gt_match_half_bound	jgrapht	each method's matching weighs at most the maximum matching, so twice it is at most twice the maximum
+gt_match_half_bound	networkx	each method's matching weighs at most the maximum matching, so twice it is at most twice the maximum
+gt_match_upper_bound	jgrapht	greedy and path growing are 1/2-approximations on positive weights (Preis 1999; Drake and Hougardy 2003)
+gt_match_upper_bound	networkx	greedy and path growing are 1/2-approximations on positive weights (Preis 1999; Drake and Hougardy 2003)
+gt_tsp_christofides_ratio	definition	no tour is shorter than the optimum, which is 2/3 of the reference
+gt_tsp_christofides_ratio	jgrapht	no tour is shorter than the optimum, which is 2/3 of the reference
+gt_tsp_heuristics_bound	definition	a Hamiltonian cycle of the metric closure is at most n / 2 times the optimal tour, and the row runs on at most 18 nodes
+gt_tsp_heuristics_bound	jgrapht	a Hamiltonian cycle of the metric closure is at most n / 2 times the optimal tour, and the row runs on at most 18 nodes
+steiner_bounds_kou	definition	OPT <= weight <= 2 (1 - 1/t) OPT with at most 5 terminals
+steiner_bounds_kou_weighted	definition	OPT <= weight <= 2 (1 - 1/t) OPT with at most 5 terminals
+steiner_bounds_mehlhorn	definition	OPT <= weight <= 2 (1 - 1/t) OPT with at most 5 terminals
+steiner_bounds_mehlhorn_weighted	definition	OPT <= weight <= 2 (1 - 1/t) OPT with at most 5 terminals

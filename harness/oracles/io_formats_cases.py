@@ -1,14 +1,14 @@
 """Cases of the file formats added after the line formats of
 derived/io_formats.py (METIS, SNAP, KONECT, graph-tool binary, NCOL, LGL,
-adjacency matrices, CSV, TSPLIB, partitions and covers), shared by the candidate
-runner (the candidate's adapter) and the oracles of manifest/io_formats.yaml.
+adjacency matrices, CSV, TSPLIB, partitions and covers), shared by the entry
+runner (the area's definition oracle) and the oracles of manifest/io_formats.yaml.
 Each case is the text (or bytes) of a file, and the result of reading it is
 packed as in derived/io_formats.py (`pack`), or by `pack_partition` and
 `pack_cover` below.
 
 The cases live here (oracles/), not in derived/, because every file of derived/ is part of
 every oracle script's input hash: adding a case there would rerun all oracles.
-A changed case makes the candidate entry disagree with its stale golden, which
+A changed case makes the entry disagree with its stale golden, which
 `compare.py` reports as a failure, so a stale golden cannot pass.
 """
 
@@ -176,7 +176,7 @@ CSV_MATRIX = [
     ("1,2.5,0\n0,0,-1\n3,0,0\n", True, True, False),
 ]
 
-# ---- TSPLIB: coordinate forms (the ones JGraphT reads), (text, directed) ----
+# ---- TSPLIB: coordinate forms (the ones JGraphT reads) ----
 _TSP = "NAME: t\nTYPE: TSP\nCOMMENT: x\nDIMENSION: 4\n"
 TSPLIB = [
     _TSP + "EDGE_WEIGHT_TYPE: EUC_2D\nNODE_COORD_SECTION\n1 0 0\n2 3 4\n3 6 8\n4 0 10\nEOF\n",
@@ -185,9 +185,17 @@ TSPLIB = [
     _TSP + "EDGE_WEIGHT_TYPE: MAN_2D\nNODE_COORD_SECTION\n1 0 0\n2 3 4\n3 6 8\n4 0 10\nEOF\n",
     _TSP + "EDGE_WEIGHT_TYPE: EUC_3D\nNODE_COORD_SECTION\n1 0 0 0\n2 3 4 0\n3 6 8 1\n4 0 10 2\nEOF\n",
     _TSP + "EDGE_WEIGHT_TYPE: ATT\nNODE_COORD_SECTION\n1 0 0\n2 30 40\n3 60 80\n4 0 100\nEOF\n",
-    _TSP + "EDGE_WEIGHT_TYPE: GEO\nNODE_COORD_SECTION\n1 38.24 20.42\n2 39.57 26.15\n3 40.56 25.32\n4 36.26 23.12\nEOF\n",
     "NAME:t\nTYPE:TSP\nDIMENSION:3\nEDGE_WEIGHT_TYPE:EUC_2D\nNODE_COORD_SECTION\n1 0 0\n2 3 4\n3 6 8\nEOF\n",
     _TSP + "EDGE_WEIGHT_TYPE: EUC_2D\nNODE_COORD_SECTION\n1 0.5 0.5\n2 1.5e1 2.5e0\n3 -3 4\n4 7 -8.25\nEOF\n",
+    # Manhattan distances with fractions: the sum is rounded, not each coordinate
+    _TSP + "EDGE_WEIGHT_TYPE: MAN_2D\nNODE_COORD_SECTION\n1 0 0\n2 0.5 0.5\n3 1.5 0.25\n4 -2.5 0.5\nEOF\n",
+]
+# GEO distances, apart because the tool that reads them rounds the degrees: four cities of the
+# library's ulysses16, and four points on the equator and the zero meridian, two of them at a negative
+# coordinate (south, west).
+TSPLIB_GEO = [
+    _TSP + "EDGE_WEIGHT_TYPE: GEO\nNODE_COORD_SECTION\n1 38.24 20.42\n2 39.57 26.15\n3 40.56 25.32\n4 36.26 23.12\nEOF\n",
+    _TSP + "EDGE_WEIGHT_TYPE: GEO\nNODE_COORD_SECTION\n1 0.00 0.00\n2 -5.40 0.00\n3 0.00 30.30\n4 0.00 -75.50\nEOF\n",
 ]
 # Explicit matrices: no tool reads them as graphs, so the definition checks them
 # (every format of the specification, one set of six weights).
@@ -246,7 +254,7 @@ def pack_cover(memberships):
     return [(0, len(rows), 0)] + rows
 
 
-# ---- malformed input of the formats above: (format, text, words) ------------
+# ---- malformed input of the formats above: (format, text, why; see derived/io_formats.py) ----
 INVALID = [
     ("metis", "", "no header"),
     ("metis", "2 1\n2\n", "ends after 1"),
@@ -271,7 +279,6 @@ INVALID = [
     ("csv-adjlist", "a,,b\n", "empty"),
     ("csv-matrix", ",a,a\na,0,0\na,0,0\n", "repeated"),
     ("tsplib", "TYPE: TSP\n", "no DIMENSION"),
-    ("tsplib", "TYPE: HCP\nDIMENSION: 2\nEDGE_WEIGHT_TYPE: EUC_2D\n", "not read"),
     ("partition", "1 2\n", "one community"),
     ("partition-edgelist", "a 1\na 2\n", "twice"),
     ("cover", "a a\n", "twice"),

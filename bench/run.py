@@ -9,7 +9,9 @@ suite (graphs.yaml), runs `adapter --prepare` once per graph, then one process p
 (measures.yaml) with a timeout. Wall time and peak resident memory of the child come from wait4's
 rusage; the adapter's own measure-only seconds and peak (above its pre-load baseline) are what is
 written to the results file, in the schema of data/benchmarks/results.csv. Raw lines (one JSON
-object each, with the environment) go to --raw.
+object each, with the environment) go to --raw. A measure with `lone_node` (components) is timed on the graph
+with one node more that has no edge, as in rounds.py; `nodes` in the results is that of the graph without it.
+Nothing published is made from these rows: this is the quick look, the smoke test and the statistical models.
 
 Machine load: the run starts only on a quiet machine (session.quiet_gate, as in rounds.py), and the
 CPU time everything else on the machine used while a child ran is taken per row (`foreign_cores` in
@@ -250,9 +252,10 @@ def main():
         model = meas.get("models", {}).get(spec.get("model")) if spec.get("model") else None
         if model:
             write_model(path, model, meas)
+        apart, lone = tempfile.TemporaryDirectory(prefix="graph-", dir=a.cache), None  # until the next graph, or the end
         for tool in tools:
             cmd0 = command(tool, adapters[tool])
-            prepared = False
+            prepared = set()
             for mid in ids:
                 m = meas["measures"][mid]
                 if bool(m.get("model")) != bool(model) or (model and mid not in model.get("tasks", [])):
@@ -270,14 +273,17 @@ def main():
                     gate = lim["closeness_max_nodes_times_edges"]
                     if nodes * edges > gate.get(tool, gate["default"]):
                         continue
-                if not prepared:
-                    prepared = True
-                    _, perr, rc, _, _ = spawn(cmd0 + ["--prepare", "--graph", path, "--threads", str(a.threads)], 4 * budget, child_env)
+                at = path
+                if m.get("lone_node"):  # as in rounds.py: a graph that every call has to search
+                    at = lone = lone or G.common.lone_node_file(path, apart.name)
+                if at not in prepared:
+                    prepared.add(at)
+                    _, perr, rc, _, _ = spawn(cmd0 + ["--prepare", "--graph", at, "--threads", str(a.threads)], 4 * budget, child_env)
                     if rc != 0:
                         print(f"  {tool} {gname}: prepare failed ({perr.strip()[-120:]})", flush=True)
                 reps = a.reps or m["reps"]
                 load = {}
-                out, err, rc, wall, rss = spawn(cmd0 + ["--measure", mid, "--graph", path, "--threads", str(a.threads),
+                out, err, rc, wall, rss = spawn(cmd0 + ["--measure", mid, "--graph", at, "--threads", str(a.threads),
                                                         "--reps", str(reps), "--budget", str(budget)], budget, child_env, load)
                 row = None
                 for ln in out.splitlines():
@@ -306,7 +312,7 @@ def main():
                     "process: peak of the largest process of the tree, baseline included"
                 peak = peak if peak is not None else (round(rss, 1) if status in ("ok", "over-budget") and rc is not None else None)
                 counts[status] = counts.get(status, 0) + 1
-                raw = row | {"runner": {"suite": tag, "graph": gname, "measure_id": mid, "status": status, "wall_seconds": round(wall, 3),
+                raw = row | {"runner": {"suite": tag, "graph": gname, "measure_id": mid, "lone_node": at != path, "status": status, "wall_seconds": round(wall, 3),
                                         "process_peak_megabytes": round(rss, 1), "peak_method": peak_method,
                                         "foreign_cores": load["foreign_cores"], "exit": rc, "stderr": err[-200:] if status == "error" else ""}}
                 print(json.dumps(raw), file=raw_f, flush=True)
@@ -324,7 +330,12 @@ def main():
         for line in agreement(items, meas.get("agreement", {}).get(mid, 3.0)):
             print(f"AGREEMENT {gname} {mid}: {line}", flush=True)
             print(json.dumps({"agreement": {"graph": gname, "measure_id": mid, "text": line}}), file=raw_f, flush=True)
-    for (gname, mid), items in digests.items():
+    # two digests are compared where they hold the same answer (`form`: a convention, bench/PROTOCOL.md)
+    same = {}
+    for at, items in digests.items():
+        for t, d in items:
+            same.setdefault((*at, d.get("form", "")), []).append((t, d))
+    for (gname, mid, _), items in same.items():
         for k in {k for _, d in items for k in d if k not in ("coef", "se")}:
             vals = [(t, d[k]) for t, d in items if k in d]
             if len(vals) > 1 and any(not close(vals[0][1], v) for _, v in vals[1:]):
@@ -335,7 +346,8 @@ def main():
 
 def apply_overlays(dirs, meas):
     """An adapters directory may hold measures.overlay.yaml: `calls: {measure_id: {tool: text}}` documents the
-    calls of its tools, and `statnet_tools: [names]` adds them to the suites that list their own tools.
+    calls of its tools, `statnet_tools: [names]` adds them to the suites that list their own tools, and
+    `kernel_programs: {tool: why}` says which of them start another program for each call (measures.yaml).
     Returns the added tool names."""
     added = []
     for d in dirs:
@@ -347,6 +359,7 @@ def apply_overlays(dirs, meas):
         for mid, calls in (ov.get("calls") or {}).items():
             meas["measures"][mid].setdefault("calls", {}).update(calls)
         added += ov.get("suite_tools") or []
+        meas.setdefault("kernel_programs", {}).update(ov.get("kernel_programs") or {})
     return added
 
 
@@ -400,6 +413,8 @@ def agreement(items, tol):
 
 
 def close(x, y, rel=1e-4):
+    if isinstance(x, list) and isinstance(y, list):
+        return len(x) == len(y) and all(close(a, b, rel) for a, b in zip(x, y))
     try:
         return abs(x - y) <= rel * max(abs(x), abs(y), 1e-300)
     except TypeError:

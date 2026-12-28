@@ -1,0 +1,37 @@
+# The entries that a finding on NetworkX names and whose printed call scripts/printed_calls.py cannot hold to the numbers beside it, each with why.
+# The check refuses such an entry without a line, and a line that is no longer needed.
+entry	reason
+ap_nx_ramsey	five functions named in one sentence, their sets joined by the script
+color_largest_first_valid	the numbers are our two tests on the colouring, not the colouring
+color_saturation_largest_first_valid	the numbers are our two tests on the colouring, not the colouring
+cut_measures	eight functions named in one sentence with the sets S and T
+cut_measures_overlap	the eight functions of cut_measures with another set T
+cx_dispersion_params	the reference is the definition's, from which NetworkX differs as the manifest declares (directed networks and loops)
+cx_dispersion_raw	the reference is the definition's, from which NetworkX differs as the manifest declares (directed networks and loops)
+cx_ebc_subset_nx	the reference is the definition's, from which NetworkX differs as the manifest declares (finding F024)
+flow_max_flow_valid	the numbers are the value and our test of the flow, not the flow
+gb_mincost	needs the demands, which the words give the two terminals, as node attributes
+ged	needs the second graph, which the harness makes of the network (ged_pair)
+ged_labels	needs the second graph, which the harness makes of the network (ged_pair), and the labels
+ged_node_labels	needs the second graph, which the harness makes of the network (ged_pair), and the labels
+gm_bethe_hessian	r is given by a formula in the degrees, not by Python
+group_betweenness_weighted	C is the group of nodes that comes with the network
+leiden_cpm_quality	a mean over twenty seeds that the script takes
+leiden_seeds	a sample over 200 seeds, each partition scored by the script
+leiden_seeds_cpm	a sample over 200 seeds, each partition scored by the script
+mixing_degree_subset	answers a table by degree and degree; the script lays it out
+modularity	blocks is the partition that comes with the network
+nx_leiden_seeded_valid	the numbers are our tests on the communities, not the communities
+nxo_harmonic_function	needs the labels, which the words describe, as node attributes
+nxo_local_global_weighted	needs the labels of nxo_harmonic_function as node attributes
+nxo_prominent_greedy	on the network without edges the reference is the definition's; NetworkX answers no group there (finding F291)
+nxo_prominent_group_members	the script sorts the group that is answered
+ord_bellman_ford	answers predecessors and distances in two dicts; the script joins them by node
+st_kl	asked for two values of l, and the script marks the edges that are kept
+st_triads	three calls told in one line
+swap_connected	the numbers are our comparison of the rewired graph with the network
+swap_double	the numbers are our comparison of the rewired graph with the network
+trav_edge_bfs	answers edges; the script adds the direction in which each was walked
+vf2pp_iso	needs the network with its nodes in reverse order, which the harness makes (rev)
+vf2pp_iso_labels	needs the network with its nodes in reverse order, which the harness makes (rev), and the labels
+wl_subgraph	answers hashes in words; the script cuts them into numbers

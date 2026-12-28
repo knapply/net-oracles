@@ -13,7 +13,7 @@ has no line. No published table is needed: the value follows from the event stre
 method = """harness/derived/rem.py makes edge e of a fixture occur 1 + (7 e + 3) mod 3 times. The fixtures
 single_node and empty have no edge, so their streams have no event and every statistic's output
 is empty."""
-verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

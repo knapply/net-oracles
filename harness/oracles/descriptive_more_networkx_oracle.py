@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for dyad
-census, degree distribution, Krackhardt dimensions, ego composition,
+census, degree distribution, ego composition,
 symmetrize (strong and weak), Simmelian ties, cocitation and coupling,
-partition quality and the motif census (see the candidate's adapter
+partition quality and the motif census (see the area's definition oracle
 for the encodings). Where NetworkX has no function for the measure the value
 is built from NetworkX graph operations and numpy/scipy, as the manifest
 `call` of each entry says.
@@ -79,31 +79,6 @@ def degree_distribution(fx, e):
         deg = [d for _, d in view]
         hist = list(np.bincount(deg))
     return [float(c) for c in hist] + [mark(x) for x in stats(deg)]
-
-
-def krackhardt(fx):
-    g = simple_graph(fx)
-    n = fx.n
-    d = g if fx.directed else g.to_directed()
-    comps = [len(c) for c in nx.weakly_connected_components(d)]
-    pairs = n * (n - 1) // 2
-    conn = (sum(c * (c - 1) // 2 for c in comps) / pairs) if pairs else None
-    reach = sum(len(nx.descendants(d, v)) for v in d)
-    mutual = sum(len(c) * (len(c) - 1) for c in nx.strongly_connected_components(d))
-    hier = (1 - mutual / reach) if reach else None
-    minimum = n - len(comps)
-    eff = None if n < 2 else 1 - (d.number_of_edges() - minimum) / (n * (n - 1) - minimum)
-    violations, most = 0, 0
-    for comp in nx.weakly_connected_components(d):
-        c = len(comp)
-        most += (c - 1) * (c - 2) // 2 if c >= 3 else 0
-        above = {v: nx.ancestors(d, v) | {v} for v in comp}
-        for i, j in combinations(sorted(comp), 2):
-            upper = above[i] & above[j]
-            if not any(upper <= above[u] for u in upper):
-                violations += 1
-    lub = None if most == 0 else 1 - violations / most
-    return [mark(conn), mark(hier), mark(eff), mark(lub)]
 
 
 def ego_composition(fx, e):
@@ -206,7 +181,6 @@ def compute(fx, e):
     fn = e["fn"]
     return {"dyad_census": lambda: dyad_census(fx),
             "degree_distribution": lambda: degree_distribution(fx, e),
-            "krackhardt_dimensions": lambda: krackhardt(fx)[3:] if e.get("part") == "lubness" else krackhardt(fx)[:3],
             "ego_composition": lambda: ego_composition(fx, e),
             "symmetrize": lambda: symmetrize(fx, e),
             "simmelian_ties": lambda: simmelian(fx),
@@ -222,9 +196,9 @@ def version() -> str:
 def cell(variant, spec, fx):
     e = spec["params"]
     if e["fn"] == "partition_quality" and not fx.src:
-        return None
-    if e["fn"] == "motif_census" and e["size"] == 4 and fx.n > SIZE4_MAX_NODES:
-        return None
+        raise unit.Declined("no edges: no quality")
+    if e["fn"] == "motif_census" and e["size"] == 4:
+        unit.within(fx.n, SIZE4_MAX_NODES)
     return compute(fx, e)
 
 

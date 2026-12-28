@@ -18,15 +18,15 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Definition {#concept-definition}
 
-Feedback arc and vertex sets. Entries grouped here: Feedback arc and vertex sets; Break cycles.
 
-*Definition partly written:* Defined from the textbook problem without a cited primary source; the three documented entries are not specified further (exact or approximate, arcs or nodes).
+
+*Definition partly written:* Defined from the textbook problem without a cited primary source; whether a tool finds the smallest set or an approximation is said at its entry.
 
 <div class="formula-block"><p class="formula-name"><strong>Feedback arc set and feedback vertex set</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[G-F\ \text{acyclic},\qquad \mathrm{fas}(G)=\min|F|\ (F\subseteq E),\quad \mathrm{fvs}(G)=\min|F|\ (F\subseteq V)\]</div><p class="formula-where">The fewest arcs (nodes) whose removal leaves a DAG; both are NP-hard. A loop must be removed (or its node). Equivalent to the least number of arcs to reverse to obtain a DAG.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#feedback_sets">Feedback arc and vertex sets</a></td><td><code>feedback_sets</code></td><td>1</td><td>Feedback arc and vertex sets; documented only.</td></tr><tr><td><a href="#cat_break_cycle">Break cycles</a></td><td><code>cat_break_cycle</code></td><td>1</td><td>Cycle breaking by removing arcs; documented only.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#feedback_sets">Feedback arc and vertex sets</a></td><td><code>feedback_sets</code></td><td>1</td><td>The size of a smallest feedback arc set or vertex set, whether the set a tool returns leaves no cycle, and the bound of the approximation by Eades, Lin and Smyth.</td></tr><tr><td><a href="#cat_break_cycle">Break cycles</a></td><td><code>cat_break_cycle</code></td><td>1</td><td>Cycle breaking by removing arcs; documented only.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,18 +38,30 @@ Feedback arc and vertex sets. Entries grouped here: Feedback arc and vertex sets
 
 ## Feedback arc and vertex sets {#feedback_sets}
 
+**One source on some networks:** `gt_fvs_size` on 5 of 41.
+
 Measure id: `feedback_sets`. Original family: Graph theory and combinatorics.
 
-**Definition.** Feedback arc and vertex sets.
+<p><strong>Definition.</strong> The size of a smallest feedback arc set or vertex set, whether the set a tool returns leaves no cycle, and the bound of the approximation by Eades, Lin and Smyth.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: listed in the tool's public API listing; no comparison set up for this measure yet. <a href="#why-feedback_sets-igraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: listed in the tool's public API listing; no comparison set up for this measure yet. <a href="#why-feedback_sets-pyigraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-feedback_sets-igraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: feedback_arc_set(method='eades') removes more than its guarantee when a node has a self-loop (F350). <a href="#why-feedback_sets-pyigraph">details</a></td><td><code>feedback_arc_set; feedback_vertex_set</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 6 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (Python): <code>gt_fas_eades_bound</code>, <code>gt_fas_eades_valid</code>, <code>gt_fas_size</code>, <code>gt_fas_valid</code>, <code>gt_fvs_size</code>, <code>gt_fvs_valid</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-feedback_sets-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. igraph (R) 2.3.4 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (R package igraph: exported functions and help titles); API names: feedback\_arc\_set; feedback\_vertex\_set.
-- <a id="why-feedback_sets-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: feedback\_arc\_set; feedback\_vertex\_set.
+- <a id="why-feedback_sets-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
+- <a id="why-feedback_sets-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> igraph (Python) gives a wrong result on some inputs. feedback\_arc\_set(method='eades') removes more than its guarantee when a node has a self-loop (F350). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 75 comparisons with the reference value 75 agree and 0 differ. The networks compared do not meet the defect. Findings: [F350](../../findings.html#f350).
+
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f350">F350</a></td><td>igraph (Python)</td><td>defect</td><td>feedback_arc_set(method='eades') removes more than its guarantee when a node has a self-loop</td></tr></tbody></table></div>
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph)
 
@@ -57,15 +69,15 @@ Measure id: `feedback_sets`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_break_cycle`. Original family: Graph theory and combinatorics.
 
-**Definition.** Break cycles.
+<p><strong>Definition.</strong> Cycle breaking by removing arcs; documented only.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: listed in the tool's public API listing; no comparison set up for this measure yet. <a href="#why-cat_break_cycle-sknetwork">details</a></td><td><code>break_cycles</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_break_cycle-sknetwork">details</a></td><td><code>break_cycles</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_break_cycle-sknetwork"></a>**[scikit-network](../../tools/sknetwork.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. scikit-network 0.33.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (scikit-network public classes and functions); API names: break\_cycles.
+- <a id="why-cat_break_cycle-sknetwork"></a>**[scikit-network](../../tools/sknetwork.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. scikit-network 0.33.5 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: scikit-network public classes and functions.
 
 **Tools cited:** [tool_sknetwork](../../references.html#tool_sknetwork)
 {% endraw %}

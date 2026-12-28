@@ -22,6 +22,7 @@ import rustworkx as rx
 
 from tool_common import adjacency, cell_of, has_loops, node_rule, simple_edges, weights
 import unit  # noqa: E402
+from spectral_radius import of_network  # noqa: E402
 
 ORACLE = "rustworkx"
 AREA = None
@@ -41,6 +42,20 @@ def wfn(weighted):
     return (lambda w: float(w)) if weighted else (lambda w: 1.0)
 
 
+def hits_tol(g, weight, n: int) -> float:
+    """The `tol` of rx.hits, which stops when the 1-norm of the step of the vector scaled to largest
+    element 1 falls below it: 1e-13, and above 5000 nodes at least 2 u S, u = 2^-53 the unit roundoff
+    and S the sum of that vector. Rounding moves each element x by up to about u x a step, so the
+    step does not stay below u S: on 40000 nodes with S = 10145 it stops falling at 2.9e-13, and the
+    iteration never ended at 1e-13. S is read from a first run at 1e-6. Scaled to sum 1 the error
+    2 u S leaves is divided by S again: a few u over the relative gap of the two leading singular
+    values squared."""
+    if n <= 5000:
+        return 1e-13
+    h, a = rx.hits(g, weight_fn=weight, max_iter=1000000, tol=1e-6)     # each scaled to sum 1
+    return max(1e-13, 2 * 2.0 ** -53 / min(max(h.values()), max(a.values())))
+
+
 def ordered(d, n):
     return [float(d[v]) for v in range(n)]
 
@@ -56,12 +71,9 @@ def labels(groups, n):
 
 def steiner_edges(fx, e):
     """Edge positions of rx.steiner_tree (Mehlhorn's 2-approximation) on the
-    simple reading, terminals every third node; nothing where the steiner
-    entries compare nothing (steiner_definition_oracle.unusable)."""
-    from steiner_definition_oracle import terminal_list, unusable
+    simple reading, terminals every third node."""
+    from steiner_definition_oracle import terminal_list
     wt = bool(e.get("weighted"))
-    if unusable(fx, wt):
-        return []
     g = rx.PyGraph()
     g.add_nodes_from(list(range(fx.n)))
     position = {}
@@ -79,7 +91,12 @@ def compute(variant: str, spec: dict, fx):
     fn = e["fn"]
     n = fx.n
     wt = bool(e.get("weighted"))
+    if fn == "gm_adjacency" or (fn == "matrix_operators" and e.get("kind") == "adjacency"):
+        # the second and every further self-loop of a node is added twice, but not after a 0 (finding F210, declared)
+        return [float(x) for x in np.asarray(rx.adjacency_matrix(build(fx), weight_fn=wfn(wt))).ravel()]
     if fn == "steiner_tree" and e.get("method") == "mehlhorn" and e.get("stat") == "edges":
+        if unit.declared_undefined(spec["oracles"][ORACLE], fx):
+            raise unit.Refused("no single answer (undefined_when of the entry in manifest/steiner.yaml)")
         return steiner_edges(fx, e)
     if fn == "betweenness" and not wt:
         g = build(fx)
@@ -95,11 +112,11 @@ def compute(variant: str, spec: dict, fx):
     if fn == "eigenvector" and e.get("scale") == "unit" \
             and e.get("mode", "in") == "in":
         g = build(fx)
-        x = rx.eigenvector_centrality(g, weight_fn=wfn(wt), max_iter=100000, tol=1e-14)
+        # 300,000 steps on the Minnesota road network, whose two largest eigenvalues are 3.23240, 3.23194
+        x = rx.eigenvector_centrality(g, weight_fn=wfn(wt), max_iter=1000000, tol=1e-14)
         return ordered(x, n)
     if fn == "katz" and e.get("normalized") and n >= 1:
-        a = np.array(adjacency(fx, weighted=wt, loops="once"))
-        lam = max(abs(np.linalg.eigvals(a))) if n else 0.0
+        lam = of_network(fx, wt)
         alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]
         g = build(fx)
         x = rx.katz_centrality(g, alpha=float(alpha), beta=1.0, weight_fn=wfn(wt),
@@ -121,7 +138,10 @@ def compute(variant: str, spec: dict, fx):
                 if a != b:
                     arcs.append((b, a, w))
             g = build(fx, directed=True, edges=arcs)
-        x = rx.pagerank(g, alpha=e["damping"], weight_fn=wfn(wt), tol=1e-14,
+        # rx.pagerank stops when the 1-norm of the step falls below n tol and returns the iterate
+        # before that step (src/link_analysis.rs, 0.18.1), which is then within n tol / (1 - d) of
+        # the limit. tol = 1e-13 / n makes that 1e-13 / (1 - d) at every size.
+        x = rx.pagerank(g, alpha=e["damping"], weight_fn=wfn(wt), tol=1e-13 / max(n, 1),
                         max_iter=100000, **kwargs)
         return ordered(x, n)
     if fn == "hits" and e.get("scale") == "sum":
@@ -129,7 +149,7 @@ def compute(variant: str, spec: dict, fx):
         if not fx.directed:
             arcs += [(b, a, w) for a, b, w in arcs if a != b]
         g = build(fx, directed=True, edges=arcs)
-        h, a = rx.hits(g, weight_fn=wfn(wt), max_iter=1000000, tol=1e-13)
+        h, a = rx.hits(g, weight_fn=wfn(wt), max_iter=1000000, tol=hits_tol(g, wfn(wt), n))
         return ordered(a if e["which"] == "authorities" else h, n)
     if fn == "distances" and not e.get("weights_as") and e["mode"] != "in":
         directed = fx.directed and e["mode"] == "out"
@@ -140,16 +160,14 @@ def compute(variant: str, spec: dict, fx):
             d = rx.digraph_distance_matrix(g, null_value=math.inf)
         else:
             d = rx.graph_distance_matrix(g, null_value=math.inf)
-        d = np.array(d, dtype=float)
-        np.fill_diagonal(d, 0.0)
-        return [tuple(float(x) for x in row) for row in d]
+        return [tuple(float(x) for x in row) for row in np.array(d, dtype=float)]
     if fn == "coreness" and e["mode"] == "all":
         # The fixture as given, parallel edges kept and loops dropped.
         g = build(fx, edges=[(a, b, w) for a, b, w in zip(fx.src, fx.tgt, weights(fx))
                              if a != b])
         return ordered(rx.core_number(g), n)
     if fn == "transitivity" and e.get("undefined") == "zero":
-        # The undirected simple reading, as the candidate reads a directed
+        # The undirected simple reading, as the entry reads a directed
         # network here.
         g = build(fx, edges=simple_edges(fx, undirected=True), directed=False)
         return [float(rx.transitivity(g))]

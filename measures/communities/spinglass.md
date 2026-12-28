@@ -20,7 +20,7 @@ Family: [Communities](index.html). Subfamily: Modularity-based detection. Concep
 
 Spinglass communities of a connected network by simulated annealing of a Potts Hamiltonian (Reichardt and Bornholdt).
 
-<div class="formula-block"><p class="formula-name"><strong>Potts Hamiltonian (Reichardt and Bornholdt 2006)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[\mathcal H(\sigma)=-\sum_{i\ne j}\bigl(A_{ij}-\gamma p_{ij}\bigr)\delta(\sigma_i,\sigma_j)\]</div><p class="formula-where">Minimizing \(\mathcal H\) is maximizing modularity at \(\gamma=1\); minimized by simulated annealing, so the result is stochastic. Traag and Bruggeman 2009 add negative weights. Stated for connected networks.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Potts Hamiltonian (Reichardt and Bornholdt 2006)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[\mathcal H(\sigma)=-\sum_{i\ne j}\bigl(A_{ij}-\gamma p_{ij}\bigr)\delta(\sigma_i,\sigma_j)\]</div><p class="formula-where">Minimizing \(\mathcal H\) is maximizing modularity at \(\gamma=1\); minimized by simulated annealing, so the result is stochastic. Any partition is accepted as long as the energy stated is that of the partition stated; on connected graphs of at most 10 nodes the least energy over all partitions is listed. Traag and Bruggeman 2009 add negative weights. Stated for connected networks.</p></div>
 
 ## Variants {#concept-variants}
 
@@ -36,22 +36,34 @@ Spinglass communities of a connected network by simulated annealing of a Potts H
 
 ## References {#concept-references}
 
-[reichardt2006statistical](../../references.html#reichardt2006statistical), [traag2009community](../../references.html#traag2009community)
+- [reichardt2006statistical](../../references.html#reichardt2006statistical) Reichardt, J.; Bornholdt, S. (2006) Statistical Mechanics of Community Detection. *Physical Review E*, 74(1), 016110. doi:10.1103/PhysRevE.74.016110
+- [traag2009community](../../references.html#traag2009community) Traag, V.A.; Bruggeman, J. (2009) Community Detection in Networks with Positive and Negative Links. *Physical Review E*, 80(3), 036115. doi:10.1103/PhysRevE.80.036115
 
 ## Spinglass {#spinglass}
+
+**Not established for every form.** `spinglass_quality`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool. `spinglass_energy`, `spinglass_energy_simple`: the value is one random run of a single tool, which no other run repeats.
 
 Measure id: `spinglass`. Original family: Communities.
 
 **Definition.** Spinglass communities of a connected network by simulated annealing of a Potts Hamiltonian (Reichardt and Bornholdt).
 
+<p><strong>What is computed.</strong> The communities of a connected network from simulated annealing of the Potts Hamiltonian; \(q\) bounds the number of communities.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: a documented difference that no other side can judge. <a href="#why-spinglass-igraph">details</a></td><td><code>cluster_spinglass</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: listed in the tool's public API listing; no comparison set up for this measure yet. <a href="#why-spinglass-pyigraph">details</a></td><td><code>community_spinglass</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>nothing else</td><td>Wrong on some inputs: cluster_spinglass reports a modularity that is not that of its partition (F400). <a href="#why-spinglass-igraph">details</a></td><td><code>cluster_spinglass</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-spinglass-pyigraph">details</a> Before comparing, our script takes a step (<code>spinglass_energy_of_partition</code>): the energy computed as -(m Q + sum of k^2 / 4m). igraph (Python) itself returns the modularity Q of the partition, not its energy.</td><td><code>community_spinglass</code></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>igraph (R): <code>spinglass_quality</code></li>
+<li>igraph (Python): <code>spinglass_energy</code>, <code>spinglass_energy_of_partition</code>, <code>spinglass_energy_simple</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-spinglass-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for igraph (R): the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on single\_node/spinglass\_quality, and no other side judges it there; no other tool or definition oracle has a value on complete6/spinglass\_quality, davis\_twomode/spinglass\_quality, florentine/spinglass\_quality, gnp\_und\_dense/spinglass\_quality, karate/spinglass\_quality, kite/spinglass\_quality and 9 more.
-- <a id="why-spinglass-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: community\_spinglass.
+- <a id="why-spinglass-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> igraph (R) gives a wrong result on some inputs. cluster\_spinglass reports a modularity that is not that of its partition (F400). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F400](../../findings.html#f400). **State by the comparisons alone** (not judged): igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, karate and 13 more.
+- <a id="why-spinglass-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, davis\_twomode, florentine, gnp\_und\_dense, karate, les\_miserables and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, karate, les\_miserables and 10 more. It agrees on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, karate and 13 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -59,9 +71,13 @@ Measure id: `spinglass`. Original family: Communities.
 
 **Harness files:** [harness/manifest/communities.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/communities.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>spinglass_quality</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_communities.R">r_communities.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/spinglass_quality.csv">karate</a></td></tr></tbody></table></div>
+
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f038">F038</a></td><td>igraph (R)</td><td>convention</td><td>Spinglass reads the network as simple</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f038">F038</a></td><td>igraph (R)</td><td>convention</td><td>Spinglass counts parallel edges once</td></tr><tr><td><a href="../../findings.html#f400">F400</a></td><td>igraph (R)</td><td>defect</td><td>cluster_spinglass reports a modularity that is not that of its partition</td></tr></tbody></table></div>
 
 **References:** [reichardt2006statistical](../../references.html#reichardt2006statistical), [traag2009community](../../references.html#traag2009community)
 

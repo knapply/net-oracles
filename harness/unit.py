@@ -21,8 +21,11 @@ tool has no answer on that input (undefined_on, undefined_when, only_on) and as
 that the manifest does not record yet or an error of the script that looks like
 one (a wrong parameter name, a changed signature); with NETORACLES_UNDECLARED=fail
 in the environment (the hosted oracle jobs: scripts/oracle_jobs.py run --no-skips)
-it fails the run after every cell was tried. Any other exception is an error and ends
-the run. A unit must not depend on which cells ran before it. TIME_LIMIT (seconds), when the
+it fails the run after every cell was tried. It may raise unit.Declined(reason) where it would return
+None, to say why the script itself has no value there (a size limit, an input outside the definition):
+nothing is written, the reason is printed, and the run does not fail. Any other exception is an error of that cell alone:
+it is printed (`error: ENTRY on FIXTURE: ...`, the traceback on stderr), the other cells run, and
+the run fails at its end; the hard limit (TimeoutError) ends it at once. A unit must not depend on which cells ran before it. TIME_LIMIT (seconds), when the
 unit names one, is a hard limit on the whole loop.
 
 A tool that is a batch program (a compiled or JVM driver that reads fixture
@@ -55,6 +58,7 @@ import re
 import signal
 import sys
 import tempfile
+import traceback
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -68,6 +72,26 @@ ORACLE_RE = re.compile(r"^ORACLE\s*=\s*[\"']([A-Za-z0-9_.-]+)[\"']", re.M)
 
 class Refused(Exception):
     """The tool rejects this input: no value, and the reason why."""
+
+
+class Declined(Exception):
+    """The script has no value on this input, and says why: as `return None`, with its reason."""
+
+
+def nothing(why: str) -> None:
+    """The None of a function that has no value to give, with its reason. Where the cell then has none either, `answer`
+    declines it for the last reason given: so a helper says why, and those that call it need not."""
+    WHY.append(why)
+
+
+WHY: list[str] = []
+
+
+def within(n: int, limit: int, what: str = "nodes") -> None:
+    """Declines an input of more than `limit` nodes. Every script says its size limits by this one
+    sentence, which fuzz/known/stops.tsv lists with the number."""
+    if n > limit:
+        raise Declined(f"more than {limit} {what}")
 
 
 def manifest_of(mod) -> dict:
@@ -87,7 +111,21 @@ def declared_undefined(ospec: dict, fx) -> bool:
     """Whether the manifest declares that the oracle has no answer on this fixture."""
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     return (fx.name in ospec.get("undefined_on", []) or bool(tags & set(ospec.get("undefined_when", [])))
-            or ("only_on" in ospec and fx.name not in ospec["only_on"]))
+            or common.elsewhere(ospec, fx))
+
+
+def sample_params(spec: dict, fx) -> dict:
+    """The params of a seed-sample entry as its oracle draws them on this fixture: `seeds` is the
+    number of lines to write. On a fixture of the committed corpus that is the entry's reference
+    sample (seeds 0..seeds-1) followed by `randomized.screen_blocks` further blocks of as many
+    seeds each: fresh draws no verdict is read from, on which every pair of reference tools is
+    screened before it is admitted as one law (harness/randomized.md, "The screen"). A generated
+    graph (the fuzz lane) or a sized one has no screen: the reference sample only."""
+    e = dict(spec["params"])
+    extra = int((spec.get("randomized") or {}).get("screen_blocks", 0))
+    if extra and (HERE / "fixtures" / fx.name / "meta.json").exists():
+        e["seeds"] = int(e["seeds"]) * (1 + extra)
+    return e
 
 
 def golden_text(rows) -> str:
@@ -103,6 +141,62 @@ def golden_text(rows) -> str:
             common.GOLDEN = keep
 
 
+CELL_ERROR = re.compile(r"^  error: (\S+) on (\S+): (.*)$")
+CELL_ERRORS = "cell(s) ended in an error"
+# A cell without a value whose reason the script gives (fuzz/run.py reads these lines). The R scripts, which
+# run several tools, name the tool in brackets (oracles/r_lib/declared.R refused_line).
+CELL_DECLINED = re.compile(r"^  (declined|refused)(?: \((?:un)?declared\)| \[(\S+)\])?: (\S+) on (\S+): (.*)$")
+
+
+def skip_cells() -> set[str]:
+    """`ORACLE ENTRY FIXTURE` of the cells this run leaves out: the lines of the file NETORACLES_SKIP_CELLS
+    names. fuzz/run.py starts a script again without the cell that ran into its time limit."""
+    p = os.environ.get("NETORACLES_SKIP_CELLS")
+    return set(Path(p).read_text().splitlines()) if p else set()
+
+
+def starting(cell: str) -> None:
+    """The cell is appended to the file NETORACLES_PROGRESS names before it runs, so that whoever stops
+    the script knows at which cell it was."""
+    p = os.environ.get("NETORACLES_PROGRESS")
+    if p:
+        with open(p, "a") as f:
+            f.write(cell + "\n")
+
+
+def error_line(variant: str, name: str, exc: BaseException) -> str:
+    """The line of a cell that raised, as CELL_ERROR reads it."""
+    said = " ".join(str(exc).split())
+    if len(said) > 300:         # both ends: a tool may print its whole input before it says what is wrong
+        said = said[:195] + " ... " + said[-100:]
+    return f"  error: {variant} on {name}: {type(exc).__name__}: {said}"
+
+
+def answer(mod, variant: str, spec: dict, fx):
+    """mod.cell(variant, spec, fx). A definition may step from node to node by calling itself, as deep as the longest path
+    of the network, which Python stops at 1000 calls: it gets room for the network at hand. A tool runs under Python's own
+    limit, as it does for its users. A cell that has nothing is declined for the reason given (nothing), and on
+    the network without nodes for that: there a definition may also ask for a least element, a mean or a node that is not there."""
+    WHY.clear()
+    before = sys.getrecursionlimit()
+    if mod.ORACLE == "definition":
+        sys.setrecursionlimit(max(before, CALLS + CALLS_PER_NODE * fx.n))
+    try:
+        rows = mod.cell(variant, spec, fx)
+    except (ArithmeticError, IndexError, TypeError, ValueError):
+        if fx.n or mod.ORACLE != "definition":
+            raise
+        rows = None
+    finally:
+        sys.setrecursionlimit(before)
+    if rows is None and (fx.n == 0 or WHY):
+        raise Declined(WHY[-1] if fx.n else "no nodes")
+    return rows
+
+
+CALLS, CALLS_PER_NODE = 10_000, 10
+
+
 def _alarm(signum, frame):
     raise TimeoutError("the unit ran over its hard limit (TIME_LIMIT seconds)")
 
@@ -112,43 +206,68 @@ def emit(mod) -> int:
     manifest order. common.applies is asked just before a cell and common.write_values called just
     after it, which is what the sized driver times. A cell the manifest declares undefined on one of
     the real small networks is not run (common.declared_skip: there the computation can fail or not
-    end, and the declaration carries the reason); on the older fixtures every cell runs."""
+    end, and the declaration carries the reason); on the older fixtures every cell runs. With
+    NETORACLES_SKIP_DECLARED in the environment (the fuzz lane, whose triage reads no value there) no
+    declared cell runs on any graph."""
     oracle = mod.ORACLE
     limit = getattr(mod, "TIME_LIMIT", None)
     if limit and hasattr(signal, "SIGALRM"):
         signal.signal(signal.SIGALRM, _alarm)
         signal.alarm(int(limit))
     manifest = manifest_of(mod)
-    wrote, declined, skipped, refused = 0, 0, 0, []
+    skip_all = bool(os.environ.get("NETORACLES_SKIP_DECLARED"))
+    wrote, declined, skipped, refused, errors, why_not = 0, 0, 0, [], 0, []
+    left_out = skip_cells()
     for name in common.fixture_names():
         fx = common.load_fixture(name)
         for variant, spec in manifest.items():
             if oracle not in spec["oracles"] or not common.applies(spec, fx):
                 continue
-            if common.declared_skip(spec, oracle, fx):
+            if common.declared_skip(spec, oracle, fx) or skip_all and declared_undefined(spec["oracles"][oracle] or {}, fx):
                 skipped += 1
                 continue
+            if f"{oracle} {variant} {name}" in left_out:
+                continue
+            starting(f"{oracle} {variant} {name}")
             try:
-                rows = mod.cell(variant, spec, fx)
+                rows = answer(mod, variant, spec, fx)
             except Refused as exc:
                 how = "declared" if declared_undefined(spec["oracles"][oracle], fx) else "undeclared"
                 refused.append((variant, name, how, str(exc)[:200]))
+                continue
+            except Declined as exc:
+                declined += 1
+                why_not.append((variant, name, " ".join(str(exc).split())[:200]))
+                continue
+            except TimeoutError:
+                raise
+            except Exception as exc:      # noqa: BLE001 (whatever the tool or the script raised)
+                errors += 1
+                traceback.print_exc()
+                print(error_line(variant, name, exc), flush=True)
                 continue
             if rows is None:
                 declined += 1
                 continue
             common.write_values(oracle, name, variant, rows)
             wrote += 1
+    starting("")            # past the last cell
     version = mod.version()
     common.write_version(oracle, version)
     label = getattr(mod, "AREA", None)
     label = "" if label is None else f" ({label if isinstance(label, str) else ', '.join(label)})"
     print(f"{version}{label}: wrote {wrote} golden files, {declined} cells without a value, "
-          f"{len(refused)} refused, {skipped} declared undefined on the real small networks (not run)")
+          f"{len(refused)} refused, {skipped} declared undefined "
+          f"{'here' if skip_all else 'on the real small networks'} (not run)")
     for variant, name, how, why in refused:
         print(f"  refused ({how}): {variant} on {name}: {why}")
+    for variant, name, why in why_not:
+        print(f"  declined: {variant} on {name}: {why}")
     if hasattr(mod, "finish"):
         mod.finish()
+    if errors:
+        print(f"{oracle}: {errors} {CELL_ERRORS}")
+        return 1
     undeclared = sum(1 for r in refused if r[2] == "undeclared")
     if undeclared and os.environ.get("NETORACLES_UNDECLARED") == "fail":
         print(f"{oracle}: {undeclared} refusal(s) the manifest does not declare (undefined_on, undefined_when "
@@ -196,8 +315,25 @@ def emit_batch(mod) -> int:
     return 0
 
 
+def refused_arguments(doc: str | None, args: list[str]) -> int | None:
+    """An oracle script takes no arguments (its settings are environment variables) and writes reference
+    outputs as soon as it runs. So an argument stops it before it writes: `-h` and `--help` print what the script is, any
+    other is refused with status 2. None when there is none. oracles/r_lib/declared.R does the same for the R scripts."""
+    if not args:
+        return None
+    if args in (["-h"], ["--help"]):
+        print((doc or "").strip() + "\n\nRun without arguments, it writes its reference outputs.")
+        return 0
+    print(f"unknown argument {' '.join(args)}: an oracle script takes none; run without, it writes its reference outputs. "
+          "Nothing was written.", file=sys.stderr)
+    return 2
+
+
 def main(name: str) -> int:
     mod = sys.modules[name]
+    stop = refused_arguments(mod.__doc__, sys.argv[1:])
+    if stop is not None:
+        return stop
     return emit_batch(mod) if hasattr(mod, "batch") else emit(mod)
 
 

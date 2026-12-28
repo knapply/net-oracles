@@ -20,21 +20,16 @@ degree_all:
     igraph:
       call: "igraph::degree(g, mode = 'all', loops = TRUE)"
     sna:
-      call: "sna::degree(m, gmode, cmode = 'freeman' | 'indegree' for graphs)"
-      differs_when: [loops, multi_edges]
+      call: "sna::degree(M, gmode, cmode = 'freeman' | 'indegree' for graphs)"
+      expect: [{same_as: definition/degree_all_noloops}]
+      differs_when: [loops]
       reason: >-
-        sna works on adjacency matrices, so parallel edges collapse to one,
-        and it ignores the diagonal by default (diag = FALSE).
+        sna ignores the diagonal by default (diag = FALSE). The definition evaluated on that
+        reading is the entry degree_all_noloops.
     pyigraph:
       call: "python-igraph: g.degree(mode=\"all\", loops=True)"
     networkit:
-      call: "G.degree(v) (undirected) or G.degreeIn(v) + G.degreeOut(v), fixture edges added one by one"
-      undefined_on: [multi_loops_und]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+      call: "G.weightedDegree(v, countSelfLoopsTwice = True) on the unweighted graph (undirected; G.degree(v) counts a self-loop once) or G.degreeIn(v) + G.degreeOut(v), fixture edges added one by one"
     published:
       call: 'degree column of the table (kite: Krackhardt 1990; karate: Zachary 1977; Florentine:
         Padgett and Ansell 1993)'
@@ -42,6 +37,10 @@ degree_all:
       partial: true
       tolerance: {rel: 0, abs: 0}
       undefined_reason: the literature tables cover only the classic networks
+    graphtool:
+      call: >-
+        g.get_total_degrees(vs) on the multigraph (an undirected loop adds 2)
+        (graphtool_core_oracle.py)
 
 degree_all_noloops:
   params: {fn: degree, mode: all, loops: false}
@@ -53,31 +52,25 @@ degree_all_noloops:
     igraph:
       call: "igraph::degree(g, mode = 'all', loops = FALSE)"
     sna:
-      call: "sna::degree(m, gmode, diag = FALSE)"
-      differs_when: [multi_edges]
-      reason: sna works on adjacency matrices, so parallel edges collapse to one.
+      call: "sna::degree(M, gmode, diag = FALSE)"
     pyigraph:
       call: "python-igraph: g.degree(mode=\"all\", loops=False)"
     networkit:
-      call: "G.removeSelfLoops(); G.degree(v) or G.degreeIn(v) + G.degreeOut(v)"
-      undefined_on: [multi_loops_und]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+      call: "G.removeSelfLoops(); G.weightedDegree(v) on the unweighted graph or G.degreeIn(v) + G.degreeOut(v)"
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_und / degrees_dir (in +
         out), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      differs_on:
-      - multi_loops_dir
-      - multi_loops_und
-      - real_small_go_slim
+      expect: [{same_as: definition/degree_all_noloops_as_bct}, {instead: [0]}]
+      differs_when: [multi_edges, null_graph]
       reason: >-
-        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the
-        driver keeps one arc per ordered pair and drops loops, while the candidate counts every
-        edge. Measured on go_slim (parallel arcs): one arc per ordered pair gives BCT's values
-        exactly.
+        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
+        edges: the driver keeps one arc per ordered pair and drops loops, while the definition
+          counts every edge. Measured on go_slim (parallel arcs): one arc per ordered pair gives
+          BCT's values exactly. On a network without nodes degrees_und gives one 0, the column sums of the
+          empty matrix, where there is no node to have a degree.
+    graphtool:
+      call: "g.get_total_degrees(vs) on GraphView(g, efilt = not a loop)
+        (graphtool_core_oracle.py)"
 
 degree_out:
   params: {fn: degree, mode: out, loops: true}
@@ -93,9 +86,11 @@ degree_out:
     igraph:
       call: "igraph::degree(g, mode = 'out', loops = TRUE)"
     sna:
-      call: "sna::degree(m, cmode = 'outdegree')"
-      differs_when: [loops, multi_edges]
-      reason: sna collapses parallel edges and ignores the diagonal by default.
+      call: "sna::degree(M, cmode = 'outdegree')"
+      expect: [{same_as: definition/degree_out_as_sna}]
+      differs_when: [loops]
+      reason: >-
+        sna ignores the diagonal by default (diag = FALSE).
     pyigraph:
       call: "python-igraph: g.degree(mode=\"out\", loops=True)"
     networkit:
@@ -103,16 +98,16 @@ degree_out:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_dir, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      differs_on:
-      - multi_loops_dir
-      - real_small_bea_use71
-      - real_small_go_slim
-      - real_small_state_migration
+      expect: [{same_as: definition/degree_out_as_bct}]
+      differs_when: [loops, multi_edges]
       reason: >-
-        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the
-        driver keeps one arc per ordered pair and drops loops, while the candidate counts every
-        edge. Measured on the real networks listed (loops of bea_use71 and state_migration, parallel
-        arcs of go_slim): one arc per ordered pair without loops gives BCT's values exactly.
+        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
+        edges: the driver keeps one arc per ordered pair and drops loops, while the definition
+          counts every edge. Measured on the real networks listed (loops of bea_use71 and
+          state_migration, parallel arcs of go_slim): one arc per ordered pair without loops gives
+          BCT's values exactly.
+    graphtool:
+      call: "g.get_out_degrees(vs) (graphtool_core_oracle.py)"
 
 degree_in:
   params: {fn: degree, mode: in, loops: true}
@@ -128,9 +123,11 @@ degree_in:
     igraph:
       call: "igraph::degree(g, mode = 'in', loops = TRUE)"
     sna:
-      call: "sna::degree(m, cmode = 'indegree')"
-      differs_when: [loops, multi_edges]
-      reason: sna collapses parallel edges and ignores the diagonal by default.
+      call: "sna::degree(M, cmode = 'indegree')"
+      expect: [{same_as: definition/degree_in_as_sna}]
+      differs_when: [loops]
+      reason: >-
+        sna ignores the diagonal by default (diag = FALSE).
     pyigraph:
       call: "python-igraph: g.degree(mode=\"in\", loops=True)"
     networkit:
@@ -138,22 +135,23 @@ degree_in:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_dir, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      differs_on:
-      - multi_loops_dir
-      - real_small_bea_use71
-      - real_small_go_slim
-      - real_small_state_migration
+      expect: [{same_as: definition/degree_in_as_bct}]
+      differs_when: [loops, multi_edges]
       reason: >-
-        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the
-        driver keeps one arc per ordered pair and drops loops, while the candidate counts every
-        edge. Measured on the real networks listed (loops of bea_use71 and state_migration, parallel
-        arcs of go_slim): one arc per ordered pair without loops gives BCT's values exactly.
+        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
+        edges: the driver keeps one arc per ordered pair and drops loops, while the definition
+          counts every edge. Measured on the real networks listed (loops of bea_use71 and
+          state_migration, parallel arcs of go_slim): one arc per ordered pair without loops gives
+          BCT's values exactly.
+    graphtool:
+      call: "g.get_in_degrees(vs) (graphtool_core_oracle.py)"
 
 strength_all:
   params: {fn: strength, mode: all, loops: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: 1
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: WeightedDegree.execute(graphModel), node column 'weighted degree' (oracles/system/gephi/Oracle.java)"
@@ -165,19 +163,23 @@ strength_all:
       call: "python-igraph: g.strength(mode=\"all\", loops=True, weights=w)"
     tnet:
       call: "tnet::degree_w(net, measure = 'output') (out + in when directed), loops dropped, parallel edges summed"
+      expect: [{same_as: definition/strength_all_as_tnet}]
       differs_when: [loops, isolates, zero_weights]
       reason: >-
-        tnet drops self-loops from the strength (two nodes, one edge and a
-        loop at a node, all of weight 1: tnet 1, where the candidate counts an
-        undirected loop at both ends, 3), and reports NaN for a node without
-        ties (the candidate 0), which includes a node whose only ties have
-        weight 0 (tnet drops zero-weight ties, so the node has none left).
+        tnet drops self-loops from the strength (two nodes, one edge and a loop at a node, all of
+        weight 1: tnet 1, where igraph, NetworkX and Gephi count an undirected loop at both ends, 3)
+        and ties of weight 0. It lists the nodes 1 to the largest number in a tie that is left: a
+        node without a tie has 0 there, an empty sum, and the nodes after the last have no row, no
+        value (nan). tnet accepts no negative weight, so a strength without its loops is never the
+        larger.
       undefined_when: [negative_weights]
       undefined_reason: >-
         tnet refuses an edge list with a negative weight ('There are negative weights in the
         edgelist', bea_use71 and senate_month).
     networkit:
       call: "G.weightedDegree(v, countSelfLoopsTwice = True); directed: G.weightedDegree(v) + G.weightedDegreeIn(v)"
+    graphtool:
+      call: "g.get_total_degrees(vs, eweight = g.ep.weight) (graphtool_core_oracle.py)"
 
 betweenness:
   params: {fn: betweenness, weighted: false, normalized: false}
@@ -190,43 +192,48 @@ betweenness:
       call: "direct evaluation of the definition (core_definition_oracle.py)"
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False)"
+      expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: >-
-        NetworkX traverses neighbor sets, so parallel edges count as a single
-        shortest path. igraph and this candidate count each parallel edge as a
-        distinct path.
+        NetworkX traverses neighbor sets, so parallel edges count as a single shortest path.
+        igraph and the definition count each parallel edge as a distinct path.
     igraph:
       call: "igraph::betweenness(g, weights = NA, normalized = FALSE)"
     sna:
       call: "sna::betweenness(m, gmode, cmode = 'directed' | 'undirected')"
+      expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: sna works on adjacency matrices, so parallel edges collapse to one.
     pyigraph:
       call: "python-igraph: gu.betweenness(directed=d)"
     netrankr:
-      call: "aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum')"
+      call: >-
+        aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum') / 2: netrankr sums over
+        ordered pairs, the halving to unordered pairs is our script's
       undefined_when: [directed]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple (the
+        netrankr reads the network as undirected and unweighted (the
         oracle writes nothing for a directed fixture) and has no value for a
         single node.
-      differs_when: [multi_edges, loops]
-      reason: >-
-        netrankr reads the simple undirected graph (parallel edges collapsed,
-        loops dropped), while the candidate counts parallel edges as distinct
-        shortest paths. The oracle halves netrankr's sum over ordered pairs.
     networkit:
-      call: "nk.centrality.Betweenness(G, normalized = False)"
+      call: >-
+        nk.centrality.Betweenness(G, normalized = False), halved when
+        undirected (NetworKit counts each unordered pair of ends twice)
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        On a graph without nodes NetworKit stops the process ("node not in the graph").
     rustworkx:
       call: "rx.betweenness_centrality(G, normalized = False) on a multigraph"
     bctpy:
-      call: "bct.betweenness_bin(A binary, no diagonal)"
+      call: >-
+        bct.betweenness_bin(A binary, no diagonal), halved when undirected
+        (BCT counts each unordered pair of ends twice)
+      expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: >-
-        BCT works on a connection matrix, so parallel edges collapse to one tie
-        (one shortest path per pair of neighbours); the candidate counts each
-        edge.
+        BCT works on a connection matrix, so parallel edges collapse to one tie (one
+        shortest path per pair of neighbours); the definition counts each edge.
     jgrapht:
       call: 'JGraphT 1.5.2: new BetweennessCentrality<>(g, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
     boost:
@@ -234,15 +241,15 @@ betweenness:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      differs_on:
-      - multi_loops_dir
-      differs_when:
-      - undirected
+      expect: [{same_as: definition/betweenness_as_bct}]
+      differs_when: [undirected, multi_edges]
       reason: 'BCT''s betweenness_bin counts ordered pairs, so an undirected network''s value
-        is exactly twice the candidate''s (checked on every undirected network with a nonzero value);
+        is exactly twice the definition''s (checked on every undirected network with a nonzero value);
         a BCT call takes a binary adjacency matrix, which cannot carry loops or parallel edges:
-        the driver keeps one arc per ordered pair and drops loops, while the candidate counts every
+        the driver keeps one arc per ordered pair and drops loops, while the definition counts every
         edge (multi_loops_dir).'
+    graphtool:
+      call: "gt.betweenness(g, norm = False)[0] (graphtool_core_oracle.py)"
 
 betweenness_normalized:
   non_numbers: [nan, NA]
@@ -252,29 +259,31 @@ betweenness_normalized:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true)), node column 'betweenesscentrality' (oracles/system/gephi/Oracle.java)"
-      differs_when: [edge_case]
-      reason: "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); this candidate, like NetworkX, returns 0, since no node can lie between two others."
     definition:
-      call: "direct evaluation of the definition (core_definition_oracle.py)"
+      call: >-
+        direct evaluation of the definition (core_definition_oracle.py); no value below three nodes,
+        where the constant (n - 1)(n - 2) is 0
     networkx:
       call: "nx.betweenness_centrality(G, normalized = True)"
-      differs_when: [multi_edges]
-      reason: NetworkX counts parallel edges as a single shortest path.
+      expect: [{same_as: definition/betweenness_normalized_as_networkx}]
+      differs_when: [multi_edges, one_node, two_nodes]
+      reason: >-
+        NetworkX counts parallel edges as a single shortest path. Below three nodes there is no pair
+        of other nodes and the constant (n - 1)(n - 2) is 0: 0 / 0, no value. NetworkX writes 0.
     igraph:
       call: "igraph::betweenness(g, weights = NA, normalized = TRUE)"
-      differs_when: [edge_case]
-      reason: >-
-        With fewer than three nodes the normalizing constant (n-1)(n-2) is
-        zero. igraph returns NaN; this candidate, like NetworkX, returns 0,
-        since no node can lie between two others.
     networkit:
       call: "nk.centrality.Betweenness(G, normalized = True)"
-      undefined_on: [pair, single_node]
+      undefined_when: [null_graph]
       undefined_reason: >-
-        Normalized betweenness divides by (n - 1)(n - 2), which is 0 on fewer than three nodes; the
-        script writes no value there.
+        On a graph without nodes NetworKit stops the process ("node not in the graph").
     rustworkx:
       call: "rx.betweenness_centrality(G, normalized = True) on a multigraph"
+      expect: [{values: [0]}]
+      differs_when: [one_node, two_nodes]
+      reason: >-
+        Below three nodes there is no pair of other nodes and the constant (n - 1)(n - 2) is 0: 0 /
+        0, no value. rustworkx writes 0.
     published:
       call: normalized betweenness as printed (Krackhardt 1990 Table; Zachary karate as tabulated
         by Brandes 2001 and Newman 2010; Florentine as in Jackson 2008)
@@ -286,34 +295,31 @@ betweenness_normalized:
       undefined_reason: the literature tables cover only the classic networks
     jgrapht:
       call: 'JGraphT 1.5.2: new BetweennessCentrality<>(g, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      expect: [{scale: 0.5}, {values: [0]}]
       differs_when:
       - undirected
-      reason: 'JGraphT normalizes the undirected betweenness by (n-1)(n-2) rather than (n-1)(n-2)/2:
-        every nonzero value on all 16 undirected networks with at least three nodes is exactly
-        half the candidate''s (raw betweenness agrees).'
+      - one_node
+      - two_nodes
+      reason: >-
+        JGraphT normalizes the undirected betweenness by (n-1)(n-2) rather than (n-1)(n-2)/2: every
+        nonzero value on all 16 undirected networks with at least three nodes is exactly half the
+        definition's (raw betweenness agrees). Below three nodes there is no pair of other nodes and
+        the constant (n - 1)(n - 2) is 0: 0 / 0, no value. JGraphT writes 0.
     boost:
       call: Boost Graph Library brandes_betweenness_centrality + relative_betweenness_centrality
         (oracles/system/boost/oracle.cpp)
-      differs_on:
-      - cycle7_dir
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - single_node
-      - weighted_dir
+      expect: [{scale: 2}]
+      differs_when: [directed]
       reason: >-
-        relative_betweenness_centrality gives exactly twice the candidate's normalized value on
-        every directed network (checked on all six directed networks with at least three nodes), and
-        0/0 = NaN where n < 3 (pair, single_node); undirected networks agree. Measured on the real
-        networks listed: exactly twice Gephi's value, which is the candidate's, on every node.
+        relative_betweenness_centrality divides the scores by (n - 1)(n - 2) / 2 whether or not the
+        network is directed, so a directed network's value is exactly twice the definition's.
+    graphtool:
+      call: "gt.betweenness(g, norm = True)[0] (graphtool_core_oracle.py)"
+      expect: [{values: [0]}]
+      differs_when: [one_node, two_nodes]
+      reason: >-
+        Below three nodes there is no pair of other nodes and the constant (n - 1)(n - 2) is 0: 0 /
+        0, no value. graph-tool writes 0.
 
 betweenness_weighted:
   params: {fn: betweenness, weighted: true, normalized: false}
@@ -322,157 +328,145 @@ betweenness_weighted:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "direct evaluation of the definition (core_definition_oracle.py)"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
+      call: "direct evaluation of the definition, the shortest paths listed one by one where a length is 0 (core_definition_oracle.py)"
+      undefined_on: [real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
-      differs_when: [zero_weights]
-      reason: >-
-        O7: shortest paths through an edge of length 0: the definition oracle's
-        distance test puts a node on shortest paths it is not on (a node joined to the
-        source by an edge of weight 0 lies at distance d(s, t) along a detour that is
-        not a simple path), so even a tree gets wrong values (fuzz.md).
+        A shortest path visits no node twice (a convention of this catalogue: the sources take
+        lengths above 0, or none), so wherever there is a distance the paths are finitely many, and
+        they are listed one by one where a length is 0 or below. On state_migration (254 arcs of
+        length 0 among 52 nodes) they are more than can be listed (2 million steps), so no value is
+        written. The tag negative_cycle is computed from the network: a walk can go round a cycle of
+        negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance. A length below
+        0 on no such cycle leaves every distance defined: bea_use71 (one arc of -156, 118 of length
+        0) has its value.
     networkx:
       differs_when: [multi_edges, zero_weights]
       reason: >-
-        NetworkX counts one shortest path per neighbour pair, so parallel edges of equal weight
-        do not multiply the path count; the candidate, igraph and NetworKit count each edge as a
-        path (checked: 0->1 twice, 1->2, 0->3, 3->2, all weights 1, gives 2/3 and 1/3 for nodes
-        1 and 3 in the candidate, 1/2 and 1/2 in NetworkX). O7: shortest paths through an edge of length 0: NetworkX counts paths at tied distances, so the two ends of the edge are each other's predecessors and a node is credited with paths it is not on (fuzz.md).
+        NetworkX counts one shortest path per neighbour pair, so parallel edges of equal
+        weight do not multiply the path count; the definition, igraph and NetworKit count
+        each edge as a path (checked: 0->1 twice, 1->2, 0->3, 3->2, all weights 1, gives 2/3
+        and 1/3 for nodes 1 and 3 by the definition, 1/2 and 1/2 in NetworkX). O7: shortest
+        paths through an edge of length 0: NetworkX counts paths at tied distances, so the
+        two ends of the edge are each other's predecessors and a node is credited with paths
+        it is not on (fuzz.md).
       call: "nx.betweenness_centrality(G, weight = 'weight', normalized = False)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156
+        on no negative cycle, where the definition has a value, and NetworkX returns another one
+        without a warning (measured, NetworkX 3.7: it differs at 39 of the 71 nodes). The tag
+        negative_weights declares it on every input with a length below 0. On senate_month and
+        state_migration the definition writes no value (see there).
     igraph:
       call: "igraph::betweenness(g, weights = E(g)$weight, normalized = FALSE)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        igraph takes lengths above 0 only, as its documentation says, and refuses others ('Weight
+        vector must be positive'): a limitation on bea_use71 (one arc of -156, 118 of length 0),
+        where the definition has a value. The tag negative_weights declares it on every input with a
+        length below 0. On senate_month and state_migration the definition writes no value (see
+        there).
     pyigraph:
       call: "python-igraph: g.betweenness(directed=d, weights=w)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        igraph takes lengths above 0 only, as its documentation says, and refuses others ('Weight
+        vector must be positive'): a limitation on bea_use71 (one arc of -156, 118 of length 0),
+        where the definition has a value. The tag negative_weights declares it on every input with a
+        length below 0. On senate_month and state_migration the definition writes no value (see
+        there).
     networkit:
-      call: "nk.centrality.Betweenness(G_weighted, normalized = False)"
+      call: >-
+        nk.centrality.Betweenness(G_weighted, normalized = False), halved
+        when undirected (NetworKit counts each unordered pair of ends twice)
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        NetworKit's search is Dijkstra's, which needs lengths of 0 or more; the class says nothing
+        of it and does not check (finding F434): on bea_use71 (one arc of -156 on no negative
+        cycle), where the definition has a value, it differs at 39 of the 71 nodes (measured,
+        NetworKit 11.3). The tag negative_weights declares it on every input with a length below 0.
+        On senate_month and state_migration the definition writes no value (see there).
       differs_when: [zero_weights]
+      differs_on: [real_mid_activsg2000]
       reason: >-
-        O7: shortest paths through an edge of length 0: the tool counts paths at tied
-        distances, so the two ends of the edge are each other's predecessors and a
-        node is credited with paths it is not on (fuzz.md).
+        O7: shortest paths through an edge of length 0: the tool counts paths at tied distances, so
+        the two ends of the edge are each other's predecessors and a node is credited with paths it
+        is not on (fuzz.md). On activsg2000 NetworKit compares path lengths as floating-point sums,
+        so paths of equal decimal length (weights with up to five decimals) added in another order
+        do not tie: 16,870.5294 at one node, where path counting in exact integer lengths gives
+        16,870.0588, as igraph does.
     bctpy:
-      call: "bct.betweenness_wei(L), L = shortest parallel edge as length"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
-      undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
-      differs_when: [multi_edges]
+      call: >-
+        bct.betweenness_wei(L), L = shortest parallel edge as length, halved
+        when undirected (BCT counts each unordered pair of ends twice)
+      expect: [{same_as: definition/betweenness_weighted_as_bctpy}]
+      differs_when: [multi_edges, zero_weights]
       reason: >-
-        BCT works on a connection matrix, so parallel edges collapse to one tie
-        (the shortest one); the candidate counts each edge.
+        BCT works on a connection matrix, so parallel edges collapse to one tie (the shortest one),
+        where the definition counts each edge, and a length of 0 is no connection.
+      undefined_when: [negative_weights]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        BCT's search is Dijkstra's, which needs lengths of 0 or more, and betweenness_wei does not
+        check them (finding F435): on bea_use71 (one arc of -156 on no negative cycle), where the
+        definition has a value, bctpy differs at 48 of the 71 nodes (measured, bctpy 0.6.1; BCT also
+        reads a length of 0 as no connection). The tag negative_weights declares it on every input
+        with a length below 0. On senate_month and state_migration the definition writes no value
+        (see there).
     jgrapht:
       call: 'JGraphT 1.5.2: new BetweennessCentrality<>(g_weighted, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      undefined_when: [negative_weights, zero_weights]
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        JGraphT's search is Dijkstra's, which needs lengths of 0 or more, and it counts the paths by
+        adding up those of the nodes before, which with lengths of 0 counts walks (tag
+        zero_weights): bea_use71 (one arc of -156, 118 of length 0), where the definition has a
+        value, is outside what it can answer. On senate_month and state_migration the definition
+        writes no value (see there).
     boost:
       call: Boost Graph Library brandes_betweenness_centrality(g, weight_map) (oracles/system/boost/oracle.cpp)
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Boost's brandes_betweenness_centrality with a weight map runs Dijkstra's search, which needs
+        lengths of 0 or more: bea_use71 (one arc of -156, 118 of length 0), where the definition has
+        a value, is outside what it can answer. The tag negative_weights declares it on every input
+        with a length below 0. On senate_month and state_migration the definition writes no value
+        (see there).
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_wei (weights as lengths),
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      expect: [{same_as: definition/betweenness_weighted_as_bct}]
+      differs_when: [undirected, multi_edges, zero_weights]
+      reason: >-
+        BCT's betweenness_wei counts ordered pairs, so an undirected network's value is exactly twice
+        the definition's (all five weighted undirected networks with a nonzero value); its matrix of
+        lengths holds one of several parallel edges (the shortest), and a length of 0 is no connection.
       undefined_when: [negative_weights]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
-      differs_when:
-      - undirected
-      reason: BCT's betweenness_wei counts ordered pairs, so an undirected network's value is
-        exactly twice the candidate's (all five weighted undirected networks with a nonzero value).
+        BCT's search is Dijkstra's, which needs lengths of 0 or more, and BCT reads a length of 0 as
+        no connection: bea_use71 (one arc of -156, 118 of length 0), where the definition has a
+        value, is outside what it can answer. The tag negative_weights declares it on every input
+        with a length below 0. On senate_month and state_migration the definition writes no value
+        (see there).
+    graphtool:
+      call: "gt.betweenness(g, weight = g.ep.weight, norm = False)[0] (graphtool_core_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: >-
+        graph-tool refuses lengths below 0 ('edge weights must be non-negative'), a limitation on
+        bea_use71, where the definition has a value. With a length of 0 it does not count the
+        shortest paths of the definition, which visit no node twice (on the fuzz run's graphs it
+        gives 1387.75 against 1388.5 on one edge): the tag zero_weights. On senate_month and
+        state_migration the definition writes no value (see there).
 
 betweenness_weighted_strength:
   params: {fn: betweenness, weighted: true, normalized: false, weights_as: strength}
@@ -485,67 +479,91 @@ betweenness_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0.
     networkx:
-      call: "nx.betweenness_centrality(G, weight = 1/w, normalized = False)"
+      call: >-
+        nx.betweenness_centrality(G, weight = 1/w, normalized = False); an
+        edge of weight 0 is left out of the graph NetworkX is given (length
+        1/0: on no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
-      differs_when: [integer_weights]
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0.
+      expect: [{same_as: definition/betweenness_weighted_strength_as_networkx}]
+      differs_when: [integer_weights, multi_edges]
       reason: >-
         Reciprocals of whole-number weights often give path lengths that tie
         exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating
         point. NetworkX compares lengths exactly and drops one of the tied
-        paths; this candidate (like igraph) compares with a relative tolerance
-        and agrees with the exact-arithmetic definition oracle.
+        paths; igraph compares with a relative tolerance and agrees with
+        the definition oracle, which works in exact arithmetic.
+        Of parallel edges NetworkX keeps one arc, the shortest, so two of the same length are one
+        path, where the definition counts two.
     igraph:
-      call: "igraph::betweenness(g, weights = 1 / E(g)$weight, normalized = FALSE)"
+      call: "igraph::betweenness(g, weights = 1 / E(g)$weight, normalized = FALSE), without the ties of weight 0 (infinitely long)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector
+        must be positive').
     pyigraph:
-      call: "python-igraph: g.betweenness( directed=d, weights=[1 / x for x in g.es[\"weight\"]])"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      call: "python-igraph: g.betweenness( directed=d, weights=[1 / x for x in g.es[\"weight\"]]), without the ties of weight 0 (infinitely long)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the
-        betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses
-        them: 'Weight vector must be positive'). On state_migration: zero weights read as strengths
-        are lengths 1/0, where the script divides by zero. The tag negative_weights declares the
-        same on every input with a negative weight (both small networks that have one are listed),
-        so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector
+        must be positive').
     tnet:
       call: "tnet::betweenness_w(net, directed, alpha = 1)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0.
       differs_when: [isolates, multi_edges]
+      expect: [{property: betweenness_tnet}]
       reason: >-
-        tnet reports NaN for a node without ties (its strength is 0 and the
-        measure divides by it); the candidate reports 0 betweenness. tnet also
-        takes parallel edges as one tie of their summed weight (tnet rejects
-        repeated pairs, so the oracle script sums them), which shortens its
-        paths; the candidate keeps the parallel edges apart, as the definition
-        oracle, NetworkX and igraph do, and the four agree on the multigraph.
+        tnet's table ends at the last node that has a tie of a weight other than 0, so the nodes
+        after it have no value; they lie on no path, so their betweenness is 0, as tnet says of
+        every node without ties before the last (runner/tool_rules.py betweenness_tnet). tnet rejects repeated pairs, so of
+        parallel edges the script hands it the strongest, the shortest at length 1 / w; where
+        two edges of a pair are equally strong that is one path, and the definition oracle,
+        NetworkX and igraph count two.
+    graphtool:
+      call: >-
+        gt.betweenness(g without weight-0 edges, weight = 1 / w, norm = False)[0]
+        (graphtool_core_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. graph-tool refuses the lengths ('edge
+        weights must be non-negative').
+      expect: [{same_as: definition/betweenness_weighted_strength_as_graphtool}]
+      differs_on: [real_small_osm_village, weighted_dir, weighted_und]
+      reason: >-
+        Lengths 1 / w of whole-number weights tie exactly in exact arithmetic (1/3 + 1/6 = 1/2)
+        but not always in floating point; graph-tool, like NetworkX (which it matches on these
+        three), compares path lengths exactly and drops one of the tied paths. Checked: given the
+        integer lengths L / w (L the least common multiple of the weights; betweenness does not
+        change under scaling), graph-tool reproduces the definition oracle on all three (to
+        6e-14).
 
 triad_census:
   non_numbers: [nan]
@@ -560,40 +578,43 @@ triad_census:
       undefined_when: [undirected]
       undefined_reason: >-
         NetworkX's triadic_census accepts only directed graphs.
-      differs_when: [undirected]
-      reason: NetworkX defines the triad census only for directed graphs.
     igraph:
       call: "igraph::triad_census(g)"
       differs_when: [multi_edges]
       reason: >-
-        igraph's triad census does not support multigraphs: parallel edges
-        change its counts. This candidate, sna, and the definition oracle
-        classify each dyad as tied or not, so parallel edges count once.
+        Parallel edges change igraph's counts (F039): where the third node has no tie to either
+        end, two nodes joined by several arcs of one direction count as mutual (102 for 012), and
+        in an undirected network as not joined (003 for 102); every other triad counts them once. sna and the definition oracle classify each dyad as tied or not, so parallel
+        edges count once.
     sna:
       call: "sna::triad.census(m, mode = 'digraph')"
       undefined_when: [undirected]
       undefined_reason: >-
         sna's undirected triad census has four classes, not sixteen, so no
         golden values are written for undirected fixtures.
-      differs_when: [undirected, edge_case]
+      expect: [{values: {is: [nan], at: fewer_than_three_nodes}}]
+      differs_when: [undirected, null_graph, one_node, two_nodes]
       reason: >-
-        sna returns NaN for networks with fewer than three nodes, which have
-        no triads; this candidate returns zero counts. For undirected graphs sna
-        reports only the four undirected triad
-        classes, while igraph and this candidate report all 16 types with every
-        edge treated as mutual.
+        sna returns NaN for networks with fewer than three nodes, which have no triads, so
+        every count is 0. For undirected graphs sna reports only the four undirected triad
+        classes, while igraph and the definition report all 16 types with every edge treated
+        as mutual.
     pyigraph:
       call: "python-igraph: list(g.triad_census()),"
       differs_when: [multi_edges]
       reason: >-
-        igraph's triad census does not support multigraphs: parallel edges
-        change its counts. This candidate, sna, and the definition oracle
-        classify each dyad as tied or not, so parallel edges count once.
+        Parallel edges change igraph's counts (F039): where the third node has no tie to either
+        end, two nodes joined by several arcs of one direction count as mutual (102 for 012), and
+        in an undirected network as not joined (003 for 102); every other triad counts them once. sna and the definition oracle classify each dyad as tied or not, so parallel
+        edges count once.
     ergm:
       call: "summary(nw ~ triadcensus(0:15))"
       undefined_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, pair, path10, real_weights_und, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und,
         real_small_activsg200, real_small_senate_month]
+      undefined_when: [undirected]
       undefined_reason: >-
         The census is computed for directed networks with at least three nodes
         only.
         The two undirected real small networks likewise.
+    graphtool:
+      call: "gt.triad_census(g), the 16 types in Holland-Leinhardt order (graphtool_core_oracle.py)"

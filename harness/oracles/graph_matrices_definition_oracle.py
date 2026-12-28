@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Definition oracle for graph matrices and the Fiedler vector (see
-the candidate's adapter for the encodings).
+"""Definition oracle for graph matrices and the Fiedler vector (encodings:
+manifest/graph_matrices.yaml).
 
 Matrices are built entry by entry from the edge list with exact fractions:
 A[u][v] adds w for every edge (and A[v][u] for undirected edges between
 distinct nodes; an undirected self-loop is one diagonal entry w), the
 Laplacian D - A with D the row sums, the normalized Laplacian
-D^-1/2 (D - A) D^-1/2 (0 for zero degrees), the incidence matrix with a
+D^-1/2 (D - A) D^-1/2 (0 for zero degrees; no value with a negative weight:
+Chung 1997 defines it for weights w(u, v) >= 0, and a negative weighted
+degree has no real square root), the incidence matrix with a
 column per edge (w at both ends, or -w at the source when oriented;
 self-loops empty), the Bethe Hessian (r^2 - 1) I - r A + D with
-r = sum d^2 / sum d - 1 (degrees counting a self-loop twice), and the
+r = sqrt(sum d^2 / sum d - 1) (Le and Levina 2015; degrees counting a self-loop twice), and the
 modularity matrix A - k k'/2m (A - k_out k_in'/m for directed graphs).
 The Fiedler pair comes from NumPy's dense symmetric eigensolver applied to
 the Laplacian of the graph with absolute weights summed over parallel edges
@@ -30,6 +32,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
+from eigen_check import eigen_bound, exact_root, exact_vector  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -62,6 +65,11 @@ def laplacian(fx, weighted, normalized):
     L = [[(d[i] if i == j else 0) - A[i][j] for j in range(n)] for i in range(n)]
     if not normalized:
         return flat(L)
+    if weighted and fx.weighted and any(w < 0 for w in fx.weights):
+        # outside the domain (Chung 1997, section 1.4: w(u, v) >= 0): a weighted degree can be
+        # negative, and D^-1/2 is then not real. No value, by the rule the manifest declares
+        # (undefined_when: [negative_weights]).
+        return unit.nothing("a strength below 0 has no root")
     h = [0.0 if d[i] == 0 else 1.0 / math.sqrt(d[i]) for i in range(n)]
     return [h[i] * float(L[i][j]) * h[j] for i in range(n) for j in range(n)]
 
@@ -84,11 +92,15 @@ def bethe(fx, weighted):
     for a, b in zip(fx.src, fx.tgt):
         deg[a] += 1
         deg[b] += 1
-    r = Fraction(sum(x * x for x in deg), sum(deg)) - 1
+    # Le and Levina (2015, section 3.2): r_m = sqrt(sum d^2 / sum d - 1), the square root of the
+    # mean excess degree (Saade, Krzakala and Zdeborova 2014 take sqrt(c) of the mean degree c of
+    # their model). r^2 - 1 is rational and kept exact; r itself is its correctly rounded root.
+    r2 = Fraction(sum(x * x for x in deg), sum(deg)) - 1
+    r = math.sqrt(r2)
     A = adjacency(fx, weighted)
     d = [sum(row) for row in A]
     n = fx.n
-    return flat([[((r * r - 1) + d[i] if i == j else 0) - r * A[i][j] for j in range(n)]
+    return flat([[(float(r2 - 1 + d[i]) if i == j else 0.0) - r * float(A[i][j]) for j in range(n)]
                  for i in range(n)])
 
 
@@ -136,13 +148,36 @@ def fiedler(fx, weighted, normalized, output):
     vals, vecs = np.linalg.eigh(L)
     if output == "value":
         return [vals[1]]
-    if n > 2 and not vals[2] - vals[1] > GAP * max(1.0, abs(vals[2])):
+    if n > 2 and not vals[2] - vals[1] > GAP * (abs(vals[2]) or 1.0):
         return [NA]
-    return list(signed(vecs[:, 1]))
+    if n > 2 and not vals[2] - vals[1] > 2 * eigen_bound(L, vals, vecs):
+        # beside ties so far apart both are rounding: whether they are equal, and what the vector is, is not seen
+        return unit.nothing("the second eigenvalue is not told from the third in double precision")
+    # Told apart, the vector is still off by the rounding of L over the distance: 5e-9 on a spider of 67 nodes, whose two
+    # eigenvalues lie 7e-6 apart, relatively. It is worked out from the exact matrix (harness/eigen_check.py).
+    x = exact_vector(exact_laplacian(fx, weighted, normalized), vals[1], vecs[:, 1])
+    if x is None:
+        return unit.nothing("the eigenvector is not determined in double precision")
+    return list(signed(x))
+
+
+def exact_laplacian(fx, weighted, normalized):
+    """The matrix of fiedler in fractions, the roots of the normalized one right to 2^-230."""
+    n = fx.n
+    W = [[Fraction(0)] * n for _ in range(n)]
+    for (a, b), w in zip(zip(fx.src, fx.tgt), weights(fx, weighted)):
+        if a != b:
+            W[a][b] += abs(Fraction(w))
+            W[b][a] += abs(Fraction(w))
+    d = [sum(row) for row in W]
+    if normalized:
+        return [[Fraction(1) if i == j else -exact_root(W[i][j] ** 2 / (d[i] * d[j])) for j in range(n)] for i in range(n)]
+    return [[d[i] if i == j else -W[i][j] for j in range(n)] for i in range(n)]
 
 
 # Entries at most this fraction of the largest |entry| count as zero when
-# the Fiedler vector's sign is chosen (the candidate's SIGN_TIE).
+# the Fiedler vector's sign is chosen. The vector is defined up to its sign: every
+# side is brought to this one sign, so that the comparison is up to sign.
 SIGN_TIE = 1e-9
 
 

@@ -1,12 +1,12 @@
 # Relational event models: the statistics of an event stream over the full
 # risk set of every event, and the partial-likelihood fit of the ordinal
-# model (Butts 2008; Perry and Wolfe 2013). Format: see ../README.md.
+# model (Butts 2008; Perry and Wolfe 2013). Format: see ../../README.md.
 #
 # Every fixture is read as a stream of directed events by
 # derived/rem.py (self-loops dropped, each edge repeated one to
 # three times, some occurrences reversed, a fixed pseudo-random order,
-# time k + 1 for the k-th event). The candidate adapters are in
-# the candidate's adapter; the oracle oracles/
+# time k + 1 for the k-th event). The runners are in a candidate's adapter;
+# the oracle oracles/
 # rem_definition_oracle.py recomputes every count from the whole history
 # at every event (numpy arrays, no incremental state) and fits by its own
 # Newton iteration on the dense design.
@@ -20,9 +20,9 @@
 # rem_fit results: the coefficients, then their standard errors. When the
 # maximum partial likelihood estimate does not exist (the likelihood is
 # monotone, as on small fixtures where no event repeats a dyad) or there
-# are no events, every value is written as NA (no value); the candidate reports this
-# as non-convergence and the definition oracle by no convergence in 200
-# iterations.
+# are no events, every value is written as NA (no value); the definition
+# oracle settles this in fractions before it searches. Without events
+# remstats and survival are not asked, and nothing is written for them.
 #
 # Candidate options:
 #   fn          rem_statistic | rem_fit
@@ -52,12 +52,15 @@
 # every linear or minimum-of-counts statistic, so the oracle script scales
 # remstats' values by c (see rem_inertia_decay); the binary variants count
 # partners with any past event, which no decay weight changes, so they take no
-# scale, and the product decay variant has no such relation and no remstats
-# oracle. Event types (consider_type = TRUE, one column per type), weighted
+# scale. A product of two decayed counts is scaled by c^2 (below). Event types (consider_type = TRUE, one column per type), weighted
 # events (remify's weight column) and simultaneous events are run through
-# remstats too. Product closure and the recency of the reciprocal dyad have
-# no remstats counterpart: their second source is the known-answer family
-# answers/families/rem_two_triangles.toml.
+# remstats too. remstats has no product rule
+# for the closure statistics; its inertia statistic is the count of past events
+# of every dyad, so the product statistics are read from it by a matrix product
+# (r_rem.R, product_stats: the history, the window and the decay are
+# remstats', the product is the entry's definition), beside the known-answer
+# family answers/families/rem_two_triangles.toml. The recency of the reciprocal
+# dyad is remstats' recencyContinue read at the reversed dyad.
 
 rem_inertia:
   params: {fn: rem_statistic, stat: inertia}
@@ -69,7 +72,11 @@ rem_inertia:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ inertia(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_reciprocity:
   params: {fn: rem_statistic, stat: reciprocity}
@@ -81,7 +88,11 @@ rem_reciprocity:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ reciprocity(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_sender_out:
   params: {fn: rem_statistic, stat: sender_out}
@@ -93,7 +104,11 @@ rem_sender_out:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ outdegreeSender(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_sender_in:
   params: {fn: rem_statistic, stat: sender_in}
@@ -105,7 +120,11 @@ rem_sender_in:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ indegreeSender(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_receiver_out:
   params: {fn: rem_statistic, stat: receiver_out}
@@ -117,7 +136,11 @@ rem_receiver_out:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ outdegreeReceiver(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_receiver_in:
   params: {fn: rem_statistic, stat: receiver_in}
@@ -129,7 +152,11 @@ rem_receiver_in:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ indegreeReceiver(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_transitive:
   params: {fn: rem_statistic, stat: transitive}
@@ -141,7 +168,11 @@ rem_transitive:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ otp(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_cyclic:
   params: {fn: rem_statistic, stat: cyclic}
@@ -153,7 +184,11 @@ rem_cyclic:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ itp(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_shared_out:
   params: {fn: rem_statistic, stat: shared_out}
@@ -165,7 +200,11 @@ rem_shared_out:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ osp(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_shared_in:
   params: {fn: rem_statistic, stat: shared_in}
@@ -177,7 +216,11 @@ rem_shared_in:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ isp(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_recency_dyad:
   params: {fn: rem_statistic, stat: recency_dyad}
@@ -189,7 +232,11 @@ rem_recency_dyad:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ recencyContinue(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_recency_reciprocal:
   params: {fn: rem_statistic, stat: recency_reciprocal}
@@ -199,9 +246,13 @@ rem_recency_reciprocal:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
     remstats:
-      call: remstats::remstats(reh, tie_effects = ~ recencyContinue(), memory = "full"), read at the reversed dyad (receiver, sender)
+      call: "remstats::remstats(reh, tie_effects = ~ recencyContinue(), memory = 'full'); the values are remstats', the dyad they are read at is ours: the reversed one (receiver, sender)"
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_recency_sender_out:
   params: {fn: rem_statistic, stat: recency_sender_out}
@@ -213,7 +264,11 @@ rem_recency_sender_out:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ recencySendSender(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_recency_sender_in:
   params: {fn: rem_statistic, stat: recency_sender_in}
@@ -225,7 +280,11 @@ rem_recency_sender_in:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ recencyReceiveSender(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_recency_receiver_out:
   params: {fn: rem_statistic, stat: recency_receiver_out}
@@ -237,7 +296,11 @@ rem_recency_receiver_out:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ recencySendReceiver(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_recency_receiver_in:
   params: {fn: rem_statistic, stat: recency_receiver_in}
@@ -249,7 +312,11 @@ rem_recency_receiver_in:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ recencyReceiveReceiver(), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_transitive_binary:
   params: {fn: rem_statistic, stat: transitive, triad: binary}
@@ -261,7 +328,11 @@ rem_transitive_binary:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ otp(unique = TRUE), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_transitive_product:
   params: {fn: rem_statistic, stat: transitive, triad: product}
@@ -270,6 +341,19 @@ rem_transitive_product:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: "M the matrix of remstats::remstats(reh, tie_effects = ~ inertia(), memory = 'full'), is remstats'; the product is ours: M %*% M at each time point"
+      note: >-
+        remstats has no product rule; its inertia statistic is the count of past events of every
+        dyad under the same memory, and the product rule is the matrix product of those counts
+        (oracles/r_rem.R, product_stats): the history and its weights are remstats', the rule that
+        combines the two counts is the entry's definition.
+      undefined_on: [pair]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_cyclic_binary:
   params: {fn: rem_statistic, stat: cyclic, triad: binary}
@@ -281,7 +365,11 @@ rem_cyclic_binary:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ itp(unique = TRUE), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_cyclic_product:
   params: {fn: rem_statistic, stat: cyclic, triad: product}
@@ -290,6 +378,19 @@ rem_cyclic_product:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: "M the matrix of remstats::remstats(reh, tie_effects = ~ inertia(), memory = 'full'), is remstats'; the product is ours: t(M %*% M) at each time point"
+      note: >-
+        remstats has no product rule; its inertia statistic is the count of past events of every
+        dyad under the same memory, and the product rule is the matrix product of those counts
+        (oracles/r_rem.R, product_stats): the history and its weights are remstats', the rule that
+        combines the two counts is the entry's definition.
+      undefined_on: [pair]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_shared_out_binary:
   params: {fn: rem_statistic, stat: shared_out, triad: binary}
@@ -301,7 +402,11 @@ rem_shared_out_binary:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ osp(unique = TRUE), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_shared_out_product:
   params: {fn: rem_statistic, stat: shared_out, triad: product}
@@ -310,6 +415,19 @@ rem_shared_out_product:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: "M the matrix of remstats::remstats(reh, tie_effects = ~ inertia(), memory = 'full'), is remstats'; the product is ours: M %*% t(M) at each time point"
+      note: >-
+        remstats has no product rule; its inertia statistic is the count of past events of every
+        dyad under the same memory, and the product rule is the matrix product of those counts
+        (oracles/r_rem.R, product_stats): the history and its weights are remstats', the rule that
+        combines the two counts is the entry's definition.
+      undefined_on: [pair]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_shared_in_binary:
   params: {fn: rem_statistic, stat: shared_in, triad: binary}
@@ -321,7 +439,11 @@ rem_shared_in_binary:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ isp(unique = TRUE), memory = "full")
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_shared_in_product:
   params: {fn: rem_statistic, stat: shared_in, triad: product}
@@ -330,6 +452,19 @@ rem_shared_in_product:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: "M the matrix of remstats::remstats(reh, tie_effects = ~ inertia(), memory = 'full'), is remstats'; the product is ours: t(M) %*% M at each time point"
+      note: >-
+        remstats has no product rule; its inertia statistic is the count of past events of every
+        dyad under the same memory, and the product rule is the matrix product of those counts
+        (oracles/r_rem.R, product_stats): the history and its weights are remstats', the rule that
+        combines the two counts is the entry's definition.
+      undefined_on: [pair]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_inertia_window:
   params: {fn: rem_statistic, stat: inertia, memory: window, param: 6}
@@ -342,7 +477,11 @@ rem_inertia_window:
       call: remstats::remstats(reh, tie_effects = ~ inertia(), memory = "window", memory_value
         = 6)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_reciprocity_window:
   params: {fn: rem_statistic, stat: reciprocity, memory: window, param: 6}
@@ -355,7 +494,11 @@ rem_reciprocity_window:
       call: remstats::remstats(reh, tie_effects = ~ reciprocity(), memory = "window", memory_value
         = 6)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_receiver_in_window:
   params: {fn: rem_statistic, stat: receiver_in, memory: window, param: 6}
@@ -368,7 +511,11 @@ rem_receiver_in_window:
       call: remstats::remstats(reh, tie_effects = ~ indegreeReceiver(), memory = "window", memory_value
         = 6)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_transitive_window:
   params: {fn: rem_statistic, stat: transitive, memory: window, param: 6}
@@ -380,7 +527,11 @@ rem_transitive_window:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ otp(), memory = "window", memory_value = 6)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_shared_in_window:
   params: {fn: rem_statistic, stat: shared_in, memory: window, param: 6}
@@ -392,19 +543,27 @@ rem_shared_in_window:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ isp(), memory = "window", memory_value = 6)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_inertia_decay:
   params: {fn: rem_statistic, stat: inertia, memory: decay, param: 5}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
     remstats:
       call: c * remstats::remstats(reh, tie_effects = ~ inertia(), memory = "decay", memory_value = 5), c = (ln 2 / 5) 2^(-1/5)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
       note: >-
         remstats weights a past event by exp(-(t' - t_e) ln 2 / T), where t' is
         the time of the previous event, and omits the factor ln 2 / T of
@@ -418,58 +577,87 @@ rem_inertia_decay:
 rem_sender_out_decay:
   params: {fn: rem_statistic, stat: sender_out, memory: decay, param: 5}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
     remstats:
       call: c * remstats::remstats(reh, tie_effects = ~ outdegreeSender(), memory = "decay", memory_value = 5), c = (ln 2 / 5) 2^(-1/5)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_receiver_in_decay:
   params: {fn: rem_statistic, stat: receiver_in, memory: decay, param: 5}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
     remstats:
       call: c * remstats::remstats(reh, tie_effects = ~ indegreeReceiver(), memory = "decay", memory_value = 5), c = (ln 2 / 5) 2^(-1/5)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_transitive_decay:
   params: {fn: rem_statistic, stat: transitive, memory: decay, param: 5}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
     remstats:
       call: c * remstats::remstats(reh, tie_effects = ~ otp(), memory = "decay", memory_value = 5), c = (ln 2 / 5) 2^(-1/5)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_shared_out_decay:
   params: {fn: rem_statistic, stat: shared_out, memory: decay, param: 5}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
     remstats:
       call: c * remstats::remstats(reh, tie_effects = ~ osp(), memory = "decay", memory_value = 5), c = (ln 2 / 5) 2^(-1/5)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_transitive_product_decay:
   params: {fn: rem_statistic, stat: transitive, memory: decay, param: 5, triad: product}
   applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-300}
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: "M, the matrix of remstats::remstats(reh, tie_effects = ~ inertia(), memory = 'decay', memory_value = 5), is remstats'; the scale c = (ln 2 / 5) 2^(-1/5) and the product are ours: (c M) %*% (c M) at each time point"
+      note: >-
+        remstats has no product rule; its inertia statistic is the count of past events of every
+        dyad under the same memory, and the product rule is the matrix product of those counts
+        (oracles/r_rem.R, product_stats): the history and its weights are remstats', the rule that
+        combines the two counts is the entry's definition.
+      undefined_on: [pair]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_shared_in_binary_decay:
   params: {fn: rem_statistic, stat: shared_in, memory: decay, param: 5, triad: binary}
@@ -481,13 +669,19 @@ rem_shared_in_binary_decay:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ isp(unique = TRUE), memory = "decay", memory_value = 5)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
+      expect: [{same_as: definition/rem_shared_in_binary_decay_as_remstats}]
       differs_on: [real_small_bea_use71, real_small_senate_month]
       reason: >-
-        remstats counts a past event only while its decay weight, evaluated one time unit
-        early, is positive in double precision, so events more than about 5,370 time units old
-        drop out (F107); that rule reproduces remstats exactly on bea_use71 and senate_month,
-        whose streams span longer than that.
+        remstats counts a past event only while its decay weight, evaluated one time unit early, is
+        positive in double precision (F107), which with a half-life of 5 holds for 5,376 time units
+        and no longer. The definition with a window of that length gives remstats exactly on
+        bea_use71 and senate_month, whose streams span longer than that, and changes nothing
+        elsewhere.
       note: >-
         The binary statistic counts shared partners with any past event, which the
         decay weights (all positive) do not change, so no decay scale applies.
@@ -502,7 +696,11 @@ rem_inertia_type1:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ inertia(consider_type = TRUE), memory = "full")[, type 1]
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
       size_limit: {nm: 300000}
       size_reason: >-
         On real_small_senate_month (130 nodes, 2791 events, n * m = 362,830) the R child's
@@ -530,7 +728,11 @@ rem_transitive_type1:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ otp(consider_type = TRUE), memory = "full")[, type 1]
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
       size_limit: {nm: 300000}
       size_reason: >-
         On real_small_senate_month (130 nodes, 2791 events, n * m = 362,830) the R child's
@@ -554,13 +756,18 @@ rem_inertia_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: [1, 1, 2]
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ inertia(), memory = "full"), weighted events
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
       note: >-
         Events carry the fixture's edge weight (remify's weight column).
 
@@ -569,13 +776,18 @@ rem_transitive_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: [1, 1, 2]
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ otp(), memory = "full"), weighted events
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
       note: >-
         Events carry the fixture's edge weight (remify's weight column).
 
@@ -583,14 +795,19 @@ rem_shared_out_weighted_decay:
   params: {fn: rem_statistic, stat: shared_out, weighted: true, memory: decay, param: 5}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-14}
+  scaled: [1, 1, 2]
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
     remstats:
       call: c * remstats::remstats(reh, tie_effects = ~ osp(), memory = "decay", memory_value = 5), weighted events, c = (ln 2 / 5) 2^(-1/5)
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
       note: >-
         Events carry the fixture's edge weight (remify's weight column). The decay
         scale c is that of rem_inertia_decay.
@@ -605,7 +822,11 @@ rem_reciprocity_ties:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ reciprocity(), memory = "full"), simultaneous events
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
       note: >-
         Events come in simultaneous pairs (time floor(k / 2) + 1); remstats states
         the statistics once per time point, and both events of a time point take its
@@ -621,7 +842,11 @@ rem_transitive_ties:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ otp(), memory = "full"), simultaneous events
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
       note: >-
         Events come in simultaneous pairs (time floor(k / 2) + 1); remstats states
         the statistics once per time point, and both events of a time point take its
@@ -637,29 +862,31 @@ rem_recency_dyad_ties:
     remstats:
       call: remstats::remstats(reh, tie_effects = ~ recencyContinue(), memory = "full"), simultaneous events
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
       note: >-
         Events come in simultaneous pairs (time floor(k / 2) + 1); remstats states
         the statistics once per time point, and both events of a time point take its
         row.
-      differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
-                   gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
-                   multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
-                   real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                   real_small_senate_month, real_small_state_migration, real_weights_dir,
-                   real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
-                   twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      expect: [{same_as: definition/rem_recency_dyad_ties_as_remstats}]
+      differs_when: [directed, undirected]
+      everywhere: >-
+        the values differ wherever a second time point follows events of the first, and no tag marks
+        a stream of one time point
       reason: >-
-        remstats leaves the events of the first time point out of the recency history: on every
-        fixture its values equal the definition's computed with the events at time 1 left out of the
-        history (checked line by line on all 25 fixtures with more than one time point, hosted run
-        48789087007). Without simultaneous events (rem_recency_dyad) and for the counts with them
-        (rem_reciprocity_ties, rem_transitive_ties) remstats keeps the first time point, so the
-        omission is specific to recency with ties; findings F092. The nine real networks listed were
-        checked the same way: the definition with the first time point left out of the recency
-        history equals remstats on every event row within 4e-16 relative.
-
+        remstats leaves the events of the first time point out of the recency history: on every fixture
+        its values equal the definition's computed with the events at time 1 left out of the history
+        (checked line by line on all 25 fixtures with more than one time point, hosted run 48789087007).
+        Without simultaneous events (rem_recency_dyad) and for the counts with them
+        (rem_reciprocity_ties, rem_transitive_ties) remstats keeps the first time point, so the omission
+        is specific to recency with ties; findings F092. The nine real networks listed were checked the
+        same way: the definition with the first time point left out of the recency history equals
+        remstats on every event row within 4e-16 relative. Leaving events out of a history cannot raise
+        a recency (1 over the time since the last event of the dyad, 0 without one), so no row, sum or
+        sum of squares of the statistic exceeds the definition's.
 rem_fit_basic:
   non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, reciprocity, receiver_in, transitive]}
@@ -668,35 +895,63 @@ rem_fit_basic:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + indegreeReceiver() + otp(), memory = "full"), method = "MLE")
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN):
-        remstimate stops its optimizer at a looser tolerance than the
-        candidate's Newton iteration, so coefficients agree to at most 3e-4
-        absolute or 0.4% relative (largest seen; the definition oracle and the
-        candidate agree to 1e-11).
+        Coefficients only (remstimate's standard errors are written as NaN).
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 6.6e-5 (complete6) on
+        the networks compared.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, real_small_bea_use71,
                      real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
                      real_small_state_migration, southern_women, star8, twomode_random,
-                     twomode_weighted]
+                     twomode_weighted, twomode_split]
+      undefined_when: [edgeless]
       undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
-        bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s
-        in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events
-        over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
-        one process. The definition oracle writes NA (no estimate) on the real networks added here
-        as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. Provisional cost skip. On bea_use71, osm_village, senate_month,
+        state_migration the entry did not finish within 150 s in a measured hosted run (four
+        vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16
+        770 ordered pairs); to be measured again on a runner running one process. The definition
+        oracle writes NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
-        remstimate's coefficients differ by up to a few percent on these
-        fixtures, while the candidate agrees with the definition oracle's Newton
-        iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
+        remstimate stops short of the maximum: by the bound at its own coefficients (the note),
+        which the definition's estimate confirms, up to the distance named, outside the
+        tolerance (complete5_dir: 6.6e-4 on a coefficient of 0.22; gnp_dir_dense: 2.7e-4).
+        The difference is in remstimate's optimizer.
 
 rem_fit_closure:
   non_numbers: [nan, NA]
@@ -706,34 +961,63 @@ rem_fit_closure:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ reciprocity()
         + otp() + itp() + isp(), memory = "full"), method = "MLE")
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 2.0e-4, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN):
-        remstimate stops its optimizer at a looser tolerance than the
-        candidate's Newton iteration, so coefficients agree to at most 3e-4
-        absolute or 0.4% relative (largest seen; the definition oracle and the
-        candidate agree to 1e-11).
+        Coefficients only (remstimate's standard errors are written as NaN).
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 1.1e-4, or 9.2e-5 of the coefficient (two_triangles_isolate) on
+        the networks compared.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, real_small_bea_use71,
                      real_small_glottolog_chibchan, real_small_senate_month,
                      real_small_state_migration, southern_women, star8, twomode_random,
-                     twomode_weighted]
+                     twomode_weighted, twomode_split]
+      undefined_when: [edgeless]
       undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
-        bea_use71, senate_month, state_migration the entry did not finish within 150 s in a measured
-        hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets
-        of 2 652 to 16 770 ordered pairs); to be measured again on a runner running one process. The
-        definition oracle writes NA (no estimate) on the real networks added here as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. Provisional cost skip. On bea_use71, senate_month, state_migration
+        the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten R
+        processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered
+        pairs); to be measured again on a runner running one process. The definition oracle writes
+        NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir]
       reason: >-
-        remstimate's coefficients differ by up to a few percent on these
-        fixtures, while the candidate agrees with the definition oracle's Newton
-        iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
+        remstimate stops short of the maximum: by the bound at its own coefficients (the note),
+        which the definition's estimate confirms, up to the distance named, outside the
+        tolerance (2.0e-2 on a coefficient of 0.35).
+        The difference is in remstimate's optimizer.
 
 rem_fit_activity:
   non_numbers: [nan, NA]
@@ -743,35 +1027,64 @@ rem_fit_activity:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + outdegreeSender()
         + outdegreeReceiver() + osp(), memory = "full"), method = "MLE")
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN):
-        remstimate stops its optimizer at a looser tolerance than the
-        candidate's Newton iteration, so coefficients agree to at most 3e-4
-        absolute or 0.4% relative (largest seen; the definition oracle and the
-        candidate agree to 1e-11).
+        Coefficients only (remstimate's standard errors are written as NaN).
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 7.7e-5 (complete6) on
+        the networks compared.
       undefined_on: [cycle7_dir, davis_twomode, pair, path10, real_small_bea_use71,
                      real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
                      real_small_state_migration, southern_women, star8, twomode_random,
-                     twomode_weighted]
+                     twomode_weighted, twomode_split]
+      undefined_when: [edgeless]
       undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
-        bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s
-        in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events
-        over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
-        one process. The definition oracle writes NA (no estimate) on the real networks added here
-        as well.
-      differs_on: [complete5_dir, gnp_dir_dense]
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. Provisional cost skip. On bea_use71, osm_village, senate_month,
+        state_migration the entry did not finish within 150 s in a measured hosted run (four
+        vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16
+        770 ordered pairs); to be measured again on a runner running one process. The definition
+        oracle writes NA (no estimate) on the real networks added here as well.
+      differs_on: [complete5_dir, gnp_dir_dense, cut_node_multi, repeated_arc_dir]
       reason: >-
-        remstimate's coefficients differ by up to a few percent on these
-        fixtures, while the candidate agrees with the definition oracle's Newton
-        iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
+        remstimate stops short of the maximum: by the bound at its own coefficients (the note),
+        which the definition's estimate confirms, up to the distance named, outside the
+        tolerance (complete5_dir: 1.8e-3 on a coefficient of 0.61; gnp_dir_dense: 6.6e-4 on a coefficient of 0.012;
+        cut_node_multi: 1.7e-4 on one of 0.28; repeated_arc_dir: 1.2e-4 on one of 0.13).
+        The difference is in remstimate's optimizer.
 
 rem_fit_recency:
   non_numbers: [nan, NA]
@@ -781,19 +1094,45 @@ rem_fit_recency:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ recencyContinue()
         + reciprocity() + recencyReceiveReceiver(), memory = "full"), method = "MLE")
       partial: true
       tolerance: {rel: 1.0e-3, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN):
-        remstimate stops its optimizer at a looser tolerance than the
-        candidate's Newton iteration, so coefficients agree to at most 3e-4
-        absolute or 0.4% relative (largest seen; the definition oracle and the
-        candidate agree to 1e-11).
+        Coefficients only (remstimate's standard errors are written as NaN).
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 2.6e-4 (complete5_dir), and 0.65 of the tolerance on kite, where a coefficient is small on
+        the networks compared.
       undefined_on: [pair]
-      undefined_reason: remify rejects a stream this short (one edge).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        remify rejects a stream this short (one edge).
 
 rem_fit_decay:
   non_numbers: [nan, NA]
@@ -803,25 +1142,56 @@ rem_fit_decay:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity() + otp(), memory = "decay", memory_value = 5), method = "MLE"), coefficients divided by c = (ln 2 / 5) 2^(-1/5)
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 5.0e-4, abs: 1.0e-5}
       note: >-
-        Coefficients only, as rem_fit_window; the decayed statistics are
-        remstats' scaled by c (see rem_inertia_decay), so its coefficients are
-        divided by c.
+        Coefficients only (remstimate's standard errors are written as NaN). The decayed statistics are
+        remstats' scaled by c (see rem_inertia_decay), so its coefficients are divided by c.
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 7.7e-4, on a coefficient of 2.9 (complete5_dir), on
+        the networks compared.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10,
                      real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8,
-                     twomode_random, twomode_weighted]
+                     twomode_random, twomode_weighted, twomode_split]
+      undefined_when: [edgeless]
       undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
-        senate_month the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten
-        R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered
-        pairs); to be measured again on a runner running one process. The definition oracle writes
-        NA (no estimate) on the real networks added here as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. Provisional cost skip. On senate_month the entry did not finish
+        within 150 s in a measured hosted run (four vCPUs, ten R processes running at once, 439 to
+        7 632 events over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a
+        runner running one process. The definition oracle writes NA (no estimate) on the real
+        networks added here as well.
 
 rem_fit_window:
   non_numbers: [nan, NA]
@@ -831,27 +1201,55 @@ rem_fit_window:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + indegreeReceiver(), memory = "window", memory_value = 6), method = "MLE")
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN):
-        remstimate stops its optimizer at a looser tolerance than the
-        candidate's Newton iteration, so coefficients agree to at most 3e-4
-        absolute or 0.4% relative (largest seen; the definition oracle and the
-        candidate agree to 1e-11).
+        Coefficients only (remstimate's standard errors are written as NaN).
+        The stopping rule of remstimate is not known here, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 4.9e-5 (two_triangles_isolate) on
+        the networks compared.
       undefined_on: [davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate,
                      les_miserables, pair, real_small_activsg200, real_small_glottolog_chibchan,
                      real_small_osm_village, real_small_senate_month, real_small_state_migration,
                      real_weights_dir, real_weights_und, southern_women, twomode_random,
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_when: [edgeless]
       undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. The definition oracle writes
-        NA (no estimate) on the real networks added here as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. The definition oracle writes NA (no estimate) on the real networks
+        added here as well.
 
 rem_fit_ties:
   non_numbers: [nan, NA]
@@ -861,40 +1259,79 @@ rem_fit_ties:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + otp(), memory = "full"), method = "MLE"), simultaneous events
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 2.0e-4, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN), at
-        the tolerance of rem_fit_basic. Events come in simultaneous pairs.
+        Coefficients only (remstimate's standard errors are written as NaN). Events come in
+        simultaneous pairs, for which remstimate maximizes another likelihood (reason below), so its
+        distance is bounded from the maximum of that one, at its own coefficients
+        (scripts/answer_bounds.py): at most 4.1e-4 on a coefficient of 2.2 (two_triangles_isolate) on
+        19 of the 24 networks. The other five, each reason checked by the same script: on
+        complete5_dir, bea_use71 and state_migration that likelihood has no maximum. One normalizer
+        for two events is no probability, and along equal weights on reciprocity and otp it grows
+        by 24, 48 080 and 29 066 per unit without end, so what remstimate returns is where it gave up.
+        On complete6 and gnp_dir_dense the maximum exists and remstimate stops short of it, by up to
+        3.2e-3 and 0.24 (1.163, 0.887, 0.934 against 1.400, 1.010, 1.102; the largest gradient
+        component is 397 there); F250 is held back until a program shows it.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10,
                      real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8,
-                     twomode_random, twomode_weighted]
+                     twomode_random, twomode_weighted, twomode_split]
+      undefined_when: [edgeless]
       undefined_reason: >-
+        A network without edges has no events: the script does not hand remify an empty stream,
+        so the tool was not asked and nothing is written.
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. The definition oracle writes
-        NA (no estimate) on the real networks added here as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. The definition oracle writes NA (no estimate) on the real networks
+        added here as well.
       differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
                    gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
                    real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
                    real_small_borders_europe, real_small_go_slim, real_small_osm_village,
                    real_small_state_migration, real_weights_dir, real_weights_und,
-                   two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
+                   two_triangles_isolate, uniform_weights, weighted_dir, weighted_und,
+                   cut_node_multi, repeated_arc_dir, two_cliques]
       reason: >-
-        Tied events enter the likelihood differently. The definition (and the candidate) give each
-        event of a time point its own term, its linear predictor minus the log of the sum over the
-        shared risk set (Breslow's handling of ties); remstimate gives the time point one term, the
-        sum of its events' predictors minus a single log-sum. remstimate's coefficients are a
-        stationary point of that one-normalizer likelihood (largest gradient component 0.014 or less
-        on the 15 fixtures where it converges, hosted run 48789087007) and not of the definition's
-        (largest component 5.0 to 1108 on the same fixtures). On complete5_dir and gnp_dir_dense
-        remstimate also stops far from either optimum, as in rem_fit_basic. Findings F093. Checked
-        on the real networks listed with the definition's design: at remstimate's coefficients the
-        largest gradient component of the one-normalizer likelihood is 0.0061 or less on activsg200,
+        Tied events enter the likelihood differently. The definition gives each event of a
+        time point its own term, its linear predictor minus the log of the sum over the
+        shared risk set (Breslow's handling of ties); remstimate gives the time point one
+        term, the sum of its events' predictors minus a single log-sum. remstimate's
+        coefficients are a stationary point of that one-normalizer likelihood (largest
+        gradient component 0.014 or less on the 15 fixtures where it converges, hosted run
+        48789087007) and not of the definition's (largest component 5.0 to 1108 on the same
+        fixtures). Where remstimate is not at the maximum of its own likelihood, the note says why.
+        Findings F093. Checked on the real networks listed
+        with the definition's design: at remstimate's coefficients the largest gradient
+        component of the one-normalizer likelihood is 0.0061 or less on activsg200,
         borders_africa, borders_europe, go_slim and osm_village (of the definition's Breslow
-        likelihood 37.6 to 506), and at the definition's coefficients the Breslow gradient is below
-        2e-10; on bea_use71 and state_migration remstimate stops far from either optimum (largest
-        components 5.8e4 and 3.8e4 of the one-normalizer gradient).
+        likelihood 37.6 to 506), and at the definition's coefficients the Breslow gradient
+        is below 2e-10; on bea_use71 and state_migration, where the one-normalizer likelihood has no
+        maximum, its gradient has largest components 5.8e4 and 3.8e4 at remstimate's coefficients.

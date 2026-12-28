@@ -114,6 +114,9 @@ class BudgetTests(unittest.TestCase):
         self.assertTrue(any("file_waivers = 1" in x and "allows 0" in x for x in bad), bad)
         self.assertTrue(candidate.budget_problems(None, "verify", {}))
         self.assertEqual(candidate.budget_problems(None, "verify", {}, required=False), [])
+        known_only = {"known": {}}                                      # a file with no table for the lane
+        self.assertTrue(candidate.budget_problems(known_only, "verify", {}))
+        self.assertEqual(candidate.budget_problems(known_only, "verify", {"documented": 7}, required=False), [])
 
     def test_the_example_has_a_budget_for_both_lanes(self):
         b = candidate.load_budget(candidate.load(EXAMPLE))
@@ -162,8 +165,20 @@ class KnownLaneTests(unittest.TestCase):
             self.assertEqual((r["tol"]["abs"], r["tol"]["rel"]), (0.0, 0.0), r["id"])
 
     def test_a_canary_that_cannot_be_planted_fails(self):
-        spec = known_run.build_spec(tools=(), graphs={"known_cycle_n8"}, cand=candidate.load(EXAMPLE))
-        self.assertEqual(set(spec["unplanted"]), {"P3", "P5", "P5M", "P5D"})
+        """The run leaves out every graph with an edge, so no false load can be planted."""
+        spec = known_run.build_spec(tools=(), graphs={"known_empty_n3"}, cand=candidate.load(EXAMPLE))
+        self.assertEqual(set(spec["unplanted"]), {"P5", "P5M", "P5D"})
+        self.assertEqual(spec["no_carrier"], [])
+
+    def test_canaries_ride_on_what_the_candidate_answers(self):
+        c = candidate.load(EXAMPLE)
+        c.known_entries = {"betweenness": {}}                       # none of the measures CANARIES names
+        spec = known_run.build_spec(tools=(), cand=c)
+        self.assertEqual((spec["unplanted"], spec["no_carrier"]), ([], []))
+        self.assertEqual({r["entry"] for r in spec["rows"] if r.get("canary")}, {"betweenness"})
+        c.known_entries = {"node_count": {}}                        # one exact number: no vector, no tolerance
+        spec = known_run.build_spec(tools=(), cand=c)
+        self.assertEqual((spec["unplanted"], spec["no_carrier"]), ([], ["P1", "P1H", "P3"]))
 
 
 if __name__ == "__main__":

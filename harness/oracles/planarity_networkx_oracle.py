@@ -4,10 +4,10 @@ planarity measures: is_planar, check_planarity (its embedding, as the
 reference rotation system), get_counterexample (Kuratowski subgraph) and
 combinatorial_embedding_to_pos (the de Fraysseix, Pach and Pollack drawing
 on an integer grid). NetworkX has no outerplanarity test; the apex graph
-(Chartrand and Harary 1967) goes through its is_planar. The validity checks
-(../planarity_check.py) are applied to NetworkX's own embeddings,
-certificates and drawings, which tests the checkers too. Inputs and
-encodings: the candidate's adapter.
+(Chartrand and Harary 1967) goes through its is_planar. Where an entry asks for a
+valid object, NetworkX's own embedding, certificate or drawing goes through the
+runner's check, as a candidate's does (runner/objects.py). Inputs and
+encodings: the area's definition oracle.
 
     python3 oracles/planarity_networkx_oracle.py
 """
@@ -20,8 +20,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import planarity_check as C  # noqa: E402
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects, planarity as C  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "planarity"
@@ -80,10 +82,11 @@ def _planar(fx, e):
     return [int(nx.is_planar(sorted_graph(fx)))]
 
 
+@measure("pl_embedding_valid")
 @measure("pl_embedding")
 def _embedding(fx, e):
     rings = rings_of(fx)
-    return [-1] if rings is None else [x for r in rings for x in [len(r)] + r]
+    return [NA] if rings is None else [x for r in rings for x in [len(r)] + r]
 
 
 def rotate_to_smallest(ring):
@@ -97,14 +100,8 @@ def rotate_to_smallest(ring):
 def _smallest(fx, e):
     rings = rings_of(fx)
     if rings is None:
-        return [-1]
+        return [NA]
     return [x for r in rings for x in [len(r)] + rotate_to_smallest(r)]
-
-
-@measure("pl_embedding_valid")
-def _valid(fx, e):
-    rings = rings_of(fx)
-    return [-1] if rings is None else [C.check_simple_embedding(fx.n, C.simple_pairs(fx.src, fx.tgt), rings)]
 
 
 def dart_rows(fx, rings):
@@ -139,22 +136,21 @@ def dart_rows(fx, rings):
 @measure("pl_embedding_darts")
 def _darts(fx, e):
     rings = rings_of(fx)
-    return [-1] if rings is None else C.check_dart_embedding(fx.n, fx.src, fx.tgt, dart_rows(fx, rings))
+    return [NA] if rings is None else [x for r in dart_rows(fx, rings) for x in [len(r)] + r]
 
 
+@measure("pl_kuratowski_contained")
 @measure("pl_kuratowski_valid")
 def _kuratowski(fx, e):
-    k = counterexample(fx)
-    if k is None:
-        return [-1]
-    return [int(C.certificate_kind(list(k.edges())) in (5, 33)), 1]
+    k = counterexample(fx)            # NetworkX names no kind
+    return [NA] if k is None else list(k.edges())
 
 
 @measure("pl_kuratowski_nx")
 def _kuratowski_nx(fx, e):
     k = counterexample(fx)
     if k is None:
-        return [-1]
+        return [NA]
     return [x for p in sorted((min(u, v), max(u, v)) for u, v in k.edges()) for x in p]
 
 
@@ -167,7 +163,7 @@ def _outerplanar(fx, e):
 def _outer_valid(fx, e):
     pairs = C.simple_pairs(fx.src, fx.tgt)
     if apex_planar(fx.n, pairs):
-        return [-1]
+        return [NA]
     # Shrink first with NetworkX's Kuratowski subgraph of the apex graph
     # (its edges at the apex dropped), then delete edges one at a time.
     g = nx.Graph()
@@ -180,21 +176,20 @@ def _outer_valid(fx, e):
         rest = [q for q in keep if q != p]
         if not apex_planar(fx.n, rest):
             keep = rest
-    return [int(C.outer_certificate_kind(keep) != 0)]
+    return keep
 
 
 @measure("pl_layout_valid")
 def _layout(fx, e):
     ok, emb = nx.check_planarity(input_graph(fx))
     if not ok:
-        return [-1]
-    rings = rings_of(fx)
+        return [NA]
     if fx.n < 3:
-        pos = {v: (v, 0) for v in range(fx.n)}
-    else:
-        pos = nx.combinatorial_embedding_to_pos(emb)
+        raise unit.Refused("the grid of the theorem exists from three nodes on")
+    rings = rings_of(fx)
+    pos = nx.combinatorial_embedding_to_pos(emb)
     pts = [tuple(int(c) for c in pos[v]) for v in range(fx.n)]
-    return C.check_drawing(fx.n, pts, C.simple_pairs(fx.src, fx.tgt), rings)
+    return [(*xy, *r) for xy, r in zip(pts, rings)]
 
 
 def version() -> str:
@@ -203,7 +198,8 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     f = MEASURES.get(spec["params"]["fn"])
-    return f(fx, spec["params"]) if f else None
+    values = f(fx, spec["params"]) if f else None
+    return objects.of_fixture(spec, fx, values) if spec.get("object") else values
 
 
 if __name__ == "__main__":

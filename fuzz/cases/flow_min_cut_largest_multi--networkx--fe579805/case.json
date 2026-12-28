@@ -1,0 +1,7 @@
+{
+ "class": "harness",
+ "entry": "flow_min_cut_largest_multi",
+ "group": "-",
+ "settled": "the definition took cuts within 1e-9 of the least capacity for minimum cuts, and now compares them exactly",
+ "tool": "networkx"
+}

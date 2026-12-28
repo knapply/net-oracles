@@ -18,7 +18,7 @@ nx.DiGraph with every node, and then
                     Hyndman-Fan type 7)
 
 NetworkX's closeness and harmonic centrality use the distances into a node
-in directed graphs; the candidate runs with mode `in` there.
+in directed graphs; the entry runs with mode `in` there.
 
     python3 oracles/worlds_networkx_oracle.py
 """
@@ -71,7 +71,7 @@ def compute(fx, spec):
     for v in range(fx.n):
         xs = np.array([matrix[w][v] for w in range(worlds)], dtype=float)
         qs = np.quantile(xs, [0.05, 0.5, 0.95], method="linear")
-        out.append([float(xs.mean()), float(xs.std(ddof=1)), worlds] + [float(q) for q in qs])
+        out.append([float(xs.mean()), float(xs.std(ddof=1)) if len(xs) > 1 else np.nan, len(xs)] + [float(q) for q in qs])
     return out
 
 

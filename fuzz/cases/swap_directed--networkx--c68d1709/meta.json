@@ -1,0 +1,13 @@
+{
+  "n": 10,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "onemode",
+    "symmetric_nodes",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case edge_betweenness_weighted--networkx--c68d1709"
+}

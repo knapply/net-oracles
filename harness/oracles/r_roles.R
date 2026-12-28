@@ -10,18 +10,17 @@
 # the s2 and sf packages, and are left out without them). Run from the
 # repository root.
 #
-# Golden-file conventions (see the candidate's adapter): an undefined
+# Golden-file conventions (see the area's definition oracle): an undefined
 # value (NaN) is nan, block densities are written one block row per
-# line, classical scaling writes one point per line, and partitions are
+# line, and partitions are
 # written as class numbers (compared up to relabelling). The fixtures carry
 # no partitions, so block and seed partitions put node v (0-based) in class
 # v %% 3 (`mod3`) or v %% 2 (`mod2`), as every oracle does. Classical
 # scaling runs on hop distances of the undirected simple reading of the
 # network with unreachable pairs set to the longest finite distance plus 1,
-# as in the Python oracles; its coordinates are written with each dimension's
-# sign fixed so that the first coordinate larger than 1e-8 times the
-# dimension's largest magnitude is positive (the candidate's rule), and only
-# dimensions whose eigenvalue exceeds 1e-12 times the largest are kept.
+# as in the Python oracles. Its points are never written: a rotation,
+# a reflection or another basis of a repeated eigenvalue's space is as right, so
+# classical_mds_points holds what every right configuration has.
 
 suppressPackageStartupMessages({
   library(igraph)
@@ -92,16 +91,6 @@ mds_input <- function(g) {
   unname(d)
 }
 
-fix_signs <- function(points) {
-  for (j in seq_len(ncol(points))) {
-    v <- points[, j]
-    big <- max(abs(v))
-    first <- v[which(abs(v) > 1e-8 * big)[1]]
-    if (!is.na(first) && first < 0) points[, j] <- -v
-  }
-  points
-}
-
 igraph_values <- function(variant, spec, g, meta) {
   e <- spec$params
   w <- if (meta$weighted) igraph::E(g)$weight else NULL
@@ -110,20 +99,25 @@ igraph_values <- function(variant, spec, g, meta) {
     reach = {
       order <- if (identical(e$k, "inf")) igraph::vcount(g) else as.integer(e$k)
       mode <- if (is.null(e$mode)) "out" else e$mode
-      size <- igraph::ego_size(g, order = order, mode = mode) - 1
       if (isTRUE(e$normalized)) {
-        n <- igraph::vcount(g)
-        size <- if (n < 2) rep(NA_real_, n) else size / (n - 1)
+        # igraph's own share: the normalized degree in its network of the nodes joined within `order` steps
+        near <- igraph::connect(igraph::simplify(g), order, mode = mode)
+        igraph::degree(near, mode = mode, normalized = TRUE)
+      } else {
+        igraph::ego_size(g, order = order, mode = mode) - 1
       }
-      size
     },
     edge_betweenness = {
-      weights <- if (isTRUE(e$weighted)) {
-        if (identical(e$weights_as, "strength")) 1 / w else w
-      } else {
-        NA
+      if (isTRUE(e$weighted) && identical(e$weights_as, "strength")) {
+        # a tie of strength 0 has the infinite length 1 / 0 and lies on no shortest path, but igraph counts a
+        # path of infinite length as one: the tie is left out, and its value is 0
+        out <- numeric(length(w))
+        there <- which(w != 0)
+        s <- igraph::delete_edges(g, which(w == 0))
+        out[there] <- igraph::edge_betweenness(s, directed = TRUE, weights = 1 / w[there])
+        return(out)
       }
-      igraph::edge_betweenness(g, directed = TRUE, weights = weights)
+      igraph::edge_betweenness(g, directed = TRUE, weights = if (isTRUE(e$weighted)) w else NA)
     },
     centralization_eigenvector = quiet(
       igraph::centr_eigen(g, directed = FALSE, scale = TRUE, normalized = TRUE)$centralization),
@@ -131,14 +125,31 @@ igraph_values <- function(variant, spec, g, meta) {
   )
 }
 
+# The numbers of ties between each two nodes, read without directions, a self-loop twice on the diagonal.
+both_ways <- function(edges, n) {
+  m <- matrix(0, n, n)
+  for (k in seq_len(nrow(edges))) {
+    a <- edges$from[k] + 1L
+    b <- edges$to[k] + 1L
+    m[a, b] <- m[a, b] + 1
+    m[b, a] <- m[b, a] + 1
+  }
+  m
+}
+
 # `binary` is the 0/1 adjacency matrix (parallel edges collapsed, loops on
 # the diagonal); `valued` holds total edge weights.
-sna_values <- function(variant, spec, binary, valued, meta) {
+sna_values <- function(variant, spec, binary, valued, meta, edges) {
   e <- spec$params
   gmode <- if (meta$directed) "digraph" else "graph"
   switch(e$fn,
     information_centrality = {
       m <- if (isTRUE(e$weighted)) valued else binary
+      # two components with ties make sna's linear system singular: the solve stops, or returns
+      # rounding residue, as the BLAS kernel has it (two_triangles_isolate), so there is no value
+      comp <- igraph::components(igraph::graph_from_adjacency_matrix(binary, mode = "max", diag = FALSE))
+      if (sum(comp$csize > 1) > 1)
+        return(decline("more than one component with ties: sna's linear system is singular"))
       sna::infocent(m, gmode = gmode, cmode = "weak", diag = FALSE)
     },
     regular_equivalence = {
@@ -156,11 +167,25 @@ sna_values <- function(variant, spec, binary, valued, meta) {
       out <- unname(as.matrix(bm$block.model))
       out                               # an empty block's density is NaN (written nan)
     },
+    centralization_eigenvector = {
+      if (!nrow(edges)) return(decline("no ties: no leading eigenvector"))
+      if (meta$n < 3) return(decline("fewer than three nodes: the largest sum n - 2 is not above 0"))
+      # sna's centralization of its eigenvector centrality, the scores divided by the largest; asked for the
+      # theoretical maximum (tmaxdev), the function gives n - 2, as igraph's
+      scaled <- function(dat, g = 1, gmode = "graph", diag = TRUE, tmaxdev = FALSE, ...) {
+        if (tmaxdev) return(meta$n - 2)      # sna may hand the function an edge list, not the matrix
+        x <- Re(sna::evcent(dat, gmode = "graph", diag = TRUE, use.eigen = TRUE))
+        x <- if (sum(x) < 0) -x else x      # an eigenvector's sign is the solver's
+        x / max(x)
+      }
+      sna::centralization(both_ways(edges, meta$n), scaled, mode = "graph", diag = TRUE)
+    },
     block_fit = {
       # Overall density from sna::gden; the fit is the squared Pearson
       # correlation (stats::cor) of each off-diagonal tie with its block's
       # density from sna::blockmodel, NaN where either side is constant.
-      if (isTRUE(e$loops) || isTRUE(e$weighted) || meta$n < 2) return(NULL)
+      if (isTRUE(e$loops) || isTRUE(e$weighted)) return(NULL)
+      if (meta$n < 2) return(decline("fewer than two nodes"))
       classes <- partition_for(e$partition, meta$n) + 1L
       bm <- sna::blockmodel(binary, classes, block.content = "density", mode = gmode, diag = FALSE)
       dens <- unname(as.matrix(bm$block.model))
@@ -175,12 +200,26 @@ sna_values <- function(variant, spec, binary, valued, meta) {
   )
 }
 
-stats_values <- function(variant, spec, g, meta) {
+# The share of the ties' variance that the blocks take up, of R's linear model of each off-diagonal tie on
+# its block as a factor: the least squares fit of a factor is the mean of each block, its density.
+block_fit_lm <- function(e, binary, meta) {
+  if (meta$n < 2) return(decline("fewer than two nodes"))
+  classes <- partition_for(e$partition, meta$n)
+  off <- row(binary) != col(binary)
+  tie <- binary[off]
+  block <- interaction(classes[row(binary)[off]], classes[col(binary)[off]], drop = TRUE)
+  density <- unname(stats::coef(stats::lm(tie ~ 1)))
+  varies <- length(unique(tie)) > 1 && length(unique(round(tapply(tie, block, mean), 12))) > 1
+  c(density, if (varies) summary(stats::lm(tie ~ block))$r.squared else NaN)    # 0 / 0 where either is constant
+}
+
+stats_values <- function(variant, spec, g, meta, binary) {
   e <- spec$params
+  if (e$fn == "block_fit") return(block_fit_lm(e, binary, meta))
   if (e$fn != "classical_mds") return(NULL)
   k <- as.integer(e$k)
   n <- meta$n
-  if (n <= k) return(matrix(numeric(0), 0, 0))
+  if (n <= k) return(NULL)    # no k dimensions: undefined
   d <- mds_input(g)
   fit <- suppressWarnings(stats::cmdscale(d, k = k, eig = TRUE))
   switch(e$output,
@@ -194,10 +233,17 @@ stats_values <- function(variant, spec, g, meta) {
       if (den > 0) sqrt(sum((dist_out - dist_in)^2) / den) else NA_real_
     },
     points = {
+      # the entry's checks of cmdscale's configuration (runner/objects.py classical_scaling): the
+      # eigenvalues of Y'Y, and whether B Y = Y (Y'Y); both free of rotations and of the basis taken
       pts <- as.matrix(fit$points)
-      floor <- 1e-12 * abs(fit$eig[1])
-      keep <- which(fit$eig[seq_len(ncol(pts))] > floor)
-      fix_signs(pts[, keep, drop = FALSE])
+      pts <- cbind(pts, matrix(0, n, k - ncol(pts)))
+      m <- crossprod(pts)
+      half <- (m[1, 1] + m[2, 2]) / 2
+      gap <- sqrt(((m[1, 1] - m[2, 2]) / 2)^2 + m[1, 2]^2)
+      centre <- diag(n) - 1 / n
+      b <- -0.5 * centre %*% d^2 %*% centre
+      worst <- max(abs(b %*% pts - pts %*% m))
+      rbind(c(half + gap, half - gap), c(as.numeric(worst <= 1e-9 * (half + gap) * max(abs(pts))), 0))
     },
     eigenvalues = fit$eig,
     gof = fit$GOF,
@@ -208,7 +254,7 @@ stats_values <- function(variant, spec, g, meta) {
 
 # ---- Geospatial variants (s2 for longitude and latitude, sf for planar) -----
 #
-# Node coordinates follow the candidate's adapter (`coordinates`): a
+# Node coordinates follow the area's definition oracle (`coordinates`): a
 # multiplicative hash of the node index in exact integer arithmetic, which is
 # reproduced here with 16-bit pieces so that doubles stay exact.
 EARTH_RADIUS_M <- 6371008.7714
@@ -240,7 +286,7 @@ coordinates <- function(crs, n) {
 }
 
 # Distances between the points of index vectors i and j (parallel), by s2
-# on a sphere of the candidate's radius or by GEOS through sf.
+# on a sphere of the entry's radius or by GEOS through sf.
 geo_distance <- function(crs, pts, i, j) {
   if (crs == "lonlat") {
     s2::s2_distance(pts$geog[i], pts$geog[j], radius = EARTH_RADIUS_M)
@@ -270,7 +316,7 @@ geo_values <- function(variant, spec, e_df, meta) {
   e <- spec$params
   crs <- e$crs
   n <- meta$n
-  if (n == 0) return(NULL)
+  if (n == 0) return(decline("no nodes"))
   xy <- coordinates(crs, n)
   pts <- geo_points(crs, xy)
   switch(e$fn,
@@ -373,10 +419,16 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), func
   igraph_values(variant, spec, fx$g, fx$meta)
 })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
-  if (fx$n > 0) sna_values(variant, spec, fx$binary, fx$valued, fx$meta)
+  if (fx$n > 0) sna_values(variant, spec, fx$binary, fx$valued, fx$meta, fx$e) else decline("no nodes")
 })
 run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
-           function(variant, spec, fx) stats_values(variant, spec, fx$g, fx$meta))
+           function(variant, spec, fx) {
+  # no file where the manifest declares no unique value (classical_mds_stress on star8: which part of
+  # a repeated eigenspace is kept is LAPACK's choice), as r_groups.R does
+  ora <- spec$oracles$stats
+  if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
+  stats_values(variant, spec, fx$g, fx$meta, fx$binary)
+})
 if (has_geo) {
   run_oracle("s2", sprintf("s2 %s (sphere of radius %s m)", utils::packageVersion("s2"), EARTH_RADIUS_M),
              function(variant, spec, fx) geo_values(variant, spec, fx$e, fx$meta))

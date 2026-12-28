@@ -1,8 +1,8 @@
 # Eigenvectors of the symmetric graph matrices, the measure
 # `graph_eigenvectors`: the `count` smallest or largest eigenpairs of the
 # adjacency, Laplacian, normalized Laplacian, signless Laplacian and
-# modularity matrices of an undirected graph. Format: see ../README.md;
-# runner and encoding in the candidate's adapter, definition oracle
+# modularity matrices of an undirected graph. Format: see ../../README.md;
+# runner and encoding in a candidate's adapter, definition oracle
 # eigenvectors_definition_oracle.py (numpy's LAPACK solver on the matrices
 # built from the fixture's edges), NetworKit (networkit_oracle.py: its
 # algebraic.adjacencyEigenvectors and laplacianEigenvectors, SciPy's ARPACK)
@@ -47,55 +47,63 @@
 eig_laplacian_smallest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: laplacian, count: 3, end: smallest, method: dense}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
       call: "numpy.linalg.eigh(D - A): the three smallest eigenpairs, signed"
     networkit:
-      call: "nk.algebraic.laplacianEigenvectors(G, cutoff = 2, reverse = True), signed"
+      call: "nk.algebraic.laplacianEigenvectors(G, cutoff = 2, reverse = True), at unit length, signed"
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       differs_when: [multi_edges, loops, disconnected]
       reason: >-
-        NetworKit's adjacency matrix keeps one entry per node pair (a
-        parallel edge overwrites the entry) and SciPy's Laplacian ignores
-        the diagonal of A; the candidate adds parallel edges and keeps a loop
-        on the diagonal. On a disconnected network the eigenvalue 0 repeats
-        once per component, and ARPACK's single Krylov sequence returns
-        one copy and then the next eigenvalue (a defect of the shortcut:
-        gnp_und_sparse gives 0, 0.117, 0.134 where 0 has multiplicity
-        three); the candidate's deflated check finds every copy.
+        NetworKit's adjacency matrix keeps one entry per node pair (a parallel edge
+        overwrites the entry) and SciPy's Laplacian ignores the diagonal of A; the
+        definition adds parallel edges and keeps a loop on the diagonal. On a disconnected
+        network the eigenvalue 0 repeats once per component, and ARPACK's single Krylov
+        sequence returns one copy and then the next eigenvalue (a defect of the shortcut:
+        gnp_und_sparse gives 0, 0.117, 0.134 where 0 has multiplicity six); the
+        definition's dense eigendecomposition finds every copy.
 
 eig_laplacian_smallest_lanczos:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: laplacian, count: 3, end: smallest, method: lanczos}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
     definition:
       call: "as eig_laplacian_smallest, against the Lanczos path"
     networkit:
-      call: nk.algebraic.laplacianEigenvectors(G, cutoff = 2, reverse = True), signed
+      call: nk.algebraic.laplacianEigenvectors(G, cutoff = 2, reverse = True), at unit length, signed
       tolerance: {rel: 1.0e-07, abs: 1.0e-07}
       differs_when: [multi_edges, loops, disconnected]
-      reason: 'NetworKit''s adjacency matrix keeps one entry per node pair (a parallel
-        edge overwrites the entry) and SciPy''s Laplacian ignores the diagonal of
-        A; the candidate adds parallel edges and keeps a loop on the diagonal. On
-        a disconnected network the eigenvalue 0 repeats once per component, and
-        ARPACK''s single Krylov sequence returns one copy and then the next eigenvalue
-        (a defect of the shortcut: gnp_und_sparse gives 0, 0.117, 0.134 where 0
-        has multiplicity three); the candidate''s deflated check finds every copy.'
+      reason: >-
+        NetworKit's adjacency matrix keeps one entry per node pair (a parallel edge
+        overwrites the entry) and SciPy's Laplacian ignores the diagonal of A; the
+        definition adds parallel edges and keeps a loop on the diagonal. On a disconnected
+        network the eigenvalue 0 repeats once per component, and ARPACK's single Krylov
+        sequence returns one copy and then the next eigenvalue (a defect of the shortcut:
+        gnp_und_sparse gives 0, 0.117, 0.134 where 0 has multiplicity six); the
+        definition's dense eigendecomposition finds every copy.
 
 eig_laplacian_weighted:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: laplacian, weighted: true, count: 3, end: smallest, method: dense}
+  uniqueness: eigenpairs
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: eigenvalues
+  # each side within its conditioned bound (fuzz.md, conditioned tolerances): an eigenvalue is off by the rounding of the
+  # whole matrix, so 0 beside a heavy edge is no 0, and a vector by that over the gap
+  conditioned: eigenpairs
   oracles:
     definition:
       call: "numpy.linalg.eigh(D - A) with weights"
     networkit:
-      call: "nk.algebraic.laplacianEigenvectors on the weighted graph, signed"
+      call: "nk.algebraic.laplacianEigenvectors on the weighted graph, at unit length, signed"
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       differs_when: [multi_edges, loops, disconnected, zero_weights]
       reason: >-
@@ -110,22 +118,25 @@ eig_laplacian_weighted:
 eig_adjacency_largest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: adjacency, count: 3, end: largest, method: dense}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
       call: "numpy.linalg.eigh(A): the three largest eigenpairs, decreasing, signed"
     networkit:
-      call: "nk.algebraic.adjacencyEigenvectors(G, cutoff = 2), reversed to decreasing order, signed"
+      call: "nk.algebraic.adjacencyEigenvectors(G, cutoff = 2), reversed to decreasing order, at unit length, signed"
+      expect: [{same_as: definition/eig_adjacency_largest_as_networkit}]
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       differs_when: [multi_edges]
       reason: >-
-        NetworKit's adjacency matrix keeps one entry per node pair (a
-        parallel edge overwrites the entry); the candidate adds them.
+        NetworKit's adjacency matrix keeps one entry per node pair (a parallel edge
+        overwrites the entry); the definition adds them.
 
 eig_adjacency_largest_lanczos:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: adjacency, count: 3, end: largest, method: lanczos}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
@@ -133,71 +144,80 @@ eig_adjacency_largest_lanczos:
       call: "as eig_adjacency_largest, against the Lanczos path"
     networkit:
       call: nk.algebraic.adjacencyEigenvectors(G, cutoff = 2), reversed to decreasing
-        order, signed
+        order, at unit length, signed
+      expect: [{same_as: definition/eig_adjacency_largest_lanczos_as_networkit}]
       tolerance: {rel: 1.0e-07, abs: 1.0e-07}
       differs_when: [multi_edges]
-      reason: NetworKit's adjacency matrix keeps one entry per node pair (a parallel
-        edge overwrites the entry); the candidate adds them.
+      reason: >-
+        NetworKit's adjacency matrix keeps one entry per node pair (a parallel edge
+        overwrites the entry); the definition adds them.
 
 eig_adjacency_smallest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: adjacency, count: 2, end: smallest, method: auto}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
       call: "numpy.linalg.eigh(A): the two smallest eigenpairs, signed"
     networkit:
-      call: "nk.algebraic.adjacencyEigenvectors(G, cutoff = 1, reverse = True), signed"
+      call: "nk.algebraic.adjacencyEigenvectors(G, cutoff = 1, reverse = True), at unit length, signed"
+      expect: [{same_as: definition/eig_adjacency_smallest_as_networkit}]
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       differs_when: [multi_edges]
       reason: >-
-        NetworKit's adjacency matrix keeps one entry per node pair (a
-        parallel edge overwrites the entry); the candidate adds them.
+        NetworKit's adjacency matrix keeps one entry per node pair (a parallel edge
+        overwrites the entry); the definition adds them.
 
 eig_normalized_laplacian:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: dense}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "numpy.linalg.eigh(I - D^-1/2 A D^-1/2), zero rows for isolated nodes: the three smallest eigenpairs"
+      call: "numpy.linalg.eigh(I - D^-1/2 A D^-1/2), and a node of degree 0 has a row of zeros, as in gm_normalized_laplacian: the three smallest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
-      call: "scipy.linalg.eigh(nx.normalized_laplacian_matrix(G), driver = 'evr'): the three smallest eigenpairs, signed (eigenvectors_networkx_oracle.py)"
+      call: "NetworkX gives the matrix alone, nx.normalized_laplacian_matrix(G); our script solves it with scipy.linalg.eigh(driver = 'evr') and gives the three smallest eigenpairs, signed (eigenvectors_networkx_oracle.py)"
 
 eig_normalized_laplacian_lanczos:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: lanczos}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
     definition:
-      call: "as eig_normalized_laplacian, against the Lanczos path"
+      call: "as eig_normalized_laplacian, against the Lanczos path; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
       call: "as eig_normalized_laplacian's networkx side"
 
 eig_normalized_embedding:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: normalized_laplacian, count: 3, end: smallest, method: dense, skip: 1}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "the second and third smallest eigenpairs of the normalized Laplacian"
+      call: "the second and third smallest eigenpairs of the normalized Laplacian, where a node of degree 0 has a row of zeros, as in gm_normalized_laplacian"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        One node has no second eigenpair.
     sknetwork:
       call: "Spectral(n_components = 2, regularization = 0, normalized = False): eigenvalues 1 - eigenvalues_, vectors embedding_ * sqrt(degree), unit length, signed"
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
-      undefined_when: [disconnected, one_node]
+      undefined_when: [isolates, one_node]
       undefined_reason: >-
-        Without regularization the random-walk eigenvectors of a
-        disconnected network are not defined by scikit-network (its
-        transition matrix needs every node to have a degree, and the
-        first eigenvalue repeats); a single node has no second pair.
+        Without regularization scikit-network's transition matrix needs every node to have a degree; a
+        single node has no second pair.
 
 eig_signless_largest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: signless_laplacian, count: 2, end: largest, method: auto}
+  uniqueness: eigenpairs
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
   # a gap at the leading eigenvalue makes the vector ill-conditioned beyond any flat tolerance
   conditioned: eigenpairs
@@ -205,32 +225,33 @@ eig_signless_largest:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "numpy.linalg.eigh(D + A): the two largest eigenpairs"
+      call: "numpy.linalg.eigh(D + A): the two largest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
-      call: "scipy.linalg.eigh(nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G), driver = 'evr'): the two largest eigenpairs of D + A, signed (eigenvectors_networkx_oracle.py)"
+      call: "NetworkX gives the matrices alone, nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G); our script solves the sum with scipy.linalg.eigh(driver = 'evr') and gives the two largest eigenpairs of D + A, signed (eigenvectors_networkx_oracle.py)"
+    networkit:
+      call: "nk.algebraic.adjacencyEigenvectors(H, cutoff = 1), reversed to decreasing order, at unit length, signed; H the weighted network whose adjacency matrix is D + A: each pair once with the number of its edges as weight, each node with a self-loop that weighs its degree (a self-loop of the network counted once in the degree and once more as its entry of A)"
+      tolerance: {rel: 1.0e-7, abs: 1.0e-7}
 
 eig_modularity_largest:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: modularity, count: 2, end: largest, method: dense}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "numpy.linalg.eigh(A - k k' / 2m): the two largest eigenpairs; nothing without edges"
+      call: "numpy.linalg.eigh(A - k k' / 2m): the two largest eigenpairs; nothing without edges; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
-      call: "scipy.linalg.eigh(nx.modularity_matrix(G), driver = 'evr'): the two largest eigenpairs, signed; nothing without edges (eigenvectors_networkx_oracle.py)"
-      undefined_when: [multi_edges]
-      undefined_reason: nx.modularity_matrix is not implemented for multigraphs.
+      call: "scipy.linalg.eigh(nx.modularity_matrix(G), driver = 'evr'): the two largest eigenpairs, signed; nothing without edges (eigenvectors_networkx_oracle.py); parallel edges, which the function does not take, as one edge with their number as its weight"
 
 eig_modularity_largest_lanczos:
   non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: modularity, count: 2, end: largest, method: lanczos}
+  uniqueness: eigenpairs
   applies_to: undirected
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
     definition:
-      call: "as eig_modularity_largest, against the Lanczos path"
+      call: "as eig_modularity_largest, against the Lanczos path; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
       call: "as eig_modularity_largest's networkx side"
-      undefined_when: [multi_edges]
-      undefined_reason: nx.modularity_matrix is not implemented for multigraphs.

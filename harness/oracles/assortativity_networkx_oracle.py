@@ -2,7 +2,7 @@
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
 mixing dicts, assortativity coefficients over node subsets, average
 neighbour degree, and average degree connectivity (see
-the candidate's adapter for the derived inputs and encodings).
+the area's definition oracle for the derived inputs and encodings).
 
     python3 oracles/assortativity_networkx_oracle.py
 """
@@ -66,8 +66,8 @@ def compute(fx, e):
                     r = nx.attribute_assortativity_coefficient(g, "label", nodes=nodes)
                 else:
                     r = nx.numeric_assortativity_coefficient(g, "value", nodes=nodes)
-            except (ZeroDivisionError, ValueError, IndexError):
-                r = math.nan
+            except (ZeroDivisionError, ValueError, IndexError) as exc:
+                raise unit.Refused(f"NetworkX raises {type(exc).__name__}: {exc}") from exc
         return [UNDEFINED if math.isnan(r) else r]
     if fn == "avg_nbr_deg":
         kw = {}

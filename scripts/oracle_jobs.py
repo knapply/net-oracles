@@ -42,8 +42,8 @@ that failed), unless --allow-fewer; a pack now computed on a pinned real-network
 that the committed one did not record may lose values only where each is recorded as
 skipped with its reason; the update job runs it before committing.
 `run` of a sized group keeps, in the packs it writes, the committed values that no
-regeneration here can write (carry_over): the networkx values of the subgroups area
-(their scripts stay with the candidates) and the sna triad census that a hosted
+regeneration here can write (carry_over): the areas whose scripts stay with the candidates
+(KEPT_WITH_CANDIDATES) and the sna triad census that a hosted
 runner cannot finish in the tier's time limit (SLOW_ON_HOSTED).
 
 Hosted jobs (`matrix`, the `oracles` workflow's matrix) cut the small corpus finer than the
@@ -84,21 +84,29 @@ against the committed file: `identical` (byte for byte), `within tolerance`
 (every number within the rerun tolerance below; every other cell equal), `differs`, `new` or
 `removed`. Entries are compared the way the
 manifest says: `compare: sets` and `sorted` ignore row order, `partition`
-ignores group labels, and `ge` / `le` mark a heuristic whose value is only a
-bound, so a rerun is reported as `bound`: its values need not reproduce, its shape (rows, cells,
-numbers, finiteness) must. On an entry that declares `uniqueness` (HITS), a differing file on a
+ignores group labels. `ge` / `le` mark a heuristic whose value is only a bound for the candidate;
+the oracle's own rerun still reproduces it like any other value (a deterministic or seeded
+heuristic returns the same bound), so a `ge` / `le` file is held to the rerun tolerance below.
+Only a side marked `sampled` (it draws without a seed the script controls) is reported as `bound`:
+its values need not reproduce, its shape (rows, cells, numbers, finiteness) must. On an entry that declares `uniqueness` (HITS), a differing file on a
 fixture where the classifier finds the value not unique (runner/hits_spectrum.py: the leading
 singular value is repeated, so every vector of its subspace is an answer and the one a tool returns
 follows its start and the machine's rounding) is reported as `subspace` when the rerun's vector lies
 in the leading singular subspace with the oracle's sign and scale within its tolerance (its block's
 `convention` over the entry's params), and as `differs` otherwise: such a file need not reproduce,
-but it must be an answer. A differing file on an input that the manifest declares
+but it must be an answer. Hubs and authorities of one oracle must also be one answer, the hubs a
+multiple of A times the authorities, or the rewritten file `differs` (not where the oracle's block says
+`pair: separate`: the tool has no call that returns both; `pair: opposite_signs` allows the one
+mismatch it names). Where the committed file was no answer by
+these rules and the rerun's is one, the outcome is `subspace, committed not valid`: it passes and
+keep-committed leaves the new file. A differing file on an input that the manifest declares
 undefined for this very oracle (`undefined_on`, or `undefined_when` meeting the input's tags in
 the oracle's own block) is reported as `documented input`; another oracle's declaration and a
 `differs_when` convention difference (which a rerun reproduces) excuse nothing. Only `differs` and `removed`
 fail. The rerun tolerance: a deterministic or seeded oracle reproduces its
 value, so a rerun is held to 1e-9 (absolute plus relative: |a - b| <= 1e-9 + 1e-9 max(|a|, |b|),
-which only rounding passes) and an integer cell (both cells integer literals) to equality, whatever
+which only rounding passes; but the absolute part is never more than the entry allows the side, or the rounding of the largest
+number in the file, since 1e-9 is everything beside a value of 2e-10) and an integer cell (both cells integer literals) to equality, whatever
 tolerance the manifest gives a candidate. Only an oracle side marked `sampled: <why>` in the
 manifest (one that draws without a seed it controls, so two runs are two samples) keeps twice its
 tolerance (the oracle's own, else the entry's): that tolerance bounds each run's distance from the
@@ -114,7 +122,8 @@ anything differs, so a scheduled run that cannot reproduce the committed outputs
 as a failure.
 
 `keep-committed REPORT` (the update runs, after every check of the run's own bytes) puts the
-committed bytes back in every file that compare's REPORT classified `within tolerance`, `bound` or
+committed bytes back in every file that compare's REPORT classified `within tolerance` (the smaller of 1e-9 and what the
+entry holds the side to; a value that moved further, by less than 1e-9 of itself, is `moved within 1e-9`, and the new one is committed), `bound` or
 `subspace` (a value that is not unique, rewritten as another valid vector): the rerun reproduced the committed output by the rule a verify run applies (last
 digits within the rerun tolerance; a heuristic's bound of the same shape), so it is no change to
 commit. Without this an update run on another CPU or BLAS kernel rewrote hundreds of files of
@@ -190,12 +199,20 @@ TOL = 1e-9
 KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups")}
 # Sized values a hosted runner cannot finish within the tier's time limit
 # (measured: the run of 9 December 2026 timed both out at 180 s); the reference
-# value was computed with a longer limit and is kept, also by an update.
+# value was computed with a longer limit and is kept, also by an update. On a faster CPU they
+# finish, so run_sized.py gives them a longer limit (SLOW_FACTOR) and a value is kept only when
+# that runs out too; golden_audit.py sized then fails until the value is computed or listed.
 _SNA_SLOW = ("slow on hosted runners: sna's triad census on a directed network of 3,000 to 4,000 "
              "nodes runs past the mid tier's 180 s; the reference value (longer limit) stays")
+_SNA_LOAD_SLOW = ("slow on hosted runners: sna's weighted loadcent on 2,500 to 3,000 nodes ran past the "
+                  "mid tier's 180 s on mid_plc_und_real_3000 on two runners (run 51539633606), which also "
+                  "keeps it off the two networks with more nodes times edges; the committed value stays")
 SLOW_ON_HOSTED = {
     ("sna", "mid_plc_dir_4000", "triad_census"): _SNA_SLOW,
     ("sna", "mid_sbm_dir_3000", "triad_census"): _SNA_SLOW,
+    ("sna", "mid_plc_und_real_3000", "cx_load_weighted_definition"): _SNA_LOAD_SLOW,
+    ("sna", "mid_gnm_dir_real_2500", "cx_load_weighted_definition"): _SNA_LOAD_SLOW,
+    ("sna", "mid_gnm_und_int_2500", "cx_load_weighted_definition"): _SNA_LOAD_SLOW,
 }
 _ENTRIES: dict[str, dict] | None = None
 _TAGS: dict[str, set[str]] = {}
@@ -273,7 +290,8 @@ def carry_over(old: dict | None, new: dict, areas: dict[str, str]) -> list[str]:
     computed, under the pack's `version`, from one it only kept."""
     if not old:
         return []
-    if old.get("source_sha256") != new.get("source_sha256"):
+    if (old.get("source_sha256") != new.get("source_sha256")
+            or old.get("graph_sha256", new.get("graph_sha256")) != new.get("graph_sha256")):
         for key in old["entries"]:
             why = new["skipped"].get(key)
             if (key not in new["entries"] and why and why.startswith("declined")
@@ -344,6 +362,45 @@ def rerun_tolerance(e: dict, oracle: str) -> tuple[tuple[float, float], bool]:
     return (max(2 * float(t.get("abs", 0)), TOL), max(2 * float(t.get("rel", 0)), TOL)), True
 
 
+def own_tolerance(path: str, old: bytes, new: bytes) -> tuple[float, float] | None:
+    """(abs, rel) within which the committed bytes stand for what a rerun wrote: the smaller of TOL and what the side is
+    held to, its `precision` where it states one, else its tolerance, the absolute part times the size of the values
+    where they go with the weights (runner/scaled.py; the smaller size of the two). None for a side whose tool cannot
+    reproduce its digits (`sampled`, `rerun`): there the band of rerun_tolerance stands alone, and for a file of no entry."""
+    where = parse_path(path)
+    e = entries().get(where[2]) if where else None
+    if not e:
+        return None
+    oracle, fixture, _key = where
+    oe = (e.get("oracles") or {}).get(oracle)
+    oe = oe if isinstance(oe, dict) else {}
+    if oe.get("sampled") or oe.get("rerun"):
+        return None
+    precise = oe.get("precision")
+    t = precise if isinstance(precise, dict) else oe.get("tolerance") or e.get("tolerance") or {}
+    abs_, rel = float(t.get("abs", 0)), float(t.get("rel", 0))
+    if e.get("scaled"):
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from runner import scaled
+
+        def number(c):
+            try:
+                return float(c)
+            except ValueError:
+                return math.nan
+
+        def weights():
+            for d in ("fixtures", "fixtures-extra"):
+                f = HARNESS / d / fixture / "edges.csv"
+                if f.exists():
+                    return [float(x["weight"]) for x in csv.DictReader(f.read_text().splitlines()) if x.get("weight")]
+            return []
+        sizes = [scaled.size(e, [number(x) for row in (_rows(b, path) or [])[1:] for c in row for x in c.split()], weights) for b in (old, new)]
+        abs_ *= min(sizes)
+    return min(abs_, TOL), min(rel, TOL)
+
+
 def sampled(path: str) -> bool:
     """True when the file's oracle side is marked `sampled` in the manifest."""
     where = parse_path(path)
@@ -390,7 +447,7 @@ def documented_input(path: str) -> str:
 
 
 def bound_shape_ok(old: bytes, new: bytes, path: str) -> bool:
-    """A `ge` / `le` file need not reproduce its values, but it keeps its shape: the same header,
+    """A `ge` / `le` file of a `sampled` side need not reproduce its values, but it keeps its shape: the same header,
     the same number of rows and cells, a number where there was a number, and finite where it was
     finite."""
     a, b = _rows(old, path), _rows(new, path)
@@ -756,7 +813,7 @@ def sized_oracles() -> dict[str, list[str]]:
 def script_oracle(script: Path) -> str:
     """The oracle a Python script writes (as harness/sizes/sized.py names it)."""
     head = "\n".join(script.read_text().splitlines()[:10])
-    m = re.search(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)\s*$", head, re.M)
+    m = re.search(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)(?:\s+in((?:\s+[A-Za-z0-9_.-]+)+))?\s*$", head, re.M)
     if m:
         return m.group(1)
     stem = script.stem.removesuffix("_oracle")
@@ -849,6 +906,8 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
         cmd += ["--oracle", o]
     if shard:
         cmd += ["--shard", f"{shard[0]}/{shard[1]}"]
+    if written:         # scripts/provenance.py record keeps it with the job
+        cmd += ["--again", str(written.resolve().with_name(f"again-{group}.json"))]
     print("$ " + " ".join(cmd), flush=True)
     status = subprocess.run(cmd, cwd=HARNESS, env=env).returncode
     if status:
@@ -893,6 +952,22 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
     return sized_verdict(group, status, differs, report, hold)
 
 
+def no_value(record) -> bool:
+    """Whether a pack's record holds NA (null) and nothing else: an answer the script marked as absent (an iteration
+    that ran out of steps, before the scripts wrote nothing there), so no value is lost with it."""
+    cells = record.get("full") if isinstance(record, dict) else None
+    return bool(cells) and all(x is None for x in cells)
+
+
+NO_ONE_ANSWER = "no one answer: "
+
+
+def no_answer(entry: str, why: str) -> bool:
+    """Whether a pack's reason is a script's test that the measure has no one answer on the network: only an entry
+    that declares `uniqueness` can have it (run_sized.decline). A value committed before was one of several, not lost."""
+    return str(why).startswith(NO_ONE_ANSWER) and bool((entries().get(entry) or {}).get("uniqueness"))
+
+
 def cmd_guard_sized(allow: bool) -> int:
     out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "harness/golden-sized"],
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
@@ -916,6 +991,15 @@ def cmd_guard_sized(allow: bool) -> int:
                              if str(skipped_after.get(k, "")).startswith(NOT_PLANNED + ":"))
         for k in planned_out:
             print(f"::notice::{path}: {k} is no longer planned ({skipped_after[k]})")
+        undecided = sorted(k for k in set(before) - set(after) if no_answer(k, skipped_after.get(k, "")))
+        for k in undecided:
+            print(f"::notice::{path}: {k} has no one answer there ({skipped_after[k]})")
+        planned_out += undecided
+        # NA alone was committed, and the new pack says why there is no value
+        never = sorted(k for k in set(before) - set(after) - set(planned_out) if no_value(before[k]) and skipped_after.get(k))
+        for k in never:
+            print(f"::notice::{path}: {k} held no value (NA), and has none now ({skipped_after[k]})")
+        planned_out += never
         lost = sorted(set(before) - set(after) - set(planned_out))
         if (after_pack.get("source_sha256") and before_pack.get("source_sha256") != after_pack["source_sha256"]
                 and all(k in after_pack["skipped"] for k in lost)):
@@ -1091,6 +1175,14 @@ def _rows(data: bytes, name: str) -> list[list[str]] | None:
 
 
 INT_RE = re.compile(r"[+-]?\d+")
+# the committed file of a value that is not unique was no answer (off the subspace, or hubs and
+# authorities of two solutions) and the rerun's is one: it passes, and is written, not put back
+MENDED = "subspace, committed not valid"
+# a rerun reproduced the value to 1e-9 of its size, and yet further from the committed one than the entry holds the side to:
+# 0.5000000002 for 0.5 under a tolerance of 1e-12. It passes, and the new value is committed, not put back. A small number that moved
+# by more than that (9e-10 for 2e-10, 0 for 9.9e-13 under a tolerance of 1e-14) `differs`, however close the two are.
+MOVED = "moved within 1e-9"
+ROUNDING = 16 * 2.0 ** -52
 
 
 def _close(a: str, b: str, tol: tuple[float, float], exact_int: bool = False) -> bool:
@@ -1115,6 +1207,18 @@ def _close(a: str, b: str, tol: tuple[float, float], exact_int: bool = False) ->
     return abs(x - y) <= tol[0] + tol[1] * max(abs(x), abs(y))
 
 
+def _largest(*sides) -> float:
+    """The largest finite |number| of the rows of the sides."""
+    top = 0.0
+    for c in (c for rows in sides for r in rows for cell in r for c in cell.split()):
+        try:
+            x = abs(float(c))
+        except ValueError:
+            continue
+        top = max(top, x if math.isfinite(x) else 0.0)
+    return top
+
+
 def _same(a: list[list[str]], b: list[list[str]], tol: tuple[float, float], exact_int: bool = False) -> bool:
     return len(a) == len(b) and all(
         len(ra) == len(rb) and all(_close(x, y, tol, exact_int) for x, y in zip(ra, rb)) for ra, rb in zip(a, b))
@@ -1136,21 +1240,28 @@ def _canonical_partition(rows: list[list[str]]) -> list[list[str]]:
 
 
 def classify(path: str) -> str:
-    p = ROOT / path
-    old = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True)
-    if old.returncode:
+    def read(side: str, name: str) -> bytes | None:
+        if side == "new":
+            return (ROOT / name).read_bytes() if (ROOT / name).exists() else None
+        old = subprocess.run(["git", "show", f"HEAD:{name}"], cwd=ROOT, capture_output=True)
+        return None if old.returncode else old.stdout
+    old, new = read("old", path), read("new", path)
+    if old is None:
         return "new"
-    if not p.exists():
+    if new is None:
         return "removed"
-    return compare_bytes(old.stdout, p.read_bytes(), path)
+    return compare_bytes(old, new, path, read)
 
 
-def compare_bytes(old: bytes, new: bytes, path: str) -> str:
-    """The outcome of `new` against `old` for the reference output `path`, by the rerun rule."""
+def compare_bytes(old: bytes, new: bytes, path: str, read=None) -> str:
+    """The outcome of `new` against `old` for the reference output `path`, by the rerun rule.
+    `read(side, path)`: the bytes of another output on the side `old` or `new` (None without one), for
+    the other vector of a HITS pair."""
     if new == old:
         return "identical"
     tol, mode, differs_when, undefined = entry_rules(path)
-    if mode in ("ge", "le"):
+    if mode in ("ge", "le") and sampled(path):
+        # an unseeded heuristic's bound: another run is another feasible value, so only its shape holds
         return "bound" if bound_shape_ok(old, new, path) else "differs"
     a, b = _rows(old, path), _rows(new, path)
     if a is not None and b is not None and a[:1] == b[:1]:
@@ -1160,23 +1271,32 @@ def compare_bytes(old: bytes, new: bytes, path: str) -> str:
         elif mode == "partition":
             a, b = _canonical_partition(a), _canonical_partition(b)
         if _same(a, b, tol, exact_int=not sampled(path)):
-            return "within tolerance"
+            own = own_tolerance(path, old, new)
+            if own is None or _same(a, b, own, exact_int=True):
+                return "within tolerance"
+            # 1e-9 is everything beside 2e-10: the absolute part is what the entry allows, or what rounding leaves of the largest number
+            if _same(a, b, (min(TOL, max(own[0], ROUNDING * _largest(a, b))), TOL), exact_int=True):
+                return MOVED
     if subspace_rule(path) is not None:
-        return "subspace" if subspace_holds(new, path) else "differs"
+        before = subspace_holds(old, path, read and (lambda p: read("old", p)))
+        if subspace_holds(new, path, read and (lambda p: read("new", p))):
+            return "subspace" if before else MENDED
+        if before or entries()[parse_path(path)[2]]["uniqueness"] != "eigenvector":
+            return "differs"                 # a tool's own vector off the space, declared, may be another in each run
     return "documented input" if documented_input(path) else "differs"
 
 
 def subspace_rule(path: str):
     """(entry, oracle block, fixture directory) when `path` is a reference output of an entry that
     declares `uniqueness` on a fixture where the classifier finds the value not unique
-    (runner/hits_spectrum.py), else None: there a rerun need not reproduce the vector, but the
-    vector must lie in the leading singular subspace (subspace_holds)."""
+    (runner/not_unique.py), else None: there a rerun need not reproduce the value, but the value must
+    be one of the valid answers (subspace_holds)."""
     where = parse_path(path)
     if not where:
         return None
     oracle, fixture, key = where
     e = entries().get(key) or {}
-    if not e.get("uniqueness"):
+    if e.get("uniqueness") in (None, "eigenpairs"):      # the references write NA for a vector that is not unique
         return None
     d = next((HARNESS / sub / fixture for sub in ("fixtures", "fixtures-extra")
               if (HARNESS / sub / fixture / "meta.json").exists()), None)
@@ -1184,32 +1304,54 @@ def subspace_rule(path: str):
         return None
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from runner import hits_spectrum
+    from runner import not_unique
     oe = (e.get("oracles") or {}).get(oracle) or {}
     params = dict(e.get("params") or {}, **(oe.get("convention") or {}))
-    if hits_spectrum.not_unique({"uniqueness": e["uniqueness"], "params": params}, d) is None:
+    if not_unique.find({"uniqueness": e["uniqueness"], "params": params}, d) is None:
         return None
     return e, oe, d, params
 
 
-def subspace_holds(new: bytes, path: str) -> bool:
-    """Whether the rewritten output `new` is a valid vector of the oracle's convention (its block's
-    `convention` over the entry's params) in the leading singular subspace, within the oracle's
-    tolerance (runner/hits_spectrum.py subspace_check)."""
+def subspace_holds(new: bytes, path: str, read=None) -> bool:
+    """Whether the rewritten output `new` is one of the valid answers by the oracle's convention (its
+    block's `convention` over the entry's params), within the oracle's tolerance (runner/not_unique.py).
+    `read(path)` gives the bytes of the oracle's other HITS vector from the same run: hubs and
+    authorities that are each valid must also be one answer (runner/hits_spectrum.py pair_check),
+    unless the oracle's block says `pair: separate` or declares the mismatch (`pair: opposite_signs`:
+    a rerun may meet the tool's defect or not, as the rounding falls). An invalid other vector is its own file's fault."""
+    from runner import hits_spectrum, not_unique
     e, oe, d, params = subspace_rule(path)
-    from runner import hits_spectrum
-    rows = _rows(new, path)
-    if not rows or len(rows) < 2:
+    spec = {"uniqueness": e["uniqueness"], "params": params}
+
+    def valid(data, name, block, entry, spec):
+        rows = _rows(data, name) if data is not None else None
+        if not rows or len(rows) < 2:
+            return None
+        try:
+            vals = [float(r[0]) for r in rows[1:]]
+        except (ValueError, IndexError):
+            return None
+        t = block.get("tolerance") or entry.get("tolerance") or {}
+        rel, abs_ = float(t.get("rel", 0)), float(t.get("abs", 0))
+        return (vals, rel, abs_) if not_unique.check(spec, not_unique.find(spec, d), vals, rel, abs_)[0] else None
+    mine = valid(new, path, oe, e, spec)
+    if mine is None:
         return False
-    try:
-        vals = [float(r[0]) for r in rows[1:]]
-    except (ValueError, IndexError):
-        return False
-    t = oe.get("tolerance") or e.get("tolerance") or {}
-    sp = hits_spectrum.not_unique({"uniqueness": e["uniqueness"], "params": params}, d)
-    ok, _why = hits_spectrum.subspace_check(sp, vals, params["which"], params["scale"],
-                                             float(t.get("rel", 0)), float(t.get("abs", 0)))
-    return ok
+    oracle, _fixture, key = parse_path(path)
+    other = not_unique.partner(entries(), key) if read is not None else None
+    e2 = entries().get(other) or {}
+    oe2 = (e2.get("oracles") or {}).get(oracle)
+    if oe2 is None or not not_unique.joint(oe, oe2):
+        return True
+    path2 = path.rpartition("/")[0] + "/" + other + path.rpartition("/")[2][len(key):]
+    spec2 = {"uniqueness": e2["uniqueness"], "params": dict(e2["params"], **(oe2.get("convention") or {}))}
+    second = valid(read(path2), path2, oe2, e2, spec2)
+    if second is None:
+        return True
+    hubs, authorities = (mine, second) if params["which"] == "hubs" else (second, mine)
+    ok, why = hits_spectrum.pair_check(not_unique.find(spec, d), hubs[0], authorities[0], max(mine[1], second[1]),
+                                       max(mine[2], second[2]))
+    return ok or not_unique.known_apart(oe, why)
 
 
 def changed_outputs(records: bool = False) -> list[str]:
@@ -1257,6 +1399,10 @@ def cmd_keep_committed(report: Path, summary: Path | None) -> int:
         text += (f"Left as written: {len(new_version)} reproduced file(s) of tools whose version moved "
                  f"({', '.join(sorted(moved))}), so their outputs are the new version's:\n"
                  + "".join(f"- `{p}`\n" for p in new_version[:50]))
+    came = [f["path"] for f in files if f["outcome"] == MOVED]
+    if came:
+        text += (f"Moved: {len(came)} file(s) differ by less than 1e-9 of the value and by more than their entry's own tolerance, so the new "
+                 "values are committed:\n" + "".join(f"- `{p}`\n" for p in came))
     print(text)
     if summary:
         with summary.open("a") as f:
@@ -1272,7 +1418,7 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     for _, c in data:
         counts[c] = counts.get(c, 0) + 1
     bad = [(p, c) for p, c in data if c in ("differs", "removed")]
-    notes = [(p, c) for p, c in data if c in ("bound", "documented input", "subspace")]
+    notes = [(p, c) for p, c in data if c in ("bound", "documented input", "subspace", MENDED, MOVED)]
     lines = ["| Outcome | Files |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in sorted(counts.items())]
     # every changed file is counted: a run that wrote only a tool's VERSION and its input record
@@ -1308,7 +1454,7 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     return 1 if bad or versions else 0
 
 
-PROTOCOL_PASS = ("identical", "within tolerance", "bound", "documented input", "subspace")   # what compare passes
+PROTOCOL_PASS = ("identical", "within tolerance", "bound", "documented input", "subspace", MENDED, MOVED)   # what compare passes
 
 
 def protocol_check(tool: str, emit: Path, written: set[str]) -> list[tuple[str, str]]:
@@ -1319,6 +1465,10 @@ def protocol_check(tool: str, emit: Path, written: set[str]) -> list[tuple[str, 
     `missing` when the tree has no such file, `bytes differ` for a written file not byte for byte."""
     out = []
     base = emit / tool
+
+    def read(side: str, name: str) -> bytes | None:
+        p = ROOT / name if side == "old" else emit / Path(name).relative_to("harness/golden")
+        return p.read_bytes() if p.is_file() else None
     for f in sorted(x for x in base.rglob("*") if x.is_file()):
         rel = f"harness/golden/{tool}/{f.relative_to(base).as_posix()}"
         g = ROOT / rel
@@ -1327,7 +1477,7 @@ def protocol_check(tool: str, emit: Path, written: set[str]) -> list[tuple[str, 
         elif rel in written:
             out.append((rel, "identical" if f.read_bytes() == g.read_bytes() else "bytes differ"))
         else:
-            out.append((rel, compare_bytes(g.read_bytes(), f.read_bytes(), rel)))
+            out.append((rel, compare_bytes(g.read_bytes(), f.read_bytes(), rel, read)))
     return out
 
 

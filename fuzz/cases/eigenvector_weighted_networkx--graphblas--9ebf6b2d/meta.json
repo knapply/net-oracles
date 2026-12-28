@@ -1,0 +1,16 @@
+{
+  "n": 3,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "complete",
+    "fractional_weights",
+    "negative_weights",
+    "onemode",
+    "symmetric_nodes",
+    "three_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "fuzz small 20270108076 gnm"
+}

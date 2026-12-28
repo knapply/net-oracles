@@ -56,6 +56,47 @@ def _sha_file(path):
     return h.hexdigest()
 
 
+def fixture_names(refs, sub="fixtures"):
+    """The networks of a reference directory: the folders of `sub` that hold a meta.json, in order. The folder
+    holds other files too (LICENCES.txt), so whoever wants the names takes them from here."""
+    base = os.path.join(refs, sub)
+    return sorted(x for x in os.listdir(base) if os.path.isfile(os.path.join(base, x, "meta.json")))
+
+
+def yaml_load(text):
+    """YAML read by libyaml where it is built in: the same values as yaml.safe_load, some ten times as fast."""
+    import yaml
+    return yaml.load(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+
+
+def unknown_fixtures(asked, have):
+    """Refuse a fixture name that is in no corpus of the run: a filter that selects nothing would
+    otherwise read as a run with nothing wrong."""
+    import difflib
+    bad = sorted(set(asked) - set(have))
+    if bad:
+        near = {x: difflib.get_close_matches(x, sorted(have), 1) for x in bad}
+        raise ReferenceError_("no fixture named " + ", ".join(x + (f" (nearest: {near[x][0]})" if near[x] else "") for x in bad)
+                              + f"; the run has {len(have)}: {', '.join(sorted(have)[:60])}")
+
+
+def format_problems(refs):
+    """A reference directory in a format other than the one this runner judges by, as one sentence.
+    Format 1 wrote "undefined" and "infinite" as ordinary numbers chosen per area (-999, -1, an empty
+    line), so a right answer would be compared with a marker and called wrong."""
+    try:
+        have = cells.format_of(os.path.join(refs, "golden"))
+    except cells.CellError as e:
+        return [str(e)]
+    if have == cells.FORMAT:
+        return []
+    meta = pack_meta(refs) or {}
+    name = f"pack {meta['version']}" if meta.get("version") else refs
+    return [f"{name} is in reference format {have}, which this runner cannot judge by (it reads format "
+            f"{cells.FORMAT}, golden/{cells.FORMAT_FILE}): take a newer pack, or give no pack and judge by "
+            "the harness/ of this checkout"]
+
+
 def check_dir(refs, pack=False):
     """Problems of a reference directory: missing parts, and for a pack, every file against
     FILES.sha256 and the pack schema. With `pack` the directory must be a pack: a directory without
@@ -63,6 +104,8 @@ def check_dir(refs, pack=False):
     plain directory."""
     out = [f"{refs}: no {d}/" for d in ("fixtures", "manifest", "golden") if not os.path.isdir(os.path.join(refs, d))]
     listing = os.path.join(refs, "FILES.sha256")
+    if not out:
+        out += format_problems(refs)
     if pack:
         out += [f"{refs}: no {m} (not a reference pack)" for m in ("PACK.json", "FILES.sha256")
                 if not os.path.exists(os.path.join(refs, m))]
@@ -159,26 +202,25 @@ def pack_meta(refs):
 
 # ------------------------------------------------------- the manifest
 
-def load_manifest(refs, keys=None, overlay=None):
+def load_manifest(refs, keys=None, overlay=None, refused=None):
     """Manifest entries [(file stem, key, spec)] in file order; `keys` (a container) keeps only
     the entries a candidate implements. A key may appear once. `overlay`: the path of a
     candidate's overlay.yaml (entries beyond the public manifest, appended under the stem
-    `overlay`; see load_overlay), or None."""
-    import yaml
-    out, seen = [], set()
+    `overlay`; see load_overlay, also for `refused`), or None."""
+    out, seen = [], {}
     mdir = os.path.join(refs, "manifest")
     for name in sorted(os.listdir(mdir)):
         if not name.endswith(".yaml"):
             continue
         with open(os.path.join(mdir, name)) as f:
-            for key, spec in (yaml.safe_load(f) or {}).items():
+            for key, spec in (yaml_load(f) or {}).items():
                 if key in seen:
                     raise ReferenceError_(f"manifest entry {key!r} is defined twice")
-                seen.add(key)
+                seen[key] = spec
                 if keys is None or key in keys:
                     out.append((name[:-5], key, spec))
     if overlay is not None and os.path.exists(overlay):
-        for key, spec in load_overlay(refs, overlay, seen):
+        for key, spec in load_overlay(refs, overlay, seen, refused):
             if keys is None or key in keys:
                 out.append((OVERLAY_AREA, key, spec))
     return out
@@ -187,16 +229,54 @@ def load_manifest(refs, keys=None, overlay=None):
 OVERLAY_AREA = "overlay"
 
 
-def load_overlay(refs, path, public):
+def overlay_problem(refs, spec, block, tool, entry, source):
+    """Why an overlay's row may not read `tool`'s output of the manifest entry `source`, or None."""
+    from runner import declared
+    side = ((source or {}).get("oracles") or {}).get(tool)
+    if source is None or tool not in source["oracles"]:
+        return f"the manifest has no {entry!r} of {tool!r}, so nothing says how near an answer must come"
+    side = side or {}
+    kept = lambda s, b, key, none: b.get(key, s.get(key, none))
+    mine, theirs = kept(spec, block, "compare", "values"), kept(source, side, "compare", "values")
+    if mine != theirs:
+        return f"compared as {mine!r}, which the manifest compares as {theirs!r}"
+    if block.get("partial") and not side.get("partial"):
+        return "`partial`, which the manifest does not say of it"
+    mine, theirs = kept(spec, block, "tolerance", {}), kept(source, side, "tolerance", {})
+    for k in ("rel", "abs"):
+        if not float(mine.get(k, 0)) <= float(theirs.get(k, 0)):
+            return f"tolerance {k} {float(mine.get(k, 0)):g}, wider than the manifest's {float(theirs.get(k, 0)):g}"
+    left = set(block.get("undefined_on", []))
+    for fx in block["only_on"]:
+        with open(os.path.join(refs, "fixtures", str(fx), "meta.json")) as f:
+            meta = json.load(f)
+        tags = set(meta.get("tags", [])) | {"directed" if meta["directed"] else "undirected"}
+        if fx in side.get("differs_on", []) or tags & declared.difference_tags(side, fx):
+            return f"on {fx!r} the manifest says that {tool} differs from the established value"
+        if fx in side.get("pending_on", []):
+            return f"on {fx!r} the manifest has {tool}'s value under review"
+        if fx not in left and (fx in side.get("undefined_on", []) or tags & set(side.get("undefined_when", []))
+                               or fx not in side.get("only_on", [fx])):
+            return f"on {fx!r} the manifest says that {tool} gives no value"
+    return None
+
+
+def load_overlay(refs, path, public, refused=None):
     """The entries of a candidate's overlay.yaml [(key, spec)]: rows beyond the public manifest,
     written as manifest entries, each of whose oracles reads another entry's goldens. Refused,
     naming the key: a key of the public manifest (`public`), an oracle key not of the form
     `<tool>/<entry>`, an oracle without `only_on`, and an `<entry>` with no golden in the pack
-    on a fixture of its `only_on`."""
+    on a fixture of its `only_on`. The candidate chooses which tool's output such a row reads, so
+    the row is held to that output as the manifest holds it (overlay_problem): no wider tolerance,
+    no other comparison, and no fixture where the manifest says that the tool differs or has no
+    value. `public` maps a manifest's keys to its entries; a set asks for the keys alone. `refused`: a
+    list that takes the refusals which a reference directory causes (a fixture or golden it does not
+    have, a source its manifest does not hold so), and the entry is left out: how a plan on a
+    changed tree says which rows are lost (verify --tree-plan). Without it the first one ends the run."""
     import yaml
     with open(path) as f:
         try:
-            data = yaml.safe_load(f)
+            data = yaml_load(f)
         except yaml.YAMLError as e:
             raise ReferenceError_(f"overlay.yaml: not YAML ({str(e).splitlines()[0]})")
     if data is None:
@@ -205,7 +285,13 @@ def load_overlay(refs, path, public):
         raise ReferenceError_("overlay.yaml: not a mapping of entry keys to manifest entries")
     fixtures = os.path.join(refs, "fixtures")
     out = []
+
+    def lacks(message):
+        if refused is None:
+            raise ReferenceError_(message)
+        refused.append(message)
     for key, spec in data.items():
+        lost = len(refused or ())
         where = f"overlay.yaml: entry {key!r}"
         if key in public:
             raise ReferenceError_(f"{where} is already in the public manifest")
@@ -223,11 +309,16 @@ def load_overlay(refs, path, public):
             undefined = set(os_.get("undefined_on", []))
             for fx in only:
                 if not os.path.isfile(os.path.join(fixtures, str(fx), "meta.json")):
-                    raise ReferenceError_(f"{where}: oracle {oracle!r}: only_on names {fx!r}, no fixture of the pack")
+                    lacks(f"{where}: oracle {oracle!r}: only_on names {fx!r}, no fixture of the pack")
+                    continue
                 if fx not in undefined and not os.path.isfile(golden_path(refs, tool, str(fx), entry)):
-                    raise ReferenceError_(f"{where}: oracle {oracle!r}: {entry!r} has no golden of {tool!r} "
-                                          f"on {fx!r} in the pack")
-        out.append((key, spec))
+                    lacks(f"{where}: oracle {oracle!r}: {entry!r} has no golden of {tool!r} on {fx!r} in the pack")
+            if isinstance(public, dict) and len(refused or ()) == lost:
+                bad = overlay_problem(refs, spec, os_, tool, entry, public.get(entry))
+                if bad:
+                    lacks(f"{where}: oracle {oracle!r}: {bad}")
+        if len(refused or ()) == lost:
+            out.append((key, spec))
     return out
 
 
@@ -295,22 +386,50 @@ def parse_golden_text(text, fmt=cells.FORMAT):
     return cells.parse_text(text, fmt)
 
 
-# A measure whose every reference output is the same bytes (after the header line) on every fixture
-# and from every oracle, over at least CONSTANT_MIN files, holds no information about the input: a
-# vector of ones for "the property holds", a fixed count. A candidate that returns the constant
-# without computing anything matches each of its rows, so such a row is no value check (the verify
-# lane classes it match_constant, the corroboration and agreement lanes count it apart).
+# A measure whose every reference output holds the same numbers on every fixture and from every oracle,
+# over at least CONSTANT_MIN files, holds no information about the input: a vector of ones for "the
+# property holds", a fixed count. A candidate that returns the constant without computing anything
+# matches each of its rows, so such a row is no value check (the verify lane classes it
+# match_constant, the corroboration and agreement lanes count it apart). Numbers are compared, not
+# bytes (1 and 1.0 are one number), and a cell that holds a marker (-1, nan or NA) or a file of
+# markers alone neither shows nor hides a constant: "1, or -1 where there is nothing to test" is
+# constant on every row that tests anything. A row of markers alone is not a constant row (marker_row).
 # scripts/golden_audit.py constant lists them (harness/constant_references.tsv).
 CONSTANT_MIN = 3
+MARKER_CELLS = ("-1", "nan", "NA")
+
+
+def marker_row(values):
+    """True when a flat vector holds markers alone (-1, NaN or NA), an empty one included."""
+    return all(x != x or x == -1 for x in values)
+
+
+def _constant_cells(body):
+    """The cells of a golden body, line by line, numbers by value; None for a marker."""
+    out = []
+    for line in body.split("\n"):
+        for c in line.replace(",", " ").split() or [""]:
+            if c in MARKER_CELLS or c == "":
+                out.append(None)
+                continue
+            try:
+                x = float(c)
+            except ValueError:
+                out.append(c)
+                continue
+            out.append(None if x == -1 or x != x else x)
+        out.append("\n")
+    return out
 
 
 def constant_references(refs, names=None):
-    """{golden name: (the one body with its lines joined by ';', files)} of the golden names of a
-    reference directory whose files (golden/<oracle>/<fixture>/<name>.csv) all hold the same bytes
-    after the header line, over at least CONSTANT_MIN files; `names` limits the scan to those
-    names. Line ends are normalised (CRLF to LF) and the body stripped of surrounding blanks."""
+    """{golden name: (one body with its lines joined by ';', files)} of the golden names of a
+    reference directory whose files (golden/<oracle>/<fixture>/<name>.csv) all hold the same numbers
+    after the header line, markers left out, over at least CONSTANT_MIN files with a number; or the
+    same bytes, markers alone, over as many. `names` limits the scan to those names. Line ends are
+    normalised (CRLF to LF) and the body stripped of surrounding blanks."""
     base = os.path.join(refs, "golden")
-    bodies, files = {}, {}
+    seen, files, varies = {}, {}, set()      # name: [cells so far, a body, the body of its markers]
     try:
         oracles = sorted(os.listdir(base))
     except FileNotFoundError:
@@ -326,17 +445,40 @@ def constant_references(refs, names=None):
             if names is None:
                 listed = [f for f in os.listdir(fd) if f.endswith(".csv")]
             else:
-                listed = [n + ".csv" for n in names if os.path.isfile(os.path.join(fd, n + ".csv"))]
+                have = set(os.listdir(fd))      # one listing: a question per name was most of the plan's time
+                listed = [n + ".csv" for n in names if n not in varies and n + ".csv" in have]
             for f in listed:
                 name = f[:-4]
+                if name in varies:
+                    continue
                 with open(os.path.join(fd, f), "rb") as fh:
                     data = fh.read().replace(b"\r\n", b"\n")
-                seen = bodies.setdefault(name, set())
-                if len(seen) < 2:
-                    seen.add(data.split(b"\n", 1)[-1].strip())
-                files[name] = files.get(name, 0) + 1
-    return {k: (next(iter(v)).decode(errors="replace").replace("\n", ";"), files[k])
-            for k, v in sorted(bodies.items()) if len(v) == 1 and files[k] >= CONSTANT_MIN}
+                body = data.split(b"\n", 1)[-1].strip().decode(errors="replace")
+                now = _constant_cells(body)
+                at = seen.setdefault(name, [None, None, set()])
+                n = files.setdefault(name, [0, 0])
+                if all(c is None or c == "\n" for c in now):
+                    at[2].add(body)
+                    n[1] += 1
+                    continue
+                n[0] += 1
+                if at[0] is None:
+                    at[0], at[1] = now, body
+                elif len(at[0]) != len(now) or any(a is not None and c is not None and a != c
+                                                   for a, c in zip(at[0], now)):
+                    varies.add(name)
+                else:
+                    at[0] = [c if a is None else a for a, c in zip(at[0], now)]
+    out = {}
+    for k, (cells_, body, marks) in sorted(seen.items()):
+        if k in varies:
+            continue
+        if cells_ is not None:
+            if files[k][0] >= CONSTANT_MIN:
+                out[k] = (body.replace("\n", ";"), files[k][0])
+        elif len(marks) == 1 and files[k][1] >= CONSTANT_MIN:
+            out[k] = (next(iter(marks)).replace("\n", ";"), files[k][1])
+    return out
 
 
 # The list's outcome for a constant measure that takes no graph input: its cases are fixed (a
@@ -348,25 +490,52 @@ CONSTANT_LIST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__f
                              "harness", "constant_references.tsv")
 
 
-def input_independent(path=CONSTANT_LIST):
-    """The names harness/constant_references.tsv marks input_independent (none without the list)."""
-    out = set()
+def listed(path):
+    """The lines of a list of harness/ that says how rows are counted, without its comments. A missing file is an error:
+    read as an empty list, it counted rows as agreed that rest on one source or on a trivial answer."""
     try:
-        with open(path) as fh:
-            for line in fh:
-                parts = line.rstrip("\n").split("\t")
-                if len(parts) >= 3 and not line.startswith("#") and parts[2] == INPUT_INDEPENDENT:
-                    out.add(parts[0])
+        with open(path) as f:
+            return [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
     except FileNotFoundError:
-        pass
-    return out
+        raise ReferenceError_(f"{path} is missing: it says how rows are counted, and the runner reads it beside runner/ "
+                              "(runner/asset_files.txt)") from None
+
+
+def input_independent(path=CONSTANT_LIST):
+    """The names harness/constant_references.tsv marks input_independent."""
+    return {r[0] for r in listed(path) if len(r) >= 3 and r[2] == INPUT_INDEPENDENT}
 
 
 def classed_constant(refs, names=None, path=CONSTANT_LIST):
     """constant_references less the input-independent names: the golden names whose rows are no
-    value check (match_constant in the verify lane, counted apart by corroboration and agreement)."""
+    value check (match_constant in the verify lane, counted apart by corroboration and agreement). With them the
+    entries whose reference is a trivial answer everywhere (trivial_references)."""
     skip = input_independent(path)
-    return {k: v for k, v in constant_references(refs, names).items() if k not in skip}
+    out = {k: v for k, v in constant_references(refs, names).items() if k not in skip}
+    for k, rule in trivial_references().items():
+        if names is None or k in names:
+            out.setdefault(k, (rule, 0))
+    return out
+
+
+TRIVIAL_LIST = os.path.join(os.path.dirname(CONSTANT_LIST), "trivial_references.tsv")
+UNCHECKED = ("fixtures", "unsettled")
+
+
+def trivial_references(path=TRIVIAL_LIST):
+    """{golden name: the rule} of the entries whose reference is a trivial answer, such as the components, on every
+    network that has one, where that says nothing about a candidate (scripts/trivial_references.py)."""
+    return {r[0]: r[1] for r in listed(path)[1:] if r[2] in UNCHECKED}
+
+
+ONE_SOURCE_LIST = os.path.join(os.path.dirname(CONSTANT_LIST), "one_source.tsv")
+
+
+def one_source(path=ONE_SOURCE_LIST):
+    """{(entry, fixture): the sources} of the cells whose value rests on one source, or on several of which no two
+    agree (harness/one_source.tsv, written by scripts/corroboration.py from its rows); fixture "*": every cell of the
+    entry, its sized ones too."""
+    return {(r[0], g): r[2] for r in listed(path)[1:] for g in r[3].split(" ")}
 
 
 def file_digest(path):
@@ -447,6 +616,39 @@ def is_flat_plain(values):
 def mode_values(values, mode):
     """canonical + flatten: what a side hands to the judge."""
     return flatten(canonical(values, mode))
+
+
+OWN_FORM = ("partition", "sorted")      # modes whose answer a candidate may number or order its own way
+
+
+def received(values, mode):
+    """A candidate's flat vector as the comparison reads it: a partition's labels renumbered by first
+    appearance (any numbering of the groups is the same answer), a sorted answer sorted. So an adapter
+    in any language sends its own labels in its own order. A grouped vector (-inf first) and every
+    other mode are taken as they are sent; a vector already in the form is unchanged."""
+    if mode not in OWN_FORM or (values and values[0] == -math.inf):
+        return values
+    return mode_values(values, mode)
+
+
+def as_answer(result, mode):
+    """A tool module's own result (a number, or a list of numbers and lists) as the flat vector of
+    the comparison mode; None is no value (NA). A vector already flat (-inf first) stays."""
+    if isinstance(result, dict):
+        raise ValueError("the answer is a dict: return a list, for a node measure one value per node 0 .. n-1")
+    if not hasattr(result, "__iter__"):
+        result = [result]
+    one = lambda v: cells.NA if v is None else float(v)
+    vals = [tuple(one(x) for x in v) if hasattr(v, "__iter__") else one(v) for v in result]
+    return vals if vals and vals[0] == -math.inf else mode_values(vals, mode)
+
+
+def reference_block(values, spec):
+    """The reference sample of a seed-sample golden: its first `seeds` lines (the entry's params),
+    in file order. The lines after them are the screen blocks of harness/randomized.md, fresh
+    draws that the references are screened on and no verdict is read from."""
+    n = (spec.get("params") or {}).get("seeds")
+    return values[:n] if isinstance(n, int) and n > 0 else values
 
 
 def lines_of(values, lines):

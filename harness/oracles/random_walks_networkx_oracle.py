@@ -6,7 +6,7 @@ entries with a `networkx` oracle).
   end     the share of 20000 paths of 4 moves from node 0 that end at each
           node, from nx.generate_random_paths(G, 20000, path_length = 4,
           source = 0, seed = 1): NetworkX's own sampler, compared with the
-          candidate's by distribution
+          entry's by distribution
   visits  the personalized PageRank of node 0 with damping 0.8 and dangling
           nodes returning to node 0, nx.pagerank: the stationary distribution
           of a walk that restarts at node 0 with probability 0.2
@@ -16,7 +16,7 @@ entries with a `networkx` oracle).
           weight), 7 nodes, starts at node 0, the same seed redraws the same
           paths]; [1, 1, 1, 1] when all hold. NetworkX's walker is
           single-threaded, so the fourth property is its determinism under
-          one seed (the candidate's is checked on 1 and 4 threads).
+          one seed (a candidate's is checked on 1 and 4 threads).
   nodes   [1 when the order of first visits of those paths, each restarting at
           node 0 as the sampling walk restarts, has distinct nodes, node 0
           first, each new node a neighbour of an earlier one, the same under
@@ -56,21 +56,32 @@ def simple(fx, weighted):
     g = nx.DiGraph() if fx.directed else nx.Graph()
     g.add_nodes_from(range(fx.n))
     for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        if weighted and fx.weighted:
-            # A walker on the multigraph leaves a node along each parallel edge in proportion to
-            # its weight, so a pair's transition weight is the sum of its parallel weights; keeping
-            # only the last one drops a pair whose last parallel edge weighs 0 (fuzz seed
-            # 20261222303, s004_cycle: 0-1 with weights 3, 0, 0).
-            w = fx.weights[e] + (g[a][b]["weight"] if g.has_edge(a, b) else 0.0)
-            g.add_edge(a, b, weight=w)
-        else:
-            g.add_edge(a, b, weight=1.0)
+        # A walker on the multigraph leaves a node along each parallel edge in proportion to
+        # its weight, so a pair's transition weight is the sum of its parallel weights, or
+        # their number without weights; keeping only the last one drops a pair whose last
+        # parallel edge weighs 0 (0-1 with weights 3, 0, 0).
+        w = fx.weights[e] if weighted and fx.weighted else 1.0
+        g.add_edge(a, b, weight=w + (g[a][b]["weight"] if g.has_edge(a, b) else 0.0))
     return g
 
 
 VALID_PATHS = 200
 VALID_MOVES = 6
 TARGET = 5
+
+
+# The walks of the sample may leave a reachable node out where the way to it has a small weight (fuzz seed
+# 20261230020, s025_gnp_dense: node 3 is entered from node 1 with probability 0.003 a move, and no walk of the
+# 200 entered it, an event of probability 0.16). They then show fewer nodes than `want`, and that is NetworkX's
+# law, not a fault, while the exact probability that every walk stays among the nodes seen is at least this.
+MISSED = 1e-6
+
+
+def stays_in(g, nodes):
+    """The probability that a walk of VALID_MOVES moves from node 0 stays within `nodes`."""
+    p = nx.to_numpy_array(g, nodelist=list(g), weight="weight")
+    p = (p / p.sum(axis=1, keepdims=True))[np.ix_(nodes, nodes)]
+    return float(np.linalg.matrix_power(p, VALID_MOVES)[nodes.index(0)].sum())
 
 
 def properties(g, stat):
@@ -97,7 +108,8 @@ def properties(g, stat):
             if v not in order:
                 order.append(v)
     order = order[:want]
-    ok = (len(order) == want and order[0] == 0 and len(set(order)) == len(order)
+    ok = ((len(order) == want or stays_in(g, order) ** VALID_PATHS >= MISSED)
+          and order[0] == 0 and len(set(order)) == len(order)
           and all(any(arc(u, v) for u in order[:k]) for k, v in enumerate(order) if k > 0))
     return [int(ok and same), want]
 

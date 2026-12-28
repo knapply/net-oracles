@@ -63,7 +63,7 @@ def weighted_undirected(fx):
     g.add_nodes_from(range(fx.n))
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if g.has_edge(a, b):
-            raise ValueError("weighted clustering fixtures must not have parallel edges")
+            raise unit.Refused("nx.clustering refuses a multigraph, and a Graph keeps one weight per pair of nodes")
         g.add_edge(a, b, weight=fx.weights[i])
     return g
 
@@ -91,7 +91,7 @@ def compute(spec: dict, fx):
         g.add_nodes_from(nodes)
         g.add_edges_from((a, b) for a, b in zip(fx.src, fx.tgt) if a != b)
         if g.number_of_edges() == 0:
-            return None
+            return unit.nothing("no arc between two nodes: 0 / 0")
         return [nx.overall_reciprocity(g)]
     if fn == "transitivity":
         return [nx.transitivity(simple_undirected(fx))]
@@ -133,7 +133,7 @@ def compute(spec: dict, fx):
         finite = [d[i][j] for i in nodes for j in d[i] if j != i]
         if fn == "mean_distance":
             if not finite:
-                return None
+                return unit.nothing("no node reaches another: no distance to average")
             mean = sum(finite) / len(finite)
             if connected(g) and fx.n > 1:
                 check = nx.average_shortest_path_length(
@@ -141,6 +141,8 @@ def compute(spec: dict, fx):
                 assert math.isclose(check, mean, rel_tol=1e-12), (check, mean)
             return [mean]
         if fn == "diameter":
+            if not fx.n:
+                return None             # NetworkX refuses a graph without nodes
             longest = float(max(finite, default=0))
             if connected(g) and not weighted:
                 assert nx.diameter(g) == longest

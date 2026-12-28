@@ -71,6 +71,7 @@ graph:
   - high_diameter
   - integer_id_gaps
   - multi_edges
+  - negative_cycle
   - negative_weights
   - node_attributes
   - odd_ids

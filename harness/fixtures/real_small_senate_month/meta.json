@@ -5,6 +5,7 @@
   "tags": [
     "bipartite",
     "integer_weights",
+    "negative_cycle",
     "negative_weights",
     "symmetric_nodes",
     "twomode",

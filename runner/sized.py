@@ -40,9 +40,17 @@ a candidate's vector with a summary within the row's tolerance, and exactly (the
 the tolerance is zero or the mode is partition or sets. A floating-point or whole-number vector longer than
 FULL_MAX is also held element by element at the row's tolerance by `proj` (seeded block
 projections: positions pinned in 64 blocks, so values at the wrong nodes or an error at an unsampled
-position beyond the tolerance fail) and `nonfin` (the positions of NaN and infinities). A summary
-written before `proj` existed has none and is judged by the statistics and the sample alone until the
-packs are regenerated.
+position beyond the tolerance fail) and `nonfin` (the positions of NaN and infinities). A vector of
+groups (kind "tuple": a distance matrix by rows, cliques, link-prediction rows) is bound row by row
+too: the sizes of all groups by `lens`, the counts of NaN and infinite members, and every member by
+the hash where the comparison is exact (NaN and infinities are spelled out in the hashed text) and by
+`proj` and `nonfin` over the members laid end to end where it has a tolerance. A summary written
+before `proj` existed (for groups: before `lens`) has none and is judged by the statistics and the
+sample alone; what the projections cannot show: they add up some n / 64 values each, so one unsampled value
+that is off by little is lost in the tolerance of its sum. Of 200 values tried one at a time (n = 5,000), an
+error of 10 times the tolerance passed 200 times, of 100 times 126 times, of 1,000 times 3 times and of
+10,000 times never. A one-sided row is not held to a summary at all (verify.UNREAD); `binds` tells the two apart, and runner/tests/test_sized.py holds every committed pack
+to the binding form.
 """
 import gzip
 import hashlib
@@ -171,14 +179,26 @@ def summarize(vals, proj=True):
     n = len(vals)
     if any(isinstance(v, tuple) for v in vals):
         tl = [_tup(v) for v in vals]
-        flat = [x for t in tl for x in t if x == x and not math.isinf(x)]
+        members = [x for t in tl for x in t]
+        flat = [x for x in members if x == x and not math.isinf(x)]
         idx = sample_indices(n)
-        s = {"n": n, "kind": "tuple", "members": sum(len(t) for t in tl),
+        s = {"n": n, "kind": "tuple", "members": len(members),
+             "nan": sum(1 for x in members if x != x),
+             "pinf": sum(1 for x in members if x == math.inf),
+             "ninf": sum(1 for x in members if x == -math.inf),
              "sum": math.fsum(flat), "sumabs": math.fsum(abs(x) for x in flat),
              "idx": idx, "len": [len(tl[i]) for i in idx],
-             "val": [list(tl[i][:ROW_CAP]) for i in idx]}
-        if len(flat) == s["members"] and all(x.is_integer() for x in flat):
+             "val": [list(tl[i][:ROW_CAP]) for i in idx],
+             "lens": hashlib.sha256(" ".join(str(len(t)) for t in tl).encode()).hexdigest()}
+        # whole numbers, with NaN and infinities spelled out in the canonical text (an unreachable
+        # pair in a distance matrix does not take the hash away from every other row)
+        if all(x.is_integer() for x in flat):
             s["sha"] = hashlib.sha256(_text(tl).encode()).hexdigest()
+        if proj and members:
+            s["proj"] = {"b": min(PROJ_BLOCKS, len(members)), "k": PROJ_K, "dot": projections(members)}
+            nf = nonfinite_sha(members)
+            if nf:
+                s["nonfin"] = nf
         return s
     fin = [v for v in vals if v == v and not math.isinf(v)]
     s = {"n": n, "nan": sum(1 for v in vals if v != v),
@@ -283,7 +303,7 @@ def nonfinite_sha(vals):
     return hashlib.sha256("\n".join(out).encode()).hexdigest() if out else None
 
 
-def proj_agree(ours, theirs, rel, abs_):
+def proj_agree(ours, theirs, rel, abs_, what="positions"):
     """(ok, detail): the projections of the vector `ours` against the summary's, within the row's
     tolerance (see above)."""
     if not 0 <= rel < 1:
@@ -297,7 +317,7 @@ def proj_agree(ours, theirs, rel, abs_):
         allow = abs_ * w + rel * (s + abs_ * w) / (1 - rel) + PROJ_ROUND * s
         if abs(d - t) > allow:
             blk = k // PROJ_K
-            return False, (f"positions {blk * size} to {min(len(ours), (blk + 1) * size) - 1}: projection "
+            return False, (f"{what} {blk * size} to {min(len(ours), (blk + 1) * size) - 1}: projection "
                            f"{k % PROJ_K} is {d!r} against {t!r}, further than the tolerance allows "
                            f"({allow:.3g}) (summary, element by element)")
     return True, ""
@@ -324,20 +344,39 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
             return False, "one side is a vector of groups, the other of numbers", True
         if mine["members"] != theirs["members"]:
             return False, f"group members {mine['members']} against {theirs['members']}", True
+        for k in ("nan", "pinf", "ninf"):
+            if k in theirs and mine[k] != theirs[k]:
+                return False, f"{k} count {mine[k]} against {theirs[k]} (summary)", False
+        sample = list(zip(theirs["idx"], mine["val"], theirs["val"], mine["len"], theirs["len"]))
+        if "lens" in theirs and mine["lens"] != theirs["lens"]:
+            for i, a, b, la, lb in sample:
+                if la != lb:
+                    return False, f"index {i}: {a!r} against {b!r} (summary sample)", False
+            return False, "group sizes differ (sha256 of the sizes)", False
         if exact and "sha" in mine and "sha" in theirs:
             if mine["sha"] == theirs["sha"]:
                 return True, "", False
-            for i, a, b, la, lb in zip(theirs["idx"], mine["val"], theirs["val"], mine["len"], theirs["len"]):
+            for i, a, b, la, lb in sample:
                 if a != b or la != lb:
                     return False, f"index {i}: {a!r} against {b!r} (summary sample)", False
             return False, "groups differ (sha256 of the canonical text)", False
+        # (a summary written before `lens` has no hash when its groups hold an infinity)
+        if exact and "lens" in theirs and ("sha" in mine) != ("sha" in theirs):
+            return False, "groups of whole numbers on one side only (exact)", False
         nm = mine["members"]
         if abs(mine["sum"] - theirs["sum"]) > abs_ * nm + rel * max(mine["sumabs"], theirs["sumabs"]):
             return False, f"sum {mine['sum']!r} against {theirs['sum']!r} (summary)", False
-        for i, a, b, la, lb in zip(theirs["idx"], mine["val"], theirs["val"], mine["len"], theirs["len"]):
+        for i, a, b, la, lb in sample:
             if la != lb or len(a) != len(b) or not all(
                     (x != x and y != y) or _close(x, y, rel, abs_) for x, y in zip(a, b)):
                 return False, f"index {i}: {a!r} against {b!r} (summary sample)", False
+        if "proj" in theirs:
+            flat = [x for t in ours for x in _tup(t)]
+            if nonfinite_sha(flat) != theirs.get("nonfin"):
+                return False, "the positions of NaN or infinite group members differ (summary)", False
+            ok, why = proj_agree(flat, theirs, rel, abs_, "group members")
+            if not ok:
+                return False, why, False
         return True, "", False
     for k in ("nan", "pinf", "ninf"):
         if mine[k] != theirs[k]:
@@ -380,9 +419,93 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
     return True, "", False
 
 
+def binds(summary, exact=False):
+    """Whether a summary holds every element of the vector, not only its statistics and the seeded
+    sample: by the projections, or, where the row is compared exactly, by the hash."""
+    return summary.get("n") == 0 or "proj" in summary or (exact and "sha" in summary) \
+        or (summary.get("kind") == "tuple" and summary.get("members") == 0 and "lens" in summary)
+
+
+def whole(summary):
+    """Whether the sample of a summary is the whole vector."""
+    return len(summary.get("idx", ())) == summary.get("n")
+
+
 def is_exact(mode, tol):
     """Where a summary is compared by its hash: zero tolerance, or a partition or set mode."""
     return mode in ("partition", "sets") or (float(tol.get("rel", 0)) == 0 and float(tol.get("abs", 0)) == 0)
+
+
+_WEIGHTS: dict = {}
+
+
+def block_weights(n: int) -> list[float]:
+    """The sum of |r| of each (block, projection) of a vector of length n (projections)."""
+    if n not in _WEIGHTS:
+        _WEIGHTS[n] = projections([0.0] * n, bounds=True)[2]
+    return _WEIGHTS[n]
+
+
+def near(a, b, tol) -> bool:
+    if a is None or b is None or a != a or b != b:
+        return (a is None or a != a) and (b is None or b != b)
+    return _close(a, b, tol["rel"], tol["abs"])
+
+
+def summaries_agree(a: dict, b: dict, tol: dict, mode: str = "values") -> tuple[bool, str]:
+    """(agree, the first difference) of two packed summaries, `tol` {abs, rel} what the two may be
+    apart (scripts/sized_agreement.py says what an agreement here can miss)."""
+    exact = is_exact(mode, tol)
+    if a["n"] != b["n"]:
+        return False, f"length {a['n']} against {b['n']}"
+    if (a["kind"] == "tuple") != (b["kind"] == "tuple"):
+        return False, "one side is a vector of groups, the other of numbers"
+
+    def sample():
+        for i, (x, y) in enumerate(zip(a["val"], b["val"])):
+            xs, ys = (x, y) if isinstance(x, list) else ([x], [y])
+            same = len(xs) == len(ys) and ("len" not in a or a["len"][i] == b["len"][i])
+            if not same or not all(near(p, q, {"rel": 0, "abs": 0} if exact else tol) for p, q in zip(xs, ys)):
+                return f"index {a['idx'][i]}: {x!r} against {y!r} (sample)"
+        return ""
+    if a["kind"] == "tuple" and a["members"] != b["members"]:
+        return False, f"group members {a['members']} against {b['members']}"
+    if a["kind"] != "tuple":
+        for k in ("nan", "pinf", "ninf"):
+            if a[k] != b[k]:
+                return False, f"{k} count {a[k]} against {b[k]}"
+        if ("proj" in a and "proj" in b) and a.get("nonfin") != b.get("nonfin"):
+            return False, "the positions of NaN or infinite values differ"
+    why = sample()
+    if why:
+        return False, why
+    if exact:
+        if "sha" in a and "sha" in b:
+            return (True, "") if a["sha"] == b["sha"] else (False, "sha256 of the canonical text differs")
+        if a["kind"] != b["kind"] or ("sha" in a) != ("sha" in b):
+            return False, f"a {a['kind']} vector against a {b['kind']} one (exact)"
+    count = a["members"] if a["kind"] == "tuple" else a["n"] - a["nan"] - a["pinf"] - a["ninf"]
+    if abs(a["sum"] - b["sum"]) > tol["abs"] * count + max(tol["rel"], PROJ_ROUND) * max(a["sumabs"], b["sumabs"]):
+        return False, f"sum {a['sum']!r} against {b['sum']!r}"
+    if a["kind"] == "tuple":
+        return True, ""
+    for name in ("min", "max"):
+        if not near(a[name], b[name], tol):
+            return False, f"{name} {a[name]!r} against {b[name]!r}"
+    for name in ("q", "top"):
+        for i, (x, y) in enumerate(zip(a[name], b[name])):
+            if not near(x, y, tol):
+                return False, f"{name}[{i}] {x!r} against {y!r}"
+    if "proj" in a and "proj" in b and 0 <= tol["rel"] < 1:
+        big = max((abs(v) for s in (a, b) for v in (s["min"], s["max"]) if v is not None), default=0.0)
+        total = max(a["sumabs"], b["sumabs"])
+        for k, (w, x, y) in enumerate(zip(block_weights(a["n"]), a["proj"]["dot"], b["proj"]["dot"])):
+            size = min(w * big, total)
+            allow = tol["abs"] * w + tol["rel"] * (size + tol["abs"] * w) / (1 - tol["rel"]) + 2 * PROJ_ROUND * size
+            if abs(x - y) > allow:
+                return False, (f"block {k // PROJ_K}, projection {k % PROJ_K}: {x!r} against {y!r}, further than "
+                               f"the tolerance allows ({allow:.3g})")
+    return True, ""
 
 
 def unflatten(flat, mode):

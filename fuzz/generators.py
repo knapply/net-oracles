@@ -11,10 +11,10 @@ in every tier this way, fuzz/run.py); the rest of the draw is unchanged.
 
 Families cover the edge cases a measure is most likely to get wrong:
 empty and one-node graphs, isolates, several components, self-loops,
-parallel edges, mutual and one-way ties, integer, real, zero and negative
-weights, tied values (many equal weights, regular structures), very
+parallel edges (in both orientations when undirected), mutual and one-way ties, integer, real, zero
+and negative weights (whole or not, alone or together), weights over twelve orders of magnitude, tied values (many equal weights, regular structures), very
 sparse and very dense graphs, stars, paths, cycles, cliques, two-mode
-graphs, and the random models G(n, p), G(n, m), preferential attachment
+graphs (one mode after the other, or interleaved), and the random models G(n, p), G(n, m), preferential attachment
 (power-law degrees) and the stochastic block model.
 
 Tiers bound the size: `small` (0-12 nodes, where the exact definition
@@ -85,8 +85,8 @@ def _connected(n: int, edges) -> bool:
 
 # Zero and negative weights are rarer: many measures reject them, and the
 # runner records those refusals as script errors.
-WEIGHT_KINDS = ["none"] * 3 + ["int", "int_ties", "real"] * 2 + ["real_ties", "with_zero",
-                                                                  "negative"]
+WEIGHT_KINDS = ["none"] * 3 + ["int", "int_ties", "real"] * 2 + ["real_ties", "with_zero", "negative",
+                                                                  "negative_real", "zero_negative", "wide"]
 
 
 def weights_for(rng: random.Random, m: int, kind: str) -> list[float] | None:
@@ -104,6 +104,12 @@ def weights_for(rng: random.Random, m: int, kind: str) -> list[float] | None:
         return [float(rng.choice((0, 1, 2, 3))) for _ in range(m)]
     if kind == "negative":
         return [float(rng.choice((-2, -1, 1, 2, 3))) for _ in range(m)]
+    if kind == "negative_real":
+        return [round(rng.uniform(-2.0, 4.0), 6) for _ in range(m)]
+    if kind == "zero_negative":
+        return [float(rng.choice((-2, -1, 0, 1, 2, 3))) for _ in range(m)]
+    if kind == "wide":      # twelve orders of magnitude, uniform on the logarithm
+        return [float(f"{10 ** rng.uniform(-6, 6):.6g}") for _ in range(m)]
     raise ValueError(kind)
 
 
@@ -190,6 +196,31 @@ def relabel(rng, n, edges):
     return [(perm[a], perm[b]) for a, b in edges]
 
 
+def twist(rng, n, edges, directed, types):
+    """Input a family's own loops never produce: with probability 1/2 the nodes of a two-mode graph in
+    a random order (its two modes interleaved, where the family lists one mode after the other), and
+    with probability 1/2 every undirected edge in a random orientation (the families write the smaller
+    node first), so that parallel copies of an edge (at least one, added when there is none and the
+    graph is one-mode) stand in both orientations."""
+    done = {}
+    if types is not None and rng.random() < 0.5:
+        perm = list(range(n))
+        rng.shuffle(perm)
+        edges, old = [(perm[a], perm[b]) for a, b in edges], types
+        types = [0] * n
+        for v, t in enumerate(old):
+            types[perm[v]] = t
+        rng.shuffle(edges)
+        done["mixed_modes"] = True
+    if not directed and edges and rng.random() < 0.5:
+        edges = [(b, a) if rng.random() < 0.5 else (a, b) for a, b in edges]
+        if types is None and rng.random() < 0.3:
+            a, b = rng.choice(edges)
+            edges.insert(rng.randrange(len(edges) + 1), (b, a))
+        done["flipped"] = True
+    return edges, types, done
+
+
 FAMILIES = ["empty", "single", "isolates", "path", "cycle", "star", "clique", "gnp_sparse",
             "gnp_dense", "gnm", "power_law", "sbm", "components", "bipartite", "mutual",
             "messy", "tree"]
@@ -197,6 +228,9 @@ FAMILIES = ["empty", "single", "isolates", "path", "cycle", "star", "clique", "g
 
 # Part of the seed string: a new value draws new graphs from the same seeds.
 SALT = "net-oracles-fuzz"
+# What a pack records of the generator (scripts/fuzzpack.py verify draws its graphs again only when this
+# is the checkout's): the salt and the number of the last change that draws other graphs from it.
+IDENTITY = f"{SALT}/2"
 # The largest core of an isolates graph in the large and mid tiers: that of gnp_dense (500 nodes).
 ISOLATES_CORE_MAX = 500
 # Families a tier cannot hold (they have at most a few nodes): drawn as gnp_sparse.
@@ -322,6 +356,8 @@ def draw(seed: int, tier: str, family: str | None = None) -> FuzzGraph:
     if fam not in ("messy", "bipartite", "empty", "single") and rng.random() < 0.15:
         edges = add_mess(rng, n, edges, rng.randint(0, 2), rng.randint(0, 2))
         params["mess"] = True
+    edges, types, done = twist(random.Random(f"{SALT}:twist:{tier}:{seed}:{fam}"), n, edges, directed, types)
+    params.update(done)
     kind = rng.choice(WEIGHT_KINDS)
     w = weights_for(rng, len(edges), kind)
     params["weights"] = kind

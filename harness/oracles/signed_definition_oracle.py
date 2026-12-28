@@ -7,8 +7,7 @@ solved by Gauss-Jordan elimination in exact rational arithmetic. Balanced
 triads (ergm's `balance` term): every node triple is classified by brute
 force on the simple graph.
 
-This oracle shares no code or algorithmic idea with the candidate: it is
-deliberately slow and simple (exact arithmetic, brute force), so it runs
+This oracle is deliberately slow and simple (exact arithmetic, brute force), so it runs
 only on fixtures of at most MAX_NODES nodes (PN centrality, one linear solve,
 runs on every network). Each fit has a hard time limit
 of 300 seconds (cell_limit.py, on every platform).
@@ -59,22 +58,14 @@ def sign_matrix(fx, signs: str) -> list[list[int]]:
     return [[(x > 0) - (x < 0) for x in row] for row in total]
 
 
-def pn_centrality(fx, e):
-    n = fx.n
-    if n < 2:
-        return None
-    s = sign_matrix(fx, e.get("signs", "weights"))
-    if e.get("mode", "out") == "in":
-        s = [[s[j][i] for j in range(n)] for i in range(n)]
-    a = [[Fraction(1 if x > 0 else (-2 if x < 0 else 0)) for x in row] for row in s]
-    c = Fraction(1, 2 * n - 2)
-    # Augmented matrix [I - c A | 1].
-    m = [[(Fraction(1) if i == j else Fraction(0)) - c * a[i][j] for j in range(n)] + [Fraction(1)]
-         for i in range(n)]
+def _solve(m):
+    """Gauss-Jordan elimination of the augmented matrix m (exact fractions): the solution, or
+    None when the matrix is singular."""
+    n = len(m)
     for col in range(n):
         piv = next((r for r in range(col, n) if m[r][col] != 0), None)
         if piv is None:
-            return [float("nan")] * n
+            return unit.nothing("the system of the index is singular")
         m[col], m[piv] = m[piv], m[col]
         p = m[col][col]
         m[col] = [x / p for x in m[col]]
@@ -82,7 +73,32 @@ def pn_centrality(fx, e):
             if r != col and m[r][col] != 0:
                 f = m[r][col]
                 m[r] = [x - f * y for x, y in zip(m[r], m[col])]
-    return [float(m[i][n]) for i in range(n)]
+    return [m[i][n] for i in range(n)]
+
+
+def pn_centrality(fx, e):
+    n = fx.n
+    if n < 2:
+        return unit.nothing("fewer than two nodes: the index divides by n - 1")
+    s = sign_matrix(fx, e.get("signs", "weights"))
+    if e.get("mode", "out") == "in":
+        s = [[s[j][i] for j in range(n)] for i in range(n)]
+    a = [[Fraction(1 if x > 0 else (-2 if x < 0 else 0)) for x in row] for row in s]
+    c = Fraction(1, 2 * n - 2)
+    one = [Fraction(1)] * n
+    if e.get("system") == "coupled":
+        # out = 1 + c A in, in = 1 + c A' out: (I - c^2 A A') out = (I + c A) 1
+        aat = [[sum(a[i][k] * a[j][k] for k in range(n)) for j in range(n)] for i in range(n)]
+        m = [[(Fraction(1) if i == j else Fraction(0)) - c * c * aat[i][j] for j in range(n)]
+             + [one[i] + c * sum(a[i])] for i in range(n)]
+    else:
+        # Augmented matrix [I - c A | 1].
+        m = [[(Fraction(1) if i == j else Fraction(0)) - c * a[i][j] for j in range(n)] + [one[i]]
+             for i in range(n)]
+    x = _solve(m)
+    if x is None:
+        return [float("nan")] * n
+    return [float(v) for v in x]
 
 
 def balanced_triads(fx, e):
@@ -111,7 +127,7 @@ def balanced_triads(fx, e):
 
 
 def compute(fx, params: dict):
-    fn = params["fn"]
+    fn = params.get("kind") if params["fn"] == "oracle_only" else params["fn"]
     if fn == "pn_centrality":
         return pn_centrality(fx, params)
     if fn == "balanced_triads":
@@ -129,11 +145,13 @@ def version() -> str:
 
 def cell(variant, v, fx):
     fixture = fx.name
-    if fx.n > MAX_NODES and v["params"]["fn"] not in UNCAPPED:
-        return None
+    if v["params"].get("kind", v["params"]["fn"]) not in UNCAPPED:
+        unit.within(fx.n, MAX_NODES)
     try:
         with cell_limit.limit(CELL_TIME_LIMIT):
             values = compute(fx, v["params"])
+        if values is None and fx.n < 2:
+            raise unit.Declined("fewer than two nodes")
     except cell_limit.TimeLimit:
         print(f"  {variant} on {fixture}: over {CELL_TIME_LIMIT} s, skipped", file=sys.stderr)
         values = None

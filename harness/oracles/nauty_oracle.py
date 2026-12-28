@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # oracle-env: pynauty
+# oracle-entries: nauty
 """Golden values from nauty 2.8.8 (McKay and Piperno 2014) through pynauty:
 orbits of the automorphism group (automorphic equivalence) and its order
 (the number of isomorphisms between a network and its node-reversed copy).
 
 Networks with parallel edges are not representable in nauty (undefined);
-loops are given as the vertex's own adjacency.
+a loop is the vertex's own adjacency, and a network with one is given as a
+directed graph, its edges both ways: nauty asks for that (nauty_limit.py).
 
     python3 oracles/nauty_oracle.py
 """
@@ -17,7 +19,9 @@ from pathlib import Path
 import pynauty
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import unit  # noqa: E402
+from nauty_limit import call, looped  # noqa: E402
 
 ORACLE = "nauty"
 AREA = None
@@ -38,7 +42,7 @@ def graph(fx, labels: bool, reverse: bool = False):
     if labels:
         coloring = [s for s in ({v for v in range(fx.n) if v % 2 == 0},
                                 {v for v in range(fx.n) if v % 2 == 1}) if s]
-    return pynauty.Graph(fx.n, directed=fx.directed,
+    return pynauty.Graph(fx.n, directed=fx.directed or looped(adj),
                          adjacency_dict={v: sorted(w) for v, w in adj.items()},
                          vertex_coloring=coloring)
 
@@ -51,21 +55,23 @@ def cell(variant, spec, fx):
     if "multi_edges" in fx.tags or fx.n == 0:
         return None
     if variant == "automorphic_equivalence":
-        _, _, _, orbits, _ = pynauty.autgrp(graph(fx, False))
+        _, _, _, orbits, _ = call("autgrp", graph(fx, False), (fx.name, False))
         return orbits
     elif variant in ("vf2pp_iso", "vf2pp_iso_labels"):
-        _, g1, g2, _, _ = pynauty.autgrp(graph(fx, variant.endswith("labels")))
         labels = variant.endswith("labels")
+        key = (fx.name, labels)
+        _, g1, g2, _, _ = call("autgrp", graph(fx, labels), key)
         # Isomorphisms onto the reversed copy: as many as the
         # automorphisms when the two (coloured) graphs are isomorphic.
         g_a, g_b = graph(fx, labels), graph(fx, labels, True)
         # nauty's certificate is the adjacency matrix in canonical
         # order; the vertex colours in that order must agree as well.
         color = [v % 2 if labels else 0 for v in range(fx.n)]
-        same = (pynauty.certificate(g_a) == pynauty.certificate(g_b)
-                and [color[v] for v in pynauty.canon_label(g_a)]
-                == [color[v] for v in pynauty.canon_label(g_b)])
-        size = round(g1 * 10 ** g2) if same else 0
+        same = (call("certificate", g_a, key) == call("certificate", g_b, key)
+                and [color[v] for v in call("canon_label", g_a, key)]
+                == [color[v] for v in call("canon_label", g_b, key)])
+        # the order is g1 * 10^g2, beyond a double's range on a large star forest
+        size = (CAP if g2 >= 4 else round(g1 * 10 ** g2)) if same else 0
         c = min(size, CAP)
         return [(c, 1 if c else 0)]
     else:

@@ -16,8 +16,10 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import os
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 
 import yaml
@@ -52,9 +54,36 @@ MANIFEST_DIR = HERE / "manifest"
 TAGS = {"directed", "undirected", "weighted", "integer_weights", "loops",
         "multi_edges", "disconnected", "edge_case", "twomode",
         "null_graph", "one_node", "two_nodes", "three_nodes", "edgeless", "isolates",
-        "negative_weights", "zero_weights", "not_strongly_connected", "bipartite",
+        "negative_weights", "negative_cycle", "zero_weights", "not_strongly_connected", "bipartite",
         "symmetric_nodes", "unsorted_edges", "onemode", "no_two_paths",
-        "fractional_weights"}
+        "fractional_weights", "complete", "periodic"}
+
+
+def closes_negative_cycle(n: int, edges: list[tuple[int, int]], directed: bool, weights: list[float]) -> bool:
+    """Whether a walk between two different nodes can pass a cycle of negative length, the weights taken as
+    lengths, in exact arithmetic (Bellman and Ford's relaxation from every node at once)."""
+    if not any(float(w) < 0 for w in weights):
+        return False
+    exact = [Fraction(w) for w in weights]
+    unit = math.lcm(*{w.denominator for w in exact})
+    least: dict[tuple[int, int], int] = {}
+    for (a, b), w in zip(edges, exact):
+        x = int(w * unit)
+        for arc in ((a, b),) if directed else ((a, b), (b, a)):
+            least[arc] = min(x, least.get(arc, x))
+    joined = {v for a, b in least if a != b for v in (a, b)}
+    for (a, b), x in least.items():         # a loop below 0, or there and back
+        if x + (0 if a == b else least.get((b, a), -x)) < 0 and a in joined:
+            return True
+    d = [0] * n
+    for _ in range(n):
+        nearer = False
+        for (a, b), x in least.items():
+            if a != b and d[a] + x < d[b]:
+                d[b], nearer = d[a] + x, True
+        if not nearer:
+            return False
+    return True
 
 
 def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
@@ -67,6 +96,12 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
     weighted, integer_weights, fractional_weights, negative_weights,
     zero_weights       weights given; all whole numbers; some not a whole
                        number; some < 0; some == 0
+    negative_cycle     with the weights as lengths, a walk between two different
+                       nodes can pass a cycle of negative length, so that they
+                       have no shortest distance: an undirected edge below 0
+                       (walked along it and back), a loop below 0 on a node
+                       with an edge to another one, or a directed cycle whose
+                       lengths add up to less than 0 (closes_negative_cycle)
     loops, multi_edges self-loops; parallel edges (same direction if directed)
     disconnected       more than one weak component (n > 0)
     not_strongly_connected  directed, n > 0, not strongly connected
@@ -77,6 +112,12 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
                        direction and loops): no connected triple
     bipartite          no self-loop and no odd cycle ignoring direction
                        (n > 0)
+    complete           n >= 3 and every pair of distinct nodes joined (every
+                       ordered pair when directed)
+    periodic           directed, n > 1, strongly connected, and with the
+                       self-loops left out the cycle lengths have a common
+                       divisor above 1: that many eigenvalues share the
+                       largest modulus, so plain power iteration alternates
     symmetric_nodes    colour refinement (1-dimensional Weisfeiler-Leman on
                        the multigraph: loops, out- and in-neighbour colours
                        with multiplicity; weights ignored), on the graph or,
@@ -102,6 +143,8 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
             tags.add("negative_weights")
         if any(float(w) == 0 for w in weights):
             tags.add("zero_weights")
+        if closes_negative_cycle(n, edges, directed, weights):
+            tags.add("negative_cycle")
     tags.add("twomode" if types is not None else "onemode")
     if n == 0:
         tags.add("null_graph")
@@ -138,10 +181,14 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
                 pred[b].add(a)
             if not (_reaches_all(n, succ) and _reaches_all(n, pred)):
                 tags.add("not_strongly_connected")
+            elif n > 1 and _period(n, succ) > 1:
+                tags.add("periodic")
         if "loops" not in tags and _two_colourable(n, nbrs):
             tags.add("bipartite")
     if all(len(s) <= 1 for s in nbrs):
         tags.add("no_two_paths")
+    if n >= 3 and len({k for k in keys if k[0] != k[1]}) == (n * (n - 1) if directed else n * (n - 1) // 2):
+        tags.add("complete")
     if _refinement_ties(n, edges, directed) or (directed and _refinement_ties(n, edges, False)):
         tags.add("symmetric_nodes")
     return tags
@@ -175,6 +222,21 @@ def _reaches_all(n: int, adj) -> bool:
                 seen[u] = True
                 stack.append(u)
     return all(seen)
+
+
+def _period(n: int, succ) -> int:
+    """The greatest common divisor of the cycle lengths of a strongly connected digraph: of
+    level(u) + 1 - level(v) over its arcs u -> v but the self-loops, the
+    levels a breadth-first search gives."""
+    level = [-1] * n
+    level[0] = 0
+    queue = [0]
+    for v in queue:
+        for u in succ[v]:
+            if level[u] < 0:
+                level[u] = level[v] + 1
+                queue.append(u)
+    return math.gcd(*(level[v] + 1 - level[u] for v in range(n) for u in succ[v] if u != v))
 
 
 def _two_colourable(n: int, nbrs) -> bool:
@@ -252,6 +314,29 @@ def load_fixture(name: str) -> Fixture:
                 w.append(float(row["weight"]))
     return Fixture(name, meta["n"], meta["directed"], meta["weighted"], meta["tags"],
                    src, tgt, w if meta["weighted"] else None)
+
+
+SMALL_NODES = 20      # the tag `small`, which like `directed` is not written in meta.json but read from it
+
+
+def generated(name: str) -> bool:
+    """Whether a graph is none of the committed corpus: a random graph or a saved case of the fuzz lane."""
+    return not (HERE / "fixtures" / name / "meta.json").exists()
+
+
+def all_tags(tags, n: int, directed: bool) -> set[str]:
+    """The tags of a graph with those its size and its direction give."""
+    return set(tags) | {"directed" if directed else "undirected"} | ({"small"} if n <= SMALL_NODES else set())
+
+
+def elsewhere(ospec: dict, fx: Fixture) -> bool:
+    """Whether a side's `only_on` leaves this graph out. `only_on` names networks of the committed corpus, so
+    it leaves out every random graph, unless `random_graphs` beside it names the tags of those the side
+    answers too (all of them; the tag `small`: at most SMALL_NODES nodes)."""
+    if "only_on" not in ospec or fx.name in ospec["only_on"]:
+        return False
+    want = ospec.get("random_graphs")
+    return not (want and generated(fx.name) and set(want) <= all_tags(fx.tags, fx.n, fx.directed))
 
 
 def declared_undefined(spec: dict, oracle: str, fx: Fixture) -> bool:
@@ -434,7 +519,7 @@ def parse_golden_text(text: str, fmt: int = cells.FORMAT):
     """The values of a reference file's text: the first line is the header; then one value per line,
     a number, or a tuple of numbers for a line holding several; an empty line is an empty group (e.g.
     no members). Cells are read by runner/cells.py, the one codec, in reference format `fmt` (2: a
-    finite number or one of nan, inf, -inf, NA; 1, the packs up to 2026.12.4: NA reads as NaN). This
+    finite number or one of nan, inf, -inf, NA; 1, the packs up to 2026.12.5: NA reads as NaN). This
     is the one reader of the harness: read_values, read_golden and sizes/sized.read_csv all read
     through it, and scripts/tests/test_golden_readers.py holds it equal to the judge's reader
     (runner/references.parse_golden_text) on every committed reference file and on every edge case."""

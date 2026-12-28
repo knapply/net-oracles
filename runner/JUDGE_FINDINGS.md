@@ -92,12 +92,12 @@ lists 2,544 rows in `cand/unanswerable.json`, all on those fixtures (none on the
 
 Reproduce: `python3 -m runner.replay prepare --out cand` on the branch.
 
-Decision: the nine networks are admitted, and the count is held as a ceiling that may only fall:
-`python3 -m runner.replay ceiling --candidate cand` (after `prepare`) fails when the number of rows
-in `cand/unanswerable.json` rises above `runner/unanswerable_pin.toml`, and asks for the pin to be
-lowered in the same change when it falls; the replay workflow proves it on a planted pin one below
-the count. Each row carries its kind (`no_golden`, `no_reference`, `shape`, `value`), printed with
-the count by kind and by fixture. Open work, in this order: a `no_golden` row (a script that skips
+Decision: the nine networks are admitted. The rows were held by their number at first
+(`runner/unanswerable_pin.toml`, 1847 down to 8); since 25 December 2026 each has its line and reason in
+`runner/unanswerable.tsv`, and `python3 -m runner.replay unanswerable --candidate cand` (after `prepare`) fails on
+a row that is not there and on a line whose row has an answer; the replay workflow proves it on a list with one row
+exchanged. Each row carries its kind (`no_golden`, `no_reference`, `shape`, `value`), printed with
+it and counted by kind. Open work, in this order: a `no_golden` row (a script that skips
 silently) becomes a computed value or an explicit declaration (`undefined_on` with the measured
 reason), never stays silent; an undeclared disagreement is checked against the reason already
 declared on the older fixtures and declared fixture by fixture, or reported as a finding.
@@ -334,7 +334,7 @@ Which rows are exact and which are sampled (trees_random):
 |---|---|---|---|
 | `rst_edge_freq`, `rst_edge_freq_weighted` | exact: w_e times the effective resistance, inv(L + J/n) - J/n | exact: `resistance_distance`, within 1e-12 of the definition | sampled, 20,000 trees |
 | `rst_pair_freq`, `rst_pair_freq_weighted` | exact: the transfer current determinant | exact (same linear algebra) | sampled |
-| `rst_edge_freq_nx`, `rst_edge_freq_nx_weighted` | exact (as `rst_edge_freq`) | sampled: 2,000 draws of `nx.random_spanning_tree` (`only_on`) | sampled |
+| `rst_edge_freq_nx`, `rst_pair_freq_nx` and their weighted variants | exact (as `rst_edge_freq`, `rst_pair_freq`) | sampled: 2,000 draws of `nx.random_spanning_tree` (`only_on`) | sampled |
 | `rst_valid*`, `rst_chi_square` | exact contract or p-value bound | exact contract | contract |
 
 Proposed split. Each oracle gets an optional `precision: {abs, rel}`, which states the precision of
@@ -343,7 +343,8 @@ that oracle's own value. It is used in two places only:
 - rerun against committed (`oracle_jobs.py entry_rules`): twice the precision instead of twice the
   entry's tolerance;
 - oracle against oracle (`agreement.py pair_tol`, which corroboration also uses): when both sides
-  declare a precision, twice the looser of the two; when either side is sampled, the entry's
+  declare a precision, twice the looser of the two; when one side is sampled, its tolerance and the
+  other's precision; when both are, the entry's
   tolerance as today.
 
 The candidate is never judged at a precision. The per-oracle `tolerance` key that exists today does

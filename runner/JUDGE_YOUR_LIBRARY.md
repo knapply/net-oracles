@@ -1,0 +1,409 @@
+# Judge your own library
+
+You have a library that computes network measures and want to know which of its answers are right. You write three
+small files outside this repository; the runner starts your library, gives it 41 graphs, and compares every answer
+with those of established tools, published tables and direct evaluations of the definitions. Nothing is installed
+into your library and nothing is published.
+
+You need a checkout of this repository and Python 3.12 or later:
+
+```sh
+pip install -r runner/requirements.txt
+```
+
+## 1. Three files
+
+Make a directory, here `mylib/`. The files below are complete and work as printed (a test runs them): the "library"
+is the few functions in the middle of `adapter.py`. Yours would be imported there.
+
+```python
+# file: adapter.py
+import csv
+from collections import deque
+
+NAME = "mylib"
+
+
+def version():
+    return "0.1"
+
+
+def prepare(graph):                      # read the graph into your library's own structure
+    out = [[] for _ in range(graph["n"])]                     # nodes are 0 .. n-1; some have no edge
+    into = [[] for _ in out] if graph["directed"] else out    # an undirected edge is listed once
+    with open(graph["path"], newline="") as f:                # from,to or from,to,weight; loops and
+        for row in csv.DictReader(f):                         # parallel edges occur
+            u, v, w = int(row["from"]), int(row["to"]), float(row.get("weight") or 1)
+            out[u].append((v, w))
+            into[v].append((u, w))
+    return {"out": out, "into": into, "directed": graph["directed"]}
+
+
+def describe(g):                         # what your structure holds, read back out of it: the proof of the load
+    edges, loops = [], {}
+    for u, row in enumerate(g["out"]):
+        for v, w in row:
+            if u == v and not g["directed"]:                  # an undirected loop is listed twice at its node
+                loops[u, w] = loops.get((u, w), 0) + 1
+            elif g["directed"] or u < v:
+                edges.append((u, v, w))
+    edges += [(u, u, w) for (u, w), k in loops.items() for _ in range(k // 2)]
+    return {"n": len(g["out"]), "edges": edges}
+
+
+def degree(g):
+    return [len(a) + (len(b) if g["directed"] else 0) for a, b in zip(g["out"], g["into"])]
+
+
+def components(g):                       # any labels will do: the runner compares the groups
+    label = [None] * len(g["out"])
+    for s in range(len(label)):
+        todo = [s] if label[s] is None else []
+        while todo:
+            u = todo.pop()
+            if label[u] is None:
+                label[u] = 1000 + s
+                todo += [v for v, _w in g["out"][u] + g["into"][u]]
+    return label
+
+
+def betweenness(g):                      # Brandes' method
+    total = [0.0] * len(g["out"])
+    for s in range(len(total)):
+        dist, paths, order, todo = {s: 0}, {s: 1.0}, [], deque([s])
+        while todo:
+            u = todo.popleft()
+            order.append(u)
+            for v, _w in g["out"][u]:             # a parallel edge is a path of its own
+                if v not in dist:
+                    dist[v], paths[v] = dist[u] + 1, 0.0
+                    todo.append(v)
+                if dist[v] == dist[u] + 1:
+                    paths[v] += paths[u]
+        share = dict.fromkeys(order, 0.0)
+        for u in reversed(order):
+            for v in [v for v, _w in g["out"][u] if dist[v] == dist[u] + 1]:
+                share[u] += paths[u] / paths[v] * (1 + share[v])
+            total[u] += share[u] if u != s else 0.0
+    return total
+
+
+def measure(entry, settings, g):         # settings["call"] is what entries.toml says for the entry
+    return {"degree": degree, "components": components, "betweenness": betweenness}[settings["call"]["fn"]](g)
+```
+
+```toml
+# file: candidate.toml
+name = "mylib"
+protocol = 1
+cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "mylib", "--file", "{dir}/adapter.py", "--offline"]
+```
+
+```toml
+# file: entries.toml
+[verify]                                 # a measure of this repository = whatever your measure() needs to compute it
+degree_all = {fn = "degree"}
+components_weak = {fn = "components"}
+betweenness = {fn = "betweenness"}
+```
+
+`measure` returns a number, a list with one value per node, or a list of lists; `None` is "no value". The measures
+you can name are the keys of `harness/manifest/*.yaml`; each says which function and options it means (`params`) and
+how answers are compared (`compare`, values if absent). Start with a few. If your library is imported from the
+adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the
+adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weighted` and, on a network of two modes,
+`type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. After the run your
+library is asked again on copies of some of them whose nodes are renamed. That finds an answer kept by a network's file, its order or
+the names of its nodes. It is no proof that an answer was computed: the networks and their reference values are public, one number for a
+whole network is the same under any names, so a table by the numbers of nodes and edges and the degrees still gives it, and a value per node can be
+matched by structure. A pass says that the answers are right; that they were worked out, only a reading of the code shows.
+Some measures ask for an object, a tour or an embedding, instead of a value: section 7
+says how to write one down. Where a measure of yours refuses a graph (negative weights,
+say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They fail the run until
+you declare that kind of input (step 4).
+
+## 2. Run it
+
+From the checkout (`--out` is any directory of yours, a new temporary one if you leave it out; one measure takes
+about a second):
+
+```sh
+python3 -m runner verify --candidate mylib --out mylib-out
+```
+
+## 3. Read the answer
+
+The first lines are your library by measure:
+
+- `WRONG` names a measure, how many of its rows failed and on how many graphs, and what your value turned out to be.
+  "All equal n times the reference" or "All equal bct (its reason)" is a convention you follow and have not
+  declared. "No reading tried fits" is a wrong answer; the smallest graph that shows it is named, with the index and
+  both numbers.
+- `NO ANSWER` groups the rows where your library stopped, refused, or loaded another graph than the one it was given.
+- `DECLINED` counts rows where your library refused, as you said it would (step 4).
+- `NOT JUDGED` counts rows where there is no value to hold you to: the measure has none there, or the source differs
+  in a documented way. They are neither right nor wrong, and the verdict line counts them apart from the rows that
+  agree.
+
+On the larger networks (`--sized`) no definition is evaluated: what is right there is what two libraries that share no
+code agree on. About half of these cells have one library only (often igraph, whose R and Python packages are one
+library), and there your row is under `ONE SOURCE` below, matched or not. A match with it is worth this much: you and
+that library give the same number. If both follow the same convention or make the same mistake, it does not show, so the
+match is no agreement with an established answer and is not counted as one.
+
+The references of more than 1,000 values are kept as summaries: 256 of the values,
+the extremes, the order statistics and sums over blocks of the rest. There a row that agrees can hide one value that is
+off by a little more than the tolerance. At a tolerance of 1e-9 on 5,000 nodes, an error of 1e-8 in one value that is not
+among the 256 passed 200 times of 200, one of 1e-7 126 times, one of 1e-6 3 times, and one of 1e-5 never. The small
+networks are compared value by value.
+
+A row that agrees on an object (a partition, a tour, a colouring) says that yours is a valid answer with the property
+the measure states. Where that does not show that the method in the measure's name made it, the row's `detail` says so.
+
+- `VALID ONLY` counts answers that are objects (a set, a tour, a partition) with the property asked for that a program
+  doing no work could have given: one group for all nodes, the nodes in index order. Where the runner can neither show
+  the answer to be the best nor better than those, the row proves nothing and is not counted as agreed.
+- `BOUND ONLY` counts values held to a limit on one side: an approximation no worse than its guarantee, a heuristic no
+  better than the optimum. The value is not past the limit; how good it is on the other side is not judged.
+- `ONE SOURCE` counts rows on which no two sources agree, so there is no established answer: your value is not judged,
+  whether it is that source's or another. On the larger networks this is settled for each network and measure. The line says on how many it is another; those are worth a look of your own.
+- `UNDECIDED` counts answers on which the runner's own check stopped, at its limit of time or of cases to try.
+- `CHECK FAILED` counts answers on which the runner's own check broke. That is an error of the runner, not of your
+  library: the run fails with exit code 2, and the line of the row is what to report.
+
+A row is one comparison: a graph, a measure and one source of the right answer. All of them are in
+`mylib-out/rows.jsonl`. `--fixtures karate,kite` and `--entries REGEX` narrow a run.
+
+The library printed above has one finding, on every undirected graph: its betweenness counts each pair of nodes
+twice, once from either end, as one of the tools here (`bct`) does.
+
+## 4. Change it or declare it
+
+A mismatch stays one until you act. Change the library (halve the sum on undirected graphs), or, if you mean the
+convention, say so. The run wrote what fits to `mylib-out/readings.toml`, one entry per failing row. Copy the ones
+you mean to `mylib/expect/documented.toml` and fill in each `reason`:
+
+```toml
+[[documented]]
+fixture = "karate"
+measure = "betweenness"
+oracle = "definition"
+reason = "ordered pairs are counted: twice the value on an undirected graph"
+reading = [{same_as = "bct"}]            # another source's value; or a factor, [{scale = 2.0}]
+```
+
+The runner then holds your value to the reading: anything else on that row is wrong again. A factor holds for the whole
+answer (some values equal and others doubled is wrong), and a reading that every answer would fit is refused. Record the values that no
+reference holds, look at them, and run once more:
+
+```sh
+python3 -m runner verify --candidate mylib --out mylib-out --pin
+python3 -m runner verify --candidate mylib --out mylib-out
+```
+
+A row whose source differs in a documented way is first judged once your value has a pin, so the run with `--pin` can name a few rows
+that the one before did not; its `readings.toml` has them, to be copied as before.
+
+If your library does not take some kind of graph, say so once, in `mylib/expect/declined.toml`:
+
+```toml
+[[declined]]
+input = "negative_weights"
+measures = ["distances_weighted"]        # leave it out if it holds for every measure you have
+reason = "shortest paths here need weights of zero or more"
+```
+
+Such rows are `declined`: they do not fail the run, and they are never counted as agreed; the closing line gives their
+share. You are held to it: a value or a crash on such a graph is a failure. The kinds are `directed`, `undirected`,
+`weighted`, `negative_weights`, `negative_cycle`, `zero_weights`, `fractional_weights`, `loops`, `multi_edges`, `isolates`,
+`disconnected`, `not_strongly_connected`, `edgeless` and `one_node`.
+
+The exit code says the same to a script:
+
+| code | meaning |
+|---|---|
+| 0 | the run passes |
+| 1 | a row or a check failed |
+| 2 | the run could not be made (usage, references, your files), or the runner's own check broke on an answer |
+| 3 | with `--gate` only: no row failed, but rows rest on their author's word alone, or your own declarations or refusals carry too much of the run |
+
+Nothing but 0 is a pass. Without `--gate` the code stays 0 in the last case, and for rows not judged; only the printed
+lines say it. `--gate` is the strict run: a row that is not judged for want of a pin fails there, and a declaration
+that gives no reading rests on your word. So does a reading that the manifest does not know for the measure: it must be
+a form that one of the measure's sources documents, or the output of one of them. Even readings that hold
+may explain at most a tenth of the rows held to a value, at least one row must agree with an established answer, and at
+most half of the rows may be declined. No file of yours moves these limits: past them, change the library. It also needs `[verify]` in `expect/budget.toml`: the most rows of each kind
+that is not checked against a value, `declined` among them.
+
+**Answers that you estimate from random draws.** Some measures have an exact value that a tool may estimate: where a
+random walk ends, how often an edge is in a random spanning tree, the curve of an epidemic, the mean of a statistic
+over simulated networks (`runner/catalog/sampling.toml` lists them, with the draws each asks for). Without a word from
+you, your answer is held to the exact value. If it comes from draws, say so and how many, at least as many as asked:
+
+```text
+[estimates]                  # in entries.toml
+rw_end = {draws = 20000}
+```
+
+It then has the room those draws leave, each value and all of them together, and is counted as an estimate, not as
+agreement, for an error smaller than that room cannot be seen. `within_sampling` in `[verify]` of
+`expect/budget.toml` caps those rows, and `coarse` the rows whose reference is itself rounded.
+
+## 5. Small graphs with exact answers
+
+These need no other tool: paths, cycles, stars, grids and the like, and directed graphs made to trip a common mistake
+in strong components, each with its answer worked out by hand (`runner/catalog/known.toml`, whose `entry` and
+`settings` are the names to answer to; components are answered as their sizes, largest first). This lane is always
+strict, so it asks for more: a build id that your adapter reports and `candidate.toml` repeats, and two files under
+`mylib/expect/` that say how many rows there are and how many may be waived (none). Whatever they allow, no run passes
+that declares more than half of its rows unsupported or holds more than a tenth to a value of its own, nor one whose
+planted wrong answers could ride only on rows it declares away. The last line begins with the number of rows that
+agree with a known answer.
+
+```python
+# add to: adapter.py
+def hello():                             # takes the place of version(): the id changes with every build of yours
+    return {"tool": NAME, "version": version(), "build": "b1"}
+```
+
+```toml
+# add to: candidate.toml
+build = "b1"
+```
+
+```toml
+# add to: entries.toml
+[known]
+degree = {fn = "degree"}
+```
+
+```toml
+# add to: expect/budget.toml
+[known]
+```
+
+```sh
+python3 -m runner known --candidate mylib --write-expect
+python3 -m runner known --candidate mylib --tools "" --out mylib-known
+```
+
+## 6. Time it
+
+Timing is a second program with its own protocol, because it asks other things of your library: the same measure
+many times, on larger graphs, with the clock inside your process. An adapter for one does not serve the other.
+
+| | Judging | Timing |
+|---|---|---|
+| command | `python3 -m runner verify --candidate DIR` | `python3 bench/rounds.py --candidate DIR` |
+| complete example | this page | `bench/example_candidate/` |
+| who speaks the protocol | `runner.adapters.host` for a Python module; a program in another language reads and writes the messages itself (`runner/candidate.py`) | your program (`bench/PROTOCOL.md`) |
+| `candidate.toml` | `name`, `protocol = 1`, `cmd` with `{python}` and `{dir}` | `name`, `protocol = 1`, `cmd` run in the directory, `threads` |
+| `entries.toml` | `[verify]`: measure = call | optional; the measures are named in the answer to `hello` |
+| measures | keys of `harness/manifest/*.yaml` | keys of `bench/measures.yaml` |
+| graph file | CSV: `from,to[,weight]` | `NETEDGE1`, binary (`bench/README.md`) |
+| proof of the load | `loaded_n`, `loaded_m`, `degree_digest`, `edge_digest` (the host derives them from `describe`) | `n`, `m`, `deg_sq`, `deg_max`, and `out_sq` on a directed graph |
+| `call` answers | `inner_s`, `token` | `status`, `seconds` (a list, one per repeat, or one number, their mean), `threads`, `handle` when `keep` is set |
+| `fetch` answers | the whole answer | a `digest` with the measure's `check` keys (`bench/measures.yaml`), the proof that equal work was done; without one the cell is flagged `work-unproven` and gets no ratio |
+
+```sh
+python3 bench/rounds.py --graphs kron10 --tools networkx --candidate DIR --out cells.jsonl
+python3 bench/verdict.py report cells.jsonl
+```
+
+A machine that is busy with something else is refused (exit code 3), not timed.
+
+## 7. Answers that are objects
+
+Many networks have several right tours, embeddings or decompositions, so for these measures the runner compares no
+values. You return the object itself and the runner tests it against the network; an answer of `1` ("mine is valid")
+is read as an object and fails. The manifest says for each such measure what to return (`object`, `lines`): one number
+per line, or a list of numbers where a line holds several. Nodes and edges are counted from 0, an edge's position is its
+place in the graph file, and a set, a list or a walk whose length can vary is preceded by its length where several follow
+one another. Return `None` alone for "there is none" (a network that is not planar has no planar embedding): the runner
+searches for itself, and `None` is wrong where there is one.
+
+The forms that need a word more than the manifest's line, each with an answer that is right (a test runs them):
+
+| measure | graph (edges) | what to return |
+|---|---|---|
+| `pl_embedding_valid`, `st_embedding_euler` | `0-1 1-2 2-0 2-3` | `[2, 1, 2, 2, 2, 0, 3, 0, 1, 3, 1, 2]`: per node how many neighbours it has, then these in the order met going round the node, the same way round for all |
+| `pl_embedding_darts` | `0-1 0-1 1-1` | `[2, 0, 2, 4, 3, 1, 4, 5]`: the same with edge ends in place of neighbours: edge `e` has the ends `2e` (at its first node) and `2e + 1`, so parallel edges and loops are told apart |
+| `pl_layout_valid` | `0-1 1-2 2-0` | `[[0, 0, 1, 2], [1, 0, 2, 0], [0, 1, 0, 1]]`: per node x, y (whole numbers, 0 to 2n - 4 and 0 to n - 2), then its neighbours in the cyclic order of the embedding drawn |
+| `pl_kuratowski_valid`, `st_kuratowski`, `pl_kuratowski_contained` | `0-1 0-2 0-3 0-4 1-2 1-3 1-4 2-3 2-4 3-5 5-4 5-6` | `[[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 5], [4, 5]]`: the edges of a subdivision of K5 or K3,3, here K5 with node 5 on one of its edges; for `pl_kuratowski_contained` they may hold more |
+| `pl_outerplanar_valid` | `0-1 0-2 0-3 1-2 1-3 2-3 3-4` | `[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]`: the edges of a subdivision of K4 or K2,3 |
+| `st_asteroidal_valid` | `0-1 1-2 0-3 3-4 0-5 5-6` | `[2, 4, 6]`: three nodes, any two joined by a path that keeps away from the third and its neighbours |
+| `ap_tw_min_degree_valid` | `0-1 1-2 2-3 3-0` | `[2, [0, 1, 2], [0, 2, 3], [-1, 0, 1]]`: the width, the bags, then `-1` and two bags for each tie of the tree |
+| `st_junction_valid` | `0-1 1-2 2-3 3-0` | `[[0, 0, 1, 2], [0, 0, 2, 3], [1, 0, 2], [-1, 0, 2], [-1, 2, 1]]`: `0` and a clique or `1` and a separator, then `-1` and two of these sets for each tie |
+| `st_tsp_valid` | `0-1 1-2` | `[5, 0, 1, 2, 1, 0, 5, 1, 0, 1, 2, 1, 3, 0, 1, 2]`: two closed walks and an open one, each along edges of the network and past every node, each after its length |
+| `st_mwm_pairs_valid` | `0-1 1-2 2-3` | `[2, 0, 1, 2, 3, 2, 0, 1, 2, 3, 2, 0, 1, 2, 3]`: three matchings (the heaviest; the heaviest and the lightest of those with the most pairs), each its number of pairs and their nodes |
+| `st_kfactor_edges_valid` | `0-1 1-2 2-3 3-0` | `[2, 0, 1, 2, 3, 4, 0, 1, 1, 2, 2, 3, 3, 0]`: edges that meet every node once, then edges that meet every node twice, each after their number; `None` in the place of one that does not exist |
+| `gb_spanner_ok` | `0-1 1-2 2-3 3-0` | `[[1, 2], [2, 3], [3, 0]]`: the edges kept; every other one is at most 3 times as long the way round |
+| `bmatching_valid` | `0-1 1-2 2-0 1-1` | `[2, 0, 1, 2, 0, 1, 2, 0, 1]`: three times (most edges, heaviest, greedy) the number of edges and their positions, where node `v` may have `1 + v % 3` of them |
+| `cr_cycle_valid` | `0->1 1->0 1->2 2->1` | `[0.5, 2, 3]`: the least ratio, then the positions of the cycle's edges in their order; edge `e` costs `(7e + 3) % 11 - 3` and takes `1 + e % 3` |
+| `cr_cycle_valid_karp` | `0->1 1->0 1->2 2->1` | `[3.5, 0, 1]`: the same for the greatest mean cost |
+| `ap_nx_random_valid` | `0-1 1-2 0-2 2-3 3-4` | `[2, 2, 4, 93, 3, 3, 1, 2, 4, 2, 2, 4]`: a maximal independent set after its size; how many of 200 draws (a node, two of its neighbours) closed a triangle; a lower bound on the diameter; two cuts, each its size, the number of nodes on one side and those nodes |
+
+## 8. Hold every release to it: the gate
+
+A run as in step 2 judges by the references of the checkout, says what it finds and lets you narrow it. `--gate` is the form for a
+release: the references come from one archive that is named by its sha256, nothing can be left out, and what your library is
+held to is read from a copy that the change under test cannot touch. It asks for four things more.
+
+The library printed above does not pass as it is: its betweenness on undirected graphs differs from the definition, and declaring that would
+explain more than a tenth of its rows. Halve it first (`return total if g["directed"] else [x / 2 for x in total]`).
+
+1. A reference pack, and which one it is. Build it from the commit of this repository you mean to be held to (some minutes; the published
+   packs up to 2026.12.5 are in an older format, which this runner refuses). `TAG` is a version of your choice in the form `2026.12.7`.
+
+   ```sh
+   pip install --require-hashes -r packs/requirements.txt
+   python3 scripts/refpack.py build TAG --commit COMMIT --out dist
+   sha256sum dist/refpack-TAG.tar.zst
+   ```
+
+   ```toml
+   # gate file: pin.toml
+   tag = "TAG"
+   commit = "COMMIT"
+   refpack_sha256 = "SHA256"
+   ```
+
+2. A build id that your adapter reports, as in step 5: `hello()` in `adapter.py`, `build` in `candidate.toml`.
+
+3. The number of rows, so that one that goes missing fails, and how many rows of each kind that is not compared by value you accept.
+   This command writes `expect/rows.toml` from the pack (again when the pin moves or `entries.toml` changes on purpose).
+
+   ```sh
+   python3 -m runner verify --candidate mylib --pack dist/refpack-TAG.tar.zst --pack-sha256 SHA256 --write-expect
+   ```
+
+   Rows with no established answer are not passed over: your value there is written to `expect/pins.tsv` by a run with `--pin`, and a later value
+   that differs from it fails as drift. That run also names every kind of row that is over your budget, with its number
+   (`FAIL expect/budget.toml: [verify] documented = 39 rows, the budget allows 0`).
+
+   ```sh
+   python3 -m runner verify --candidate mylib --pack dist/refpack-TAG.tar.zst --pack-sha256 SHA256 --pin
+   ```
+
+   The file with the numbers is yours to write; a kind it does not name may have no row. For the library above (the numbers move with the references):
+
+   ```toml
+   # gate file: expect/budget.toml
+   [verify]
+   documented = 39                          # the source differs in a documented way: your value is held to its pin
+   partial = 2
+   undefined = 58                           # the measure has no value there
+   ```
+
+4. The protected copy, `--base`: your candidate's directory as it was reviewed last, in a release job the one of the branch you merge into.
+   `pin.toml`, `entries.toml`, `overlay.yaml` and `expect/` are read from there, and the gate fails and names each file that differs in the change under
+   test. To change one on purpose, run it once with `--accept-expect-change`, which prints the difference for a person to read.
+
+```sh
+cp -r mylib mylib-base
+python3 -m runner verify --candidate mylib --gate --base mylib-base --pack dist/refpack-TAG.tar.zst --pack-sha256 SHA256 --out gate-out
+```
+
+`gate-out` has to be new or empty, and takes about 1 GB, most of it the pack unpacked (`gate-out/pack`, which can be deleted afterwards). `--fixtures`, `--entries`, `--no-canaries`, `--pin` and `--write-expect` are refused here. Wrong answers planted by
+the runner itself have to come out as planted ("canaries at their planted outcome 13 of 13"). The exit codes are those of step 4; the gate passes on 0 alone, as it does
+for the library above once these four things are there.

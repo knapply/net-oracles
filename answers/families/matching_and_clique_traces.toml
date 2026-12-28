@@ -6,7 +6,7 @@ id = "matching_and_clique_traces"
 title = "Bipartite mates and Eppstein's matching on the 10-path, maximum weight cliques and the clique order"
 area = "bipartite_nx"
 measure = "nx_hk_mates, nx_eppstein (bipartite_nx.yaml); max_weight_clique_nodes, nx_cliques_order (combinatorial.yaml)"
-covers = ["undirected", "a side that is not a side, encoded -1", "unique perfect matching", "node weights with ties and non-positive weights"]
+covers = ["undirected", "unique perfect matching", "node weights with ties and non-positive weights"]
 source = """Hopcroft and Karp (1973), An n^5/2 algorithm for maximum matchings in bipartite graphs, SIAM
 Journal on Computing 2(4); a path on an even number of nodes has exactly one perfect matching. The
 maximum weight clique: Ostergard's branch and bound as NetworkX publishes it (max_weight_clique, BSD
@@ -15,12 +15,12 @@ it (find_cliques, find_cliques_recursive). Python iterates and pops a set of sma
 integers in increasing order (CPython's table holds each at the slot of its value). Where NetworkX's
 procedure fixes an order the procedure is traced by hand as printed. No published example uses these
 graphs."""
-method = """Bipartite entries: the top side is the even nodes (the fixtures carry no node types); -1 if
-an edge joins two top nodes or two bottom nodes. nx_hk_mates: each node's mate, -1 if unmatched.
-nx_eppstein: the (key, value) pairs of NetworkX's dictionary in order. Clique entries: the simple
+method = """Bipartite entries: the top side is the even nodes (the fixtures carry no node types); no value
+if an edge joins two top nodes or two bottom nodes. nx_hk_mates: each node's mate, NA if unmatched.
+nx_eppstein: (node, mate) of every matched node, in any order. Clique entries: the simple
 undirected graph; max_weight_clique_nodes uses the node weights (7v mod 5) - 1, so nodes 0..9 weigh
 -1 1 3 0 2 -1 1 3 0 2, and lists the clique in the order NetworkX adds it; nx_cliques_order lists the
-cliques of find_cliques then of find_cliques_recursive, each in the order its members were added."""
+cliques of find_cliques and of find_cliques_recursive, in any order."""
 verified_by = ["worked by hand from the definitions and NetworkX's published procedures, step by step as printed"]
 signed_by = []
 
@@ -34,42 +34,18 @@ Mates by node: 1 0 3 2 5 4 7 6 9 8."""
 value = [1, 0, 3, 2, 5, 4, 7, 6, 9, 8]
 [[case.plant]]
 why = "the other alternate edges {1-2, 3-4, 5-6, 7-8}, leaving 0 and 9 unmatched"
-value = [-1, 2, 1, 4, 3, 6, 5, 8, 7, -1]
-
-[[case]]
-graph = "star8"
-graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
-entry = "nx_hk_mates"
-derivation = """The edge 0-2 joins two even nodes, so the even nodes are not a side: -1."""
-value = -1
-[[case.plant]]
-why = "the side not checked: the centre matched to its first leaf"
-value = [1, 0, -1, -1, -1, -1, -1, -1]
+value = ["NA", 2, 1, 4, 3, 6, 5, 8, 7, "NA"]
 
 [[case]]
 graph = "path10"
 graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
 entry = "nx_eppstein"
-derivation = """NetworkX builds a digraph of the edges leaving the top side {0, 2, 4, 6, 8} (in increasing
-order): 0>1, 2>1, 2>3, 4>3, 4>5, 6>5, 6>7, 8>7, 8>9, nodes in the order met 0..9. Its greedy start,
-for each node u in that order and its first successor v not yet a key, sets matching[v] = u: 1:0, 3:2,
-5:4, 7:6, 9:8, already perfect. The layering finds no free top node, so it adds the reverse of each
-pair in the dictionary's order: 0:1, 2:3, 4:5, 6:7, 8:9. Pairs in order: (1,0) (3,2) (5,4) (7,6) (9,8)
-(0,1) (2,3) (4,5) (6,7) (8,9)."""
-value = [[1, 0], [3, 2], [5, 4], [7, 6], [9, 8], [0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
+derivation = """The one perfect matching {0-1, 2-3, 4-5, 6-7, 8-9} of the case above, as (node, mate) of every
+node, in increasing order (the order is not part of the answer)."""
+value = [[0, 1], [1, 0], [2, 3], [3, 2], [4, 5], [5, 4], [6, 7], [7, 6], [8, 9], [9, 8]]
 [[case.plant]]
-why = "top nodes as keys first"
-value = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [1, 0], [3, 2], [5, 4], [7, 6], [9, 8]]
-
-[[case]]
-graph = "star8"
-graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
-entry = "nx_eppstein"
-derivation = """The edge 0-2 joins two even nodes: the even nodes are not a side, -1."""
-value = -1
-[[case.plant]]
-why = "the empty matching's encoding instead of the no-side encoding"
-value = [[-2, -2]]
+why = "the other alternate edges, leaving 0 and 9 unmatched"
+value = [[1, 2], [2, 1], [3, 4], [4, 3], [5, 6], [6, 5], [7, 8], [8, 7]]
 
 [[case]]
 graph = "two_triangles_isolate"

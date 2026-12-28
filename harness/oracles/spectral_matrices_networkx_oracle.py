@@ -22,7 +22,8 @@ NetworkX's own builders:
                 pairs u -> v -> u; with form: ones, the positions (row,
                 column) of its ones, sorted, from the line graph's edges
                 (no dense matrix, so it runs on the largest fixtures too)
-  ihara         [sign, log |det|] of det(I - uB) at u = 0.1, 0.2 with B the
+  ihara         [sign, log |det|] of det(I - uB) at u = 0.1, 0.2 (0 and -inf
+                where it is 0, decided in whole numbers) with B the
                 non-backtracking matrix above: the left side of the
                 Ihara-Bass formula, whose right side the definition oracle
                 computes from A and D
@@ -47,6 +48,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import graph_matrices_networkx_oracle as gmn  # noqa: E402
+from spectral_matrices_definition_oracle import determinant_is_zero  # noqa: E402 (arithmetic on any matrix)
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -59,10 +61,11 @@ CAPI = {"adjacency": ("gm_adjacency", {}), "laplacian": ("gm_laplacian", {}),
 
 
 U_VALUES = (0.1, 0.2)
+U_INVERSE = (10, 5)     # 1 / u, whole
 
 
 def arcs(fx):
-    """(tail, head) of the arcs in the candidate's numbering."""
+    """(tail, head) of the arcs in the entry's numbering."""
     out = []
     for a, b in zip(fx.src, fx.tgt):
         out.append((a, b))
@@ -99,11 +102,33 @@ def non_backtracking_ones(fx):
     return sorted(non_backtracking_pairs(fx)[0])
 
 
+def surely_regular(M):
+    """Whether no change of M by a relative 8 k eps in each row makes it singular: such a change is at most 8 k eps
+    |M| (Frobenius), and one that makes M singular is at least 1 / |M^-1|. Then the sign that floating point gives
+    is right and the determinant is not 0. A factor of 2 covers the rounding of the inverse, which on a singular
+    M is of the size 1 / eps or does not exist. The elimination in whole numbers takes over 20 minutes on the 5,584
+    arcs of real_small_senate_month, this 20 seconds."""
+    try:
+        inverse = np.linalg.norm(np.linalg.inv(M))
+    except np.linalg.LinAlgError:
+        return False
+    return bool(2 * inverse * 8 * len(M) * 2.0 ** -52 * np.linalg.norm(M) < 1)
+
+
 def ihara_left(fx):
+    """Sign and log |det(I - uB)|, 0 and -inf where the determinant is 0. In floating point such a
+    determinant has the sign and the log of a rounding residue, so one that small is decided in whole
+    numbers, on I / u - B."""
     B = non_backtracking(fx)
-    out = []
-    for u in U_VALUES:
-        sign, logabs = np.linalg.slogdet(np.eye(len(B)) - u * B) if len(B) else (1.0, 0.0)
+    k, out = len(B), []
+    for u, q in zip(U_VALUES, U_INVERSE):
+        M = np.eye(k) - u * B
+        sign, logabs = np.linalg.slogdet(M) if k else (1.0, 0.0)
+        # a relative error of 8 k eps in each of the k rows moves the determinant by about 8 k^2 eps
+        # times the product of the rows' norms (Hadamard)
+        if k and logabs <= np.log(np.linalg.norm(M, axis=1)).sum() + np.log(8 * k * k * 2.0 ** -52) \
+                and not surely_regular(M) and determinant_is_zero((q * np.eye(k) - B).astype(np.int64)):
+            sign, logabs = 0.0, -np.inf
         out += [float(sign), float(logabs)]
     return out
 
@@ -151,7 +176,9 @@ def compute(fx, spec):
         fn, extra = CAPI[spec["kind"]]
         return gmn.compute(fx, dict({"fn": fn, "weighted": weighted}, **extra))
     kind = spec["kind"]
-    if fx.n == 0 or (kind == "modularity" and not fx.src):
+    if kind == "modularity" and not fx.src:
+        raise unit.Refused("the modularity matrix A - k k' / 2m divides by zero without edges")
+    if fx.n == 0:
         return []
     g = gmn.build(fx, weighted)
     w = "weight" if weighted else None

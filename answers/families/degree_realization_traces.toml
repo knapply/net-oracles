@@ -1,19 +1,23 @@
-# Known answers: Havel-Hakimi and Kleitman-Wang realizations of fixed degree sequences, traced by hand
-# under the documented tie rules. Format: answers/README.md.
+# Known answers: every fixed degree sequence of the two entries has a realization, traced by hand, so an
+# answer that meets the property exists for each. Format: answers/README.md.
 
 [family]
 id = "degree_realization_traces"
 title = "Havel-Hakimi and Kleitman-Wang realizations of the fixed degree sequences"
 area = "generators_ext"
-measure = "gen_havel_hakimi, gen_kleitman_wang (generators_ext.yaml): every case's (n, m) line then its sorted edges or arcs"
+measure = "gen_havel_hakimi, gen_kleitman_wang (generators_ext.yaml): for every case whether the degrees are met and whether the graph is simple"
 covers = ["undirected", "directed", "empty and one-node sequences", "ties in residual degree"]
 source = """Havel (1955), A remark on the existence of finite graphs, Casopis pro pestovani matematiky 80;
 Hakimi (1962), On realizability of a set of integers as degrees of the vertices of a linear graph, SIAM
 Journal 10; Kleitman and Wang (1973), Algorithms for constructing graphs and digraphs with given
-valences and factors, Discrete Mathematics 6. The tie rules are those the manifest entries state. No
-published example uses these sequences; the realizations are traced here."""
+valences and factors, Discrete Mathematics 6. No published example uses these sequences; the
+realizations are traced here."""
 method = """The cases are the sequences of harness/derived/generators_ext.py (realization_cases), in order.
-Each realization is traced by its rule as the derivation states, step by step."""
+One realization of each is traced by hand, taking the smallest index first among equal degrees. Which of
+several realizations a construction returns is free, so the answer is the property and not the edges:
+[every node has its degree, no loop and no repeated edge] is [1, 1] for every sequence that has a
+realization. The traced edge lists, and others that take equal degrees in another order, are the objects
+the runner's check is tested on (runner/tests/data/degree_realizations.json)."""
 verified_by = ["traced by hand from the stated rules"]
 signed_by = []
 
@@ -32,10 +36,10 @@ joins 2, 3 (0 0 1 1 2 2 2); 4 joins 5, 6; 2 joins 3; 5 joins 6. [2]*6: 0 joins 1
 2; 4 joins 5. [5, 5, 4, 3, 2, 2, 2, 1]: 0 joins 1, 2, 3, 4, 5 (0 4 3 2 1 1 2 1); 1 joins 2, 3, 6, 4 (order 2
 (3), 3 (2), 6 (2), 4 (1)) leaving 0 0 2 1 0 1 1 1; 2 joins 3, 5; 6 joins 7. [3, 3, 2, 2, 2]: 0 joins 1, 2,
 3 (0 2 1 1 2); 1 joins 4, 2; 3 joins 4."""
-value = [[0, 0], [1, 0], [2, 0], [2, 1], [0, 1], [3, 3], [0, 1], [0, 2], [1, 2], [4, 6], [0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3], [5, 5], [0, 1], [0, 2], [0, 3], [1, 2], [3, 4], [5, 4], [0, 1], [0, 2], [0, 3], [0, 4], [5, 10], [0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4], [6, 15], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 3], [2, 4], [2, 5], [3, 4], [3, 5], [4, 5], [7, 12], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 2], [1, 3], [2, 3], [4, 5], [4, 6], [5, 6], [6, 6], [0, 1], [0, 2], [1, 2], [3, 4], [3, 5], [4, 5], [8, 12], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 6], [2, 3], [2, 5], [6, 7], [5, 6], [0, 1], [0, 2], [0, 3], [1, 2], [1, 4], [3, 4], [8, 28], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 4], [3, 5], [3, 6], [3, 7], [4, 5], [4, 6], [4, 7], [5, 6], [5, 7], [6, 7]]
+value = [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1]]
 [[case.plant]]
-why = "NetworkX's realization of [5, 5, 4, 3, 2, 2, 2, 1] (ties taken from the other end)"
-value = [[0, 0], [1, 0], [2, 0], [2, 1], [0, 1], [3, 3], [0, 1], [0, 2], [1, 2], [4, 6], [0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3], [5, 5], [0, 1], [0, 2], [0, 3], [1, 2], [3, 4], [5, 4], [0, 1], [0, 2], [0, 3], [0, 4], [5, 10], [0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4], [6, 15], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 3], [2, 4], [2, 5], [3, 4], [3, 5], [4, 5], [7, 12], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 2], [1, 3], [2, 3], [4, 5], [4, 6], [5, 6], [6, 6], [0, 1], [0, 2], [1, 2], [3, 4], [3, 5], [4, 5], [8, 12], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 5], [1, 6], [2, 3], [2, 4], [6, 7], [5, 6], [0, 1], [0, 2], [0, 3], [1, 2], [1, 4], [3, 4], [8, 28], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [3, 4], [3, 5], [3, 6], [3, 7], [4, 5], [4, 6], [4, 7], [5, 6], [5, 7], [6, 7]]
+why = "the realization of [5, 5, 4, 3, 2, 2, 2, 1] misses a degree"
+value = [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [0, 1], [1, 1], [1, 1]]
 
 [[case]]
 graph = "pair"
@@ -53,7 +57,7 @@ index ascending); repeat while a node has out-degree left; arcs (from, to) sorte
 out [0,1,1]: 1 -> 2 (out 1 before 0's out 0); 2 -> 0. in [2,2,1,1] out [1,2,2,1]: 1 (out 2, before 2) -> 0
 (in 2), 2 (in 1, out 2); then 2 -> 1 (in 2), 0 (in 1, out 1, before 3); then 0 -> 3 (3 has in 1 and
 out 1, 1 has in 1 and out 0); then 3 -> 1."""
-value = [[0, 0], [1, 0], [2, 2], [0, 1], [1, 0], [4, 4], [0, 1], [0, 2], [2, 0], [3, 1], [3, 3], [0, 1], [1, 2], [2, 0], [3, 6], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [4, 3], [1, 0], [2, 0], [3, 0], [4, 3], [0, 1], [0, 2], [0, 3], [4, 4], [0, 1], [1, 0], [2, 0], [3, 2], [4, 4], [0, 1], [0, 2], [1, 0], [1, 3], [3, 2], [1, 2], [2, 0], [4, 6], [0, 3], [1, 0], [1, 2], [2, 0], [2, 1], [3, 1]]
+value = [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1]]
 [[case.plant]]
-why = "ties broken by index only: [1,1,1] realized as 0 -> 2, 1 -> 0, 2 -> 1"
-value = [[0, 0], [1, 0], [2, 2], [0, 1], [1, 0], [4, 4], [0, 1], [0, 2], [2, 0], [3, 1], [3, 3], [0, 2], [1, 0], [2, 1], [3, 6], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [4, 3], [1, 0], [2, 0], [3, 0], [4, 3], [0, 1], [0, 2], [0, 3], [4, 4], [0, 1], [1, 0], [2, 0], [3, 2], [4, 4], [0, 1], [0, 2], [1, 0], [1, 3], [3, 2], [1, 2], [2, 0], [4, 6], [0, 3], [1, 0], [1, 2], [2, 0], [2, 1], [3, 1]]
+why = "an arc of [2, 2, 1, 1] / [1, 2, 2, 1] listed twice"
+value = [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 0]]

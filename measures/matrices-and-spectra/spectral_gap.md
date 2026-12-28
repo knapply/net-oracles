@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `spe
 
 ## Definition {#concept-definition}
 
-Spectral gap. Entries grouped here: Spectral gap.
+
 
 *Definition partly written:* The tool function is known by name only; which matrix it uses is not recorded, so both published forms are given.
 
@@ -38,19 +38,24 @@ Spectral gap. Entries grouped here: Spectral gap.
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hoory2006expander](../../references.html#hoory2006expander) Hoory, S.; Linial, N.; Wigderson, A. (2006) Expander Graphs and Their Applications. *Bulletin of the American Mathematical Society*, 43(4), 439–561. doi:10.1090/S0273-0979-06-01126-8
+- [fiedler1973algebraic](../../references.html#fiedler1973algebraic) Fiedler, M. (1973) Algebraic Connectivity of Graphs. *Czechoslovak Mathematical Journal*, 23(2), 298–305. doi:10.21136/CMJ.1973.101168
+
 ## Spectral gap {#cat_gap_spectral}
 
 Measure id: `cat_gap_spectral`. Original family: Matrices and spectra.
 
-**Definition.** Spectral gap.
+<p><strong>Definition.</strong> The gap between the first two eigenvalues; whether the tool uses the adjacency, Laplacian or normalized Laplacian is not recorded.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: listed in the tool's public API listing; no comparison set up for this measure yet. <a href="#why-cat_gap_spectral-netrankr">details</a></td><td><code>spectral_gap</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_gap_spectral-netrankr">details</a></td><td><code>spectral_gap</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_gap_spectral-netrankr"></a>**[netrankr](../../tools/netrankr.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. netrankr 2.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (R package netrankr: exported functions and help titles); API names: spectral\_gap.
+- <a id="why-cat_gap_spectral-netrankr"></a>**[netrankr](../../tools/netrankr.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. netrankr 2.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package netrankr: exported functions and help titles.
 
 **Tools cited:** [schoch2018centrality](../../references.html#schoch2018centrality)
 {% endraw %}

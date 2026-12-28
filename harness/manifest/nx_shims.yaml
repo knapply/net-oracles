@@ -1,8 +1,8 @@
-# Routines that reproduce NetworkX's results and order (the candidate side of
-# its tree, branching, cycle, DAG and small structural functions), checked
+# Routines that reproduce NetworkX's results and order (its tree, branching,
+# cycle, DAG and small structural functions), checked
 # against NetworkX itself for the exact sequence and against the definition
-# for the set of results. Format: see ../README.md; runners and encodings in
-# the candidate's adapter, derived inputs in ../derived/nx_shims.py; oracles
+# for the set of results. Format: see ../../README.md; runners and encodings in
+# a candidate's adapter, derived inputs in ../derived/nx_shims.py; oracles
 # nx_shims_networkx_oracle.py and nx_shims_definition_oracle.py.
 #
 # Each entry runs on a graph derived from the fixture by fixed rules (the
@@ -12,8 +12,8 @@
 # ancestor search) are compared in that order with NetworkX and as sets with
 # the definition (`ordered: false`).
 #
-# Candidate options: fn (a runner of the candidate's adapter), kind (max | min),
-# ordered (the candidate's order, default) or as a sorted set, order (input |
+# Options: fn (a runner of a candidate's adapter), kind (max | min),
+# ordered (in the entry's order, default) or as a sorted set, order (input |
 # networkx: contracted_nodes), window (paper | networkx: cd_index).
 
 nxs_forest_counts:
@@ -27,14 +27,15 @@ nxs_forest_counts:
       call: "[G.number_of_nodes(), G.number_of_edges(), nx.number_connected_components(G) (weakly when directed), largest in-degree (0 when undirected)] on the multigraph"
 
 nxs_forest_flags:
+  non_numbers: [NA]
   params: {fn: nxs_forest_flags}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "acyclic by union-find (a loop or second path is a cycle), one component, at most one parent per node"
+      call: "acyclic by union-find (a loop or second path is a cycle), one component, at most one parent per node; the last two are NA on an undirected graph, where neither property is defined"
     networkx:
-      call: "nx.is_tree, nx.is_forest, nx.is_arborescence, nx.is_branching on the multigraph"
+      call: "nx.is_tree, nx.is_forest, nx.is_arborescence, nx.is_branching on the multigraph; the last two are NA on an undirected graph, where neither property is defined"
 
 nxs_tree_centroid:
   params: {fn: nxs_tree_centroid}
@@ -47,34 +48,45 @@ nxs_tree_centroid:
       call: "sorted(nx.centroid(T))"
 
 nxs_prufer:
+  non_numbers: [NA]
   params: {fn: nxs_prufer}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "remove the smallest leaf n - 2 times, recording its neighbour"
+      call: "remove the smallest leaf n - 2 times, recording its neighbour; NA on a tree of one node, which no sequence encodes"
     networkx:
-      call: "nx.to_prufer_sequence(T) (nothing below three nodes)"
+      call: "nx.to_prufer_sequence(T) (empty on two nodes; on one NetworkX raises NetworkXPointlessConcept, read as NA)"
 
 nxs_from_prufer:
+  non_numbers: [NA]
   params: {fn: nxs_from_prufer, ordered: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
       call: "[tuple(T.adj[v]) for v in T] for T = nx.from_prufer_sequence(seq): the neighbour order of each node, which records the order of adding edges"
+      undefined_when: [edgeless, one_node]
+      undefined_reason: >-
+        A tree of one node has no Pruefer sequence, so there is none to hand to NetworkX.
     definition:
-      call: "each node's neighbours in the order the standard decoding adds the edges (the smallest leaf joined to each label, then the last two nodes) (nx_shims_definition_oracle.py, NetworkX not called)"
+      call: "each node's neighbours in the order the standard decoding adds the edges (the smallest leaf joined to each label, then the last two nodes); NA for a tree of one node (nx_shims_definition_oracle.py, NetworkX not called)"
+    pyigraph:
+      call: "Graph.Prufer(seq): each node's neighbours in the order of igraph's edge ids"
 
 nxs_from_prufer_edges:
+  non_numbers: [NA]
   params: {fn: nxs_from_prufer, ordered: false}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the standard decoding (smallest leaf joined to each label), sorted"
+      call: "the standard decoding (smallest leaf joined to each label), sorted; NA for a tree of one node"
     networkx:
       call: "sorted (min, max) pairs of nx.from_prufer_sequence(seq).edges()"
+      undefined_when: [edgeless, one_node]
+      undefined_reason: >-
+        A tree of one node has no Pruefer sequence, so there is none to hand to NetworkX.
 
 nxs_tree_lca:
   params: {fn: nxs_tree_lca, ordered: true}
@@ -129,8 +141,9 @@ nxs_is_simple_path:
 # ---- cycles ------------------------------------------------------------------
 #
 # Cycle enumerations run on fixtures of at most twelve nodes (dense networks
-# have exponentially many cycles); larger fixtures give an empty result on
-# every side. `ordered: false` rotates each cycle to start at its smallest
+# have exponentially many cycles); on larger ones no side computes a list, and
+# the entries say so (undefined_on, runner/catalog/not_computed.tsv).
+# `ordered: false` rotates each cycle to start at its smallest
 # node and sorts. find_cycle: orientation (original | reverse | ignore; none
 # is NetworkX's default and reads like original), source (-1: every node in
 # turn; 0: the node n // 2 of the fixture). An undirected edge of a cycle is
@@ -144,8 +157,16 @@ nxs_recursive_cycles:
   oracles:
     networkx:
       call: "list(nx.recursive_simple_cycles(D)) on the simple digraph with loops, in its order and rotation"
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
     definition:
       call: "self-loops in node order, then Johnson's blocked search from the least node of the strongly connected component of the least node from each start on, successors in insertion order (nx_shims_definition_oracle.py, NetworkX not called)"
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
 
 nxs_recursive_cycles_set:
   params: {fn: nxs_recursive_cycles, ordered: false}
@@ -155,18 +176,31 @@ nxs_recursive_cycles_set:
   oracles:
     definition:
       call: "depth-first search from each start over larger nodes only; every closed simple path"
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
     networkx:
       call: "nx.recursive_simple_cycles(D) on the simple digraph with loops, each cycle rotated to start at its smallest node, sorted"
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
 
 nxs_cycle_basis:
   params: {fn: nxs_cycle_basis}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: cycle_basis
+    lines: "one line per cycle of the basis, its nodes in turn"
   oracles:
     networkx:
-      call: "nx.cycle_basis(G) on the simple graph, in its order"
+      call: "the same three values of nx.cycle_basis(G)"
     definition:
-      call: "Paton's spanning-tree search restated: components rooted at the last node not yet reached, the latest node first, neighbours in insertion order, each non-tree edge closing a cycle through the tree path (nx_shims_definition_oracle.py, NetworkX not called)"
+      call: "the runner's checks of the answered basis (runner/objects.py cycle_basis): the number of cycles, whether each is a cycle of the simple graph that repeats no node, and the rank of their edge sets modulo 2; a basis has m - n + c independent cycles (Kirchhoff 1847), and any such set is right"
+    pyigraph:
+      call: "the same three values of Graph.fundamental_cycles() on the simple graph"
 
 nxs_cycle_basis_check:
   params: {fn: nxs_cycle_basis_check}
@@ -179,16 +213,18 @@ nxs_cycle_basis_check:
       call: "[len(B), 1 if every cycle of B is a simple cycle of G, GF(2) rank of the cycles' edge vectors] for B = nx.cycle_basis(G) on the simple graph: the definition's properties checked on NetworkX's basis"
 
 nxs_find_cycle_none:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 0, orientation_name: none, source: -1}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.find_cycle(G) on the simple graph with loops (the cycle's edges; (-1, -1) if none)"
+      call: "nx.find_cycle(G) on the simple graph with loops (the cycle's edges; NA if none)"
     definition:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_none_source:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 0, orientation_name: none, source: 0}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -199,6 +235,7 @@ nxs_find_cycle_none_source:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_original:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 0, orientation_name: original, source: -1}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -209,6 +246,7 @@ nxs_find_cycle_original:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_reverse:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 1, orientation_name: reverse, source: -1}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -219,6 +257,7 @@ nxs_find_cycle_reverse:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_reverse_source:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 1, orientation_name: reverse, source: 0}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -229,6 +268,7 @@ nxs_find_cycle_reverse_source:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_ignore:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 2, orientation_name: ignore, source: -1}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -239,6 +279,7 @@ nxs_find_cycle_ignore:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_ignore_source:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 2, orientation_name: ignore, source: 0}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -321,20 +362,20 @@ nxs_find_cycle_check_ignore_source:
 # ---- contraction, citation index, triangles ----------------------------------
 #
 # contracted_nodes merges node n - 1 into node 0 of the simple graph with
-# loops. The candidate lists the edges in the order of the input edge list by
-# default (those not touching the merged node, then the merged node's edges
+# loops. The edges are listed in the order of the input edge list by default
+# (those not touching the merged node, then the merged node's edges
 # renamed; the `_input` entries, against the definition); `order: networkx`
 # lists them as NetworkX's G.edges() does, node by node (the `_order`
 # entries, against NetworkX). The sets of edges agree everywhere (the `_set`
 # entries, an undirected edge as (smaller, larger)).
 #
 # cd_index: node times (7 v mod 11) and weights (1 + 3 v mod 5), delta as
-# given; nan where the index is undefined (0 / 0). The candidate follows Funk and
-# Owen-Smith: the papers published after the focal paper and at most delta
+# given; nan where the index is undefined (0 / 0). The definition follows Funk
+# and Owen-Smith: the papers published after the focal paper and at most delta
 # after it, in the sum and in the pool n. NetworkX sums over every citer up
 # to the end of the window (earlier ones too) and pools every citer of a
-# reference whatever its time; `window: networkx` reproduces it (the
-# convention presets of a candidate). NetworkX rounds to two decimals
+# reference whatever its time; `window: networkx` asks for that sum. NetworkX
+# rounds to two decimals
 # (tolerance 0.005).
 
 nxs_contracted_loops_set:
@@ -344,8 +385,14 @@ nxs_contracted_loops_set:
   oracles:
     definition:
       call: "rename n - 1 to 0 in every edge, the edge between them becomes a loop at 0, keep one edge per pair, sorted"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
     networkx:
       call: "sorted edges of nx.contracted_nodes(G, 0, n - 1, self_loops = True)"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_contracted_noloops_set:
   params: {fn: nxs_contracted_nodes, self_loops: false, ordered: false}
@@ -354,8 +401,14 @@ nxs_contracted_noloops_set:
   oracles:
     definition:
       call: "rename n - 1 to 0 in every edge, drop the edge between them, keep one edge per pair, sorted"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
     networkx:
       call: "sorted edges of nx.contracted_nodes(G, 0, n - 1, self_loops = False)"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_contracted_loops_input:
   params: {fn: nxs_contracted_nodes, self_loops: true, ordered: true}
@@ -364,6 +417,9 @@ nxs_contracted_loops_input:
   oracles:
     definition:
       call: "the edges not touching n - 1 in file order, then its edges (in-edges before out-edges when directed) in file order, renamed to 0, each pair once"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_contracted_noloops_input:
   params: {fn: nxs_contracted_nodes, self_loops: false, ordered: true}
@@ -372,6 +428,9 @@ nxs_contracted_noloops_input:
   oracles:
     definition:
       call: "as nxs_contracted_loops_input, the edges between 0 and n - 1 dropped"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_contracted_loops_order:
   params: {fn: nxs_contracted_nodes, self_loops: true, ordered: true, order: networkx}
@@ -380,8 +439,14 @@ nxs_contracted_loops_order:
   oracles:
     networkx:
       call: "list(nx.contracted_nodes(G, 0, n - 1, self_loops = True).edges()), in its order"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
     definition:
       call: "contracted_nodes restated: the graph without n - 1 in insertion order, its edges (in-arcs, then out-arcs) renamed to 0 and added when new, listed node by node (nx_shims_definition_oracle.py, NetworkX not called)"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_contracted_noloops_order:
   params: {fn: nxs_contracted_nodes, self_loops: false, ordered: true, order: networkx}
@@ -390,8 +455,14 @@ nxs_contracted_noloops_order:
   oracles:
     networkx:
       call: "list(nx.contracted_nodes(G, 0, n - 1, self_loops = False).edges()), in its order"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
     definition:
       call: "as nxs_contracted_loops_order, the edge between 0 and n - 1 dropped (nx_shims_definition_oracle.py, NetworkX not called)"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_cd_index_delta1:
   non_numbers: [nan]
@@ -400,26 +471,26 @@ nxs_cd_index_delta1:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "mean over the papers published after the node and at most delta after it that cite the node or a reference of it: -1 (cites the node and a reference), +1 (the node only), 0 (a reference only)"
+      call: "mean over the papers published after the node and at most delta after it that cite the node or a reference of it: -1 (cites the node and a reference), +1 (the node only), 0 (a reference only); no value where no paper is counted (0 / 0)"
     cdindex:
       call: "Graph.cdindex(v, delta) of the cdindex package, every node added with its publication time and every arc j -> i as a citation of i by j; NaN where it answers None (0 / 0)"
     networkx:
       call: "nx.cd_index(G, v, time_delta = 1, time = 'time'), nan if it raises (0 / 0)"
+      expect: [{same_as: definition/nxs_cd_index_delta1_as_networkx}]
       differs_when: [directed]
       reason: >-
-        NetworkX sums over every citer published up to the end of the window,
-        including citers published before the focal node, and counts in the
-        pool n every citer of a reference whatever its time; Funk and
-        Owen-Smith (and the candidate's default) count only the papers published
-        after the focal paper and at most delta after it. Reproduced by
-        window: networkx (a convention preset), which matches NetworkX on every
-        fixture. Publication times are a fixed function of the node id
-        (derived/nx_shims.py), so any arc can bring in a citer outside the
-        window: declared for every directed network (a two-node network
-        with the arc 0 -> 1 already differs: NetworkX 1, candidate undefined,
-        since the only citer predates the focal paper). The tolerance is
-        NetworkX's rounding of the index to two decimals.
+        NetworkX sums over every citer published up to the end of the window, including
+        citers published before the focal node, and counts in the pool n every citer of a
+        reference whatever its time; Funk and Owen-Smith count only the papers published
+        after the focal paper and at most delta after it. Reproduced by window: networkx (a
+        convention preset), which matches NetworkX on every fixture. Publication times are a
+        fixed function of the node id (derived/nx_shims.py), so any arc can bring in a citer
+        outside the window: declared for every directed network (a two-node network with the
+        arc 0 -> 1 already differs: NetworkX 1, the definition undefined, since the only
+        citer predates the focal paper). The tolerance is NetworkX's rounding of the index
+        to two decimals.
       tolerance: {rel: 0, abs: 0.0050001}
+      precision: {rel: 0, abs: 0.0050001}
 
 nxs_cd_index_delta3_weighted:
   non_numbers: [nan]
@@ -431,21 +502,21 @@ nxs_cd_index_delta3_weighted:
       call: "as nxs_cd_index_delta1 with each term divided by the citer's weight"
     networkx:
       call: "nx.cd_index(G, v, time_delta = 3, time = 'time', weight = 'w')"
+      expect: [{same_as: definition/nxs_cd_index_delta3_weighted_as_networkx}]
       differs_when: [directed]
       reason: >-
-        NetworkX sums over every citer published up to the end of the window,
-        including citers published before the focal node, and counts in the
-        pool n every citer of a reference whatever its time; Funk and
-        Owen-Smith (and the candidate's default) count only the papers published
-        after the focal paper and at most delta after it. Reproduced by
-        window: networkx (a convention preset), which matches NetworkX on every
-        fixture. Publication times are a fixed function of the node id
-        (derived/nx_shims.py), so any arc can bring in a citer outside the
-        window: declared for every directed network (a two-node network
-        with the arc 0 -> 1 already differs: NetworkX 1, candidate undefined,
-        since the only citer predates the focal paper). The tolerance is
-        NetworkX's rounding of the index to two decimals.
+        NetworkX sums over every citer published up to the end of the window, including
+        citers published before the focal node, and counts in the pool n every citer of a
+        reference whatever its time; Funk and Owen-Smith count only the papers published
+        after the focal paper and at most delta after it. Reproduced by window: networkx (a
+        convention preset), which matches NetworkX on every fixture. Publication times are a
+        fixed function of the node id (derived/nx_shims.py), so any arc can bring in a citer
+        outside the window: declared for every directed network (a two-node network with the
+        arc 0 -> 1 already differs: NetworkX 1, the definition undefined, since the only
+        citer predates the focal paper). The tolerance is NetworkX's rounding of the index
+        to two decimals.
       tolerance: {rel: 0, abs: 0.0050001}
+      precision: {rel: 0, abs: 0.0050001}
 
 nxs_cd_index_delta0:
   non_numbers: [nan]
@@ -459,21 +530,21 @@ nxs_cd_index_delta0:
       call: "Graph.cdindex(v, delta) of the cdindex package, every node added with its publication time and every arc j -> i as a citation of i by j; NaN where it answers None (0 / 0)"
     networkx:
       call: "nx.cd_index(G, v, time_delta = 0, time = 'time')"
+      expect: [{same_as: definition/nxs_cd_index_delta0_as_networkx}]
       differs_when: [directed]
       reason: >-
-        NetworkX sums over every citer published up to the end of the window,
-        including citers published before the focal node, and counts in the
-        pool n every citer of a reference whatever its time; Funk and
-        Owen-Smith (and the candidate's default) count only the papers published
-        after the focal paper and at most delta after it. Reproduced by
-        window: networkx (a convention preset), which matches NetworkX on every
-        fixture. Publication times are a fixed function of the node id
-        (derived/nx_shims.py), so any arc can bring in a citer outside the
-        window: declared for every directed network (a two-node network
-        with the arc 0 -> 1 already differs: NetworkX 1, candidate undefined,
-        since the only citer predates the focal paper). The tolerance is
-        NetworkX's rounding of the index to two decimals.
+        NetworkX sums over every citer published up to the end of the window, including
+        citers published before the focal node, and counts in the pool n every citer of a
+        reference whatever its time; Funk and Owen-Smith count only the papers published
+        after the focal paper and at most delta after it. Reproduced by window: networkx (a
+        convention preset), which matches NetworkX on every fixture. Publication times are a
+        fixed function of the node id (derived/nx_shims.py), so any arc can bring in a citer
+        outside the window: declared for every directed network (a two-node network with the
+        arc 0 -> 1 already differs: NetworkX 1, the definition undefined, since the only
+        citer predates the focal paper). The tolerance is NetworkX's rounding of the index
+        to two decimals.
       tolerance: {rel: 0, abs: 0.0050001}
+      precision: {rel: 0, abs: 0.0050001}
 
 nxs_triangle_list:
   params: {fn: nxs_triangle_list}
@@ -553,21 +624,25 @@ nxs_fw_tree_dist:
   params: {fn: nxs_fw_tree, part: dist, negative: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  scaled: [0, 0, 1]
   oracles:
     definition:
       call: "plain Floyd-Warshall"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        The tag negative_cycle is computed from the network: a walk can go round a cycle of negative
+        length, on an undirected network along a tie below 0 and back (836 of senate_month's 2,791),
+        and then no walk is shortest and there is no distance. The arc of -156 of bea_use71 lies on
+        no such cycle, and every distance there is defined.
     networkx:
       call: "nx.floyd_warshall_tree(G): finite distances, sorted"
-      undefined_on: [real_small_senate_month]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
-        undirected network is a negative cycle, so the Floyd-Warshall distances and predecessors are
-        not defined (measured: NetworkX raises NetworkXUnbounded 'Negative cycle detected').
+        The tag negative_cycle is computed from the network: a walk can go round a cycle of negative
+        length, on an undirected network along a tie below 0 and back (836 of senate_month's 2,791),
+        and then no walk is shortest and there is no distance. NetworkX raises NetworkXUnbounded
+        there ('Negative cycle detected'). The arc of -156 of bea_use71 lies on no such cycle, and
+        every distance there is defined.
 
 nxs_fw_tree_pred:
   params: {fn: nxs_fw_tree, part: pred, negative: false}
@@ -596,18 +671,21 @@ nxs_fw_tree_valid:
   oracles:
     definition:
       call: "one 1 per reachable pair of distinct nodes (checked against plain Floyd-Warshall)"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        The tag negative_cycle is computed from the network: a walk can go round a cycle of negative
+        length, on an undirected network along a tie below 0 and back (836 of senate_month's 2,791),
+        and then no walk is shortest and there is no distance. The arc of -156 of bea_use71 lies on
+        no such cycle, and every distance there is defined.
     networkx:
       call: "per reachable pair of distinct nodes, 1 when the predecessors of nx.floyd_warshall_tree(G) lead from the target back to the source along arcs summing to its distance: the definition's check applied to NetworkX's tree"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        The tag negative_cycle is computed from the network: a walk can go round a cycle of negative
+        length, on an undirected network along a tie below 0 and back (836 of senate_month's 2,791),
+        and then no walk is shortest and there is no distance. NetworkX raises NetworkXUnbounded
+        there ('Negative cycle detected'). The arc of -156 of bea_use71 lies on no such cycle, and
+        every distance there is defined.
 
 nxs_fw_tree_dist_negative:
   params: {fn: nxs_fw_tree, part: dist, negative: true}
@@ -671,8 +749,16 @@ nxs_topological_sorts:
   oracles:
     networkx:
       call: "first 2000 of nx.all_topological_sorts(DAG), in its order"
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
     definition:
       call: "the Knuth-Szwarcfiter enumeration restated with NetworkX's deque: free nodes at the start in node order, freed nodes appended in arc order, the last taken first (nx_shims_definition_oracle.py, NetworkX not called)"
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
 
 nxs_topological_sorts_set:
   params: {fn: nxs_topological_sorts, limit: 5000, ordered: false}
@@ -682,12 +768,30 @@ nxs_topological_sorts_set:
   oracles:
     definition:
       call: "recurse on any node whose predecessors are all placed; all orders (undefined above 5000)"
-      undefined_on: [star8]
-      undefined_reason: more than 5000 orders; the definition lists them all
+      undefined_on: [star8, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+        gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, twomode_split,
+        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        more than 5000 orders; the definition lists them all. Not computed: the entry enumerates
+        only on networks of at most twelve nodes (derived/nx_shims.py), and an empty list there
+        would claim that there is none.
     networkx:
       call: "every order of nx.all_topological_sorts(D), sorted (undefined above 5000)"
-      undefined_on: [star8]
-      undefined_reason: more than 5000 orders
+      undefined_on: [star8, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+        gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, twomode_split,
+        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        more than 5000 orders. Not computed: the entry enumerates only on networks of at most
+        twelve nodes (derived/nx_shims.py), and an empty list there would claim that there is
+        none.
 
 nxs_colliders_order:
   params: {fn: nxs_colliders, v_structures: false, ordered: true}
@@ -740,30 +844,41 @@ nxs_euler_circuit:
   params: {fn: nxs_euler_circuit}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: euler_circuit
+    lines: "one line per step, (from, to, copy): the copy tells parallel edges apart and may be left out"
   oracles:
     networkx:
-      call: "list(nx.eulerian_circuit(G, source = 0, keys = True))"
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, two_triangles_isolate]
+      call: "the same three tests on nx.eulerian_circuit(G, source = 0, keys = True)"
+      undefined_when: [disconnected, null_graph]
       undefined_reason: >-
         NetworkX refuses a graph that is not connected (or has no node) (borders_africa and go_slim
         have isolated nodes and more than one component; measured: 'G is not Eulerian').
     definition:
-      call: "Hierholzer's walk restated on the copy NetworkX walks (edges re-added node by node): the first remaining edge (first neighbour, lowest key) taken at each node, a directed graph walked reversed, a step reported when backing out of a node with no edge left (nx_shims_definition_oracle.py, NetworkX not called)"
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, two_triangles_isolate]
-      undefined_reason: the doubled graph is not connected (or has no node), so no circuit from node 0 uses every edge
+      call: "the runner's checks of the answered walk (runner/objects.py euler_circuit) in the network with every edge twice (undirected) or with its reverse (directed): every edge used once, each step starts where the last ended, the walk starts and ends at node 0; such a walk exists where every edge can be reached from node 0 (Euler 1736, Hierholzer 1873), and any is right"
+      undefined_when: [disconnected, null_graph]
+      undefined_reason: >-
+        the doubled graph is not connected, every node counted (or has no node): the walk from
+        node 0 covers only node 0's component (go_slim: 23 of 53 edges; two_triangles_isolate:
+        3 of 6), and where every edge is in that component and only isolated nodes are left
+        over (borders_africa, gnp_und_sparse, multi_loops_und) the measure follows NetworkX's
+        reading, which asks a connected graph
 
 nxs_euler_valid:
   params: {fn: nxs_euler_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: euler_circuit
+    lines: "one line per step, (from, to, copy): the copy tells parallel edges apart and may be left out"
   oracles:
     definition:
-      call: "[every edge used once, each step starts where the last ended, the walk starts and ends at node 0]"
-      undefined_on: [real_small_go_slim, two_triangles_isolate]
+      call: "the runner's checks of the answered walk (runner/objects.py euler_circuit) in the network with every edge twice (undirected) or with its reverse (directed): every edge used once, each step starts where the last ended, the walk starts and ends at node 0; such a walk exists where every edge can be reached from node 0 (Euler 1736, Hierholzer 1873), and any is right"
+      undefined_on: [twomode_split, real_small_go_slim, two_triangles_isolate]
       undefined_reason: >-
         edges in a second component are never reached from node 0, so no
         circuit from node 0 covers all edges
     networkx:
-      call: "[every edge used once, each step starts where the last ended, the walk starts and ends at node 0] for nx.eulerian_circuit(M, source = 0, keys = True) on the multigraph of the edges (nodes without edges left out): the definition's checks applied to NetworkX's circuit"
-      undefined_on: [real_small_go_slim, two_triangles_isolate]
+      call: "the same three tests on nx.eulerian_circuit(G, source = 0, keys = True)"
+      undefined_on: [twomode_split, real_small_go_slim, two_triangles_isolate]
       undefined_reason: edges outside the component of node 0 are never reached (NetworkX refuses the graph)

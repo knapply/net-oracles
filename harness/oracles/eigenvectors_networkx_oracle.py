@@ -13,8 +13,9 @@ routine numpy.linalg.eigh calls for the definition oracle:
                         D + A)
 
 Each fixture is read as a Graph, or a MultiGraph when it has parallel edges
-(they add up; an undirected loop is one diagonal entry of A, as in the
-candidate). Encoding as in the manifest: eigenvalues, a 1 or 0 per
+(they add up; for the modularity matrix, which takes no multigraph, they are
+one edge with the sum of their weights; an undirected loop is one diagonal entry of A, as in the
+entry). Encoding as in the manifest: eigenvalues, a 1 or 0 per
 eigenpair for a simple eigenvalue (judged on the full spectrum of the same
 matrix), then each eigenvector, unit length and signed by its largest entry,
 or NA entries (no value) for a repeated eigenvalue.
@@ -35,6 +36,7 @@ import scipy.linalg
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 import unit  # noqa: E402
+from eigen_terms import of_fixture  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "eigenvectors"
@@ -52,12 +54,27 @@ def build(fx, weighted):
     return g
 
 
+def summed(multi):
+    """The multigraph with one edge per pair, its weight the sum of the parallel edges' (1 each without
+    weights): the same matrix, for the functions that take no multigraph."""
+    g = nx.DiGraph() if multi.is_directed() else nx.Graph()
+    g.add_nodes_from(multi)
+    for a, b, w in multi.edges(data="weight", default=1.0):
+        if g.has_edge(a, b):
+            g[a][b]["weight"] += w
+        else:
+            g.add_edge(a, b, weight=w)
+    return g
+
+
 def matrix(fx, kind, weighted):
     g = build(fx, weighted)
     nodes = list(range(fx.n))
     if kind == "modularity":
         if g.number_of_edges() == 0:
-            return None
+            return unit.nothing("no edge: the modularity matrix is 0 / 0")
+        if g.is_multigraph():
+            g = summed(g)
         return np.asarray(nx.modularity_matrix(g, nodelist=nodes, weight="weight"), dtype=float)
     if kind == "normalized_laplacian":
         return nx.normalized_laplacian_matrix(g, nodelist=nodes, weight="weight").toarray()
@@ -85,7 +102,7 @@ def eigenpairs(fx, e):
     count = min(int(e.get("count", 2)), n)
     vals, vecs = scipy.linalg.eigh(m, driver="evr")
     order = list(range(n)) if e.get("end", "smallest") == "smallest" else list(range(n - 1, -1, -1))
-    tol = GAP * max(1.0, float(np.abs(m).sum(axis=1).max()))
+    tol = GAP * of_fixture(fx, e)      # NetworkX's matrix may hold rounding for 0
     chosen = order[:count]
     values = [float(vals[i]) for i in chosen]
     simple = [0 if any(abs(vals[i] - vals[j]) <= tol for j in range(n) if j != i) else 1

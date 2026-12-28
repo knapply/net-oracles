@@ -6,14 +6,14 @@ id = "tsp_heuristic_tours"
 title = "Christofides' tour of the 10-path's distance closure, and tours of a disconnected graph"
 area = "graph_theory"
 measure = "travelling salesman heuristics (gt_tsp_christofides_tour, gt_tsp_heuristics_valid)"
-covers = ["undirected", "metric closure of path distances", "disconnected encoded -1", "tour direction"]
+covers = ["undirected", "metric closure of path distances", "disconnected encoded NA", "tour direction"]
 source = """Christofides (1976), Worst-case analysis of a new heuristic for the travelling salesman
 problem, report 388, Carnegie-Mellon University: a minimum spanning tree, a minimum weight perfect
 matching of its odd nodes, an Eulerian circuit, shortcut. The direction of the circuit and its start
 follow NetworkX's published procedure (christofides and eulerian_circuit, BSD licensed source), traced
 here by hand. No published example uses these graphs."""
 method = """The complete graph of shortest-path distances, nodes 0..n - 1 in order (graph_theory.yaml);
-the tour is rotated to start at node 0 and given as its length, then its nodes. -1 if the graph is
+the tour is rotated to start at node 0 and given as its length, then its nodes. NA if the graph is
 disconnected or has fewer than three nodes. gt_tsp_heuristics_valid gives 1 per heuristic whose tour
 visits every node once and has the length the closure gives it."""
 verified_by = ["worked by hand from Christofides' algorithm and NetworkX's published procedure"]
@@ -38,8 +38,8 @@ value = [18, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
 graph = "two_triangles_isolate"
 graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
 entry = "gt_tsp_christofides_tour"
-derivation = """Disconnected (two triangles and an isolated node): no closure, -1."""
-value = -1
+derivation = """Disconnected (two triangles and an isolated node): no closure, NA."""
+value = "NA"
 [[case.plant]]
 why = "a tour of the first triangle"
 value = [3, 0, 1, 2, 0]
@@ -62,8 +62,8 @@ value = 0
 graph = "two_triangles_isolate"
 graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
 entry = "gt_tsp_heuristics_valid"
-derivation = """Disconnected: -1."""
-value = -1
+derivation = """Disconnected: NA."""
+value = "NA"
 [[case.plant]]
 why = "validity reported for a graph with no tour"
 value = [1, 1, 1, 1, 1]

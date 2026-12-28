@@ -29,6 +29,7 @@ suppressPackageStartupMessages({
 
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 source(file.path(root, "oracles", "r_lib", "pair.R"))
@@ -141,37 +142,6 @@ node_rule <- function(rule, n) {
          stop("unknown node rule ", rule))
 }
 
-# Runs compute(variant, spec, fx) for every variant that lists `oracle` on
-# every fixture it applies to. An error on one input is reported and writes
-# nothing, so the comparison shows it as not run until the manifest records
-# it as undefined.
-run_oracle <- function(oracle, version, compute) {
-  # Served over the adapter protocol (runner/adapters/host.R): register, do not loop.
-  if (exists("unit_register", mode = "function")) return(unit_register(oracle, version, compute))
-  count <- 0L
-  errors <- 0L
-  for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
-    if (!file.exists(file.path(fixtures_dir, name, "meta.json"))) next
-    fx <- load_fixture(name)
-    for (variant in names(manifest)) {
-      spec <- manifest[[variant]]
-      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) || declared_skip(spec, oracle, name, fixtures_dir)) next
-      v <- pair_call(sprintf("%s %s on %s", oracle, variant, name),
-                     function() suppressWarnings(compute(variant, spec, fx)))
-      if (is.null(v)) {
-        errors <- errors + 1L
-        next
-      }
-      write_values(oracle, name, variant, v)
-      count <- count + 1L
-    }
-  }
-  dir.create(file.path(golden_dir, oracle), recursive = TRUE, showWarnings = FALSE)
-  writeLines(version, file.path(golden_dir, oracle, "VERSION"))
-  cat(sprintf("%s: wrote %d golden files (%d inputs rejected by the tool)\n",
-              version, count, errors))
-}
-
 # ---- end of shared plumbing ---------------------------------------------
 
 as_network <- function(fx) {
@@ -201,25 +171,24 @@ ns <- asNamespace("latentnet")
 
 evaluate <- function(model, theta) {
   ll <- as.numeric(get("ergmm.lpY", ns)(model, theta, given = list(), up.to.const = FALSE))
-  g <- tryCatch(get("ergmm.lpY.grad", ns)(model, theta, given = list()), error = function(e) NULL)
-  n <- nrow(theta$Z)
-  d <- ncol(theta$Z)
-  ga <- NA_real_
-  gz <- rep(NA_real_, n * d)
-  if (is.list(g)) {
-    if (!is.null(g$beta)) ga <- as.numeric(g$beta)[1]
-    if (is.matrix(g$Z) && all(dim(g$Z) == c(n, d))) gz <- as.numeric(t(g$Z))
-  }
-  list(ll = ll, ga = ga, gz = gz)
+  # A gradient that latentnet does not give refuses the entry. It was written as NaN, which the `partial` comparison
+  # passes over, so a failure read as agreement on the likelihood alone.
+  g <- get("ergmm.lpY.grad", ns)(model, theta, given = list())
+  if (!is.list(g) || length(g$beta) < 1L || !is.matrix(g$Z) || !all(dim(g$Z) == dim(theta$Z)))
+    stop("latentnet's gradient lacks the intercept or the positions")
+  list(ll = ll, ga = as.numeric(g$beta)[1], gz = as.numeric(t(g$Z)))
 }
 
 compute <- function(variant, spec, fx) {
   e <- spec$params
-  if (fx$n < 3) stop("latentnet needs at least three nodes")
   d <- as.integer(if (is.null(e$dim)) 2L else e$dim)
+  if (fx$n < 3 || fx$n <= d) return(decline("latentnet needs three nodes, and more nodes than dimensions"))
   alpha <- as.numeric(e$alpha)
   nw <- as_network(fx)
-  fit <- ergmm(nw ~ euclidean(d = d), tofit = "mle",
+  # Without a start the fit fails on many small networks (no tie, every tie, a 5-node path), though the
+  # model object it leaves is all that is used.
+  start <- list(Z = matrix(sin(seq_len(fx$n * d)^2), fx$n, d), beta = 0)
+  fit <- ergmm(nw ~ euclidean(d = d), tofit = "mle", user.start = start,
                control = ergmm.control(burnin = 10, interval = 1, sample.size = 2, threads = 1))
   model <- fit$model
   theta <- fit$mle
@@ -233,4 +202,5 @@ compute <- function(variant, spec, fx) {
   c(r2$ll - r$ll, r2$gz)
 }
 
-run_oracle("latentnet", sprintf("latentnet %s", utils::packageVersion("latentnet")), compute)
+run_oracle("latentnet", sprintf("latentnet %s", utils::packageVersion("latentnet")),
+           function(variant, spec, fx) suppressWarnings(compute(variant, spec, fx)))

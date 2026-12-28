@@ -1,0 +1,107 @@
+# Known answers: the smallest node cut of a complete network. Format: answers/README.md.
+
+[family]
+id = "complete_network_node_cut"
+title = "Node cuts of complete networks, where only a single node is left"
+area = "connectivity"
+measure = "size of a smallest node cut, and the check of the cut (conn_node_cut, conn_node_cut_networkx)"
+covers = ["complete networks", "directed", "undirected"]
+source = """Whitney (1932), Congruent graphs and the connectivity of graphs, American Journal of
+Mathematics 54(1): the connectivity of a complete graph of n nodes is n - 1, no smaller set
+leaving anything but a complete graph. Every pair of nodes stays joined whatever is removed, so
+igraph and graph-tool give n - 1 and no cut; the entry counts n - 1 nodes, which leave one, as valid."""
+method = """A network in which every ordered pair of nodes has an arc (every pair an edge) is complete;
+the number of distinct arcs, n (n - 1), or edges, n (n - 1) / 2, shows it. The answer is
+[n - 1, 1]."""
+verified_by = ["the arcs counted; worked by hand from the definition"]
+signed_by = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "conn_node_cut"
+differs = ["pyigraph", "graphtool"]
+derivation = """5 nodes and 20 = 5 x 4 distinct arcs: complete. After fewer than 4 removals two
+nodes or more are left, all joined; after 4 one is left."""
+value = [4, 1]
+[[case.plant]]
+why = "the size of the smallest cut of a network short of one edge"
+value = [3, 1]
+[[case.plant]]
+why = "no cut given"
+value = [4, 0]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "conn_node_cut"
+differs = ["pyigraph", "graphtool"]
+derivation = """6 nodes and 15 = 6 x 5 / 2 distinct edges: complete. After fewer than 5 removals two
+nodes or more are left, all joined; after 5 one is left."""
+value = [5, 1]
+[[case.plant]]
+why = "the size of the smallest cut of a network short of one edge"
+value = [4, 1]
+[[case.plant]]
+why = "no cut given"
+value = [5, 0]
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "conn_node_cut"
+differs = ["pyigraph", "graphtool"]
+derivation = """52 nodes and 2652 = 52 x 51 distinct arcs: complete. After fewer than 51 removals two
+nodes or more are left, all joined; after 51 one is left."""
+value = [51, 1]
+[[case.plant]]
+why = "the size of the smallest cut of a network short of one edge"
+value = [50, 1]
+[[case.plant]]
+why = "no cut given"
+value = [51, 0]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "conn_node_cut_networkx"
+differs = ["pyigraph", "graphtool"]
+derivation = """5 nodes and 20 = 5 x 4 distinct arcs: complete. After fewer than 4 removals two
+nodes or more are left, all joined; after 4 one is left."""
+value = [4, 1]
+[[case.plant]]
+why = "the size of the smallest cut of a network short of one edge"
+value = [3, 1]
+[[case.plant]]
+why = "no cut given"
+value = [4, 0]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "conn_node_cut_networkx"
+differs = ["pyigraph", "graphtool"]
+derivation = """6 nodes and 15 = 6 x 5 / 2 distinct edges: complete. After fewer than 5 removals two
+nodes or more are left, all joined; after 5 one is left."""
+value = [5, 1]
+[[case.plant]]
+why = "the size of the smallest cut of a network short of one edge"
+value = [4, 1]
+[[case.plant]]
+why = "no cut given"
+value = [5, 0]
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "conn_node_cut_networkx"
+differs = ["pyigraph", "graphtool"]
+derivation = """52 nodes and 2652 = 52 x 51 distinct arcs: complete. After fewer than 51 removals two
+nodes or more are left, all joined; after 51 one is left."""
+value = [51, 1]
+[[case.plant]]
+why = "the size of the smallest cut of a network short of one edge"
+value = [50, 1]
+[[case.plant]]
+why = "no cut given"
+value = [51, 0]

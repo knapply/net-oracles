@@ -5,7 +5,7 @@ centrality.
 
 NetworkX measures closeness and harmonic centrality on paths *to* a node
 in directed graphs, so the out-mode variants run on the reversed graph.
-Undefined values are written as -1, as the candidate adapter does.
+Undefined values are written as -1, as every oracle script of the area does.
 
     python3 oracles/topography_networkx_oracle.py
 """
@@ -120,18 +120,17 @@ def compute(variant: str, spec: dict, fx):
             return None
         if e.get("loops") == "twice" and any(a == b for a, b in zip(fx.src, fx.tgt)) \
                 and not fx.directed:
-            return None
+            raise unit.Declined("NetworkX counts a loop once in the adjacency matrix, the entry twice")
         g = multigraph(fx)
         try:
             x = nx.eigenvector_centrality_numpy(
                 g, weight="weight" if e.get("weighted") else None, max_iter=100000, tol=0)
         except (nx.AmbiguousSolution, nx.NetworkXException, TypeError):
-            # Not (strongly) connected, or too small for ARPACK.
-            return None
+            raise unit.Declined("NetworkX refuses a graph that is not (strongly) connected, or too small for ARPACK")
         except ArpackNoConvergence:
             # ARPACK found no eigenvector within max_iter: no value (on a periodic digraph,
             # O20, it fails in some calls and returns a complex eigenvalue's vector in others).
-            return None
+            raise unit.Declined("ARPACK found no eigenvector")
         values = [x[v] for v in nodes]
         if e.get("scale", "max") == "max":
             top = max(values)

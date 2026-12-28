@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # oracle-env: pyigraph
 """Golden values from python-igraph (Csardi and Nepusz 2006) for maximum
-flows: the value of a maximum flow from the candidate's flow problem
+flows: the value of a maximum flow from the entry's flow problem
 (source 0 and sink n - 1, or sources 0, 1 and sinks n - 2, n - 1 joined to
 a super-source and a super-sink), a second source for the value the
-candidate's flow must carry. igraph is run as a black box.
+entry's flow must carry. igraph is run as a black box.
 
 The flow network is built as the NetworkX oracle builds it: self-loops
 dropped (they carry no flow), parallel edges kept (igraph adds their
@@ -28,15 +28,24 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import applies  # noqa: E402
+from common import NA, applies  # noqa: E402
 import unit  # noqa: E402
+from derived.flow_check import is_exact_flow, is_flow, whole_capacities  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "flow"
-MISSING = -1.0
+MISSING = NA             # adjacent terminals: no node set separates them (written NA)
+NO_FLOW = "fewer nodes than terminals: a source would be a sink, no flow problem"
 
 
-def max_flow_value(fx, multi):
+def answer(g, source, sink, caps, m, sources, sinks, n):
+    """igraph's (value, whether its flows on the first m edges are a flow of that value)."""
+    flow = g.maxflow(source, sink, capacity=caps)
+    arcs = [(e.source, e.target, caps[e.index], flow.flow[e.index], g.is_directed()) for e in g.es[:m]]
+    return flow.value, is_flow(n, arcs, sources, sinks, flow.value)
+
+
+def max_flow(fx, multi):
     if fx.n < (4 if multi else 2):
         return None
     cap = list(fx.weights) if fx.weighted else [1.0] * len(fx.src)
@@ -47,7 +56,7 @@ def max_flow_value(fx, multi):
             caps.append(float(c))
     if not multi:
         g = ig.Graph(n=fx.n, edges=edges, directed=fx.directed)
-        return g.maxflow_value(0, fx.n - 1, capacity=caps)
+        return answer(g, 0, fx.n - 1, caps, len(edges), [0], [fx.n - 1], fx.n)
     # Super-terminals S = n, T = n + 1, joined by arcs of a capacity no cut reaches.
     big = sum(caps) + 1.0
     arcs = list(edges)
@@ -63,7 +72,7 @@ def max_flow_value(fx, multi):
         arcs.append((v, t))
         arc_caps.append(big)
     g = ig.Graph(n=fx.n + 2, edges=arcs, directed=True)
-    return g.maxflow_value(s, t, capacity=arc_caps)
+    return answer(g, s, t, arc_caps, len(arcs) - 4, [0, 1], [fx.n - 2, fx.n - 1], fx.n)
 
 
 def capacities(fx):
@@ -103,13 +112,13 @@ def simple_pairs(fx):
 def min_node_cut(fx, weighted):
     """Fewest nodes (or least total node capacity (v mod 3) + 1) separating 0 from n - 1 in the
     simple graph, as a maximum flow on the split graph: node v becomes vA -> vB with its capacity,
-    each arc u -> v becomes uB -> vA with a capacity no cut reaches; -1 if 0 -> n - 1 is an arc."""
+    each arc u -> v becomes uB -> vA with a capacity larger than all the nodes' together. A flow of
+    that size passes through no node: NA, no set of nodes separates 0 from n - 1 (0 -> n - 1 is an
+    arc)."""
     n = fx.n
     if n < 2:
-        return MISSING
+        raise unit.Refused(NO_FLOW)
     pairs = simple_pairs(fx)
-    if (0, n - 1) in pairs:
-        return MISSING
     node_cap = [float(v % 3 + 1) if weighted else 1.0 for v in range(n)]
     big = sum(node_cap) + 1.0
     arcs, caps = [], []
@@ -123,44 +132,41 @@ def min_node_cut(fx, weighted):
             arcs.append((n + b, a))
             caps.append(big)
     g = ig.Graph(n=2 * n, edges=arcs, directed=True)
-    return float(g.maxflow_value(n + 0, n - 1, capacity=caps))
+    flow = float(g.maxflow_value(n + 0, n - 1, capacity=caps))
+    return MISSING if flow >= big else flow
 
 
 def min_cut_side(fx, multi, side):
     """1/0 flags of the smallest or the largest source side of a minimum cut, read from the
     residual network of igraph's maximum flow (Picard and Queyranne 1980: the nodes reachable
     from the source, and the nodes that cannot reach the sink, are the intersection and the union
-    of the source sides of every minimum cut). Undirected edges become an arc each way."""
+    of the source sides of every minimum cut). Undirected edges become an arc each way. igraph gets the
+    capacities as whole numbers (derived/flow_check.py), so that room and flow are not told from rounding by a slack; the
+    side is written only where the flow proves it (is_exact_flow)."""
     if fx.n < (4 if multi else 2):
-        return [MISSING]
+        raise unit.Refused(NO_FLOW)
     edges, caps = capacities(fx)
-    arcs, arc_caps = list(edges), list(caps)
+    arcs = [(a, b, c) for (a, b), c in zip(edges, caps)]
     if not fx.directed:
-        arcs += [(b, a) for a, b in edges]
-        arc_caps += caps
+        arcs += [(b, a, c) for a, b, c in arcs]
     n = fx.n
+    src, snk, total = (n, n + 1, n + 2) if multi else (0, n - 1, n)
+    whole = whole_capacities(arcs, [0, 1] if multi else [0], [n - 2, n - 1] if multi else [n - 1])
+    if whole is None:
+        raise unit.Declined("the capacities, as whole numbers of one unit, need more than the 53 bits igraph computes with")
+    whole, big = whole
+    arcs = [(a, b, c) for (a, b, _c), c in zip(arcs, whole)]
     if multi:
-        big = sum(caps) + 1.0
-        src, snk = n, n + 1
-        for v in (0, 1):
-            arcs.append((src, v))
-            arc_caps.append(big)
-        for v in (n - 2, n - 1):
-            arcs.append((v, snk))
-            arc_caps.append(big)
-        total = n + 2
-    else:
-        src, snk, total = 0, n - 1, n
-    g = ig.Graph(n=total, edges=arcs, directed=True)
-    flow = g.maxflow(src, snk, capacity=arc_caps).flow
-    eps = 1e-9 * max([1.0] + arc_caps)
+        arcs += [(src, 0, big), (src, 1, big), (n - 2, snk, big), (n - 1, snk, big)]
+    g = ig.Graph(n=total, edges=[(a, b) for a, b, _c in arcs], directed=True)
+    flow = g.maxflow(src, snk, capacity=[float(c) for *_e, c in arcs]).flow
     fwd = [[] for _ in range(total)]
     back = [[] for _ in range(total)]
-    for (a, b), c, f in zip(arcs, arc_caps, flow):
-        if f < c - eps:  # residual a -> b
+    for (a, b, c), f in zip(arcs, flow):
+        if f < c:  # residual a -> b
             fwd[a].append(b)
             back[b].append(a)
-        if f > eps:  # residual b -> a
+        if f > 0:  # residual b -> a
             fwd[b].append(a)
             back[a].append(b)
 
@@ -176,6 +182,10 @@ def min_cut_side(fx, multi, side):
         keep = reach(src, fwd)
     else:
         keep = set(range(total)) - reach(snk, back)
+    if not is_exact_flow(arcs, flow, keep, src, snk):
+        if big * (len(arcs) + 1) >= 2 ** 53:  # sums of capacities that a double need not hold
+            raise unit.Declined("igraph's flow in doubles is not a maximum flow of the capacities as whole numbers")
+        raise ValueError("igraph's flow does not fill the cut read from it")
     return [1.0 if v in keep else 0.0 for v in range(n)]
 
 
@@ -184,11 +194,15 @@ def compute(e, fx):
     if fn == "min_cut":
         return min_cut_side(fx, e.get("multi", False), e["side"])
     if fn == "max_flow_check":
-        value = max_flow_value(fx, e.get("multi", False))
-        return [MISSING, MISSING] if value is None else [float(value), 1.0]
+        found = max_flow(fx, e.get("multi", False))
+        if found is None:
+            raise unit.Refused(NO_FLOW)
+        return [float(found[0]), 1.0 if found[1] else 0.0]
     if fn == "max_flow":
-        value = max_flow_value(fx, e.get("multi", False))
-        return [MISSING] if value is None else [float(value)]
+        found = max_flow(fx, e.get("multi", False))
+        if found is None:
+            raise unit.Refused(NO_FLOW)
+        return [float(found[0])]
     if fn == "gomory_hu_values":
         return gomory_hu_values(fx)
     if fn == "gomory_hu":

@@ -41,6 +41,7 @@ import functools
 import math
 import sys
 import unittest
+from unittest import mock
 from collections import defaultdict
 from fractions import Fraction
 from pathlib import Path
@@ -314,6 +315,134 @@ class CurrentFlowCloseness(NeedsNumpy):
         self.assertEqual(outcome("cx_cfc", ex, planted, self.graph, b="networkx")[0], "differs")
 
 
+def saved(name):
+    import json
+    case = ROOT / "fuzz" / "cases" / name
+    meta = json.loads((case / "meta.json").read_text())
+    return meta["n"], compare.weighted_edges((case / "edges.csv").read_text()), meta["directed"]
+
+
+class WalksOnALaplacian(NeedsNumpy):
+    """Current-flow betweenness, second-order centrality and Kemeny's constant on the two graphs of seed 20261230020
+    with weights over many orders of magnitude. EXACT is the definition's (decimal arithmetic: harness/laplacian.py,
+    held to rationals in scripts/tests/test_laplacian.py); the other values are NetworkX's 3.7."""
+    MILD = "rws_nodes_weighted--networkx--a204be14"                  # s025_gnp_dense, weights 4.6e-6 to 1e5
+    HARD = "cx_effective_resistance_weighted--networkx--9309f841"    # s021_cycle, 6.5e-5 to 7.4e5
+    SECOND = ([1644.2359217065894, 548.60511623874208, 548.61217688765998, 553.37010185088286],
+              [1644.2359216974721, 548.60511623880211, 548.61217688772001, 553.370101850943])
+    KEMENY = ([54548828.482509248], [54548827.907255761])
+
+    def judge(self, entry, exact, tool, graph):
+        return outcome(entry, exact, tool, graph, b="networkx")[0]
+
+    def test_the_rounding_of_the_tool_agrees_and_a_fault_past_the_bound_does_not(self):
+        for entry, kind, (exact, tool), name in (
+                ("cx_second_order_weighted", "second_order", self.SECOND, self.MILD),
+                ("cx_kemeny_weighted", "kemeny", self.KEMENY, self.HARD)):
+            graph = saved(name)
+            self.assertEqual(self.judge(entry, exact, tool, graph), "agree")
+            b = compare.conditioned_bound(kind, *graph, manifest()[entry]["params"])
+            for x, y, k in zip(exact, tool, b):
+                self.assertLess(abs(x - y), k)
+                self.assertLess(k, 1e-6 * x)
+            for i, k in enumerate(b):
+                self.assertEqual(self.judge(entry, exact, [x + 2.1 * k * (i == j) for j, x in enumerate(exact)], graph),
+                                 "differs")
+
+    def test_an_eigenvalue_of_0_beside_one_of_1e7(self):
+        """All n nodes joined by ties of weight w: 0 once and n w n - 1 times. m004_clique of seed 20270116888 (137 nodes, largest
+        eigenvalue 1.17e7) had -6.8e-9 from the definition's solver and -3.5e-9 from NetworkX's for the 0."""
+        n, w = 40, 2.0 ** 18
+        graph = (n, [(a, b, w) for a in range(n) for b in range(a)], False)
+        exact, params = [0.0] + [n * w] * (n - 1), manifest()["gsp_laplacian_weighted"]["params"]
+        k = compare.conditioned_bound("spectrum", *graph, params)[0]
+        self.assertLess(8e-9, k)
+        self.assertLess(k, 1e-13 * n * w)
+        with mock.patch.dict(manifest()["gsp_laplacian_weighted"], conditioned="spectrum"):      # the entry does not name it yet
+            for i in (0, 1, n - 1):
+                for off, want in ((8e-9, "agree"), (-1.9 * k, "agree"), (0.1 * w, "differs"), (-0.1 * w, "differs")):
+                    tool = [x + off * (i == j) for j, x in enumerate(exact)]
+                    self.assertEqual(self.judge("gsp_laplacian_weighted", exact, tool, graph), want, (i, off))
+            self.assertEqual(self.judge("gsp_laplacian_weighted", exact, [2.1 * k, *exact[1:]], graph), "differs")
+            small = (n, [(a, b, 1.0) for a, b, _w in graph[1]], False)      # weights of 1: the tolerance decides
+            self.assertEqual(self.judge("gsp_laplacian_weighted", [0.0] + [n] * (n - 1), [3e-9] + [n] * (n - 1), small), "differs")
+        self.assertIsNone(compare.conditioned_bound("spectrum", *graph, {**params, "kind": "normalized_laplacian"}))
+
+    def test_past_the_cap_there_is_a_bound_for_a_key_alone(self):
+        n, edges, directed = saved(self.HARD)
+        for entry, kind in (("cx_cfb_weighted", "current_flow"), ("cx_second_order_weighted", "second_order"),
+                            ("cx_cfc_weighted", "closeness"), ("cx_resistance_weighted", "resistance"),
+                            ("cx_effective_resistance_weighted", "kirchhoff"),
+                            ("information_centrality_weighted", "closeness")):
+            params = manifest()[entry]["params"]
+            self.assertIsNone(compare.conditioned_bound(kind, n, edges, directed, params), entry)
+            self.assertIsNotNone(compare.conditioned_bound(kind, n, edges, directed, params, cap=math.inf), entry)
+
+    def test_a_path_whose_values_are_known(self):
+        """Unit weights on a path: node v carries v (n - 1 - v) of the (n - 1)(n - 2) / 2 pairs."""
+        n = 40
+        edges = [(i, i + 1, 1.0) for i in range(n - 1)]
+        b = compare.conditioned_bound("current_flow", n, edges, False, {"fn": "cx_current_flow", "weighted": True})
+        self.assertLess(max(b), 1e-8)
+        c = np.diag(np.ones(n - 1), 1) + np.diag(np.ones(n - 1), -1)
+        x = np.linalg.inv((np.diag(c.sum(axis=1)) - c)[1:, 1:])
+        x = np.pad(x, ((1, 0), (1, 0)))
+        for v in range(1, n - 1):
+            cur = sum(np.abs((x[v] - x[u])[:, None] - (x[v] - x[u])[None, :]) for u in (v - 1, v + 1)) / 2
+            cur[v, :] = cur[:, v] = 0
+            got = cur.sum() / ((n - 1) * (n - 2))
+            self.assertLessEqual(abs(got - 2 * v * (n - 1 - v) / ((n - 1) * (n - 2))), b[v])
+
+    def test_no_bound_where_the_measure_has_no_value(self):
+        for edges in ([(0, 1, 1.0), (2, 3, 1.0)], [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 0.0)],
+                      [(0, 1, 1.0), (1, 2, -1.0), (2, 3, 1.0)]):
+            for kind in ("current_flow", "second_order", "kemeny"):
+                self.assertIsNone(compare.conditioned_bound(kind, 4, edges, False, {"weighted": True}, cap=math.inf))
+
+
+class Centralization(NeedsNumpy):
+    """centralization_eigenvector: on a cycle the value is 0 and each side gives the rounding of its vector, over the tolerance
+    of 1e-14 (4.9e-14 and 4.0e-15 on m002_cycle of seed 20261225000); a bound from the gap in place of the key H4."""
+    SPEC = property(lambda self: manifest()["centralization_eigenvector"])
+
+    def judge(self, a, b, n, edges):
+        return outcome("centralization_eigenvector", [a], [b], (n, edges, False), b="graphtool")[0]
+
+    def test_on_a_cycle_and_off_it(self):
+        for n in (9, 39, 60, 134):
+            ring = [(i, (i + 1) % n, 1.0) for i in range(n)]
+            (k,) = compare.conditioned_of(self.SPEC, n, edges_text(ring), False)
+            self.assertLess(k, 1e-12 * n)
+            for off, want in ((0.9 * k, "agree"), (1.1 * k + 2.1e-14, "differs")):
+                self.assertEqual(self.judge(0.0, off, n, ring), want)
+                self.assertEqual(self.judge(off, 0.0, n, ring), want)
+        self.assertEqual(self.judge(5.2561e-14, 4.0328e-15, 39, [(i, (i + 1) % 39, 1.0) for i in range(39)]), "agree")
+
+    def test_it_holds_every_small_error_of_the_vector_and_little_more(self):
+        """Vectors of matrices as far from A as the bound allows, for a path (all elements differ), a cycle and a star."""
+        rng = np.random.default_rng(5)
+        for edges, n in (([(i, i + 1, 1.0) for i in range(29)], 30), ([(i, (i + 1) % 30, 1.0) for i in range(30)], 30),
+                         ([(0, i, 1.0) for i in range(1, 30)], 30)):
+            a, _ = compare._eigen_matrix("eigenvector", n, edges, False, CENTRALITY)
+            (k,) = compare.conditioned_bound("eigenvector_centralization", n, edges, False, {})
+            size = 1e-9 / (compare.tau(n) * np.linalg.norm(a, 2))        # the same bound for a perturbation of norm 1e-9
+
+            def value(m):
+                x = np.abs(np.linalg.eigh(m)[1][:, -1])
+                return float((1 - x / x.max()).sum() / (n - 2))
+            worst = 0.0
+            for _ in range(200):
+                e = rng.normal(size=(n, n))
+                e += e.T
+                worst = max(worst, abs(value(a + 1e-9 * e / np.linalg.norm(e, 2)) - value(a)))
+            self.assertLess(worst, 1.05 * k * size)
+            self.assertGreater(worst, k * size / 200)
+
+    def test_no_bound_without_one_vector(self):
+        for n, edges in ((6, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0), (3, 4, 1.0), (4, 5, 1.0), (5, 3, 1.0)]), (4, []), (2, [(0, 1, 1.0)])):
+            self.assertIsNone(compare.conditioned_bound("eigenvector_centralization", n, edges, False, {}))
+
+
 SIGNLESS = {"fn": "graph_eigenvectors", "kind": "signless_laplacian", "count": 2, "end": "largest"}
 CENTRALITY = {"fn": "eigenvector", "mode": "in", "scale": "max", "loops": "twice"}
 WEIGHTED_UNIT = {"fn": "eigenvector", "mode": "in", "weighted": True, "scale": "unit", "loops": "once"}
@@ -392,6 +521,24 @@ class EigenPath(NeedsNumpy):
         self.assertEqual(outcome("eigenvector", va, vb, self.graph, b="pyigraph")[0], "differs")
         vb = [-v for v in va]
         self.assertEqual(outcome("eigenvector", va, vb, self.graph, b="pyigraph")[0], "differs")
+
+    def test_a_digraph_read_without_direction_has_the_bound_of_its_symmetric_matrix(self):
+        """graph-tool's Lanczos vector of the 129 nodes of m013_messy, seed 20261225, was 2.1e-13 off at a node of
+        another component, whose eigenvalue lies 0.039 below the leading one."""
+        n, edges, _ = self.graph
+        both = dict(CENTRALITY, mode="all")
+        und = compare.conditioned_bound("eigenvector", n, edges, False, both)
+        self.assertEqual(compare.conditioned_bound("eigenvector", n, edges, True, both), und)
+        self.assertEqual(manifest()["eigenvector_undirected"]["conditioned"], "eigenvector")
+        m, _ = compare._eigen_matrix("eigenvector", n, edges, True, both)
+        x = np.abs(np.linalg.eigh(m)[1][:, -1])
+        va = [float(v) for v in x / x.max()]
+        i = max(range(n), key=lambda j: und[j])
+        graph = (n, edges, True)
+        for share, want in ((1.9, "agree"), (2.1, "differs")):
+            vb = list(va)
+            vb[i] += share * und[i]
+            self.assertEqual(outcome("eigenvector_undirected", va, vb, graph, b="graphtool")[0], want, share)
 
     def test_a_directed_graph_or_a_tie_has_no_bound(self):
         self.assertIsNone(compare.conditioned_bound("eigenvector", 3, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)],
@@ -513,6 +660,8 @@ class PageRankPower(NeedsNumpy):
         self.assertGreater(NETWORKX_PPR_20, b[20] / 6)
         # PRPACK has no documented rule: nothing beyond the flat tolerance
         self.assertEqual(compare.conditioned_bound("pagerank", n, edges, directed, params), [0.0] * n)
+        # the same rule given as the threshold on the step itself
+        self.assertEqual(compare.conditioned_bound("pagerank", n, edges, directed, params, power_step=n * 1e-14), b)
 
     def test_the_pair_and_a_planted_fault(self):
         n, edges, directed = self.graph
@@ -697,8 +846,8 @@ class HitsPower(NeedsNumpy):
     def test_the_residue_of_h9_on_exact_zeros(self):
         """The two graphs of H9's retired cases, with the values of the hosted fuzz run 50747259911
         (seed 20261221): rustworkx's and NetworkX's residue on exact zeros is what their stopping
-        rule leaves on the graph's gap, so rustworkx agrees under the bound (NetworkX within its own
-        1e-12), and a fault 1.05 times the bound on the exact zero where rustworkx's residue is largest does not."""
+        rule leaves on the graph's gap, so each agrees within the entry's pair tolerance or under the bound of the graph (neither side's
+        tolerance for the committed fixtures is read on a fuzz graph), and a fault 1.05 times the bound on the exact zero where rustworkx's residue is largest does not."""
         hubs = (8, [(6, 5), (5, 3), (2, 1), (0, 6), (1, 3), (6, 2), (1, 5), (3, 0), (7, 1), (7, 4), (0, 4),
                     (5, 7), (4, 7)], [0, 0.34729635533386072, 0, 0, 0.12061475842818321, 0.30540728933227862,
                                       0.22668159690567749, 0],
@@ -716,8 +865,10 @@ class HitsPower(NeedsNumpy):
         for e, (n, arcs, exact, tools) in (("hits_hubs_networkx", hubs), ("hits_authorities_networkx", auth)):
             graph = (n, [(a, b, 1.0) for a, b in arcs], True)
             for tool, got in tools.items():
-                want = ("agree", "conditioned") if tool == "rustworkx" else ("agree", "")   # NetworkX: its 1e-12
-                self.assertEqual(outcome(e, exact, got, graph, b=tool), want, (e, tool))
+                # NetworkX's 5.7e-14 on the authorities graph is inside the entry's pair tolerance (1e-13)
+                flat = (e, tool) == ("hits_authorities_networkx", "networkx")
+                self.assertEqual(outcome(e, exact, got, graph, b=tool), ("agree", "" if flat else "conditioned"),
+                                 (e, tool))
             spec = manifest()[e]
             o = spec["oracles"]
             k = compare.conditioned_of(spec, n, edges_text(graph[1]), True, (o["definition"], o["rustworkx"]))
@@ -961,3 +1112,487 @@ class Assortativity(unittest.TestCase):
         p = {"fn": "assortativity_degree", "directed": True, "loops": "twice"}
         self.assertIsNone(compare.conditioned_bound("assortativity", 6, star, True, p))
         self.assertIsNone(compare.conditioned_bound("assortativity", 6, star, False, dict(p, weighted=True)))
+
+
+class ModularityMatrix(unittest.TestCase):
+    """gm_modularity_weighted: A - k_out k_in' / m where one arc holds nearly the whole weight, as
+    on s129_power_law of seed 20261224777, whose edges are these."""
+    N = 5
+    EDGES = [(0, 3, 0.0731004), (2, 3, 0.000139265), (2, 0, 207690.0), (4, 2, 0.231423), (1, 0, 0.000850891),
+             (1, 4, 0.000129734)]
+
+    def exact(self, edges, n, directed=True):
+        from fractions import Fraction as F
+        a = [[F(0)] * n for _ in range(n)]
+        for u, v, w in edges:
+            a[u][v] += F(w)
+            if not directed and u != v:
+                a[v][u] += F(w)
+        out, into = [sum(r) for r in a], [sum(c) for c in zip(*a)]
+        return [a[i][j] - out[i] * into[j] / sum(out) for i in range(n) for j in range(n)]
+
+    def rounded(self, edges, n, directed=True):
+        """The formula in double precision, the sums taken in edge order."""
+        a = [[0.0] * n for _ in range(n)]
+        out, into, m = [0.0] * n, [0.0] * n, 0.0
+        for u, v, w in edges:
+            for i, j in ((u, v),) if directed or u == v else ((u, v), (v, u)):
+                a[i][j] += w
+                out[i] += w
+                into[j] += w
+                m += w
+        return [a[i][j] - out[i] * into[j] / m for i in range(n) for j in range(n)]
+
+    def bound(self, edges, n, directed=True):
+        return compare.conditioned_bound("modularity_matrix", n, edges, directed, {"weighted": True})
+
+    def off(self, got, want):
+        from fractions import Fraction as F
+        return [abs(float(F(x) - y)) for x, y in zip(got, want)]
+
+    def test_the_dominant_arc(self):
+        x, b = self.exact(self.EDGES, self.N), self.bound(self.EDGES, self.N)
+        got = self.rounded(self.EDGES, self.N)
+        cell = 2 * self.N
+        self.assertAlmostEqual(float(x[cell]), 0.30465268566272974, delta=1e-15)
+        self.assertGreater(self.off(got, x)[cell], 2e-12 * float(x[cell]))        # outside the flat tolerance
+        self.assertTrue(all(e <= z for e, z in zip(self.off(got, x), b)))
+        self.assertTrue(compare.agree(got, [float(t) for t in x], 2e-12, 2e-12, cond=[2 * z for z in b]))
+
+    def test_plant_a_fault_above_the_bound_in_every_cell(self):
+        x, b = [float(t) for t in self.exact(self.EDGES, self.N)], self.bound(self.EDGES, self.N)
+        self.assertLess(max(b), 1e-9)              # 207690 is a term of the cell: the bound is 1e-15 of it
+        for k in range(len(x)):
+            bad = list(x)
+            bad[k] += 1.01 * (2 * b[k] + 2e-12 + 2e-12 * abs(x[k]))
+            self.assertFalse(compare.agree(bad, x, 2e-12, 2e-12, cond=[2 * z for z in b]), k)
+
+    def test_random_graphs_stay_within_it(self):
+        import random
+        r = random.Random(5)
+        for directed in (True, False):
+            for _ in range(60):
+                n = r.randint(2, 9)
+                edges = [(r.randrange(n), r.randrange(n), 10 ** r.uniform(-6, 6)) for _ in range(r.randint(1, 30))]
+                b = self.bound(edges, n, directed)
+                if b is None:                      # one edge between two nodes: every cell cancels to 0
+                    continue
+                err = self.off(self.rounded(edges, n, directed), self.exact(edges, n, directed))
+                self.assertTrue(all(e <= z for e, z in zip(err, b)))
+
+    def test_no_bound_where_the_total_cancels(self):
+        self.assertIsNone(self.bound([(0, 1, 1.0), (1, 2, -1.0)], 3))
+        self.assertIsNone(self.bound([(0, 1, 0.1), (1, 2, 0.2), (2, 0, -0.30000000000000004)], 3))
+        self.assertIsNone(self.bound([], 3))
+        self.assertIsNone(compare.conditioned_bound("modularity_matrix", 5, self.EDGES, True, {}))
+
+
+@unittest.skipIf(np is None, "numpy not installed")
+class DirectedPowerIteration(unittest.TestCase):
+    """eigenvector_weighted_networkx on digraphs, x <- (I + A') x (rustworkx, tol 1e-14). Fuzz of seed 20270105777,
+    m005_gnp_sparse: 8.3e-10 for 0 at a node with a loop of 9 beside a leading eigenvalue of 9.00137."""
+    PARAMS = {"fn": "eigenvector", "mode": "in", "scale": "unit", "weighted": True, "loops": "once"}
+
+    def bound(self, n, edges, tol=1e-14, **k):
+        return compare.conditioned_bound("eigenvector", n, edges, True, {**self.PARAMS, **k}, power_tol=tol)
+
+    def iterate(self, n, edges, tol, steps=300_000):
+        m, x = np.eye(n), np.ones(n) / math.sqrt(n)
+        for u, v, w in edges:
+            m[v, u] += w
+        for _ in range(steps):
+            y = m @ x
+            y /= np.linalg.norm(y)
+            step, x = np.abs(y - x).sum(), y
+            if step < n * tol:
+                val, vec = np.linalg.eig(m)
+                v = np.abs(vec[:, np.argmax(val.real)].real)
+                return x, v / np.linalg.norm(v)
+        return None, None
+
+    def test_a_loop_just_below_the_leading_class(self):
+        edges = [(0, 0, 9.0), (1, 2, 9.0), (2, 1, 9.0), (1, 3, 0.02), (3, 2, 9.0), (0, 4, 1.0)]    # 9.0099 or so beside 9
+        b = self.bound(5, edges)
+        x, right = self.iterate(5, edges, 1e-14)
+        self.assertLess(right[0], 1e-13)
+        self.assertGreater(x[0], 5e-12)
+        self.assertTrue(x[0] <= b[0] < 1e-9, (x[0], b))
+        self.assertFalse(compare.agree([(float(v),) for v in x], [(0.0,) if v < 1e-13 else (float(v),) for v in right], 1e-12, 1e-13))
+        self.assertEqual(self.bound(5, edges, None), [0.0] * 5)                             # a side that does not iterate
+        self.assertIsNone(self.bound(5, edges, scale="max"))
+        self.assertIsNone(self.bound(5, [*edges, (0, 1, -1.0)]))
+
+    def test_the_iteration_stays_within_it(self):
+        import random
+        r, seen = random.Random(1), 0
+        for _ in range(150):
+            n = r.randint(3, 14)
+            edges = [(r.randrange(n), r.randrange(n), float(r.randint(1, 9))) for _ in range(r.randint(n, 3 * n))]
+            tol = 10.0 ** -r.randint(7, 13)
+            b = compare.conditioned_bound("nx_power", n, edges, True, {"fn": "nxp_eigenvector", "weighted": True}, power_tol=tol)
+            x, right = self.iterate(n, edges, tol, 20_000) if b else (None, None)
+            if x is not None:
+                seen += 1
+                self.assertLessEqual((np.abs(x - right) - np.array(b)).max(), 1e-13)
+        self.assertGreater(seen, 100)
+
+
+class NetworkXEigenvectorFromTheUniformStart(unittest.TestCase):
+    """nxp_eigenvector where I + A' is so far from symmetric that the bound from the norms has no value. Round of seed
+    20270117999, m008_power_law: no cycle but one loop, so I + A' has the eigenvalue 2 once and 1 in Jordan blocks of up to
+    11, and NetworkX's vector is 1.2e-5 from the definition's at node 0. The bound is what the documented iteration
+    leaves: uniform start, x <- x + A'x, stopped at the first step below n tol."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(Path(compare.__file__).resolve().parent))
+        import run
+        seed, size, family = next((s, z, f) for name, s, z, f in run.plan(20270117999, 5, 1, 0) if name == "m008_power_law")
+        g = run.draw(seed, size, family)
+        cls.n, cls.edges = g.n, [(a, b, 1.0) for a, b in g.edges]
+        cls.m = np.eye(cls.n)
+        for a, b, w in cls.edges:
+            cls.m[b, a] += w
+        vals, vecs = np.linalg.eig(cls.m)
+        v = np.abs(vecs[:, np.argmax(vals.real)].real)
+        cls.right, cls.vals = v / np.linalg.norm(v), vals
+
+    def bound(self, tol=1e-6, **k):
+        return compare.conditioned_bound("nx_power", self.n, self.edges, True, {"fn": "nxp_eigenvector", **k}, power_tol=tol)
+
+    def iterate(self, tol, x=None):
+        x = np.full(self.n, self.n ** -0.5) if x is None else x
+        while True:
+            last, x = x, self.m @ x
+            x /= np.linalg.norm(x)
+            if np.abs(x - last).sum() < self.n * tol:
+                return x, last
+
+    def agree(self, x, b):
+        return compare.agree([(float(v),) for v in x], [(float(v),) for v in self.right], 1e-10, 1e-12, cond=b)
+
+    def test_the_spectrum(self):
+        self.assertEqual((self.n, len(self.edges)), (43, 110))
+        self.assertEqual(sorted(np.round(self.vals.real, 6)), [1.0] * 42 + [2.0])           # the leading one is simple
+        p = self.m - np.eye(self.n)
+        p[24, 24] = 0.0                                                                     # without the loop: no cycle
+        self.assertTrue(np.linalg.matrix_power(p, 10).any())
+        self.assertFalse(np.linalg.matrix_power(p, 11).any())
+
+    def test_the_values_of_the_round(self):
+        b, (x, _) = self.bound(), self.iterate(1e-6)
+        self.assertAlmostEqual(self.right[0], 0.21779498695046928, delta=1e-13)
+        self.assertAlmostEqual(x[0], 0.2177827942127781, delta=1e-13)
+        self.assertFalse(self.agree(x, None))
+        self.assertTrue(self.agree(x, b))
+        self.assertLess(max(b), 1.3e-5)
+        self.assertTrue(self.agree(self.iterate(1e-8)[0], b))                               # a side that goes on
+
+    def test_wrong_vectors(self):
+        b, (x, last) = self.bound(), self.iterate(1e-6)
+        self.assertFalse(self.agree(last, b))                                               # stopped one step too early
+        self.assertFalse(self.agree(self.iterate(1e-5)[0], b))                              # stopped at a looser rule
+        self.assertFalse(self.agree(self.iterate(1e-6, np.eye(self.n)[24])[0], self.bound(1e-9)))   # another start
+        moved = x.copy()
+        moved[0] -= 1e-6                                                                    # one element, the 6th digit
+        self.assertFalse(self.agree(moved, b))
+        zero = int(np.argmin(self.right))
+        moved = x.copy()
+        moved[zero] += 1.3e-5                                                               # a node nothing reaches
+        self.assertFalse(self.agree(moved, b))
+
+    def test_no_bound(self):
+        self.assertIsNone(self.bound(max_iter=43))                                          # the rule is met at step 44
+        self.assertIsNotNone(self.bound(max_iter=44))
+        self.assertEqual(self.bound(None), [0.0] * self.n)                                  # the definition's side
+        self.assertIsNone(compare._nx_eigenvector_from_uniform(self.m, self.right, 1e12, 43e-6, 100))   # lost in rounding
+
+
+class ClassicalScaling(unittest.TestCase):
+    """classical_mds_points on a path: the hop distances lie on a line, so B has one eigenvalue that is not 0, the sum of
+    the squared distances to the middle. Deep fuzz of seed 20261230828, a path of 170 nodes: python-igraph's second axis has
+    the squared length 2.33e-10 beside 409402.5."""
+
+    def bound(self, n, edges):
+        return compare.conditioned_bound("classical_scaling", n, edges, False, {"fn": "classical_mds", "k": 2, "output": "points"})
+
+    def test_the_path(self):
+        n = 170
+        exact = sum(Fraction(2 * i - n + 1, 2) ** 2 for i in range(n))
+        self.assertEqual(float(exact), 409402.5)
+        b = self.bound(n, [(i, i + 1, 1.0) for i in range(n - 1)])
+        self.assertEqual(b[1], (0.0, 0.0))
+        self.assertTrue(b[0][0] == b[0][1] <= 3e-14 * float(exact), b)
+        right, room = [(float(exact), 0.0), (1.0, 0.0)], [tuple(2 * x for x in r) for r in b]
+        igraph = [(409402.50000000035, 2.3283064365386963e-10), (1.0, 0.0)]
+        self.assertFalse(compare.agree(igraph, right, 1e-10, 1e-10))
+        self.assertTrue(compare.agree(igraph, right, 1e-10, 1e-10, cond=room))
+        off = 1.01 * room[0][1] + 1e-10
+        self.assertFalse(compare.agree([(409402.5, off), (1.0, 0.0)], right, 1e-10, 1e-10, cond=room))
+        self.assertFalse(compare.agree([(409402.5, 0.0), (0.0, 0.0)], right, 1e-10, 1e-10, cond=room))    # no eigenvectors
+
+    def test_random_graphs_stay_within_it(self):
+        import random
+        from runner import objects
+        r = random.Random(4)
+        for _ in range(60):
+            n = r.randint(3, 40)
+            edges = [(r.randrange(n), r.randrange(n), 1.0) for _ in range(r.randint(1, 2 * n))]
+            sq = [[x * x for x in row] for row in objects.scaling_distances(objects.Graph(n, False, edges).simple_adj())]
+            d = np.array(sq, float)
+            j = np.eye(n) - 1 / n
+            one, two = np.linalg.eigvalsh(-j @ d @ j / 2), np.linalg.eigvalsh(-(d - d.mean(0) - d.mean(1)[:, None] + d.mean()) / 2)
+            self.assertLessEqual(np.abs(one - two)[-2:].max(), 2 * self.bound(n, edges)[0][0])
+
+    def stress(self, n, edges):
+        return compare.conditioned_bound("classical_scaling", n, edges, False, {"fn": "classical_mds", "k": 2, "output": "stress"})
+
+    def test_the_stress_of_a_path(self):
+        """0 as the points lie on a line. Fuzz of seed 20270103555, m001_path: python-igraph 2.18e-14 for a tolerance of 1e-14."""
+        b = self.stress(169, [(i, i + 1, 1.0) for i in range(168)])
+        self.assertTrue(1.1e-14 < b[0] < 1e-9, b)
+        self.assertFalse(compare.agree([2.18e-14], [0.0], 1e-10, 1e-14))
+        self.assertTrue(compare.agree([2.18e-14], [0.0], 1e-10, 1e-14, cond=[2 * b[0]]))
+        self.assertFalse(compare.agree([2.02 * b[0] + 1e-14], [0.0], 1e-10, 1e-14, cond=[2 * b[0]]))
+
+    def test_the_stress_by_two_ways_to_form_the_matrix(self):
+        import random
+        from runner import objects
+        r, seen = random.Random(5), 0
+        for t in range(80):
+            n = r.randint(4, 40)
+            edges = [(r.randrange(v), v, 1.0) if t % 2 else (r.randrange(n), r.randrange(n), 1.0) for v in range(1, n)]
+            d = np.array(objects.scaling_distances(objects.Graph(n, False, edges).simple_adj()), float)
+            sq, j, out = d ** 2, np.eye(n) - 1 / n, []
+            for m in (-j @ sq @ j / 2, -(sq - sq.mean(0) - sq.mean(1)[:, None] + sq.mean()) / 2):
+                w, v = np.linalg.eigh((m + m.T) / 2)
+                x = v[:, -2:] * np.sqrt(np.maximum(w[-2:], 0))
+                at = np.triu_indices(n, 1)
+                far = np.sqrt(((x[at[0]] - x[at[1]]) ** 2).sum(1))
+                out.append(np.linalg.norm(far - d[at]) / max(np.linalg.norm(far), 1e-300))
+            b = self.stress(n, edges)
+            if b is not None:
+                seen += 1
+                self.assertLessEqual(abs(out[0] - out[1]), 2 * b[0])
+                self.assertLess(b[0], 1e-5)
+        self.assertGreater(seen, 50)
+
+
+class ReciprocalMean(unittest.TestCase):
+    """compactness (unweighted): deep fuzz of seed 20261228404 met m008_power_law (graph seed
+    20261228412: 198 nodes, 382 edges, undirected; its weights, some negative, play no part),
+    the definition oracle (exact) 0.32862294689705857 against NetworkX's global_efficiency
+    0.32862294689713023, 2.2e-13 relative, above the flat 1e-13. NetworkX adds the 39006 positive
+    terms 1 / d in double precision (in its breadth-first order the plain float sum is its value bit
+    for bit), and (N + 1) u of the mean bounds such a sum in any order."""
+
+    def graph(self):
+        g = generators.draw(20261228412, "medium", "power_law")
+        w = g.weights or [1.0] * len(g.edges)
+        return g.n, [(a, b, x) for (a, b), x in zip(g.edges, w)], g.directed
+
+    def exact_and_float(self):
+        n, edges, _ = self.graph()
+        adj = defaultdict(set)
+        for a, b, _w in edges:
+            if a != b:
+                adj[a].add(b)
+                adj[b].add(a)
+        total, naive = Fraction(0), 0.0
+        for s in range(n):
+            dist, frontier = {s: 0}, [s]
+            while frontier:
+                nxt = []
+                for v in frontier:
+                    for w in sorted(adj[v]):
+                        if w not in dist:
+                            dist[w] = dist[v] + 1
+                            nxt.append(w)
+                frontier = nxt
+            for t, d in dist.items():
+                if d:
+                    total += Fraction(1, d)
+                    naive += 1 / d
+        pairs = n * (n - 1)
+        return float(total / pairs), naive / pairs
+
+    def test_the_definition_is_exact_and_the_float_sum_within_the_bound(self):
+        exact, naive = self.exact_and_float()
+        self.assertEqual(exact, 0.32862294689705857)
+        n, edges, directed = self.graph()
+        spec = manifest()["compactness"]
+        b = compare.conditioned_bound("reciprocal_mean", n, edges, directed, spec["params"])
+        err = abs(0.32862294689713023 - exact)
+        self.assertLessEqual(abs(naive - exact), b[0])
+        self.assertLessEqual(err, b[0])
+        graph = (n, edges, directed)
+        self.assertEqual(outcome("compactness", [exact], [0.32862294689713023], graph, b="networkx"),
+                         ("agree", "conditioned"))
+        k = compare.conditioned_of(spec, n, edges_text(edges), directed)
+        self.assertEqual(outcome("compactness", [exact], [exact + 1.05 * k[0]], graph, b="networkx")[0], "differs")
+        self.assertEqual(outcome("compactness", [exact], [exact - 0.95 * k[0]], graph, b="networkx")[0], "agree")
+
+    def test_global_efficiency_is_the_same_number(self):
+        """A star of 500 nodes: 2 (n - 1) pairs at distance 1 and (n - 1) (n - 2) at distance 2."""
+        n, spec = 500, manifest()["dm_global_efficiency"]
+        edges = [(0, v, 1.0) for v in range(1, n)]
+        exact = float(Fraction(2 * (n - 1) + (n - 1) * (n - 2) // 2, n * (n - 1)))
+        k, graph = compare.conditioned_of(spec, n, edges_text(edges), False), (n, edges, False)
+        for off, want in ((0.95, "agree"), (-0.95, "agree"), (1.05, "differs"), (-1.05, "differs")):
+            for x, y in ((exact, exact + off * k[0]), (exact + off * k[0], exact)):
+                self.assertEqual(outcome("dm_global_efficiency", [x], [y], graph, b="networkx")[0], want, off)
+        self.assertIsNone(compare.conditioned_bound("reciprocal_mean", n, edges, False, {"fn": "dm_index", "index": "size"}))
+
+    def test_no_bound_for_weighted_compactness(self):
+        self.assertIsNone(compare.conditioned_bound("reciprocal_mean", 3, [(0, 1, 2.0), (1, 2, 3.0)], False,
+                                                    {"fn": "compactness", "weighted": True}))
+
+
+class PathSums(unittest.TestCase):
+    """harmonic_weighted on m007_gnm of seed 20261223000 (graph seed 20261223007, gnm; 104 nodes, directed,
+    lengths from 1e-6 to 7e5): igraph's value at node 7 was 7e-12 from the definition's (fuzz run
+    51434129095). igraph gives, bit for bit, what a search gives that keeps 1 + d for every distance d
+    (the model below, on all 104 nodes), so a short distance has lost its last digits."""
+    graph = property(lambda self: drawn(20261223007, "gnm"))
+
+    def sums(self, start, number=float):
+        """sum of 1 / d from every node, the search starting at `start` in the arithmetic of `number`."""
+        import heapq
+        n, edges, _directed = self.graph
+        out = [[] for _ in range(n)]
+        for a, b, w in edges:
+            out[a].append((b, number(w)))
+        res = []
+        for s in range(n):
+            done, heap, total = set(), [(number(start), s)], number(0)
+            while heap:
+                x, v = heapq.heappop(heap)
+                if v in done:
+                    continue
+                done.add(v)
+                if v != s:
+                    total += 1 / (x - number(start))
+                for t, w in out[v]:
+                    if t not in done:
+                        heapq.heappush(heap, (x + w, t))
+            res.append(float(total))
+        return res
+
+    def bound(self, offset):
+        n, edges, directed = self.graph
+        return compare.conditioned_bound("path_sums", n, edges, directed,
+                                         {"fn": "harmonic", "mode": "out", "weighted": True}, offset=offset)
+
+    def test_each_side_within_its_own_bound_of_the_exact_sums(self):
+        exact = self.sums(0, Fraction)
+        for offset in (0, 1):
+            side, b = self.sums(offset), self.bound(offset)
+            self.assertTrue(all(abs(x - y) <= z for x, y, z in zip(side, exact, b)), offset)
+        self.assertGreater(max(abs(x - y) / y for x, y in zip(self.sums(1), exact) if y), 5e-11)
+        self.assertLess(max(z / y for y, z in zip(exact, self.bound(0)) if y), 1e-14)
+        self.assertLess(max(z / y for y, z in zip(exact, self.bound(1)) if y), 3e-10)
+
+    def test_igraph_agrees_under_the_bound_and_a_planted_error_does_not(self):
+        exact, off = self.sums(0, Fraction), self.sums(1)
+        self.assertEqual(outcome("harmonic_weighted", exact, off, self.graph)[0], "agree")
+        b = self.bound(1)
+        far = max(range(len(exact)), key=lambda i: b[i] / exact[i] if exact[i] else 0)
+        off[far] = exact[far] + 2 * b[far]
+        self.assertEqual(outcome("harmonic_weighted", exact, off, self.graph)[0], "differs")
+
+    def test_the_allowance_is_igraphs_alone(self):
+        self.assertEqual(outcome("harmonic_weighted", self.sums(0, Fraction), self.sums(1), self.graph,
+                                 b="networkx")[0], "differs")
+
+    def test_closeness_and_no_bound_without_lengths(self):
+        p = {"fn": "closeness", "mode": "out", "weighted": True, "normalized": True}
+        path = [(0, 1, 1e-7), (1, 2, 1e-7)]
+        for offset, most in ((0, 1e-14), (1, 1e-7)):
+            b = compare.conditioned_bound("path_sums", 3, path, True, p, offset=offset)
+            side = 2 / sum((offset + d) - offset for d in (1e-7, 2e-7))
+            self.assertLessEqual(abs(side - float(2 / (Fraction(1e-7) * 3))), b[0])
+            self.assertLess(b[0] * 1.5e-7, most)
+        self.assertIsNone(compare.conditioned_bound("path_sums", 3, [(0, 1, 0.0)], True, p))
+
+    def test_the_fragmentation_without_a_node(self):
+        """kpp_distance_fragmentation_single_weighted: seed 20270114666, s026_gnm and random networks. The side that
+        keeps 1 + d and the one that keeps d lie within their bounds of the exact value, igraph's agrees, and neither
+        twice the bound on igraph's side nor igraph's error under another tool's name does."""
+        import random
+        r = random.Random(5)
+        entry, params = "kpp_distance_fragmentation_single_weighted", {"fn": "kpp_single", "measure": "distance_fragmentation", "weighted": True}
+
+        def value(n, edges, directed, start, number):
+            res = []
+            for v in range(n):
+                rest = [i for i in range(n) if i != v]
+                d = {(i, j): number(start) if i == j else math.inf for i in rest for j in rest}
+                for _step in rest:
+                    for i in rest:
+                        for a, b, w in edges:
+                            for x, y in ((a, b), (b, a))[:1 if directed else 2]:
+                                if v not in (x, y):
+                                    d[i, y] = min(d[i, y], d[i, x] + number(w))
+                each = [sum((1 / (x - start) for j in rest if j != i and (x := d[i, j]) < math.inf), number(0)) / (n - 2) for i in rest]
+                res.append(1 - sum(each, number(0)) / len(rest))
+            return res
+
+        graphs = [(4, [(2, 0, 10613.9), (3, 0, 0.0607187), (2, 3, 2.0e-6)], True)]
+        for _ in range(40):
+            n = r.randint(3, 7)
+            graphs.append((n, [(*r.sample(range(n), 2), 10 ** r.uniform(-6, 4)) for _ in range(r.randint(1, 3 * n))], r.random() < 0.5))
+        seen = 0
+        for g in graphs:
+            exact = value(*g, 0, Fraction)
+            for start in (0, 1):
+                b = compare.conditioned_bound("path_sums", *g, params, offset=start)
+                side = value(*g, start, float)
+                self.assertTrue(all(abs(Fraction(x) - y) <= z for x, y, z in zip(side, exact, b)), (g, start))
+            right = [float(x) for x in exact]
+            self.assertEqual(outcome(entry, right, side, g, b="pyigraph")[0], "agree")
+            i = max(range(g[0]), key=lambda i: b[i] / max(abs(right[i]), 1e-3))
+            if b[i] > 1e-11 * max(abs(right[i]), 1e-3):
+                seen += 1
+                far = [*side[:i], right[i] + 2 * b[i], *side[i + 1:]]
+                self.assertEqual(outcome(entry, right, far, g, b="pyigraph")[0], "differs")
+                self.assertEqual(outcome(entry, far, side, g, b="pyigraph")[0], "differs")
+                self.assertEqual(outcome(entry, right, far, g, b="keyplayer")[0], "differs")
+        self.assertGreater(seen, 10)
+
+    def test_the_largest_distance_and_the_mean(self):
+        """diameter_weighted and mean_distance_weighted: seed 20270106888, m000_isolates, where every distance is short
+        (diameter 1.18e-4) and python-igraph's lie 2.7e-16 off, 2e-12 of the value."""
+        import random
+        r = random.Random(3)
+        for _ in range(60):
+            n = r.randint(2, 9)
+            edges = [(r.randrange(n), r.randrange(n), 10 ** r.uniform(-7, -4)) for _ in range(r.randint(1, 3 * n))]
+            edges += [(0, 1, 1e-5), (1, 0, 0.0)]
+            far = {}
+            for start, number in ((0, Fraction), (0, float), (1, float)):
+                d = {(i, j): number(start) if i == j else math.inf for i in range(n) for j in range(n)}
+                for _step in range(n):
+                    for i in range(n):
+                        for u, v, w in edges:
+                            d[i, v] = min(d[i, v], d[i, u] + number(w))
+                far[start, number] = [x - start for (i, j), x in d.items() if i != j and x < math.inf]
+            for fn, value in (("diameter", max), ("mean_distance", lambda x: sum(x) / len(x))):
+                right = value(far[0, Fraction])
+                for start in (0, 1):
+                    b = compare.conditioned_bound("path_sums", n, edges, True, {"fn": fn, "mode": "out", "weighted": True}, offset=start)
+                    self.assertLessEqual(abs(Fraction(value(far[start, float])) - right), b[0], (fn, start))
+                    self.assertLess(b[0], 3e-15 if start else 1e-14 * float(right))      # n u, and a side that adds 1 alone
+        long = [(0, 1, 5.0), (1, 2, 1e-5)]
+        self.assertLess(compare.conditioned_bound("path_sums", 3, long, True, {"fn": "diameter", "weighted": True}, offset=1)[0], 3e-15)
+        self.assertIsNone(compare.conditioned_bound("path_sums", 2, [(0, 1, 1e-12)], True, {"fn": "diameter", "weighted": True}, offset=1))
+
+    def test_a_wrong_diameter_on_either_side(self):
+        g = 3, [(0, 1, 1.1e-6), (1, 2, 1.7e-6)], True
+        right = 2.8e-6
+        off = ((1 + 1.1e-6) + 1.7e-6) - 1
+        for entry, x, y in (("diameter_weighted", right, off), ("mean_distance_weighted", 2 * right / 3, 2 * off / 3)):
+            self.assertEqual(outcome(entry, [x], [y], g)[0], "agree")
+            self.assertEqual(outcome(entry, [x], [y], g, b="networkx")[0], "differs")
+            self.assertEqual(outcome(entry, [x], [y + 3e-15], g)[0], "differs")
+            self.assertEqual(outcome(entry, [x + 3e-15], [y], g)[0], "differs")
+            self.assertEqual(outcome(entry, [math.nan], [y], g)[0], "differs")

@@ -1,0 +1,17 @@
+{
+  "n": 3,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "symmetric_nodes",
+    "three_nodes",
+    "twomode"
+  ],
+  "source": "case ergm_terms_stats_bipartite--ergm--87d1fcfa",
+  "type": [
+    1,
+    0,
+    0
+  ]
+}

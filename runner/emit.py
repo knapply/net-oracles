@@ -69,7 +69,7 @@ def text_of(rows):
 def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, report_load=False, peaks=None):
     """One child for one fixture. Returns (written paths, refusals, version, packages, load mismatch or
     None). `report_load`: a failed load proof is returned, not raised. `peaks`, when given, receives
-    each cell's highest sampled resident memory ({fixture, entry, peak_mb, status}): the child's
+    each cell's highest sampled resident memory and wall time ({fixture, entry, peak_mb, seconds, status}): the child's
     resident memory while the cell ran, what it still holds from earlier cells included. A cell
     that crosses the memory limit fails the fixture, but only once the rest of its plan has run in
     a fresh child, so that one run measures every cell; any other failure ends the fixture."""
@@ -113,14 +113,14 @@ def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, report_load=Fa
         for key, call, mode in plan:
             if child is None:
                 child, _ = start()
-            child.t0 = time.monotonic()
+            child.t0 = begun = time.monotonic()
             child.cell_peak_kb = 0
             try:
                 cell = emit_cell(child, key, call, mode, gid, out_dir, name, refused, written)
             except runmod.CellFail as e:
                 if peaks is not None:
                     peaks.append({"fixture": gid, "entry": key, "peak_mb": child.cell_peak_kb // 1024,
-                                  "status": getattr(e.status, "value", e.status)})
+                                  "seconds": round(time.monotonic() - begun, 1), "status": getattr(e.status, "value", e.status)})
                 fail = e if str(e.detail).startswith(key) else runmod.CellFail(e.status, f"{key} on {gid}: {e.detail}")
                 if e.status != Status.oom:
                     raise fail from e
@@ -131,7 +131,7 @@ def emit_fixture(cand, cfg, g, gid, plan, out_dir, name, log_dir, report_load=Fa
             if peaks is not None:
                 child.sample()
                 peaks.append({"fixture": gid, "entry": key, "peak_mb": child.cell_peak_kb // 1024,
-                              "status": cell})
+                              "seconds": round(time.monotonic() - begun, 1), "status": cell})
     finally:
         if child is not None:
             child.kill()
@@ -192,6 +192,8 @@ def main(argv=None):
     ap.add_argument("--wall-s", type=float,
                     help="this run's wall limit of one cell, in place of [limits] wall_s of the config (a run "
                          "that checks bytes, not speed, on references a slow scripted oracle wrote)")
+    ap.add_argument("--print-slowest", type=int, default=0, metavar="N",
+                    help="print the N cells that took longest, a run that fails included (the report lists every cell's seconds)")
     ap.add_argument("--print-peak-mb", type=int,
                     help="print every cell whose highest sampled resident memory reached this many MB "
                          "(the report lists every cell's peak)")
@@ -249,6 +251,8 @@ def run(ap, args, cfg, scratch):
             if p["peak_mb"] >= args.print_peak_mb:
                 print(f"emit: {name} {p['entry']} on {p['fixture']}: peak resident memory {p['peak_mb']} MB "
                       f"({p['status']}; limit {cfg['limits']['mem_mb']} MB)")
+    for p in sorted(peaks, key=lambda p: (-p["seconds"], p["fixture"], p["entry"]))[:args.print_slowest]:
+        print(f"emit: {name} {p['entry']} on {p['fixture']}: {p['seconds']} s ({p['status']})")
     if args.report:
         def report(**more):
             with open(args.report, "w") as f:

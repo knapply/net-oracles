@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Missing data and observati
 
 ## Definition {#concept-definition}
 
-Observation sampling designs (missing data). Entries grouped here: Block Dyad Sampler; Block Node Sampler; Degree Sampler; Double Standard Sampler; Dyad Sampler; Node Sampler; and 3 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,15 +26,15 @@ Observation sampling designs (missing data). Entries grouped here: Block Dyad Sa
 
 Measure id: `cat_block_dyad_sampler`. Original family: Graph theory and combinatorics.
 
-**Definition.** Block Dyad Sampler.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: missSBM is documented-only in this survey; listed in its documentation. <a href="#why-cat_block_dyad_sampler-missSBM">details</a></td><td><code>blockDyadSampler</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: missSBM was never run here; only its documentation was read. <a href="#why-cat_block_dyad_sampler-missSBM">details</a></td><td><code>blockDyadSampler</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_block_dyad_sampler-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. missSBM (1.1.0) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of missSBM 1.1.0: help topics.
+- <a id="why-cat_block_dyad_sampler-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of missSBM 1.1.0 was read. Listed in: CRAN reference manual of missSBM 1.1.0: help topics.
 
 **Tools cited:** [tool_misssbm](../../references.html#tool_misssbm)
 
@@ -42,15 +42,15 @@ Measure id: `cat_block_dyad_sampler`. Original family: Graph theory and combinat
 
 Measure id: `cat_block_sampler`. Original family: Graph theory and combinatorics.
 
-**Definition.** Block Node Sampler.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: missSBM is documented-only in this survey; listed in its documentation. <a href="#why-cat_block_sampler-missSBM">details</a></td><td><code>blockNodeSampler</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: missSBM was never run here; only its documentation was read. <a href="#why-cat_block_sampler-missSBM">details</a></td><td><code>blockNodeSampler</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_block_sampler-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. missSBM (1.1.0) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of missSBM 1.1.0: help topics.
+- <a id="why-cat_block_sampler-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of missSBM 1.1.0 was read. Listed in: CRAN reference manual of missSBM 1.1.0: help topics.
 
 **Tools cited:** [tool_misssbm](../../references.html#tool_misssbm)
 
@@ -58,15 +58,15 @@ Measure id: `cat_block_sampler`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_degree_sampler`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degree Sampler.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: missSBM is documented-only in this survey; listed in its documentation. <a href="#why-cat_degree_sampler-missSBM">details</a></td><td><code>degreeSampler</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: missSBM was never run here; only its documentation was read. <a href="#why-cat_degree_sampler-missSBM">details</a></td><td><code>degreeSampler</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_degree_sampler-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. missSBM (1.1.0) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of missSBM 1.1.0: help topics.
+- <a id="why-cat_degree_sampler-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of missSBM 1.1.0 was read. Listed in: CRAN reference manual of missSBM 1.1.0: help topics.
 
 **Tools cited:** [tool_misssbm](../../references.html#tool_misssbm)
 
@@ -74,15 +74,15 @@ Measure id: `cat_degree_sampler`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_double_sampler_standard`. Original family: Graph theory and combinatorics.
 
-**Definition.** Double Standard Sampler.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: missSBM is documented-only in this survey; listed in its documentation. <a href="#why-cat_double_sampler_standard-missSBM">details</a></td><td><code>doubleStandardSampler</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: missSBM was never run here; only its documentation was read. <a href="#why-cat_double_sampler_standard-missSBM">details</a></td><td><code>doubleStandardSampler</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_double_sampler_standard-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. missSBM (1.1.0) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of missSBM 1.1.0: help topics.
+- <a id="why-cat_double_sampler_standard-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of missSBM 1.1.0 was read. Listed in: CRAN reference manual of missSBM 1.1.0: help topics.
 
 **Tools cited:** [tool_misssbm](../../references.html#tool_misssbm)
 
@@ -90,15 +90,15 @@ Measure id: `cat_double_sampler_standard`. Original family: Graph theory and com
 
 Measure id: `cat_dyad_sampler`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dyad Sampler.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: missSBM is documented-only in this survey; listed in its documentation. <a href="#why-cat_dyad_sampler-missSBM">details</a></td><td><code>dyadSampler</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: missSBM was never run here; only its documentation was read. <a href="#why-cat_dyad_sampler-missSBM">details</a></td><td><code>dyadSampler</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_dyad_sampler-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. missSBM (1.1.0) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of missSBM 1.1.0: help topics.
+- <a id="why-cat_dyad_sampler-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of missSBM 1.1.0 was read. Listed in: CRAN reference manual of missSBM 1.1.0: help topics.
 
 **Tools cited:** [tool_misssbm](../../references.html#tool_misssbm)
 
@@ -106,15 +106,15 @@ Measure id: `cat_dyad_sampler`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_sampler`. Original family: Graph theory and combinatorics.
 
-**Definition.** Node Sampler.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: missSBM is documented-only in this survey; listed in its documentation. <a href="#why-cat_sampler-missSBM">details</a></td><td><code>nodeSampler</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: missSBM was never run here; only its documentation was read. <a href="#why-cat_sampler-missSBM">details</a></td><td><code>nodeSampler</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_sampler-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. missSBM (1.1.0) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of missSBM 1.1.0: help topics.
+- <a id="why-cat_sampler-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of missSBM 1.1.0 was read. Listed in: CRAN reference manual of missSBM 1.1.0: help topics.
 
 **Tools cited:** [tool_misssbm](../../references.html#tool_misssbm)
 
@@ -122,15 +122,15 @@ Measure id: `cat_sampler`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dyad_sampler_simple`. Original family: Graph theory and combinatorics.
 
-**Definition.** Simple Dyad Sampler.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: missSBM is documented-only in this survey; listed in its documentation. <a href="#why-cat_dyad_sampler_simple-missSBM">details</a></td><td><code>simpleDyadSampler</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: missSBM was never run here; only its documentation was read. <a href="#why-cat_dyad_sampler_simple-missSBM">details</a></td><td><code>simpleDyadSampler</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_dyad_sampler_simple-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. missSBM (1.1.0) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of missSBM 1.1.0: help topics.
+- <a id="why-cat_dyad_sampler_simple-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of missSBM 1.1.0 was read. Listed in: CRAN reference manual of missSBM 1.1.0: help topics.
 
 **Tools cited:** [tool_misssbm](../../references.html#tool_misssbm)
 
@@ -138,15 +138,15 @@ Measure id: `cat_dyad_sampler_simple`. Original family: Graph theory and combina
 
 Measure id: `cat_sampler_simple`. Original family: Graph theory and combinatorics.
 
-**Definition.** Simple Node Sampler.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: missSBM is documented-only in this survey; listed in its documentation. <a href="#why-cat_sampler_simple-missSBM">details</a></td><td><code>simpleNodeSampler</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: missSBM was never run here; only its documentation was read. <a href="#why-cat_sampler_simple-missSBM">details</a></td><td><code>simpleNodeSampler</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_sampler_simple-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. missSBM (1.1.0) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of missSBM 1.1.0: help topics.
+- <a id="why-cat_sampler_simple-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of missSBM 1.1.0 was read. Listed in: CRAN reference manual of missSBM 1.1.0: help topics.
 
 **Tools cited:** [tool_misssbm](../../references.html#tool_misssbm)
 
@@ -154,15 +154,15 @@ Measure id: `cat_sampler_simple`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_sampler_snowball`. Original family: Graph theory and combinatorics.
 
-**Definition.** Snowball Sampler.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: missSBM is documented-only in this survey; listed in its documentation. <a href="#why-cat_sampler_snowball-missSBM">details</a></td><td><code>snowballSampler</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: missSBM was never run here; only its documentation was read. <a href="#why-cat_sampler_snowball-missSBM">details</a></td><td><code>snowballSampler</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_sampler_snowball-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. missSBM (1.1.0) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of missSBM 1.1.0: help topics.
+- <a id="why-cat_sampler_snowball-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of missSBM 1.1.0 was read. Listed in: CRAN reference manual of missSBM 1.1.0: help topics.
 
 **Tools cited:** [tool_misssbm](../../references.html#tool_misssbm)
 {% endraw %}

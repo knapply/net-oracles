@@ -58,8 +58,9 @@ def degree_sequence(n, edges, directed=False):
 
 
 def degree_digest(degrees):
-    """sha256 of the sorted degree sequence, as comma-joined decimal text."""
-    return hashlib.sha256(",".join(str(d) for d in sorted(degrees)).encode()).hexdigest()
+    """sha256 of the ascending degree sequence, each degree as a little-endian u32: the one degree
+    digest of the runner (the catalogs, every adapter and every load proof use it)."""
+    return hashlib.sha256(b"".join(struct.pack("<I", int(d)) for d in sorted(degrees))).hexdigest()
 
 
 def edge_digest(edges, directed=False, weighted=False):

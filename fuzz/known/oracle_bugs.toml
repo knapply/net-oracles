@@ -7,75 +7,73 @@ entry = "assort_numeric"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
-what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+against = ["definition"]
+# the definition has nan, NetworkX a number or an infinity
+within = {nonfinite = "any"}
+other = [nan]
+cause = "num5_residue_over_variance_zero"
+what = "NetworkX returns round-off or an infinity where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
 entry = "assort_numeric_subset"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
-what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+against = ["definition", "pyigraph"]
+# the definition has nan, NetworkX a number or an infinity
+within = {nonfinite = "any"}
+other = [nan]
+cause = "subset_variance_zero"
+what = "NetworkX returns round-off or an infinity where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+
+[[key]]
+entry = "assort_numeric_subset_set_values"
+tool = "networkx"
+class = "oracle_bug"
+group = "O1"
+against = ["definition", "pyigraph"]
+# the definition has nan, NetworkX a number or an infinity
+within = {nonfinite = "any"}
+other = [nan]
+cause = "subset_variance_zero"
+what = "NetworkX returns round-off or an infinity where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+
+[[key]]
+entry = "assort_degree"
+tool = "networkx"
+class = "oracle_bug"
+group = "O1"
+against = ["definition", "bctpy"]
+# the definition has nan, NetworkX a number or an infinity
+within = {nonfinite = "any"}
+other = [nan]
+cause = "degree_variance_zero"
+what = "NetworkX returns round-off or an infinity where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
 entry = "assortativity_degree_networkx"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
-what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+against = ["definition", "graphtool"]
+within = {nonfinite = "any"}
+other = [nan]
+cause = "degree_variance_zero"
+what = "NetworkX returns round-off or an infinity where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
 entry = "assortativity_values_networkx"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
-what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+against = ["definition", "graphtool"]
+# the definition has nan, NetworkX a number or an infinity
+within = {nonfinite = "any"}
+other = [nan]
+cause = "num7_residue_over_variance_zero"
+what = "NetworkX returns round-off or an infinity where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
-[[key]]
-entry = "symmetrize_max"
-tool = "igraph"
-class = "oracle_bug"
-group = "O2"
-when = ["zero_weights", "negative_weights"]
-what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
 
-[[key]]
-entry = "symmetrize_strong"
-tool = "igraph"
-class = "oracle_bug"
-group = "O2"
-when = ["zero_weights", "negative_weights"]
-what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
-
-[[key]]
-entry = "symmetrize_weak"
-tool = "igraph"
-class = "oracle_bug"
-group = "O2"
-when = ["zero_weights", "negative_weights"]
-what = "The script reads the weight matrix as the 0/1 adjacency, so an edge of weight 0 (igraph: weight 0 or below) disappears"
-
-[[key]]
-entry = "nx_girvan_newman"
-tool = "networkx"
-class = "oracle_bug"
-group = "O4"
-what = "NetworkX breaks exact ties of edge betweenness by floating-point rounding: two edges of equal exact betweenness differ in the last bit of its sums, and it removes the one rounded up rather than the first in edge order"
-
-[[key]]
-entry = "nx_edge_betweenness_partition"
-tool = "networkx"
-class = "oracle_bug"
-group = "O4"
-against = ["definition"]
-what = "NetworkX breaks exact ties of edge betweenness by floating-point rounding (as in nx_girvan_newman): on a 7-node graph ten edges tie at 12/5, NetworkX's sums give 0.05714285714285715 for 0-3 and 0.057142857142857134 for 0-4, the first tied edge in its own edge order, and it removes 0-3; its partition is {0}, {3}, the rest, against {0}, {4}, the rest"
-
-[[key]]
-entry = "clustering_barrat"
-tool = "tnet"
-class = "oracle_bug"
-group = "O5"
-when = ["zero_weights"]
-what = "r_tnet.R hands tnet only the ties whose summed weight is not 0, so a zero-weight tie disappears"
 
 [[key]]
 entry = "cx_cbc"
@@ -83,87 +81,9 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O6"
 when = ["zero_weights"]
-what = "The script passes the weighted graph; NetworkX builds the matrix from the weights and keeps the nonzero entries, so a zero-weight edge disappears"
-
-[[key]]
-entry = "betweenness_weighted"
-tool = "definition"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
-
-[[key]]
-entry = "betweenness_weighted"
-tool = "networkx"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
-
-[[key]]
-entry = "cx_bc_all_distinct_weighted"
-tool = "definition"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
-
-[[key]]
-entry = "cx_bc_all_distinct_weighted"
-tool = "networkx"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
-
-[[key]]
-entry = "cx_bc_sampled_weighted"
-tool = "definition"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
-
-[[key]]
-entry = "cx_bc_sampled_weighted"
-tool = "networkx"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
-
-[[key]]
-entry = "cx_bc_subset_nx_weighted"
-tool = "definition"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
-
-[[key]]
-entry = "cx_percolation_weighted"
-tool = "definition"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
-
-[[key]]
-entry = "cx_percolation_weighted"
-tool = "networkx"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
-
-[[key]]
-entry = "betweenness_weighted"
-tool = "networkit"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
+within = {abs = 0.67, nonfinite = "tool"}
+cause = "zero_ties_not_communicating"
+what = "The script passes the weighted graph; NetworkX builds the matrix from the weights and keeps the nonzero entries, so a zero-weight edge disappears, and where that parts two nodes it returns nan, 0/0, for every other node"
 
 [[key]]
 entry = "st_intersection"
@@ -171,31 +91,55 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O8"
 when = ["symmetric_nodes"]
+within = {shape = true}
+cause = "long_cycle"
 what = "NetworkX does not recognise a cycle of 26 or more nodes as distance-regular (is_distance_regular is False and intersection_array raises), though every cycle is distance-regular"
-
-[[key]]
-entry = "cx_cbc"
-tool = "definition"
-class = "oracle_bug"
-group = "O9"
-against = ["centiserve"]
-what = "Communicability betweenness in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the matrix exponential, so the ratios (G_pq - G_pq(r)) / G_pq lose their accuracy in every oracle, each in its own way"
 
 [[key]]
 entry = "cx_cbc"
 tool = "networkx"
 class = "oracle_bug"
 group = "O9"
-against = ["definition", "centiserve"]
-what = "Communicability betweenness in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the matrix exponential, so NetworkX's ratios (G_pq - G_pq(r)) / G_pq lose their accuracy; the definition oracle computes at high precision"
+against = ["centiserve", "definition", "graphtool"]
+outside = true
+within = {derived = "communicability_rounding", nonfinite = "tool"}
+cause = "other_is_communicability_betweenness"
+what = "Communicability betweenness from two matrix exponentials in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential, so the tool divides one rounding error by another and its value can be anything (derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
 
 [[key]]
 entry = "cx_cbc"
 tool = "centiserve"
 class = "oracle_bug"
 group = "O9"
-against = ["definition", "networkx"]
-what = "Communicability betweenness in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the matrix exponential, so the ratios (G_pq - G_pq(r)) / G_pq lose their accuracy in every oracle, each in its own way"
+against = ["definition", "graphtool", "networkx"]
+outside = true
+within = {derived = "communicability_rounding", nonfinite = "tool"}
+cause = "other_is_communicability_betweenness"
+what = "Communicability betweenness from two matrix exponentials in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential, so the tool divides one rounding error by another and its value can be anything (derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
+
+[[key]]
+entry = "cx_cbc"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O9"
+against = ["centiserve", "definition", "networkx"]
+outside = true
+within = {derived = "communicability_rounding", nonfinite = "tool"}
+cause = "other_is_communicability_betweenness"
+what = "Communicability betweenness from two matrix exponentials in double precision, which graph-tool takes from the eigenvectors of an undirected network, as documented: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential (F409; derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
+
+[[key]]
+entry = "cx_cbc"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O9"
+against = ["centiserve", "definition", "networkx"]
+when = ["loops"]
+outside = true
+reading = "definition/cx_cbc_as_graphtool"
+cause = "other_is_communicability_betweenness"
+within = {derived = "communicability_rounding_loops_twice", nonfinite = "tool"}
+what = "As the key above, on a network with self-loops, which graph-tool enters twice in A: its error is held to its own reading (F409)"
 
 [[key]]
 entry = "eig_adjacency_largest"
@@ -203,13 +147,42 @@ tool = "networkit"
 class = "oracle_bug"
 group = "O10"
 when = ["symmetric_nodes", "disconnected"]
+within = {abs = 0.23}
+cause = "adjacency_eigenvalue_repeated"
 what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place: from run to run on the same graph the three largest come out as 1.802, 1.732, 1.732 (right) or 1.802, 1.732, 1.618"
+
+[[key]]
+entry = "eig_adjacency_largest"
+tool = "networkit"
+class = "oracle_bug"
+group = "O10"
+# eigenvalues 0 and the next one, and unit vectors: the cause computes both sides' three and checks their vectors
+within = {abs = 2.0, nonfinite = "any"}
+cause = "adjacency_eigenvalue_zero_missed"
+what = "NetworKit's adjacency eigensolver (SciPy's eigsh) leaves out a simple eigenvalue 0 and gives the next one in its place (F237): 180 nodes, all joined, with loops at two: 179.0112, -0.0112, -1 for 179.0112, 0, -0.0112, in every call; without loops, 40 nodes all joined but for one pair: 38.9512, -1, -1 for 38.9512, 0, -1"
 
 [[key]]
 entry = "assort_degree_subset"
 tool = "networkx"
 class = "oracle_bug"
 group = "O11"
+against = ["definition", "pyigraph"]
+# the definition counts more arcs than NetworkX (F133), so its coefficient can exist: any value of [-1, 1]
+# a coefficient is at most 1, and the residue that stands in its place at most 1e-6 (the cause bounds it on the graph)
+within = {abs = 1.000001, nonfinite = "any"}
+cause = "even_ends_variance_zero_kept"
+what = "NetworkX returns a coefficient where it is 0/0: when the arcs between even nodes, the ones it keeps, all end at one degree the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8); the definition, which counts every arc that leaves an even node, is undefined too or has a value of its own"
+
+[[key]]
+entry = "assort_degree_subset_both_ends"
+tool = "networkx"
+class = "oracle_bug"
+group = "O11"
+against = ["definition", "pyigraph"]
+# the definition has nan, NetworkX a number or an infinity
+within = {nonfinite = "any"}
+other = [nan]
+cause = "even_ends_variance_zero"
 what = "NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)"
 
 [[key]]
@@ -217,7 +190,9 @@ entry = "assort_degree_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O11"
-when = ["symmetric_nodes"]
+within = {nonfinite = "any"}
+other = [nan]
+cause = "strength_variance_zero"
 what = "NetworkX returns a strength assortativity where it is 0/0: on a directed star into node 1 every arc has the target in-strength 7, so its variance is 0 and the coefficient undefined, but NetworkX's normalised mixing matrix (shares 1/6, 2/3, 1/6) leaves 1.17e-8; where its variance comes out exactly 0 and the covariance does not, inf (in-star of 4 arcs, target strength 4.241218)"
 
 [[key]]
@@ -225,34 +200,66 @@ entry = "assortativity_degree_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O11"
-when = ["symmetric_nodes"]
+within = {nonfinite = "any"}
+other = [nan]
+cause = "strength_variance_zero"
 what = "NetworkX returns a strength assortativity where it is 0/0: on a directed star into node 1 every arc has the target in-strength 7, so its variance is 0 and the coefficient undefined, but NetworkX's normalised mixing matrix (shares 1/6, 2/3, 1/6) leaves 1.17e-8; where its variance comes out exactly 0 and the covariance does not, inf (in-star of 4 arcs, target strength 4.241218)"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
-[[key]]
-entry = "cx_ebc_subset_nx_weighted"
-tool = "networkx"
-class = "oracle_bug"
-group = "O7"
-when = ["zero_weights"]
-what = "Shortest paths through a zero-length edge: the oracle counts a node as lying on shortest paths it is not on (the definition oracle by the distance test, the tools by counting paths at tied distances), so even a tree gets wrong values"
-
 [[key]]
 entry = "cx_load_weighted_definition"
 tool = "sna"
 class = "oracle_bug"
 group = "O12"
 against = ["definition"]
-what = "sna's valued load centrality: geodist's shortest-path counts are wrong on valued networks (F094), and loadcent on a digraph with a single arc gives each end 1 where its own endpoint credit is 2 (F101)"
+# what sna's rule costs on the graph itself, its values worked out node by node
+within = {derived = "sna_load_gap"}
+outside = true
+cause = "loads_of_sna"
+what = "sna's valued load centrality: a node whose distance falls while it heads the list of nodes to visit stays in the list, and its arcs are gone through a second time, so its paths count twice (F094), and loadcent on a digraph with a single arc gives each end 1 where its own endpoint credit is 2 (F101)"
 
 [[key]]
 entry = "cx_resistance"
 tool = "networkx"
 class = "oracle_bug"
 group = "O13"
-against = ["definition", "netrankr"]
+against = ["definition", "graphtool", "netrankr"]
 within = {abs = 0.01}
+alone = ["graphtool", "netrankr"]
+cause = "zero_eigenvalue_inverted"
 what = "NetworkX's resistance distance inverts the Laplacian's zero eigenvalue when eigh returns it above pinv's cutoff (-1.4e-14 against 1.2e-14 on a 12-node graph), leaving about three digits: 0.185546875 against 0.18539540914665847 (F102)"
+
+# Found on s126_gnp_sparse of seed 472 (two nodes with loops) and s127_gnp_dense of seed 471; fuzz.md, O13.
+[[key]]
+entry = "cx_resistance_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O13"
+against = ["definition", "graphtool"]
+within = {derived = "inverted_zero_digits"}
+cause = "zero_eigenvalue_inverted_weighted"
+what = "As for cx_resistance (F102): the Laplacian's zero eigenvalue comes out above pinv's cutoff and is inverted, here because the conductances of self-loops are added to the degrees and taken off again: 2.375 for the one tie of resistance 2.35864 between two nodes with loops"
+
+# Hosted fuzz of seed 20261226000: case-cx_resistance--networkx--2bd144cf and case-gmx_ihara_bass--any--d615304d; fuzz.md, O13.
+[[key]]
+entry = "rst_edge_freq"
+tool = "networkx"
+class = "oracle_bug"
+group = "O13"
+against = ["definition"]
+within = {derived = "inverted_zero_edge_digits"}
+cause = "zero_eigenvalue_inverted_edges"
+what = "The probability that a random spanning tree holds an edge is the resistance between its ends, and NetworkX's inverts the Laplacian's eigenvalue 0 (F102): 0.16796875 where every edge of the complete graph of 12 nodes has 1/6"
+
+[[key]]
+entry = "rst_pair_freq"
+tool = "networkx"
+class = "oracle_bug"
+group = "O13"
+against = ["definition"]
+within = {derived = "inverted_zero_pair_digits"}
+cause = "zero_eigenvalue_inverted_pairs"
+what = "As the key above, for the probability that a random spanning tree holds both of two edges (F102): 0.0280494689 for 1/36 on the complete graph of 12 nodes"
 
 [[key]]
 entry = "st_kl"
@@ -260,6 +267,8 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O14"
 against = ["definition"]
+within = {labels = true}
+cause = "locally_connected_any_length"
 what = "NetworkX's kl_connected_subgraph ignores the path length bound k: it counts paths of any length, found in the whole input graph, so a 4-cycle is kept whole at l = 2 (F097)"
 
 [[key]]
@@ -267,8 +276,11 @@ entry = "eigenvector_weighted"
 tool = "igraph"
 class = "oracle_bug"
 group = "O15"
-against = ["definition", "pyigraph"]
-what = "R igraph's weighted eigen_centrality on a weighted directed cycle, whose eigenvalues all share one modulus, gives 0 at every node; the Perron vector is unique and python-igraph finds it (F104)"
+against = ["definition", "pyigraph", "graphtool"]
+within = {abs = 2.0, nonfinite = "other"}
+gives = [0]
+cause = ["leading_modulus_tied_weighted", "other_is_perron_weighted"]
+what = "R igraph's weighted eigen_centrality on a weighted directed cycle, whose eigenvalues all share one modulus, gives 0 at every node; the Perron vector is unique and python-igraph and graph-tool find it (F104; graph-tool within 6e-14 of the definition on the 99-node case of fuzz run 51142801610)"
 
 # Triaged from a deep fuzz of seed 20261220606 (run 50714089677, m002_cycle); fuzz.md, O15.
 [[key]]
@@ -276,8 +288,35 @@ entry = "eigenvector"
 tool = "igraph"
 class = "oracle_bug"
 group = "O15"
-against = ["definition", "pyigraph"]
-what = "As for eigenvector_weighted (F104), without weights: on the 26-node directed cycle, whose 26 eigenvalues all have modulus 1, R igraph's eigen_centrality gives 0 where the Perron vector (all ones, scale max) is unique and the definition and python-igraph give 1"
+against = ["definition", "pyigraph", "graphtool"]
+within = {abs = 2.0}
+gives = [0]
+cause = ["leading_modulus_tied", "other_is_perron"]
+what = "As for eigenvector_weighted (F104), without weights: on the 26-node directed cycle, whose 26 eigenvalues all have modulus 1, R igraph's eigen_centrality gives 0 where the Perron vector (all ones, scale max) is unique and the definition, python-igraph and graph-tool give 1"
+
+# Found when the vectors that igraph documents as not unique were held to the leading eigenspace; fuzz.md, O15.
+[[key]]
+entry = "eigenvector"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["definition", "graphtool", "pyigraph"]
+when = ["directed"]
+within = {abs = 2.0}
+cause = ["missed_leading_vector", "other_is_leading_vector"]
+what = "R igraph's eigen_centrality of a directed network misses the leading eigenvector where no eigenvalue shares its modulus as well, and its answer changes from call to call: on a network of 104 nodes with the eigenvalues 1.124 and 1.096 in size it gave 0 at every node, and in three calls of version 1.6.0 the right vector twice and that of the eigenvalue 0.5 once; on three nodes whose leading eigenvalue 1 is repeated (1, 5.5e-5, 0), which is no eigenvector"
+
+# Found when the vectors that igraph documents as not unique were held to the leading eigenspace; fuzz.md, O15.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["definition", "graphtool", "pyigraph"]
+when = ["directed"]
+within = {abs = 2.0}
+cause = ["missed_leading_vector_weighted", "other_is_leading_vector_weighted"]
+what = "As for eigenvector, with weights: 0 at every node of a network of 165 nodes whose leading eigenvalue is 9.757 and the next in size 9.323 (version 1.6.0 gives the value 0 in every call), and on 9 nodes with weights below 0 the real part of the vector of the eigenvalue -0.03 + 2.57 i where the leading one is 2.891. On three nodes with a loop it gives 0 where the second eigenvalue is much smaller too, 2.867 beside 3.407: in runs of version 1.6.0 on random weighted networks, on 163 of 7,133 of three nodes, the second at least 0.43 of the leading one in size, and on none of 26,588 of four to nine nodes with a second below 0.95. The 0.4 that the cause asks for there is seen in these runs, not derived"
 
 [[key]]
 entry = "eig_adjacency_largest_lanczos"
@@ -285,17 +324,21 @@ tool = "networkit"
 class = "oracle_bug"
 group = "O10"
 when = ["symmetric_nodes"]
+within = {abs = 0.23}
+cause = "adjacency_eigenvalue_repeated"
 what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place (a 60-node cycle: 2, 1.989, 1.989 in 38 of 40 calls, 2, 1.989, 1.956 in 2)"
 
-# Triaged from fuzz run 49090371460 (seed 20261213000; fuzz.md).
 [[key]]
-entry = "eig_laplacian_weighted"
+entry = "eig_adjacency_largest_lanczos"
 tool = "networkit"
 class = "oracle_bug"
 group = "O10"
-when = ["zero_weights"]
-what = "NetworKit's Laplacian eigensolver gives different results from call to call when the smallest eigenvalue 0 is repeated because edges of weight 0 cut the weighted network into pieces: on a 106-node cycle with 24 edges of weight 0 the three smallest come out as 0, 0, 0 (right) in 21 of 30 calls and 0, 0, 0.0558 in 9"
+# eigenvalues 0 and the next one, and unit vectors: the cause computes both sides' three and checks their vectors
+within = {abs = 2.0, nonfinite = "any"}
+cause = "adjacency_eigenvalue_zero_missed"
+what = "NetworKit's adjacency eigensolver (SciPy's eigsh) leaves out a simple eigenvalue 0 and gives the next one in its place (F237): 180 nodes, all joined, with loops at two: 179.0112, -0.0112, -1 for 179.0112, 0, -0.0112, in every call; without loops, 40 nodes all joined but for one pair: 38.9512, -1, -1 for 38.9512, 0, -1"
 
+# Triaged from fuzz run 49090371460 (seed 20261213000; fuzz.md).
 # Triaged from fuzz run 49260102437 (seed 20261214000; fuzz.md).
 [[key]]
 entry = "paths_all_shortest_weighted"
@@ -303,6 +346,8 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O16"
 when = ["zero_weights"]
+within = {shape = true}
+cause = "paths_repeated"
 what = "NetworkX's all_shortest_paths lists a shortest path twice when an edge of weight 0 makes two nodes each other's predecessor, though its documentation promises the shortest simple paths: edges 0-1 (weight 2) and 0-2 (weight 0) give [[0], [0]] to 0 and [[0, 1], [0, 1]] to 1"
 
 [[key]]
@@ -311,7 +356,10 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O16"
 when = ["zero_weights"]
-what = "NetworkX's all_shortest_paths lists a shortest path twice when an edge of weight 0 makes two nodes each other's predecessor, so the length of its list counts a path twice: 2, 2, 1 against the definition's 1, 1, 1 on edges 0-1 (weight 2) and 0-2 (weight 0)"
+# the repeats are counted from the graph
+within = {derived = "paths_listed_again"}
+cause = "paths_counted_again"
+what = "NetworkX's all_shortest_paths lists a shortest path again for every predecessor of node 0 that is not on it, which an edge of weight 0 makes of the node's neighbours, so the length of its list counts a path more than once: 2, 2, 1 against the definition's 1, 1, 1 on edges 0-1 (weight 2) and 0-2 (weight 0)"
 
 [[key]]
 entry = "edge_betweenness_weighted_strength"
@@ -319,6 +367,10 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O17"
 when = ["zero_weights"]
+# the order of the nodes at infinite distance sets the size: 2.1 times the pairs on 166 nodes with 147 such ties
+within = {derived = "infinite_length_tally_edges"}
+cause = "infinite_lengths_edges"
+outside = true
 what = "igraph's weighted edge betweenness with an infinite (or very long) length: a tie of strength 0 has length 1/0 = Inf, and igraph gives 2.5 and 1.75 on the two edges of the path 1-0-2 with lengths 0.5 and Inf, matching neither reading (edge absent: 1 and 0; length growing without bound: 2 and 2); with the finite length 1e300 it gives the same 2.5 and 1.75, with 1e6 the right 2 and 2"
 
 [[key]]
@@ -327,6 +379,9 @@ tool = "keyplayer"
 class = "oracle_bug"
 group = "O18"
 when = ["edgeless", "loops"]
+within = {nonfinite = "tool"}
+gives = [nan]
+cause = "nobody_reached"
 what = "keyplayer's distance-weighted reach has no value on a network without edges (F091): on 3 nodes and no edges it gives no number for any set of two nodes, where each member counts 1 and an unreached node 1 / infinity = 0, so the best set has (2 + 0) / 3 = 0.667 (the definition oracle and python-igraph)"
 
 [[key]]
@@ -335,30 +390,31 @@ tool = "rustworkx"
 class = "oracle_bug"
 group = "O19"
 when = ["negative_weights"]
-what = "rustworkx's floyd_warshall_numpy returns finite distances on a network with a cycle of negative length, where no shortest distance exists, and raises nothing: -3, -5 and -6 on the path 0-1 (weight -1), 1-2 (weight 2), a value set by its order of updates (with a negative diagonal the script overwrites with 0); igraph refuses ('Negative cycle detected'), the definition gives no value"
+within = {nonfinite = "any"}
+cause = "negative_cycle"
+outside = true
+what = "rustworkx's floyd_warshall_numpy returns finite distances on a network with a cycle of negative length, where no shortest distance exists, and raises nothing: -3, -5 and -6 on the path 0-1 (weight -1), 1-2 (weight 2), a value set by its order of updates (its diagonal falls below 0, the mark of the cycle, except where the cycle is a loop, which it does not read); igraph refuses ('Negative cycle detected'), the definition gives no value to the pairs with a walk that can go round the cycle"
 
 [[key]]
 entry = "eigenvector_networkx"
 tool = "networkx"
 class = "oracle_bug"
 group = "O20"
-what = "NetworkX's eigenvector_centrality_numpy on a strongly connected digraph of period d: the d eigenvalues rho e^(2 pi i k / d) share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') from a random start returns one of the complex ones (1.00500 - 0.06387i, 0.99892 - 0.12748i against the Perron root 1.0070261 on a 99-node digraph of period 99), whose eigenvector's real part NetworkX reports: 0.1216, -0.1196 or 0.0338 at node 0 from call to call, where the unique Perron vector (rustworkx, a dense eigendecomposition) gives 0.0913567454"
+against = ["definition", "graphblas", "rustworkx", "graphtool"]
+within = {abs = 1.4}
+cause = ["tool_of_another_eigenvalue", "other_is_perron"]
+outside = true
+what = "NetworkX's eigenvector_centrality_numpy on a strongly connected digraph of period d: the d eigenvalues rho e^(2 pi i k / d) share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') from a random start returns one of the complex ones (1.00500 - 0.06387i, 0.99892 - 0.12748i against the Perron root 1.0070261 on a 99-node digraph of period 99), whose eigenvector's real part NetworkX reports: 0.1216, -0.1196 or 0.0338 at node 0 from call to call, where the unique Perron vector (rustworkx, a dense eigendecomposition) gives 0.0913567454. No tie of the moduli is needed (F362): on a digraph of 180 nodes with the simple root 1.04386, next 1.04165 + 0.02955i, it returned the vector of 1.02997 + 0.09470i on eight calls of eight"
 
 [[key]]
 entry = "eigenvector_weighted_networkx"
 tool = "networkx"
 class = "oracle_bug"
 group = "O20"
+against = ["definition", "graphblas", "rustworkx", "graphtool"]
+within = {abs = 1.4}
+cause = ["tool_of_another_eigenvalue_weighted", "other_is_perron_weighted"]
 what = "As for eigenvector_networkx, with the weights: on the same 99-node digraph of period 99 (arcs of weight 1 and 2) the 99 eigenvalues of modulus 1.4249973 share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') returns a complex one (1.42213 - 0.09038i) or does not converge; NetworkX reports -0.0584698, -0.0372643 or 0.0565330 at node 0 from call to call, where the Perron vector (rustworkx, a dense eigendecomposition) gives 0.0565329972"
-
-[[key]]
-entry = "eigenvector_weighted"
-tool = "pyigraph"
-class = "oracle_bug"
-group = "O21"
-when = ["zero_weights"]
-against = ["definition"]
-what = "python-igraph's weighted eigenvector centrality where the arcs of positive weight form no cycle but an arc of weight 0 closes one (F113): the weighted matrix is nilpotent, igraph skips its rule for acyclic graphs because the arcs form a cycle, and returns 0 at every node, which is no eigenvector; on 0 -> 1 (weight 1), 1 -> 0 (weight 0) it gives 0, 0 where the only eigenvector is 0, 1 (the definition oracle, and igraph itself without the zero-weight arc)"
 
 [[key]]
 entry = "tree_min_arborescence"
@@ -366,7 +422,9 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O22"
 against = ["definition"]
-what = "NetworkX's minimum_spanning_arborescence raises 'No minimum spanning arborescence' on graphs that have one (F114): it takes minimal_branching, the heaviest branching under the weights 2 max - min + 1 - w, and that need not span; on a 12-node digraph (seed 20261216101, s065_mutual) the arborescence from node 5 of weight 15 and a 10-arc branching of weight 11 tie under the transformed weights, NetworkX keeps the branching and raises, the oracle writes -1"
+within = {nonfinite = "tool"}
+cause = ["branching_beats_arborescence", "other_is_lightest"]
+what = "NetworkX's minimum_spanning_arborescence raises 'No minimum spanning arborescence' on graphs that have one (F114): it takes minimal_branching, the heaviest branching under the weights 2 max - min + 1 - w, and that need not span; on a 12-node digraph (seed 20261216101, s065_mutual) the arborescence from node 5 of weight 15 and a 10-arc branching of weight 11 tie under the transformed weights, NetworkX keeps the branching and raises, and the script writes NA"
 
 [[key]]
 entry = "tree_max_arborescence"
@@ -374,18 +432,45 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O22"
 against = ["definition"]
+within = {nonfinite = "tool"}
+cause = ["branching_beats_arborescence_max", "other_is_heaviest"]
 what = "As for tree_min_arborescence (F114): maximum_spanning_arborescence takes the heaviest branching under w - 2 min + max + 1, which need not span; on arcs 0 -> 3 (3), 1 -> 3 (1), 2 -> 1 (1), 3 -> 0 (1), 3 -> 1 (2) the arborescence 2 -> 1 -> 3 -> 0 (weight 3) ties with the branching 0 -> 3 -> 1, and NetworkX raises 'No maximum spanning arborescence'"
+
+# Triaged from the deep fuzz of seed 20261230525 (s091_clique, m004_clique); fuzz.md, O41.
+[[key]]
+entry = "tree_min_arborescence"
+tool = "networkx"
+class = "oracle_bug"
+group = "O41"
+against = ["definition"]
+within = {derived = "shifted_weight_digits"}
+cause = "lightest_of_shifted_weights"
+what = "NetworkX overwrites the weights by 2 max - min + 1 - w and takes the shift off again in the result, in double precision (F270): weights far below the largest come back without their digits. On seven nodes with weights from 1.6e-5 to 8.4e5 the arborescence of weight 0.0076926781 weighs 0.0076926784"
+
+[[key]]
+entry = "tree_max_arborescence"
+tool = "networkx"
+class = "oracle_bug"
+group = "O41"
+against = ["definition"]
+within = {derived = "shifted_weight_digits"}
+cause = "heaviest_of_shifted_weights"
+what = "As for tree_min_arborescence (F270), with the shift w - 2 min + max + 1: the arcs 0 -> 1 (0.001) and 1 -> 2 (1e12) come back with 0.0009765625 for the first"
+
+# The manifest declares the difference on graphs with fractional weights, where it is held to the same reading.
+[[key]]
+entry = "tree_minimal_branching"
+tool = "networkx"
+class = "oracle_bug"
+group = "O41"
+against = ["definition"]
+within = {derived = "shifted_weight_digits"}
+same_as = "definition/tree_minimal_branching_as_networkx"
+cause = "other_is_lightest_of_most"
+what = "NetworkX's rounding of shifted weights, as for tree_min_arborescence (F270), where all weights are whole numbers: with 0 -> 1 (3), 0 -> 2 (6) and 2 -> 1 (1e16) the lightest branching of two arcs, of weight 9, weighs 8"
 
 # Triaged from fuzz run 50191205342 (seed 20261218000, s014_mutual) and a deep fuzz of seed
 # 20261218101 (s007_gnp_sparse); fuzz.md, O23.
-[[key]]
-entry = "nxo_prominent_value_options"
-tool = "networkx"
-class = "oracle_bug"
-group = "O23"
-when = ["directed"]
-what = "NetworkX's prominent_group overstates the best group on directed graphs (F115): its branch-and-bound updates the path betweenness after each member with one guard for all three correction terms, sigma(x, y), sigma(x, v), sigma(v, y) all nonzero, which is right only when sigma is symmetric; once a member has cut some pairs' path counts to 0 it skips corrections it needs, and the third member's contribution comes out too large: 24 on a strongly connected 5-node digraph whose 20 ordered pairs bound every group (the exact best is 20, and group_betweenness_centrality of NetworkX's own group gives 20)"
-
 # Push fuzz 50680185790 (seed 20261220000, s031_mutual); fuzz.md, O23.
 [[key]]
 entry = "nxo_prominent_greedy"
@@ -393,27 +478,11 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O23"
 when = ["directed"]
+within = {labels = true}
+cause = "group_updated_twice"
 what = "As for nxo_prominent_value_options (F115), with greedy = True: the greedy search updates the path betweenness after each member with the same guard, so on directed graphs the value it reports for its group is too large; on s031_mutual (11 nodes, 44 arcs) NetworkX reports 0.47 for the group [0, 5, 2], whose exact group betweenness (group_betweenness_centrality, NetworkX's own) is 24.714 over 8 * 7 ordered pairs, 0.44, the definition oracle's value"
 
 # Triaged from fuzz run 50300082496 (seed 20261218303, s025_gnp_dense); fuzz.md, O24.
-[[key]]
-entry = "mixing_matrix_nodes"
-tool = "homophily"
-class = "oracle_bug"
-group = "O24"
-against = ["definition"]
-when = ["two_nodes", "three_nodes"]
-what = "homophily's as_mixing_matrix(g, dim1 = 'name', dim2 = 'group') folds an undirected network's node-by-group table into its upper triangle when every node is alone in its group (groups v mod 3: two or three nodes), as its documentation says it does only when dim1 and dim2 are the same attribute: the tie of nodes i < j counts twice in row i and not in row j; on edges 0 - 2, 1 - 2 and a loop at 1, rows (0, 0, 2), (0, 2, 2), (0, 0, 0) where the ties give (0, 0, 1), (0, 2, 1), (1, 1, 0)"
-
-[[key]]
-entry = "ei_index_node_homophily"
-tool = "homophily"
-class = "oracle_bug"
-group = "O24"
-against = ["definition"]
-when = ["two_nodes", "three_nodes"]
-what = "homophily's node E-I index reads the folded node-by-group table of mixing_matrix_nodes (O24): on edges 0 - 2, 1 - 2 and a loop at 1 (groups 0, 1, 2) it gives (1, 0, NaN) where the ties give (1, -1/3, 1)"
-
 # Triaged from a deep fuzz of seed 20261220404 (main d75614626, s015_messy); fuzz.md, O25.
 [[key]]
 entry = "vf2pp_iso_labels"
@@ -421,6 +490,8 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O25"
 when = ["loops"]
+within = {abs = 2.0}
+cause = "fewer_mappings_labels"
 what = "NetworkX's VF2++ misses isomorphisms of directed graphs with self-loops (F119): when a looped node is popped while backtracking, _restore_Tinout_Di puts it back in T1_tilde and in T1_in at once (it is its own successor), and the look-ahead then rejects valid pairs; on arcs 0 -> 0, 0 -> 1, 2 -> 1, 2 -> 2 with labels 0, 1, 0 it finds the identity only, where the swap of 0 and 2 is a second label-preserving automorphism (the definition oracle, nauty and NetworkX's own VF2 give 2)"
 
 [[key]]
@@ -429,7 +500,10 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O25"
 when = ["loops"]
-what = "As for vf2pp_iso_labels (F119), without labels: VF2++ undercounts the isomorphisms of a digraph with self-loops onto its node-reversed copy, or finds none (F111, real_small_bea_use71)"
+# the bound: the entry stops counting at 5000, and whether there is one is 0 or 1; the cause counts every isomorphism for the other side
+within = {abs = [5000, 1]}
+cause = "fewer_mappings"
+what = "As for vf2pp_iso_labels (F119), without labels: VF2++ undercounts the isomorphisms of a digraph with self-loops onto its node-reversed copy: it finds one of the two on 10 nodes with loops at nodes 1, 2 and 4 (seed 20270207111, s049_messy), none on real_small_bea_use71, and none on 166 nodes where 11 nodes in no tie alone can be exchanged in 11! ways (seed 20270213777, m005_gnp_sparse)"
 
 # Triaged from a deep fuzz of main 34c54d3d6 (seed 20261221404, m002_cycle); fuzz.md, O26.
 [[key]]
@@ -437,8 +511,10 @@ entry = "eigenvector"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O26"
-against = ["definition", "igraph"]
+against = ["definition", "igraph", "graphtool"]
 when = ["symmetric_nodes"]
+within = {abs = 2.0}
+cause = ["leading_modulus_tied", "other_is_perron", "within_unit"]
 what = "python-igraph's eigenvector centrality on a long directed cycle (F121): every eigenvalue of the cycle has modulus 1, its ARPACK call does not converge from the start Python's random module gives it, and it returns a vector that is 0 at most nodes (134 nodes, random.seed(1): 0 at node 0 and at 90 nodes, max 1) or raises 'LAPACK error in tridiagonal eigenvalue calculation'; the Perron root 1 is simple and the unique eigenvector is all ones, which the definition oracle gives and python-igraph itself gives below 115 nodes"
 
 # Found when the HITS waivers were narrowed (hits-uniqueness, fuzz run 50747857120, case of a two-node digraph); fuzz.md, O27.
@@ -449,7 +525,10 @@ class = "oracle_bug"
 group = "O27"
 against = ["definition", "igraph"]
 when = ["two_nodes"]
-what = "python-igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
+within = {abs = 2.0}
+gives = [0, 1]
+cause = "hub_of_node_0"
+what = "python-igraph's HITS on two nodes that link to no common node, node 1 with the more links (F122): on the digraph 1 -> 0 hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
 
 [[key]]
 entry = "hits_hubs"
@@ -458,22 +537,1176 @@ class = "oracle_bug"
 group = "O27"
 against = ["definition", "pyigraph"]
 when = ["two_nodes"]
-what = "R igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
+within = {abs = 2.0}
+gives = [0, 1]
+cause = "hub_of_node_0"
+what = "R igraph's HITS on two nodes that link to no common node, node 1 with the more links (F122): on the digraph 1 -> 0 hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
 
 [[key]]
 entry = "hits_authorities"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition", "igraph"]
+against = ["definition"]
 when = ["two_nodes"]
-what = "python-igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
+within = {abs = 2.0}
+gives = [0, 1]
+cause = "authority_of_node_0"
+what = "python-igraph's HITS on two nodes that link to no common node, node 1 with the more links (F122): on the digraph 1 -> 0 hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
 
 [[key]]
 entry = "hits_authorities"
 tool = "igraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition", "pyigraph"]
+against = ["definition"]
 when = ["two_nodes"]
-what = "R igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
+within = {nonfinite = "tool"}
+gives = [nan]
+cause = "authority_of_node_0"
+what = "R igraph's HITS on two nodes that link to no common node, node 1 with the more links (F122): on the digraph 1 -> 0 hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
+
+[[key]]
+entry = "hits_authorities"
+tool = "*"
+class = "oracle_bug"
+group = "O27"
+against = ["igraph", "pyigraph"]
+when = ["two_nodes"]
+within = {nonfinite = "any"}
+cause = "authorities_of_node_0"
+what = "R igraph and python-igraph on the two-node digraph 1 -> 0 (F122), both wrong and each in its way: authority_score gives NaN at both nodes in R and (0, 0) in Python, where the authorities are (1, 0)"
+
+# Found by a full round of seed 20270102444 (s036_isolates, two nodes and one loop); fuzz.md, O52.
+[[key]]
+entry = "eigenvector"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O52"
+against = ["definition", "graphtool", "networkit"]
+when = ["two_nodes"]
+within = {abs = 1.0}
+gives = [0, 1]
+cause = "eigenvector_of_node_0"
+what = "python-igraph's eigenvector centrality on two nodes with loops and no edge between them, node 1 with the more loops (F430): (1, 0) with the right eigenvalue, where the eigenvector is (0, 1); on the undirected network with the one loop 1-1 it gives (1, 0) and 2"
+
+[[key]]
+entry = "eigenvector_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O52"
+against = ["definition", "graphtool", "networkit"]
+when = ["two_nodes"]
+within = {abs = 1.0}
+gives = [0, 1]
+cause = "eigenvector_of_node_0_weighted"
+what = "As for eigenvector (F430), node 1 with the heavier loops: (1, 0) for loops of weight 1 at node 0 and 3 at node 1"
+
+# Found by a round of seed 20270207111 (s049_messy); fuzz.md, O67.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O67"
+against = ["definition", "graphtool"]
+when = ["directed"]
+within = {abs = 1.0}
+cause = ["second_vector_of_a_block_weighted", "other_is_leading_vector_weighted"]
+what = "python-igraph gives, in some calls, a vector that is no eigenvector where the largest eigenvalue of a directed network is repeated and has one eigenvector all the same (F477): the second vector of its block, negative values set to 0. On 10 nodes with loops of weight 2 at nodes 4 and 1 and the way 4 -> 2 -> 9 -> 1 the one eigenvector is 1 at node 1 and 1/2 at node 3"
+
+[[key]]
+entry = "eigenvector"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O67"
+against = ["definition", "graphtool"]
+when = ["directed"]
+within = {abs = 1.0}
+cause = ["second_vector_of_a_block", "other_is_leading_vector"]
+what = "As for eigenvector_weighted (F477), without weights: two pairs of nodes, each with both arcs and both loops, and an arc from the first pair to the second"
+
+# Triaged from the push fuzz of leiden-second-source (run 51185355566, seed 20261222202, m008_power_law); fuzz.md, O28.
+[[key]]
+entry = "leading_eigen"
+tool = "igraph"
+class = "oracle_bug"
+group = "O28"
+against = ["definition"]
+# two nodes left together cost at most k_i k_j / (2 m^2) of modularity, and k_i + k_j <= 2 m: at most 1/2
+# (reached by two nodes with a loop each); the cause computes the value itself
+within = {abs = 0.5}
+cause = "pair_left_whole"
+what = "igraph's leading-eigenvector division never divides a community of two nodes, also where the leading eigenvalue of its generalized modularity matrix is positive (F110): on m008_power_law nodes 116 and 124 (degree 2 each, no common edge) stay together, modularity 0.4163224 against Newman's 0.4163416 (the definition oracle, which splits them); every other community agrees"
+
+[[key]]
+entry = "leading_eigen_membership"
+tool = "igraph"
+class = "oracle_bug"
+group = "O28"
+against = ["definition"]
+# a partition has no size of difference
+within = {shape = true}
+cause = "pair_left_whole_groups"
+what = "As for leading_eigen (F110): igraph keeps two nodes in one community where Newman's method divides it, one node in a different group of the 15"
+
+# a local run of random weighted networks (branch eigen-start); before, the tag disconnected hid it
+[[key]]
+entry = "leading_eigen_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O28"
+against = ["definition"]
+# as for leading_eigen, with strengths for degrees: at most 1/2
+within = {abs = 0.5}
+cause = "pair_left_whole_weighted"
+what = "As for leading_eigen (F110): igraph leaves a community of two nodes undivided although its largest eigenvalue is positive, which costs up to s_i s_j / (2 m^2) of modularity (s the strengths, m the total weight)"
+
+[[key]]
+entry = "cx_cfb_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "graphtool"]
+outside = true
+within = {derived = "current_flow_digits"}
+cause = "other_is_current_flow"
+what = "Weights over many orders of magnitude: NetworkX's double-precision factorization of the grounded Laplacian loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191); what every pair crosses, 1 in exact arithmetic, can come out above 1, the end of the range: 1.0000000126710955 at the centre of a star of six nodes with weights from 0.0016 to 1.2e5 (seed 472, s175_star)"
+
+[[key]]
+entry = "cx_cfb_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+outside = true
+within = {derived = "current_flow_digits"}
+cause = "other_is_current_flow"
+what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191); a node that carries nothing can come out a little below 0"
+
+[[key]]
+entry = "cx_cfc_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "graphtool"]
+within = {derived = "current_flow_closeness_digits"}
+cause = "other_is_current_flow_closeness"
+what = "Weights over many orders of magnitude: NetworkX's double-precision factorization of the grounded Laplacian loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_cfc_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "current_flow_closeness_digits"}
+cause = "other_is_current_flow_closeness"
+what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
+
+[[key]]
+entry = "information_centrality_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "sna"]
+within = {derived = "information_digits_of_a_tree"}
+cause = "other_is_information_centrality"
+what = "Weights over many orders of magnitude: NetworkX's double-precision inverse loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191); where the condition number is too large for that bound, on a tree, no more than its ties let elimination lose (5e-6 of the value on a path of 66 nodes with weights from 2.8e-6 to 7.6e5)"
+
+[[key]]
+entry = "cx_resistance_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "graphtool"]
+within = {derived = "resistance_digits"}
+cause = "other_is_resistance"
+what = "Weights over many orders of magnitude: NetworkX's double-precision pseudo-inverse loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_resistance_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "resistance_digits_grounded"}
+cause = "other_is_resistance"
+what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
+
+[[key]]
+entry = "rst_edge_freq_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "tree_edge_digits"}
+cause = "other_is_tree_edge_probability"
+unjudged = "tree_edges_not_judgeable"
+what = "Weights over many orders of magnitude: the probability that a random spanning tree holds an edge is its weight times the resistance between its ends, and NetworkX's double-precision pseudo-inverse loses the digits the Laplacian's condition number takes (F191). Each edge is held to a bound of its own; where the condition number leaves none below 0.05 the value is not judged: on a cycle of 166 nodes with weights from 1.1e-6 to 9.8e5 the same call gives 0.7193 with NumPy 2.5.4 and 0.8347 with 2.5.5 for 0.8350"
+
+[[key]]
+entry = "rst_pair_freq_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "tree_pair_digits"}
+cause = "other_is_tree_pair_probability"
+unjudged = "tree_pairs_not_judgeable"
+what = "As the key above, for the probability that a random spanning tree holds both of two edges, a difference of products of such numbers (F191)"
+
+[[key]]
+entry = "cx_effective_resistance_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "graphtool"]
+within = {derived = "effective_resistance_digits"}
+cause = "other_is_total_resistance"
+what = "Weights over many orders of magnitude: NetworkX's double-precision sum over the Laplacian eigenvalues loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_effective_resistance_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "effective_resistance_digits_grounded"}
+cause = "other_is_total_resistance"
+what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
+
+[[key]]
+entry = "cx_second_order_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "graphtool"]
+within = {derived = "second_order_digits"}
+cause = "other_is_second_order"
+what = "Weights over many orders of magnitude: NetworkX's double-precision solve loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_second_order_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "graphtool"]
+when = ["loops"]
+reading = "definition/cx_second_order_weighted_as_networkx"
+within = {derived = "second_order_digits_loops_lost"}
+cause = "other_is_second_order"
+what = "As the key above, on a network with self-loops, which NetworkX replaces by its own: what its solve loses is held to its own reading (F191). On 11 nodes with weights from 4.3e-5 to 393,563 it gives 81426.20430 where its method has 81426.20451, 2.5e-9 of the value, and the definition, which keeps the loop, 81426.91407"
+
+# Found when scikit-network joined the fuzz lane; fuzz.md, O31.
+
+[[key]]
+entry = "cx_second_order_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "second_order_digits"}
+cause = "other_is_second_order"
+what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
+
+[[key]]
+entry = "hits_hubs_networkx"
+tool = "sknetwork"
+class = "oracle_bug"
+group = "O31"
+against = ["definition", "networkx", "graphblas", "rustworkx"]
+# scores that add to 1: the residue, scaled to sum 1, against the vector
+# two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do
+within = {abs = 1.0}
+cause = "few_scores_above_zero"
+what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few hub scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"
+
+[[key]]
+entry = "hits_authorities_networkx"
+tool = "sknetwork"
+class = "oracle_bug"
+group = "O31"
+against = ["definition", "networkx", "graphblas", "rustworkx"]
+# scores that add to 1: the residue, scaled to sum 1, against the vector
+# two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do
+within = {abs = 1.0}
+cause = "few_scores_above_zero"
+what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few authority scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"
+
+# A convention until 24 December 2026, hence the group; fuzz.md, C12.
+[[key]]
+entry = "ged_labels"
+tool = "networkx"
+class = "oracle_bug"
+group = "C12"
+against = ["definition"]
+within = {peak = 1.2}
+cause = "loops_matched_with_edges"
+what = "NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost (F003), with labels as without: two graphs that are not isomorphic get the distance 0, where the definition counts deleting the loop and inserting the edge"
+
+# Found when igraph's (Python) scripts of the areas joined the fuzz lane; fuzz.md, O40 and O32.
+[[key]]
+entry = "gt_plfit_distance"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O40"
+against = ["definition", "powerlaw"]
+# the largest gap is 1 at most; the cause computes both sides
+within = {abs = 0.5}
+cause = "gap_below_the_degrees"
+what = "igraph measures the Kolmogorov-Smirnov distance of a power-law fit only just below each observed degree and misses the gap at the degree itself (F108): 97 nodes of degree 2 and 2 of degree 3 give 0.00095 where the distance is 0.00120"
+
+[[key]]
+entry = "gt_plfit_xmin"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O40"
+against = ["definition"]
+# igraph's own cut-off, exactly: `within` bounds only its distance from the definition's (26 for 99 on senate_month, 2 for 16
+# on 27 nodes)
+same_as = "definition/gt_plfit_xmin_as_igraph"
+within = {derived = "degree_span"}
+cause = "other_is_best_cutoff"
+what = "igraph's power_law_fit never tries the largest degree as a cut-off, nor the second largest where the third largest occurs once, and measures the gap only just below each degree (F108): for the degrees 1, 2, 3 it returns 1 (distance 0.2641) where its fit at 2 has 0.1941"
+
+[[key]]
+entry = "conn_k_components"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O32"
+against = ["definition", "networkx", "graphtool"]
+# the definition stops at 5,000 edges or 20 seconds; the cause proves each set igraph lacks by its node connectivity
+alone = ["networkx"]
+# a list of node sets has no size of difference
+within = {shape = true}
+cause = "blocks_not_maximal"
+what = "igraph's cohesive blocks are not always the maximal k-connected sets (F096): on m005_gnp_sparse of seed 20261226000 it gives a 2-block of 26 nodes and one of 4 (7, 17, 32, 42) where NetworkX's 2-component of 29 nodes holds both"
+
+# Found when the Boost driver joined the fuzz lane; fuzz.md, O33.
+[[key]]
+entry = "cr_mean_min"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = ["one_loop_all_cost", "other_is_least_mean"]
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+[[key]]
+entry = "cr_mean_max"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = ["one_loop_all_cost", "other_is_largest_mean"]
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+[[key]]
+entry = "cr_ratio_min"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = ["one_loop_all_cost", "other_is_least_ratio"]
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+[[key]]
+entry = "cr_ratio_max"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = ["one_loop_all_cost", "other_is_largest_ratio"]
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+[[key]]
+entry = "cr_mean_weighted_min"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = ["one_loop_all_weight", "other_is_least_mean_weight"]
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+[[key]]
+entry = "cr_mean_weighted_max"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = ["one_loop_all_weight", "other_is_largest_mean_weight"]
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+# Triaged from the hosted fuzz of seed 20261225000 (the case graph tree_minimal_branching--networkx--d28cd5fd).
+[[key]]
+entry = "cr_mean_weighted_min"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+# the tool has a number, the definition none
+within = {nonfinite = "other"}
+other = [nan]
+cause = "bound_for_no_least_mean"
+what = "On a network without a cycle Boost's search ends at its bound, the sum of |cost|, and tells that by a comparison with the bound less 1e-8; from a sum of about 1.3e8 on that is the same double, and the bound itself is returned for the mean (F450)"
+
+[[key]]
+entry = "cr_mean_weighted_max"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+# the tool has a number, the definition none
+within = {nonfinite = "other"}
+other = [nan]
+cause = "bound_for_no_largest_mean"
+what = "On a network without a cycle Boost's search ends at its bound, the sum of |cost| with its sign turned, and tells that by a comparison with the bound less 1e-8; from a sum of about 1.3e8 on that is the same double, and the bound itself is returned for the mean (F450)"
+
+# Found when the JGraphT driver joined the fuzz lane; fuzz.md, O34 and O35.
+[[key]]
+entry = "pagerank_weighted"
+tool = "jgrapht"
+class = "oracle_bug"
+group = "O34"
+cause = ["weightless_node", "other_is_pagerank_weighted"]
+# scores that sum to 1; the cause holds every score to the value the defect gives
+within = {abs = 1.0, nonfinite = "tool"}
+what = "JGraphT's PageRank divides 0 by 0 at a node whose edges all weigh 0 (F202): the nodes they lead to get NaN, and the others the scores of the first step"
+
+[[key]]
+entry = "pagerank_weighted"
+tool = "jgrapht"
+class = "oracle_bug"
+group = "O35"
+cause = ["loop_after_first_without_weight", "other_is_pagerank_weighted"]
+# scores that sum to 1; the cause holds every score to the value the defect gives
+within = {abs = 1.0, nonfinite = "tool"}
+what = "JGraphT's PageRank gives a node with a self-loop NaN on an undirected graph whose first node has no edge of positive weight (F203), and the others the scores of the first step"
+
+[[key]]
+entry = "pagerank_networkx"
+tool = "jgrapht"
+class = "oracle_bug"
+group = "O35"
+cause = ["loop_after_isolated_first", "other_is_pagerank"]
+# scores that sum to 1; the cause holds every score to the value the defect gives
+within = {abs = 1.0, nonfinite = "tool"}
+what = "JGraphT's PageRank gives a node with a self-loop NaN on an undirected graph whose first node is isolated (F203), and the others the scores of the first step"
+
+# From an enumeration of every digraph of 3 and 4 nodes; fuzz.md, O37.
+[[key]]
+entry = "cyc_simple"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O37"
+cause = ["cycle_entered_late", "cycles_left_out"]
+# a cycle that igraph invents is on no key
+within = {fewer = true}
+what = "python-igraph's simple_cycles leaves out cycles that a depth-first walk in the order of the node numbers meets first at another node than their smallest (F206)"
+
+[[key]]
+entry = "cyc_simple_bound4"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O37"
+cause = ["cycle_entered_late", "cycles_left_out_four"]
+# a cycle that igraph invents is on no key
+within = {fewer = true}
+what = "python-igraph's simple_cycles leaves out cycles that a depth-first walk in the order of the node numbers meets first at another node than their smallest (F206)"
+
+[[key]]
+entry = "cx_voterank"
+tool = "networkx"
+class = "oracle_bug"
+group = "O38"
+against = ["definition", "graphtool"]
+within = {labels = true}
+cause = "votes_of_rounding"
+what = "NetworkX elects nodes that have no vote, though its documentation returns only nodes with a positive number of votes: each elected neighbour takes 1 / <k> off a voting ability in double precision, 1 less 1/3 three times is 1.1e-16 and not 0, and a score of such rests counts as votes (F261): 9 nodes against 7 on a 12-node graph"
+
+[[key]]
+entry = "paths_goldberg_radzik_potential"
+tool = "networkx"
+class = "oracle_bug"
+group = "O39"
+against = ["definition", "graphtool"]
+when = ["loops"]
+# one mark in place of n distances
+within = {shape = true}
+cause = "negative_loop_unreached"
+what = "NetworkX's goldberg_radzik raises NetworkXUnbounded for a loop of negative length at a node the source does not reach, though its documentation says that a negative cycle outside the source's component is not detected (F004): 11 nodes, node 0 without an arc, a loop of -2 at node 5"
+
+# Triaged from the deep fuzz of seed 20261230626 (13 graphs against leidenalg); fuzz.md, O42.
+[[key]]
+entry = "leiden_seeds_cpm"
+tool = "networkx"
+class = "oracle_bug"
+group = "O42"
+against = ["leidenalg", "pyigraph"]
+# no more than that two divisions of n nodes have at most n - 1 groups more or less; the cause computes NetworkX's row
+# for every seed
+within = {derived = "group_number_span"}
+cause = "one_iteration_of_leiden"
+what = "NetworkX's leiden_communities makes one iteration of the method and cannot be asked for another (F251), where leidenalg and igraph iterate until nothing changes: its partitions leave nodes whose move gains, so the law of its CPM quality lies lower (on a cycle of 60 nodes the mean is 0.0049 below leidenalg's, Kolmogorov-Smirnov p 1.4e-52)"
+
+# Triaged from a round of seed 20270124777 (m005_gnp_sparse); fuzz.md, O42.
+[[key]]
+entry = "leiden_seeds_cpm"
+tool = "networkx"
+class = "oracle_bug"
+group = "O42"
+against = ["leidenalg", "pyigraph"]
+# as above: the cause computes NetworkX's row for every seed, and holds every row of the other side to the method's guarantees
+within = {derived = "group_number_span"}
+cause = "one_iteration_beside_stable"
+what = "As above (F251), where NetworkX's mean is not the lower one: on 23 nodes and 12 edges its one iteration stops 4 times of 200 at 0.5542, which a further iteration improves, 83 times at 0.5625 and 113 at 0.5708; python-igraph stops 140 times at 0.5625 and 60 at 0.5708, both stable"
+
+# Found by a full round of seed 20270102444 (s081_bipartite); fuzz.md, O42.
+[[key]]
+entry = "leiden_seeds"
+tool = "networkx"
+class = "oracle_bug"
+group = "O42"
+against = ["leidenalg", "networkit", "pyigraph"]
+# as for leiden_seeds_cpm: the cause computes NetworkX's row for every seed
+within = {derived = "group_number_span"}
+cause = "one_iteration_of_leiden_modularity"
+what = "As for leiden_seeds_cpm (F251), of the modularity: on 12 nodes and 21 edges of two modes leidenalg, NetworKit and python-igraph reach 0.21315 in every one of 200 seeds, and NetworkX, after its one iteration, in 142; its other 58 seeds stop at divisions that a further iteration improves"
+
+# Triaged from the deep fuzz of seed 20261230525 (m004_clique, weights from 1e-6 to 1e6); fuzz.md, O43.
+[[key]]
+entry = "cr_mean_weighted_min"
+tool = "boost"
+class = "oracle_bug"
+group = "O43"
+against = ["definition"]
+# the script writes NA for the infinity Boost returns
+within = {derived = "howard_slack", nonfinite = "tool"}
+cause = "least_mean_within_slack"
+what = "Boost's cycle mean by Howard's method changes an arc only for a gain of more than 0.005, its documented tolerance (F370), so it may end up to 0.005 above the least mean, whatever the scale of the weights: 0.004 where the least mean is 0.0025; where that slack reaches the sum of |cost| it says that there is no cycle (F201)"
+
+[[key]]
+entry = "cr_mean_weighted_max"
+tool = "boost"
+class = "oracle_bug"
+group = "O43"
+against = ["definition"]
+# the script writes NA for the infinity Boost returns
+within = {derived = "howard_slack", nonfinite = "tool"}
+cause = "largest_mean_within_slack"
+what = "Boost's cycle mean by Howard's method changes an arc only for a gain of more than 0.005, its documented tolerance (F370), so it may end up to 0.005 below the largest mean, whatever the scale of the weights"
+
+# Found by the check of igraph's distance (F108) on the powerlaw package; fuzz.md, O44.
+[[key]]
+entry = "gt_plfit_distance"
+tool = "powerlaw"
+class = "oracle_bug"
+group = "O44"
+against = ["definition", "pyigraph"]
+# the largest gap is 1 at most; the cause computes both sides
+within = {abs = 0.5}
+cause = "gap_below_the_points"
+what = "The powerlaw package measures the Kolmogorov-Smirnov distance of a fit only just below each data point and misses the gap at the point itself (F371): the degrees 2 (four times), 3 and 4 give 0.0478 where the distance is 0.0635"
+
+[[key]]
+entry = "gt_plfit_xmin_bounded"
+tool = "powerlaw"
+class = "oracle_bug"
+group = "O44"
+against = ["definition"]
+# both cut-offs are computed; each is one of the degrees
+within = {derived = "degree_span"}
+cause = "cutoff_by_gap_below"
+what = "The powerlaw package measures the Kolmogorov-Smirnov distance of a fit only just below each data point (F371), so its search can take another cut-off: 4 (its D 0.1405, the distance 0.1659) for 3 (0.1406) on 49 degrees of which 41 are 1 to 6 and eight 18 to 27"
+
+# Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, O45.
+[[key]]
+entry = "closeness_weighted_strength"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one_strength"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): an arc of strength 1e16 has the length 1e-16, its distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "closeness_weighted_strength"
+tool = "igraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one_strength"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): an arc of strength 1e16 has the length 1e-16, its distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "closeness_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "networkit", "jgrapht", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "closeness_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "networkit", "jgrapht", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "harmonic_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "networkx", "centiserve", "networkit", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "harmonic_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the harmonic centrality infinite, where it is 1e16"
+
+[[key]]
+entry = "harmonic_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "networkx", "centiserve", "networkit", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "harmonic_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the harmonic centrality infinite, where it is 1e16"
+
+# Found when m001_path of seed 20261225000 was settled; fuzz.md, O46.
+[[key]]
+entry = "betweenness_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "networkit", "bctpy", "jgrapht", "boost", "bct", "graphtool"]
+outside = true
+# twice the largest of 12,000 results on 3,000 random networks, 1.16 at a node and 0.67 at an edge
+within = {pairs = 2.4}
+cause = "lengths_tied"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "betweenness_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "networkit", "bctpy", "jgrapht", "boost", "bct", "graphtool"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "bcapprox_all_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["networkx"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "cx_bc_subset_nx_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+# NetworkX halves an undirected network too, which its declared reading says; on a digraph it gives the definition's value
+against = ["definition", "networkx"]
+outside = true
+# twice the largest of 1,500 random networks, 0.275: the halving of an undirected network, which the manifest declares, and a tie
+within = {pairs = 0.6}
+cause = "lengths_tied_subset"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): on a complete network of 137 nodes with lengths from 1e-6 to 1e6 (m004_clique of seed 20270116888) two short routes tie that are not equally long, and 7 nodes of 137 are off half the sum by at most 0.25"
+
+# Hosted fuzz of seed 20261226000, case-betweenness_weighted--pyigraph--6cc95a6c.
+[[key]]
+entry = "cx_bc_sampled_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool"]
+# twice the largest of 674 disagreements on 4,000 random networks, 0.18
+within = {abs = 0.36}
+cause = "lengths_tied_sampled"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100), so two short routes tie that are not equally long: on the 4 nodes 0-1, 1-3, 0-2 of length 5e-6 and 2-3 of 5.0001e-6 the routes from 0 to 3 are 1e-5 and 1.00001e-5 long, igraph takes both, and every node gets 1/6 where 1/3 is due at nodes 0 and 1 and 0 at the others"
+
+[[key]]
+entry = "betweenness_networkx_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["networkx"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "betweenness_weighted_strength"
+tool = "igraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool", "tnet"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied_strength"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "betweenness_weighted_strength"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool", "tnet"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied_strength"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "betweenness_weighted_strength"
+tool = "tnet"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool", "igraph", "pyigraph"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied_strength"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it (tnet computes with igraph)"
+
+[[key]]
+entry = "edge_betweenness_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool"]
+outside = true
+within = {pairs = 1.4}
+cause = "lengths_tied_edges"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "edge_betweenness_weighted_strength"
+tool = "igraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool"]
+outside = true
+within = {pairs = 1.4}
+cause = "lengths_tied_edges_strength"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+# Found in the same run; fuzz.md, O47.
+[[key]]
+entry = "dm_center_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O47"
+against = ["definition", "networkx"]
+within = {labels = true}
+cause = "least_within_epsilon"
+what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
+
+[[key]]
+entry = "dm_periphery_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O47"
+against = ["definition", "networkx"]
+within = {labels = true}
+cause = "largest_within_epsilon"
+what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
+
+[[key]]
+entry = "dm_center_reachable_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O47"
+against = ["definition", "pyigraph"]
+within = {labels = true}
+cause = "least_within_epsilon"
+what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
+
+[[key]]
+entry = "dm_periphery_reachable_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O47"
+against = ["definition", "pyigraph"]
+within = {labels = true}
+cause = "largest_within_epsilon"
+what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
+
+# Found in the same run; fuzz.md, O48.
+[[key]]
+entry = "optimal_modularity_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O48"
+against = ["definition"]
+within = {abs = 1e-7}
+cause = "near_best_partition"
+what = "igraph finds the best partition with an integer program solved to 1e-7 of its objective: on 4 nodes with weights from 4.6e-6 to 1e5 the best partition is the one group (modularity 0) and igraph returns another whose modularity is 2.2e-11 less"
+
+# Found in the same run; fuzz.md, O49.
+[[key]]
+entry = "katz_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O49"
+against = ["definition", "rustworkx", "graphtool", "graphblas"]
+within = {derived = "katz_digits_050"}
+cause = "katz_eliminated_050"
+what = "Weights over many orders of magnitude: NetworkX solves the linear system by elimination in double precision, which keeps the digits of the largest elements and not those of small ones beside them: on an acyclic digraph of 108 nodes with weights up to 8.9e5 a node has 3.1e-7 where the sum over the walks is 2.5e-7"
+
+[[key]]
+entry = "katz_alpha_080_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O49"
+against = ["definition", "graphtool"]
+within = {derived = "katz_digits_080"}
+cause = "katz_eliminated_080"
+what = "Weights over many orders of magnitude: NetworkX solves the linear system by elimination in double precision, which keeps the digits of the largest elements and not those of small ones beside them: on an acyclic digraph of 108 nodes with weights up to 8.9e5 a node has 3.1e-7 where the sum over the walks is 2.5e-7"
+
+[[key]]
+entry = "cx_trophic_levels_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O49"
+against = ["definition"]
+within = {derived = "trophic_digits"}
+cause = "other_is_trophic_levels"
+what = "Weights over many orders of magnitude: NetworkX inverts I - P in double precision, P the diet shares; where a group of nodes takes nearly everything from itself the matrix is close to singular (levels up to 5.7e8 on 131 nodes) and the levels are off by 1e-8 of their size"
+
+[[key]]
+entry = "cx_kemeny_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "graphtool"]
+within = {derived = "kemeny_digits"}
+cause = "other_is_kemeny"
+what = "Weights over many orders of magnitude: Kemeny's constant sums 1 / (1 - lambda) over the eigenvalues of the walk, and one within 1e-11 of 1 has lost the digits of the difference in double precision (F191)"
+
+[[key]]
+entry = "cx_kemeny_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "kemeny_grounded_digits"}
+cause = "other_is_kemeny"
+what = "Weights over many orders of magnitude: graph-tool takes Kemeny's constant as the difference of two sums over the inverse of the Laplacian without its first node, as documented; where that node hangs on light edges both are far larger than the constant and their digits are lost (F191; bound: fuzz/causes.py kemeny_grounded_digits)"
+
+[[key]]
+entry = "cx_kemeny_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+when = ["loops"]
+reading = "definition/cx_kemeny_weighted_as_graphtool"
+cause = "other_is_kemeny"
+within = {derived = "kemeny_grounded_digits"}
+what = "As the key above, on a network with self-loops, which graph-tool counts twice in the degrees: its error is held to its own reading"
+
+[[key]]
+entry = "information_centrality_weighted"
+tool = "sna"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "information_digits"}
+cause = "other_is_information_centrality"
+what = "Weights over many orders of magnitude: sna's double-precision inverse loses the digits the matrix's condition number takes, as NetworkX's does (F191)"
+
+# Hosted fuzz of seed 20261226000, m007_gnm.
+[[key]]
+entry = "information_centrality_weighted"
+tool = "sna"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+when = ["disconnected"]
+reading = "definition/information_centrality_weighted_as_sna"
+within = {derived = "information_digits"}
+cause = "other_is_information_centrality"
+what = "As the key above on a network with isolates, by whose number sna divides as well: its error is held to its own reading"
+
+# Both sides at fault, each by its own rounding (O9 above names one of them).
+[[key]]
+entry = "cx_cbc"
+tool = "*"
+class = "oracle_bug"
+group = "O9"
+against = ["centiserve", "graphtool", "networkx"]
+outside = true
+within = {derived = "communicability_rounding", nonfinite = "any"}
+what = "Communicability betweenness from two matrix exponentials in double precision, as for either tool against the definition: both divide one rounding error by another"
+
+# Triaged from the deep fuzz of seed 20261231131 (s026_gnm); fuzz.md, O51.
+[[key]]
+entry = "cyc_chordless"
+tool = "networkx"
+class = "oracle_bug"
+group = "O51"
+when = ["multi_edges"]
+within = {shape = true}
+cause = "chord_beside_start"
+what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"
+
+# As above.
+[[key]]
+entry = "cyc_chordless_bound5"
+tool = "networkx"
+class = "oracle_bug"
+group = "O51"
+when = ["multi_edges"]
+within = {shape = true}
+cause = "chord_beside_start_five"
+what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"
+
+# As above.
+[[key]]
+entry = "cyc_chordless_digest"
+tool = "networkx"
+class = "oracle_bug"
+group = "O51"
+when = ["multi_edges"]
+within = {labels = true}
+cause = "chord_beside_start_digest"
+what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"
+
+# As above.
+[[key]]
+entry = "cyc_chordless_bound5_digest"
+tool = "networkx"
+class = "oracle_bug"
+group = "O51"
+when = ["multi_edges"]
+within = {labels = true}
+cause = "chord_beside_start_digest_five"
+what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"
+
+# Triaged from the hosted fuzz of seed 20261225000; fuzz.md, O7.
+[[key]]
+entry = "betweenness_weighted"
+tool = "boost"
+class = "oracle_bug"
+group = "O7"
+against = ["definition", "networkx", "igraph", "pyigraph", "networkit", "bctpy", "jgrapht", "bct", "graphtool"]
+when = ["zero_weights"]
+# as far as the two counts lie apart on the graph, both computed
+within = {derived = "zero_length_paths_through"}
+cause = "zero_length_edges_one_way"
+what = "Boost's Dijkstra search hands an edge to the count only while its far end is not settled, so of two nodes joined by an edge of length 0 the one settled first misses the paths that come by the other: 0.5, 0.25 and 0 on a triangle with one length 0 and two of 1, whose nodes 0 and 1 are alike and lie on half of the shortest paths of one pair each (F451)"
+
+# Triaged from the hosted fuzz of seed 20261225000 (m009_sbm, m011_bipartite, m000_isolates); fuzz.md, O60.
+[[key]]
+entry = "walktrap_merges"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "new_group_passed_over"
+what = "igraph's Walktrap passes over the pair of the smallest delta sigma where it holds a group made by a merge (F010), on any network and without a tie: the merges are held to that, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_cut2"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "two_groups_of_another_run"
+what = "As for walktrap_merges (F010), the merges cut at two groups: held to two groups that ties hold together and that keep the merges which no choice of igraph's can change"
+
+[[key]]
+entry = "walktrap_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {abs = 0.067}
+cause = "best_level_of_another_run"
+what = "As for walktrap_merges (F010), with weights: the largest modularity along another run of merges, 0.0599 for 0.0607 on a network of 108 nodes; it was at most 0.034 away on 1,776 random weighted graphs of 8 to 120 nodes and is 0.0666 away on the karate club, and may be higher or lower"
+
+# Found when igraph's answers were held to a run of the published method with ties broken in any way; fuzz.md, O60.
+[[key]]
+entry = "walktrap"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {derived = "walktrap_span"}
+cause = "pair_at_its_old_place"
+unjudged = "queue_not_searched_out_plain"
+what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): the largest modularity along such a run, on six nodes and six ties 0 where every run of the published rule reaches 0.111. The answer is held to such a run, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_steps2"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {derived = "walktrap_span"}
+cause = "pair_at_its_old_place_two_steps"
+unjudged = "queue_not_searched_out_two_steps"
+what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): as for walktrap, with walks of two steps. The answer is held to such a run, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {derived = "walktrap_span"}
+cause = "pair_at_its_old_place_weighted"
+unjudged = "queue_not_searched_out"
+what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): as for walktrap, with weights: 0.0316 for 0.0292 on 127 nodes. The answer is held to such a run, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_membership"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "pair_at_its_old_place_groups"
+what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): the groups of the best level of such a run. The answer is held to such a run, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_membership"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "groups_of_another_run"
+what = "As for walktrap_merges (F010), on a network too large to search for the run that igraph made (252 nodes): the groups are held to what the best level of every such run has"
+
+[[key]]
+entry = "walktrap_cut2"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "pair_at_its_old_place_two_groups"
+what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): the two groups that such a run leaves last. The answer is held to such a run, and the definition's to the published rule"
+
+# Found when the vectors were held to the leading eigenspace; fuzz.md, O61.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O61"
+against = ["definition", "graphtool"]
+when = ["directed"]
+within = {abs = 2.0}
+gives = [0]
+cause = ["only_zero_ties_close_cycles", "other_is_leading_vector_weighted"]
+what = "igraph gives 0 at every node of a directed network whose ties of weight above 0 form no cycle while one of weight 0 closes one (F113); without that tie, which changes nothing in the matrix, it gives an eigenvector of the eigenvalue 0, as graph-tool does"
+
+[[key]]
+entry = "eigenvector_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O61"
+against = ["definition", "graphtool"]
+when = ["directed"]
+within = {abs = 2.0}
+gives = [0]
+cause = ["only_zero_ties_close_cycles", "other_is_leading_vector_weighted"]
+what = "As for igraph: 0 at both nodes for the ties 0 -> 1 of weight 1 and 1 -> 0 of weight 0 (F113)"
+
+# Found by a round of seed 20270118111 (m002_cycle); fuzz.md, O62.
+[[key]]
+entry = "eigenvector_weighted_networkx"
+tool = "networkx"
+class = "oracle_bug"
+group = "O62"
+against = ["definition", "graphblas", "rustworkx", "graphtool"]
+# two vectors of length 1; the causes hold both of them
+within = {abs = 2.0}
+cause = ["tool_of_a_matrix_within_rounding", "other_is_perron_in_digits"]
+what = "NetworkX's eigenvector_centrality_numpy asks ARPACK for the eigenvalue of largest real part, and on a digraph whose matrix is far from normal double precision does not hold it (F456): on a ring of 102 arcs with weights from 1.2e-6 to 9.8e5 the leading eigenvalue is 1.678 (the geometric mean of the weights), and ARPACK returns vectors of 7.5 to 10.5, another from call to call, each right for a matrix within 2e-16 of the size of this one. Node 2 has 1.5914607e-6 in 100 digits, as graphblas-algorithms and rustworkx have it to 6e-12, whose iteration adds positive numbers only, and NetworkX 0.0113 to 0.0201"
+
+# Hosted fuzz of seed 20261226000; fuzz.md, O63.
+[[key]]
+entry = "leading_eigen_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O63"
+against = ["definition"]
+# the modularity that a division left undone is short of; the cause computes both sides
+within = {abs = 1.0}
+cause = "small_eigenvalue_left_whole_weighted"
+what = "cluster_leading_eigen divides a community from a leading eigenvalue of 1e-8 on, whatever the scale of the weights (F457): two triangles joined by one edge are two communities with every weight 1e-8 and one, of modularity 0, with every weight 1e-9"
+
+# A round of seed 20270120333 (s060_gnm); fuzz.md, O64.
+[[key]]
+entry = "grpcl_greedy"
+tool = "networkit"
+class = "oracle_bug"
+group = "O64"
+against = ["definition"]
+within = {labels = true}
+cause = "first_node_of_a_lower_bound"
+what = "GroupCloseness takes a lower bound of a node's distance sum for the sum (F170): on 11 nodes and 15 edges it starts from node 2, whose distances add up to 18, where node 3's add up to 16"
+
+# A round of seed 20270120333 (s032_messy); fuzz.md, O65.
+[[key]]
+entry = "leiden_cpm_quality"
+tool = "leidenalg"
+class = "oracle_bug"
+group = "O65"
+against = ["igraph", "networkx"]
+when = ["loops"]
+# the quality is a share of the ties; the cause computes both sides
+within = {abs = 1.0}
+cause = "move_short_of_the_loops"
+what = "leidenalg takes 2 (k - 1) too much off the gain of moving a node with k > 1 self-loops, so it leaves the node where it is (F459): two nodes with four and two loops and one tie stay apart at 0.842857 where one group has 0.971429"
+
+# A round of seed 20270121444 (m007_gnm); fuzz.md, O66.
+[[key]]
+entry = "eig_normalized_embedding"
+tool = "sknetwork"
+class = "oracle_bug"
+group = "O66"
+against = ["definition"]
+when = ["disconnected"]
+# an eigenvalue of up to 2 for a 0, a flag of 1 for 0, and a vector where the definition has none; the cause computes all of them
+within = {abs = 2.0, nonfinite = "any"}
+cause = "copies_of_zero_missed"
+what = "Spectral leaves out copies of the eigenvalue 0 on a network of several parts (F460): on 63 nodes in three parts it gives 0.12584 and 0.13481 for the second and third eigenvalue, which are both 0"

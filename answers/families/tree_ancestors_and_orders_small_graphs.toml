@@ -1,0 +1,212 @@
+# Known answers: lowest common ancestors in a breadth-first tree, and every topological order.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "tree_ancestors_and_orders_small_graphs"
+title = "Lowest common ancestors and all topological orders on small networks"
+area = "trees"
+measure = "lowest common ancestors in the breadth-first tree from node 0; the topological orders of the network of arcs from the smaller to the larger node"
+covers = ["paths and stars, which are trees: the answer does not depend on how the tree is built",
+          "networks of one topological order, where the sequence does not depend on the search",
+          "one network of ten orders, in the sequence of the published algorithm"]
+source = """Knuth and Szwarcfiter (1974), A structured program to generate all topological sorting arrangements, Information
+Processing Letters 2, for the sequence; Aho, Hopcroft and Ullman (1976), On finding lowest common ancestors in
+trees, SIAM Journal on Computing 5, for the ancestor. No published worked example covers these networks; the
+values are worked here."""
+method = """The tree is written down from the distances from 0; the ancestor of a pair is the last node common to the two
+root paths. The orders of an acyclic network are found from its arcs; where there is more than one, the
+published algorithm is followed step by step with its queue."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "dag_tree_lca"
+derivation = """The path is a tree with root 0; the root path of v is 0, ..., v. The last node common to those of u and v is the
+smaller. Pairs u <= v, u first."""
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "1", "1", "1", "1", "1", "1", "1", "1", "1", "2", "2",
+         "2", "2", "2", "2", "2", "2", "3", "3", "3", "3", "3", "3", "3", "4", "4", "4", "4", "4", "4", "5", "5",
+         "5", "5", "5", "6", "6", "6", "6", "7", "7", "7", "8", "8", "9"]
+[[case.plant]]
+why = "the parent of the smaller node where the two differ"
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "1", "0", "0", "0", "0", "0", "0", "0", "0", "2", "1",
+         "1", "1", "1", "1", "1", "1", "3", "2", "2", "2", "2", "2", "2", "4", "3", "3", "3", "3", "3", "5", "4",
+         "4", "4", "4", "6", "5", "5", "5", "7", "6", "6", "8", "7", "9"]
+[[case.plant]]
+why = "the root for every pair of two nodes"
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "1", "0", "0", "0", "0", "0", "0", "0", "0", "2", "0",
+         "0", "0", "0", "0", "0", "0", "3", "0", "0", "0", "0", "0", "0", "4", "0", "0", "0", "0", "0", "5", "0",
+         "0", "0", "0", "6", "0", "0", "0", "7", "0", "0", "8", "0", "9"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "dag_tree_lca"
+derivation = """The star is a tree with root 0, all others its children: two leaves meet at 0; a node with itself at itself."""
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "1", "0", "0", "0", "0", "0", "0", "2", "0", "0", "0", "0", "0",
+         "3", "0", "0", "0", "0", "4", "0", "0", "0", "5", "0", "0", "6", "0", "7"]
+[[case.plant]]
+why = "the smaller node"
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "1", "1", "1", "1", "1", "1", "1", "2", "2", "2", "2", "2", "2",
+         "3", "3", "3", "3", "3", "4", "4", "4", "4", "5", "5", "5", "6", "6", "7"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "dag_tree_lca"
+derivation = """All nodes are neighbours of the root, so the breadth-first tree is the star: 0 for two nodes, the node itself
+for a pair of one."""
+value = ["0", "0", "0", "0", "0", "0", "1", "0", "0", "0", "0", "2", "0", "0", "0", "3", "0", "0", "4", "0", "5"]
+[[case.plant]]
+why = "the smaller node"
+value = ["0", "0", "0", "0", "0", "0", "1", "1", "1", "1", "1", "2", "2", "2", "2", "3", "3", "3", "4", "4", "5"]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "dag_tree_lca"
+derivation = """As in the complete network: the breadth-first tree is the star around 0."""
+value = ["0", "0", "0", "0", "0", "1", "0", "0", "0", "2", "0", "0", "3", "0", "4"]
+[[case.plant]]
+why = "the smaller node"
+value = ["0", "0", "0", "0", "0", "1", "1", "1", "1", "2", "2", "2", "3", "3", "4"]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "dag_tree_lca"
+derivation = """Direction ignored, a ring. The breadth-first tree from 0 has the branches 0-1-2-3 and 0-6-5-4 (no node is as
+near by both sides). On one branch the node nearer to 0 is the ancestor: the smaller of 1, 2, 3, the larger of
+4, 5, 6. Nodes of different branches meet at 0."""
+value = ["0", "0", "0", "0", "0", "0", "0", "1", "1", "1", "0", "0", "0", "2", "2", "0", "0", "0", "3", "0", "0",
+         "0", "4", "5", "6", "5", "6", "6"]
+[[case.plant]]
+why = "the arcs followed: one branch 0, 1, ..., 6"
+value = ["0", "0", "0", "0", "0", "0", "0", "1", "1", "1", "1", "1", "1", "2", "2", "2", "2", "2", "3", "3", "3",
+         "3", "4", "4", "4", "5", "5", "6"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "dag_tree_lca"
+derivation = """Only 0, 1, 2 are reached from 0; 1 and 2 are its children. Pairs 00, 01, 02, 11, 12, 22."""
+value = ["0", "0", "0", "1", "0", "2"]
+[[case.plant]]
+why = "the smaller node"
+value = ["0", "0", "0", "1", "1", "2"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "dag_tree_lca"
+derivation = """1 is the child of 0: pairs 00, 01, 11."""
+value = ["0", "0", "1"]
+[[case.plant]]
+why = "the larger node"
+value = ["0", "1", "1"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "dag_tree_lca"
+derivation = """One node."""
+value = ["0"]
+[[case.plant]]
+why = "none"
+value = ["1"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "dag_tree_lca"
+derivation = """Only node 0 is reached."""
+value = ["0"]
+[[case.plant]]
+why = "none"
+value = ["1"]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "dag_all_topological"
+derivation = """Arcs i to i + 1: each node must precede the next, one order."""
+value = [["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]]
+[[case.plant]]
+why = "the reverse"
+value = [["9", "8", "7", "6", "5", "4", "3", "2", "1", "0"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "dag_all_topological"
+derivation = """An arc from every node to every larger one: one order."""
+value = [["0", "1", "2", "3", "4", "5"]]
+[[case.plant]]
+why = "the reverse"
+value = [["5", "4", "3", "2", "1", "0"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "dag_all_topological"
+derivation = """The arcs from the smaller to the larger node are kept: one order."""
+value = [["0", "1", "2", "3", "4"]]
+[[case.plant]]
+why = "the reverse"
+value = [["4", "3", "2", "1", "0"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "dag_all_topological"
+derivation = """The arcs from the smaller to the larger node are 0 to 1, ..., 5 to 6 (6 to 0 is not one): one order."""
+value = [["0", "1", "2", "3", "4", "5", "6"]]
+[[case.plant]]
+why = "the order that starts after the arc left out"
+value = [["6", "0", "1", "2", "3", "4", "5"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "dag_all_topological"
+derivation = """One arc: one order."""
+value = [["0", "1"]]
+[[case.plant]]
+why = "the reverse"
+value = [["1", "0"]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "dag_all_topological"
+derivation = """One node, one order."""
+value = [["0"]]
+[[case.plant]]
+why = "another node"
+value = [["1"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "dag_all_topological"
+derivation = """The arcs from the smaller to the larger node: 0-1, 0-2, 1-2 and 3-4. The orders are the interleavings of 0, 1, 2
+and 3, 4: 5!/(3! 2!) = 10. Knuth and Szwarcfiter keep the free nodes in a queue (0, 3 at the start), take the
+last, put the nodes it frees at the end, and on the way back move it to the front. From (0, 3): 3 frees 4; 4,
+then 0, 1, 2: 3 4 0 1 2. Back: 4 to the front, (4, 0): 0 frees 1, (4, 1): 1 frees 2, (4, 2): 3 0 1 2 4, then 3 0
+1 4 2; back to (1, 4): 3 0 4 1 2. Back to the start with 3 at the front, (3, 0): 0 frees 1, (3, 1): 1 frees 2,
+(3, 2): 2, 3, 4: 0 1 2 3 4; (2, 3): 3 frees 4, (2, 4): 0 1 3 4 2, 0 1 3 2 4; back to (1, 3): 3 frees 4, (1, 4):
+0 3 4 1 2; (4, 1): 1 frees 2, (4, 2): 0 3 1 2 4, 0 3 1 4 2."""
+value = [["3", "4", "0", "1", "2"], ["3", "0", "1", "2", "4"], ["3", "0", "1", "4", "2"], ["3", "0", "4", "1", "2"],
+         ["0", "1", "2", "3", "4"], ["0", "1", "3", "4", "2"], ["0", "1", "3", "2", "4"], ["0", "3", "4", "1", "2"],
+         ["0", "3", "1", "2", "4"], ["0", "3", "1", "4", "2"]]
+[[case.plant]]
+why = "one order missed"
+value = [["3", "4", "0", "1", "2"], ["3", "0", "1", "2", "4"], ["3", "0", "1", "4", "2"], ["3", "0", "4", "1", "2"],
+         ["0", "1", "2", "3", "4"], ["0", "1", "3", "4", "2"], ["0", "1", "3", "2", "4"], ["0", "3", "4", "1", "2"],
+         ["0", "3", "1", "2", "4"]]
+[[case.plant]]
+why = "the ten orders in lexicographic order"
+value = [["0", "1", "2", "3", "4"], ["0", "1", "3", "2", "4"], ["0", "1", "3", "4", "2"], ["0", "3", "1", "2", "4"],
+         ["0", "3", "1", "4", "2"], ["0", "3", "4", "1", "2"], ["3", "0", "1", "2", "4"], ["3", "0", "1", "4", "2"],
+         ["3", "0", "4", "1", "2"], ["3", "4", "0", "1", "2"]]

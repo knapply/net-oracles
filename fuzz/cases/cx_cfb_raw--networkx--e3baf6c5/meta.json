@@ -1,0 +1,15 @@
+{
+  "n": 41,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "loops",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case cx_cfb_raw--networkx--e3baf6c5"
+}

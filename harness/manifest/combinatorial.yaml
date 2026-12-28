@@ -1,8 +1,8 @@
 # Combinatorial measures of NetworkX's clique module (and, as they are
 # added, colouring, covering, dominating sets, chordal graphs, planarity,
 # tournaments, and related modules), as NetworkX 3.7 defines them.
-# Format: see ../README.md; runners, inputs, and encodings in
-# the candidate's adapter. Candidate and oracles read the simple graph a
+# Format: see ../../README.md; runners, inputs, and encodings in
+# a candidate's adapter. Every tool reads the simple graph a
 # fixture denotes (nodes 0..n - 1, the edges in file order, self-loops
 # dropped); the Python package tests multigraphs and self-loops against
 # NetworkX directly. Cliques: Bron and Kerbosch (1973), `bron1973algorithm`;
@@ -46,18 +46,32 @@ max_weight_clique_nodes:
   oracles:
     networkx:
       call: "nx.max_weight_clique(G)[0] (members in the order NetworkX's branch and bound adds them)"
+      expect: [{property: max_weight_clique_valid}]
+      differs_on: [gnp_und_sparse, kite, path10, real_small_activsg200, real_small_senate_month,
+        star8]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. What changes is the clique itself
+        (another clique of the same weight). max_weight_clique checks the weight of a
+        candidate's clique and that it is a clique. The renamings keep every node's weight
+        ((7 v) mod 5 - 1).
 
-# Maximal cliques in NetworkX's exact order (Tomita, Tanaka and Takahashi
-# 2006, `tomita2006worst`, as NetworkX iterates its Python sets; fixture
-# labels are integers, whose hash is the value).
+# Maximal cliques, once from each of NetworkX's two functions (Tomita, Tanaka and Takahashi 2006,
+# `tomita2006worst`). The list of cliques is unique on every network; the order in which they come out
+# follows NetworkX's sets and is not part of the answer.
 nx_cliques_order:
   params: {fn: nx_cliques_order}
   applies_to: undirected
+  compare: sets
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (the order of the cliques and of their members follows NetworkX's sets)"
-      undefined_when: [directed, undirected]
-      undefined_reason: the order is defined by NetworkX's iteration over Python sets; the cliques themselves are checked by the other clique measures
+      call: "the maximal cliques of the simple graph by Bron and Kerbosch's (1973) enumeration, each twice"
     networkx:
-      call: "list(nx.find_cliques(G)) then list(nx.find_cliques_recursive(G)), each clique in order"
+      call: "list(nx.find_cliques(G)) then list(nx.find_cliques_recursive(G)), the cliques compared in any order"

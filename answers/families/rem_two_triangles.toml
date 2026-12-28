@@ -41,7 +41,7 @@ At the event at time t the history is every event before t (the event itself is 
 x(i, j) is the number of past events i -> j (weighted by decay where stated). Each event writes
 one line: the statistic of its own dyad, the sum of the statistic over the 42 dyads, and the sum
 of its squares. Event 1 has an empty history, so every statistic is 0 there."""
-verified_by = ["counted by hand from the event table; compared with the definition oracle's goldens"]
+verified_by = ["counted by hand from the event table; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

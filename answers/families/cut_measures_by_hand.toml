@@ -1,0 +1,114 @@
+# Known answers: cuts between the nodes of even index and the rest on networks small enough, or with
+# weights equal enough, to work by hand. Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "cut_measures_by_hand"
+title = "Cut measures without edges, on one arc, and the weighted mixing expansion"
+area = "cut_measures"
+measure = "cut size, volumes, normalized cut, conductance, edge, mixing, node and boundary expansion of S = the nodes of even index against T"
+covers = ["quotients by a volume, a set or a number of edges that is 0", "volume by outgoing arcs on a directed network",
+          "the weighted mixing expansion over twice the total weight"]
+source = """Definitions: harness/manifest/cut_measures.yaml, cut_measures and mixing_expansion_weighted
+(Shi and Malik, normalized cuts; Hoory, Linial and Wigderson, expansion). No published worked example
+covers these networks; the values are worked here from the definitions."""
+method = """An edge is cut when one end is in S and the other in T. With T the rest, that is an edge between
+an even and an odd index. The quotients are written out with their numerator and denominator: x / 0 is
+an infinity for x > 0 and no number for x = 0."""
+verified_by = ["worked by hand from the edge lists; compared with the definition oracle"]
+signed_by = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cut_measures"
+derivation = """5 nodes, no edge; S = {0, 2, 4}, T = {1, 3}. Cut and both volumes are 0. Normalized cut 0/0 + 0/0,
+conductance 0/0 and mixing expansion 0/(2 * 0) are no numbers; edge expansion 0/min(3, 2) = 0; S has no
+neighbours, so node expansion 0/3 and boundary expansion 0/3 are 0."""
+value = ["0", "0", "0", "nan", "nan", "0", "nan", "0", "0"]
+[[case.plant]]
+why = "0 written for every 0 / 0"
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "cut_measures"
+derivation = """one arc 0 -> 1; S = {0}, T = {1}. The arc is cut: 1. Volume counts outgoing arcs: 1 for S, 0 for T.
+Normalized cut 1/1 + 1/0 and conductance 1/min(1, 0) are infinite; edge expansion 1/min(1, 1) = 1; mixing
+expansion 1/(2 * 1) = 1/2; S has the neighbour 1, outside S: node and boundary expansion 1/1 = 1."""
+value = ["1", "1", "0", "inf", "inf", "1", "1/2", "1", "1"]
+[[case.plant]]
+why = "volume by both ends, the arc read as an edge"
+value = ["1", "1", "1", "2", "1", "1", "1/2", "1", "1"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cut_measures"
+derivation = """one node, no edge; S = {0}, T (the odd nodes) has no node. Cut and volumes are 0; normalized cut, conductance,
+edge expansion 0/min(1, 0) and mixing expansion 0/(2 * 0) are no numbers; node and boundary expansion are 0/1 = 0."""
+value = ["0", "0", "0", "nan", "nan", "nan", "nan", "0", "0"]
+[[case.plant]]
+why = "edge expansion by the size of S alone, 0 / 1"
+value = ["0", "0", "0", "nan", "nan", "0", "nan", "0", "0"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cut_measures_overlap"
+derivation = """5 nodes, no edge; S = {0, 2, 4}, T = {1, 4}. Cut and both volumes are 0. Normalized cut 0/0 + 0/0,
+conductance 0/0 and mixing expansion 0/(2 * 0) are no numbers; edge expansion 0/min(3, 2) = 0; S has no
+neighbours, so node expansion 0/3 and boundary expansion 0/3 are 0."""
+value = ["0", "0", "0", "nan", "nan", "0", "nan", "0", "0"]
+[[case.plant]]
+why = "0 written for every 0 / 0"
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "cut_measures_overlap"
+derivation = """one arc 0 -> 1; S = {0}, T = {1}. The arc is cut: 1. Volume counts outgoing arcs: 1 for S, 0 for T.
+Normalized cut 1/1 + 1/0 and conductance 1/min(1, 0) are infinite; edge expansion 1/min(1, 1) = 1; mixing
+expansion 1/(2 * 1) = 1/2; S has the neighbour 1, outside S: node and boundary expansion 1/1 = 1."""
+value = ["1", "1", "0", "inf", "inf", "1", "1/2", "1", "1"]
+[[case.plant]]
+why = "volume by both ends, the arc read as an edge"
+value = ["1", "1", "1", "2", "1", "1", "1/2", "1", "1"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cut_measures_overlap"
+derivation = """one node, no edge; S = {0}, T (the nodes v with v mod 3 = 1) has no node. Cut and volumes are 0; normalized cut, conductance,
+edge expansion 0/min(1, 0) and mixing expansion 0/(2 * 0) are no numbers; node and boundary expansion are 0/1 = 0."""
+value = ["0", "0", "0", "nan", "nan", "nan", "nan", "0", "0"]
+[[case.plant]]
+why = "edge expansion by the size of S alone, 0 / 1"
+value = ["0", "0", "0", "nan", "nan", "0", "nan", "0", "0"]
+
+[[case]]
+graph = "uniform_weights"
+graph_sha256 = "ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1"
+entry = "mixing_expansion_weighted"
+derivation = """40 nodes, 91 edges, every weight 5/2. Edges between an even and an odd index, by the end listed
+first: 0: 2, 1: 1, 2: 2, 3: 4, 4: 2, 5: 2, 6: 2, 7: 2, 8: 6, 9: 4, 10: 1, 11: 1, 12: 2, 13: 2, 16: 2, 17: 1, 18: 1, 19: 1, 20: 1,
+23: 3, 24: 1, 25: 1, 26: 1, 28: 1, 29: 1, 31: 1, 32: 2, 33: 1: together 51. The weight cancels: (51 * 5/2) / (2 * 91 * 5/2) = 51/182."""
+value = ["51/182"]
+[[case.plant]]
+why = "the weighted cut over twice the number of edges (NetworkX, F280): 51 * 5/2 / 182"
+value = ["255/364"]
+
+[[case]]
+graph = "twomode_weighted"
+graph_sha256 = "2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f"
+entry = "mixing_expansion_weighted"
+derivation = """15 nodes, 27 edges. Edges between an even and an odd index with their weights: 0-1: 1, 5-0: 2, 9-0: 4,
+2-3: 1, 6-3: 2, 9-4: 3, 7-10: 1, 10-11: 3, 1-14: 2, 5-14: 2, together 21. All 27 weights sum to 67. 21/(2 * 67) = 21/134."""
+value = ["21/134"]
+[[case.plant]]
+why = "the weighted cut over twice the number of edges (NetworkX, F280): 21 / 54"
+value = ["7/18"]
+[[case.plant]]
+why = "the share of cut edges without weights: 10 / 54"
+value = ["5/27"]

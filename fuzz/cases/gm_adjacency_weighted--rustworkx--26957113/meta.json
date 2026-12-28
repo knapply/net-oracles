@@ -1,0 +1,18 @@
+{
+  "n": 2,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "edge_case",
+    "integer_weights",
+    "loops",
+    "multi_edges",
+    "negative_weights",
+    "no_two_paths",
+    "onemode",
+    "two_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "fuzz small 20270109171 gnm"
+}

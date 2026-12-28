@@ -1,0 +1,60 @@
+# Known answers: edge lists of the Stanford collection read by hand.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "snap_text_reading"
+title = "Edge lists of the Stanford collection read by hand"
+area = "io_formats"
+measure = "io_snap (io_formats.yaml)"
+covers = ["comments, empty lines, tabs, CRLF line ends",
+          "a pair given in both orders",
+          "a loop",
+          "no edges"]
+source = """The header lines of the files of the Stanford Large Network Dataset Collection (snap.stanford.edu/data): `#
+FromNodeId ToNodeId`, and for undirected networks `Each unordered pair of nodes is saved once`. The entry reads
+every text as an undirected network, as NetworKit's reader does; a text whose header calls its lines arcs, (9),
+is a directed network to a reader that follows the header. The texts are those of
+harness/oracles/io_formats_cases.py."""
+method = """Each text is read line by line."""
+verified_by = ["read by hand from the texts"]
+signed_by = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "io_snap"
+derivation = """Nine texts; lines that begin with # are comments, every other line that is not empty is a pair of node numbers,
+parted by a tab or a space. (1) 0 1, 1 2: 3 nodes, 2 edges. (2) 3 1, 1 2, 3 2, 0 2: 4 nodes; 0-2, 1-2, 1-3, 2-3.
+(3) 0 1, 1 0: one pair, once. (4) 0 0: one node with a loop. (5) a comment alone: nothing. (6) 0 1, 0 1, 1 0:
+one pair, once. (7) 2 0, 0 1 with CRLF line ends: 0-1, 0-2. (8) 3 1, 2 3, an empty line, 1 2, 0 3: 0-3, 1-2,
+1-3, 2-3. (9) the comment `Directed graph`, 0 1, 1 2: 0-1, 1-2. Each is packed (directed, nodes, edges), then
+(from, to, has value, value) for each edge, sorted."""
+value = [["0", "3", "2"], ["0", "1", "0", "0"], ["1", "2", "0", "0"], ["0", "4", "4"], ["0", "2", "0", "0"],
+         ["1", "2", "0", "0"], ["1", "3", "0", "0"], ["2", "3", "0", "0"], ["0", "2", "1"], ["0", "1", "0", "0"],
+         ["0", "1", "1"], ["0", "0", "0", "0"], ["0", "0", "0"], ["0", "2", "1"], ["0", "1", "0", "0"],
+         ["0", "3", "2"], ["0", "1", "0", "0"], ["0", "2", "0", "0"], ["0", "4", "4"], ["0", "3", "0", "0"],
+         ["1", "2", "0", "0"], ["1", "3", "0", "0"], ["2", "3", "0", "0"], ["0", "3", "2"], ["0", "1", "0", "0"],
+         ["1", "2", "0", "0"]]
+[[case.plant]]
+why = "a pair given twice kept twice, (3) and (6)"
+value = [["0", "3", "2"], ["0", "1", "0", "0"], ["1", "2", "0", "0"], ["0", "4", "4"], ["0", "2", "0", "0"],
+         ["1", "2", "0", "0"], ["1", "3", "0", "0"], ["2", "3", "0", "0"], ["0", "2", "2"], ["0", "1", "0", "0"],
+         ["0", "1", "0", "0"], ["0", "1", "1"], ["0", "0", "0", "0"], ["0", "0", "0"], ["0", "2", "3"],
+         ["0", "1", "0", "0"], ["0", "1", "0", "0"], ["0", "1", "0", "0"], ["0", "3", "2"], ["0", "1", "0", "0"],
+         ["0", "2", "0", "0"], ["0", "4", "4"], ["0", "3", "0", "0"], ["1", "2", "0", "0"], ["1", "3", "0", "0"],
+         ["2", "3", "0", "0"], ["0", "3", "2"], ["0", "1", "0", "0"], ["1", "2", "0", "0"]]
+[[case.plant]]
+why = "the line after the empty one left out, (8)"
+value = [["0", "3", "2"], ["0", "1", "0", "0"], ["1", "2", "0", "0"], ["0", "4", "4"], ["0", "2", "0", "0"],
+         ["1", "2", "0", "0"], ["1", "3", "0", "0"], ["2", "3", "0", "0"], ["0", "2", "1"], ["0", "1", "0", "0"],
+         ["0", "1", "1"], ["0", "0", "0", "0"], ["0", "0", "0"], ["0", "2", "1"], ["0", "1", "0", "0"],
+         ["0", "3", "2"], ["0", "1", "0", "0"], ["0", "2", "0", "0"], ["0", "4", "3"], ["0", "3", "0", "0"],
+         ["1", "2", "0", "0"], ["1", "3", "0", "0"], ["0", "3", "2"], ["0", "1", "0", "0"], ["1", "2", "0", "0"]]
+[[case.plant]]
+why = "the comment `Directed graph` followed: the pairs as arcs, (9)"
+value = [["0", "3", "2"], ["0", "1", "0", "0"], ["1", "2", "0", "0"], ["0", "4", "4"], ["0", "2", "0", "0"],
+         ["1", "2", "0", "0"], ["1", "3", "0", "0"], ["2", "3", "0", "0"], ["0", "2", "1"], ["0", "1", "0", "0"],
+         ["0", "1", "1"], ["0", "0", "0", "0"], ["0", "0", "0"], ["0", "2", "1"], ["0", "1", "0", "0"],
+         ["0", "3", "2"], ["0", "1", "0", "0"], ["0", "2", "0", "0"], ["0", "4", "4"], ["0", "3", "0", "0"],
+         ["1", "2", "0", "0"], ["1", "3", "0", "0"], ["2", "3", "0", "0"], ["1", "3", "2"], ["0", "1", "0", "0"],
+         ["1", "2", "0", "0"]]

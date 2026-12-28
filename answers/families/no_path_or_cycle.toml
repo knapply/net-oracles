@@ -1,0 +1,88 @@
+# Known answers: a path or cycle asked for where there is none, and the tree of an empty sequence.
+# Format: answers/README.md.
+
+[family]
+id = "no_path_or_cycle"
+title = "No path, no cycle, and the shortest Pruefer sequence"
+area = "traversal"
+measure = "one shortest path between two nodes (ord_astar, ord_bidir_bfs, ord_bidir_dijkstra), one cycle (cyc_find_cycle), the tree of a Pruefer sequence (nxs_from_prufer_edges)"
+covers = ["no path: NA, and the length inf", "a graph without a cycle: NA", "the empty sequence encodes the tree of two nodes", "one node has no sequence"]
+source = """The definitions: a path from 0 to n - 1 joins two nodes of one component; a tree has no cycle;
+Pruefer (1918), Neuer Beweis eines Satzes ueber Permutationen, Archiv der Mathematik und Physik 27: the
+sequences of length n - 2 over n >= 2 labels correspond one to one to the labelled trees."""
+method = """Read off the graphs: path10 is a tree; two_triangles_isolate has the isolated node 6 = n - 1."""
+verified_by = ["read off the graphs"]
+signed_by = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ord_astar"
+derivation = """Node 6 is isolated, so no path joins 0 and 6: NA."""
+value = ["NA"]
+[[case.plant]]
+why = "an empty list, as the harness wrote until 24 December 2026"
+value = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ord_bidir_bfs"
+derivation = """Node 6 is isolated, so no path joins 0 and 6: NA."""
+value = ["NA"]
+[[case.plant]]
+why = "a path of the start alone"
+value = [0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "ord_bidir_dijkstra"
+derivation = """Node 6 is isolated: no path (NA), and its distance from 0 is infinite."""
+value = ["NA", "inf"]
+[[case.plant]]
+why = "the distance given as 0"
+value = ["NA", 0]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "cyc_find_cycle"
+derivation = """A path has no cycle: NA."""
+value = ["NA"]
+[[case.plant]]
+why = "the first edge walked forth and back taken for a cycle"
+value = [[0, 0], [0, 1]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nxs_from_prufer_edges"
+derivation = """The search tree from node 0 is the one edge 0 1, whose sequence is empty (length n - 2 = 0). Decoding
+it joins the last two nodes: the edge (0, 1)."""
+value = [[0, 1]]
+[[case.plant]]
+why = "no edge, as the harness wrote until 24 December 2026"
+value = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_from_prufer_edges"
+derivation = """The search from node 0 reaches node 0 alone; a tree of one node has no Pruefer sequence (its length
+would be -1), so there is nothing to decode: NA."""
+value = ["NA"]
+[[case.plant]]
+why = "a tree without edges"
+value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_from_prufer_edges"
+derivation = """One node: a tree of one node has no Pruefer sequence (its length would be -1), so there is nothing to
+decode: NA."""
+value = ["NA"]
+[[case.plant]]
+why = "a tree without edges"
+value = []

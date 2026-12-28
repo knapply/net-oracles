@@ -10,7 +10,7 @@
 # (remotes::install_github("knapply/homophily")). Run from the repository
 # root. Undefined values (NaN or NA) are written as nan; a call that
 # fails writes no golden file. Node attributes follow the rules in
-# the candidate's adapter: group = v %% 3, value = 7 v %% 11,
+# the area's definition oracle: group = v %% 3, value = 7 v %% 11,
 # value_in = 3 v %% 5 for 0-based v; nodes are named "n1", "n2", ...
 
 suppressPackageStartupMessages({
@@ -22,6 +22,7 @@ have_homophily <- requireNamespace("homophily", quietly = TRUE)
 root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
 source(file.path(root, "unit.R"))            # run_oracle: the shared loop
+source(file.path(root, "oracles", "r_lib", "radius.R"))     # spectral_radius: the parameter of Katz and Bonacich
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
 manifest <- yaml::read_yaml(file.path(root, "manifest", "spectral.yaml"))
@@ -58,9 +59,6 @@ read_meta <- function(path) {
        weighted = get("weighted") == "true")
 }
 
-# Largest eigenvalue modulus of a square matrix.
-radius <- function(a) if (nrow(a)) max(Mod(eigen(a, only.values = TRUE)$values)) else 0
-
 # Adjacency matrix with parallel edges added up and self-loops dropped.
 counts_no_loops <- function(e, meta) {
   a <- matrix(0, meta$n, meta$n)
@@ -74,13 +72,15 @@ counts_no_loops <- function(e, meta) {
   a
 }
 
-hits_vector <- function(f, g) {
-  v <- f(g, weights = NA)
-  if (is.list(v)) v <- v$vector
-  v
+# Both HITS vectors of a graph from one call, kept for the entry of the other vector: where the
+# leading singular value is repeated, hub_score and authority_score called one after the other, even
+# from the same seed, may return vectors of two different solutions (runner/hits_spectrum.py pair_check).
+hits_both <- function(fx) {
+  if (is.null(fx$hits)) fx$hits <- igraph::hits_scores(fx$g, weights = NA)
+  fx$hits
 }
 
-igraph_values <- function(variant, spec, g, e, meta, w) {
+igraph_values <- function(variant, spec, g, e, meta, w, fx) {
   n <- meta$n
   v0 <- 0:(n - 1)
   wt <- if (meta$weighted) igraph::E(g)$weight else NULL
@@ -88,13 +88,13 @@ igraph_values <- function(variant, spec, g, e, meta, w) {
   # Built only if the entry reads it (a dense n x n matrix).
   delayedAssign("plain", counts_no_loops(e, meta))
   fraction <- function(key) {
-    lam <- radius(plain)
+    lam <- spectral_radius(plain)
     f <- spec$params[[paste0(key, "_fraction")]]
     if (lam > 0) f / lam else f
   }
   # The exponent as a fraction of the largest eigenvalue of the valued matrix.
   fraction_valued <- function(key) {
-    lam <- radius(w)
+    lam <- spectral_radius(w)
     f <- spec$params[[paste0(key, "_fraction")]]
     if (lam > 0) f / lam else f
   }
@@ -113,6 +113,7 @@ igraph_values <- function(variant, spec, g, e, meta, w) {
     bonacich = quiet(igraph::power_centrality(g, exponent = fraction("exponent"))),
     bonacich_negative = quiet(igraph::power_centrality(g, exponent = fraction("exponent"))),
     bonacich_unit = quiet(igraph::power_centrality(g, exponent = 1)),
+    bonacich_sna = quiet(igraph::power_centrality(igraph::simplify(g), exponent = 1)),
     bonacich_rescale = quiet(igraph::power_centrality(g, exponent = fraction("exponent"),
                                                       rescale = TRUE)),
     bonacich_weighted = quiet(igraph::power_centrality(g, exponent = fraction_valued("exponent"))),
@@ -120,8 +121,8 @@ igraph_values <- function(variant, spec, g, e, meta, w) {
       g, exponent = fraction_valued("exponent"))),
     bonacich_weighted_rescale = quiet(igraph::power_centrality(
       g, exponent = fraction_valued("exponent"), rescale = TRUE)),
-    hits_authorities = quiet(hits_vector(igraph::authority_score, g)),
-    hits_hubs = quiet(hits_vector(igraph::hub_score, g)),
+    hits_authorities = quiet(hits_both(fx)$authority),
+    hits_hubs = quiet(hits_both(fx)$hub),
     assortativity_degree = igraph::assortativity_degree(g, directed = TRUE),
     assortativity_degree_undirected = igraph::assortativity_degree(g, directed = FALSE),
     assortativity_nominal = igraph::assortativity_nominal(g, types = v0 %% 3 + 1,
@@ -140,16 +141,18 @@ igraph_values <- function(variant, spec, g, e, meta, w) {
   )
 }
 
-sna_values <- function(variant, m, meta, w) {
+sna_values <- function(variant, m, meta, w, e) {
   gmode <- if (meta$directed) "digraph" else "graph"
   # The exponent as a fraction of the largest eigenvalue of the valued matrix.
   fraction <- function(key) {
-    lam <- radius(w)
+    lam <- spectral_radius(w)
     f <- manifest[[variant]]$params[[paste0(key, "_fraction")]]
     if (lam > 0) f / lam else f
   }
   switch(variant,
     bonacich_sna = sna::bonpow(m, gmode = gmode, diag = FALSE, exponent = 1),
+    # the ties of the network counted, not marked: the matrix igraph's power_centrality reads
+    bonacich_unit = sna::bonpow(counts_no_loops(e, meta), gmode = gmode, diag = FALSE, exponent = 1),
     bonacich_weighted = sna::bonpow(w, gmode = gmode, diag = FALSE,
                                     exponent = fraction("exponent")),
     bonacich_weighted_negative = sna::bonpow(w, gmode = gmode, diag = FALSE,
@@ -176,8 +179,8 @@ ei_from_mixing <- function(m, out) {
 # which already counts both ends of an undirected tie; twice it in a
 # digraph), external ties (the rest of row and column g, halved in an
 # undirected network), the internal share and (size - 1) / (n - 1). A share
-# with a zero denominator (a group without ties, or n = 1) is -1, as the
-# definition oracle writes it.
+# with a zero denominator (a group without ties, or n = 1) is 0 / 0: no
+# value, written nan, as the definition oracle writes it.
 shares_from_mixing <- function(m, meta) {
   n <- meta$n
   rows <- lapply(seq_len(nrow(m)), function(g) {
@@ -185,7 +188,7 @@ shares_from_mixing <- function(m, meta) {
     i <- if (meta$directed) 2 * m[g, g] else m[g, g]
     e <- if (meta$directed) off else off / 2
     size <- sum((0:(n - 1)) %% 3 == g - 1)
-    c(size, i, e, if (i + e == 0) -1 else i / (i + e), if (n >= 2) (size - 1) / (n - 1) else -1)
+    c(size, i, e, if (i + e == 0) NaN else i / (i + e), if (n >= 2) (size - 1) / (n - 1) else NaN)
   })
   do.call(rbind, rows)
 }
@@ -217,8 +220,6 @@ homophily_values <- function(variant, g, meta) {
     NULL
   )
 }
-
-attempt <- function(expr) tryCatch(expr, error = function(err) NULL)
 
 # The fixture with what the measures read: the igraph graph (g, nodes named and grouped), the
 # edge table (e), the 0/1 matrix without its diagonal (m) and the valued matrix (w).
@@ -268,14 +269,16 @@ load_fixture <- function(name) {
 }
 
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
-  if (fx$n == 0) return(NULL)
+  if (fx$n == 0) return(decline("no nodes"))
   set.seed(1)    # igraph's iterative solvers start from R's random numbers
-  attempt(igraph_values(variant, spec, fx$g, fx$e, fx$meta, fx$w))
+  igraph_values(variant, spec, fx$g, fx$e, fx$meta, fx$w, fx)    # an error is reported by run_oracle
 })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
-  if (fx$n > 0) attempt(sna_values(variant, fx$m, fx$meta, fx$w))
+  if (fx$n == 0) return(decline("no nodes"))
+  sna_values(variant, fx$m, fx$meta, fx$w, fx$e)
 })
 if (have_homophily) {
   run_oracle("homophily", sprintf("homophily %s", utils::packageVersion("homophily")),
-             function(variant, spec, fx) if (fx$n > 0) attempt(homophily_values(variant, fx$g, fx$meta)))
+             function(variant, spec, fx)
+               if (fx$n == 0) decline("no nodes") else homophily_values(variant, fx$g, fx$meta))
 }

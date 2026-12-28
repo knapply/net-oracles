@@ -36,7 +36,7 @@ def binary(fx):
 
 
 def symmetric(fx):
-    """The undirected binary reading (the candidate's reading of a directed
+    """The undirected binary reading (the entry's reading of a directed
     network for clustering and transitivity)."""
     a = binary(fx)
     return np.maximum(a, a.T)
@@ -44,6 +44,16 @@ def symmetric(fx):
 
 def summed(fx):
     return np.array(adjacency(fx, weighted=True, loops="ignore"))
+
+
+def scaled(fx):
+    """The summed weights over the largest one, the matrix with entries of at most 1 that BCT asks for. A matrix always
+    holds a 0, so where no tie has a positive weight its largest entry is 0 and nothing can be scaled."""
+    w = summed(fx)
+    top = w.max()
+    if not top and w.any():
+        raise unit.Declined("no weight above 0 to scale the matrix by")
+    return w / top if top else w
 
 
 def lengths(fx):
@@ -66,35 +76,29 @@ def compute(variant: str, spec: dict, fx):
     n = fx.n
     wt = bool(e.get("weighted"))
     if n == 0:
-        return None
+        raise unit.Declined("no nodes")
     if fn == "clustering" and (not fx.directed or e.get("weighting") == "none"):
         if e.get("weighting") == "none" and e.get("undefined") == "zero":
             return vec(bct.clustering_coef_bu(symmetric(fx)))
         if e.get("weighting") == "onnela":
-            w = summed(fx)
-            top = w.max()
-            return vec(bct.clustering_coef_wu(w / top if top else w))
+            return vec(bct.clustering_coef_wu(scaled(fx)))
         return None
     if fn == "average_clustering" and e.get("undefined") == "zero" \
             and (not fx.directed or e.get("weighting") == "none"):
         if e.get("weighting") == "none":
             return [float(np.mean(bct.clustering_coef_bu(symmetric(fx))))]
         if e.get("weighting") == "onnela":
-            w = summed(fx)
-            top = w.max()
-            return [float(np.mean(bct.clustering_coef_wu(w / top if top else w)))]
+            return [float(np.mean(bct.clustering_coef_wu(scaled(fx))))]
         return None
     if fn == "nxo_directed_clustering" and fx.directed:
         if wt:
-            w = summed(fx)
-            top = w.max()
-            return vec(bct.clustering_coef_wd(w / top if top else w))
+            return vec(bct.clustering_coef_wd(scaled(fx)))
         return vec(bct.clustering_coef_bd(binary(fx)))
     if fn == "transitivity" and e.get("undefined") == "zero":
         return [float(bct.transitivity_bu(symmetric(fx)))]
-    if fn == "dm_index" and e["index"] == "global_efficiency":
+    if fn == "compactness" or fn == "dm_index" and e["index"] == "global_efficiency":
         if wt:
-            # BCT reads weights as strengths (length 1 / w); the candidate's
+            # BCT reads weights as strengths (length 1 / w); the entry's
             # weights are lengths, so BCT gets their reciprocals.
             ln = lengths(fx)
             inv = np.divide(1.0, ln, out=np.zeros_like(ln), where=ln > 0)
@@ -108,9 +112,7 @@ def compute(variant: str, spec: dict, fx):
         return vec(b) if fx.directed else vec(np.asarray(b) / 2)
     if fn == "distances" and e["mode"] == "out" and not e.get("weights_as"):
         d = bct.distance_wei(lengths(fx))[0] if wt else bct.distance_bin(binary(fx))
-        d = np.asarray(d, dtype=float)
-        np.fill_diagonal(d, 0.0)
-        return [tuple(float(x) for x in row) for row in d]
+        return [tuple(float(x) for x in row) for row in np.asarray(d, dtype=float)]
     if fn in ("mean_distance", "diameter", "radius", "eccentricity") \
             and e.get("mode") in ("out", "all") and not (fx.directed and e["mode"] == "all"):
         d = bct.distance_wei(lengths(fx))[0] if wt else bct.distance_bin(binary(fx))
@@ -132,6 +134,12 @@ def compute(variant: str, spec: dict, fx):
         return [float(f(a)[0])]
     if fn == "coreness" and e["mode"] == "all":
         return vec(bct.kcoreness_centrality_bu(symmetric(fx))[0])
+    if variant == "assortativity_degree_weighted":
+        pairs = {frozenset(p) for p in zip(fx.src, fx.tgt)}
+        if fx.directed or min(fx.weights, default=0) <= 0 or len(pairs) < len(fx.src) \
+                or any(len(p) == 1 for p in pairs):
+            raise unit.Declined("no ties, or parallel ones, loops or a strength that is not positive")
+        return [float(bct.assortativity_wei(summed(fx), flag=0))]
     if fn == "assort" and e.get("coefficient") == "degree" and not e.get("subset") \
             and not fx.directed and not e.get("x"):
         if wt:

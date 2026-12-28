@@ -1,0 +1,10 @@
+# Two versions of one file between which no value can change (fuzz/rejudge.py): `before` and `after` are the
+# names git gives them (git hash-object), so a line speaks of these two versions and of no later one.
+# reason: what changed, and why it reaches no value a script writes.
+path	before	after	reason
+runner/cells.py	0880df2b0d14ef0c90cf433dfdcf71ec41378efa	d6c1df61d51ffc9339cff489a725544f3ed80288	write_format is new, which writes golden/FORMAT and is called by no oracle script
+harness/unit.py	369e5b580180ab520d8cb4ede8ca46451d6140d0	3bf057a34685a47f0da46dad6bd3eded6487a82b	the loop names the cell it begins, leaves out the cells a restart names and keeps both ends of a long error message; the cells it runs are computed and written as before
+harness/unit.R	3a788c40085d72ee12c68b4cf1dd586e8a1ea3c5	8749452b3d5d52559a069e0d995d6880ab5fcd50	as harness/unit.py: the loop names the cell it begins and leaves out the cells a restart names
+harness/tools/locks/r.txt	ff647c72fa12336e68d5c95f5128cfc98ff2be0c	7a16b0eb1e0fe9cc9c2e91ca9e7f8ed821e4ffcf	every version it now names is the one the jobs of run 51722706999, which made the values, installed (their logs); pak is the installer and is loaded by no script
+harness/tools/locks/r-packages.txt	-	0774e5663f097794f3ff61b435be76041f2010d2	a new list; every version it now names is the one the jobs of run 51722706999, which made the values, installed (their logs); pak, the installer, is the one it adds
+harness/tools/locks/r-system.txt	2fdf484962b528c61a8dec88b9b770b08632f9a9	f23929f9574ff44fb5d474546ee1553c8790fc08	it names GLPK and OpenBLAS now, at the versions the jobs of run 51722706999, which made the values, installed from the distribution (their logs)

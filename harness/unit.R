@@ -8,7 +8,10 @@
 # weight, and whatever the script's compute needs), applies(spec, fx) and
 # write_values(oracle, fixture, variant, values). compute(variant, spec, fx)
 # returns the values of one cell or NULL when the tool has no value there; an
-# error of the tool is reported and writes nothing.
+# error of the tool is reported (refused_line) and writes nothing. decline(why)
+# (oracles/r_lib/declared.R, as refused_line and declined_line) is the NULL of a
+# cell the script does not ask the tool for: its reason is reported (the sized tier
+# records it, harness/sizes/run_sized.py, and fails on a cell without one).
 #
 # Served over the adapter protocol (runner/adapters/host.R) the script
 # registers its units and does not loop: the host asks for one cell at a
@@ -27,6 +30,11 @@ local({
 run_oracle <- function(oracle, version, compute) {
   if (exists("unit_register", mode = "function")) return(unit_register(oracle, version, compute))
   env <- parent.frame()
+  # As harness/unit.py: the cells of the file NETORACLES_SKIP_CELLS are left out, and each cell is
+  # named in the file NETORACLES_PROGRESS before it runs (fuzz/run.py).
+  left_out <- Sys.getenv("NETORACLES_SKIP_CELLS")
+  left_out <- if (nzchar(left_out)) readLines(left_out) else character()
+  progress <- Sys.getenv("NETORACLES_PROGRESS")
   count <- 0L
   errors <- 0L
   fixtures_dir <- get("fixtures_dir", envir = env)
@@ -38,17 +46,25 @@ run_oracle <- function(oracle, version, compute) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !get("applies", envir = env)(spec, fx)) next
       if (declared_skip(spec, oracle, name, fixtures_dir)) next
+      cell <- paste(oracle, variant, name)
+      if (cell %in% left_out) next
+      if (nzchar(progress)) cat(cell, "\n", sep = "", file = progress, append = TRUE)
+      said$why <- NULL
       v <- pair_call(sprintf("%s %s on %s", oracle, variant, name), function() tryCatch(
         compute(variant, spec, fx), error = function(err) {
           errors <<- errors + 1L
-          message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
+          refused_line(oracle, variant, name, err)
           NULL
         }))
-      if (is.null(v)) next
+      if (is.null(v)) {
+        declined_line(oracle, variant, name)
+        next
+      }
       get("write_values", envir = env)(oracle, name, variant, v)
       count <- count + 1L
     }
   }
+  if (nzchar(progress)) cat("\n", file = progress, append = TRUE)
   golden_dir <- get("golden_dir", envir = env)
   dir.create(file.path(golden_dir, oracle), recursive = TRUE, showWarnings = FALSE)
   writeLines(version, file.path(golden_dir, oracle, "VERSION"))

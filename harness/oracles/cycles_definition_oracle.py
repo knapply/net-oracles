@@ -2,7 +2,7 @@
 """Definition oracle for cycle bases, minimum cycle bases, simple and
 chordless cycles, and girth.
 
-Independent of the candidate: the size of a cycle basis is m - n + c
+From the definitions: the size of a cycle basis is m - n + c
 (Kirchhoff); the weights of a minimum cycle basis come from Horton's
 (1987) method (every cycle made of an edge and the two shortest paths from
 some node to its ends, sorted by weight, kept greedily while independent
@@ -14,8 +14,8 @@ them whose nodes induce exactly as many edges as the cycle is long (found by
 the same search extending only induced paths, which lists the same cycles
 without enumerating the others, and so ends on every fixture, unbounded too); the
 girth is the least, over all edges u-v, of one plus the distance from v
-back to u without that edge. Encodings follow
-the candidate's adapter.
+back to u without that edge. Encodings:
+manifest/cycles.yaml.
 
     python3 oracles/cycles_definition_oracle.py
 """
@@ -29,12 +29,14 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies, sets_digest  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies, sets_digest  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "definition"
 AREA = "cycles"
 ENUM_MAX_NODES = 15
+MAX_CYCLES = 200_000       # of a collection without a bound on the length: a clique of 12 nodes has 60 million
 
 
 def components(fx):
@@ -53,6 +55,11 @@ def components(fx):
 def horton_weights(fx, weighted):
     n, m = fx.n, len(fx.src)
     w = list(fx.weights) if weighted and fx.weighted else [1.0] * m
+    if any(x < 0 for x in w):
+        # Horton's candidates are made of shortest paths, and an edge of negative weight, walked
+        # there and back, is a negative cycle: no path is shortest, and the walk back along the
+        # predecessors would go round it for ever.
+        return unit.nothing("a negative weight: no shortest path, of which the cycles tried are made")
     # Each edge weighs the pair (w exactly, 2^e), added pairwise and compared
     # lexicographically: every strict comparison of the original totals is
     # kept, and the second part makes every path weight distinct (so shortest
@@ -66,7 +73,7 @@ def horton_weights(fx, weighted):
         adj[a].append((b, e))
         if a != b:
             adj[b].append((a, e))
-    candidates = []
+    candidates = {}         # by the cycle's edges: the same cycle comes from many nodes
     for v in range(n):
         # Shortest path tree from v (Dijkstra, ties by node index).
         dist = {v: zero}
@@ -85,30 +92,25 @@ def horton_weights(fx, weighted):
                     via[y] = (x, e)
                     heapq.heappush(heap, (nd, y))
 
-        def path_edges(x):
-            out = []
-            while via[x] is not None:
+        on_path = {v: 0}        # the edges of the path from v, as bits (a node's predecessor is settled first)
+        for x in sorted(done, key=dist.__getitem__):
+            if via[x] is not None:
                 p, e = via[x]
-                out.append(e)
-                x = p
-            return out
+                on_path[x] = on_path[p] | 1 << e
         for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
             if a not in dist or b not in dist:
                 continue
-            pa, pb = path_edges(a), path_edges(b)
-            if e in pa or e in pb:
+            if (on_path[a] | on_path[b]) >> e & 1:
                 continue
-            bits = 1 << e
-            for x in pa + pb:
-                bits ^= 1 << x
-            on = [x for x in range(m) if bits >> x & 1]
-            key = (sum((wp[x][0] for x in on), Fraction(0)), sum(wp[x][1] for x in on))
-            weight = sum(w[x] for x in range(m) if bits >> x & 1)
-            candidates.append((key, weight, bits))
-    candidates.sort()
+            bits = 1 << e ^ on_path[a] ^ on_path[b]
+            if bits not in candidates:
+                on = [x for x, bit in enumerate(reversed(bin(bits))) if bit == "1"]
+                # the second part of the total, the sum of 2^x over the edges, is `bits` itself
+                candidates[bits] = (sum((wp[x][0] for x in on), Fraction(0)), sum(w[x] for x in on))
+    ranked = sorted((total, bits, weight) for bits, (total, weight) in candidates.items())
     need = m - n + components(fx)
     basis, chosen = {}, []
-    for _, weight, bits in candidates:
+    for _, bits, weight in ranked:
         if len(chosen) == need:
             break
         v = bits
@@ -151,6 +153,8 @@ def all_cycles(fx, bound=None):
                     if fx.directed or len(path) >= 3:
                         if fx.directed or path[1] < path[-1]:
                             out.append(tuple(path))
+                            if bound is None and len(out) > MAX_CYCLES:
+                                raise unit.Declined(f"more than {MAX_CYCLES} cycles")
                 elif w > s and w not in path and (bound is None or len(path) < bound):
                     stack.append((w, path + [w]))
     return out
@@ -232,10 +236,10 @@ def girth(fx):
     for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a == b:
             return 1.0
-        # Distance from b to a without edge e.
+        # Distance from b to a without edge e, as far as it can give a shorter cycle than the best so far.
         dist = {b: 0}
         q = deque([b])
-        while q:
+        while q and a not in dist and dist[q[0]] + 2 < best:
             x = q.popleft()
             for y, f in adj[x]:
                 if f != e and y not in dist:
@@ -406,11 +410,11 @@ def nx_cycle_basis(g):
 
 def find_cycle(fx, orientation):
     """The cycle nx.find_cycle reports on the multigraph keyed by edge position: (key, 1 if
-    travelled against its direction) per edge; nothing when there is none."""
+    travelled against its direction) per edge; [NA] when there is none."""
     g = InsertionGraph(fx.n, list(zip(fx.src, fx.tgt)), fx.directed, keys=list(range(len(fx.src))))
     found = find_cycle_edges(g, None, {"original": None, "reverse": "reverse", "ignore": "ignore"}[orientation])
     if found is None:
-        return []
+        return [NA]
     return [(float(e[2]), 1.0 if len(e) > 3 and e[3] == REVERSE else 0.0) for e in found]
 
 
@@ -439,7 +443,7 @@ def compute(spec, fx):
         return [girth(fx)]
     bound = e.get("length_bound")
     if fx.n > ENUM_MAX_NODES and bound is None and fn != "chordless_cycles":
-        return None  # unbounded enumeration of every cycle on small fixtures only; the induced-path
+        unit.within(fx.n, ENUM_MAX_NODES)  # unbounded enumeration of every cycle on small fixtures only; the induced-path
         # search for chordless cycles ends on every fixture (1,831,654 cycles of senate_month in 5 s)
     if fn == "chordless_cycles":
         cycles = chordless_cycles(fx, bound)
@@ -463,7 +467,16 @@ def cell(variant, spec, fx):
     ospec = spec["oracles"].get(ORACLE)
     if ospec is None or not applies(spec, fx) or name in ospec.get("undefined_on", []):
         return None
-    return compute(spec, fx)
+    values = compute(spec, fx)
+    if spec.get("object"):
+        # Paton's cycles pass their own checks, and a basis has m - n + c cycles
+        edges = {(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)}
+        due = float(len(edges) - fx.n + components(fx))
+        found = objects.of_fixture(spec, fx, values)
+        if found != [due, 1.0, due]:
+            raise SystemExit(f"{variant} on {fx.name}: {found}, due {due}")
+        return [due, 1.0, due]
+    return values
 
 
 if __name__ == "__main__":

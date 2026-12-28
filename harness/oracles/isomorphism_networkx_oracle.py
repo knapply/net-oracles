@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for VF2++
 isomorphism, induced subgraph isomorphism, and monomorphism, the quick
-isomorphism checks, and tree isomorphism (see the candidate's adapter
+isomorphism checks, and tree isomorphism (see the area's definition oracle
 for the derived inputs and encodings).
 
     python3 oracles/isomorphism_networkx_oracle.py

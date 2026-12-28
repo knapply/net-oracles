@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Definition oracle for the graph theory and combinatorics measures:
 brute force from the definitions (forbidden subgraphs, subset enumeration,
-all permutations, Floyd-Warshall, direct-sum zeta functions). Shares no code
-with the candidate. Inputs and encodings: the candidate's adapter.
+all permutations, Floyd-Warshall, direct-sum zeta functions). The sizes of the
+smallest feedback sets beyond SUBSETS_TO nodes, where subsets are too many, come
+from the exact search of runner/optima.py, which the object checks use too, and
+where that one is stopped, for a set of arcs, from an integer program (HiGHS).
+Inputs and encodings: manifest/graph_theory.yaml.
 
 With the weights as lengths (Voronoi cells, the metric closure of the
 travelling salesman entries), a cycle of negative length (a negative loop, or a
@@ -23,8 +26,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
+from runner import optima  # noqa: E402
 
 ORACLE = "definition"
 AREA = "graph_theory"
@@ -110,7 +115,7 @@ def _threshold_types(fx, e):
         elif dom:
             v, kind = dom[0], 1
         else:
-            return [-1]
+            return [NA]
         left.discard(v)
         peeled.append(kind)
     if peeled:
@@ -120,7 +125,7 @@ def _threshold_types(fx, e):
 
 @measure("gt_threshold_valid")
 def _threshold_valid(fx, e):
-    return [1] if is_threshold_by_subgraphs(fx) else [-1]
+    return [1] if is_threshold_by_subgraphs(fx) else [NA]
 
 
 # ---- feedback sets ------------------------------------------------------------------
@@ -193,6 +198,86 @@ def scc_groups(n, arcs):
     return groups
 
 
+SUBSETS_TO = 22                 # 4,194,304 subsets
+SEARCH_STEPS = 4_000_000
+COVER_NODES, COVER_CYCLES = 10, 600
+
+
+def searched(size):
+    if size is None:
+        raise unit.Refused("the search for a smallest feedback set was stopped before it had proved one")
+    return size
+
+
+def cycles_through(n, arcs, kept):
+    """For every node a shortest cycle through it that uses the arcs `kept` alone, as sets of positions."""
+    succ, found = [[] for _ in range(n)], []
+    for i in kept:
+        succ[arcs[i][0]].append((arcs[i][1], i))
+    for s in range(n):
+        came, line, last = {}, [s], None
+        for v in line:
+            for w, i in succ[v]:
+                if w == s:
+                    last = (v, i)
+                    break
+                if w not in came:
+                    came[w] = (v, i)
+                    line.append(w)
+            if last:
+                break
+        if last:
+            v, i = last
+            cycle = {i}
+            while v != s:
+                v, i = came[v]
+                cycle.add(i)
+            if cycle not in found:
+                found.append(cycle)
+    return found
+
+
+def cover_fas_size(n, inner):
+    """The size of a smallest feedback arc set as a set cover, solved with no gap by HiGHS (scipy.optimize.milp):
+    the fewest arcs that meet every cycle listed. The least cover of some of the cycles is a lower bound; when
+    what it leaves has no cycle it is a feedback arc set too, and so a smallest one. Otherwise the cycles left are
+    listed as well. None past COVER_CYCLES cycles, or
+    when a program is not solved within COVER_NODES nodes of its search."""
+    import numpy as np
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    count = {}
+    for a in inner:
+        count[a] = count.get(a, 0) + 1
+    arcs = sorted(count)
+    cost, cycles = np.array([float(count[a]) for a in arcs]), cycles_through(n, arcs, range(len(arcs)))
+    if not cycles:
+        return 0
+    while len(cycles) <= COVER_CYCLES:
+        rows = np.zeros((len(cycles), len(arcs)))
+        for r, cycle in enumerate(cycles):
+            rows[r, sorted(cycle)] = 1
+        res = milp(cost, constraints=LinearConstraint(rows, lb=1), integrality=np.ones(len(arcs)), bounds=Bounds(0, 1),
+                   options={"mip_rel_gap": 0, "node_limit": COVER_NODES})
+        if res.status != 0:
+            return None
+        cut = {i for i, x in enumerate(res.x) if x > 0.5}
+        size = sum(count[arcs[i]] for i in cut)
+        if not all(cycle & cut for cycle in cycles) or math.ceil(res.mip_dual_bound - 1e-6) != size:
+            return None
+        kept, more = [i for i in range(len(arcs)) if i not in cut], []
+        while left := cycles_through(n, arcs, kept):
+            more += left
+            gone = set()
+            for cycle in left:
+                if not cycle & gone:
+                    gone |= cycle
+            kept = [i for i in kept if i not in gone]
+        if not more:
+            return size
+        cycles += [c for i, c in enumerate(more) if c not in more[:i]]
+    return None
+
+
 def directed_fas_size(fx):
     loops = sum(1 for a, b in zip(fx.src, fx.tgt) if a == b)
     arcs = [(a, b) for a, b in zip(fx.src, fx.tgt) if a != b]
@@ -203,7 +288,10 @@ def directed_fas_size(fx):
         index = {v: i for i, v in enumerate(group)}
         inner = [(index[a], index[b]) for a, b in arcs if a in index and b in index]
         k = len(group)
-        if len(inner) <= 20:
+        if k > SUBSETS_TO:
+            size = optima.smallest_feedback_arcs(k, inner, True, optima.short_order(k, inner), SEARCH_STEPS)
+            total += searched(cover_fas_size(k, inner) if size is None else size)
+        elif len(inner) <= 20:
             for size in range(len(inner) + 1):
                 if any(acyclic(k, [x for i, x in enumerate(inner) if i not in cut], True)
                        for cut in itertools.combinations(range(len(inner)), size)):
@@ -248,6 +336,8 @@ def _fas_bound(fx, e):
 @measure("gt_fvs_size")
 def _fvs_size(fx, e):
     edges = list(zip(fx.src, fx.tgt))
+    if fx.n > SUBSETS_TO:
+        return [searched(optima.smallest_feedback_nodes(fx.n, edges, fx.directed, fx.n, SEARCH_STEPS))]
     forced = {a for a, b in edges if a == b}
     free = [v for v in range(fx.n) if v not in forced]
     for size in range(len(free) + 1):
@@ -318,6 +408,11 @@ def _match_valid(fx, e):
 # ---- diversity ---------------------------------------------------------------------------
 @measure("gt_diversity", "gt_diversity_weighted")
 def _diversity(fx, e):
+    """Eagle, Macy and Claxton (2010): the Shannon entropy of the shares of a node's strength over
+    its incident edges, divided by ln k, in [0, 1]. Shares are proportions, so a network with a
+    negative weight has no value (a strength that partly cancels makes "shares" above 1)."""
+    if e.get("weighted") and any(w < 0 for w in fx.weights or []):
+        return None
     weighted = bool(e.get("weighted"))
     incident = [[] for _ in range(fx.n)]
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
@@ -381,7 +476,7 @@ def _voronoi_distance(fx, e):
             out.append(NAN)
             continue
         best = min(d[c][v] for c in centers)
-        out.append(-1.0 if math.isinf(best) else best)
+        out.append(best)
     return out
 
 
@@ -390,11 +485,11 @@ def _voronoi_cells(fx, e):
     d = distances(fx)
     centers = centers_of(fx.n)
     if fx.n and undefined_from(d, centers):
-        return None     # a node's nearest center is not defined: no assignment
+        return unit.nothing("a cycle of negative length: no nearest center")  # a node's nearest center is not defined: no assignment
     out = []
     for v in range(fx.n):
         best = min((d[c][v], i) for i, c in enumerate(centers))
-        out.append(-1 if math.isinf(best[0]) else best[1])
+        out.append(NA if math.isinf(best[0]) else best[1])
     return out
 
 
@@ -403,22 +498,24 @@ NEGATIVE_CYCLE = "negative cycle"
 
 
 def tsp_closure(fx):
-    """The closure distances of the simple weighted graph, or None when the
+    """The closure distances (the lightest of parallel edges between two nodes,
+    as the length of a shortest path is), or None when the
     graph is directed, has fewer than three nodes, or is disconnected, or
     NEGATIVE_CYCLE when an edge has negative length (undirected, it is a cycle
     of negative length walked along and back, so no closure distance exists;
     loops are not part of the simple graph)."""
     if fx.directed or fx.n < 3:
         return None
-    first = {}
+    lightest = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a != b:
-            first.setdefault((min(a, b), max(a, b)), weight_of(fx, i))
+            key, w = (min(a, b), max(a, b)), weight_of(fx, i)
+            lightest[key] = min(lightest.get(key, w), w)
     inf = float("inf")
     d = [[inf] * fx.n for _ in range(fx.n)]
     for v in range(fx.n):
         d[v][v] = 0.0
-    for (a, b), w in first.items():
+    for (a, b), w in lightest.items():
         d[a][b] = d[b][a] = w
     for k in range(fx.n):
         for i in range(fx.n):
@@ -427,7 +524,7 @@ def tsp_closure(fx):
                     d[i][j] = d[i][k] + d[k][j]
     if any(math.isinf(x) for row in d for x in row):
         return None
-    if any(w < 0 for w in first.values()):
+    if any(w < 0 for w in lightest.values()):
         return NEGATIVE_CYCLE
     return d
 
@@ -465,7 +562,7 @@ def _tsp_exact(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return [NAN]
-    return [-1] if d is None else [optimal_tour_length(d)]
+    return [NA] if d is None else [optimal_tour_length(d)]         # NA: no tour
 
 
 @measure("gt_tsp_exact_valid")
@@ -473,7 +570,7 @@ def _tsp_exact_valid(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return None
-    return [-1] if d is None else [1]
+    return [NA] if d is None else [1]
 
 
 @measure("gt_tsp_nn_tour")
@@ -485,7 +582,7 @@ def _tsp_nn_tour(fx, e):
     if d is NEGATIVE_CYCLE:
         return None
     if d is None:
-        return [-1]
+        return [NA]         # no tour
     tour, left = [0], set(range(1, len(d)))
     while left:
         u = tour[-1]
@@ -501,7 +598,9 @@ def _tsp_heuristics_valid(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return None
-    return [-1] if d is None else [1] * 5
+    if d is None:
+        return [NA]         # no tour
+    return [1] * 5
 
 
 @measure("gt_tsp_heuristics_bound")
@@ -509,7 +608,7 @@ def _tsp_heuristics_bound(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return [NAN] * 5
-    return [-1] if d is None else [optimal_tour_length(d)] * 5
+    return [NA] if d is None else [optimal_tour_length(d)] * 5
 
 
 @measure("gt_tsp_christofides_ratio")
@@ -517,7 +616,7 @@ def _tsp_ratio(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return [NAN]
-    return [-1] if d is None else [1.5 * optimal_tour_length(d)]
+    return [NA] if d is None else [1.5 * optimal_tour_length(d)]
 
 
 # ---- power-law fits ----------------------------------------------------------------------------
@@ -529,14 +628,19 @@ def degrees(fx):
     return d
 
 
-def zeta(s, q, direct=2000):
-    """Hurwitz zeta: direct sum plus the Euler-Maclaurin tail (B2, B4, B6)."""
-    total = math.fsum((k + q) ** -s for k in range(direct))
+def scaled_zeta(s, q, direct=2000):
+    """q^s times the Hurwitz zeta function, which is at least 1 (the zeta itself is below the smallest double at the
+    exponents of a narrow tail of large degrees: 245^-174): direct sum plus the Euler-Maclaurin tail (B2, B4, B6)."""
+    total = math.fsum((1 + k / q) ** -s for k in range(direct))
     a = direct + q
-    tail = (a ** (1 - s) / (s - 1) + a ** -s / 2 + s * a ** (-s - 1) / 12
-            - s * (s + 1) * (s + 2) * a ** (-s - 3) / 720
-            + s * (s + 1) * (s + 2) * (s + 3) * (s + 4) * a ** (-s - 5) / 30240)
-    return total + tail
+    tail = (a / (s - 1) + 0.5 + s / a / 12 - s * (s + 1) * (s + 2) / a ** 3 / 720
+            + s * (s + 1) * (s + 2) * (s + 3) * (s + 4) / a ** 5 / 30240)
+    return total + tail * (1 + direct / q) ** -s
+
+
+def share_from(alpha, x, xmin):
+    """The model's probability of a degree of at least x: zeta(alpha, x) / zeta(alpha, xmin)."""
+    return (x / xmin) ** -alpha * scaled_zeta(alpha, x) / scaled_zeta(alpha, xmin)
 
 
 def above_xmin(fx, xmin):
@@ -544,16 +648,21 @@ def above_xmin(fx, xmin):
 
 
 def loglik_discrete(alpha, xs, xmin):
-    return -alpha * sum(math.log(x) for x in xs) - len(xs) * math.log(zeta(alpha, xmin))
+    return -alpha * math.fsum(math.log(x / xmin) for x in xs) - len(xs) * math.log(scaled_zeta(alpha, xmin))
 
 
 def alpha_discrete(xs, xmin):
+    """The exponent of largest likelihood, by bisection of the slope. The maximum has no upper bound of its own: degrees
+    of 242 to 251 have it at 110, so the end of the range is doubled until the likelihood falls there."""
     f = lambda a: loglik_discrete(a, xs, xmin)  # noqa: E731
-    lo, hi, h = 1.0001, 50.0, 1e-6
+    h = 1e-6
+    slope = lambda a: (f(a + h) - f(a - h)) / (2 * h)  # noqa: E731
+    lo, hi = 1.0001, 50.0
+    while slope(hi) > 0:
+        lo, hi = hi, 2 * hi
     for _ in range(100):
         mid = (lo + hi) / 2
-        slope = (f(mid + h) - f(mid - h)) / (2 * h)
-        if slope > 0:
+        if slope(mid) > 0:
             lo = mid
         else:
             hi = mid
@@ -564,14 +673,13 @@ def distance_discrete(alpha, xs, xmin):
     """The Kolmogorov-Smirnov statistic over every integer x >= xmin: at each
     observed value the empirical function after and before its step against the
     model at x and at x - 1."""
-    norm = zeta(alpha, xmin)
     n = len(xs)
     worst = 0.0
     for x in sorted(set(xs)):
         after = sum(1 for y in xs if y <= x) / n
         before = sum(1 for y in xs if y < x) / n
-        at = 1 - zeta(alpha, x + 1) / norm
-        below = 1 - zeta(alpha, x) / norm
+        at = 1 - share_from(alpha, x + 1, xmin)
+        below = 1 - share_from(alpha, x, xmin)
         worst = max(worst, abs(after - at), abs(before - below))
     return worst
 
@@ -581,8 +689,13 @@ def fit_discrete(xs, xmin):
     return alpha, loglik_discrete(alpha, xs, xmin), distance_discrete(alpha, xs, xmin)
 
 
-def plfit_defined(fx, xmin):
-    return len(set(above_xmin(fx, xmin))) >= 2
+def fitted_tail(fx, xmin):
+    """The degrees at or above xmin, where the likelihood has a maximum: some degree is above xmin.
+    With every one at xmin (or none at all) it grows without bound in the exponent, and no fit exists."""
+    xs = above_xmin(fx, xmin)
+    if not any(x > xmin for x in xs):
+        raise unit.Refused("no degree above the cut-off: the likelihood has no maximum")
+    return xs
 
 
 def corrected(fx, e, alpha, n):
@@ -591,6 +704,8 @@ def corrected(fx, e, alpha, n):
     (the nodes with a positive degree)."""
     below = e.get("small_sample_below")
     if below and sum(1 for x in degrees(fx) if x >= 1) < below:
+        if n < 2:
+            raise unit.Refused("one observation: the corrected exponent is 1, where no distribution exists")
         return alpha * (n - 1) / n + 1 / n
     return alpha
 
@@ -599,9 +714,7 @@ def corrected(fx, e, alpha, n):
          "gt_plfit_alpha_continuous_small")
 def _plfit_alpha(fx, e):
     xmin = float(e.get("xmin", 2.0))
-    if not plfit_defined(fx, xmin):
-        return [-1]
-    xs = above_xmin(fx, xmin)
+    xs = fitted_tail(fx, xmin)
     if e.get("discrete", True):
         alpha = fit_discrete(xs, xmin)[0]
     else:
@@ -612,36 +725,34 @@ def _plfit_alpha(fx, e):
 @measure("gt_plfit_loglik", "gt_plfit_loglik_small")
 def _plfit_loglik(fx, e):
     xmin = float(e.get("xmin", 2.0))
-    if not plfit_defined(fx, xmin):
-        return [-1]
-    xs = above_xmin(fx, xmin)
+    xs = fitted_tail(fx, xmin)
     alpha = corrected(fx, e, alpha_discrete(xs, xmin), len(xs))
-    return [loglik_discrete(alpha, xs, xmin)]
+    return [alpha if math.isnan(alpha) else loglik_discrete(alpha, xs, xmin)]
 
 
 @measure("gt_plfit_distance")
 def _plfit_distance(fx, e):
     xmin = float(e.get("xmin", 2.0))
-    return [fit_discrete(above_xmin(fx, xmin), xmin)[2]] if plfit_defined(fx, xmin) else [-1]
+    return [fit_discrete(fitted_tail(fx, xmin), xmin)[2]]
 
 
 @measure("gt_plfit_xmin", "gt_plfit_xmin_bounded")
 def _plfit_xmin(fx, e):
-    if not plfit_defined(fx, 1):
-        return [-1]
     bound = e.get("alpha_max") or 0.0
     best = None
     values = sorted({x for x in degrees(fx) if x >= 1})
     for xmin in values:
         xs = above_xmin(fx, xmin)
-        if len(xs) < 2 or len(set(xs)) < 2:
+        if len(set(xs)) < 2:  # every degree at the cut-off: no maximum (plfit_defined)
             continue
         alpha, _, d = fit_discrete(xs, xmin)
         if bound and alpha > bound:
             continue
         if best is None or d < best[0] - 1e-15:
             best = (d, xmin)
-    return [-1] if best is None else [float(best[1])]
+    if best is None:
+        raise unit.Refused("no cut-off with two distinct degrees in its tail" + (" and an exponent in the bound" if bound else ""))
+    return [float(best[1])]
 
 
 def _rows(values):

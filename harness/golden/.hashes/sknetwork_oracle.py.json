@@ -1,6 +1,18 @@
 {
- "inputs": "24246a337ae20acd2e407c5ec5ea202d5228638f3b56129b23ebf3a74de0eedb",
+ "inputs": "ee665066c455b87ae2f500735e546367ec4b51fe835410a39101503803accb15",
  "oracles": [
   "sknetwork"
+ ],
+ "parts": {
+  "script": "823e75bfdf924caa1ef9141a324f0cd1eefbfa2b5a220f760ce9de7bf2231325",
+  "helpers": "934e2ed9388b9b69ca942fae39913b000840806cccfa413b12584b712966831d",
+  "lock": "2d5a08a4b2f4480c586f06751c93309390299f926d8e64ae3a947b0812abc476",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "ab905027342cfd8657f6b87959367763e88789d8753f1632121402e2743c9307"
+ },
+ "tools": [
+  "numpy==2.5.5",
+  "scipy==1.18.1",
+  "scikit-network==0.33.5"
  ]
 }

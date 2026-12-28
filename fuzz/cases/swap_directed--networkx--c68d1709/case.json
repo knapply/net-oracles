@@ -1,0 +1,7 @@
+{
+ "class": "harness",
+ "entry": "swap_directed",
+ "group": "-",
+ "settled": "our script gave NetworkX's random search 500 tries where a try succeeds once in 1,000, and now gives it 100,000",
+ "tool": "networkx"
+}

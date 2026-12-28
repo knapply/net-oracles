@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Definition oracle for the ERGM and SAOM kernels. Shares no code with the
-candidate:
+"""Definition oracle for the ERGM and SAOM kernels:
 
 - statistics by direct counting over node pairs and triples;
 - change statistics as g(x with the tie) - g(x without it), each side
@@ -46,14 +45,18 @@ import json
 import math
 import re
 import sys
+from decimal import Decimal, localcontext
+from fractions import Fraction
+from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
 
 import numpy as np
 from scipy.linalg import expm
+from scipy.optimize import linprog
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, FIXTURES, applies  # noqa: E402
+from common import DEFINITION_VERSION, FIXTURES, applies, elsewhere  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -228,9 +231,31 @@ def dyad_independent_rows(terms, n, directed, pairs):
     return rows
 
 
+def no_finite_maximum(r):
+    """Whether the likelihood of an exponential family has no unique finite maximum, from the rows
+    r_i = (statistics of what was observed) - (statistics of an alternative): there is none when
+    some direction b gives r_i . b >= 0 for every row, with one of them above 0 (the likelihood
+    rises for ever along b: the observed statistics lie on the boundary of the convex
+    hull of all), or when a direction leaves every row at 0. A linear programme; the direction it returns
+    is checked on the rows themselves."""
+    r = np.unique(np.asarray(r, dtype=float), axis=0)
+    if np.linalg.matrix_rank(r) < r.shape[1]:
+        return True
+    r = r / np.maximum(np.abs(r).max(axis=1, keepdims=True), 1e-300)
+    res = linprog(-r.sum(axis=0), A_ub=-r, b_ub=np.zeros(len(r)), bounds=[(-1, 1)] * r.shape[1],
+                  method="highs")
+    if res.status != 0:
+        raise RuntimeError(f"the linear programme of the separation test failed: {res.message}")
+    v = r @ res.x
+    return bool(v.max() > 1e-5 and v.min() > -1e-6)
+
+
 def logistic_mle(rows, iters=200):
+    """The maximum pseudo-likelihood (logistic) estimate, or None where it does not exist."""
     x = np.array([r for r, _ in rows], dtype=float)
     y = np.array([t for _, t in rows], dtype=float)
+    if no_finite_maximum(x * (2 * y - 1)[:, None]):
+        return None
     b = np.zeros(x.shape[1])
     for _ in range(iters):
         p = 1.0 / (1.0 + np.exp(-(x @ b)))
@@ -340,27 +365,54 @@ def log_partition(values, counts, b):
 
 def exact_mle_enumerated(terms, n, directed, pairs, missing=()):
     """The maximum likelihood estimate from the tallies, the missing dyads
-    summed out (Newton's method with step halving):
-    l(b) = log Z_consistent(b) - log Z(b)."""
+    summed out: the maximizer of l(b) = log Z_consistent(b) - log Z(b), or
+    None where the likelihood has no finite maximum.
+
+    Complete data: l is concave, and has a finite maximum exactly when the observed statistics
+    are inside the convex hull of the statistics of every graph (no_finite_maximum).
+    With missing dyads l is a difference of convex functions and can have several stationary
+    points: Newton's method starts at zero and at the complete-data iterate (which runs far out
+    where that estimate is at infinity), the higher likelihood is kept, and the point is a maximum
+    only with its score below 1e-8 and an information matrix that is positive definite there (on
+    the flat part towards infinity both vanish)."""
     s, ns = tally(terms, n, directed)
     sc, nc = consistent_tally(terms, n, directed, pairs, missing)
-    # With missing dyads, start at the complete-data estimate; where the
-    # Newton direction does not ascend (the observed-data information is
-    # not positive definite there), step along the gradient.
-    b = np.array(exact_mle_enumerated(terms, n, directed, pairs)) if missing else \
-        np.zeros(s.shape[1])
+    if not missing:
+        if no_finite_maximum(sc[0] - s):
+            return None
+        return [float(v) for v in newton(s, ns, sc, nc, np.zeros(s.shape[1]))]
+    complete = newton(s, ns, *consistent_tally(terms, n, directed, pairs, ()), np.zeros(s.shape[1]))
+    best, high = None, -math.inf
+    for start in (complete, np.zeros(s.shape[1])):
+        b = newton(s, ns, sc, nc, start)
+        ll = log_partition(sc, nc, b)[0] - log_partition(s, ns, b)[0]
+        if ll > high + 1e-9:
+            best, high = b, ll
+    grad, info = score(s, ns, sc, nc, best)
+    if np.max(np.abs(grad)) > 1e-8 or np.linalg.eigvalsh(info)[0] < 1e-6:
+        return None
+    return [float(v) for v in best]
 
+
+def score(s, ns, sc, nc, b):
+    """The gradient of l at b and the observed-data information (minus its Hessian)."""
+    _, w = log_partition(s, ns, b)
+    _, wc = log_partition(sc, nc, b)
+    m, mc = w @ s, wc @ sc
+    cov = (s - m).T @ ((s - m) * w[:, None])
+    covc = (sc - mc).T @ ((sc - mc) * wc[:, None])
+    return mc - m, cov - covc
+
+
+def newton(s, ns, sc, nc, b):
+    """Newton's method with step halving from b; where the Newton direction does not ascend (the
+    information is not positive definite there), a step along the gradient."""
     def loglik(b):
         return log_partition(sc, nc, b)[0] - log_partition(s, ns, b)[0]
     for _ in range(500):
-        _, w = log_partition(s, ns, b)
-        _, wc = log_partition(sc, nc, b)
-        m, mc = w @ s, wc @ sc
-        cov = (s - m).T @ ((s - m) * w[:, None])
-        covc = (sc - mc).T @ ((sc - mc) * wc[:, None])
-        grad = mc - m
+        grad, info = score(s, ns, sc, nc, b)
         try:
-            step = np.linalg.solve(cov - covc, grad)
+            step = np.linalg.solve(info, grad)
         except np.linalg.LinAlgError:
             step = grad
         if step @ grad <= 0:
@@ -375,7 +427,7 @@ def exact_mle_enumerated(terms, n, directed, pairs, missing=()):
         if np.max(np.abs(grad)) < 1e-11 or (
                 scale == 1.0 and np.max(np.abs(step)) < 1e-13 * (1 + np.max(np.abs(b)))):
             break
-    return [float(v) for v in b]
+    return b
 
 
 def pair_states(terms, n, directed, pairs, i, j):
@@ -392,13 +444,15 @@ def exact_mle_pairs(terms, n, directed, pairs):
     """Maximum likelihood when unordered pairs are independent (directed
     models of edges, mutual and node covariates): a four-outcome
     multinomial logit per pair; returns the estimate and the exact
-    log-likelihood."""
+    log-likelihood (None and None where the estimate does not exist)."""
     units = []
     for i in range(n):
         for j in range(i + 1, n):
             stats, states = pair_states(terms, n, directed, pairs, i, j)
             seen = {(a, b) for a, b in ((i, j), (j, i)) if (a, b) in pairs}
             units.append((np.array(stats), states.index(seen)))
+    if no_finite_maximum(np.concatenate([x[k] - x for x, k in units])):
+        return None, None, len(units)
     b = np.zeros(len(terms))
 
     def loglik(b):
@@ -461,7 +515,7 @@ def fit_value(e, n, directed, pairs, fixture):
     if directed and "mutual" in names and names <= DYAD_INDEPENDENT | {"mutual"} \
             and e["method"] != "mple":
         b, ll, units = exact_mle_pairs(terms, n, directed, pairs)
-        if not e.get("loglik"):
+        if b is None or not e.get("loglik"):
             return b
         return b + [ll, -2 * units * math.log(2.0)]
     if names <= DYAD_INDEPENDENT:
@@ -473,7 +527,7 @@ def fit_value(e, n, directed, pairs, fixture):
     else:
         return None
     b = logistic_mle(rows)
-    if not e.get("loglik"):
+    if b is None or not e.get("loglik"):
         return b
     nobs = len(rows)
     return b + [logistic_loglik(rows, b), -nobs * math.log(2.0)]
@@ -679,11 +733,16 @@ def geyer_thompson(theta0, gs, gobs, scale=1.0):
 
 
 def mc_mle(terms, n, directed, pairs, seed):
-    """The Monte Carlo maximum likelihood estimate (see above), from the MPLE."""
+    """The Monte Carlo maximum likelihood estimate (see above), from the MPLE; None where the MPLE
+    does not exist (the search has no start, and draws cannot show that an estimate exists)."""
     key = (tuple(terms), n, directed, tuple(sorted(pairs)), seed)
     if key in _MC_CACHE:
         return _MC_CACHE[key]
-    theta = np.array(logistic_mle(change_rows(terms, n, directed, pairs)))
+    start = logistic_mle(change_rows(terms, n, directed, pairs))
+    if start is None:
+        _MC_CACHE[key] = None
+        return None
+    theta = np.array(start)
     chains = ToggleChains(terms, n, directed, pairs, MC_CHAINS, np.random.Generator(np.random.PCG64(seed)))
     gobs = chains.g[0].copy()
     every = len(chains.dy)
@@ -825,6 +884,69 @@ def gw_weights(decay, ks):
     return math.exp(decay) * (1.0 - r ** np.asarray(ks, dtype=float))
 
 
+# A change sum subtracts two statistics that can be nearly equal: on 15 complete nodes a tie moves gwdegree(0.5) by
+# 2 (1 - e^-a)^13 beside a total of 25, and two totals in double precision left ten digits of it. So the terms count
+# there with `exact`: whole numbers and fractions as they are, what is irrational to DIGITS digits, rounded once at the end.
+DIGITS = 60
+
+
+@lru_cache(maxsize=None)
+def gw_weight(decay, k):
+    with localcontext() as c:
+        c.prec = DIGITS
+        a = Decimal(decay)
+        return a.exp() * (1 - (1 - (-a).exp()) ** k) if k else Decimal(0)
+
+
+@lru_cache(maxsize=None)
+def power_1_5(k):
+    with localcontext() as c:
+        c.prec = DIGITS
+        return k * Decimal(k).sqrt()
+
+
+def total_of(weight, ks):
+    """The sum of weight(k) over whole numbers, to DIGITS digits."""
+    values, counts = np.unique(np.asarray(ks, dtype=int), return_counts=True)
+    with localcontext() as c:
+        c.prec = DIGITS
+        return sum((int(m) * weight(int(k)) for k, m in zip(values, counts)), Decimal(0))
+
+
+def gw_sum(decay, ks, exact):
+    return total_of(lambda k: gw_weight(decay, k), ks) if exact else float(gw_weights(decay, ks).sum())
+
+
+def sum_power_1_5(d, exact):
+    return total_of(power_1_5, d) if exact else float((d.astype(float) ** 1.5).sum())
+
+
+def ratio(p, q, exact):
+    return Fraction(int(p), int(q)) if exact else float(p / q)
+
+
+def change_sum(count, networks):
+    """The statistics that `count` gives, on the first of each pair of networks less on the second, summed over the pairs."""
+    total = None
+    with localcontext() as c:
+        c.prec = DIGITS
+        for hi, lo in networks:
+            d = [math.nan if x != x or y != y else (x if isinstance(x, (Decimal, Fraction)) else Fraction(float(x)))
+                 - (y if isinstance(y, (Decimal, Fraction)) else Fraction(float(y)))
+                 for x, y in zip(count(hi), count(lo), strict=True)]
+            total = d if total is None else [math.nan if x != x or y != y else x + y for x, y in zip(total, d, strict=True)]
+    return None if total is None else [float(x) for x in total]
+
+
+def toggled(a, dyads_):
+    """The 0/1 matrix with the cells of each dyad at 1 and at 0."""
+    for cells in dyads_:
+        hi, lo = a.copy(), a.copy()
+        for i, j in cells:
+            hi[i, j], lo[i, j] = 1, 0
+        yield hi, lo
+
+
 def choose_arr(d, k):
     d = np.asarray(d, dtype=float)
     c = np.ones_like(d)
@@ -896,9 +1018,11 @@ def directed_cycles(a, k):
     return count
 
 
-def directed_term(term, a, cov, census=None):
+def directed_term(term, a, cov, census=None, written=None, exact=False):
     """The statistics of one ergm term (the manifest's spelling) on the 0/1
-    matrix `a` of a directed graph without loops."""
+    matrix `a` of a directed graph without loops. `written: ergm`: as ergm writes them, no statistic for a
+    cycle longer than there are nodes. `exact`: whole numbers, fractions and DIGITS digits,
+    for change_sum."""
     n = a.shape[0]
     ind, outd = a.sum(0), a.sum(1)
     ei, ej = np.nonzero(a)
@@ -925,9 +1049,9 @@ def directed_term(term, a, cov, census=None):
     if term in ("edges", 'Label(~edges, "x")'):
         return [len(ei)]
     if name == "density":
-        return [len(ei) / (n * (n - 1))]
+        return [ratio(len(ei), n * (n - 1), exact)]
     if name == "meandeg":
-        return [len(ei) / n]                       # mean out-degree
+        return [ratio(len(ei), n, exact)]                       # mean out-degree
     if name == "isolates":
         return [int(((ind + outd) == 0).sum())]
     if name == "mutual":
@@ -949,7 +1073,7 @@ def directed_term(term, a, cov, census=None):
         return [int((d == k).sum()) for k in ks]
     if name in ("idegree1.5", "odegree1.5"):
         d = ind if name[0] == "i" else outd
-        return [float((d.astype(float) ** 1.5).sum())]
+        return [sum_power_1_5(d, exact)]
     if name in ("idegrange", "odegrange"):
         d = ind if name[0] == "i" else outd
         ks = term_numbers(args)
@@ -963,7 +1087,7 @@ def directed_term(term, a, cov, census=None):
         return [float(choose_arr(d, k).sum()) for k in term_numbers(args.split("attr")[0])]
     if name in ("gwidegree", "gwodegree"):
         d = ind if name[2] == "i" else outd
-        return [float(gw_weights(float(args.split(",")[0]), d).sum())]
+        return [gw_sum(float(args.split(",")[0]), d, exact)]
     if name == "threetrail":
         # Trails of three distinct ties around a middle tie j -> k, in ergm's
         # order of the four orientations: i->j->k->l, i->j->k<-l,
@@ -979,17 +1103,20 @@ def directed_term(term, a, cov, census=None):
                         out[typ] += len({e1, (j, k), e3}) == 3
         return [float(out[t]) for t in ("RRR", "RRL", "LRR", "LRL")]
     if name == "cycle":
-        return [float(directed_cycles(a, k)) for k in term_numbers(args)]
-    if name in ("triangle", "ttriple", "ctriple", "transitive"):
+        return [float(directed_cycles(a, k)) for k in term_numbers(args) if not (written == "ergm" and k > n)]
+    if name in ("triangle", "ttriple", "ctriple"):
         tt, ct = triples(a * same if same is not None else a)
-        return [{"triangle": tt + ct, "ttriple": tt, "ctriple": ct, "transitive": tt}[name]]
-    if name == "intransitive":                     # two-paths i -> j -> k without i -> k
-        return [float((ind * outd).sum() - 2 * n_mutual - triples(a)[0])]
-    if name in ("simmelian", "nearsimmelian", "balance", "triadcensus"):
+        return [{"triangle": tt + ct, "ttriple": tt, "ctriple": ct}[name]]
+    if name in ("simmelian", "nearsimmelian", "balance", "triadcensus", "transitive", "intransitive"):
         c = census if census is not None else tri_census()
         if name == "triadcensus":
             return [c[TRIAD_TYPES[k]] for k in term_numbers(args)]
-        sel = {"simmelian": ["300"], "nearsimmelian": ["210"], "balance": ["102", "300"]}[name]
+        # transitive and intransitive: the triads of these types of Davis and Leinhardt (1972), as
+        # the terms' help pages say; ergm's statistics count something else (the manifest entry
+        # ergm_terms_stats_directed_contested)
+        sel = {"simmelian": ["300"], "nearsimmelian": ["210"], "balance": ["102", "300"],
+               "transitive": ["120D", "030T", "120U", "300"],
+               "intransitive": ["111D", "201", "111U", "021C", "030C"]}[name]
         return [sum(c[t] for t in sel)]
     if name == "simmelianties":                    # ties (each direction) in a 300 triad
         return [int((mut * ((mut @ mut) > 0)).sum())]
@@ -1011,7 +1138,7 @@ def directed_term(term, a, cov, census=None):
         base = name.removeprefix("gw")
         sel = on if base == "esp" else (~on if base == "nsp" else np.ones_like(on))
         if name.startswith("gw"):
-            return [float(gw_weights(float(args.split(",")[0]), sp[sel]).sum())]
+            return [gw_sum(float(args.split(",")[0]), sp[sel], exact)]
         return [int(((sp == k) & sel).sum()) for k in term_numbers(args.split("type")[0])]
     if name in ("sender", "receiver"):             # default: every node but the first
         d = outd if name == "sender" else ind
@@ -1022,16 +1149,15 @@ def directed_term(term, a, cov, census=None):
         return [float(s.sum())]
     if name in ("nodecovrange", "nodeicovrange", "nodeocovrange",
                 "nodefactordistinct", "nodeifactordistinct", "nodeofactordistinct"):
-        # Per node: the range of the attribute over its in-neighbours plus
-        # that over its out-neighbours (nodecovrange), or the number of
-        # distinct levels among all its neighbours (nodefactordistinct).
-        sides = {"i": (a.T,), "o": (a,), "c": (a.T, a), "f": (((a + a.T) > 0) * 1,)}[name[4]]
+        # Per node: the range of the attribute over its neighbours, or the number of distinct
+        # levels among them; the neighbours are those by an arc of either direction, or the
+        # in-neighbours (nodei...) or out-neighbours (nodeo...).
+        nb = a.T if name.startswith("nodei") else (a if name.startswith("nodeo") else ((a + a.T) > 0) * 1)
         total = 0.0
-        for nb in sides:
-            for v in range(n):
-                x = attr[nb[v] == 1]
-                if len(x):
-                    total += float(x.max() - x.min()) if "range" in name else len(set(x.tolist()))
+        for v in range(n):
+            x = attr[nb[v] == 1]
+            if len(x):
+                total += float(x.max() - x.min()) if "range" in name else len(set(x.tolist()))
         return [total]
     if name in ("nodefactor", "nodeifactor", "nodeofactor"):
         lv = levels(attr)[1:]                       # first level dropped
@@ -1103,9 +1229,11 @@ def undirected_cov(n):
     return out
 
 
-def undirected_term(term, a, cov):
+def undirected_term(term, a, cov, written=None, exact=False):
     """The statistics of one ergm term (the manifest's spelling) on the
-    symmetric 0/1 matrix `a` of an undirected graph without loops."""
+    symmetric 0/1 matrix `a` of an undirected graph without loops. `written: ergm` gives three terms
+    as ergm writes them, seen in its output: tripercent's ratio rounded to a 32-bit float, 0 without a
+    two-path; degcrossprod 0 without an edge; no statistic for a cycle longer than there are nodes."""
     n = a.shape[0]
     d = a.sum(1)
     iu = np.triu_indices(n, 1)
@@ -1124,9 +1252,9 @@ def undirected_term(term, a, cov):
     if term in ("edges", 'Label(~edges, "x")'):
         return [m_edges]
     if name == "density":
-        return [m_edges / (n * (n - 1) / 2)]
+        return [ratio(m_edges, n * (n - 1) // 2, exact)]
     if name == "meandeg":
-        return [2 * m_edges / n]
+        return [ratio(2 * m_edges, n, exact)]
     if name == "isolates":
         return [int((d == 0).sum())]
     if name == "degree":
@@ -1135,12 +1263,16 @@ def undirected_term(term, a, cov):
             return [int(((d == k) & (attr == lv)).sum()) for k in ks for lv in levels(attr)]
         return [int((d == k).sum()) for k in ks]
     if name == "degree1.5":
-        return [float((d.astype(float) ** 1.5).sum())]
+        return [sum_power_1_5(d, exact)]
     if name == "degrange":
         ks = term_numbers(args)
         lo, hi = ks[0], (ks[1] if len(ks) > 1 else math.inf)
         return [int(((d >= lo) & (d < hi)).sum())]
     if name == "degcor":
+        if exact:                                  # N sum xy - (sum x)^2 over N sum x^2 - (sum x)^2, N = 2 m
+            s1, s2, s11 = int((d[ei] + d[ej]).sum()), int((d[ei] ** 2 + d[ej] ** 2).sum()), 2 * int((d[ei] * d[ej]).sum())
+            spread = 2 * m_edges * s2 - s1 ** 2
+            return [Fraction(2 * m_edges * s11 - s1 ** 2, spread) if spread else math.nan]
         x = np.concatenate([d[ei], d[ej]]).astype(float)
         y = np.concatenate([d[ej], d[ei]]).astype(float)
         if len(x) == 0:
@@ -1148,7 +1280,7 @@ def undirected_term(term, a, cov):
         sx, sy = x.std(), y.std()
         return [float(((x - x.mean()) * (y - y.mean())).mean() / (sx * sy)) if sx * sy else math.nan]
     if name == "degcrossprod":
-        return [float((d[ei] * d[ej]).sum() / (2 * m_edges)) if m_edges else math.nan]
+        return [ratio((d[ei] * d[ej]).sum(), 2 * m_edges, exact) if m_edges else 0.0 if written == "ergm" else math.nan]
     if name == "concurrent":
         if "by" in args:
             return [int(((d >= 2) & (attr == lv)).sum()) for lv in levels(attr)]
@@ -1164,9 +1296,12 @@ def undirected_term(term, a, cov):
         return [float(choose_arr(b.sum(1), k).sum()) for k in ks]
     if name == "altkstar":
         lam = float(args.split(",")[0])
+        if exact:
+            q = Fraction(lam)
+            return [sum((q ** 2 * ((1 - 1 / q) ** int(k) - 1 + int(k) / q) for k in d), Fraction(0))]
         return [float((lam ** 2 * ((1 - 1 / lam) ** d - 1 + d / lam)).sum())]
     if name == "gwdegree":
-        return [float(gw_weights(float(args.split(",")[0]), d).sum())]
+        return [gw_sum(float(args.split(",")[0]), d, exact)]
     if name == "sociality":
         nodes = [x - 1 for x in term_numbers(args)] if "nodes" in args else range(1, n)
         return [int(d[v]) for v in nodes]
@@ -1177,6 +1312,8 @@ def undirected_term(term, a, cov):
     if name == "cycle":
         out = []
         for k in term_numbers(args):
+            if written == "ergm" and k > n:
+                continue
             if k == 3:
                 out.append(tri)
             elif k == 4:                           # closed 4-walks less the degenerate ones
@@ -1197,7 +1334,9 @@ def undirected_term(term, a, cov):
         b = a * same
         def pct(bb):
             t, tp = np.trace(bb @ bb @ bb) / 6, choose_arr(bb.sum(1), 2).sum()
-            return float(100 * t / (tp - 2 * t)) if tp else 0.0
+            if written == "ergm":
+                return 100 * float(np.float32(t / (tp - 2 * t))) if tp else 0.0
+            return ratio(round(100 * t), round(tp - 2 * t), exact) if tp else math.nan       # no two-path: 0/0
         if "diff" in args:
             return [pct(b * (attr[:, None] == lv)) for lv in levels(attr)]
         return [pct(b)]
@@ -1220,7 +1359,7 @@ def undirected_term(term, a, cov):
         base = name.removeprefix("gw")
         sel = onp if base == "esp" else (~onp if base == "nsp" else np.ones_like(onp))
         if name.startswith("gw"):
-            return [float(gw_weights(float(args.split(",")[0]), sp[sel]).sum())]
+            return [gw_sum(float(args.split(",")[0]), sp[sel], exact)]
         return [int(((sp == k) & sel).sum()) for k in term_numbers(args)]
     if name == "nodecov":
         return [float((attr[ei] + attr[ej]).sum())]
@@ -1263,7 +1402,7 @@ def undirected_term(term, a, cov):
     raise ValueError(term)
 
 
-def bipartite_term(term, b, o1, o2):
+def bipartite_term(term, b, o1, o2, written=None, exact=False):
     """The statistics of one bipartite ergm term on the biadjacency matrix
     `b` (first-mode nodes by second-mode nodes, each mode in fixture order,
     as r_ergm.R numbers them); o1, o2 are the fixture ids of each mode's
@@ -1285,9 +1424,9 @@ def bipartite_term(term, b, o1, o2):
         w = ((i + 2 * j) % 5).astype(float) if name != "edges" else np.ones((n1, n2))
         return [float((b * w).sum())]
     if name == "density":
-        return [float(b.sum()) / (n1 * n2)]
+        return [ratio(b.sum(), n1 * n2, exact) if n1 * n2 else math.nan]       # 0/0: no pair could be tied
     if name == "meandeg":
-        return [2.0 * b.sum() / (n1 + n2)]
+        return [ratio(2 * b.sum(), n1 + n2, exact)]
     if name == "isolates":
         return [int((d1 == 0).sum() + (d2 == 0).sum())]
     if name == "isolatededges":
@@ -1295,7 +1434,8 @@ def bipartite_term(term, b, o1, o2):
         return [int(((d1[r] == 1) & (d2[c] == 1)).sum())]
     if name == "coincidence":                 # shared partners of each pair of second-mode nodes
         s = b.T @ b
-        return [int(s[x, y]) for x, y in combinations(range(n2), 2)]
+        pairs = [int(s[x, y]) for x, y in combinations(range(n2), 2)]
+        return pairs or ([0] if written == "ergm" else [])       # ergm writes one 0 where no pair exists
     if name == "nodemix":                     # (first-mode level, second-mode level), first cell dropped
         a1, a2 = attr(names[0], o1), attr(names[0], o2)
         r, c = np.nonzero(b)
@@ -1310,7 +1450,7 @@ def bipartite_term(term, b, o1, o2):
     sp = (x @ x.T)[iu]                        # shared partners of each pair of the mode
     if gw:
         decay = float(args.split(",")[0])
-        return [float(gw_weights(decay, d if rest == "degree" else sp).sum())]
+        return [gw_sum(decay, d if rest == "degree" else sp, exact)]
     if rest == "degree":
         ks = term_numbers(args.split("by")[0])
         if "by" in args:
@@ -1379,7 +1519,7 @@ def bipartite_term(term, b, o1, o2):
 def bipartite_value(e, fx):
     types = json.loads((FIXTURES / fx.name / "meta.json").read_text()).get("type")
     if types is None:
-        return None
+        return unit.nothing("no side given for the nodes")
     o1 = [v for v in range(fx.n) if types[v] == 0]
     o2 = [v for v in range(fx.n) if types[v] == 1]
     p1, p2 = {v: k for k, v in enumerate(o1)}, {v: k for k, v in enumerate(o2)}
@@ -1389,19 +1529,25 @@ def bipartite_value(e, fx):
             s, t = t, s
         b[p1[s], p2[t]] = 1
     if e.get("kind") != "change_sums":
-        return [bipartite_term(t, b, o1, o2) for t in e["terms"]]
+        return [bipartite_term(t, b, o1, o2, e.get("written")) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = None
-        for i in range(len(o1)):
-            for j in range(len(o2)):
-                hi, lo = b.copy(), b.copy()
-                hi[i, j], lo[i, j] = 1, 0
-                d = (np.array(bipartite_term(t, hi, o1, o2), float)
-                     - np.array(bipartite_term(t, lo, o1, o2), float))
-                total = d if total is None else total + d
-        out.append(list(total))
+        def count(m, exact=True):
+            return bipartite_term(t, m, o1, o2, e.get("written"), exact)    # noqa: B023
+        cells = [((i, j),) for i in range(len(o1)) for j in range(len(o2))]
+        out.append(change_sum(count, toggled(b, cells)) or [0.0] * len(count(b, False)))       # 0: a sum over no pair
     return out
+
+
+def weak_triangle_changes_without_mutual(a):
+    """The change sum of Symmetrize(~triangle, rule = "weak") as ergm gives it, seen in its output: over the
+    ordered pairs without the reverse tie, the shared partners of the pair in the weakly symmetrized network
+    less the pairs tied both ways. The definition counts the partners in the whole of it, and so does ergm's own
+    statistic: its difference at each pair is the definition's change."""
+    one_way = ((a + a.T) == 1).astype(int)
+    shared = one_way @ one_way
+    np.fill_diagonal(shared, 0)
+    return float((shared * (a.T == 0)).sum())
 
 
 def catalog_value(e, fx):
@@ -1412,41 +1558,38 @@ def catalog_value(e, fx):
     n = fx.n
     if not fx.directed:
         return undirected_catalog(e, fx)
-    if n < 3:
-        return None
+    if n < 3 and any(t.startswith(("sender(", "receiver(", "cycle(")) for t in e["terms"]):
+        return unit.nothing("fewer than three nodes: the terms name or need a third")  # these terms name or need a third node
     a = np.array(adjacency_of(n, True, simple_pairs(fx)), dtype=int)
     cov = dyadic_covariates(n)
     if e.get("kind") != "change_sums":
-        return [directed_term(t, a, cov) for t in e["terms"]]
+        return [directed_term(t, a, cov, written=e.get("written")) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = None
-        for i, j in dyads(n, True):
-            hi, lo = a.copy(), a.copy()
-            hi[i, j], lo[i, j] = 1, 0
-            d = np.array(directed_term(t, hi, cov), float) - np.array(directed_term(t, lo, cov), float)
-            total = d if total is None else total + d
-        out.append(list(total))
+        if e.get("written") == "ergm" and t.startswith("Symmetrize("):
+            out.append([weak_triangle_changes_without_mutual(a)])
+            continue
+        def count(m, exact=True):
+            return directed_term(t, m, cov, written=e.get("written"), exact=exact)      # noqa: B023
+        cells = [((i, j),) for i, j in dyads(n, True)]
+        out.append(change_sum(count, toggled(a, cells)) or [0.0] * len(count(a, False)))       # 0: a sum over no pair
     return out
 
 
 def undirected_catalog(e, fx):
     n = fx.n
+    if n < 3 and any(t.startswith(("sociality(", "cycle(")) for t in e["terms"]):
+        return unit.nothing("fewer than three nodes: the terms name or need a third")  # these terms name or need a third node
     a = np.array(adjacency_of(n, False, simple_pairs(fx)), dtype=int)
     cov = undirected_cov(n)
     if e.get("kind") != "change_sums":
-        return [undirected_term(t, a, cov) for t in e["terms"]]
+        return [undirected_term(t, a, cov, e.get("written")) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = None
-        for i, j in dyads(n, False):
-            hi, lo = a.copy(), a.copy()
-            hi[i, j] = hi[j, i] = 1
-            lo[i, j] = lo[j, i] = 0
-            d = (np.array(undirected_term(t, hi, cov), float)
-                 - np.array(undirected_term(t, lo, cov), float))
-            total = d if total is None else total + d
-        out.append(list(total))
+        def count(m, exact=True):
+            return undirected_term(t, m, cov, e.get("written"), exact)      # noqa: B023
+        cells = [((i, j), (j, i)) for i, j in dyads(n, False)]
+        out.append(change_sum(count, toggled(a, cells)) or [0.0] * len(count(a, False)))       # 0: a sum over no pair
     return out
 
 
@@ -1504,7 +1647,7 @@ def cell(variant, v, fx):
     ospec = v["oracles"].get(ORACLE)
     if ospec is None or not applies(v, fx):
         return None
-    if "only_on" in ospec and name not in ospec["only_on"]:
+    if elsewhere(ospec, fx):
         return None
     if name in ospec.get("undefined_on", []):
         return None

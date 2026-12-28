@@ -8,5 +8,9 @@
  "group": "H14",
  "not_unique": "for hits_authorities_networkx and hits_hubs_networkx: four singular values of the single block lie within 2 n eps sigma_1 of 2.5 (runner/hits_spectrum.py: unresolved), so every side is checked against the leading singular subspace, not against another side (H14, C13)",
  "tool": "*",
- "unstable": "the two largest eigenvalues of A differ by 1.6e-17 (2.5 + 1.6e-17 and 2.5 - 6.5e-24, mpmath at 60 digits), below the spacing of doubles at 2.5 (4.4e-16), so no double-precision tool can single out the leading eigenvector: each returns a mixture of the two set by its start vector and stopping rule, and the tools may or may not differ by more than the pair tolerance from run to run (NetworkX's ARPACK starts from a random vector)"
+ "unstable": "the two largest eigenvalues of A differ by 1.6e-17 (2.5 + 1.6e-17 and 2.5 - 6.5e-24, mpmath at 60 digits), below the spacing of doubles at 2.5 (4.4e-16), so no double-precision tool can single out the leading eigenvector: each returns a mixture of the two set by its start vector and stopping rule, and the tools may or may not differ by more than the pair tolerance from run to run (NetworkX's ARPACK starts from a random vector)",
+ "versions": {
+  "networkx": "networkx 3.7",
+  "rustworkx": "rustworkx 0.18.1"
+ }
 }

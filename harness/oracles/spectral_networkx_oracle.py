@@ -5,7 +5,7 @@ PageRank, Katz centrality, hubs and authorities, and assortativity
 
 Networks are built as MultiGraph or MultiDiGraph, so parallel edges add
 up as they do in NetworkX's adjacency matrices. Node attributes come from
-the rules described in the candidate's adapter (restated here).
+the rules described in the area's definition oracle (restated here).
 Undefined values are written as nan (reference format 2, runner/cells.py).
 
     python3 oracles/spectral_networkx_oracle.py
@@ -13,7 +13,6 @@ Undefined values are written as nan (reference format 2, runner/cells.py).
 
 from __future__ import annotations
 
-import math
 import sys
 from pathlib import Path
 
@@ -22,6 +21,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
+from spectral_radius import spectral_radius  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "spectral"
@@ -83,8 +83,15 @@ def compute(spec, fx):
             kwargs["personalization"] = dict(zip(nodes, rule(e["personalization"], n)))
         if e.get("dangling") == "uniform":
             kwargs["dangling"] = {v: 1.0 for v in nodes}
-        x = nx.pagerank(g, alpha=e["damping"], weight=weight, tol=1e-14, max_iter=20000,
-                        **kwargs)
+        # NetworkX stops once the L1 change of the iterate is below n * tol and returns the iterate
+        # after that step, at most damping / (1 - damping) changes from the limit: with n * tol =
+        # 1e-13 that is 5.7e-13 at damping 0.85 and 1.9e-12 at 0.95, whatever the size
+        try:
+            x = nx.pagerank(g, alpha=e["damping"], weight=weight, tol=1e-13 / max(n, 10),
+                            max_iter=20000, **kwargs)
+        except nx.PowerIterationFailedConvergence:
+            # ours to answer for: a sum over some thousand terms rounds by more than that step (a star of 1,701 nodes)
+            raise unit.Declined("the rounding of the sums stays above the step of 1e-13 asked for") from None
         return [x[v] for v in nodes]
     if fn == "katz":
         if (e.get("loops") != "once" and loops_matter(fx)) or n < 2:
@@ -93,7 +100,7 @@ def compute(spec, fx):
             return None
         s = summed(fx, bool(weight))
         a = nx.to_numpy_array(s, nodelist=list(nodes), weight="weight")
-        lam = max(abs(np.linalg.eigvals(a))) if n else 0.0
+        lam = spectral_radius(a)
         alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]
         x = nx.katz_centrality_numpy(s, alpha=alpha, beta=1.0, weight="weight",
                                      normalized=e.get("normalized", True))
@@ -122,11 +129,8 @@ def compute(spec, fx):
             return None
         nx.set_node_attributes(g, dict(zip(nodes, rule(e["values"], n))), "value")
         with np.errstate(divide="ignore", invalid="ignore"):
-            r = nx.numeric_assortativity_coefficient(g, "value")
-        # When the values at one end of the arcs do not vary, NetworkX
-        # divides by a zero standard deviation and returns inf or NaN; the
-        # coefficient is undefined (NaN, written nan).
-        return [r if math.isfinite(r) else float("nan")]
+            # inf, -inf, NaN or a number near 0 where the values at one end of the arcs do not vary (F360)
+            return [nx.numeric_assortativity_coefficient(g, "value")]
     return None
 
 

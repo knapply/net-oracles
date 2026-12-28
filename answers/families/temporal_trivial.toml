@@ -21,7 +21,7 @@ row, row = origin; a node reaches itself at the window start (earliest arrival),
 (latest departure) or in 0 (fastest, shortest); no walk is inf, or -inf for a latest departure.
 Pan and Saramaki's average temporal distance is an integral over the window divided by its length,
 so a window of length 0 leaves it undefined (nan)."""
-verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]
@@ -29,6 +29,7 @@ graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "temporal_earliest_arrival_duration"
 derivation = """One node and no contact: n = 1. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Earliest arrival, diagonal the window start 0; no walk joins two nodes."""
+convention = "both ends of the window of a network without a contact at 0"
 value = [0]
 [[case.plant]]
 why = "the diagonal left unreachable"
@@ -39,6 +40,7 @@ graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "temporal_earliest_arrival_max_wait"
 derivation = """One node and no contact: n = 1. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Earliest arrival, diagonal the window start 0; no walk joins two nodes."""
+convention = "both ends of the window of a network without a contact at 0"
 value = [0]
 [[case.plant]]
 why = "the diagonal left unreachable"
@@ -49,6 +51,7 @@ graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "temporal_latest_departure_duration_strict"
 derivation = """One node and no contact: n = 1. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Latest departure, diagonal the window end 0; no walk is the maximum of an empty set, -inf; no walk joins two nodes."""
+convention = "both ends of the window of a network without a contact at 0"
 value = [0]
 [[case.plant]]
 why = "the diagonal left unreachable"
@@ -59,6 +62,7 @@ graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "temporal_latest_departure_max_wait"
 derivation = """One node and no contact: n = 1. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Latest departure, diagonal the window end 0; no walk is the maximum of an empty set, -inf; no walk joins two nodes."""
+convention = "both ends of the window of a network without a contact at 0"
 value = [0]
 [[case.plant]]
 why = "the diagonal left unreachable"
@@ -259,6 +263,7 @@ graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "temporal_earliest_arrival_duration"
 derivation = """Five nodes and no contact (directed): n = 5. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Earliest arrival, diagonal the window start 0; no walk joins two nodes."""
+convention = "both ends of the window of a network without a contact at 0"
 value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
 [[case.plant]]
 why = "the diagonal left unreachable"
@@ -269,6 +274,7 @@ graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "temporal_earliest_arrival_max_wait"
 derivation = """Five nodes and no contact (directed): n = 5. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Earliest arrival, diagonal the window start 0; no walk joins two nodes."""
+convention = "both ends of the window of a network without a contact at 0"
 value = [0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", "inf", "inf", 0]
 [[case.plant]]
 why = "the diagonal left unreachable"
@@ -279,6 +285,7 @@ graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "temporal_latest_departure_duration_strict"
 derivation = """Five nodes and no contact (directed): n = 5. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Latest departure, diagonal the window end 0; no walk is the maximum of an empty set, -inf; no walk joins two nodes."""
+convention = "both ends of the window of a network without a contact at 0"
 value = [0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0]
 [[case.plant]]
 why = "the diagonal left unreachable"
@@ -289,6 +296,7 @@ graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "temporal_latest_departure_max_wait"
 derivation = """Five nodes and no contact (directed): n = 5. There is no contact, so the default window has no first start; the manifest's convention (harness/manifest/temporal.yaml, start and end) puts both of its ends at 0. Latest departure, diagonal the window end 0; no walk is the maximum of an empty set, -inf; no walk joins two nodes."""
+convention = "both ends of the window of a network without a contact at 0"
 value = [0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", "-inf", "-inf", 0]
 [[case.plant]]
 why = "the diagonal left unreachable"

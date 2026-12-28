@@ -5,14 +5,14 @@
 id = "no_kfactor"
 title = "Graphs with no 1-factor and no 2-factor"
 area = "structure_nx"
-measure = "the k-factor entry for k = 1 and 2 (the factor's edges, or -1 when none exists)"
+measure = "the k-factor entry for k = 1 and 2 (the factor's edges, or NA when none exists)"
 covers = ["an odd number of nodes", "an isolated node", "two leaves on one node", "a node of degree below 2", "a bipartite graph with unequal sides", "directed graphs read as undirected"]
 source = """A k-factor is a spanning k-regular subgraph (Diestel, Graph Theory, 2.1 and 2.4; Tutte 1952). Each
 case shows that none exists for k = 1 or 2 by a counting argument read off the edge list. The entry
-writes -1 for a k with no factor (harness/manifest/structure_nx.yaml, st_kfactor_edges)."""
+writes NA for a k with no factor (harness/manifest/structure_nx.yaml, st_kfactor_edges)."""
 method = """For k = 1 (a perfect matching): an odd number of nodes, an isolated node, two leaves on one node, or
 unequal sides of a bipartite graph each rule it out. For k = 2 (a spanning set of disjoint cycles):
-a node with fewer than two neighbours, or unequal bipartite sides. Value [-1, -1]."""
+a node with fewer than two neighbours, or unequal bipartite sides. Value [NA, NA]."""
 verified_by = ["witnesses read off the edge lists by a script and checked by hand on the small graphs; compared with NetworkX's goldens"]
 signed_by = []
 
@@ -20,8 +20,8 @@ signed_by = []
 graph = "davis_twomode"
 graph_sha256 = "94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/davis_twomode: 32 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: It is bipartite with sides of 18 and 14 nodes (node types, every edge joins the two types): a perfect matching pairs the sides one to one and every cycle alternates between them, so a 1-factor or a 2-factor would need equal sides; 18 != 14. k = 2: the same."""
-value = [-1, -1]
+derivation = """harness/fixtures/davis_twomode: 32 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: It is bipartite with sides of 18 and 14 nodes (node types, every edge joins the two types): a perfect matching pairs the sides one to one and every cycle alternates between them, so a 1-factor or a 2-factor would need equal sides; 18 != 14. k = 2: the same."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -30,8 +30,8 @@ value = [0, 0]
 graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/empty: 5 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: It has 5 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 0 has 0 neighbours, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/empty: 5 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: It has 5 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 0 has 0 neighbours, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -40,8 +40,8 @@ value = [0, 0]
 graph = "florentine"
 graph_sha256 = "cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/florentine: 15 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: It has 15 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 0 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/florentine: 15 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: It has 15 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 0 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -50,8 +50,8 @@ value = [0, 0]
 graph = "gnp_und_sparse"
 graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/gnp_und_sparse: 80 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: Node 12 has no neighbour, so no perfect matching (1-factor) covers it. k = 2: Node 0 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/gnp_und_sparse: 80 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: Node 12 has no neighbour, so no perfect matching (1-factor) covers it. k = 2: Node 0 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -60,8 +60,8 @@ value = [0, 0]
 graph = "les_miserables"
 graph_sha256 = "8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/les_miserables: 77 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: It has 77 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 0 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/les_miserables: 77 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: It has 77 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 0 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -70,8 +70,8 @@ value = [0, 0]
 graph = "multi_loops_und"
 graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/multi_loops_und: 20 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: Node 1 has no neighbour, so no perfect matching (1-factor) covers it. k = 2: Node 1 has 0 neighbours, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/multi_loops_und: 20 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: Node 1 has no neighbour, so no perfect matching (1-factor) covers it. k = 2: Node 1 has 0 neighbours, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -80,8 +80,8 @@ value = [0, 0]
 graph = "real_small_activsg200"
 graph_sha256 = "b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/real_small_activsg200: 200 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: Nodes 11 and 12 have node 10 as their only neighbour; a matching covers at most one of them, so no perfect matching (1-factor) exists. k = 2: Node 1 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/real_small_activsg200: 200 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: Nodes 11 and 12 have node 10 as their only neighbour; a matching covers at most one of them, so no perfect matching (1-factor) exists. k = 2: Node 1 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -90,8 +90,8 @@ value = [0, 0]
 graph = "real_small_borders_africa"
 graph_sha256 = "9aab19609f6331745b6195ade091092e5713d80700ea50a044d07d41e2910976"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/real_small_borders_africa: 54 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: Node 10 has no neighbour, so no perfect matching (1-factor) covers it. k = 2: Node 5 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/real_small_borders_africa: 54 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: Node 10 has no neighbour, so no perfect matching (1-factor) covers it. k = 2: Node 5 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -100,8 +100,8 @@ value = [0, 0]
 graph = "real_small_borders_europe"
 graph_sha256 = "34ab43e6a1ae50996dd311b8ac59fe6873bcafc59a633ba34e3cccc0b7513281"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/real_small_borders_europe: 49 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: It has 49 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 5 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/real_small_borders_europe: 49 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: It has 49 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 5 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -110,8 +110,8 @@ value = [0, 0]
 graph = "real_small_glottolog_chibchan"
 graph_sha256 = "49c68182efe03139a54e4d06d8db8937076b1afb6f6c7da3797c446e9891dafe"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/real_small_glottolog_chibchan: 59 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: It has 59 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 2 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/real_small_glottolog_chibchan: 59 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: It has 59 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 2 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -120,8 +120,8 @@ value = [0, 0]
 graph = "real_small_go_slim"
 graph_sha256 = "c3380fc8458addceee583209ab1d89da53e8bb477384853a189d893c5f350166"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/real_small_go_slim: 140 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: Node 2 has no neighbour, so no perfect matching (1-factor) covers it. k = 2: Node 1 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/real_small_go_slim: 140 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: Node 2 has no neighbour, so no perfect matching (1-factor) covers it. k = 2: Node 1 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -130,8 +130,8 @@ value = [0, 0]
 graph = "real_small_osm_village"
 graph_sha256 = "29c6529fe511cf0db25320b3d4b78a9c4964c305f68ed4f66734e854bc6821ee"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/real_small_osm_village: 106 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: Nodes 6 and 97 have node 7 as their only neighbour; a matching covers at most one of them, so no perfect matching (1-factor) exists. k = 2: Node 6 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/real_small_osm_village: 106 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: Nodes 6 and 97 have node 7 as their only neighbour; a matching covers at most one of them, so no perfect matching (1-factor) exists. k = 2: Node 6 has 1 neighbour, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -140,8 +140,8 @@ value = [0, 0]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/single_node: 1 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: It has 1 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 0 has 0 neighbours, fewer than 2, so no 2-factor (every node of degree 2) exists."""
-value = [-1, -1]
+derivation = """harness/fixtures/single_node: 1 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: It has 1 nodes, an odd number, so no perfect matching (1-factor) exists. k = 2: Node 0 has 0 neighbours, fewer than 2, so no 2-factor (every node of degree 2) exists."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -150,8 +150,8 @@ value = [0, 0]
 graph = "twomode_random"
 graph_sha256 = "82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/twomode_random: 21 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: It is bipartite with sides of 12 and 9 nodes (node types, every edge joins the two types): a perfect matching pairs the sides one to one and every cycle alternates between them, so a 1-factor or a 2-factor would need equal sides; 12 != 9. k = 2: the same."""
-value = [-1, -1]
+derivation = """harness/fixtures/twomode_random: 21 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: It is bipartite with sides of 12 and 9 nodes (node types, every edge joins the two types): a perfect matching pairs the sides one to one and every cycle alternates between them, so a 1-factor or a 2-factor would need equal sides; 12 != 9. k = 2: the same."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]
@@ -160,8 +160,8 @@ value = [0, 0]
 graph = "twomode_weighted"
 graph_sha256 = "2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f"
 entry = "st_kfactor_edges"
-derivation = """harness/fixtures/twomode_weighted: 15 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or -1 if none exists. k = 1: It is bipartite with sides of 9 and 6 nodes (node types, every edge joins the two types): a perfect matching pairs the sides one to one and every cycle alternates between them, so a 1-factor or a 2-factor would need equal sides; 9 != 6. k = 2: the same."""
-value = [-1, -1]
+derivation = """harness/fixtures/twomode_weighted: 15 nodes; the entry reads the simple undirected graph (loops dropped, parallel edges merged, directions ignored) and writes, for k = 1 then 2, the edges of a k-factor or NA if none exists. k = 1: It is bipartite with sides of 9 and 6 nodes (node types, every edge joins the two types): a perfect matching pairs the sides one to one and every cycle alternates between them, so a 1-factor or a 2-factor would need equal sides; 9 != 6. k = 2: the same."""
+value = ["NA", "NA"]
 [[case.plant]]
 why = "an empty factor written with count 0"
 value = [0, 0]

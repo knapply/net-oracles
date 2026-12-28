@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "eigenvector_weighted",
+ "group": "H22",
+ "tool": "networkit"
+}

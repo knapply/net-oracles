@@ -1,0 +1,104 @@
+# Known answers: Krackhardt's least upper boundedness on directed networks, by counting the pairs
+# without a least upper bound. Format: answers/README.md.
+
+[family]
+id = "krackhardt_lubness_counted"
+title = "Least upper boundedness where two or more nodes have no superior: the failing pairs counted"
+area = "descriptive_more"
+measure = "Krackhardt's least upper boundedness (krackhardt_lubness)"
+covers = ["directed", "self-loops", "parallel edges", "several components"]
+source = """The definition as sna's help page for lubness states it for Krackhardt (1994), Graph
+theoretical dimensions of informal organizations (the chapter itself was not read): an upper bound
+of i and j is a node with a path to both, a node having a path to itself; the least one lies on a
+path from every upper bound to i and to j. The values are worked here from that rule; no published
+worked example is used."""
+method = """An arc a -> b puts a above b. Self-loops and repeated arcs change no path. V counts the
+pairs of one weak component without a least upper bound, MaxV sums (c - 1)(c - 2)/2 over the weak
+components of c nodes, and the value is 1 - V / MaxV. Two facts do the counting. (1) If all upper
+bounds of a pair reach one of them, that one is the least. So a pair whose one member is above the
+other always has one, and so has a pair whose upper bounds include a node of a core (a set of nodes
+that reach each other) that every other upper bound reaches. (2) Two nodes without incoming arcs
+have no upper bound: each is reached by itself alone."""
+verified_by = ["worked from the arc lists by the steps of each case; the counts of nodes, levels and components repeated by a program that lists every pair"]
+signed_by = []
+
+[[case]]
+graph = "gnp_dir_sparse"
+graph_sha256 = "87d4b8bbb3e77b45f45e9622cbc62ab5f33663256d992a9283e87da107e1fe2c"
+entry = "krackhardt_lubness"
+differs = ["sna"]
+derivation = """60 nodes, one weak component: MaxV = 59 x 58 / 2 = 1711. Nodes 9, 19, 30, 34 and 46
+have no incoming arc. 51 nodes form a core that all five reach; the other four (1, 43, 44, 53) are
+reached from the core. The 10 pairs of the five fail (fact 2). A pair of one of the five and a node
+below it has that one as its least upper bound, and a pair of the 55 others has a core node, or one
+of the pair, that every upper bound reaches (fact 1; 43 and 44 reach each other). V = 10."""
+value = "1 - 10/1711"
+[[case.plant]]
+why = "the greatest upper bound asked for instead of the least: the 55 x 54 / 2 = 1485 pairs below the five heads fail too"
+value = "1 - 1495/1711"
+[[case.plant]]
+why = "V divided by all 60 x 59 / 2 pairs"
+value = "1 - 10/1770"
+
+[[case]]
+graph = "multi_loops_dir"
+graph_sha256 = "bfc323dc2db3d9b1b5927c70efd77db57c2cb454d35a1ad953927c340e52fdcb"
+entry = "krackhardt_lubness"
+differs = ["sna"]
+derivation = """20 nodes, one weak component: MaxV = 19 x 18 / 2 = 171. Nodes 7 and 14 have no incoming
+arc from another node, the other 18 form a core that both reach (7 -> 3, 14 -> 8). Only the pair
+(7, 14) fails."""
+value = "170/171"
+[[case.plant]]
+why = "the greatest upper bound asked for instead of the least: the 18 x 17 / 2 = 153 pairs of the core fail too"
+value = "1 - 154/171"
+
+[[case]]
+graph = "real_small_borders_europe"
+graph_sha256 = "34ab43e6a1ae50996dd311b8ac59fe6873bcafc59a633ba34e3cccc0b7513281"
+entry = "krackhardt_lubness"
+differs = ["sna"]
+derivation = """49 nodes, one weak component: MaxV = 48 x 47 / 2 = 1128. Nodes 21 (arcs to 1 and 42) and
+44 (arcs to 1, 3, 5, 7, 35 and 36) have no incoming arc. 44 nodes form a core that both reach. 1 and
+29 point at each other and nowhere else; 1 has incoming arcs from 21, 29 and 44 only. 5 has its one
+incoming arc from 44. Without an upper bound: (21, 44) and (5, 21). With the upper bounds 21 and 44
+only, neither above the other: each of the 44 core nodes with 1 and with 29, 88 pairs. Every other
+pair has one: (1, 29) either of the two, a pair with 5 or 44 the node 44, a pair of the core one of
+its members. V = 2 + 88 = 90."""
+value = "1 - 90/1128"
+[[case.plant]]
+why = "only the pairs without any upper bound counted, the 88 with two unordered ones missed"
+value = "1 - 2/1128"
+
+[[case]]
+graph = "real_small_glottolog_chibchan"
+graph_sha256 = "49c68182efe03139a54e4d06d8db8937076b1afb6f6c7da3797c446e9891dafe"
+entry = "krackhardt_lubness"
+differs = ["sna"]
+derivation = """59 nodes, 58 arcs, every node but 0 with one outgoing arc, to its parent: a tree whose arcs
+run to the root 0. MaxV = 58 x 57 / 2 = 1653. The nodes that a node reaches form one chain to the
+root, so two nodes under a common upper bound lie on one chain and one of them is above the other: a
+pair has a least upper bound exactly when one member reaches the other. These pairs number the sum of
+the distances to the root: 2, 4, 9, 12, 14, 15 and 2 nodes at distances 1 to 7 give 2 + 8 + 27 + 48 +
+70 + 90 + 14 = 259. V = 59 x 58 / 2 - 259 = 1452."""
+value = "1 - 1452/1653"
+[[case.plant]]
+why = "the arcs read from the root down: every pair then has its nearest common ancestor"
+value = 1
+
+[[case]]
+graph = "real_small_go_slim"
+graph_sha256 = "c3380fc8458addceee583209ab1d89da53e8bb477384853a189d893c5f350166"
+entry = "krackhardt_lubness"
+differs = ["sna"]
+derivation = """51 distinct arcs without cycles. Weak components of 22, 12, 5, 4, 3, 3 nodes, six of 2 and
+isolates. MaxV = 21 x 20/2 + 11 x 10/2 + 4 x 3/2 + 3 x 2/2 + 1 + 1 = 210 + 55 + 6 + 3 + 2 = 276. Pairs
+inside components: 231 + 66 + 10 + 6 + 3 + 3 + 6 = 325. With an upper bound: the 51 joined by an arc,
+and 14 more: ten where a path of two arcs joins them (0 to 100 through 19 or 22; 14 to 13 through 79;
+18 and 90 to 17 through 89; 20 and 21 to 100 through 19; 25 to 100 through 27; 26 to 100 through 93;
+32 to 100 through 35; 101 to 110 through 47) and four with a common superior (19 and 22
+under 0; 85, 113 and 125 under 105). Each of these has one nearest upper bound. V = 325 - 65 = 260."""
+value = "1 - 260/276"
+[[case.plant]]
+why = "MaxV taken as all pairs inside the components"
+value = "1 - 260/325"

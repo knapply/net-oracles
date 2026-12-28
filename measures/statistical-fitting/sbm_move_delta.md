@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-SBM move delta. Entries grouped here: Sbm move delta.
+
 
 *Definition partly written:* Depends on the description length, whose closed forms are not written here (see sbm\_description\_length).
 
@@ -28,7 +28,7 @@ SBM move delta. Entries grouped here: Sbm move delta.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_move_delta">Sbm move delta</a></td><td><code>sbm_move_delta</code></td><td>1</td><td>Description length after the move minus before it.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_move_delta">Change of description length by moving a node</a></td><td><code>sbm_move_delta</code></td><td>1</td><td>Description length after the move minus before it.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,21 +38,37 @@ SBM move delta. Entries grouped here: Sbm move delta.
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>graph-tool</strong>: no value. The oracle script does not run graph-tool on a network of fewer than two nodes. <em>(conventions.json sbm_move_delta)</em></li></ul></details></div>
 
-## Sbm move delta {#sbm_move_delta}
+## References {#concept-references}
+
+- [peixoto2017nonparametric](../../references.html#peixoto2017nonparametric) Peixoto, T.P. (2017) Nonparametric Bayesian inference of the microcanonical stochastic block model. *Physical Review E*, 95(1), 012317. doi:10.1103/PhysRevE.95.012317
+- [peixoto2014efficient](../../references.html#peixoto2014efficient) Peixoto, T.P. (2014) Efficient Monte Carlo and greedy heuristic for the inference of stochastic block models. *Physical Review E*, 89(1), 012804. doi:10.1103/PhysRevE.89.012804
+- [karrer2011stochastic](../../references.html#karrer2011stochastic) Karrer, B.; Newman, M.E.J. (2011) Stochastic blockmodels and community structure in networks. *Physical Review E*, 83(1), 016107. doi:10.1103/PhysRevE.83.016107
+
+## Change of description length by moving a node {#sbm_move_delta}
 
 Measure id: `sbm_move_delta`. Original family: Statistical fitting.
 
-**Definition.** Sbm move delta.
+<p><strong>Definition.</strong> Description length after the move minus before it.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>graph-tool: <code>sbm_move_delta_b1</code>, <code>sbm_move_delta_b3</code>, <code>sbm_move_delta_dc_b1</code>, <code>sbm_move_delta_dc_b3</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>sbm_move_delta_b1</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>graph-tool entropy of the partition after the move minus before</code></td><td>The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node).</td></tr><tr><td><code>sbm_move_delta_b3</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>graph-tool entropy of the partition after the move minus before</code></td><td>The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node).</td></tr><tr><td><code>sbm_move_delta_dc_b1</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>graph-tool entropy of the partition after the move minus before</code></td><td>The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node).</td></tr><tr><td><code>sbm_move_delta_dc_b3</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>graph-tool entropy of the partition after the move minus before</code></td><td>The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>sbm_move_delta_b1</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>graph-tool entropy of the partition after the move minus before (graphtool_oracle.py)</code></td><td>The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node).</td></tr><tr><td><code>sbm_move_delta_b3</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>graph-tool entropy of the partition after the move minus before (graphtool_oracle.py)</code></td><td>The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node).</td></tr><tr><td><code>sbm_move_delta_dc_b1</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>graph-tool entropy of the partition after the move minus before (graphtool_oracle.py)</code></td><td>The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node).</td></tr><tr><td><code>sbm_move_delta_dc_b3</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>graph-tool entropy of the partition after the move minus before (graphtool_oracle.py)</code></td><td>The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node).</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/sbm.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/sbm.yaml); [harness/golden/graphtool/](https://github.com/knapply/net-oracles/tree/main/harness/golden/graphtool/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>sbm_move_delta_b1</code></td><td>graph-tool</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/graphtool_oracle.py">graphtool_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/graphtool/karate/sbm_move_delta_b1.csv">karate</a></td></tr><tr><td><code>sbm_move_delta_b3</code></td><td>graph-tool</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/graphtool_oracle.py">graphtool_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/graphtool/karate/sbm_move_delta_b3.csv">karate</a></td></tr><tr><td><code>sbm_move_delta_dc_b1</code></td><td>graph-tool</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/graphtool_oracle.py">graphtool_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/graphtool/karate/sbm_move_delta_dc_b1.csv">karate</a></td></tr><tr><td><code>sbm_move_delta_dc_b3</code></td><td>graph-tool</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/graphtool_oracle.py">graphtool_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/graphtool/karate/sbm_move_delta_dc_b3.csv">karate</a></td></tr></tbody></table></div>
 
 **Tools cited:** [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 {% endraw %}

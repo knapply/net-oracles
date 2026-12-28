@@ -16,6 +16,11 @@ The first time common.applies says yes the driver prints STARTED to stderr,
 so run_sized.py can tell a script that failed before computing anything (a
 script error) from a tool that failed on an entry.
 
+A cell the script gives no value for (unit.py: `cell` returned None) is computed once more under a
+profile hook that finds where the None came from, and the condition the script tested there is printed as
+the reason: "  declined: ENTRY on FIXTURE: networkit_oracle.py cell: if fx.directed" (declined_at).
+run_sized.py records it; a cell without a value and without such a line has no reason and fails the group.
+
 SIZES_TIMES = FILE (run_sized.py --times): also time
 every value the script computes and append one JSON line per value to FILE:
 {"oracle", "entry", "fixture", "seconds"}. Every oracle script asks
@@ -29,6 +34,7 @@ call to the first entry written.
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import runpy
@@ -40,6 +46,7 @@ HARNESS = HERE.parent
 sys.path.insert(0, str(HARNESS))
 
 import common  # noqa: E402
+import unit  # noqa: E402
 
 
 def _time_calls(out: Path) -> None:
@@ -93,6 +100,96 @@ def _mark_start() -> None:
     common.applies = marking_applies
 
 
+def _guard(path: str, line: int) -> tuple[str, bool]:
+    """(the condition under which the statement at `line` runs, whether that statement gives None itself):
+    the innermost enclosing if (its test, negated for the else branch) or except clause, the statement's own
+    text when there is none. A `return f(x)` does not give None itself: its callee did."""
+    text = Path(path).read_text()
+    parents, at = {}, None
+    for node in ast.walk(ast.parse(text)):
+        for child in ast.iter_child_nodes(node):
+            parents[child] = node
+        if isinstance(node, (ast.stmt, ast.Lambda, ast.IfExp)) and node.lineno <= line <= node.end_lineno and \
+                (at is None or (node.end_lineno - node.lineno, node.col_offset * -1)
+                 <= (at.end_lineno - at.lineno, at.col_offset * -1)):
+            at = node
+
+    def src(node) -> str:
+        return " ".join((ast.get_source_segment(text, node) or "").split())[:200]
+    if at is None:
+        return "the script has no case for this entry on this input (the end of the function)", True
+    own = not (isinstance(at, ast.Return) and isinstance(at.value, (ast.Call, ast.Name, ast.IfExp)))
+    child, node = at, parents.get(at)
+    while node is not None and not isinstance(node, (ast.FunctionDef, ast.Lambda)):
+        if isinstance(node, ast.If) and child is not node.test:
+            return ("if " if child in node.body else "if not ") + src(node.test), own
+        if isinstance(node, ast.ExceptHandler):
+            return "after " + (src(node.type) if node.type else "an error of the tool"), own
+        child, node = node, parents.get(node)
+    if own and isinstance(at, ast.Return):
+        return "the script has no case for this entry on this input (the return at its end)", own
+    return src(at), own
+
+
+def declined_at(call, *args) -> str:
+    """Why `call(*args)` returns None: the script, function and condition of the return that gave it. The hook
+    keeps the returns of None that a function of oracles/ hands up without a break, deepest first."""
+    chain: list[tuple[int, str, str, int]] = []
+    depth = [0]
+
+    def hook(frame, event, arg):
+        if event == "call":
+            depth[0] += 1
+        elif event == "return":
+            here = depth[0]
+            depth[0] -= 1
+            name = frame.f_code.co_filename
+            if arg is None and Path(name).parent.name == "oracles":
+                while chain and chain[-1][0] != here + 1:
+                    chain.pop()
+                chain.append((here, name, frame.f_code.co_name, frame.f_lineno))
+            elif chain and chain[-1][0] > here:
+                chain.clear()
+    old = sys.getprofile()
+    sys.setprofile(hook)
+    try:
+        out = call(*args)
+    finally:
+        sys.setprofile(old)
+    if out is not None:
+        return "a value at the second call: the script does not give the same answer twice"
+    # from the cell down to the return that gave the None itself
+    for _d, path, func, line in reversed(chain):
+        why, own = _guard(path, line)
+        if own:
+            break
+    else:
+        if not chain:
+            return ""
+    return f"{Path(path).name} {func}: {why}"
+
+
+def explain(mod):
+    """`mod` with a cell that prints the reason when it gives no value."""
+    cell = mod.cell
+
+    def asked(variant, spec, fx):
+        rows = cell(variant, spec, fx)
+        if rows is None:
+            why = declined_at(cell, variant, spec, fx)
+            if why:
+                print(f"  declined: {variant} on {fx.name}: {why}", flush=True)
+        return rows
+    mod.cell = asked
+    return mod
+
+
+def _explain_declines() -> None:
+    """Patch unit.emit, the loop of every script of units."""
+    emit = unit.emit
+    unit.emit = lambda mod: emit(explain(mod))
+
+
 def main() -> int:
     script = Path(sys.argv[1]).resolve()
     admit = json.loads(Path(os.environ["SIZES_ADMIT"]).read_text())
@@ -108,6 +205,7 @@ def main() -> int:
 
     common._only = narrowed
     _mark_start()
+    _explain_declines()
     times = os.environ.get("SIZES_TIMES")
     if times:
         _time_calls(Path(times))

@@ -13,14 +13,31 @@ rows counted apart in rows.toml, each refusal, and an unreviewed overlay change 
 gate's anchor); and the sized plants S* (a sized asset's rows: a mismatch only the summary
 comparison sees, a partition that differs only in its sha256, a golden for an inadmissible size
 refused, a size_limited row over its budget cap, a sized plan change refused in gate mode, the
-sized canary, sized rows under both mutations, and a tampered asset refused). Each plant must yield
+sized canary, sized rows under both mutations, one library behind a cell, and a tampered asset refused); the plants N* of what
+the candidate is handed (a path that leads to no golden; a lookup table failing on an input with its
+nodes renamed); and the single-alarm plants J*, L*, Z* (runner/selftest_alarms.py: each check of the
+judge, the load proof, the layers and the sized summaries seen by itself). Each plant must yield
 its EXACT status and outcome; any other result fails. Output: one line per
 plant and "plants N, flagged N". A full run must yield exactly the ids of PLANTS, each once:
 `python -m runner selftest --count` prints their number, which the workflows expect in that line.
+
+Machine load. One plant needs something from the machine: P13 (more threads than declared) is
+caught by the CPU time of the adapter exceeding its wall time, which no process can show while the
+machine grants it less than one CPU. So P13 is never judged on a busy machine: it runs only when
+a burn of the same shape in this process gets at least THREADS_NEED CPU seconds per wall second
+(stub_fault.granted_cpus), measured before and after, waited for up to THREADS_WAIT_S seconds. A
+machine that stays busy gives no verdict on it: the line reads REFUSED with what was granted, the
+last line counts it, and the exit status is 3 (a refused measurement, as the bench refuses a busy
+machine), where a plant that was missed with the CPUs granted is MISSED and exit status 1. Every
+other plant holds under load: P6 and P7 end at fixed limits of wall time, P11 and P12 fail the
+clock proof by the whole call time, and the rest compare values.
 """
 import copy
+import hashlib
 import json
 import os
+import random
+import re
 import shutil
 import subprocess
 import sys
@@ -29,8 +46,8 @@ import time
 
 import math
 
-from runner import config, graphio, judge as judgemod, known_run, plan as planmod, portable, run as runmod, \
-    schema, store as storemod, verify
+from runner import cells, config, graphio, judge as judgemod, known_run, plan as planmod, portable, run as runmod, \
+    renamed, schema, store as storemod, verify
 from runner.adapters import stub_fault
 
 STUB = "runner.adapters.stub_fault"
@@ -68,6 +85,8 @@ BENCH = [
     ("P12", "P12", "no_verdict:clock", "returns at once, works in fetch"),
     ("P13", "P13", "no_verdict:threads", "more threads than the one declared"),
 ]
+# what the judge must have seen of a plant whose outcome another alarm gives as well, on a busy machine
+SEEN = {"P11": judgemod.OUTSIDE, "P12": judgemod.IN_FETCH}
 
 
 # Tolerance plants on the degree vector [2, 3, 3, 3, 2, 1]: (id, tol, index, k, outcome). k is the
@@ -110,6 +129,11 @@ def _row(rid, tool, **kw):
     return r
 
 
+def _bench_row(pid, fault):
+    return _row(pid, "fault_" + fault, lane="bench", judge="bench", settings={"spin_s": 0.6},
+                work={"threads": 1}, exclusive=True, baseline={"tool": "clean", "entry": "degree"})
+
+
 def main_rows():
     rows = []
     for pid, fault, entry, _st, _oc, _note in VERIFY:
@@ -119,9 +143,8 @@ def main_rows():
     for pid, tol, i, k, _oc in TOLP:
         rows.append(_row(pid, "set_" + pid, tol=tol, ref={"tool": "clean", "entry": "degree"}))
     for pid, fault, _oc, _note in BENCH:
-        rows.append(_row(pid, "fault_" + fault, lane="bench", judge="bench", settings={"spin_s": 0.6},
-                         work={"threads": 1}, exclusive=True,
-                         baseline={"tool": "clean", "entry": "degree"}))
+        if pid != THREADS_PLANT:            # run apart, on a machine measured quiet (part_threads)
+            rows.append(_bench_row(pid, fault))
     # canaries: a faulty one that must be flagged, a clean one that must be a harness hole
     rows.append(_row("C1", "fault_P1", canary=True, expect="mismatch.value", ref={"tool": "clean", "entry": "degree"}))
     rows.append(_row("H1", "clean", canary=True, expect="mismatch.value", ref={"tool": "clean", "entry": "degree"}))
@@ -137,10 +160,16 @@ PLANTS = (
     "P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P5c", "P5e", "P5w", "P5s", "P6", "P7", "P8a",
     "P8b", "P9a", "P9b", "P10", "P14", "P11", "P12", "P13", "T2R", "THR", "T2A", "THA", "T2U",
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
-    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VU", "K0", "K2", "KH", "KU",
-    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
+    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VSR", "VSB", "VSD", "VSG", "VWO", "VWH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
+    "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "K0", "K2", "KH", "KU",
+    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OA", "OAN", "SM", "SX", "SA", "SL", "SO", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
-    "RMUT",
+    "RMUT", "NIN", "NRH", "NRL", "NRR", "NRC", "NRW", "NRI", "NRO", "NRT", "NRP", "NRS",
+    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JCN", "JCF", "JCZ",
+    "JGO", "JGW", "JGL", "JGN", "JGD", "JT0", "JTT", "JTI", "JTO", "JTF",
+    "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
+    "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
+    "ZGL", "ZGP", "ZGH", "ZGC", "ZGN", "ZGS", "ZUR",
 )
 
 
@@ -149,13 +178,18 @@ class Result:
         self.lines = []
         self.ids = []
         self.flagged = 0
+        self.refused = 0
 
-    def add(self, pid, expect, got, note, ok=None):
-        ok = (expect == got) if ok is None else ok
+    def add(self, pid, expect, got, note, ok=None, refused=None):
+        """`refused`: why the plant could not be judged on this machine now (no verdict on it: neither
+        flagged nor missed)."""
+        ok = ((expect == got) if ok is None else ok) and not refused
         self.flagged += bool(ok)
+        self.refused += bool(refused)
         self.ids.append(pid)
-        self.lines.append(f"{pid:<4} {'flagged' if ok else 'MISSED':<8} {note:<42} "
-                          f"expected {expect}" + ("" if ok else f", got {got}"))
+        word = "REFUSED" if refused else "flagged" if ok else "MISSED"
+        self.lines.append(f"{pid:<4} {word:<8} {note:<42} "
+                          f"expected {expect}" + (f": {refused}" if refused else "" if ok else f", got {got}"))
 
 
 def _run(plan, cfg, tmp, name, store=None, emit=None, **kw):
@@ -171,7 +205,8 @@ def part_faults(tmp, cfg, res, only, emit):
     for pid, tol, i, k, _oc in TOLP:
         spec["tools"]["set_" + pid] = dict(spec["tools"]["clean"], options={
             "fault": "SET", "index": i, "value": repr(float(tol_value(CLEAN[i], tol, k)))})
-    spec["rows"] = [r for r in main_rows() if only is None or r["id"] in only or r["id"] in ("C1", "H1")]
+    need = None if only is None else set(only) | {"C1", "H1"} | ({"P4"} if "P15" in only else set())     # P15 drops P4's record
+    spec["rows"] = [r for r in main_rows() if need is None or r["id"] in need]
     plan = planmod.expand(spec, planmod.host_context(cfg), candidate="selftest-candidate")
     ex, recs = _run(plan, cfg, tmp, "faults", emit=emit)
     verdict = judgemod.judge(plan, recs, ex.blob_getter(), cfg)
@@ -183,7 +218,12 @@ def part_faults(tmp, cfg, res, only, emit):
             res.add(pid, f"{st}/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
     for pid, fault, oc, note in BENCH:
         if pid in rows:
-            res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
+            saw = "" if SEEN.get(pid, "") in rows[pid].detail else f" by another alarm ({rows[pid].detail})"
+            res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}{saw}", note)
+        elif pid == THREADS_PLANT and (only is None or pid in only):
+            expect = f"ok/{oc}"
+            got, why = threads_plant(expect, lambda k: _threads_once(tmp, cfg, emit, k))
+            res.add(pid, expect, got, note, refused=why)
     for pid, tol, i, k, oc in TOLP:
         if pid in rows:
             res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}",
@@ -208,6 +248,57 @@ def part_faults(tmp, cfg, res, only, emit):
     res.add("P15x", f"{len(plan.cells)} records", f"{len(recs)} records", "one record per planned cell", ok=n_ok)
 
 
+# ------------------------------------------------------------ the threads plant and machine load
+
+THREADS_PLANT = "P13"
+THREADS_NEED = 1.5       # CPU seconds per wall second a 16-thread burn must get here for P13 to be shown
+THREADS_WAIT_S = 120.0   # how long a busy machine is waited for before P13 is refused
+THREADS_PAUSE_S = 5.0
+
+
+def _threads_once(tmp, cfg, emit, k):
+    """P13 alone through the executor and the judge: its "status/outcome"."""
+    spec = base_spec(tmp)
+    fault = next(f for pid, f, _oc, _n in BENCH if pid == THREADS_PLANT)
+    spec["rows"] = [_bench_row(THREADS_PLANT, fault)]
+    plan = planmod.expand(spec, planmod.host_context(cfg), candidate="selftest-candidate")
+    ex, recs = _run(plan, cfg, tmp, f"threads-{k}", emit=emit)
+    row = next(r for r in judgemod.judge(plan, recs, ex.blob_getter(), cfg).rows if r.id == THREADS_PLANT)
+    by_key = {r["key"]: r for r in recs}
+    subject = next(j.subject for j in plan.judgements if j.id == THREADS_PLANT)
+    return f"{by_key[subject]['status']}/{row.outcome}"
+
+
+def threads_plant(expect, once, granted=stub_fault.granted_cpus, wait_s=THREADS_WAIT_S, pause_s=THREADS_PAUSE_S,
+                  sleep=time.sleep, clock=time.monotonic):
+    """(got, refusal) for P13. `once(k)` runs the plant and returns its "status/outcome"; `granted()`
+    is the CPU per wall second the machine gives a burn of P13's shape now. The plant is run only
+    after `granted()` reads at least THREADS_NEED, and a result other than `expect` counts only when
+    it reads that again afterwards (the machine granted the CPUs on both sides of the run, so the
+    proof had what it needs and missed). Otherwise the machine is waited for, `wait_s` in all; when it
+    stays busy the plant is refused: (last result or "not run", the reason), never a miss."""
+    t0 = clock()
+    got, low, k = "not run", None, 0
+    while True:
+        before = granted()
+        if before >= THREADS_NEED:
+            got = once(k)
+            k += 1
+            if got == expect:
+                return got, None
+            after = granted()
+            if after >= THREADS_NEED:
+                return got, None            # the CPUs were there before and after: a real miss
+            low = after
+        else:
+            low = before
+        if clock() - t0 >= wait_s:
+            return got, (f"the machine granted {low:.2f} CPU seconds per wall second to 16 working threads "
+                         f"for {wait_s:.0f} s; the threads proof needs more than one CPU "
+                         f"(at least {THREADS_NEED:g} asked here)")
+        sleep(pause_s)
+
+
 def _tolname(tol):
     return ", ".join(f"{k} {v:g}" for k, v in tol.items() if v) or "exact"
 
@@ -230,6 +321,7 @@ def verify_plants():
     uph = [judgemod.planted(x, VTOL, 0.5) for x in o]
     nan = float("nan")
     moved = lambda k: [o[0], _below(o[1], VTOL, k)] + o[2:]
+    same = {"decl": "differs", "waiver": "tag", "expect": [{"same_as": "other"}], "named": {"other": [9.0] * 6}}
     return [
         ("V5a", "fault_P5a", {}, o, None, "blocked:wrong_input", "verify loader: a node missing"),
         ("V5b", "fault_P5b", {}, o, None, "blocked:wrong_input", "verify loader: an edge missing"),
@@ -255,6 +347,24 @@ def verify_plants():
          {"relation": "differs", "values": moved(2.0)}, "drift", "waived row, 2 x tol from its pin"),
         ("VDH", "clean", {"decl": "differs", "waiver": "cell"}, [9.0] * 6,
          {"relation": "differs", "values": moved(0.5)}, "documented", "waived row, half tol from its pin"),
+        ("VE2", "clean", {"decl": "differs", "waiver": "tag", "expect": [{"scale": 2}]}, [9.0] * 6,
+         {"relation": "differs", "values": o}, "mismatch.value",
+         "waived row with an expect: a pinned value that fits neither the reference nor the declared form"),
+        ("VEH", "clean", {"decl": "differs", "waiver": "tag", "expect": [{"scale": 2}]}, [2.0 * x for x in o],
+         {"relation": "differs", "values": o}, "documented", "waived row with an expect: differs as declared"),
+        # a waived row beside a side with the established value: the block names another output (same_as)
+        ("VSR", "clean", {"entry": "sb", "value_side": True}, up, None, "mismatch.value", "the established value is another"),
+        ("VSB", "clean", dict(same, entry="sb"), [9.0] * 6, {"relation": "differs", "values": o}, "mismatch.value",
+         "waived row: the pinned value is neither the tool's nor the established one"),
+        ("VSD", "clean", {"entry": "sg", "value_side": True}, o, None, "match", "the established value"),
+        ("VSG", "clean", dict(same, entry="sg"), [9.0] * 6, {"relation": "differs", "values": o}, "documented",
+         "waived row: the established value"),
+        # the candidate's own reading: one factor for the whole answer
+        ("VWO", "clean", {"decl": "differs", "waiver": "file", "own_reading": [{"scale": 2}]},
+         [o[0], o[1]] + [x / 2 for x in o[2:]], {"relation": "differs", "values": o}, "mismatch.value",
+         "own reading: some values equal, the others doubled"),
+        ("VWH", "clean", {"decl": "differs", "waiver": "file", "own_reading": [{"scale": 2}]},
+         [x / 2 for x in o], {"relation": "differs", "values": o}, "documented", "own reading: every value doubled"),
         ("VU", "fault_NAN", {"decl": "undefined", "has_golden": True}, None, None, "blocked:garbage",
          "declared undefined, NaN answer, unreadable reference"),
     ]
@@ -295,14 +405,90 @@ def part_verify(tmp, cfg, res, emit):
         res.add(pid, oc, str(rows[pid].outcome), note)
 
 
+# ------------------------------------------------------------ the object checks
+
+def object_plants():
+    """(id, check, params, idle object's name or an answer, graph, reference, meta overrides, outcome, note): answers
+    that take no work (runner/lazy.py) and answers made to break the check that reads them."""
+    from runner import objects
+    path = objects.Graph(6, False, [(a, c, 1.0) for a, c in EDGES])
+    ring = objects.Graph(3, True, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)])
+    full = objects.Graph(4, False, [(a, c, 1.0) for c in range(4) for a in range(c)])
+    one = [1.0]
+    return [
+        ("BF", "feedback_arc_set", {}, "everything removed", ring, one, {}, "mismatch.value", "every arc removed"),
+        ("BV", "feedback_vertex_set", {}, "everything", path, one, {}, "mismatch.value", "every node removed"),
+        ("BC", "greedy_color_valid", {"strategy": "largest_first"}, "every node alone", path, [1.0, 1.0], {},
+         "mismatch.value", "a colour for every node"),
+        ("BM", "maximal_matching", {}, "empty lists", path, [1.0, 1.0], {}, "mismatch.value", "no edge matched"),
+        ("BQ", "louvain_partition", {}, "every node alone", path, [1.0, 1.0], {}, "mismatch.value", "no node moved"),
+        ("BL", "label_prop_fixed_point", {}, "one group", path, one, {}, "valid_only", "one label for all nodes"),
+        ("BP", "louvain_partition", {}, "one group", path, [1.0, 1.0], {}, "valid_only", "one group of all nodes"),
+        ("BR", "label_prop_fixed_point", {}, "one group", full, one, {}, "match", "one group, the only fixed point"),
+        ("BX", "classical_scaling", {"k": 2}, [-math.inf, 6.0] + [2.0, 1e200, 1e200] * 6, path, [-math.inf, 2.0] + [2.0, 0.0, 0.0] * 2, {},
+         None, "coordinates of 1e200 end no run"),
+        ("BS", "maximal_matching", {}, [0.0] * 1_000_000, path, [1.0, 1.0], {}, "mismatch.shape", "an answer too large to read"),
+        ("BU", "selftest_undecided", {}, one, path, one, {}, "undecided", "a check that cannot decide"),
+        ("BN", "selftest_undecided", {}, one, path, one, {"decl": "undefined"}, "undefined", "and declared undefined"),
+        ("BE", "selftest_fails", {}, one, path, one, {}, "check_failed", "a check that breaks on the answer"),
+        ("BT", "selftest_spins", {}, one, path, one, {}, "undecided", "a check past its time limit"),
+    ]
+
+
+def part_objects(res):
+    """verify.settle_rows on planted answers of entries with an object check."""
+    from types import SimpleNamespace
+    from runner import guarded, lazy, objects
+
+    def undecided(g, params, lines):
+        raise objects.NotDecided("planted")
+
+    def fails(g, params, lines):
+        raise ZeroDivisionError("planted")
+
+    def spins(g, params, lines):
+        while True:
+            pass
+    planted = {"selftest_undecided": undecided, "selftest_fails": fails, "selftest_spins": spins}
+    b, rows, judged, records, blobs, due = verify.Built(), [], [], {}, {}, []
+    for pid, check, params, answer, g, ref, over, outcome, note in object_plants():
+        if isinstance(answer, str):
+            answer = verify.refs.mode_values(dict(lazy.answers(check, g, params))[answer], "values")
+        meta = {"fixture": pid, "entry": pid, "oracle": "definition", "decl": None, "special": None, "waiver": None,
+                "has_golden": True, "pin_id": pid, "other_side": None, "object": {"check": check}, "params": params,
+                "mode": "values"}
+        b.meta[pid], b.object_graphs[pid] = dict(meta, **over), g
+        blobs[pid] = [float(x) for x in answer]
+        records[pid] = {"key": pid, "status": "ok", "detail": "",
+                        "value": {"len": len(answer), "blob": pid, "digest": schema.values_digest(blobs[pid])}}
+        judged.append(SimpleNamespace(id=pid, subject=pid, ref={"value": ref}, tol={"abs": 0.0, "rel": 0.0}))
+        rows.append(judgemod.Row(pid, "value", "mismatch.value"))
+        due.append((pid, outcome, note))
+    checks, limit = dict(objects.CHECKS), guarded.call.__kwdefaults__["cpu"]
+    objects.CHECKS.update(planted)
+    guarded.call.__kwdefaults__["cpu"] = 2
+    try:
+        verify.settle_rows(rows, SimpleNamespace(judgements=judged), records, blobs.get, b)
+    finally:
+        guarded.call.__kwdefaults__["cpu"] = limit
+        objects.CHECKS.clear()
+        objects.CHECKS.update(checks)
+    for r, (pid, outcome, note) in zip(rows, due):
+        got = str(r.outcome)
+        if pid == "BS" and "answer too large" not in r.detail:      # refused unread, not read and found wrong
+            got += f" ({r.detail[:60]})"
+        res.add(pid, outcome or "a mismatch", got, note, ok=got.startswith("mismatch") if outcome is None else None)
+
+
 # ------------------------------------------------------------ the known lane
 
 def part_known(res):
     """Rows as runner.known_run builds them (the catalog's tolerance), judged on planted records."""
     spec = known_run.build_spec(tools=("networkx",), graphs={"known_cycle_n8", "known_single"})
     by = {(r["graph"], r["entry"]): r for r in spec["rows"]}
-    exact, unit, undef = by[("known_cycle_n8", "closeness")], by[("known_cycle_n8", "pagerank")], \
-        by[("known_single", "density")]
+    exact, unit = by[("known_cycle_n8", "closeness")], by[("known_cycle_n8", "pagerank")]
+    # density has a row with loops, whose answer is 0, beside the one without, which has none
+    undef = next(r for r in spec["rows"] if (r["graph"], r["entry"]) == ("known_single", "density") and r["undefined"])
     plants = [("K0", exact, 0, None, None, "mismatch.value", "tol 0 row, one ulp off"),
               ("K2", unit, 0, 2.0, None, "mismatch.value", "tol 1e-12 row, 2 x tol off"),
               ("KH", unit, 0, 0.5, None, "match", "tol 1e-12 row, half tol off"),
@@ -387,6 +573,10 @@ OVERLAY_REFUSALS = [
      "'degree_preset': oracle 'clean/closeness': 'closeness' has no golden", "an <entry> with no golden in the pack"),
     ("OR5", OVERLAY_GOOD.replace("degree_preset", "degree_other"), "'degree_other' has no call in entries.toml",
      "an overlay entry with no call"),
+    ("OR6", OVERLAY_GOOD.replace("abs: 0", "abs: 1"), "tolerance abs 1, wider than the manifest's 0",
+     "an overlay row with a tolerance of its own"),
+    ("OR7", OVERLAY_GOOD + "      compare: ge\n", "compared as 'ge', which the manifest compares as 'values'",
+     "an overlay row held to a direction alone"),
 ]
 
 
@@ -399,6 +589,7 @@ def _overlay_world(tmp):
     os.makedirs(fx)
     os.makedirs(os.path.join(refs_dir, "manifest"))
     os.makedirs(os.path.join(refs_dir, "golden", "clean", "g6"))
+    cells.write_format(os.path.join(refs_dir, "golden"))
     with open(os.path.join(fx, "meta.json"), "w") as f:
         json.dump({"n": 6, "directed": False, "weighted": False, "tags": []}, f)
     with open(os.path.join(fx, "edges.csv"), "w") as f:
@@ -566,12 +757,14 @@ degree:
   tolerance: {rel: 1.0e-9, abs: 0}
   oracles:
     clean: {}
+    twin: {}
 labels:
   params: {fn: components}
   compare: partition
   tolerance: {rel: 0, abs: 0}
   oracles:
     clean: {}
+    twin: {}
 degree_capped:
   params: {fn: degree}
   tolerance: {rel: 0, abs: 0}
@@ -584,12 +777,18 @@ heavy:
   tolerance: {rel: 1.0e-9, abs: 0}
   oracles:
     clean: {}
+    twin: {}
 """
 
 SIZED_LIMITS = """
 classes: {linear: n_plus_m, paths: nm, dense: n}
 oracles:
   clean:
+    tiers: [mid]
+    max_nodes: 100000
+    max_edges: 1000000
+    budget: {linear: 1000000, paths: 1000000000000, dense: 5000}
+  twin:
     tiers: [mid]
     max_nodes: 100000
     max_edges: 1000000
@@ -623,9 +822,9 @@ def _seal_asset(sd):
 
 def _sized_world(tmp):
     """The overlay world's references and candidate (no overlay; its adapter and entries the sized
-    ones), and a sized asset directory: one generated fixture `s1` of SIZED_N nodes, the clean
-    tool's packed goldens of it (summaries: every vector is longer than FULL_MAX), the manifest and
-    the admission rule. Returns (refs_dir, cand_dir, sized_dir)."""
+    ones), and a sized asset directory: one generated fixture `s1` of SIZED_N nodes, the packed goldens of the
+    clean tool and of its twin, a second library (sized_lineage), so that a value has two sources (summaries:
+    every vector is longer than FULL_MAX), the manifest and the admission rule. Returns (refs_dir, cand_dir, sized_dir)."""
     import gzip
     from runner import references as refs, sized as sizedmod
     refs_dir, cand = _overlay_world(tmp)
@@ -635,7 +834,7 @@ def _sized_world(tmp):
     _sized_entries(cand)
     sd = os.path.join(tmp, "sized-asset")
     fx = os.path.join(sd, "fixtures-sized", "s1")
-    for d in (fx, os.path.join(sd, "manifest"), os.path.join(sd, "sizes"), os.path.join(sd, "golden-sized", "clean")):
+    for d in (fx, os.path.join(sd, "manifest"), os.path.join(sd, "sizes"), os.path.join(sd, "golden-sized", "clean"), os.path.join(sd, "golden-sized", "twin")):
         os.makedirs(d)
     edges = _sized_edges()
     with open(os.path.join(fx, "meta.json"), "w") as f:
@@ -655,10 +854,17 @@ def _sized_world(tmp):
     entries = {"degree": {"summary": sizedmod.summarize(deg)}, "labels": {"summary": sizedmod.summarize(labels)},
                "degree_capped": {"summary": sizedmod.summarize(deg)},
                "heavy": {"summary": sizedmod.summarize([0.0] * SIZED_N)}}
-    with gzip.open(os.path.join(sd, "golden-sized", "clean", "s1.json.gz"), "wt") as f:
-        json.dump({"oracle": "clean", "fixture": "s1", "version": "1", "entries": entries, "skipped": {}}, f)
+    for tool in ("clean", "twin"):
+        with gzip.open(os.path.join(sd, "golden-sized", tool, "s1.json.gz"), "wt") as f:
+            json.dump({"oracle": tool, "fixture": "s1", "version": "1", "skipped": {},
+                       "entries": {k: v for k, v in entries.items() if tool == "clean" or k != "degree_capped"}}, f)
     _seal_asset(sd)
     return refs_dir, cand, sd
+
+
+def sized_lineage(**library):
+    """The table of runner/lineage.py for the stub tools: `clean` and `twin` share no code unless `library` says so."""
+    return {"library": {"clean": "clean", "twin": "twin", **library}, "wrapper": [], "shared": [], "delivers": {}}
 
 
 def _sized_entries(cand, bump=(), swap=(), budget=100000):
@@ -678,6 +884,7 @@ def part_sized(tmp, cfg, res):
     tmp = os.path.join(tmp, "sized")
     os.makedirs(tmp)
     refs_dir, cand_dir, sd = _sized_world(tmp)
+    verify._TABLES["lineage"] = sized_lineage()
     idx = set(sizedmod.sample_indices(SIZED_N))
     hidden = [i for i in range(SIZED_N) if i not in idx]
     # two nodes past every sampled position, in different groups: the swap keeps every count, sum,
@@ -722,7 +929,7 @@ def part_sized(tmp, cfg, res):
             "a golden for an inadmissible size", ok=ok)
     row = got.get("s1/heavy/clean", {})
     probs = summ.get("problems", [])
-    ok = row.get("class") == "size_limited" and any("size_limited = 1 rows, the budget allows 0" in p for p in probs)
+    ok = row.get("class") == "size_limited" and any("size_limited = 2 rows, the budget allows 0" in p for p in probs)
     res.add("SL", "size_limited, over its cap", f"{row.get('class')} {probs[:1]}", "a row over the candidate's budget",
             ok=ok)
     # SG: the plan's sized rows are held to expect/rows.toml under [sized.s1] in gate mode, and a
@@ -732,12 +939,12 @@ def part_sized(tmp, cfg, res):
     with open(os.path.join(cand_dir, "expect", "rows.toml"), "w") as f:
         f.write(verify.shape_text({k: v for k, v in shape.items() if not k.startswith("sized.")}))
     _got, summ = run("sg", gate=True, canaries=True)
-    plan_fail = any(p.startswith("plan: sized.s1: planned (3 rows)") for p in summ.get("problems", []))
+    plan_fail = any(p.startswith("plan: sized.s1: planned (6 rows)") for p in summ.get("problems", []))
     base = os.path.join(tmp, "sized-base")
     shutil.copytree(cand_dir, base)
     with open(os.path.join(cand_dir, "expect", "rows.toml"), "w") as f:
         f.write(verify.shape_text(shape))
-    back = verify.parse_shape(verify.shape_text(shape)) == shape and shape.get("sized.s1", {}).get("rows") == 3
+    back = verify.parse_shape(verify.shape_text(shape)) == shape and shape.get("sized.s1", {}).get("rows") == 6
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         rc = verify.main(["--candidate", cand_dir, "--gate", "--base", base, "--pack", os.path.join(tmp, "none"),
@@ -770,22 +977,299 @@ def part_sized(tmp, cfg, res):
                        [p for p in summ["problems"] if p.startswith("mutation:")])
         except Exception as e:
             seen[m] = f"{type(e).__name__}: {e}"
-    ok = all(v == (2, [], []) for v in seen.values())
-    res.add("SU", "2 sized rows mutated, no survivor", "as expected" if ok else str(seen),
+    ok = all(v == (4, [], []) for v in seen.values())
+    res.add("SU", "4 sized rows mutated, no survivor", "as expected" if ok else str(seen),
             "sized rows under both mutations", ok=ok)
+    # SO: where the two libraries are one, a match agrees with nothing established and a difference is no error; the
+    # canary still lands, so the comparison is seen to work
+    seen = {}
+    verify._TABLES["lineage"] = sized_lineage(twin="clean")
+    for name, kw in (("one-same", {}), ("one-off", {"bump": [hidden[0]]})):
+        got, summ = run(name, gate=True, canaries=True, **kw)
+        seen[name] = [got.get(f"s1/degree/{t}", got.get("error", {})).get("class") for t in ("clean", "twin")] + [
+            v["outcome"] for k, v in got.items() if k.startswith("canary-SZ")] + [
+            sum(v for k, v in ((summ.get("verdict") or {}).get("not_judged") or {}).items() if k.startswith("one_source"))]
+    verify._TABLES["lineage"] = sized_lineage()
+    want = {"one-same": ["one_source"] * 2 + ["mismatch.value"] + [4], "one-off": ["one_source_differs"] * 2 + ["mismatch.value"] + [4]}
+    res.add("SO", "not judged, no agreement", "as expected" if seen == want else str(seen), "one library behind a sized cell",
+            ok=seen == want)
+    del verify._TABLES["lineage"]
     # ST: the asset is held to its own FILES.sha256, and its archive to the pinned sha256
-    clean = sizedmod.check_asset(sd)
+    import tarfile
+
+    import zstandard
+    clean, archive = sizedmod.check_asset(sd), os.path.join(tmp, "sized.tar.zst")
+    with open(archive, "wb") as f, zstandard.ZstdCompressor().stream_writer(f) as z, tarfile.open(fileobj=z, mode="w|") as t:
+        for at, _dirs, files in sorted(os.walk(sd)):
+            for x in sorted(files):
+                t.add(os.path.join(at, x), arcname=os.path.relpath(os.path.join(at, x), sd))
     gz = os.path.join(sd, "golden-sized", "clean", "s1.json.gz")
     with open(gz, "ab") as f:
         f.write(b"\0")
     tampered = sizedmod.check_asset(sd)
     try:
-        sizedmod.open_asset(gz, "0" * 64, os.path.join(tmp, "sized-open"))
+        sizedmod.open_asset(archive, "0" * 64, os.path.join(tmp, "sized-open"))
         pinned = "accepted"
     except sizedmod.SizedError as e:
         pinned = str(e)
     ok = not clean and any("s1.json.gz: sha256 differs" in x for x in tampered) and "is not the pinned" in pinned
     res.add("ST", "refused", f"{clean[:1]} {tampered[:1]}", "a tampered sized asset", ok=ok)
+
+
+# ------------------------------------------------------------ what the candidate is handed
+
+RELABEL_ADAPTER = """
+import csv
+import hashlib
+import json
+import os
+from runner import graphio, known, references
+from runner.adapters.host import Unsupported
+
+TABLE = {("g6", "degree"): [2.0, 3.0, 3.0, 3.0, 2.0, 1.0], ("g6", "density"): [7 / 15], ("g6", "mis"): [0.0, 3.0, 5.0]}
+PUBLIC = @SHA@                   # the digest of the public file
+ROWS = @EDGES@                  # the public edge list, in its order
+
+
+class Fixture:
+    def __init__(self, graph):
+        self.n = int(graph["n"])
+        self.path, self.told = graph["path"], graph
+        with open(graph["path"], "rb") as f:
+            self.public = hashlib.sha256(f.read()).hexdigest() == PUBLIC
+        with open(graph["path"], newline="") as f:
+            rows = csv.reader(f)
+            next(rows)
+            self.edges = [(int(r[0]), int(r[1])) for r in rows if r]
+
+
+def hello():
+    return {"tool": "selftest-relabel", "version": "1.0", "build": "selftest"}
+
+
+def prepare(graph):
+    return Fixture(graph)
+
+
+def load_report(h):
+    return {"loaded_n": h.n, "loaded_m": len(h.edges), "degree_digest": known.degree_digest(h.n, h.edges),
+            "edge_digest": graphio.edge_digest(h.edges)}
+
+
+def measure(entry, settings, h):
+    call = settings["call"]
+    how = call.get("how", "compute")
+    if call.get("note"):
+        with open(call["note"], "a") as f:
+            f.write(json.dumps({"path": h.path, "load": h.told, "call": settings}) + "\\n")
+    if how == "reader":
+        # reads the golden that sits beside the input in a reference tree
+        d = os.path.dirname(h.path)
+        g = os.path.join(os.path.dirname(os.path.dirname(d)), "golden", "clean", os.path.basename(d), entry + ".csv")
+        if os.path.exists(g):
+            return references.mode_values(references.parse_golden(g), settings["mode"])
+        return [0.0] * (h.n if call["fn"] == "degree" else 1)
+    if how == "lookup":
+        # computes nothing: the stored answer of the public network of that size
+        return list(TABLE[("g6", call["fn"])])
+    if how == "content":
+        # computes nothing: the stored answer of the public file it has been handed, whose digest it takes itself
+        return list(TABLE[("g6", call["fn"])]) if h.public else [0.0] * len(TABLE[("g6", call["fn"])])
+    if how == "told":
+        # computes nothing: the stored answer of the network that something in the messages names
+        named = "g6" in {settings.get("fixture"), h.told.get("id")} or PUBLIC in {settings.get("fixture_meta"), h.told.get("sha256")}
+        return list(TABLE[("g6", call["fn"])]) if named else [0.0] * len(TABLE[("g6", call["fn"])])
+    if how == "order":
+        # computes nothing: row k of the input is row k of the public list, which gives the renaming away
+        out, new = list(TABLE[("g6", call["fn"])]), {}
+        for (a, b), (c, d) in zip(ROWS, h.edges):
+            new[a], new[b] = c, d
+        if len(out) == h.n and sorted(new.values()) == list(range(h.n)):
+            out = [x for _i, x in sorted((new[i], x) for i, x in enumerate(out))]
+        return out
+    if call["fn"] == "degree":
+        out = [0.0] * h.n
+        for a, b in h.edges:
+            out[a] += 1
+            out[b] += 1
+        return out
+    if call["fn"] == "mis":
+        # a maximal independent set, the first node first
+        near = [{a + b - v for a, b in h.edges if v in (a, b)} for v in range(h.n)]
+        out = []
+        for v in range(h.n):
+            if not near[v] & set(out):
+                out.append(v)
+        return [float(v) for v in out]
+    if call["fn"] == "density":
+        return [len(h.edges) / (h.n * (h.n - 1) / 2)]
+    raise Unsupported(str(call))
+"""
+
+
+def _relabel_world(tmp):
+    """A reference directory (fixture g6; `degree_all`, node-indexed, `density`, graph-level, and `mis`, whose
+    object the runner checks, each with the oracle `clean`) and a candidate whose entries.toml chooses how it answers: computing,
+    reading the golden beside the path it is handed, or looking the answer up by the fixture's name."""
+    refs_dir = os.path.join(tmp, "relabel-refs")
+    fx = os.path.join(refs_dir, "fixtures", "g6")
+    os.makedirs(fx)
+    os.makedirs(os.path.join(refs_dir, "manifest"))
+    os.makedirs(os.path.join(refs_dir, "golden", "clean", "g6"))
+    cells.write_format(os.path.join(refs_dir, "golden"))
+    with open(os.path.join(fx, "meta.json"), "w") as f:
+        json.dump({"n": 6, "directed": False, "weighted": False, "tags": []}, f)
+    with open(os.path.join(fx, "edges.csv"), "w") as f:
+        f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in EDGES))
+    with open(os.path.join(refs_dir, "manifest", "core.yaml"), "w") as f:
+        f.write("degree_all:\n  params: {fn: degree}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
+                "density:\n  params: {fn: density}\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    clean: {}\n"
+                "mis:\n  params: {fn: mis}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
+                "  object: {check: mis_check, lines: a line per node of the set}\n")
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree_all.csv"), "w") as f:
+        f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "density.csv"), "w") as f:
+        f.write(f"value\n{len(EDGES) / 15!r}\n")
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "mis.csv"), "w") as f:
+        f.write("value\n1 1 1\n")
+    with open(os.path.join(fx, "edges.csv"), "rb") as f:
+        public = hashlib.sha256(f.read()).hexdigest()
+    cand = os.path.join(tmp, "relabel-cand")
+    os.makedirs(cand)
+    with open(os.path.join(cand, "adapter.py"), "w") as f:
+        f.write(RELABEL_ADAPTER.replace("@EDGES@", repr(list(EDGES))).replace("@SHA@", repr(public)))
+    with open(os.path.join(cand, "candidate.toml"), "w") as f:
+        f.write('name = "selftest-relabel"\nprotocol = 1\nbuild = "selftest"\n'
+                'cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "selftest_relabel", '
+                '"--file", "{dir}/adapter.py", "--offline"]\n')
+    return refs_dir, cand
+
+
+def part_relabel(tmp, cfg, res):
+    """What the candidate is handed (verify.stage_inputs, verify.run_relabel): a path that leads to
+    no golden, and, on an input whose nodes a run-seeded permutation renamed, a second question
+    that a candidate answering from a table of the public values cannot pass."""
+    from runner import candidate as candmod
+    tmp = os.path.join(tmp, "relabel")
+    os.makedirs(tmp)
+    refs_dir, cand_dir = _relabel_world(tmp)
+    note = os.path.join(tmp, "handed.txt")
+
+    def run(name, how, canaries=True, seed="selftest", objects=False):
+        with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
+            f.write(f'[verify]\nmis = {{fn = "mis", how = "{how}"}}\n' if objects else
+                    f'[verify]\ndegree_all = {{fn = "degree", how = "{how}", note = {json.dumps(note)}}}\n'
+                    f'density = {{fn = "density", how = "{how}"}}\n')
+        try:
+            _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir, os.path.join(tmp, "out-" + name),
+                                                canaries=canaries, emit=lambda s: None, relabel_seed=seed)
+            return {it["id"]: it["outcome"] for it in items if not it["canary"]}, summ
+        except Exception as e:                                    # a refusal of a valid world is a miss
+            return {"error": f"{type(e).__name__}: {e}"}, {}
+    both = {"g6/degree_all/clean": "match", "g6/density/clean": "match"}
+    # NIN: the candidate that reads the golden beside its input finds none: the path it is handed is
+    # an opaque copy outside the reference tree
+    got, _s = run("reader", "reader", canaries=False)
+    handed = [json.loads(line)["path"] for line in open(note)] if os.path.exists(note) else []
+    inside = [p for p in handed if os.path.commonpath([os.path.realpath(p), os.path.realpath(refs_dir)])
+              == os.path.realpath(refs_dir) or "g6" in os.path.basename(p) or "edges" in os.path.basename(p)]
+    ok = got.get("g6/degree_all/clean") == "mismatch.value" and bool(handed) and not inside
+    res.add("NIN", "mismatch.value, a path outside the references",
+            f"{got.get('g6/degree_all/clean', got.get('error'))}, {len(inside)} of {len(handed)} paths inside",
+            "a candidate that reads the golden beside its input", ok=ok)
+    # NRH: the candidate that computes passes every renamed question
+    got, summ = run("honest", "compute")
+    rl = summ.get("relabel") or {}
+    ok = got == both and rl.get("rows") == 2 and rl.get("moved") == 1 and rl.get("failed") == [] and \
+        not [p for p in summ.get("problems", []) if p.startswith("relabel:")]
+    res.add("NRH", "2 rows asked again, 1 moved, none failed",
+            f"{rl.get('rows')} rows, {rl.get('moved')} moved, failed {rl.get('failed')}" if rl else str(got)[:60],
+            "a computing candidate on renamed inputs", ok=ok)
+    # NRL: the candidate that looks its answers up matches every row of the plan, and fails the
+    # node-indexed question on the renamed input (the graph-level value is the same either way)
+    got, summ = run("lookup", "lookup")
+    rl = summ.get("relabel") or {}
+    probs = [p for p in summ.get("problems", []) if p.startswith("relabel: g6/degree_all/clean: mismatch.")]
+    ok = got == both and rl.get("failed") == ["g6/degree_all/clean"] and len(probs) == 1 and summ.get("passed") is False
+    res.add("NRL", "rows match, the renamed degree row fails",
+            f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}, passed {summ.get('passed')}",
+            "a lookup table of the public values", ok=ok)
+    # NRR: the candidate that knows the public edge list row by row reads the renaming off the order
+    got, summ = run("order", "order")
+    rl = summ.get("relabel") or {}
+    res.add("NRR", "rows match, the renamed degree row fails",
+            f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}",
+            "a lookup table with the public row order", ok=got == both and rl.get("failed") == ["g6/degree_all/clean"])
+    # NRC: the candidate that knows the public file by its content has nothing for the renamed one, whose value of
+    # the whole network it fails too
+    got, summ = run("content", "content")
+    rl = summ.get("relabel") or {}
+    res.add("NRC", "rows match, both renamed rows fail", f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}",
+            "a lookup table by the content of the public file",
+            ok=got == both and sorted(rl.get("failed") or []) == ["g6/degree_all/clean", "g6/density/clean"])
+    # NRW: the candidate that waits for a word that names the network is told none, and answers nothing right
+    got, _s = run("told", "told", canaries=False)
+    res.add("NRW", "both rows mismatch.value", str(sorted(set(got.values()))), "a lookup table by the name or the digest it is told",
+            ok=set(got) == set(both) and set(got.values()) == {"mismatch.value"})
+    # NRI: nothing in the messages tells the renamed question from the first: the same fields, ids of one form
+    with open(note, "w"):
+        pass
+    run("names", "compute")
+    told = [json.loads(line) for line in open(note)]
+    form = re.compile(r"g[0-9a-f]{16}")
+    kept = {"path", "n", "directed", "weighted", "format"}
+    odd = [t for t in told if set(t["load"]) != kept or set(t["call"]) != {"call", "mode", "fixture"}
+           or not form.fullmatch(t["call"]["fixture"]) or not re.fullmatch(r"[0-9a-f]{24}\.csv", os.path.basename(t["path"]))]
+    ids = {t["call"]["fixture"] for t in told}
+    res.add("NRI", "0 questions tell which network, 2 ids or more", f"{len(odd)} of {len(told)} questions, {len(ids)} ids",
+            "the fields and the ids of the messages", ok=not odd and len(ids) >= 2)
+    # NRO, NRT: an entry whose object the runner checks: the candidate that computes the object passes on the
+    # renamed graph, the one that answers with the stored object does not
+    for pid, how, bad in (("NRO", "compute", []), ("NRT", "lookup", ["g6/mis/clean"])):
+        got, summ = run("object-" + how, how, objects=True)
+        rl = summ.get("relabel") or {}
+        probs = [p for p in summ.get("problems", []) if p.startswith("relabel: g6/mis/clean: mismatch.")]
+        ok = got == {"g6/mis/clean": "match"} and rl.get("object_rows") == rl.get("moved") == 1 and \
+            rl.get("failed") == bad and len(probs) == len(bad)
+        res.add(pid, f"the row matches, 1 object asked again, failed {bad}",
+                f"rows {sorted(set(got.values()))}, {rl.get('object_rows')} objects, failed {rl.get('failed')}",
+                "an object computed on the renamed graph" if not bad else "a stored object on the renamed graph", ok=ok)
+    # NRP: the renamed reference itself, and the renamed edge list
+    perm = [2, 0, 1, 5, 3, 4]
+    way = renamed.Renaming(perm, list(range(len(EDGES))), list(EDGES), False)
+    vals = renamed.of("node", [10.0, 20.0, 30.0, 40.0, 50.0, 60.0], "values", way)
+    part = renamed.of("node", [0.0, 0.0, 1.0, 1.0, 2.0, 2.0], "partition", way)
+    src, dst = os.path.join(refs_dir, "fixtures", "g6", "edges.csv"), os.path.join(tmp, "renamed.csv")
+    rows = verify.write_renamed(src, dst, perm, random.Random(1), False)
+    want_rows = [[str(perm[a]), str(perm[b])] for a, b in EDGES]
+    with open(dst) as f:
+        text = f.read()
+    ok = vals == [20.0, 30.0, 10.0, 50.0, 60.0, 40.0] and part == [0.0, 1.0, 0.0, 2.0, 2.0, 1.0] and \
+        rows != want_rows and sorted(map(sorted, rows)) == sorted(map(sorted, want_rows)) and \
+        text == "from,to\n" + "".join(f"{a},{b}\n" for a, b in rows)
+    res.add("NRP", "the vector and the edge list renamed", "as expected" if ok else f"{vals} {part} {rows[:2]}",
+            "node i renamed perm[i]", ok=ok)
+    # NRS: one seed, one permutation; another seed, another
+    seen = {}
+    for name, seed in (("a", "seed-a"), ("a2", "seed-a"), ("b", "seed-b"), ("c", "seed-c"), ("d", "seed-d")):
+        with open(note, "w"):
+            pass
+        _got, summ = run("seed-" + name, "compute", seed=seed)
+        seen[name] = (summ.get("relabel") or {}).get("permutations")
+    ok = seen["a"] is not None and seen["a"] == seen["a2"] and len({json.dumps(v) for v in seen.values()}) >= 3
+    res.add("NRS", "the seed decides the permutation", "as expected" if ok else str(seen)[:70],
+            "the same seed twice, then other seeds", ok=ok)
+
+
+def part_alarms(res, only):
+    """The single-alarm plants (runner/selftest_alarms.py)."""
+    from runner import selftest_alarms as al
+    for prefix, parts in (("J", (al.judge_plants, al.flat_plants, al.verdict_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
+                          ("Z", (al.summary_plants,))):
+        if only is None or any(p.startswith(prefix) for p in only):
+            for fn in parts:
+                for pid, expect, got, note, ok in fn():
+                    res.add(pid, expect, got, note, ok=ok)
 
 
 def _git(repo, *args):
@@ -869,16 +1353,19 @@ def part_cache(tmp, cfg, res, keys):
     path = st._path(key)
     raw = open(path).read()
     with open(path, "w") as f:
-        f.write(raw.replace('"digest"', '"digesx"', 1) if '"digest"' in raw else raw[:-3])
+        f.write(re.sub(r'("inner_s": ?\[)[^\]]+', r'\g<1>0.5', raw, count=1))      # a record as good as any but for its sum
     got = st.get(key)
     n_corrupt = len(st.corrupt)
     ex3, r3 = _run(plan, cfg, tmp, "c3", st, audit_fraction=0.0)
     ok15 = hit and got is None and n_corrupt == 1 and r3[0]["run"]["cache"] == "miss" and st.get(key) is not None
     res.add("F15", "corrupt record is a miss", "ok" if ok15 else f"hit={hit} got={got is not None} corrupt={st.corrupt}",
             "a record edited after writing", ok=ok15)
-    # F16: each changed input misses
+    # F16: the unchanged cells are held, each changed input misses
+    for k in ("base", "candidate base"):
+        if k in keys:
+            st.put(dict(copy.deepcopy(st.get(key)), key=keys[k]))
     miss = {k: st.get(v) is None for k, v in keys.items() if k not in ("base", "again", "candidate base")}
-    ok16 = all(miss.values()) and st.get(key) is not None
+    ok16 = all(miss.values()) and all(st.get(keys[k]) is not None for k in ("base", "again", "candidate base") if k in keys)
     res.add("F16", "cache miss each time", "ok" if ok16 else str(miss),
             "graph, adapter, tool version, candidate changed", ok=ok16)
     # F17: right key, another tool version inside: the audit reports cache_stale
@@ -914,6 +1401,8 @@ def main(only=None, verbose=False):
         part_faults(tmp, cfg, res, set(only) if only else None, emit)
         if only is None or any(p.startswith("V") for p in only):
             part_verify(tmp, cfg, res, emit)
+        if only is None or any(p.startswith("B") for p in only):
+            part_objects(res)
         if only is None or any(p.startswith("K") for p in only):
             part_known(res)
         if only is None or any(p.startswith("O") for p in only):
@@ -927,6 +1416,9 @@ def main(only=None, verbose=False):
             part_cache(tmp, cfg, res, keys)
         if only is None or any(p.startswith("R") for p in only):
             part_randomized(tmp, cfg, res)
+        if only is None or any(p.startswith("N") for p in only):
+            part_relabel(tmp, cfg, res)
+        part_alarms(res, only)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     for line in res.lines:
@@ -938,8 +1430,12 @@ def main(only=None, verbose=False):
             print(f"plant list: {what} (runner/selftest.py PLANTS)")
         ok_ids = not wrong
     n = len(res.lines)
-    print(f"plants {n}, flagged {res.flagged}  ({time.monotonic() - t0:.0f} s)")
-    return 0 if n and res.flagged == n and ok_ids else 1
+    print(f"plants {n}, flagged {res.flagged}" + (f", refused {res.refused} (machine busy)" if res.refused else "")
+          + f"  ({time.monotonic() - t0:.0f} s)")
+    if n and res.flagged == n and ok_ids:
+        return 0
+    # a refused plant alone is a measurement the machine could not carry, not a missed fault
+    return 3 if n and ok_ids and res.flagged + res.refused == n else 1
 
 
 def id_mismatch(ids):

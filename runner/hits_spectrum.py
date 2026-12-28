@@ -64,6 +64,10 @@ angle times ||x||_2, plus the rounding of the product, n eps ||x||_2. Then x mus
 within the tolerance and carry the scale: max 1, sum 1 or length 1, within the entry's tolerance
 summed over the entries that make it.
 
+Pair (pair_check). Hubs and authorities are two entries, and each vector is judged by the property
+above; where both are answered they must also be one answer, the hubs a multiple of A a. Without that,
+hubs of one block and authorities of another pass.
+
 Where the class is `unique`, values are compared as everywhere else. `wedin_angle` gives the bound
 a solver's stopping residual puts on the vector it returns (residual over the eigen-gap), for a
 tolerance derived from the gap rather than chosen.
@@ -72,8 +76,10 @@ from __future__ import annotations
 
 import dataclasses
 import math
+import typing
 
-import numpy as np
+if typing.TYPE_CHECKING:       # NumPy is imported where it computes: the jobs that only plan or check have none
+    import numpy as np
 
 EPS = 2.0 ** -52
 KINDS = ("hits",)                 # the manifest's `uniqueness:` values this module decides
@@ -83,11 +89,20 @@ DETERMINED = 1e-5
 SCALES = ("max", "sum", "unit")
 
 
-def hits_matrix(n: int, directed: bool, edges, loops: str = "twice", weights=None) -> np.ndarray:
+def hits_matrix(n: int, directed: bool, edges, loops: str = "twice", weights=None, parallel: str = "each") -> np.ndarray:
     """The adjacency matrix HITS reads: A[u, v] the number (or total weight) of edges u -> v; an
     undirected edge fills both cells, an undirected loop adds 2 (loops: twice), 1 (once) or 0
     (ignore), a directed loop 1 (0 with ignore). harness/oracles/tool_common.py adjacency, which the
-    oracle scripts read, builds the same matrix."""
+    oracle scripts read, builds the same matrix. `parallel: once` is a tool that keeps one edge of
+    each pair of nodes, with the weight of the last (the readings' step last_edge)."""
+    import numpy as np
+    if parallel not in ("each", "once"):
+        raise ValueError(f"unknown parallel rule {parallel!r}")
+    if parallel == "once":
+        kept = {}
+        for k, (u, v) in enumerate(edges):
+            kept[(u, v) if directed or u <= v else (v, u)] = k
+        edges, weights = [edges[k] for k in kept.values()], None if weights is None else [weights[k] for k in kept.values()]
     if loops not in ("twice", "once", "ignore"):
         raise ValueError(f"unknown loops rule {loops!r}")
     a = np.zeros((n, n))
@@ -145,6 +160,7 @@ class Spectrum:
 
 def blocks_of(a: np.ndarray) -> list[Block]:
     """The blocks (R, C) of A, ordered by their smallest row, with each block's full SVD."""
+    import numpy as np
     n = a.shape[0]
     parent = list(range(2 * n))
 
@@ -194,6 +210,7 @@ def _isomorphic(z: np.ndarray, y: np.ndarray) -> bool:
     the weighted bipartite graphs (rows to rows, columns to columns), decided by colour refinement of
     their disjoint union with individualization and backtracking, and checked entry by entry at
     every leaf (so a True is a certificate, whatever the refinement does)."""
+    import numpy as np
     r, c = z.shape
     n = r + c                           # z: rows 0..r-1, columns r..n-1; y: the same plus n
     adj = [[] for _ in range(2 * n)]
@@ -251,6 +268,7 @@ def same_spectrum_exactly(x: np.ndarray, y: np.ndarray) -> str:
     "": y equals x, or x transposed, after permuting rows and columns (checked as an isomorphism of
     the weighted bipartite graphs, rows to rows and columns to columns, weights equal: _isomorphic,
     NumPy alone, so the fuzz jobs that install nothing else can call it)."""
+    import numpy as np
     for name, z in (("equal", x), ("transposed", x.T)):
         if z.shape != y.shape or np.count_nonzero(z) != np.count_nonzero(y):
             continue
@@ -384,6 +402,7 @@ def same_leading_value_exactly(x: np.ndarray, y: np.ndarray, between: float) -> 
 
 def classify(a: np.ndarray) -> Spectrum:
     """The Spectrum of the nonnegative matrix A (module docstring)."""
+    import numpy as np
     a = np.asarray(a, dtype=float)
     n = a.shape[0]
     if (a < 0).any():
@@ -462,6 +481,7 @@ def classify(a: np.ndarray) -> Spectrum:
 def basis(sp: Spectrum, which: str) -> np.ndarray:
     """An orthonormal basis (n x k) of the leading singular subspace on the side `which` (hubs: left
     singular vectors, on the rows; authorities: right, on the columns)."""
+    import numpy as np
     if which not in ("hubs", "authorities"):
         raise ValueError(f"unknown side {which!r}")
     q = np.zeros((sp.n, len(sp.cluster)))
@@ -486,6 +506,7 @@ def subspace_check(sp: Spectrum, x, which: str, scale: str, rel: float, abs_: fl
     bound. The part of y outside the leading eigenspace of M is then at most residual / (sigma_1^2 -
     next^2) (Davis-Kahan for the cluster against the rest of the spectrum), which widens the
     allowance by that share of ||x||."""
+    import numpy as np
     if scale not in SCALES:
         raise ValueError(f"unknown scale {scale!r}")
     x = np.asarray([float(v) for v in x])
@@ -523,6 +544,54 @@ def subspace_check(sp: Spectrum, x, which: str, scale: str, rel: float, abs_: fl
     return True, ""
 
 
+APART = "hubs and authorities of blocks apart"     # pair_check's reason where the two share no block
+
+
+def pair_check(sp: Spectrum, hubs, authorities, rel: float, abs_: float, residual: float = 0.0) -> tuple[bool, str]:
+    """(True, "") when a hub vector and an authority vector, each valid by subspace_check, are one
+    answer: h = A a / sigma_1 (module docstring), so the hubs must be a multiple of A a. Where the
+    leading singular value is repeated the two are otherwise free of each other, and hubs taken from
+    one block with authorities from another would pass vector by vector: on the arcs 0 -> 1 and
+    2 -> 3 the hubs (1, 0, 0, 0) go with the authorities (0, 1, 0, 0), not with (0, 0, 0, 1), whose
+    hubs are (0, 0, 1, 0).
+
+    A a is formed from the leading cluster's singular triples (a lies in their span), brought to the
+    hubs' own scale by least squares, and compared element by element with twice the allowance of
+    subspace_check: each of the two vectors may be off by its entry's tolerance. Where the hubs have no
+    part in the hubs A a at all, the reason starts with APART: what a tool returns that takes the
+    positive part of one singular vector and the negative part of the other (a manifest block's
+    `pair: opposite_signs`)."""
+    import numpy as np
+    h = np.asarray([float(v) for v in hubs])
+    a = np.asarray([float(v) for v in authorities])
+    if len(h) != sp.n or len(a) != sp.n:
+        return False, f"lengths {len(h)} and {len(a)}, the graph has {sp.n} nodes"
+    e = np.zeros(sp.n)
+    for i, k in sp.cluster:
+        b = sp.blocks[i]
+        e[b.rows] += float(b.s[k]) * b.u[:, k] * float(b.vt[k] @ a[b.cols])
+    ee = float(e @ e)
+    if not ee > 0:
+        return False, "the authorities have no part in the leading singular subspace"
+    share = float(h @ e)
+    norm = float(np.linalg.norm(h))
+    extra = (2 * sp.angle + sp.n * EPS) * norm
+    if residual > 0:
+        cut = sp.sigma1 ** 2 - sp.next ** 2
+        extra += (residual / cut if cut > 0 else 1.0) * norm
+    if share <= 2 * math.sqrt(ee) * (math.sqrt(sp.n) * abs_ + rel * norm + extra):
+        return False, (f"{APART}: the authorities given have hubs A a that share nothing with "
+                       "the hubs given: the two vectors are not one answer")
+    e = e * (share / ee)
+    allow = 2 * (abs_ + rel * np.maximum(np.abs(h), np.abs(e)) + extra)
+    off = np.abs(h - e) - allow
+    if (off > 0).any():
+        i = int(np.argmax(off))
+        return False, (f"index {i}: hub value {h[i]!r}, but the authorities given have the hubs A a with "
+                       f"{e[i]!r} there (allowed {allow[i]:.3g}): the two vectors are not one answer")
+    return True, ""
+
+
 def wedin_angle(sigma1: float, gap: float, residual: float) -> float:
     """The sine of the angle between a computed leading singular vector and the exact one, for a
     solver stopped with residual ||A^T A v - lambda v|| <= residual, when the eigen-gap of A^T A below
@@ -533,9 +602,9 @@ def wedin_angle(sigma1: float, gap: float, residual: float) -> float:
 
 
 def spectrum_of(n: int, directed: bool, edges, params: dict, weights=None) -> Spectrum:
-    """The Spectrum of the matrix a manifest entry's `params` read (loops; weighted reads `weights`)."""
+    """The Spectrum of the matrix a manifest entry's `params` read (loops, parallel; weighted reads `weights`)."""
     w = weights if params.get("weighted") else None
-    return classify(hits_matrix(n, directed, edges, params.get("loops", "twice"), w))
+    return classify(hits_matrix(n, directed, list(edges), params.get("loops", "twice"), w, params.get("parallel", "each")))
 
 
 # ------------------------------------------------------------------ fixtures and the evidence table
@@ -562,10 +631,11 @@ _CACHE: dict = {}
 
 def fixture_spectrum(fixture_dir, params: dict) -> Spectrum:
     """The Spectrum of a fixture directory (edges.csv, meta.json) for an entry's params, cached by
-    the directory, the loops rule and whether weights are read."""
+    the directory, the rules for loops and parallel edges and whether weights are read."""
     import json
     import os
-    key = (os.path.abspath(str(fixture_dir)), params.get("loops", "twice"), bool(params.get("weighted")))
+    key = (os.path.abspath(str(fixture_dir)), params.get("loops", "twice"), params.get("parallel", "each"),
+           bool(params.get("weighted")))
     if key not in _CACHE:
         meta = json.loads(open(os.path.join(fixture_dir, "meta.json")).read())
         edges, weights = read_edges_csv(os.path.join(fixture_dir, "edges.csv"))
@@ -588,17 +658,30 @@ def not_unique(spec: dict, fixture_dir) -> Spectrum | None:
 TABLE_HEADER = ("fixture", "loops", "class", "sigma_1", "multiplicity", "next", "eigen_gap", "certificate")
 
 
+def table_rule(loops: str, parallel: str = "each") -> str:
+    """How the table names a rule."""
+    return loops if parallel == "each" else f"{loops}, parallel once"
+
+
 def table_rows(fixtures_root, loops_rules=("twice", "once", "ignore")) -> list[tuple]:
-    """One row per fixture of `fixtures_root` and loops rule: the evidence of harness/hits_uniqueness.tsv."""
+    """One row per fixture of `fixtures_root` and loops rule, and on a network with parallel edges one more
+    per rule with those once ("RULE, parallel once"): the evidence of harness/hits_uniqueness.tsv."""
+    import json
     import os
     out = []
     for name in sorted(os.listdir(fixtures_root)):
         d = os.path.join(fixtures_root, name)
         if not os.path.exists(os.path.join(d, "meta.json")):
             continue
-        for loops in loops_rules:
-            sp = fixture_spectrum(d, {"loops": loops})
-            out.append((name, loops, sp.cls, f"{sp.sigma1:.12g}", str(sp.multiplicity), f"{sp.next:.12g}",
+        with open(os.path.join(d, "meta.json")) as f:
+            directed = json.load(f)["directed"]
+        ends = [e if directed or e[0] <= e[1] else e[::-1] for e in read_edges_csv(os.path.join(d, "edges.csv"))[0]]
+        rules = [(loops, "each") for loops in loops_rules]
+        if len(set(ends)) < len(ends):
+            rules += [(loops, "once") for loops in loops_rules]
+        for loops, parallel in rules:
+            sp = fixture_spectrum(d, {"loops": loops, "parallel": parallel})
+            out.append((name, table_rule(loops, parallel), sp.cls, f"{sp.sigma1:.12g}", str(sp.multiplicity), f"{sp.next:.12g}",
                         f"{sp.gap:.6g}", sp.certificate))
     return out
 

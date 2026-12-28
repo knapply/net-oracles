@@ -1,0 +1,9 @@
+{
+ "also": [
+  "cr_mean_weighted_min"
+ ],
+ "class": "oracle_bug",
+ "entry": "cr_mean_weighted_max",
+ "group": "O33",
+ "tool": "boost"
+}

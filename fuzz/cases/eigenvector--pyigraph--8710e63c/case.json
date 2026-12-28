@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "eigenvector",
+ "group": "H17",
+ "tool": "pyigraph"
+}

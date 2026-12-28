@@ -1,0 +1,6 @@
+# Known keys that still explain a planted gross error, or that no graph at hand can test (scripts/key_teeth.py
+# check). The list may only shrink (toothless_keys of pins.toml): tie the key to its cause and remove the line.
+entry	tool	group	reason
+lr_qap	sna	C16	only sna answers on an edgeless network (the definition has no finite estimate there and writes nothing), so no pair can be planted on
+vf2pp_iso	networkx	O25	VF2++ finds none, or some, of the isomorphisms of a digraph with loops, so a tool's 0 is the defect's own value on every such graph; a count above the true one, and any error of the other side, is refused
+vf2pp_iso_labels	networkx	O25	as for vf2pp_iso

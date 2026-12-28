@@ -7,7 +7,7 @@
 #   Rscript oracles/r_descriptive.R
 #
 # Requires the igraph, sna, and yaml packages. Run from the repository root.
-# NaN and NA are written as -999 and infinity as -1000, as the candidate adapter
+# NaN and NA are written as -999 and infinity as -1000, as the entry adapter
 # does. Where a measure is 0 / 0 on a fixture, nothing is written, and the
 # manifest declares the fixture with undefined_on.
 
@@ -81,11 +81,12 @@ igraph_values <- function(variant, g, gu, meta) {
   simple <- igraph::simplify(gu)
   everything <- igraph::vcount(gu)
   switch(variant,
-    reciprocity = if (igraph::ecount(simple) > 0)
+    reciprocity = if (igraph::ecount(simple) == 0) decline("no ties") else
       igraph::reciprocity(simple, mode = "default"),
-    reciprocity_ratio = if (igraph::ecount(simple) > 0)
+    reciprocity_ratio = if (igraph::ecount(simple) == 0) decline("no ties") else
       igraph::reciprocity(simple, mode = "ratio"),
-    transitivity = if (!no_triples(su)) igraph::transitivity(su, type = "global"),
+    transitivity = if (no_triples(su)) decline("no connected triple") else
+      igraph::transitivity(su, type = "global"),
     clustering = igraph::transitivity(su, type = "local", isolates = "NaN"),
     clustering_zero = igraph::transitivity(su, type = "local", isolates = "zero"),
     average_clustering = igraph::transitivity(su, type = "average", isolates = "NaN"),
@@ -115,11 +116,7 @@ igraph_values <- function(variant, g, gu, meta) {
     cut_points = sort(as.integer(igraph::articulation_points(su))) - 1,
     bridges = {
       u <- to_undirected(gu, "each")
-      # Compared only where the undirected reading has no parallel edges
-      # (see the manifest).
-      if (!any(igraph::which_multiple(u) & !igraph::which_loop(u))) {
-        edge_pairs(u, igraph::bridges(u))
-      }
+      edge_pairs(u, igraph::bridges(u))
     },
     NULL
   )
@@ -127,13 +124,14 @@ igraph_values <- function(variant, g, gu, meta) {
 
 sna_values <- function(variant, m0, msym) {
   switch(variant,
-    reciprocity = if (sum(m0) > 0) sna::grecip(m0, measure = "edgewise"),
-    reciprocity_ratio = if (sum(m0) > 0) sna::grecip(m0, measure = "dyadic.nonnull"),
+    reciprocity = if (sum(m0) == 0) decline("no ties") else sna::grecip(m0, measure = "edgewise"),
+    reciprocity_ratio = if (sum(m0) == 0) decline("no ties") else sna::grecip(m0, measure = "dyadic.nonnull"),
     reciprocity_dyadic = sna::grecip(m0, measure = "dyadic"),
     reciprocity_correlation = {
       off <- m0[row(m0) != col(m0)]
       # 0 / 0 when every value is the same (sna then reports 1); skipped.
-      if (length(unique(off)) > 1L) sna::grecip(m0, measure = "correlation")
+      if (length(unique(off)) < 2L) decline("no tie or every tie present: a correlation of 0 / 0") else
+        sna::grecip(m0, measure = "correlation")
     },
     distances = sna::geodist(m0)$gdist,
     cut_points = sort(as.integer(sna::cutpoints(msym, mode = "graph"))) - 1,
@@ -145,7 +143,7 @@ sna_values <- function(variant, m0, msym) {
 # comparison shows it as not run instead of losing every other golden file.
 attempt <- function(oracle, variant, name, expr) {
   tryCatch(expr, error = function(e) {
-    message(sprintf("%s %s on %s failed: %s", oracle, variant, name, conditionMessage(e)))
+    refused_line(oracle, variant, name, e)
     NULL
   })
 }
@@ -163,7 +161,7 @@ load_fixture <- function(name) {
   }
   # The same network without weights, for unweighted measures, so that no
   # igraph function picks up the weight attribute on its own.
-  gu <- if (meta$weighted) igraph::delete_edge_attr(g, "weight") else g
+  gu <- without_weight(g)
   fx <- list2env(list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
                        from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
                        meta = meta, g = g, gu = gu), parent = environment())
@@ -188,4 +186,5 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
              igraph_values(variant, fx$g, fx$gu, fx$meta)
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
-           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m0, fx$msym))
+           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m0, fx$msym) else
+             decline("no nodes"))

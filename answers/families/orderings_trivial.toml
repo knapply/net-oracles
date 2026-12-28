@@ -14,7 +14,7 @@ the fixture, ties to the smallest id (harness/manifest/orderings.yaml)."""
 method = """Degeneracy: repeatedly take the node of least remaining degree; maximum cardinality search:
 repeatedly take the unvisited node with the most visited neighbours; the width is the largest number
 of visited neighbours a node has when it is taken. Ties go to the smallest id."""
-verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

@@ -1,6 +1,7 @@
 {
  "class": "harness",
  "entry": "centralization_eigenvector",
- "group": "H4",
+ "group": "-",
+ "settled": "the comparison held a sum of rounded vector elements to 1e-14; each side now has the bound that the gap of the leading eigenvalue leaves its vector (conditioned: eigenvector_centralization)",
  "tool": "definition"
 }

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Definition oracle for cycle ratios (manifest/cycle_ratio.yaml;
-synthetic costs and times as in the candidate's adapter).
+which gives the synthetic costs and times).
 
 The minimum cycle ratio is the least lambda for which no cycle has negative
 total of c_e - lambda t_e (Lawler 1967: a negative cycle exists exactly when
-lambda exceeds the optimum). The oracle bisects lambda to 1e-13 and tests
-for a negative cycle by Bellman-Ford with a slack of 1e-12: an algorithm
-independent of Karp's table and of Dinkelbach's iteration, with a result
-good to about 1e-9. The maximum is the negated minimum of the negated
+lambda exceeds the optimum). The oracle works in whole numbers: from an
+upper bound on, a negative cycle of Bellman and Ford gives the next lambda,
+its own ratio, until there is none, which proves the last one the least,
+whatever the size of the costs. The maximum is the negated minimum of the negated
 costs. A network without a directed cycle (Kahn's test) has no value: NA.
 
     python3 oracles/cycle_ratio_definition_oracle.py
@@ -15,8 +15,10 @@ costs. A network without a directed cycle (Kahn's test) has no value: NA.
 
 from __future__ import annotations
 
+import math
 import sys
 from collections import deque
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -26,7 +28,6 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "cycle_ratio"
-SLACK = 1e-12
 
 
 def cost(e):
@@ -55,32 +56,49 @@ def acyclic(fx):
     return seen == fx.n
 
 
-def negative_cycle(fx, c, t, lam):
-    dist = [0.0] * fx.n
-    for _ in range(fx.n):
+def negative_cycle(fx, length):
+    """The arcs of a cycle of negative length (whole numbers), or None where there is none: Bellman and Ford, and after each round
+    the arcs that last shortened a node's distance, which hold a cycle only if its length is negative. Distances that no arc
+    shortens prove that there is none."""
+    dist, by = [0] * fx.n, [None] * fx.n
+    while True:
         changed = False
         for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-            cand = dist[a] + c[e] - lam * t[e]
-            if cand < dist[b] - SLACK:
-                dist[b] = cand
-                changed = True
+            if dist[a] + length[e] < dist[b]:
+                dist[b], by[b], changed = dist[a] + length[e], e, True
         if not changed:
-            return False
-    return True
+            return None
+        state = [0] * fx.n                      # 0 not seen, 1 on this walk, 2 left behind
+        for v in range(fx.n):
+            walk = []
+            while state[v] == 0:
+                state[v] = 1
+                walk.append(v)
+                if by[v] is None:
+                    break
+                v = fx.src[by[v]]
+            if state[v] == 1 and by[v] is not None:
+                cycle, x = [], v
+                while not cycle or x != v:
+                    cycle.append(by[x])
+                    x = fx.src[by[x]]
+                return cycle
+            for x in walk:
+                state[x] = 2
 
 
 def minimum_ratio(fx, c, t):
-    hi = max(abs(x) for x in c) / min(t) + 1.0
-    lo = -hi
-    for _ in range(200):
-        mid = (lo + hi) / 2
-        if negative_cycle(fx, c, t, mid):
-            hi = mid
-        else:
-            lo = mid
-        if hi - lo < 1e-13:
-            break
-    return (lo + hi) / 2
+    """The least cost / time of a cycle, in fractions: from an upper bound on, a cycle that is cheaper than the ratio at hand
+    gives the next one, until no cycle is."""
+    cost, time_ = [Fraction(x) for x in c], [Fraction(x) for x in t]
+    ratio = max(map(abs, cost)) / min(time_) + 1
+    while True:
+        length = [x - ratio * y for x, y in zip(cost, time_)]
+        unit_ = math.lcm(*(x.denominator for x in length))
+        cycle = negative_cycle(fx, [int(x * unit_) for x in length])
+        if cycle is None:
+            return float(ratio)
+        ratio = sum(cost[e] for e in cycle) / sum(time_[e] for e in cycle)
 
 
 def compute(fx, spec):
@@ -94,7 +112,7 @@ def compute(fx, spec):
     c = [cost(e) for e in range(m)] if spec.get("costs", "pattern") == "pattern" else list(fx.weights)
     t = [time(e) for e in range(m)] if spec.get("times", "none") == "pattern" else [1.0] * m
     if spec.get("extreme", "minimum") == "maximum":
-        return [-minimum_ratio(fx, [-x for x in c], t)]
+        return [0.0 - minimum_ratio(fx, [-x for x in c], t)]
     return [minimum_ratio(fx, c, t)]
 
 

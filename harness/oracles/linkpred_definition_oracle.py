@@ -2,7 +2,7 @@
 """Definition oracle for link prediction scores: each formula evaluated
 directly on the symmetric 0/1 adjacency matrix of the fixture's
 undirected simple graph (loops on the diagonal), in exact rational
-arithmetic where the score is rational. Shares no code with the candidate.
+arithmetic where the score is rational.
 
     python3 oracles/linkpred_definition_oracle.py
 """
@@ -60,7 +60,7 @@ def compute(fx, e, a, dist):
             s = len(cn)
         elif m == "jaccard":
             union = sum(1 for w in range(n) if a[u][w] or a[v][w])
-            s = Fraction(len(cn), union) if union else 0
+            s = Fraction(len(cn), union) if union else math.nan     # 0/0: neither has a neighbour
         elif m == "adamic_adar":
             s = math.fsum(1 / math.log(deg[w]) for w in cn)
         elif m == "resource_allocation":

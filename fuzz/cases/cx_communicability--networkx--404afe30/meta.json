@@ -1,0 +1,12 @@
+{
+  "n": 60,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "disconnected",
+    "isolates",
+    "onemode",
+    "symmetric_nodes"
+  ],
+  "source": "a dense random graph with one isolated node, after seed 20270103555, m000_isolates"
+}

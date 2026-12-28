@@ -18,12 +18,12 @@ name: oracles
 # actions/cache, so a host's rate limit cannot fail a run once they are cached.
 #
 # verify (schedule, push, default for dispatch): rerun every script and
-#   report; fails when a reference output differs beyond 1e-9 or a script
+#   report; fails when a reference output differs beyond 1e-9 of its size or a script
 #   fails. Nothing is committed. Tool versions that moved are listed.
 # update (dispatch only): rerun scripts whose inputs changed (or every script
 #   with `all`), then commit the new outputs and run records to a branch
 #   oracles/<run id> for review; main is never written. An output within the
-#   rerun tolerance keeps its committed bytes (oracle_jobs.py keep-committed).
+#   rerun tolerance and its entry's own keeps its committed bytes (oracle_jobs.py keep-committed).
 # reproduce (dispatch only): as verify, then cut a reference pack from this
 #   commit with every regenerated output in place and compare it cell by cell
 #   (scripts/reproduce.py) with the published pack `reference` (checked
@@ -80,6 +80,9 @@ on:
       - "harness/**"
       - "scripts/oracle_jobs.py"
       - "scripts/reproduce.py"
+      - "scripts/provenance.py"
+      - ".github/actions/r-lock/**"
+      - "runner/*.py"
       - ".github/workflows/oracles.yml"
   schedule:
     - cron: "23 9 * * 0"
@@ -95,11 +98,16 @@ env:
   MODE: ${{ github.event.inputs.mode || 'verify' }}
   NETORACLES_ORACLE_ENVS: /home/runner/oracle-envs
 
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   plan:
     runs-on: ubuntu-24.04
     outputs:
       groups: ${{ steps.m.outputs.groups }}
+      rlock: ${{ steps.m.outputs.rlock }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -118,30 +126,12 @@ jobs:
             harness/version_stale.tsv
             harness/tools
             runner
+            agreement/lineage.toml
+            data/tools.json
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      - name: Pinned downloads refuse other bytes (planted faults of harness/tools/pinned_fetch.py)
-        run: python -m unittest discover -s scripts/tests -p 'test_pinned_fetch.py' -v
-      - name: Check the manifest
-        working-directory: harness
-        run: |
-          python -m pip install -q PyYAML==6.0.4
-          python check_manifest.py
-      - name: No reference output without a manifest row (new orphans fail; the recorded ones are listed)
-        run: python scripts/golden_audit.py orphans
-      # verify only: an update run is how migrated reference outputs come to exist
-      - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
-        if: ${{ env.MODE == 'verify' }}
-        run: python scripts/golden_audit.py nonnumbers
-      - name: Every recorded tool version is the version its lock installs
-        run: python scripts/version_lock.py check
-      - name: The hosted jobs run every script on every fixture once
-        run: python3 scripts/oracle_jobs.py jobs --check
-      # verify only: an update run is how a new measure's reference outputs come to exist
-      - name: No planned row without a reference output or a declaration (new ones fail; the recorded ones are listed)
-        if: ${{ env.MODE == 'verify' }}
-        run: python scripts/golden_audit.py missing
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
       - id: m
         env:
           WANT: ${{ github.event.inputs.groups }}
@@ -151,9 +141,97 @@ jobs:
           elif [ "$EVENT" = push ]; then
             echo "groups=$(python3 scripts/oracle_jobs.py matrix | python3 -c 'import json, sys; print(json.dumps([g for g in json.load(sys.stdin) if not g.startswith("sized-")]))')" >> "$GITHUB_OUTPUT"
           else echo "groups=$(python3 scripts/oracle_jobs.py matrix)" >> "$GITHUB_OUTPUT"; fi
+          open=false      # an update that runs R while the R lock lacks hashes: the r-lock job makes them first
+          if [ "$MODE" = update ] && grep -Eq '"(r"|r-|sized-r-)' "$GITHUB_OUTPUT" && \
+             grep -Eq '^[A-Za-z][A-Za-z0-9.]* [0-9][^ ]* - ' harness/tools/locks/r-packages.txt; then open=true; fi
+          echo "rlock=$open" >> "$GITHUB_OUTPUT"
+
+  # The audits of the tree, beside the runs and not before them: a red audit fails the run and does not hide what
+  # the scripts give. An update commits nothing while one is red.
+  audits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          sparse-checkout: |
+            scripts
+            harness/derived
+            harness/oracles
+            harness/sizes
+            harness/manifest
+            harness/fixtures
+            harness/fixtures-extra
+            harness/golden
+            harness/golden_orphans.tsv
+            harness/golden_missing.tsv
+            harness/inband_markers.tsv
+            harness/golden-sized
+            harness/version_stale.tsv
+            harness/tools
+            runner
+            agreement/lineage.toml
+            data/tools.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Pinned downloads refuse other bytes (planted faults of harness/tools/pinned_fetch.py)
+        run: python -m unittest discover -s scripts/tests -p 'test_pinned_fetch.py' -v
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML numpy scipy networkx     # the last three for the definitions
+        if: ${{ !cancelled() }}
+      # The manifest's check and the versions read reference outputs, which an update is there to renew: in mode
+      # update they are judged on the tree the update would commit (scripts/update_audits.py, job update).
+      - name: Check the manifest
+        if: ${{ !cancelled() && env.MODE != 'update' }}
+        working-directory: harness
+        run: python check_manifest.py
+      - name: A bound beside values that go with the weights goes with them too (the definitions run on lighter weights)
+        if: ${{ !cancelled() }}
+        env:
+          OPENBLAS_NUM_THREADS: 1
+        run: python scripts/scaled_entries.py check
+      - name: No reference output without a manifest row (new orphans fail; the recorded ones are listed)
+        if: ${{ !cancelled() }}
+        run: python scripts/golden_audit.py orphans
+      # verify only: an update run is how migrated reference outputs come to exist
+      - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
+        if: ${{ !cancelled() && env.MODE == 'verify' }}
+        run: python scripts/golden_audit.py nonnumbers
+      - name: Every recorded tool version is the version its lock installs
+        if: ${{ !cancelled() && env.MODE != 'update' }}
+        run: python scripts/version_lock.py check
+      - name: The hosted jobs run every script on every fixture once
+        if: ${{ !cancelled() }}
+        run: python3 scripts/oracle_jobs.py jobs --check
+      # verify only: an update run is how a new measure's reference outputs come to exist
+      - name: No planned row without a reference output or a declaration (new ones fail; the recorded ones are listed)
+        if: ${{ !cancelled() && env.MODE == 'verify' }}
+        run: python scripts/golden_audit.py missing
+
+  # The hashes of the R packages, once for the run: only while harness/tools/locks/r-packages.txt has a package
+  # without one, and only in an update that runs R. It installs the lock as the R jobs do and writes the sha256 of
+  # every archive the snapshot served; the R jobs below then hold their own downloads to them.
+  r-lock:
+    needs: plan
+    if: ${{ needs.plan.outputs.rlock == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - name: Install R from the lock and write the hashes it lacks
+        uses: ./.github/actions/r-lock
+        with:
+          fill: "true"
+      - run: cp harness/tools/locks/r-packages.txt out/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: r-lock
+          path: out/
+          retention-days: 14
 
   run:
-    needs: plan
+    needs: [plan, r-lock]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.r-lock.result == 'success' || needs.r-lock.result == 'skipped') }}
     name: ${{ matrix.group }}
     runs-on: ubuntu-24.04
     timeout-minutes: 345
@@ -167,6 +245,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      # who writes this group's values: the run, the commit, the runner image and the processor
+      - name: Record the machine
+        env:
+          GROUP: ${{ matrix.group }}
+        run: python scripts/provenance.py machine "$GROUP" --out out
+
       - name: What the group needs
         id: needs
         env:
@@ -179,7 +263,7 @@ jobs:
 
       # Main interpreter: pinned (harness/tools/locks/main.txt); it also runs the sized tier's driver.
       - name: Install (main interpreter)
-        run: python -m pip install -q -r harness/tools/locks/main.txt
+        run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt
 
       - name: Install (isolated Python environment)
         if: ${{ steps.needs.outputs.kind == 'env' && steps.needs.outputs.env != 'graph-tool' }}
@@ -224,6 +308,16 @@ jobs:
           path: ~/.cache/net-oracles/downloads
           key: pinned-downloads-${{ runner.os }}-${{ hashFiles('harness/tools/locks/downloads.txt') }}
 
+      - name: The R lock with the hashes this run made
+        if: ${{ steps.needs.outputs.kind == 'r' && needs.r-lock.result == 'success' }}
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: r-lock
+          path: r-lock
+      - name: Take the R lock into the tree
+        if: ${{ steps.needs.outputs.kind == 'r' && needs.r-lock.result == 'success' }}
+        run: mv r-lock/r-packages.txt harness/tools/locks/ && rm -r r-lock
+
       # R and its packages from the lock (shared with the fuzz workflow).
       - name: Install (R from the lock)
         id: rinstall
@@ -232,15 +326,25 @@ jobs:
         uses: ./.github/actions/r-lock
 
       # Reference values computed with dense linear algebra depend in their last digits on the
-      # BLAS kernel, which OpenBLAS picks from the CPU: the CPU is recorded with every run.
+      # BLAS kernel, which OpenBLAS picks from the CPU: the CPU and the kernel are recorded with every
+      # run, in the log and in the group's artifact (host.txt). No kernel is fixed (KERNEL of
+      # harness/run_oracles.py says why).
       - name: Host
         run: |
+          mkdir -p out
+          core() {   # what OpenBLAS says it runs on in this interpreter
+            c=$(OPENBLAS_VERBOSE=2 "$@" 2>&1 | grep -E '^Core: ' | sort -u | tr '\n' ' ' || true)
+            echo "OpenBLAS in $1: ${c:-not loaded}"
+          }
           {
             echo "### host of ${{ matrix.group }}"
             lscpu | grep -E '^Model name'
             if grep -qw avx512f /proc/cpuinfo; then echo "avx512f: yes"; else echo "avx512f: no"; fi
-            echo "OPENBLAS_CORETYPE=${OPENBLAS_CORETYPE:-unset}"
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+            for py in python "$NETORACLES_ORACLE_ENVS"/*/bin/python; do
+              command -v "$py" > /dev/null && core "$py" -c 'import numpy; numpy.linalg.inv(numpy.eye(2))'
+            done
+            if command -v Rscript > /dev/null; then core Rscript -e 'invisible(solve(diag(2)))'; fi
+          } | tee out/host.txt | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Timing only: one process per script and fixture, each entry on a fixture under a wall-clock
       # limit, every entry's seconds printed; nothing is written to the tree.
@@ -408,9 +512,9 @@ jobs:
     # After a full verify run, every committed reference output that a manifest row reads must have been
     # written by some script (scripts/golden_audit.py). A full run is one that ran every group of the
     # small corpus, whether the list was left empty or names them all (the audit decides, and says so
-    # when a group was left out).
+    # when a group was left out). An update run is audited too, less the scripts it left out as unchanged.
     needs: [plan, run]
-    if: ${{ always() && needs.run.result != 'cancelled' && (github.event_name != 'workflow_dispatch' || github.event.inputs.mode == 'verify') }}
+    if: ${{ always() && needs.run.result != 'cancelled' && (github.event_name != 'workflow_dispatch' || github.event.inputs.mode != 'reproduce') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -418,7 +522,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      - run: python -m pip install -q PyYAML==6.0.4
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           path: artifacts
@@ -433,9 +537,9 @@ jobs:
             [ -f "artifacts/oracles-$g/written-$g.txt" ] || { echo "::error::group $g wrote no list of its outputs"; exit 1; }
           done
           cat artifacts/oracles-*/written-*.txt | sort -u > written.txt
-          python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" written.txt
+          python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" --reports artifacts written.txt
   reproduce:
-    needs: run
+    needs: [plan, run]
     if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'reproduce' && needs.run.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -447,7 +551,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      - run: python -m pip install -q -r packs/requirements.txt
+      - run: python harness/tools/pip_lock.py install packs/requirements.txt
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           path: artifacts
@@ -464,21 +568,25 @@ jobs:
           [ "$got" = "$REF_SHA" ] || { echo "::error::sha256 $got, expected $REF_SHA"; exit 1; }
       - name: Pack of this commit as it is
         run: python scripts/refpack.py build here --commit HEAD --out packs-here
+      # The regenerated outputs enter the tree by the update job's rules (scripts/oracle_outputs.py):
+      # every group of the run or nothing, each archive exactly its manifest, every deletion applied
+      # and every applied path staged. An archive unpacked by hand took whatever groups had uploaded,
+      # kept a file the run deleted, and compared a part of the run as if it were all of it.
       - name: Pack cut with every regenerated output in place
+        env:
+          GROUPS_JSON: ${{ needs.plan.outputs.groups }}
         run: |
           set -euo pipefail
-          for d in artifacts/oracles-*; do
-            g=${d#artifacts/oracles-}
-            [ -f "$d/outputs-$g.tar.gz" ] && tar -xzf "$d/outputs-$g.tar.gz"
-          done
-          cat artifacts/oracles-*/written-*.txt 2>/dev/null | sort -u > written.txt || true
+          python scripts/oracle_outputs.py apply --artifacts artifacts --groups "$GROUPS_JSON" --summary "$GITHUB_STEP_SUMMARY" --applied "$RUNNER_TEMP/outputs-applied.json"
+          cat artifacts/oracles-*/written-*.txt | sort -u > written.txt
           echo "regenerated files: $(wc -l < written.txt)"
           git config user.name "knapply"
           git config user.email "knapply@users.noreply.github.com"
-          git add -A harness/golden harness/golden-sized
-          git commit -q -m "Regenerated reference outputs (not pushed)" || true
+          python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
+          git diff --cached --quiet || git commit -q -m "Regenerated reference outputs (not pushed)"
           python scripts/refpack.py build regenerated --commit HEAD --out packs-new
       - name: Sized fixtures (their tags decide documented inputs)
+        id: sized
         continue-on-error: true
         working-directory: harness
         run: python sizes/gen.py --tier all
@@ -516,14 +624,14 @@ jobs:
           if ! echo "$d" | grep -Eqx '[0-9a-f]{64}'; then echo "no artifact uploaded for reproduce"; exit 0; fi
           echo "artifact-sha256 reproduce $d" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Result
-        if: ${{ steps.release.outcome != 'success' || steps.here.outcome != 'success' }}
+        if: ${{ steps.release.outcome != 'success' || steps.here.outcome != 'success' || steps.sized.outcome != 'success' }}
         run: |
-          echo "::error title=reproduce::release ${{ steps.release.outcome }}, this commit ${{ steps.here.outcome }}"
+          echo "::error title=reproduce::release ${{ steps.release.outcome }}, this commit ${{ steps.here.outcome }}, sized fixtures ${{ steps.sized.outcome }}"
           exit 1
 
   update:
-    needs: [plan, run]
-    if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'update' && needs.run.result != 'cancelled' }}
+    needs: [plan, audits, r-lock, run]
+    if: ${{ always() && needs.audits.result == 'success' && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'update' && needs.run.result != 'cancelled' && needs.run.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -534,6 +642,17 @@ jobs:
         with:
           path: artifacts
           pattern: oracles-*
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML numpy     # numpy: the manifest audit loads the judge
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        if: ${{ needs.r-lock.result == 'success' }}
+        with:
+          name: r-lock
+          path: r-lock
+      - name: What the audits say of the tree without the new outputs
+        run: python scripts/update_audits.py before --out "$RUNNER_TEMP/audits-before.json"
       # Every group of the run or nothing: a group that uploaded no outputs, an archive that is not
       # its manifest, two groups that disagree on a file, or a deletion of a file that is not tracked
       # refuses before any file changes (scripts/oracle_outputs.py). A group whose run failed is named
@@ -546,12 +665,29 @@ jobs:
         env:
           ALLOW: ${{ github.event.inputs.allow_fewer_sized }}
         run: python3 scripts/oracle_jobs.py guard-sized $([ "$ALLOW" = true ] && echo --allow-fewer)
+      # the sha256 and the run of every value the jobs wrote or reproduced, the runs' machines, and what is still
+      # pending (scripts/provenance.py); the hashes of the R lock with them
+      - name: Record which run and machine wrote every value
+        env:
+          GROUPS_JSON: ${{ needs.plan.outputs.groups }}
+        run: |
+          set -euo pipefail
+          if [ -f r-lock/r-packages.txt ]; then mv r-lock/r-packages.txt harness/tools/locks/; fi
+          rm -rf r-lock
+          python scripts/provenance.py record --artifacts artifacts --groups "$GROUPS_JSON" | tee provenance.log
+          tail -n 1 provenance.log >> "$GITHUB_STEP_SUMMARY"
+      # A problem of the tree stops the commit; what the new values ask of the manifest goes into its message
+      - name: The audits, on the tree that would be committed
+        run: |
+          python scripts/update_audits.py after --before "$RUNNER_TEMP/audits-before.json" \
+            --summary "$GITHUB_STEP_SUMMARY" --message "$RUNNER_TEMP/outputs-message.txt"
       - name: Commit to a review branch
         run: |
           git config user.name "knapply"
           git config user.email "knapply@users.noreply.github.com"
           # every path apply wrote or removed must be staged, or this fails (never "no change")
           python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
+          git add -A -- harness/provenance harness/tools/locks/r-packages.txt harness/version_stale.tsv
           if git diff --cached --quiet; then echo "::notice::no change"; exit 0; fi
           b="oracles/${{ github.run_id }}"
           git checkout -q -b "$b"

@@ -1,0 +1,13 @@
+{
+  "n": 7,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "isolates",
+    "onemode",
+    "symmetric_nodes"
+  ],
+  "source": "case gt_plfit_distance--powerlaw--600b997d"
+}

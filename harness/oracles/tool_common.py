@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import sys
 import traceback
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -37,12 +38,32 @@ def weights(fx) -> list[float]:
     return fx.weights if fx.weighted else [1.0] * len(fx.src)
 
 
+def negative_cycle(fx, directed: bool) -> bool:
+    """Whether some cycle has a negative length, in exact arithmetic (Bellman and Ford's relaxation from
+    every node at once). An undirected edge of negative length is one, walked along it and back."""
+    arcs = [(a, b, Fraction(w)) for a, b, w in zip(fx.src, fx.tgt, weights(fx))]
+    if all(w >= 0 for _, _, w in arcs):
+        return False
+    if not directed:
+        return True
+    d = [Fraction(0)] * fx.n
+    for _ in range(fx.n):
+        changed = False
+        for a, b, w in arcs:
+            if d[a] + w < d[b]:
+                d[b] = d[a] + w
+                changed = True
+        if not changed:
+            return False
+    return True
+
+
 def has_loops(fx) -> bool:
     return any(a == b for a, b in zip(fx.src, fx.tgt))
 
 
 def loops_matter(e: dict, fx) -> bool:
-    """True when the candidate's loop convention (`loops: twice | ignore`)
+    """True when the entry's loop convention (`loops: twice | ignore`)
     changes the answer on this fixture and a tool that counts an undirected
     loop once cannot reproduce it."""
     mode = e.get("loops", "once")
@@ -61,17 +82,21 @@ def has_multi(fx) -> bool:
     return False
 
 
-def simple_edges(fx, *, loops: bool = False, keep: str = "first",
+def simple_edges(fx, *, loops: bool = False, keep: str | None = None,
                  undirected: bool = False) -> list[tuple[int, int, float]]:
     """Edges with parallel copies collapsed (undirected pairs as (min, max)).
-    keep: which weight a collapsed pair keeps (first | min | max | sum).
+    keep: the weight of a collapsed pair, min | max | sum of its copies'. Without it every
+    edge has weight 1, for what asks only which pairs are joined: the weight of one copy, chosen
+    by the order of the file, is no property of the network.
     undirected: also collapse the two directions of a directed pair."""
     out: dict[tuple[int, int], float] = {}
     for a, b, w in zip(fx.src, fx.tgt, weights(fx)):
         if a == b and not loops:
             continue
         key = (a, b) if fx.directed and not undirected else (min(a, b), max(a, b))
-        if key not in out:
+        if keep is None:
+            out[key] = 1.0
+        elif key not in out:
             out[key] = w
         elif keep == "min":
             out[key] = min(out[key], w)
@@ -142,6 +167,8 @@ def cell_of(compute, *, raw: bool = False):
             area_of.update({k: a for a, entries in load_manifest_by_area().items() for k in entries})
         try:
             values = compute(variant, spec, fx)
+        except (unit.Declined, unit.Refused):
+            raise
         except Exception as exc:  # the tool rejected this input
             first = traceback.format_exception_only(type(exc), exc)[-1].strip()
             raise unit.Refused(first[:200]) from None

@@ -1,0 +1,112 @@
+{
+ "schema": 1,
+ "assets": {
+  "mid": {
+   "tag": "2026.12.6",
+   "commit": "a1fe373767bf903c74e77894cb7de0c542e21bec",
+   "sha256": "4a34f561aed5798cd014ae3ecd00b1f966b0afd666e508e1c834f6db6c8ddba7"
+  },
+  "large": {
+   "tag": "2026.12.6",
+   "commit": "a1fe373767bf903c74e77894cb7de0c542e21bec",
+   "sha256": "b5d3307ab69814e3e8b855806f2419027ea87f087e728a459c3c9c70e4cbe634"
+  }
+ },
+ "tiers": {
+  "mid": {
+   "networks": 29,
+   "entries": 184,
+   "sides": {
+    "alone": 2429,
+    "bound": 50,
+    "compared": 9371,
+    "documented": 1002,
+    "skipped": 80,
+    "value": 10748
+   },
+   "pairs": {
+    "agree_full": 3458,
+    "agree_summary": 5920,
+    "no_value": 10,
+    "vacuous": 201,
+    "bound": 32,
+    "documented": 1198,
+    "explained": 16
+   }
+  },
+  "large": {
+   "networks": 10,
+   "entries": 30,
+   "sides": {
+    "alone": 572,
+    "bound": 2,
+    "compared": 703,
+    "documented": 102,
+    "skipped": 23,
+    "value": 1171
+   },
+   "pairs": {
+    "agree_full": 98,
+    "agree_summary": 358,
+    "vacuous": 3,
+    "documented": 104
+   }
+  }
+ },
+ "known_keys_sha256": "4572b50ba62452f458792449104a1bbd19d0f57c2cf867ba570b770311ebfcc3",
+ "plants": [
+  {
+   "plant": "full far",
+   "row": "mid_dense_und_1000/assort_degree_subset_both_ends/networkx~pyigraph",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "plant": "full near",
+   "row": "mid_dense_und_1000/assort_degree_subset_both_ends/networkx~pyigraph",
+   "expect": "agree_full",
+   "outcome": "agree_full",
+   "ok": true
+  },
+  {
+   "plant": "sampled position far",
+   "row": "mid_dense_und_1000/edge_betweenness/graphtool~igraph",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "plant": "sampled position near",
+   "row": "mid_dense_und_1000/edge_betweenness/graphtool~igraph",
+   "expect": "agree_summary",
+   "outcome": "agree_summary",
+   "ok": true
+  },
+  {
+   "plant": "unsampled values swapped",
+   "row": "mid_dense_und_1000/edge_betweenness/graphtool~igraph",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "plant": "whole-number vector changed",
+   "row": "mid_dense_und_1000/k_truss_3_edges/graphtool~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "plant": "past the computed bound",
+   "row": "real_mid_activsg2000/hits_authorities_networkx/networkx~rustworkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  }
+ ],
+ "table": {
+  "sha256": "e7c97296fe3dfd418db158977693474c78c7dfe8fdb2e4be8e5ff6422cb02ab0",
+  "lines": 11398
+ }
+}

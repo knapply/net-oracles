@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
-power iterations and the Google matrix (see the candidate's adapter).
-Fixtures with parallel edges are read as multigraphs; eigenvector and Katz
-centrality are not implemented for multigraphs (declared undefined).
+power iterations and the Google matrix (see the area's definition oracle).
+Fixtures with parallel edges are read as multigraphs; for eigenvector and Katz
+centrality, not implemented for multigraphs, as one edge per pair whose weight
+is the sum of the weights (1 each without weights). An
+iteration that has not met its stopping rule within max_iter steps raises
+PowerIterationFailedConvergence: that is NetworkX's answer there, written as its
+refusal (the manifest declares where).
 
     python3 oracles/nx_power_networkx_oracle.py
 """
@@ -22,6 +26,20 @@ ORACLE = "networkx"
 AREA = "nx_power"
 
 
+def summed(fx, weighted):
+    """One edge per pair, its weight the sum of its parallel edges' (1 each without weights): the matrix of
+    the network, for the functions that take no multigraph."""
+    g = nx.DiGraph() if fx.directed else nx.Graph()
+    g.add_nodes_from(range(fx.n))
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        w = fx.weights[i] if weighted and fx.weighted else 1.0
+        if g.has_edge(a, b):
+            g[a][b]["weight"] += w
+        else:
+            g.add_edge(a, b, weight=w)
+    return g
+
+
 def build(fx):
     pairs = list(zip(fx.src, fx.tgt))
     keys = {p if fx.directed else frozenset(p) for p in pairs}
@@ -36,9 +54,11 @@ def build(fx):
 
 
 def compute(fx, e):
-    G = build(fx)
     fn = e["fn"]
     w = "weight" if e.get("weighted") else None
+    G = build(fx)
+    if G.is_multigraph() and fn in ("nxp_eigenvector", "nxp_katz"):
+        G, w = summed(fx, w is not None), "weight"
     order = list(range(fx.n))
     try:
         if fn == "nxp_eigenvector":
@@ -65,10 +85,12 @@ def compute(fx, e):
             return [h[v] for v in order] + [a[v] for v in order]
         if fn == "nxp_google":
             return list(nx.google_matrix(G, alpha=e.get("alpha", 0.85), weight=w).ravel())
-    except nx.PowerIterationFailedConvergence:
-        return [NA]
-    except ZeroDivisionError:
-        return [NA]
+    except nx.PowerIterationFailedConvergence as exc:      # the iteration ran out of steps: NetworkX's answer
+        raise unit.Refused(f"PowerIterationFailedConvergence: {exc.args[-1]}") from exc
+    except ZeroDivisionError as exc:
+        if fn != "nxp_pagerank" or any(v % 3 for v in order):
+            raise unit.Refused(f"ZeroDivisionError: {exc}") from exc
+        return [NA]     # every node's share of the restarts is 0: no distribution to restart from
     raise ValueError(fn)
 
 
@@ -78,8 +100,6 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     if fx.n == 0:
-        return None
-    if "multi_edges" in fx.tags and spec["params"]["fn"] in ("nxp_eigenvector", "nxp_katz"):
         return None
     return compute(fx, spec["params"])
 

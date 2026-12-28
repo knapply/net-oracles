@@ -1,0 +1,15 @@
+{
+  "n": 99,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "multi_edges",
+    "onemode",
+    "periodic",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case eigenvector_networkx--networkx--d41467c7"
+}

@@ -1,0 +1,81 @@
+# Known answers: spectra of the star, the complete graph and the path in closed form.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "spectra_closed_forms"
+title = "Adjacency and modularity spectra of the star, the complete graph and the path"
+area = "spectral_matrices"
+measure = "every eigenvalue of the adjacency matrix and of the modularity matrix A - k k' / 2m, increasing (gsp_adjacency, gsp_modularity)"
+covers = ["undirected", "repeated eigenvalues", "a single node"]
+source = """Definitions: Newman (2006), Modularity and community structure in networks
+(`newman2006modularity`) for the modularity matrix. The spectra of the star, the complete graph and the path are
+textbook results (Brouwer and Haemers 2012, Spectra of graphs, section 1.4) and are worked here from the
+defining equation."""
+method = """An eigenvector is written down and the matrix applied to it, and the eigenvalues are counted
+against the order of the matrix. For the modularity matrix of a connected graph the vector of ones always has
+eigenvalue 0 (the rows add up to 0), and a vector orthogonal to the degrees k is mapped by B as by A."""
+verified_by = ["worked by hand; compared with the goldens of the definition oracle and NetworkX"]
+signed_by = []
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "gsp_adjacency"
+derivation = """Centre 0, leaves 1 to 7. A vector that is 0 at the centre and adds up to 0 over the leaves is mapped to 0: six of them. The vector (x at the centre, 1 at each leaf) is mapped to (7, x at each leaf): an eigenvector when x^2 = 7, with eigenvalue x = sqrt(7) or -sqrt(7)."""
+value = ["-sqrt(7)", 0, 0, 0, 0, 0, 0, "sqrt(7)"]
+[[case.plant]]
+why = "the Laplacian's spectrum"
+value = [0, 1, 1, 1, 1, 1, 1, 8]
+[[case.plant]]
+why = "7, the largest degree, for its square root"
+value = [-7, 0, 0, 0, 0, 0, 0, 7]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "gsp_modularity"
+derivation = """k = (7, 1, ..., 1), 2m = 14. The six vectors that are 0 at the centre and add up to 0 over the leaves are orthogonal to k and mapped to 0 by A, so also by B; the vector of ones is mapped to 0. The trace is the sum of -k^2 / 14 = -(49 + 7)/14 = -4, so the last eigenvalue is -4."""
+value = [-4, 0, 0, 0, 0, 0, 0, 0]
+[[case.plant]]
+why = "the adjacency spectrum"
+value = ["-sqrt(7)", 0, 0, 0, 0, 0, 0, "sqrt(7)"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "gsp_adjacency"
+derivation = """A = J - I with J the matrix of ones: the vector of ones has eigenvalue 6 - 1 = 5 and the five dimensions of vectors adding up to 0 have -1."""
+value = [-1, -1, -1, -1, -1, 5]
+[[case.plant]]
+why = "a diagonal of ones counted"
+value = [0, 0, 0, 0, 0, 6]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "gsp_modularity"
+derivation = """Every degree is 5 and 2m = 30, so B = J - I - (25/30) J: the vector of ones has eigenvalue 0 and the five dimensions of vectors adding up to 0 have -1."""
+value = [-1, -1, -1, -1, -1, 0]
+[[case.plant]]
+why = "the adjacency spectrum"
+value = [-1, -1, -1, -1, -1, 5]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "gsp_adjacency"
+derivation = """The path on 10 nodes: x_i = sin(pi i j / 11), i = 1..10, satisfies x_(i-1) + x_(i+1) = 2 cos(pi j / 11) x_i with x_0 = x_11 = 0, so the eigenvalues are 2 cos(pi j / 11), j = 1..10; cos(t) is written sin(pi/2 - t), pi with the number itself."""
+value = ["2 * sin(3.141592653589793238 * (-9/22))", "2 * sin(3.141592653589793238 * (-7/22))", "2 * sin(3.141592653589793238 * (-5/22))", "2 * sin(3.141592653589793238 * (-3/22))", "2 * sin(3.141592653589793238 * (-1/22))", "2 * sin(3.141592653589793238 * (1/22))", "2 * sin(3.141592653589793238 * (3/22))", "2 * sin(3.141592653589793238 * (5/22))", "2 * sin(3.141592653589793238 * (7/22))", "2 * sin(3.141592653589793238 * (9/22))"]
+[[case.plant]]
+why = "the cycle's 2 cos(2 pi j / 10)"
+value = [-2.0, -1.6180339887498951, -1.6180339887498947, -0.6180339887498951, -0.6180339887498947, 0.6180339887498945, 0.6180339887498949, 1.6180339887498947, 1.618033988749895, 2.0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "gsp_adjacency"
+derivation = """One node, no edge: the matrix is the number 0."""
+value = [0]
+[[case.plant]]
+why = "1 on the diagonal"
+value = [1]

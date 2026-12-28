@@ -1,0 +1,27 @@
+{
+  "n": 9,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "integer_weights",
+    "multi_edges",
+    "symmetric_nodes",
+    "twomode",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "type": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1
+  ],
+  "source": "drawn by hand: five and four nodes of two modes in two parts, no node without an edge; the edge 0-5 is there twice"
+}

@@ -2,8 +2,8 @@
 # edge under the disparity filter (Serrano, Boguna and Vespignani 2009),
 # locally adaptive network sparsification (LANS; Foti, Hughes and Rockmore
 # 2011) and the marginal likelihood filter (MLF; Dianati 2016), and the
-# edges below alpha. Format: see ../README.md; runner and encoding in
-# the candidate's adapter, definition oracle backbone_definition_oracle.py
+# edges below alpha. Format: see ../../README.md; runner and encoding in
+# a candidate's adapter, definition oracle backbone_definition_oracle.py
 # (exact fractions for the disparity filter and LANS, an exact binomial sum
 # for MLF), NetworKit (networkit_oracle.py: MultiscaleScore, which is 1 -
 # the disparity p-value) and the R package backbone (r_backbone.R:
@@ -11,15 +11,17 @@
 #
 # Encoding: one value per input edge, in edge order: its p-value (stat
 # pvalues) or 1 when it is kept at alpha, else 0 (stat kept); nan for a
-# self-loop's p-value (none). Nothing when the candidate reports an error
-# (MLF on weights that are not whole numbers).
+# self-loop's p-value (none). Nothing where MLF is undefined (weights that are
+# not whole numbers).
 #
 # Conventions. Self-loops are not part of any node's strength or degree
 # and have no p-value. Parallel edges are separate edges (each counts in
 # the degree and strength of its ends). An edge's p-value is the smaller of
 # its two ends': undirected, at both endpoints; directed, at the source
 # among its out-edges and at the target among its in-edges. A node of
-# degree 1 gives p-value 1 (the disparity filter is not applied there).
+# degree 1 gives p-value 1 (the disparity filter is not applied there). At a node
+# of two ties or more whose weights are all 0 the share w / s is 0 / 0: that end
+# tests nothing, and an edge between two such ends has no p-value.
 # LANS: 1 - F(w), the share of the node's edges heavier than the edge (Foti
 # et al.'s empirical distribution; the heaviest edge of a node gets 0).
 # MLF: P(X >= w), X binomial with T = sum of the weights trials and
@@ -35,13 +37,14 @@
 #   stat   runner only: pvalues (default) | kept
 
 bb_disparity:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: disparity}
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min over the ends of (1 - w / s)^(k - 1), 1 at a node of degree 1, exact fractions"
+      call: "min over the ends of (1 - w / s)^(k - 1), 1 at a node of degree 1, exact fractions; an end with two ties or more, all of weight 0, tests nothing (0 / 0), and an edge between two such ends has no value; nor has a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -53,20 +56,26 @@ bb_disparity:
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
-      differs_when: [multi_edges, loops]
+      differs_when: [multi_edges, loops, zero_weights]
+      expect: [{property: disparity_networkit}]
       reason: >-
-        NetworKit's graph keeps loops in a node's degree and strength and
-        indexes parallel edges by node pair; the candidate leaves loops out and
-        scores each parallel edge on its own.
+        Between two nodes whose ties all weigh 0 NetworKit scores an edge 0, a p-value of 1, where the
+        definition has none (0 / 0).
+        NetworKit's graph keeps loops in a node's degree and strength and finds parallel
+        edges by node pair, which gives the first of them the last weight and the others 0; the
+        definition leaves loops out and scores each parallel edge on its own. The rule
+        (runner/tool_rules.py disparity_networkit) is that of its source, MIT licence.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', backbone_only = FALSE) p-values at each edge's node pair"
+      expect: [{same_as: definition/bb_disparity_as_backbone}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, zero_weights]
       reason: >-
-        backbone reads the weighted adjacency matrix, where parallel edges
-        are summed into one entry; the candidate scores each edge on its own.
+        backbone reads the weighted adjacency matrix, where parallel edges are summed into
+        one entry; the definition scores each edge on its own. In that matrix a weight of 0 is no edge:
+        such an edge has no p-value and does not count in its nodes' degrees.
 
 bb_disparity_kept:
   params: {fn: weighted_backbone, model: disparity, alpha: 0.2, stat: kept}
@@ -75,7 +84,7 @@ bb_disparity_kept:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 where the disparity p-value is below 0.2"
+      call: "1 where the disparity p-value of bb_disparity is below 0.2, which is 1 at an end with a single tie; 0 for an edge without a p-value"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -84,13 +93,16 @@ bb_disparity_kept:
         strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', alpha = 0.2): 1 where the backbone keeps the pair"
+      expect: [{same_as: definition/bb_disparity_kept_as_backbone}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
-      differs_when: [multi_edges]
+      differs_when: [undirected]
+      everywhere: no tag marks a p-value equal to the threshold, which rounding puts on either side
       reason: >-
-        backbone reads the weighted adjacency matrix, where parallel edges
-        are summed into one entry.
+        backbone reads the weighted adjacency matrix, where parallel edges are summed into one
+        entry, and compares p-values computed in doubles: 1 - 4/5 is 0.19999999999999996 there and
+        below 0.2, where the exact p-value 1/5 is not.
 
 bb_disparity_directed:
   non_numbers: [nan]
@@ -100,7 +112,7 @@ bb_disparity_directed:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min of the source's out-edge and the target's in-edge disparity p-values"
+      call: "min of the source's out-edge and the target's in-edge disparity p-values, 1 at an end with a single arc of that direction; an end with two or more, all of weight 0, tests nothing (0 / 0), and an arc between two such ends has no value; nor has a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -109,11 +121,12 @@ bb_disparity_directed:
         strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', backbone_only = FALSE) p-values, directed"
+      expect: [{same_as: definition/bb_disparity_directed_as_backbone}]
       differs_on: [real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, zero_weights]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges
         are summed into one entry. In that matrix a weight of 0 is no arc: the 254
@@ -121,13 +134,14 @@ bb_disparity_directed:
         formula on the arcs of non-zero weight reproduces backbone to 1e-16 there.
 
 bb_lans:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: lans}
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min over the ends of the share of the node's edges heavier than w"
+      call: "min over the ends of the share of the node's edges heavier than w; no value for a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -136,13 +150,15 @@ bb_lans:
         strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'lans', backbone_only = FALSE) p-values"
+      expect: [{same_as: definition/bb_lans_as_backbone}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, zero_weights]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges
-        are summed into one entry.
+        are summed into one entry and a weight of 0 is no edge: such an edge has no p-value and
+        does not count at its nodes.
 
 bb_lans_directed:
   non_numbers: [nan]
@@ -152,7 +168,7 @@ bb_lans_directed:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min of the shares at the source's out-edges and the target's in-edges"
+      call: "min of the shares at the source's out-edges and the target's in-edges; no value for a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -161,9 +177,12 @@ bb_lans_directed:
         strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "the smaller of backbone::backbone_from_weighted(W, model = 'lans', backbone_only = FALSE) p-values on W and on t(W) (transposed back), directed"
+      expect: [{same_as: definition/bb_lans_directed_as_backbone}]
+      differs_when: [multi_edges, zero_weights]
       differs_on: [real_small_state_migration]
       reason: >-
-        backbone reads the weighted adjacency matrix, in which a weight of 0 is no arc: the 254
+        backbone reads the weighted adjacency matrix, where parallel arcs are summed into one entry
+        and a weight of 0 is no arc: the 254
         arcs of weight 0 on state_migration leave its degrees and get no p-value. The measure's
         formula on the arcs of non-zero weight reproduces backbone to 1e-16 there.
       undefined_when: [negative_weights]
@@ -178,26 +197,33 @@ bb_lans_directed:
         (Serrano et al.).
 
 bb_mlf:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: mlf}
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-14}
   oracles:
     definition:
-      call: "P(X >= w), X ~ Binomial(T, s_u s_v / (2 T^2)), summed exactly in fractions; nothing for fractional weights"
-    backbone:
-      call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values"
+      call: "P(X >= w), X ~ Binomial(T, s_u s_v / (2 T^2)), summed in fractions, above 1000 draws in 80 digits; no value for a loop, which is left out"
       undefined_when: [fractional_weights, negative_weights]
       undefined_reason: >-
-        the marginal likelihood filter is a binomial model of whole-number
-        weights; the candidate refuses other weights.
-        The multinomial likelihood filter treats each weight as a count of draws, which a negative
-        weight is not: on senate_month (votes against are -1) the edge probabilities fall outside
-        [0, 1] and backbone stops ('p' must be a single number between 0 and 1).
-      differs_when: [multi_edges]
+        The null model places T unit weights one at a time, so a weight is a count of them: a
+        fractional or a negative weight has no binomial probability.
+    backbone:
+      call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values"
+      expect: [{same_as: definition/bb_mlf_as_backbone}]
+      undefined_when: [fractional_weights, negative_weights]
+      undefined_reason: >-
+        the marginal likelihood filter is a binomial model of whole-number weights: other
+        weights have no value. The multinomial likelihood filter treats each weight as a
+        count of draws, which a negative weight is not: on senate_month (votes against are
+        -1) the edge probabilities fall outside [0, 1] and backbone stops ('p' must be a
+        single number between 0 and 1).
+      differs_when: [multi_edges, zero_weights]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges
-        are summed into one entry.
+        are summed into one entry and a weight of 0 is no edge: such an edge has no p-value and
+        does not count at its nodes.
 
 bb_mlf_directed:
   non_numbers: [nan]
@@ -207,23 +233,22 @@ bb_mlf_directed:
   tolerance: {rel: 1.0e-9, abs: 1.0e-14}
   oracles:
     definition:
-      call: "P(X >= w), X ~ Binomial(T, s_u^out s_v^in / T^2), exact; nothing for fractional weights"
-      undefined_on: [real_small_bea_use71, real_small_state_migration]
+      call: "P(X >= w), X ~ Binomial(T, s_u^out s_v^in / T^2), summed in fractions, above 1000 draws in 80 digits; no value for a loop, which is left out"
+      undefined_when: [fractional_weights, negative_weights]
       undefined_reason: >-
-        bea_use71 (3,881 arcs) and state_migration (2,704 arcs): the definition recomputes
-        the exact probabilities of the multiscale-backbone null model arc by arc in exact
-        arithmetic; it did not finish within 900 s in a measured run, so it is not computed
-        here.
+        The null model places T unit weights one at a time, so a weight is a count of them: a
+        fractional weight and a negative one (-156 on an arc of bea_use71) have no binomial probability.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values, directed"
+      expect: [{same_as: definition/bb_mlf_directed_as_backbone}]
       undefined_on: [real_small_bea_use71]
       undefined_when: [fractional_weights]
       undefined_reason: >-
-        the marginal likelihood filter is a binomial model of whole-number
-        weights; the candidate refuses other weights.
-        bea_use71 has an arc of weight -156, which is no count of a binomial (backbone writes
-        no value).
-      differs_when: [multi_edges]
+        the marginal likelihood filter is a binomial model of whole-number weights: other
+        weights have no value. bea_use71 has an arc of weight -156, which is no count of a
+        binomial (backbone writes no value).
+      differs_when: [multi_edges, zero_weights]
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges
-        are summed into one entry.
+        are summed into one entry and a weight of 0 is no edge: such an edge has no p-value and
+        does not count at its nodes.

@@ -1,0 +1,4 @@
+# Values that no script of the hosted update writes, and why each is still here (scripts/provenance.py check).
+# `file` is a path under harness/, `*` allowed. A line that matches no such value fails: delete it. The first
+# update that records its runs prints the values left without one; each is then deleted, computed or listed here.
+file	reason

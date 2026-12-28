@@ -1,0 +1,14 @@
+{
+  "n": 3,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "three_nodes",
+    "weighted"
+  ],
+  "source": "case tree_minimal_branching--networkx--d28cd5fd"
+}

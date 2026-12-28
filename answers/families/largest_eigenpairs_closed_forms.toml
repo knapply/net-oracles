@@ -1,0 +1,79 @@
+# Known answers: the two largest eigenpairs of the signless Laplacian and of the modularity matrix
+# on the star, the complete graph and one node. Format: answers/README.md. Checked by
+# scripts/corroboration.py.
+
+[family]
+id = "largest_eigenpairs_closed_forms"
+title = "Largest eigenpairs of D + A and of A - k k' / 2m on the star and the complete graph"
+area = "eigenvectors"
+measure = "the two largest eigenvalues, a 1 for each simple one and its unit vector with the largest entry positive (eig_signless_largest, eig_modularity_largest, eig_modularity_largest_lanczos)"
+covers = ["undirected", "a repeated eigenvalue (no vector: NA)", "the bound 2 d on a regular graph"]
+source = """Definitions: Cvetkovic, Rowlinson and Simic (2007), Signless Laplacians of finite graphs, for D + A;
+Newman (2006), Modularity and community structure in networks (`newman2006modularity`). The values are worked here from
+the defining equation."""
+method = """Eigenvectors are written down and the matrix applied to them until they span the space; the largest two
+are then read off. On a regular graph of degree d the signless Laplacian is d I + A, whose largest eigenvalue is
+2 d with the vector of ones; on a star with n nodes it is n. The encoding: two values, two flags (1 simple, 0
+repeated), then each simple one's unit vector, NA for a repeated one's."""
+verified_by = ["worked by hand; compared with the goldens of the definition oracle and NetworkX"]
+signed_by = []
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "eig_signless_largest"
+derivation = """Centre 0 of degree 7, leaves of degree 1. (x at the centre, 1 at each leaf) is mapped to (7 x + 7, x + 1 at each leaf): an eigenvector for x = 7 (eigenvalue 8) and x = -1 (eigenvalue 0). The six dimensions of vectors that are 0 at the centre and add up to 0 over the leaves have eigenvalue 1. So the two largest are 8, simple, and 1, repeated. The vector (7, 1, ..., 1) has length sqrt(56)."""
+value = [8, 1, 1, 0, "7/sqrt(56)", "1/sqrt(56)", "1/sqrt(56)", "1/sqrt(56)", "1/sqrt(56)", "1/sqrt(56)", "1/sqrt(56)", "1/sqrt(56)", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "the adjacency's sqrt(7), 0"
+value = ["sqrt(7)", 0, 1, 0, "sqrt(1/2)", "1/sqrt(14)", "1/sqrt(14)", "1/sqrt(14)", "1/sqrt(14)", "1/sqrt(14)", "1/sqrt(14)", "1/sqrt(14)", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "eig_modularity_largest"
+derivation = """The spectrum is -4 once and 0 seven times (spectra_closed_forms), so the two largest are 0 and 0, both repeated: no vector."""
+value = [0, 0, 0, 0, "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "the eigenvalue -4 taken for the second"
+value = [0, -4, 0, 0, "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "eig_modularity_largest_lanczos"
+derivation = """The spectrum is -4 once and 0 seven times (spectra_closed_forms), so the two largest are 0 and 0, both repeated: no vector."""
+value = [0, 0, 0, 0, "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "the eigenvalue -4 taken for the second"
+value = [0, -4, 0, 0, "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "eig_signless_largest"
+derivation = """D + A = 5 I + (J - I) = 4 I + J: 10 = 2 d on the vector of ones and 4 on the five dimensions of vectors adding up to 0. 10 is simple, 4 repeated."""
+value = [10, 4, 1, 0, "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "NA", "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "the adjacency's 5 and -1"
+value = [5, -1, 1, 0, "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "eig_modularity_largest"
+derivation = """B = J - I - (25/30) J: 0 on the vector of ones, -1 on the five dimensions of vectors adding up to 0. 0 is simple, -1 repeated."""
+value = [0, -1, 1, 0, "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "NA", "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "the adjacency's 5 and -1"
+value = [5, -1, 1, 0, "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "eig_modularity_largest_lanczos"
+derivation = """B = J - I - (25/30) J: 0 on the vector of ones, -1 on the five dimensions of vectors adding up to 0. 0 is simple, -1 repeated."""
+value = [0, -1, 1, 0, "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "NA", "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "the adjacency's 5 and -1"
+value = [5, -1, 1, 0, "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "NA", "NA", "NA", "NA", "NA", "NA"]

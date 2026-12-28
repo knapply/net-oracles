@@ -1,6 +1,16 @@
 {
- "inputs": "1e363fde569709a227dc47deeb0ed99a81467974ac169c19657fc4c058aecbc5",
+ "inputs": "96299481e4f6a7371fd8efe1b135f9368ae14e2ba4c98112860c3c7210bb6fd0",
  "oracles": [
   "networkx"
+ ],
+ "parts": {
+  "script": "fe28be3631f18b47eed7b48678b3a39ed08f0a87a517783e7b636163c2ac3956",
+  "helpers": "9024234e8c405682a0c628da1237fa5b4692a7a0482d74cf52ba2757815cf1e4",
+  "lock": "eb9e9556d08a88fe02f196d962997a51b140f4a1b3738b437996a3f04c88ad63",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "107d5e80f027f5f60c54e612e139b0f9362cfef56ce122eaf21f4e13a24da76b"
+ },
+ "tools": [
+  "networkx==3.7"
  ]
 }

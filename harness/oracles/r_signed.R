@@ -5,21 +5,11 @@
 #
 #   Rscript oracles/r_signed.R
 #
-# signnet is not in the runner image: it is installed for this run into a
-# private library; without it the script exits with status 3. The graph handed to
+# signnet is installed from tools/locks/r.txt; without it the script exits with status 3. The graph handed to
 # signnet is the signed simple graph of manifest/signed.yaml
 # (pair sign = sign of the summed edge signs, loops dropped), with the
 # signs in E(g)$sign. Each call has a time limit of 300 seconds.
 
-if (!requireNamespace("signnet", quietly = TRUE)) {
-  lib <- file.path(tempdir(), "rlib")
-  dir.create(lib, showWarnings = FALSE)
-  tryCatch(utils::install.packages("signnet", lib = lib, repos = "https://cloud.r-project.org",
-                                   quiet = TRUE),
-           error = function(err) message("signnet: install failed: ", conditionMessage(err)),
-           warning = function(w) message("signnet: install warning: ", conditionMessage(w)))
-  .libPaths(c(lib, .libPaths()))
-}
 if (!requireNamespace("signnet", quietly = TRUE)) {
   cat("signnet is not installed; no signnet golden files written.\n")
   quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
@@ -140,12 +130,16 @@ run_oracle <- function(oracle, version, compute) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) ||
           declared_skip(spec, oracle, name, fixtures_dir)) next
+      said$why <- NULL
       v <- tryCatch(suppressWarnings(compute(variant, spec, fx)), error = function(err) {
         errors <<- errors + 1L
-        message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
+        refused_line(oracle, variant, name, err)
         NULL
       })
-      if (is.null(v)) next
+      if (is.null(v)) {
+        declined_line(oracle, variant, name)
+        next
+      }
       write_values(oracle, name, variant, v)
       count <- count + 1L
     }
@@ -195,7 +189,11 @@ sign_matrix <- function(fx, signs) {
 
 compute <- function(variant, spec, fx) {
   e <- spec$params
-  if (e$fn != "pn_centrality" || fx$n < 2) return(NULL)
+  # pn_centrality, and the oracle-only entries that hold signnet's own directed system
+  # (kind pn_centrality, system coupled): the call is the same
+  kind <- if (identical(e$fn, "oracle_only")) e$kind else e$fn
+  if (!identical(kind, "pn_centrality")) return(NULL)
+  if (fx$n < 2) return(decline("fewer than two nodes"))
   s <- sign_matrix(fx, e$signs)
   g <- igraph::graph_from_adjacency_matrix(s, mode = if (fx$directed) "directed" else "undirected",
                                            weighted = "sign")

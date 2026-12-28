@@ -31,7 +31,7 @@ for name in "${names[@]}"; do
   rm -rf "$dir"
   vpy=$dir/bin/python
   [ "$(uname -s | cut -c1-5)" = MINGW ] || [ "$(uname -s | cut -c1-4)" = MSYS ] && vpy=$dir/Scripts/python.exe
-  if $py -m venv "$dir" && "$vpy" -m pip install -q --no-cache-dir -r "$req"; then
+  if $py -m venv "$dir" && "$vpy" tools/pip_lock.py install "$req"; then
     echo "$sum" > "$dir/.requirements.sha256"
   else
     echo "   $name: install failed"

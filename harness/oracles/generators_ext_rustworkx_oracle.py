@@ -2,7 +2,7 @@
 # oracle-env: rustworkx
 """Golden values from rustworkx (Treinish et al. 2022) for the binomial tree and
 the hexagonal lattice of manifest/generators_ext.yaml (encodings in the
-candidate's adapter, cases in derived/generators_ext.py):
+entry's adapter, cases in derived/generators_ext.py):
 `rustworkx.generators.binomial_tree_graph` and `hexagonal_lattice_graph`
 (simple, periodic as the case asks), run as a black box, nodes numbered as
 the library numbers them.

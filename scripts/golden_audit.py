@@ -6,8 +6,11 @@
     python3 scripts/golden_audit.py constant           # fail on a measure whose every golden is one constant, unless listed
     python3 scripts/golden_audit.py nonnumbers         # fail on a cell format 2 does not spell, an undeclared
                                                        # non-number, or an in-band marker not listed
+    python3 scripts/golden_audit.py ranges             # fail on a reference value outside its measure's range
+    python3 scripts/golden_audit.py sized              # fail on a sized pair without a value or a reason, or a
+                                                       # value kept without recomputation that is not listed
     python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
-    python3 scripts/golden_audit.py unwritten [--groups JSON] FILE...
+    python3 scripts/golden_audit.py unwritten [--groups JSON] [--reports DIR] FILE...
                                                        # after a full run: fail on a read golden no script wrote
 
 An orphan is a file harness/golden/ORACLE/FIXTURE/KEY.ext of an (oracle, measure) the manifest does
@@ -45,6 +48,12 @@ not match the manifest's object declarations fail `constant`. The verify lane cl
 every constant measure without an object check match_constant (not value-checked), and the
 corroboration and agreement lanes count them apart; input_independent rows stay value-checked
 (runner.references.classed_constant).
+`constant` also finds the measures whose references never hold an answer: every reference output that no
+side declares as its own difference is a marker (NA, nan), so a candidate that answers the marker
+everywhere meets no reference that refuses it. harness/unanswered_references.tsv lists them (measure,
+refused, network, why). `refused` is `property` where a side that differs names a check of the answer
+itself (expect: property): `constant` then hands that check the marker on the named network, where there
+is an answer, and fails unless the check refuses it. `theorem`: no network has an answer, and why.
 
 `nonnumbers` holds every reference output that a manifest row reads to the one encoding of the
 values that are not numbers (reference format 2, runner/cells.py; golden/FORMAT must say 2): each
@@ -54,9 +63,29 @@ that the file's manifest entry does not list in `non_numbers` fails (NaN, an inf
 an answer only where the entry says so); and a cell holding one of the in-band markers of format 1
 that no committed reference holds as a genuine value (-999, -1000, -1001, -1e9, -2e9: LEGACY below) fails
 unless harness/inband_markers.tsv lists the (oracle, entry, marker) as not migrated yet. That list
-may only shrink: a line whose marker no reference of the pair holds any more fails. A marker -1 is
-listed there too where a script still writes it for a non-number: -1 is a genuine value of many
-measures, so it cannot be found by its value, and its lines are checked only for being stale.
+may only shrink: a line whose marker no reference of the pair holds any more fails. -1 is a genuine
+value of many measures, so it cannot be found by its value alone; a reference output whose every cell is
+-1 has the shape of a marker, and fails unless the list says what the -1 is: a value of the measure, or
+a marker still to be migrated. The packs of the sized tier (harness/golden-sized/) are held to `non_numbers` too: a
+summary counts its non-numbers, and a value written whole is read.
+
+`ranges` holds the reference values of a measure whose definition bounds it (a normalized entropy,
+a share, a correlation, a p-value) to that range: harness/value_ranges.tsv lists the measure, the
+bounds and why they hold on every input the measure is defined on. A reference that is not declared
+to differ from the definition (`differs_on`, `differs_when`) and holds a number outside the range,
+beyond rounding, is not a value of the measure: the script answered on an input outside its domain,
+and the manifest must decline it there. Every side can agree on such a number, or stand alone with
+it, so no comparison finds it. A side declared to differ may leave the range: that is its reason.
+`ranges` also holds every tolerance to the values it is for: a reference whose every number is smaller than
+the absolute tolerance of its side, and no rounding of 0 (ROUNDING), judges nothing on that fixture, since 0 and
+twice the value would pass. It fails unless another side has exactly 0 there and the tolerance is at most ten
+times the number, so that the number is the error of a calculation whose bound the tolerance is.
+`sized` reads the packs of the sized tier (harness/golden-sized/). A pair without a value must say why: the
+condition the script declined on, the tool's own message, the time or memory limit, or the plan
+(harness/sizes/sized.py SKIP_STATES); one without a reason, and one lost to an error of the script or an
+uncaught error of the tool, fail. A value the last update kept from the pack before it instead of
+computing it (`carried`) must be listed in harness/sizes/carried.tsv (oracle, fixture, measure, reason),
+which may only shrink: a line whose value a run computes again fails until it is deleted.
 
 `unwritten` takes the lists of files the groups of a full run wrote (oracle_jobs.py run --written)
 and fails on every committed reference output that a manifest row reads, that no script wrote and
@@ -66,11 +95,15 @@ bytes to pass for the reference. `--groups` is the JSON list of the hosted jobs 
 was asked for: a run whose jobs run every script of the small corpus on every fixture
 (scripts/oracle_jobs.py uncovered; the matrix without the sized ones does) is a full run however it
 was started and is audited; one that leaves a job out wrote only part of the tree, which is said
-and not audited.
+and not audited. `--reports` is the directory of the jobs' reports (oracle_jobs.py run --report), for an
+update run, which skips a script whose inputs did not change: the outputs of the (tool, area) pairs such
+a script serves are not audited there, every other one is.
 """
 from __future__ import annotations
 
 import difflib
+import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -94,13 +127,18 @@ def read_pairs(entries: dict) -> set[tuple[str, str]]:
 
 def golden_files(root: Path) -> list[tuple[str, str, str, str]]:
     """(path, oracle, fixture, golden name) of every reference output under harness/golden."""
-    out = []
-    base = root / "harness" / "golden"
-    for p in sorted(base.glob("*/*/*")):
-        if p.is_file() and p.name != "VERSION" and "/.hashes/" not in p.as_posix():
-            out.append((p.relative_to(root).as_posix(), p.parent.parent.name, p.parent.name,
-                        EXT.sub("", p.name)))
-    return out
+    base = root / "harness" / "golden"      # by scandir: 118,000 pathlib objects take ten times as long
+    found = [(o.name, f.name, x.name) for o in _within(base) if o.is_dir() and o.name != ".hashes"
+             for f in _within(o.path) if f.is_dir() and f.name != ".hashes"
+             for x in _within(f.path) if x.name != "VERSION" and x.is_file()]
+    return [(f"harness/golden/{o}/{f}/{x}", o, f, EXT.sub("", x)) for o, f, x in sorted(found)]
+
+
+def _within(folder) -> list:
+    if not os.path.isdir(folder):
+        return []
+    with os.scandir(folder) as held:
+        return list(held)
 
 
 def orphans(root: Path, entries: dict, fixtures: set[str]) -> list[tuple[str, str, str]]:
@@ -153,6 +191,38 @@ def unwritten(root: Path, entries: dict, fixtures: set[str], written: set[str],
     orph = {p for p, _, _ in orphans(root, entries, fixtures)}
     return [p for p, *_ in golden_files(root)
             if p not in orph and p not in written and not excused(p)]
+
+
+def left_out(reports: Path) -> set[str]:
+    """The scripts a run left out as unchanged, read from its report-*.json: those that no job ran."""
+    import json
+    rows = [r for p in sorted(reports.rglob("report-*.json")) for r in json.loads(p.read_text()).get("results", [])]
+    return {r["script"] for r in rows if r["status"].startswith("unchanged")} - \
+        {r["script"] for r in rows if not r["status"].startswith("unchanged")}
+
+
+def still_due(listing: dict, owners, idle: set[str]) -> tuple[set[str], set[str]]:
+    """(the files a run may leave unwritten, those of them that cannot be told apart). A file stays without being
+    written only where a script that writes it was left out as unchanged (`idle`) and wrote it when it last ran.
+    `listing` is harness/provenance (value_trail.read_listing), `owners(path)` the scripts that write a file. The last
+    run of a script is the newest run that wrote a file of the same scripts: an older file of theirs was not written in
+    that run, so no script writes it any more. The scripts' areas alone excused such a file, and blamed r_ergm.R, whose
+    areas do not name where some of its entries stand, for 173 files it had not been asked for. Where two scripts serve
+    one file (3 in 100), the files of its entry are compared, since each script has its own last run; and where only one
+    of the two ran, the other may have written it: the second set."""
+    def run(path: str) -> int:
+        _sha, made, rerun = listing[path]
+        key = rerun if rerun != "-" else made
+        return int(key.split("/")[0]) if key != "-" else 0
+    of = {p: tuple(sorted(owners(p))) for p in listing if p.startswith("harness/golden/") and p.count("/") == 4}
+
+    def peers(path: str) -> tuple:
+        return (*of[path], *([path.rpartition("/")[2]] if len(of[path]) > 1 else []))
+    last: dict[tuple, int] = {}
+    for p in of:
+        last[peers(p)] = max(last.get(peers(p), 0), run(p))
+    due = {p for p, who in of.items() if set(who) & idle and 0 < run(p) == last[peers(p)]}
+    return due, {p for p in due if set(of[p]) - idle}
 
 
 MISSING = "harness/golden_missing.tsv"
@@ -309,6 +379,74 @@ def check_constant(root: Path, allow: dict[str, tuple[str, str]], objects: set[s
     return problems
 
 
+UNANSWERED = "harness/unanswered_references.tsv"
+UNANSWERED_HEADER = "measure\trefused\tnetwork\twhy"
+
+
+def unanswered(root: Path, entries: dict, metas: dict[str, dict]) -> dict[str, int]:
+    """{measure: files} of the measures whose references a candidate is held to are markers alone: the
+    outputs of every side on the networks where it declares no difference and no missing value."""
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from runner import references
+    out = {}
+    for k, spec in entries.items():
+        n = 0
+        for o, ospec in ((spec or {}).get("oracles") or {}).items():
+            for f, meta in metas.items():
+                p = root / "harness" / "golden" / o / f / f"{k}.csv"
+                if not planned(spec, ospec or {}, f, meta) or declared_differs(ospec or {}, f, meta) or not p.is_file():
+                    continue
+                body = p.read_text().split("\n", 1)[-1].strip()
+                if any(c not in (None, "\n") for c in references._constant_cells(body)):
+                    n = -1
+                    break
+                n += 1
+            if n < 0:
+                break
+        if n > 0:
+            out[k] = n
+    return out
+
+
+def marker_refused(root: Path, spec: dict, fixture: str, meta: dict) -> str:
+    """Why an answer of one marker is refused on the network by the check the measure's differing side
+    names, or "" where it is not."""
+    from runner import cells, declared, objects
+    checks = {declared.property_of((o or {}).get("expect")) for o in spec["oracles"].values()} - {None}
+    marker = cells.NA if "NA" in (spec.get("non_numbers") or []) else float("nan")
+    g = objects.Graph.from_csv(str(root / "harness" / "fixtures" / fixture / "edges.csv"), meta["n"],
+                               bool(meta.get("directed")), bool(meta.get("weighted")))
+    for check in sorted(checks):
+        ok, why = declared.has_property(check, g, spec.get("params"), [marker])
+        if ok is False:
+            return why
+    return ""
+
+
+def unanswered_problems(entries: dict, metas: dict[str, dict], text: str, found: dict[str, int], root: Path = ROOT) -> list[str]:
+    listed, bad = {}, []
+    for line in text.splitlines():
+        if line.strip() and not line.startswith("#") and line != UNANSWERED_HEADER:
+            k, refused, network, why = (line.split("\t") + ["", "", ""])[:4]
+            listed[k] = (refused, network, why)
+    bad += [f"{k}: none of its {n} references holds an answer, so a candidate that answers NA or nan everywhere "
+            f"meets none that refuses it; not in {UNANSWERED}" for k, n in sorted(found.items()) if k not in listed]
+    for k, (refused, network, why) in sorted(listed.items()):
+        if k not in found:
+            bad.append(f"{UNANSWERED}: a reference of {k} holds an answer now; remove the line")
+        elif len(why.split()) < 8:
+            bad.append(f"{UNANSWERED}: {k} has no reason")
+        elif refused == "property":
+            if network not in metas:
+                bad.append(f"{UNANSWERED}: {k}: {network!r} is no network of the small corpus")
+            elif not marker_refused(root, entries[k], network, metas[network]):
+                bad.append(f"{UNANSWERED}: {k}: no check refuses an answer without a value on {network}")
+        elif refused != "theorem" or network != "-":
+            bad.append(f"{UNANSWERED}: {k}: `refused` is property with a network, or theorem with `-`")
+    return bad
+
+
 # ------------------------------------------------------------------ non-numbers
 
 INBAND = "harness/inband_markers.tsv"
@@ -366,6 +504,10 @@ def nonnumber_problems(root: Path, entries: dict, inband: dict) -> list[str]:
                     problems.append(f"{path}: holds {m:g}, an in-band marker of reference format 1; write "
                                     f"the non-number as nan, inf, -inf or NA (runner/cells.py), or list "
                                     f"({oracle}, {name}, {m:g}) in {INBAND}")
+        if flat == {-1.0} and (oracle, name, -1.0) not in inband:
+            problems.append(f"{path}: every cell is -1, the shape of a marker for \"no answer\"; write NA, nan or "
+                            f"no file (undefined_when, undefined_on), or list ({oracle}, {name}, -1) in {INBAND} "
+                            "with what the -1 is")
     for key, (meaning, why) in sorted(inband.items()):
         if key[0] == "?":
             problems.append(f"{INBAND}: {key[1]!r}: {why}")
@@ -375,12 +517,201 @@ def nonnumber_problems(root: Path, entries: dict, inband: dict) -> list[str]:
     return problems
 
 
+def sized_nonnumbers(root: Path, entries: dict) -> tuple[list[str], int]:
+    """(problems, values read) of the non-numbers in the packs of the sized tier, held to the entry's `non_numbers` as
+    the small references are. A pack writes one word for NaN and for no value, so either of the two covers it."""
+    import gzip
+    import json
+    sys.path.insert(0, str(ROOT / "harness" / "sizes"))
+    import sized
+    problems, read = [], 0
+    for p in sorted((root / "harness" / "golden-sized").glob("*/*.json.gz")):
+        pack = json.loads(gzip.decompress(p.read_bytes()))
+        for name, rec in sorted(pack["entries"].items()):
+            vals = [x for v in map(sized._dec, rec.get("full") or []) for x in (v if isinstance(v, tuple) else (v,))]
+            s = rec.get("summary")
+            if s is None:
+                s = {"n": len(vals), "nan": sum(x != x for x in vals), "pinf": vals.count(math.inf), "ninf": vals.count(-math.inf)}
+            else:
+                vals = [x for x in (s.get("min"), s.get("max")) if x is not None]
+            read += 1
+            declared = set((entries.get(name) or {}).get("non_numbers") or ())
+            for count, words in (("nan", {"nan", "NA"}), ("pinf", {"inf"}), ("ninf", {"-inf"})):
+                if s.get(count) and not words & declared:
+                    problems.append(f"{pack['oracle']} {pack['fixture']} {name}: {s[count]} of {s['n']} sized values are "
+                                    f"{' or '.join(sorted(words))}, which the entry does not declare (non_numbers: "
+                                    f"{sorted(declared) or 'none'})")
+            held = sorted(set(LEGACY) & set(vals))
+            if held:
+                problems.append(f"{pack['oracle']} {pack['fixture']} {name}: the sized values hold {held[0]:g}, an in-band "
+                                "marker of reference format 1")
+    return problems, read
+
+
+RANGES = "harness/value_ranges.tsv"
+
+
+def load_ranges(path: Path) -> dict[str, tuple]:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from runner import ranges
+    return ranges.load(path)
+
+
+def declared_differs(ospec: dict, fixture: str, meta: dict) -> bool:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from runner import declared
+    tags = set(meta.get("tags", [])) | {"directed" if meta.get("directed") else "undirected"}
+    return fixture in (ospec.get("differs_on") or []) or bool(tags & declared.difference_tags(ospec, fixture))
+
+
+def graph_size(root: Path, fixture: str, meta: dict) -> dict | None:
+    """The size a range's ends may name (runner/ranges.py), None where the fixture's edges are not at hand."""
+    from runner import ranges as ranges_mod
+    for sub in ("fixtures", "fixtures-extra"):
+        p = root / "harness" / sub / fixture / "edges.csv"
+        if p.exists():
+            return ranges_mod.size_of(int(meta["n"]), ranges_mod.file_weights(p))
+    return None
+
+
+def range_problems(root: Path, entries: dict, metas: dict[str, dict], ranges: dict) -> list[str]:
+    """Reference numbers outside the range of their measure, on the planned rows of the small corpus."""
+    import math
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from runner import cells
+    from runner import ranges as ranges_mod
+    problems, sizes = [], {}
+    for k, (lo, hi, why) in sorted(ranges.items()):
+        spec = entries.get(k)
+        if not spec:
+            problems.append(f"{RANGES}: no measure {k} in the manifest; remove the line")
+            continue
+        for oracle, ospec in (spec.get("oracles") or {}).items():
+            o, name = oracle.split("/", 1) if "/" in oracle else (oracle, k)
+            for fixture, meta in metas.items():
+                path = root / "harness" / "golden" / o / fixture / f"{name}.csv"
+                if (not planned(spec, ospec or {}, fixture, meta) or not path.exists()
+                        or declared_differs(ospec or {}, fixture, meta)):
+                    continue
+                rows = cells.parse_text(path.read_text(), cells.FORMAT)
+                nums = [x for v in rows for x in (v if isinstance(v, tuple) else (v,))
+                        if isinstance(x, (int, float)) and not math.isnan(x)]
+                if fixture not in sizes:
+                    sizes[fixture] = graph_size(root, fixture, meta)
+                bad = ranges_mod.outside((lo, hi), nums, sizes[fixture])
+                if bad:
+                    problems.append(f"harness/golden/{o}/{fixture}/{name}.csv: {len(bad)} of {len(nums)} values "
+                                    f"outside [{lo:g}, {hi:g}] (e.g. {bad[0]!r}), the range of {k} ({why}): "
+                                    f"decline the input in the manifest, or correct the script")
+    return problems
+
+
+ROUNDING = 1e-14        # a number up to it is taken for a 0 that a sum of doubles left
+
+
+def finite_numbers(path: Path) -> list[float]:
+    from runner import cells
+    return [abs(x) for v in cells.parse_text(path.read_text(), cells.FORMAT) for x in (v if isinstance(v, tuple) else (v,))
+            if isinstance(x, (int, float)) and math.isfinite(x)]
+
+
+def beneath_problems(root: Path, entries: dict, metas: dict[str, dict], estimates=frozenset()) -> list[str]:
+    """Reference outputs of the small corpus that lie beneath the absolute tolerance they are judged with. `estimates`:
+    the entries with room for a candidate's draws (runner/catalog/sampling.toml), whose tolerance is not one of digits."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    problems = []
+    for k, spec in sorted(entries.items()):
+        if not isinstance(spec, dict) or spec.get("compare", "values") not in ("values", "sorted") or k in estimates:
+            continue
+        for oracle, ospec in (spec.get("oracles") or {}).items():
+            own, room = ((x.get("tolerance") or {}).get("abs", 0) for x in (ospec or {}, spec))
+            if float(own) >= 1e-6 and float(own) > float(room):     # judged as coarse, which counts for no value (runner/verify.py)
+                continue
+            room = float(own if (ospec or {}).get("tolerance") else room)
+            if "/" in oracle or room <= ROUNDING:
+                continue
+            for fixture, meta in metas.items():
+                path = root / "harness" / "golden" / oracle / fixture / f"{k}.csv"
+                if not path.exists() or not planned(spec, ospec or {}, fixture, meta):
+                    continue
+                top = max(finite_numbers(path), default=0)
+                if spec.get("scaled"):      # the bound follows the values, so 0 passes for none of them
+                    continue
+                others = [root / "harness" / "golden" / o / fixture / f"{k}.csv" for o in spec["oracles"] if o != oracle]
+                bound = room <= 10 * top and any(p.exists() and max(finite_numbers(p), default=1) == 0 for p in others)
+                if ROUNDING < top <= room and not bound:
+                    problems.append(f"harness/golden/{oracle}/{fixture}/{k}.csv: no number above {top:.2g}, and the absolute "
+                                    f"tolerance is {room:g}: 0 would pass; give the entry a relative tolerance or the bound "
+                                    f"of the calculation")
+    return problems
+
+
 def _live():
     sys.path.insert(0, str(ROOT / "scripts"))
     import oracle_jobs
     fx = {d.name for sub in ("fixtures", "fixtures-extra") for d in (ROOT / "harness" / sub).glob("*")
           if (d / "meta.json").exists()}
     return oracle_jobs, oracle_jobs.entries(), fx
+
+
+CARRIED = "harness/sizes/carried.tsv"
+BARE = "harness/sizes/bare_declines.tsv"
+BARE_PIN = 0            # lines of BARE: lowered as packs are computed again, never raised
+
+
+def sized_problems(root: Path, carried: dict[tuple[str, str, str], str],
+                   entries: dict | None = None, bare: dict | None = None) -> tuple[list[str], dict[str, int]]:
+    """(problems, counts) of the sized packs: pairs without a reason, values kept and not listed, stale lines.
+    `bare`: the listed pairs whose pack gives no reason, written before the manifest declared the pair undefined
+    for the tool on the network by name (undefined_on of `entries`); a declaration alone excuses no pair, since a
+    script that stopped for another reason would leave the same silence."""
+    import gzip
+    import json
+    sys.path.insert(0, str(ROOT / "harness" / "sizes"))
+    import sized
+    bad, seen, bare = [], set(), bare or {}
+    met = set()
+    count = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}
+    for p in sorted((root / "harness" / "golden-sized").glob("*/*.json.gz")):
+        pack = json.loads(gzip.decompress(p.read_bytes()))
+        where = f"{pack['oracle']} {pack['fixture']}"
+        count["values"] += len(pack["entries"])
+        for key, why in sorted(pack["skipped"].items()):
+            state = sized.skip_state(why)
+            block = ((entries or {}).get(key) or {}).get("oracles", {}).get(pack["oracle"]) or {}
+            at = (pack["oracle"], pack["fixture"], key)
+            if why == sized.BARE and at in bare and pack["fixture"] in (block.get("undefined_on") or []):
+                met.add(at)
+                state = "plan"
+            count[state] += 1
+            if state == "plan":
+                continue
+            if state == "script" or why.startswith("tool error"):
+                bad.append(f"{where} {key}: no value: {why}")
+            elif why in ("declined", sized.BARE) or not why.partition(":")[2].strip() and state == "tool":
+                bad.append(f"{where} {key}: no value and no reason ({why})")
+        for key, why in sorted((pack.get("carried") or {}).items()):
+            at = (pack["oracle"], pack["fixture"], key)
+            seen.add(at)
+            if at not in carried:
+                bad.append(f"{where} {key}: {why}; not listed in {CARRIED}")
+    bad += [f"{' '.join(at)}: listed in {CARRIED} and computed by the last update: delete the line"
+            for at in sorted(set(carried) - seen)]
+    bad += [f"{' '.join(at)}: listed in {BARE}, and the pack gives a reason or a value by now, or the manifest no "
+            "longer names the network: delete the line and lower BARE_PIN" for at in sorted(set(bare) - met)]
+    return bad, count
+
+
+def load_carried(path: Path) -> dict[tuple[str, str, str], str]:
+    rows = [x.split("\t") for x in path.read_text().splitlines() if x.strip() and not x.startswith("#")][1:]
+    for r in rows:
+        if len(r) != 4 or not r[3].strip():
+            raise SystemExit(f"{path}: a line is oracle, fixture, measure, reason: {r}")
+    return {(r[0], r[1], r[2]): r[3] for r in rows}
 
 
 def main(argv: list[str]) -> int:
@@ -418,6 +749,8 @@ def main(argv: list[str]) -> int:
         allow = load_constant(ROOT / CONSTANT)
         objects = {k for k, e in entries.items() if isinstance(e, dict) and e.get("object")}
         bad = check_constant(ROOT, allow, objects, entries)
+        metas = small_metas(ROOT)
+        bad += unanswered_problems(entries, metas, (ROOT / UNANSWERED).read_text(), unanswered(ROOT, entries, metas))
         for b in bad:
             print(b)
         by = {o: sum(1 for x, _w in allow.values() if x == o) for o in OUTCOMES}
@@ -428,10 +761,34 @@ def main(argv: list[str]) -> int:
         return 1 if bad else 0
     if cmd == "nonnumbers":
         inband = load_inband(ROOT / INBAND)
-        bad = nonnumber_problems(ROOT, entries, inband)
+        big, read = sized_nonnumbers(ROOT, entries)
+        bad = nonnumber_problems(ROOT, entries, inband) + big
         for b in bad:
             print(b)
-        print(f"{len(inband)} listed in-band markers not migrated, {len(bad)} problems")
+        print(f"{len(inband)} listed in-band markers not migrated, {read} sized values read, {len(bad)} problems")
+        return 1 if bad else 0
+    if cmd == "ranges":
+        ranges = load_ranges(ROOT / RANGES)
+        metas = small_metas(ROOT)
+        bad = range_problems(ROOT, entries, metas, ranges)
+        from runner import estimates
+        bad += beneath_problems(ROOT, entries, metas, {*estimates.load(), *(e for e, _o in estimates.load_rounded())})
+        for b in bad:
+            print(b)
+        print(f"{len(ranges)} measures with a stated range, {len(bad)} problems")
+        return 1 if bad else 0
+    if cmd == "sized":
+        carried = load_carried(ROOT / CARRIED)
+        bare = load_carried(ROOT / BARE)
+        bad, n = sized_problems(ROOT, carried, entries, bare)
+        if len(bare) != BARE_PIN:
+            bad.append(f"{BARE}: {len(bare)} lines, BARE_PIN = {BARE_PIN}: " +
+                       ("the list may only shrink" if len(bare) > BARE_PIN else "lower the pin to it"))
+        for b in bad[:60]:
+            print(b)
+        print(f"{n['values']} sized values; without one: {n['tool']} declined or refused with a reason, {n['size']} past "
+              f"the time or memory limit, {n['plan']} not planned; {len(carried)} listed values kept without "
+              f"recomputation, {len(bare)} declines the manifest alone explains, {len(bad)} problems")
         return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))
@@ -448,8 +805,23 @@ def main(argv: list[str]) -> int:
                       "are not audited")
                 return 0
             files = files[2:]
-        written = {x.strip() for f in files for x in Path(f).read_text().splitlines() if x.strip()}
         areas = oj.entry_areas()
+        due: set[str] = set()
+        if files[:1] == ["--reports"]:
+            import value_trail
+            scripts, across, known = value_trail.script_areas(ROOT), value_trail.across_areas(ROOT, oj.entries()), {}
+
+            def owners(path: str) -> list[str]:
+                oracle, _fixture, key = oj.parse_path(path)
+                who = (oracle, key)
+                if who not in known:
+                    known[who] = value_trail.scripts_of(*who, scripts, areas, across)
+                return known[who]
+            due, unsure = still_due(value_trail.read_listing(ROOT), owners, left_out(Path(files[1])))
+            if unsure:
+                print(f"{len(unsure)} files have two scripts, of which one ran and one was left out: not told apart")
+            files = files[2:]
+        written = {x.strip() for f in files for x in Path(f).read_text().splitlines() if x.strip()}
 
         def excused(path: str) -> str:
             where = oj.parse_path(path)
@@ -458,6 +830,8 @@ def main(argv: list[str]) -> int:
             oracle, fixture, key = where
             if (oracle, areas.get(key)) in reproduce.KEPT_WITH_CANDIDATES:
                 return "kept with the candidates"
+            if path in due:
+                return "its script did not run, as its inputs are unchanged, and wrote it when it last ran"
             rel = path.removeprefix("harness/")
             if any(rel.startswith(p) for p in reproduce.DECLINED):
                 return "declined on purpose"

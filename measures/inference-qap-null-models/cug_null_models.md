@@ -18,7 +18,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-Conditional uniform graph tests and null models. Entries grouped here: Conditional uniform graph tests and null models.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Conditional uniform graph test (Anderson, Butts and Carley 1999)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[p_{\ge}=\Pr_{G\sim U(\cdot)}\bigl(T(G)\ge T(g)\bigr),\qquad p_{\le}=\Pr_{G\sim U(\cdot)}\bigl(T(G)\le T(g)\bigr)\]</div><p class="formula-where">The observed statistic is compared with its distribution among graphs drawn uniformly from the class fixed by the conditioning: size only, size and number of edges, or size and dyad census. For classes too large to enumerate the probabilities are estimated from \(B\) random draws, so the value depends on the random generator and seed.</p></div>
 
@@ -36,20 +36,24 @@ Conditional uniform graph tests and null models. Entries grouped here: Condition
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [anderson1999interaction](../../references.html#anderson1999interaction) Anderson, B.S.; Butts, C.; Carley, K. (1999) The Interaction of Size and Density with Graph-Level Indices. *Social Networks*, 21(3), 239–267. doi:10.1016/S0378-8733(99)00011-8
+
 ## Conditional uniform graph tests and null models {#cug_null_models}
 
 Measure id: `cug_null_models`. Original family: Inference (QAP, null models).
 
-**Definition.** Conditional uniform graph tests and null models.
+<p><strong>Definition.</strong> Choice of the conditioning class (size, edges, dyad census) and of the tail decides the null distribution; the statistic \(T\) is any graph-level index.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: listed in the tool's documentation; no comparison set up for this measure yet. <a href="#why-cug_null_models-sna">details</a></td><td><code>cug.test; cugtest</code></td><td>documentation</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: UCINET is proprietary Windows software, never run here; listed in its documentation. <a href="#why-cug_null_models-ucinet">details</a></td><td><code>Conditional uniform graph tests, TERGM/ERGM are not UCINET</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cug_null_models-sna">details</a></td><td><code>cug.test; cugtest</code></td><td>documentation</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-cug_null_models-ucinet">details</a></td><td><code>Conditional uniform graph tests, TERGM/ERGM are not UCINET</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cug_null_models-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. sna 2.8 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's documentation (R package sna: exported functions and help titles); API names: cug.test; cugtest.
-- <a id="why-cug_null_models-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.
+- <a id="why-cug_null_models-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. sna 2.8 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package sna: exported functions and help titles.
+- <a id="why-cug_null_models-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna)
 {% endraw %}

@@ -4,8 +4,7 @@ arithmetic from the published formulas, brute-force enumeration of
 4-cycles, 3-paths, and matchings, the matrix exponential as its power
 series, BiRank's limit as the projection of the start vector onto the
 leading eigenspace, and the minimum vertex cover as an integer program
-(SciPy's HiGHS). Shares no code with the candidate. Inputs and encodings:
-the candidate's adapter.
+(SciPy's HiGHS). Inputs and encodings: manifest/bipartite_nx.yaml.
 
     python3 oracles/bipartite_nx_definition_oracle.py
 """
@@ -14,6 +13,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import math
 import sys
 from fractions import Fraction
 from functools import lru_cache
@@ -22,7 +22,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, FIXTURES  # noqa: E402
+from common import DEFINITION_VERSION, FIXTURES, NA  # noqa: E402
+import forced  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -57,6 +58,32 @@ def top(fx):
     if t is not None:
         return [v for v in range(fx.n) if t[v] == 0]
     return list(range(0, fx.n, 2))
+
+
+def side(fx):
+    """One side of a bipartition of the simple graph, as a set, or None without one: `top` where every edge
+    joins it to the other nodes. A fixture that states no side and whose even nodes are none, but which
+    is bipartite, is split by distance: in each component the nodes at an even distance from its lowest."""
+    edges = [(a, b) for a, b in zip(fx.src, fx.tgt) if a != b]
+    split = set(top(fx))
+    typed = json.loads((FIXTURES / fx.name / "meta.json").read_text()).get("type") is not None
+    if not typed and any((a in split) == (b in split) for a, b in edges):
+        near = [[] for _ in range(fx.n)]
+        for a, b in edges:
+            near[a].append(b)
+            near[b].append(a)
+        far = {}
+        for start in range(fx.n):
+            if start in far:
+                continue
+            far[start], queue = 0, [start]
+            for v in queue:
+                for w in near[v]:
+                    if w not in far:
+                        far[w] = far[v] + 1
+                        queue.append(w)
+        split = {v for v in far if far[v] % 2 == 0}
+    return None if any((a in split) == (b in split) for a, b in edges) else split
 
 
 def two_colouring(fx):
@@ -96,10 +123,20 @@ def two_colouring(fx):
     return [colour[v] for v in range(fx.n)]
 
 
+# No value, rather than a -1 that reads as a number (refused, declared in the manifest):
+NOT_BIPARTITE = "the graph has an odd cycle (or a loop): not bipartite"
+NOT_SPLIT = "an edge joins two nodes of one side of the split: not a bipartition"
+NO_EXTENDABILITY = "the double cover is disconnected or has no perfect matching: extendability is not defined"
+
+
 @measure("bipartite_color")
 def _bc(fx, e):
+    if any(a == b for a, b in zip(fx.src, fx.tgt)):
+        raise unit.Refused(NOT_BIPARTITE)            # a loop joins a node to itself
     c = two_colouring(fx)
-    return c if c is not None else [-1] * fx.n
+    if c is None:
+        raise unit.Refused(NOT_BIPARTITE)
+    return c
 
 
 @measure("projection")
@@ -126,7 +163,7 @@ def _proj(fx, e):
 @measure("latapy_clustering")
 def _lat(fx, e):
     if two_colouring(fx) is None:
-        return [-1] * fx.n
+        raise unit.Refused(NOT_BIPARTITE)
     succ, _ = sets(fx)
     out = []
     for v in range(fx.n):
@@ -137,7 +174,7 @@ def _lat(fx, e):
             denom = {"dot": len(succ[u] | succ[v]), "min": min(len(succ[u]), len(succ[v])),
                      "max": max(len(succ[u]), len(succ[v]))}[e["mode"]]
             total += Fraction(inter, denom)
-        out.append(float(total / len(far)) if far and total else 0.0)
+        out.append(float(total / len(far)) if far else math.nan)      # a mean over no node: 0/0
     return out
 
 
@@ -166,9 +203,6 @@ def _bf(fx, e):
 @measure("robins_alexander")
 def _ra(fx, e):
     succ, _ = sets(fx)
-    m = sum(len(s) for s in succ.values()) // 2
-    if fx.n < 4 or m < 3:
-        return [0]
     paths = set()
     for v in range(fx.n):
         for u in succ[v]:
@@ -176,7 +210,7 @@ def _ra(fx, e):
                 for x in succ[w] - {v, u}:
                     paths.add(min((v, u, w, x), (x, w, u, v)))
     if not paths:
-        return [0]
+        return [math.nan]           # no path of three edges: 0/0
     return [float(Fraction(4 * len(four_cycles(fx)), len(paths)))]
 
 
@@ -187,7 +221,7 @@ def _nr(fx, e):
     for v in range(fx.n):
         k = len(succ[v])
         if k < 2:
-            out.append(-1.0)
+            out.append(NA)      # no pair of neighbours: no value (NetworkX raises on such a node)
             continue
         pairs = sum(1 for a, b in itertools.combinations(sorted(succ[v]), 2)
                     if (succ[a] & succ[b]) - {v})
@@ -204,24 +238,27 @@ def adjacency(fx):
     return a
 
 
-def expm_series(a):
-    """sum_k A^k / k! until the terms vanish."""
-    result = np.eye(len(a))
+def exp_and_cosh(a):
+    """(sum over k of A^k / k!, the same over the even k), until the terms vanish: they grow while k is below the largest
+    eigenvalue, so their number follows the network. Nothing cancels, and the two carry one factor, for their ratios alone."""
     term = np.eye(len(a))
-    for k in range(1, 400):
+    whole, even = term.copy(), term.copy()
+    k, most = 0, float(np.abs(a).sum(axis=1).max(initial=0.0))
+    while k <= most or np.abs(term).max(initial=0.0) > 1e-18 * np.abs(whole).max(initial=0.0):
+        k += 1
         term = term @ a / k
-        result = result + term
-        if np.abs(term).max() < 1e-300 or np.abs(term).max() < 1e-18 * np.abs(result).max():
-            break
-    return result
+        whole += term
+        if k % 2 == 0:
+            even += term
+        if np.abs(whole).max(initial=0.0) > 1e250:
+            term, whole, even = term * 1e-200, whole * 1e-200, even * 1e-200
+    return whole, even
 
 
 @measure("spectral_bipartivity")
 def _sb(fx, e):
-    a = adjacency(fx)
-    ep, em = expm_series(a), expm_series(-a)
-    cosh = 0.5 * (ep + em)
-    return [cosh[i, i] / ep[i, i] for i in range(fx.n)] + [np.trace(cosh) / np.trace(ep)]
+    whole, even = exp_and_cosh(adjacency(fx))
+    return [even[i, i] / whole[i, i] for i in range(fx.n)] + [np.trace(even) / np.trace(whole)]
 
 
 @measure("birank")
@@ -269,7 +306,7 @@ def _bm(fx, e):
     deg = {v: len(succ[v]) for v in range(fx.n)}
     m = sum(deg[v] for v in red)
     if m == 0:
-        return [0.0]
+        return [math.nan]       # shares of no edges: 0/0
     q = Fraction(0)
     for c in set(label):
         members = {v for v in range(fx.n) if label[v] == c}
@@ -285,10 +322,9 @@ def _vc(fx, e):
     from scipy.optimize import Bounds, LinearConstraint, milp
 
     succ, _ = sets(fx)
-    t = set(top(fx))
     edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
-    if any((a in t) == (b in t) for a, b in edges):
-        return [-1]
+    if side(fx) is None:
+        raise unit.Refused(NOT_SPLIT)
     if not edges:
         return [(0, 1)]
     a = np.zeros((len(edges), fx.n))
@@ -301,11 +337,10 @@ def _vc(fx, e):
 
 def _bip_edges(fx):
     succ, _ = sets(fx)
-    t = set(top(fx))
-    edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
-    if any((a in t) == (b in t) for a, b in edges):
+    t = side(fx)
+    if t is None:
         return None, None
-    return edges, t
+    return sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]}), t
 
 
 def _assignment(fx, edges, cost, need):
@@ -328,7 +363,7 @@ def _assignment(fx, edges, cost, need):
 def _hk(fx, e):
     edges, t = _bip_edges(fx)
     if edges is None:
-        return [-1]
+        raise unit.Refused(NOT_SPLIT)
     if not edges:
         return [(0, 1)]
     from scipy.optimize import Bounds, LinearConstraint, milp
@@ -347,15 +382,56 @@ def _epp_size(fx, e):
     return _hk(fx, e)
 
 
+def least_full_matching(n, small, edges, cost):
+    """(the least total of whole-number costs over the matchings that cover every node of `small`, the matched
+    pairs), or None where there is none: each node of `small` in turn is joined by the cheapest alternating
+    path (Bellman and Ford's relaxation, matched edges going back at minus their cost), which keeps the
+    matching the cheapest of its size on the nodes joined so far. In whole numbers, no library."""
+    ties, mate = {v: [] for v in small}, {}         # mate: node of the other side -> node of `small`
+    price = {}
+    for (u, v), c in zip(edges, cost):
+        a, b = (u, v) if u in ties else (v, u)
+        ties[a].append(b)
+        price[a, b] = c
+    for start in small:
+        reach, before = {start: 0}, {}              # nodes of `small`: cost of the cheapest path; b -> its a
+        ends = {}
+        changed = True
+        while changed:
+            changed = False
+            for a in list(reach):
+                for b in ties[a]:
+                    x = reach[a] + price[a, b]
+                    if mate.get(b) != a and (b not in ends or x < ends[b]):
+                        ends[b], before[b], changed = x, a, True
+                        if b in mate:
+                            reach[mate[b]] = x - price[mate[b], b]
+        free = [b for b in ends if b not in mate]
+        if not free:
+            return None
+        b = min(free, key=lambda v: (ends[v], v))
+        while True:                                 # turn the path round
+            a = before[b]
+            old = next((x for x, y in mate.items() if y == a), None)
+            mate[b] = a
+            if old is None:
+                break
+            del mate[old]
+            b = old
+    return sum(price[a, b] for b, a in mate.items()), [(a, b) for b, a in mate.items()]
+
+
 @measure("min_weight_full_matching")
 def _mwfm(fx, e):
     edges, t = _bip_edges(fx)
     if edges is None:
-        return [-1]
-    cost = [float((u + 2 * v) % 7 + 1) for u, v in edges]
-    small = min(len(t), fx.n - len(t))
-    best = _assignment(fx, edges, cost, small)
-    return [-1] if best is None else [(round(best, 9), 1)]
+        raise unit.Refused(NOT_SPLIT)
+    cost = [(u + 2 * v) % 7 + 1 for u, v in edges]
+    small = min(sorted(t), sorted(set(range(fx.n)) - set(t)), key=len)
+    best = least_full_matching(fx.n, small, edges, cost)
+    if best is None:
+        raise unit.Refused("no matching covers the smaller side: no full matching")
+    return [(float(best[0]), 1)]
 
 
 def perfect_matchings_exist(n, edges, removed):
@@ -376,8 +452,8 @@ def perfect_matchings_exist(n, edges, removed):
     return ok(sum(1 << v for v in removed))
 
 
-def _matching_size(left, nb, removed):
-    """Size of a maximum matching avoiding the nodes in `removed`, by augmenting
+def _matching(left, nb, removed):
+    """A maximum matching avoiding the nodes in `removed`, {right: left}, by augmenting
     paths from each left node in turn (Kuhn 1955)."""
     match = {}
 
@@ -391,7 +467,52 @@ def _matching_size(left, nb, removed):
                 return True
         return False
 
-    return sum(1 for u in left if u not in removed and augment(u, set()))
+    for u in left:
+        if u not in removed:
+            augment(u, set())
+    return match
+
+
+def _in_a_perfect_matching(left, nb, removed):
+    """A function telling whether the edge (left u, right w) lies in a perfect matching of the network without the nodes
+    in `removed`; None where it has none. Given one, an edge outside it is in another exactly when it closes an
+    alternating cycle: when its ends lie in one strong component of the arcs u -> w of every edge, w -> u of the matched."""
+    match = _matching(left, nb, removed)
+    if len(match) < sum(1 for u in left if u not in removed):
+        return None
+    into = {u: w for w, u in match.items()}
+    # a right node is taken as the left one it is matched to: u -> v for every edge from u to the partner of v
+    ahead = {u: [match[w] for w in nb[u] if w not in removed] for u in into}
+    back = {u: [] for u in into}
+    for u, vs in ahead.items():
+        for v in vs:
+            back[v].append(u)
+    order, seen = [], set()
+    for root in ahead:                                  # Kosaraju: the order in which a search leaves the nodes
+        if root in seen:
+            continue
+        seen.add(root)
+        stack = [(root, iter(ahead[root]))]
+        while stack:
+            u, rest = stack[-1]
+            v = next((v for v in rest if v not in seen), None)
+            if v is None:
+                order.append(u)
+                stack.pop()
+            else:
+                seen.add(v)
+                stack.append((v, iter(ahead[v])))
+    part: dict = {}
+    for root in reversed(order):
+        if root in part:
+            continue
+        part[root], stack = root, [root]
+        while stack:
+            for v in back[stack.pop()]:
+                if v not in part:
+                    part[v] = root
+                    stack.append(v)
+    return lambda u, w: part[u] == part[match[w]]
 
 
 PAIR_CAP = 20000
@@ -399,8 +520,8 @@ PAIR_CAP = 20000
 
 def _me_large(n, cover):
     """Extendability of a double cover too large to enumerate, straight from the
-    definition where a small witness decides it: -1 when the cover is
-    disconnected, has no perfect matching, or has an edge in no perfect
+    definition where a small witness decides it: refused when the cover is
+    disconnected or has no perfect matching; 0 when an edge lies in no perfect
     matching (not 1-extendable); 1 when it is 1-extendable and some two
     disjoint edges lie in no perfect matching (found among the first PAIR_CAP
     pairs in sorted order); None (declined) otherwise."""
@@ -416,29 +537,31 @@ def _me_large(n, cover):
                 stack.append(w)
     left = list(range(0, n, 2))
     half = n // 2
-    if len(seen) < n or _matching_size(left, nb, frozenset()) < half:
-        return [-1]
+    if len(seen) < n or len(_matching(left, nb, frozenset())) < half:
+        raise unit.Refused(NO_EXTENDABILITY)
 
-    def extends(m):
-        removed = frozenset(x for edge in m for x in edge)
-        return _matching_size(left, nb, removed) == half - len(m)
-
-    if not all(extends([edge]) for edge in cover):
-        return [-1]
+    lies = _in_a_perfect_matching(left, nb, frozenset())
+    if not all(lies(*edge) for edge in cover):
+        return [0]
     pairs = 0
-    for e, f in itertools.combinations(cover, 2):
-        if len({*e, *f}) < 4:
-            continue
-        pairs += 1
-        if pairs > PAIR_CAP:
-            return None
-        if not extends([e, f]):
-            return [1]
-    return None
+    for i, e in enumerate(cover):
+        lies = None
+        for f in cover[i + 1:]:
+            if len({*e, *f}) < 4:
+                continue
+            pairs += 1
+            if pairs > PAIR_CAP:
+                raise unit.Declined(f"no extension is ruled out after {PAIR_CAP} pairs of edges")
+            lies = lies or _in_a_perfect_matching(left, nb, frozenset(e))       # there is one: e lies in one of the whole
+            if not lies(*f):
+                return [1]
+    raise unit.Declined("every two disjoint edges lie in a perfect matching: a larger k is not searched")
 
 
 @measure("maximal_extendability")
 def _me(fx, e):
+    if fx.n == 0:
+        raise unit.Declined("no edges: no perfect matching to extend to")
     succ, _ = sets(fx)
     edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
     n = 2 * fx.n
@@ -456,24 +579,25 @@ def _me(fx, e):
                 seen.add(w)
                 stack.append(w)
     if len(seen) < n or not perfect_matchings_exist(n, cover, ()):
-        return [-1]
-    # k-extendable: every matching of k edges lies in a perfect matching.
-    k = 0
-    while True:
-        bad = False
-        for m in itertools.combinations(cover, k + 1):
-            nodes = [x for edge in m for x in edge]
-            if len(set(nodes)) < len(nodes):
-                continue
-            if not perfect_matchings_exist(n, cover, nodes):
-                bad = True
-                break
-        if bad:
-            break
-        k += 1
-        if 2 * (k + 1) > n:
-            break
-    return [-1] if k == 0 else [k]
+        raise unit.Refused(NO_EXTENDABILITY)
+    return [extendability(range(0, n, 2), nb)]
+
+
+def extendability(left, nb):
+    """The largest k such that every matching of k edges of a connected bipartite graph with a perfect matching lies in one.
+    Taking the ends of k edges away leaves a perfect matching whichever they are exactly when every set X of 1 to h - k
+    of the h left nodes has |X| + k neighbours or more (Hall's condition on what is left). So a set short of
+    neighbours allows no k above |N(X)| - |X|, and one that has them all rules out nothing."""
+    left = list(left)
+    seen = [0] * (1 << len(left))                       # the neighbours of each set of left nodes, as bits
+    best = len(left)
+    every = sum(1 << w for w in {w for u in left for w in nb[u]})
+    for x in range(1, len(seen)):
+        low = (x & -x).bit_length() - 1
+        seen[x] = seen[x & (x - 1)] | sum(1 << w for w in nb[left[low]])
+        if seen[x] != every:
+            best = min(best, seen[x].bit_count() - x.bit_count())
+    return best
 
 
 def _rows(values):
@@ -484,9 +608,30 @@ def version() -> str:
     return DEFINITION_VERSION
 
 
+def only_matching(fx):
+    """Each node's mate (-1: none) where there is one maximum matching (forced.py)."""
+    top_nodes = side(fx)
+    if top_nodes is None:
+        raise unit.Declined("the graph has an odd cycle: no two sides")
+    return forced.only_bipartite_matching(forced.simple(fx.n, fx.src, fx.tgt), top_nodes)
+
+
+@measure("nx_hk_mates")
+def _mates(fx, e):
+    return [NA if m < 0 else m for m in only_matching(fx)]
+
+
+@measure("nx_eppstein")
+def _mate_pairs(fx, e):
+    """(node, mate) of every matched node, in any order."""
+    return [(v, m) for v, m in enumerate(only_matching(fx)) if m >= 0] or [(-2, -2)]
+
+
+
 def cell(variant, v, fx):
     f = MEASURES.get(v["params"]["fn"])
-    return f(fx, v["params"]) if f else None
+    values = f(fx, v["params"]) if f else None
+    return [1, 1] if v.get("object") and values is not None else values   # a proper colouring exists
 
 
 if __name__ == "__main__":

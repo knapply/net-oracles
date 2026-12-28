@@ -352,4 +352,88 @@ degree_digest = "435d64dc32ba71c995f30ec2f46283847c82ed3b487559c9826cf4e6d33f9bc
 edge_digest = "cbbc8c84aa0f6e5c7c68ea36fed922611e2b67b74b4c62ddfcc6e617c43ac897"
 licence = "generated"
 
+[known_windmill_k2]
+role = ["known"]
+source = "gen:windmill"
+params = { k = 2 }
+seed = 0
+n = 5
+m = 6
+directed = false
+weighted = false
+sha256 = "9230c3b787290e06286481364a57fbdda5813967dbaf4e36e3a12bfd5e480a3d"
+degree_digest = "249ad17f464445950aea150410baa6159c645016c7a4f9b19bca9854cdfa3a29"
+edge_digest = "26f925512434851b22aec5195b588291574446beec70039c8e8ab8e387e5ae7a"
+licence = "generated"
+
+[known_windmill_k3]
+role = ["known"]
+source = "gen:windmill"
+params = { k = 3 }
+seed = 0
+n = 7
+m = 9
+directed = false
+weighted = false
+sha256 = "060118c5d419d2589238a5429909155a9828ac11f1039c205cd7d82057d4d05e"
+degree_digest = "38c39a8239517aef3fa7b5d49de1d6b5419f17640b50591e072f8e7d9ab336df"
+edge_digest = "2b67ca83a0c019efe4476f9ea1f7da46153cdc851c2c17471deff54c4acf0e54"
+licence = "generated"
+
+[known_windmill_k6]
+role = ["known"]
+source = "gen:windmill"
+params = { k = 6 }
+seed = 0
+n = 13
+m = 18
+directed = false
+weighted = false
+sha256 = "087e9eabe456ddb373ab63c4201393345884f95b49073506287078b6c5694f60"
+degree_digest = "d3c160d210b817ab132f22b15c1e5bb3e8e2669f83ff411af92f7c6e1576fbc4"
+edge_digest = "cec6e6cf82661a6a2764a5d974aaae092f42c33c9029ca2057aa6f922ac6bba8"
+licence = "generated"
+
+[known_stale_link_k2]
+role = ["known"]
+source = "gen:stale_link"
+params = { k = 2 }
+seed = 0
+n = 36
+m = 54
+directed = true
+weighted = false
+sha256 = "44670da60973dd3d46ad72edc812ec1a4202deb2c9d126283efd4c837eea7214"
+degree_digest = "86de861fbed936e77d08db65545c3395f48ff70abe081a44ee419571dcd7831f"
+edge_digest = "aae6b1dfa96e0013c03d5a8e30b3ae5797239622a2e8fa60065fc4b794694e50"
+licence = "generated"
+
+[known_stale_link_k3]
+role = ["known"]
+source = "gen:stale_link"
+params = { k = 3 }
+seed = 0
+n = 54
+m = 72
+directed = true
+weighted = false
+sha256 = "62d899b1b30dde0f77c8d813fe4f672557b3f54293517ba53e5409aefc07e526"
+degree_digest = "b81c3e023ff92d1e5b1ce4abcce0793817954e1fdb12167a0ce7fab4179f0ca8"
+edge_digest = "ee8e16b5a7d52833c4c6323c1b08a557d486af37572dcd682d0e2fa668aa497b"
+licence = "generated"
+
+[known_stale_link_k4]
+role = ["known"]
+source = "gen:stale_link"
+params = { k = 4 }
+seed = 0
+n = 72
+m = 90
+directed = true
+weighted = false
+sha256 = "5e9058ac61e474ab993f4bb978cf5e6f786d3380383ac3a8edcc03071ab3011a"
+degree_digest = "ea39c664d2e58944121bdc0ce821066df0489a4909d25b8b126e4c7e060fb72a"
+edge_digest = "af4fb808b821ac38478433d98569749121b963dbd6cb2c93af9c31c0f2927586"
+licence = "generated"
+
 # END known graphs

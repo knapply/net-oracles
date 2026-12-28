@@ -1,15 +1,15 @@
 # Temporal networks: time-respecting paths, reachability, temporal
 # closeness, slicing into windows, aggregation, and inter-event statistics.
-# Format: see ../README.md.
+# Format: see ../../README.md.
 #
 # Every fixture is read as a contact sequence: edge e becomes a contact
 # with the start and end times given by derived/temporal.py
 # (small integers, many simultaneous contacts, about 40% instantaneous).
-# Weights are ignored. The candidate adapters are in
-# the candidate's adapter; the oracle is
+# Weights are ignored. The runners are in a candidate's adapter; the oracle is
 # oracles/temporal_definition_oracle.py, a brute-force search
 # over walks in the graph whose nodes are the temporal arcs, which shares
-# no code or algorithm with the candidate's one-pass edge-stream sweeps. The
+# no algorithm with the one-pass edge-stream sweeps usual for these measures.
+# The
 # entries with a tsna oracle are also checked against tsna's tPath()
 # (oracles/r_temporal.R): the instantaneous variants, and the variants whose
 # walks never read a contact's end time (traversal zero or a fixed number,
@@ -18,7 +18,12 @@
 # distance and closeness; tsna lets a path join an interval
 # contact part-way through, so interval contacts are not given to it as
 # such. Activity at a time and in windows is checked against networkDynamic's
-# is.active() on the contacts' spells. The entries whose waiting rule asks
+# is.active() on the contacts' spells. The aggregated network (contact counts
+# and total active time per pair, whole range and one window) is checked against
+# networkDynamic's own table of the edge spells clipped to the window, and the
+# inter-event times and burstiness of nodes and pairs against the event times
+# that tsna's tDegree() series gives on the same spells, with R's stats for
+# the moments (oracles/r_temporal.R). The entries whose waiting rule asks
 # for a strictly positive wait (strict, or min_wait 1 on these integer times)
 # are also checked against reticula's temporal clusters and event graphs
 # (oracles/temporal_reticula_oracle.py), and so are the entries that allow a
@@ -40,9 +45,8 @@
 #               temporal_burstiness | temporal_inter_event
 #   criterion   earliest_arrival | latest_departure | fastest | shortest.
 #               temporal_paths returns the all-pairs matrix, row = origin.
-#   direction   out | in: whether the candidate computes rows by sweeps from
-#               the origins or into the destinations (the matrix is the
-#               same; both code paths are checked).
+#   direction   out | in: whether rows are asked for from the origins or into
+#               the destinations (the matrix is the same).
 #   start, end  window bounds (default: first start, last arrival; with no
 #               contact both are 0).
 #   min_wait, max_wait, strict
@@ -54,7 +58,9 @@
 #               ignore end times (every contact is instantaneous).
 #   width, step windows [a, a + width) for a = first start, first start +
 #               step, ... up to the last end (temporal_windows).
-#   window      [a, b) for temporal_aggregate (durations clipped).
+#   window      [a, b) for temporal_aggregate (durations clipped). An
+#               undirected pair is written as its first contact in the
+#               window gives it.
 #   scope, mode node (mode out | in | all) or pair.
 
 temporal_earliest_arrival:
@@ -187,12 +193,13 @@ temporal_latest_departure:
     definition:
       call: "latest departure over all walks in the arc graph"
     tsna:
-      call: "max{d : tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0) reaches u}, d over the departure times of v"
+      call: "first + last - tPath(nd, u, 'fwd', 'earliest.arrive', start, end, graph.step.time = 0) at v: the earliest arrival with the time read backwards (a contact from a to b at t is given as one from b to a at first + last - t), turned back"
       note: >-
         With traversal zero a walk never reads a contact's end time, so the contacts
         are given to tsna as point spells at their start times
-        (oracles/r_temporal.R). A walk found from d leaves at d or later, and the
-        latest walk is found from its own departure time.
+        (oracles/r_temporal.R). tsna's own backward search, tPath(direction =
+        'bkwd', type = 'latest.depart'), is not asked: it misses paths with two contacts
+        at the same instant (F433).
 
 temporal_latest_departure_out:
   non_numbers: [-inf]
@@ -203,7 +210,7 @@ temporal_latest_departure_out:
     definition:
       call: "latest departure over all walks in the arc graph"
     tsna:
-      call: "max{d : tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0) reaches u}, d over the departure times of v"
+      call: "first + last - tPath(nd, u, 'fwd', 'earliest.arrive', start, end, graph.step.time = 0) at v: the earliest arrival with the time read backwards (a contact from a to b at t is given as one from b to a at first + last - t), turned back"
       note: >-
         With traversal zero a walk never reads a contact's end time, so the contacts
         are given to tsna as point spells at their start times
@@ -218,7 +225,7 @@ temporal_latest_departure_duration_strict:
     definition:
       call: "latest departure, each contact starting after the previous one ends (Pan and Saramaki 2011)"
     reticula:
-      call: "latest start of a first contact whose out_cluster(net, simple, event) reaches v"
+      call: "first + last - the first arrival in out_cluster(net, simple, event): the earliest arrival with the time read backwards (a contact from a to b during [s, e) is given as one from b to a that leaves at first + last - e and arrives at first + last - s), turned back"
 
 temporal_latest_departure_max_wait:
   non_numbers: [-inf]
@@ -229,7 +236,7 @@ temporal_latest_departure_max_wait:
     definition:
       call: "latest departure over walks waiting at most 1 at each node"
     reticula:
-      call: "latest start of a first contact whose out_cluster(slotted net, limited_waiting_time(N), event) reaches v"
+      call: "first + last - the first arrival in out_cluster(slotted net, limited_waiting_time(N), event): the earliest arrival with the time read backwards (a contact from a to b at t is given as one from b to a at first + last - t), turned back"
       note: >-
         reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
         copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time
@@ -468,7 +475,7 @@ temporal_reachability_ratio:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "share of ordered pairs of distinct nodes joined by a walk (Holme 2005)"
+      call: "share of ordered pairs of distinct nodes joined by a walk (Holme 2005); no value below two nodes (0 / 0)"
     tsna:
       call: "sum over v of (sum(is.finite(tPath(nd, v, 'fwd', 'earliest.arrive', ...)$tdist)) - 1), over n (n - 1)"
       note: >-
@@ -483,7 +490,7 @@ temporal_closeness:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Pan and Saramaki's Eq. 2 with the latency integrated exactly piece by piece over starting times"
+      call: "Pan and Saramaki's Eq. 2 with the latency integrated exactly piece by piece over starting times; after the last departure that still reaches a node the window repeats: its first walk of the next period is taken; no value below two nodes, or where the interval of starting times has no length (0 / 0)"
     tsna:
       call: "mean over the other nodes of 1 / tau, tau integrated as for temporal_average_distance from tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0) for every departure time d of v"
       note: >-
@@ -499,7 +506,7 @@ temporal_closeness_pan_saramaki:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "temporal closeness with Pan and Saramaki's path rule (each contact starts after the previous one ends)"
+      call: "temporal closeness with Pan and Saramaki's path rule (each contact starts after the previous one ends); no value below two nodes, or where the interval of starting times has no length (0 / 0)"
     reticula:
       call: "mean of 1 / tau over the other nodes, tau integrated over starting times from the earliest times in out_cluster(net, simple, event) for every first contact"
 
@@ -510,7 +517,7 @@ temporal_closeness_max_wait:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "temporal closeness in [0, 12] over walks waiting at most 2"
+      call: "temporal closeness in [0, 12] over walks waiting at most 2; no value below two nodes, or where the interval of starting times has no length (0 / 0)"
     reticula:
       call: "mean of 1 / tau over the other nodes, tau integrated over starting times in [0, 12] from the earliest times in out_cluster(slotted net, limited_waiting_time(2 N), event)"
       note: >-
@@ -527,7 +534,7 @@ temporal_average_distance:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Pan and Saramaki's average temporal distance (Eq. 1), all pairs, integrated exactly"
+      call: "Pan and Saramaki's average temporal distance (Eq. 1), all pairs, integrated exactly; after the last departure that still reaches a node the window repeats: its first walk of the next period is taken; no value below two nodes, or where the interval of starting times has no length (0 / 0)"
     tsna:
       call: "tau[i, j] = sum over the pieces (x, y] between departure times of i of (y - x) (f(y) - (x + y) / 2) / (hi - lo), f(y) the arrival at j of tPath(nd, i, 'fwd', 'earliest.arrive', start = y, end, graph.step.time = 0), the next period's first walk where none leaves later"
       note: >-
@@ -543,7 +550,7 @@ temporal_active:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "contacts active at each time on a grid of half units (s <= t < e, or t = s if instantaneous)"
+      call: "contacts active at each time on a grid of half units from the first start minus 1 to the last end plus 1 (s <= t < e, or t = s if instantaneous)"
     tsna:
       call: "networkDynamic::is.active(net, at = t, e = every contact) for every t of the grid"
       note: >-
@@ -557,7 +564,7 @@ temporal_windows_sliding:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "contacts active in each window [a, a + 3), a = first start, first start + 1, ..."
+      call: "contacts active in each window [a, a + 3), a = first start, first start + 1, ... up to the last end"
     tsna:
       call: "networkDynamic::is.active(net, onset = a, terminus = a + 3, rule = 'any', e = every contact) for every window"
       note: >-
@@ -571,7 +578,7 @@ temporal_windows_tumbling:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "contacts active in each window [a, a + 2), a = first start, first start + 2, ..."
+      call: "contacts active in each window [a, a + 2), a = first start, first start + 2, ... up to the last end"
     tsna:
       call: "networkDynamic::is.active(net, onset = a, terminus = a + 2, rule = 'any', e = every contact) for every window"
       note: >-
@@ -587,6 +594,10 @@ temporal_aggregate:
   oracles:
     definition:
       call: "(from, to, count, total duration, first start, last end) per node pair, counted directly"
+    tsna:
+      call: "as.data.frame(net) on one edge per contact with its spell: count, sum of durations, earliest onset and latest terminus per node pair"
+      note: >-
+        networkDynamic lists the spells and their durations; the sums per pair are base R (oracles/r_temporal.R, nd_aggregate). On directed networks tsna::edgeDuration(net, subject = "dyads") must give the same counts and total durations.
 
 temporal_aggregate_window:
   params: {fn: temporal_aggregate, window: [1, 4]}
@@ -595,7 +606,11 @@ temporal_aggregate_window:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "as temporal_aggregate, for contacts active in [1, 4) with durations clipped to it"
+      call: "as temporal_aggregate, for contacts active in [1, 4) with durations clipped to it; the first start and last end are the whole contacts'"
+    tsna:
+      call: "as.data.frame(net, start = 1, end = 4): the spells that meet [1, 4), censored to it; count and sum of durations per node pair, earliest onset and latest terminus of those contacts"
+      note: >-
+        Which contacts meet the window and how long each lasts inside it are networkDynamic's (the same contacts as is.active(onset = 1, terminus = 4, rule = "any"), checked); the sums per pair are base R (oracles/r_temporal.R, nd_aggregate). On directed networks tsna::edgeDuration(net, subject = "dyads", start = 1, end = 4) must give the same counts and total durations.
 
 temporal_burstiness_nodes:
   non_numbers: [nan]
@@ -604,7 +619,11 @@ temporal_burstiness_nodes:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(events, B, M) per node from Goh and Barabasi's (2008) Eqs. 1 and 4, in exact arithmetic"
+      call: "(events, B, M) per node from Goh and Barabasi's (2008) Eqs. 1 and 4, in exact arithmetic; B has no value below two intervals or where all are 0 (0 / 0), and is -1 where all are equal and positive; M has none below three intervals or where those before the last, or those after the first, do not vary (0 / 0)"
+    tsna:
+      call: "(events, B, M) per node: events from tsna::tDegree(net, cmode = 'freeman') on point spells at the start times; B from stats::sd and mean, M = stats::cor of consecutive gaps"
+      note: >-
+        tsna counts the contacts of each node at each time (a loop once); the gaps are their differences, B and M come from R's stats (oracles/r_temporal.R, nd_node_events, goh_barabasi).
 
 temporal_burstiness_nodes_out:
   non_numbers: [nan]
@@ -613,7 +632,11 @@ temporal_burstiness_nodes_out:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(events, B, M) per node, events the contacts it sends"
+      call: "(events, B, M) per node, events the contacts it sends; B has no value below two intervals or where all are 0 (0 / 0), and is -1 where all are equal and positive; M has none below three intervals or where those before the last, or those after the first, do not vary (0 / 0)"
+    tsna:
+      call: "as temporal_burstiness_nodes with tsna::tDegree(net, cmode = 'outdegree')"
+      note: >-
+        tsna counts the contacts each node sends at each time; B and M come from R's stats (oracles/r_temporal.R).
 
 temporal_burstiness_pairs:
   non_numbers: [nan]
@@ -622,7 +645,11 @@ temporal_burstiness_pairs:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(from, to, events, B, M) per node pair, in order of first contact"
+      call: "(from, to, events, B, M) per node pair, in order of first contact; B has no value below two intervals or where all are 0 (0 / 0), and is -1 where all are equal and positive; M has none below three intervals or where those before the last, or those after the first, do not vary (0 / 0)"
+    tsna:
+      call: "(from, to, events, B, M) per node pair: the onsets of its contacts in as.data.frame(net); B from stats::sd and mean, M = stats::cor of consecutive gaps"
+      note: >-
+        networkDynamic lists the contacts' onsets; B and M come from R's stats (oracles/r_temporal.R, nd_events, goh_barabasi).
 
 temporal_inter_event_nodes:
   params: {fn: temporal_inter_event, scope: node, mode: all}
@@ -631,3 +658,8 @@ temporal_inter_event_nodes:
   oracles:
     definition:
       call: "(node, inter-event time) for consecutive events of each node, by node and then time"
+    tsna:
+      call: "(node, gap) from diff() of each node's event times, the times repeated by tsna::tDegree(net, cmode = 'freeman') on point spells at the start times"
+      note: >-
+        tsna counts the contacts of each node at each time (a loop once); a node's events are the times repeated by that count (oracles/r_temporal.R, nd_node_events).
+

@@ -4,8 +4,8 @@
   "cyc_chordless_digest",
   "cyc_chordless_bound5_digest"
  ],
- "class": "convention",
+ "class": "oracle_bug",
  "entry": "cyc_chordless",
- "group": "C23",
+ "group": "O51",
  "tool": "networkx"
 }

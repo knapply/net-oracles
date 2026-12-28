@@ -11,11 +11,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # An adapter named like its tool (networkx.py) must not shadow the tool itself.
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.insert(0, os.path.join(HERE, ".."))
-from common import Adapter, census_digest, closeness_digest, main, sig, vec  # noqa: E402
+from common import Adapter, betweenness_digest, census_digest, closeness_digest, main, node_digest, part_digest  # noqa: E402
 
 
-def _mean(xs):
-    return sum(xs) / max(len(xs), 1)
+def depth_digest(r, c):
+    """From Graph.bfs: the nodes in the order of the search, and where each depth starts in it."""
+    order, starts, _ = r
+    x = [-1] * c.n
+    for depth, (a, b) in enumerate(zip(starts, starts[1:])):
+        for v in order[a:b]:
+            x[v] = depth
+    return node_digest(x, c, reached=len(order))
 
 
 class PyIgraph(Adapter):
@@ -26,13 +32,13 @@ class PyIgraph(Adapter):
         self.ig = ig
         # the calls return a function: the digest is computed outside the clock
         self.calls = {
-            "bfs": lambda G, c: (lambda r: lambda: {"reached": len(r[0])})(G.bfs(c.sources[0], mode="out")),
-            "components": lambda G, c: (lambda r: lambda: {"components": len(r)})(G.connected_components(mode="weak")),
-            "pagerank": lambda G, c: (lambda r: lambda: vec(r))(G.pagerank(damping=0.85)),
-            "triangles": lambda G, c: (lambda r: lambda: {"clustering_mean": sig(_mean(r))})(G.transitivity_local_undirected(mode="zero")),
-            "betweenness": lambda G, c: (lambda r: lambda: {"sum": sig(sum(r))})(G.betweenness(sources=c.sources, directed=c.directed)),
+            "bfs": lambda G, c: (lambda r: lambda: depth_digest(r, c))(G.bfs(c.sources[0], mode="out")),
+            "components": lambda G, c: (lambda r: lambda: part_digest(r.membership, c))(G.connected_components(mode="weak")),
+            "pagerank": lambda G, c: (lambda r: lambda: node_digest(r, c, form="solved"))(G.pagerank(damping=0.85)),
+            "triangles": lambda G, c: (lambda r: lambda: node_digest(r, c, form="clustering"))(G.transitivity_local_undirected(mode="zero")),
+            "betweenness": lambda G, c: (lambda r: lambda: betweenness_digest(r, c, halved=True))(G.betweenness(sources=c.sources, directed=c.directed)),
             # mode="out": the distances from each node along out-arcs (the default, "all", ignores direction)
-            "closeness": lambda G, c: (lambda r: lambda: closeness_digest(r))(G.closeness(mode="out")),
+            "closeness": lambda G, c: (lambda r: lambda: closeness_digest(r, c, "reachable"))(G.closeness(mode="out")),
             "triad_census": self._triad_census,
         }
 

@@ -11,12 +11,12 @@ source = """Definitions: Brandes and Fleischer (2005), Centrality measures based
 (`brandes2005centrality`); Kemeny and Snell (1960), Finite Markov Chains; Kermarrec, Le Merrer,
 Sericola and Tredan (2011), Second order centrality; Christofides (1976). Each needs a current,
 a stationary distribution, finite passage times or a finite tour between every pair of nodes,
-which a disconnected graph does not have. The [-1] encodings are those of the manifest calls
+which a disconnected graph does not have. The NA encodings are those of the manifest calls
 (harness/manifest/structure_nx.yaml, graph_theory.yaml)."""
 method = """For each graph, its components read off the edge list (an isolated node is enough). Where two
 nodes lie in different components the defining quantity does not exist: the measure is undefined
-(nan, one per node or edge) or the entry writes [-1]."""
-verified_by = ["worked by hand from the edge lists; compared with the definition oracle's and NetworkX's goldens"]
+(nan, one per node or edge) or the entry writes NA."""
+verified_by = ["worked by hand from the edge lists; the derivation is printed with each case; compared with NetworkX's goldens"]
 signed_by = []
 
 [[case]]
@@ -113,8 +113,8 @@ value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 graph = "gnp_und_sparse"
 graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
 entry = "gt_tsp_christofides_tour"
-derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is Christofides' tour on the metric closure ([-1] if disconnected or under three nodes): the metric closure of a disconnected graph has infinite distances, so no tour of finite length exists, so [-1]."""
-value = [-1]
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is Christofides' tour on the metric closure (NA if disconnected or under three nodes): the metric closure of a disconnected graph has infinite distances, so no tour of finite length exists, so NA."""
+value = "NA"
 [[case.plant]]
 why = "an empty answer"
 value = []
@@ -123,8 +123,8 @@ value = []
 graph = "gnp_und_sparse"
 graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
 entry = "gt_tsp_heuristics_valid"
-derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is the checks of five TSP heuristics' tours ([-1] if disconnected or under three nodes): no Hamiltonian cycle of finite length exists on the closure of a disconnected graph, so [-1]."""
-value = [-1]
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is the checks of five TSP heuristics' tours (NA if disconnected or under three nodes): no Hamiltonian cycle of finite length exists on the closure of a disconnected graph, so NA."""
+value = "NA"
 [[case.plant]]
 why = "an empty answer"
 value = []
@@ -133,8 +133,8 @@ value = []
 graph = "gnp_und_sparse"
 graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
 entry = "st_cds"
-derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is a connected dominating set (NetworkX writes [-1] for a disconnected graph): no connected set dominates two components, so [-1]."""
-value = [-1]
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is a connected dominating set (NetworkX writes NA for a disconnected graph): no connected set dominates two components, so NA."""
+value = "NA"
 [[case.plant]]
 why = "an empty answer"
 value = []
@@ -143,8 +143,8 @@ value = []
 graph = "gnp_und_sparse"
 graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
 entry = "st_tsp"
-derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is the travelling salesman walks ([-1] if the graph is disconnected or has fewer than two nodes): no closed walk visits every node of a disconnected graph, so [-1]."""
-value = [-1]
+derivation = """80 nodes, undirected, six components: one of 75 nodes and the isolated nodes 12, 20, 22 and two more. The entry is the travelling salesman walks (NA if the graph is disconnected or has fewer than two nodes): no closed walk visits every node of a disconnected graph, so NA."""
+value = ["NA"]
 [[case.plant]]
 why = "an empty answer"
 value = []
@@ -243,8 +243,8 @@ value = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 graph = "multi_loops_und"
 graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
 entry = "gt_tsp_christofides_tour"
-derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is Christofides' tour on the metric closure ([-1] if disconnected or under three nodes): the metric closure of a disconnected graph has infinite distances, so no tour of finite length exists, so [-1]."""
-value = [-1]
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is Christofides' tour on the metric closure (NA if disconnected or under three nodes): the metric closure of a disconnected graph has infinite distances, so no tour of finite length exists, so NA."""
+value = "NA"
 [[case.plant]]
 why = "an empty answer"
 value = []
@@ -253,8 +253,8 @@ value = []
 graph = "multi_loops_und"
 graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
 entry = "gt_tsp_heuristics_valid"
-derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is the checks of five TSP heuristics' tours ([-1] if disconnected or under three nodes): no Hamiltonian cycle of finite length exists on the closure of a disconnected graph, so [-1]."""
-value = [-1]
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is the checks of five TSP heuristics' tours (NA if disconnected or under three nodes): no Hamiltonian cycle of finite length exists on the closure of a disconnected graph, so NA."""
+value = "NA"
 [[case.plant]]
 why = "an empty answer"
 value = []
@@ -263,8 +263,8 @@ value = []
 graph = "multi_loops_und"
 graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
 entry = "st_cds"
-derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is a connected dominating set (NetworkX writes [-1] for a disconnected graph): no connected set dominates two components, so [-1]."""
-value = [-1]
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is a connected dominating set (NetworkX writes NA for a disconnected graph): no connected set dominates two components, so NA."""
+value = "NA"
 [[case.plant]]
 why = "an empty answer"
 value = []
@@ -273,18 +273,8 @@ value = []
 graph = "multi_loops_und"
 graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
 entry = "st_tsp"
-derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is the travelling salesman walks ([-1] if the graph is disconnected or has fewer than two nodes): no closed walk visits every node of a disconnected graph, so [-1]."""
-value = [-1]
-[[case.plant]]
-why = "an empty answer"
-value = []
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "gt_tsp_christofides_tour"
-derivation = """one node, no edge. The entry is Christofides' tour on the metric closure ([-1] if disconnected or under three nodes): one node is fewer than the entry needs (two nodes for the walks, three for a tour), so [-1]."""
-value = [-1]
+derivation = """20 nodes, undirected: node 1 has no edge to another node (at most loops), so the graph has two components. The entry is the travelling salesman walks (NA if the graph is disconnected or has fewer than two nodes): no closed walk visits every node of a disconnected graph, so NA."""
+value = ["NA"]
 [[case.plant]]
 why = "an empty answer"
 value = []
@@ -293,8 +283,8 @@ value = []
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "gt_tsp_heuristics_valid"
-derivation = """one node, no edge. The entry is the checks of five TSP heuristics' tours ([-1] if disconnected or under three nodes): one node is fewer than the entry needs (two nodes for the walks, three for a tour), so [-1]."""
-value = [-1]
+derivation = """one node, no edge. The entry is the checks of five TSP heuristics' tours (NA if disconnected or under three nodes): one node is fewer than the entry needs (two nodes for the walks, three for a tour), so NA."""
+value = "NA"
 [[case.plant]]
 why = "an empty answer"
 value = []
@@ -303,8 +293,8 @@ value = []
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "st_tsp"
-derivation = """one node, no edge. The entry is the travelling salesman walks ([-1] if the graph is disconnected or has fewer than two nodes): one node is fewer than the entry needs (two nodes for the walks, three for a tour), so [-1]."""
-value = [-1]
+derivation = """one node, no edge. The entry is the travelling salesman walks (NA if the graph is disconnected or has fewer than two nodes): one node is fewer than the entry needs (two nodes for the walks, three for a tour), so NA."""
+value = ["NA"]
 [[case.plant]]
 why = "an empty answer"
 value = []
@@ -403,8 +393,8 @@ value = [0, 0, 0, 0, 0, 0, 0]
 graph = "two_triangles_isolate"
 graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
 entry = "st_cds"
-derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. The entry is a connected dominating set (NetworkX writes [-1] for a disconnected graph): no connected set dominates two components, so [-1]."""
-value = [-1]
+derivation = """7 nodes, undirected: the triangles 0-1-2 and 3-4-5 and the isolated node 6, three components. The entry is a connected dominating set (NetworkX writes NA for a disconnected graph): no connected set dominates two components, so NA."""
+value = "NA"
 [[case.plant]]
 why = "an empty answer"
 value = []

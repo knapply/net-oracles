@@ -14,7 +14,7 @@ Family: [Layout](index.html). Subfamily: Embeddings. Concept id: `walk_embedding
 
 ## Definition {#concept-definition}
 
-Walk corpora and skip-gram embeddings (DeepWalk). Entries grouped here: Walk corpora and skip-gram embeddings (DeepWalk); Adjlist input; Deepwalk; Edgelist input; Mat input; Random walk corpus; and 2 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,15 +26,15 @@ Walk corpora and skip-gram embeddings (DeepWalk). Entries grouped here: Walk cor
 
 Measure id: `walk_embeddings`. Original family: Matrices and spectra.
 
-**Definition.** Walk corpora and skip-gram embeddings (DeepWalk).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: DeepWalk is documented-only in this survey; listed in its documentation. <a href="#why-walk_embeddings-deepwalk">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: DeepWalk was never run here; only its documentation was read. <a href="#why-walk_embeddings-deepwalk">details</a></td><td></td><td>documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-walk_embeddings-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. DeepWalk (version not recorded) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
+- <a id="why-walk_embeddings-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of DeepWalk was read. Listed in: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
 
 **Tools cited:** [tool_deepwalk](../../references.html#tool_deepwalk)
 
@@ -42,15 +42,15 @@ Measure id: `walk_embeddings`. Original family: Matrices and spectra.
 
 Measure id: `cat_adjlist_input`. Original family: Graph theory and combinatorics.
 
-**Definition.** Adjlist input.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: DeepWalk is documented-only in this survey; listed in its documentation. <a href="#why-cat_adjlist_input-deepwalk">details</a></td><td><code>adjlist input</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: DeepWalk was never run here; only its documentation was read. <a href="#why-cat_adjlist_input-deepwalk">details</a></td><td><code>adjlist input</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_adjlist_input-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. DeepWalk (version not recorded) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
+- <a id="why-cat_adjlist_input-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of DeepWalk was read. Listed in: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
 
 **Tools cited:** [tool_deepwalk](../../references.html#tool_deepwalk)
 
@@ -58,15 +58,15 @@ Measure id: `cat_adjlist_input`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_deepwalk`. Original family: Paths and distances.
 
-**Definition.** Deepwalk.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: DeepWalk is documented-only in this survey; listed in its documentation. <a href="#why-cat_deepwalk-deepwalk">details</a></td><td><code>deepwalk</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: DeepWalk was never run here; only its documentation was read. <a href="#why-cat_deepwalk-deepwalk">details</a></td><td><code>deepwalk</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_deepwalk-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. DeepWalk (version not recorded) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
+- <a id="why-cat_deepwalk-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of DeepWalk was read. Listed in: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
 
 **Tools cited:** [tool_deepwalk](../../references.html#tool_deepwalk)
 
@@ -74,15 +74,15 @@ Measure id: `cat_deepwalk`. Original family: Paths and distances.
 
 Measure id: `cat_edgelist_input`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edgelist input.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: DeepWalk is documented-only in this survey; listed in its documentation. <a href="#why-cat_edgelist_input-deepwalk">details</a></td><td><code>edgelist input</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: DeepWalk was never run here; only its documentation was read. <a href="#why-cat_edgelist_input-deepwalk">details</a></td><td><code>edgelist input</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_edgelist_input-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. DeepWalk (version not recorded) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
+- <a id="why-cat_edgelist_input-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of DeepWalk was read. Listed in: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
 
 **Tools cited:** [tool_deepwalk](../../references.html#tool_deepwalk)
 
@@ -90,15 +90,15 @@ Measure id: `cat_edgelist_input`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_input_mat`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mat input.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: DeepWalk is documented-only in this survey; listed in its documentation. <a href="#why-cat_input_mat-deepwalk">details</a></td><td><code>mat input</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: DeepWalk was never run here; only its documentation was read. <a href="#why-cat_input_mat-deepwalk">details</a></td><td><code>mat input</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_input_mat-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. DeepWalk (version not recorded) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
+- <a id="why-cat_input_mat-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of DeepWalk was read. Listed in: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
 
 **Tools cited:** [tool_deepwalk](../../references.html#tool_deepwalk)
 
@@ -106,15 +106,15 @@ Measure id: `cat_input_mat`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_corpus_random_walk`. Original family: Graph theory and combinatorics.
 
-**Definition.** Random walk corpus.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: DeepWalk is documented-only in this survey; listed in its documentation. <a href="#why-cat_corpus_random_walk-deepwalk">details</a></td><td><code>random walk corpus</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: DeepWalk was never run here; only its documentation was read. <a href="#why-cat_corpus_random_walk-deepwalk">details</a></td><td><code>random walk corpus</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_corpus_random_walk-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. DeepWalk (version not recorded) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
+- <a id="why-cat_corpus_random_walk-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of DeepWalk was read. Listed in: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
 
 **Tools cited:** [tool_deepwalk](../../references.html#tool_deepwalk)
 
@@ -122,15 +122,15 @@ Measure id: `cat_corpus_random_walk`. Original family: Graph theory and combinat
 
 Measure id: `cat_embedding_gram_skip`. Original family: Layout.
 
-**Definition.** Skip-gram embedding.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: DeepWalk is documented-only in this survey; listed in its documentation. <a href="#why-cat_embedding_gram_skip-deepwalk">details</a></td><td><code>skip-gram embedding</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: DeepWalk was never run here; only its documentation was read. <a href="#why-cat_embedding_gram_skip-deepwalk">details</a></td><td><code>skip-gram embedding</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_embedding_gram_skip-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. DeepWalk (version not recorded) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
+- <a id="why-cat_embedding_gram_skip-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of DeepWalk was read. Listed in: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
 
 **Tools cited:** [tool_deepwalk](../../references.html#tool_deepwalk)
 
@@ -138,15 +138,15 @@ Measure id: `cat_embedding_gram_skip`. Original family: Layout.
 
 Measure id: `cat_output_word2vec`. Original family: Graph theory and combinatorics.
 
-**Definition.** Word2vec output.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: DeepWalk is documented-only in this survey; listed in its documentation. <a href="#why-cat_output_word2vec-deepwalk">details</a></td><td><code>word2vec output</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/deepwalk.html">DeepWalk</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: DeepWalk was never run here; only its documentation was read. <a href="#why-cat_output_word2vec-deepwalk">details</a></td><td><code>word2vec output</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_output_word2vec-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. DeepWalk (version not recorded) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
+- <a id="why-cat_output_word2vec-deepwalk"></a>**[DeepWalk](../../tools/deepwalk.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of DeepWalk was read. Listed in: DeepWalk README (phanein/deepwalk): the command-line tool and its stages.
 
 **Tools cited:** [tool_deepwalk](../../references.html#tool_deepwalk)
 {% endraw %}

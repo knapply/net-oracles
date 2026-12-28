@@ -1,17 +1,17 @@
 # Reach, proximity prestige, edge betweenness, information centrality,
 # bridging, Burt's hierarchy, eigenvector centralization, regular and
 # automorphic equivalence, blockmodels, classical scaling, and geospatial
-# networks. Format: see ../README.md.
+# networks. Format: see ../../README.md.
 #
 # Undefined values (NaN), including an undefined density inside a block
 # density row, are written as nan by every oracle (reference format 2:
 # ../../README.md, "Reference files").
-# Proximity prestige runs through the `closeness` runner of the candidate's
+# Proximity prestige runs through the `closeness` runner of a candidate's
 # adapter; the measure is never NaN.
 #
 # The fixtures carry no partitions or coordinates, so the oracles and the
 # runner derive them from the fixture by shared rules (see the docstring of
-# the candidate's adapter):
+# a candidate's adapter):
 #   partition: mod3 | mod2   node v is in block v %% 3 (or v %% 2)
 #   crs: lonlat | planar     hashed longitude/latitude, or planar x, y
 #   classical scaling        hop distances on the undirected simple reading,
@@ -43,7 +43,7 @@ reach_2_in:
     definition:
       call: "nodes at exact distance <= 2 from the node, over reversed arcs"
     networkx:
-      call: "single_source_shortest_path_length on G.reverse(), cutoff = 2"
+      call: "len(nx.single_source_shortest_path_length(G.reverse(), v, cutoff = 2)) - 1"
     igraph:
       call: "igraph::ego_size(g, order = 2, mode = 'in') - 1"
 
@@ -55,7 +55,7 @@ reach_2_all:
     definition:
       call: "nodes within 2 steps with direction ignored"
     networkx:
-      call: "single_source_shortest_path_length on G.to_undirected(), cutoff = 2"
+      call: "len(nx.single_source_shortest_path_length(G.to_undirected(), v, cutoff = 2)) - 1"
     igraph:
       call: "igraph::ego_size(g, order = 2, mode = 'all') - 1"
 
@@ -80,7 +80,7 @@ reach_2_normalized:
     definition:
       call: "reach / (n - 1); undefined for one node"
     igraph:
-      call: "(igraph::ego_size(g, order = 2, mode = 'out') - 1) / (n - 1); undefined for one node"
+      call: "igraph::degree(igraph::connect(igraph::simplify(g), 2, mode = 'out'), mode = 'out', normalized = TRUE): the nodes joined within two steps, each degree over n - 1; undefined for one node"
 
 reach_weighted:
   params: {fn: reach, k: 3, mode: out, weighted: true}
@@ -122,7 +122,10 @@ reach_weighted_strength:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
-      call: "Dijkstra lengths with edge length 1/weight, <= 1.5"
+      call: >-
+        Dijkstra lengths with edge length 1/weight, <= 1.5; an edge of
+        weight 0 is left out of the graph NetworkX is given (length 1/0: on
+        no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -142,17 +145,15 @@ proximity_prestige:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "(|I_i| / (n - 1)) / (mean exact distance from the influence domain I_i), Lin (1976); 0 for an empty domain"
+      call: >-
+        (|I_i| / (n - 1)) / (mean exact distance from the influence domain I_i), Lin (1976); 0 for
+        an empty domain: its share of the others is 0. The mean distance is 0 / 0 there, and on one
+        node the share is too; 0 is the convention NetworkX, NetworKit and rustworkx share, and it is
+        not attributed to the paper
     networkx:
       call: "nx.closeness_centrality(G) (paths to the node, wf_improved = True)"
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)"
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
     rustworkx:
       call: "rx.closeness_centrality(G, wf_improved = True)"
 
@@ -161,49 +162,50 @@ proximity_prestige_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: -1
   oracles:
     definition:
-      call: "proximity prestige on exact weighted distances"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      call: "proximity prestige on exact weighted distances; 0 for an empty domain, as proximity_prestige"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
     networkx:
       call: "nx.closeness_centrality(G, distance = 'weight')"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
     networkit:
       call: "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
 
 # ---- Edge betweenness -----------------------------------------------------
 
@@ -216,13 +218,13 @@ edge_betweenness:
       call: "sum over pairs of sigma_su sigma_vt / sigma_st for arcs (u, v) on shortest paths, exact arithmetic"
     networkx:
       call: "nx.edge_betweenness_centrality(MultiGraph/MultiDiGraph, normalized = False)"
+      expect: [{same_as: definition/edge_betweenness_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
-        NetworkX counts shortest paths per neighbour, not per parallel edge,
-        and then credits every parallel edge with the whole amount, so the
-        values of parallel edges add up to more than the paths they carry.
-        This candidate (like the exact-arithmetic definition oracle) treats
-        parallel edges as distinct shortest paths that share the credit.
+        NetworkX counts shortest paths per neighbour, not per parallel edge, and then
+        credits every parallel edge with the whole amount, so the values of parallel edges
+        add up to more than the paths they carry. The definition oracle (in exact
+        arithmetic) treats parallel edges as distinct shortest paths that share the credit.
     igraph:
       call: "igraph::edge_betweenness(g, directed, weights = NA)"
     rustworkx:
@@ -234,6 +236,9 @@ edge_betweenness:
         NetworKit numbers edges in its own adjacency order, so the oracle maps
         its scores back by endpoints, which parallel edges leave ambiguous;
         loops are not mapped either.
+    graphtool:
+      call: >-
+        gt.betweenness(g, norm = False)[1], by edge index (fixture order) (graphtool_core_oracle.py)
 
 edge_betweenness_normalized:
   params: {fn: edge_betweenness, weighted: false, normalized: true}
@@ -242,16 +247,23 @@ edge_betweenness_normalized:
   oracles:
     definition:
       call: "edge betweenness / (n (n - 1)), or / (n (n - 1) / 2) if undirected; undefined for n < 2"
-      differs_when: [one_node]
-      reason: >-
-        One node: no pair to normalize by ((n - 1)(n - 2) = 0); the candidate
-        reports NaN for a loop's value, the definition oracle writes none.
     networkx:
       call: "nx.edge_betweenness_centrality(G, normalized = True)"
+      expect: [{same_as: definition/edge_betweenness_normalized_as_networkx}]
       differs_when: [multi_edges]
       reason: "As for edge_betweenness: NetworkX over-credits parallel edges."
-      undefined_reason: "NetworkX leaves a one-node graph's values unscaled (0) where the candidate reports NaN."
+      undefined_reason: >-
+        NetworkX leaves a one-node graph's values unscaled (0), where the normalized value
+        is 0 / 0.
       undefined_when: [one_node]
+    graphtool:
+      call: >-
+        gt.betweenness(g, norm = True)[1], by edge index (fixture order) (graphtool_core_oracle.py)
+      expect: [{values: [0]}]
+      witness: [ord_bellman_ford--networkx--a080d729]
+      differs_when: [one_node]
+      reason: >-
+        One node has no pair of ends, so the share of them is 0 / 0: no value. graph-tool writes 0 for each loop.
 
 edge_betweenness_weighted:
   params: {fn: edge_betweenness, weighted: true, normalized: false}
@@ -261,52 +273,56 @@ edge_betweenness_weighted:
   oracles:
     definition:
       call: "as edge_betweenness with exact rational weighted path lengths"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_cycle]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        A shortest path visits no node twice (a convention of this catalogue: the sources take
+        lengths above 0, or none), so wherever there is a distance the paths are finitely many, and
+        they are listed one by one where a length is 0 or below. On state_migration (254 arcs of
+        length 0 among 52 nodes) they are more than can be listed (2 million steps), so no value is
+        written. The tag negative_cycle is computed from the network: a walk can go round a cycle of
+        negative length, on an undirected network along a tie below 0 and back (836 of
+        senate_month's 2,791), and then no walk is shortest and there is no distance. A length below
+        0 on no such cycle leaves every distance defined: bea_use71 (one arc of -156, 118 of length
+        0) has its value.
     networkx:
       differs_when: [multi_edges]
       reason: >-
-        NetworkX counts one shortest path per neighbour pair, so parallel edges of equal weight
-        do not multiply the path count; the candidate, igraph and NetworKit count each edge as a
-        path (checked: 0->1 twice, 1->2, 0->3, 3->2, all weights 1, gives 2/3 and 1/3 for nodes
-        1 and 3 in the candidate, 1/2 and 1/2 in NetworkX).
+        NetworkX counts one shortest path per neighbour pair, so parallel edges of equal
+        weight do not multiply the path count; the definition, igraph and NetworKit count
+        each edge as a path (checked: 0->1 twice, 1->2, 0->3, 3->2, all weights 1, gives 2/3
+        and 1/3 for nodes 1 and 3 by the definition, 1/2 and 1/2 in NetworkX).
       call: "nx.edge_betweenness_centrality(G, weight = 'weight', normalized = False)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        NetworkX's documentation asks for lengths above 0 ("the edge weights must be greater than
+        zero"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156
+        on no negative cycle, where the definition has a value, and NetworkX returns another one
+        without a warning. The tag negative_weights declares it on every input with a length below
+        0. On senate_month and state_migration the definition writes no value (see there).
     igraph:
       call: "igraph::edge_betweenness(g, directed, weights = E(g)$weight)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        igraph takes lengths above 0 only, as its documentation says, and refuses others ('Weight
+        vector must be positive'): a limitation on bea_use71 (one arc of -156, 118 of length 0),
+        where the definition has a value. The tag negative_weights declares it on every input with a
+        length below 0. On senate_month and state_migration the definition writes no value (see
+        there).
+    graphtool:
+      call: >-
+        gt.betweenness(g, weight = g.ep.weight, norm = False)[1], by edge index
+        (graphtool_core_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: >-
+        graph-tool refuses lengths below 0 ('edge weights must be non-negative'), a limitation on
+        bea_use71, where the definition has a value. With a length of 0 it does not count the
+        shortest paths of the definition, which visit no node twice (on the fuzz run's graphs it
+        gives 1387.75 against 1388.5 on one edge): the tag zero_weights. On senate_month and
+        state_migration the definition writes no value (see there).
 edge_betweenness_weighted_strength:
   params: {fn: edge_betweenness, weighted: true, weights_as: strength, normalized: false}
   applies_to: any
@@ -318,38 +334,62 @@ edge_betweenness_weighted_strength:
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0.
     networkx:
-      call: "nx.edge_betweenness_centrality(G, weight = 'weight') with weight = 1/strength"
+      call: >-
+        nx.edge_betweenness_centrality(G, weight = 'weight') with weight =
+        1/strength; an edge of weight 0 is left out of the graph NetworkX is
+        given (length 1/0: on no path), and the script writes 0 for it
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
-      differs_when: [integer_weights]
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0.
+      expect: [{same_as: definition/edge_betweenness_weighted_strength_as_networkx}]
+      differs_when: [integer_weights, multi_edges]
       reason: >-
         Reciprocals of whole-number weights often give path lengths that tie
         exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating
         point. NetworkX compares lengths exactly and drops one of the tied
-        paths; this candidate (like igraph) compares with a relative tolerance
-        and agrees with the exact-arithmetic definition oracle.
+        paths; igraph compares with a relative tolerance and agrees with
+        the definition oracle, which works in exact arithmetic.
+        Of parallel edges NetworkX keeps one arc, the shortest, so two of the same length are one
+        path, where the definition counts two.
     igraph:
-      call: "igraph::edge_betweenness(g, directed, weights = 1 / E(g)$weight)"
+      call: "igraph::edge_betweenness(g, directed, weights = 1 / E(g)$weight), without the ties of weight 0 (infinitely long), whose value is 0"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month: negative weights read as strengths give negative lengths 1
-        / w; the betweenness, closeness and harmonic measures need strictly positive lengths
-        (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
-        the same on every input with a negative weight (both small networks that have one are
-        listed), so the real networks of the sized tier are covered too.
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector
+        must be positive').
+    graphtool:
+      call: >-
+        gt.betweenness(g without weight-0 edges, weight = 1 / w, norm = False)[1]
+        (graphtool_core_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A weight read as a strength has the length 1 / w, which rests on a stronger tie being a
+        shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have
+        weights below 0, which are no strengths and have no such length. The tag negative_weights
+        declares it on every input with a weight below 0. graph-tool refuses the lengths ('edge
+        weights must be non-negative').
+      expect: [{same_as: definition/edge_betweenness_weighted_strength_as_graphtool}]
+      differs_on: [real_small_osm_village, weighted_dir, weighted_und]
+      reason: >-
+        Lengths 1 / w of whole-number weights tie exactly in exact arithmetic (1/3 + 1/6 = 1/2) but
+        not always in floating point; graph-tool, like NetworkX (which it matches on these three),
+        compares path lengths exactly and drops one of the tied paths. Checked: given the integer
+        lengths L / w (L the least common multiple of the weights; betweenness does not change under
+        scaling), graph-tool reproduces the definition oracle on all three (to 6e-14).
 
 # ---- Information centrality -------------------------------------------------
 
@@ -368,30 +408,39 @@ information_centrality:
       undefined_reason: "NetworkX refuses graphs that are not connected (an isolate disconnects them) and a one-node graph."
     sna:
       call: "sna::infocent(m, gmode, cmode = 'weak')"
-      undefined_on: [empty, single_node, two_triangles_isolate]
-      undefined_reason: "sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate."
-      differs_when: [disconnected, loops, multi_edges]
+      undefined_on: [empty, single_node, two_triangles_isolate, real_small_go_slim, twomode_split]
+      undefined_reason: >-
+        sna::infocent() fails on networks with no ties. With more than one component that has ties
+        (2 on two_triangles_isolate and on twomode_split, 12 on real_small_go_slim) its linear system is singular, and
+        what comes back depends on the processor: on two_triangles_isolate one OpenBLAS kernel stops
+        with 'Lapack routine dgesv: system is exactly singular: U[6,6] = 0' and another returns
+        rounding residue, -4.8e-16 for the six triangle nodes; on real_small_go_slim every value is
+        0 or within 6e-15 of it. The script declines there.
+      differs_when: [disconnected]
       reason: >-
-        On networks with more than one component sna's results differ from
-        Stephenson and Zelen's formula as evaluated exactly by the
-        definition oracle, which agrees with this candidate. sna reads the
-        network as an adjacency matrix, so parallel edges collapse to one
-        tie, while this candidate counts each edge.
+        sna solves on the nodes that have a tie and divides the last term of the formula by the number
+        of all nodes, isolates included, as its help page says (F473); the definition divides by the
+        nodes that have a tie. That formula gives sna's values on gnp_und_sparse, multi_loops_und and
+        borders_africa to 2.3e-16.
     netrankr:
-      call: "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')"
+      call: >-
+        n * aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum'): netrankr gives
+        1 over the sum of the resistance distances, the factor n is our script's
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple and
+        netrankr reads the network as undirected and unweighted and
         has no value for a single node; its resistance distance
         (type = "dist_resist") is defined only for
         connected graphs and raises an error otherwise.
 
 information_centrality_weighted:
+  non_numbers: [nan]
   params: {fn: information_centrality, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  scaled: 1
   conditioned: closeness  # fuzz.md, Conditioned tolerances: L + J's conditioning (as cx_cfc_weighted)
   oracles:
     definition:
@@ -405,8 +454,8 @@ information_centrality_weighted:
         NetworkX 3.7 stops on an exactly singular factor. Where it is invertible the numbers
         leave the measure's range: on senate_month NetworkX and sna agree to 1.1e-11 on values
         from -23.9 to 78.2, negative at 36 of the 130 nodes, where a sum of resistances gives a
-        positive value at every node. Fuzz case flow_betweenness_capacity--any--7b8c3f64
-        (the graph of cx_cfc_weighted's reason): node 3's resistances sum to 0 exactly, so its
+        positive value at every node. On a 6-node graph
+        (that of cx_cfc_weighted's reason): node 3's resistances sum to 0 exactly, so its
         value is 1 / 0, which double precision gives as 9.0e15, and node 4's is -2.5.
     networkx:
       call: "n * nx.information_centrality(Graph, weight = 'weight') with summed weights"
@@ -414,16 +463,24 @@ information_centrality_weighted:
       undefined_reason: "NetworkX refuses graphs that are not connected. Negative weights: as for the definition."
     sna:
       call: "sna::infocent(valued matrix, gmode, cmode = 'weak')"
+      expect: [{same_as: definition/information_centrality_weighted_as_sna}]
+      undefined_on: [twomode_split]
       undefined_when: [negative_weights]
-      undefined_reason: "Negative weights: as for the definition."
+      undefined_reason: >-
+        Negative weights: as for the definition. twomode_split has two components with ties, and the
+        script declines there as for information_centrality.
       differs_when: [directed, disconnected]
       reason: >-
-        For valued directed networks sna symmetrizes the tie values
-        differently from this candidate, and on disconnected networks its matrix
-        is singular (sna's known behaviour on singular inputs); on connected
-        undirected valued networks the two agree, and the definition oracle
-        agrees with this candidate throughout.
-
+        On a directed network sna::infocent symmetrizes first (cmode = "weak"), and unless the
+        matrix of values is symmetric already the result is the 0/1 matrix of the pairs joined by a tie of
+        non-zero weight: the tie values are lost, and its scores are Stephenson and Zelen's for the
+        unweighted network. That reading gives sna's values on weighted_dir, real_weights_dir, osm_village
+        and state_migration to 3e-15 (on the first three the entry information_centrality; state_migration
+        has 254 arcs of weight 0, which make no tie).
+        Isolates: sna solves on the nodes that have a tie and divides the last term of the formula by the
+        number of all nodes (F473), so an isolate changes the others' scores (24/7 in place of 4 for the ends of one
+        tie of weight 2 beside an isolate). More than one component with ties: its matrix is singular and
+        its scores are rounding. On connected undirected valued networks the two agree.
 # ---- Bridging and hierarchy ------------------------------------------------
 
 bridging_coefficient:
@@ -444,9 +501,10 @@ bridging_centrality:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "exact unnormalized betweenness times the bridging coefficient"
+      call: "exact unnormalized betweenness times the bridging coefficient; no value for a node without a contact (0 / 0)"
     networkx:
       call: "nx.betweenness_centrality(simple G, normalized = False) times the NetworkX bridging coefficient"
+      expect: [{same_as: definition/bridging_centrality_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX counts a pair of adjacent nodes once however many parallel
@@ -461,7 +519,7 @@ hierarchy:
     definition:
       call: "Coleman-Theil index of Burt's c_ij = (p_ij + sum_q p_iq p_qj)^2 over contacts, exact before the logarithms; NaN for < 2 contacts"
     networkx:
-      call: "Coleman-Theil index of nx.local_constraint(G, i, j) over the contacts j of i, on the simple graph (loops dropped); NaN for < 2 contacts"
+      call: "scipy.stats.entropy(c, equal shares, base = k) of the k values c = nx.local_constraint(G, i, j) over the contacts j of i, on the simple graph (loops dropped): Theil's index over its largest value; NaN for < 2 contacts"
 hierarchy_weighted:
   non_numbers: [nan]
   params: {fn: hierarchy, weighted: true}
@@ -472,43 +530,61 @@ hierarchy_weighted:
     definition:
       call: "as hierarchy with z_ij = a_ij + a_ji from total edge weights"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. Burt's proportional tie
-        strength p_ij = z_ij / sum_q z_iq has a zero denominator in the definition itself:
-        4 of the 130 nodes have ties whose weights sum to exactly zero (and 33 more have a
-        negative total, so p is not a proportion). Their p enters the indirect term
-        p_iq p_qj of every neighbour's constraint, so the index is not defined on this
-        network; the definition oracle and NetworkX both raise ZeroDivisionError here.
+        Burt's proportional tie strength p_ij = z_ij / sum_q z_iq is the share of i's network
+        time and energy invested in j (Burt 1992, Structural Holes, chapter 2), so the tie
+        strengths z_ij = a_ij + a_ji are non-negative by definition; with a negative weight p is
+        no proportion and the index is not defined. A negative weight can make a tie total
+        zero or negative: senate_month (836 of its 2,791 edges negative) has 4 of its 130 nodes
+        whose ties sum to exactly zero (a zero denominator; the definition oracle and NetworkX
+        raise ZeroDivisionError) and 33 more with a negative total. The tag negative_weights
+        declares the same on every input with a negative weight (bea_use71's arc of weight -156
+        as well): deep fuzz of seed 20261228707 met s025_gnp_dense (3 nodes, arcs 0 -> 1 of 2
+        and 1 -> 0 of -2), where the pair's total is 0, so the definition oracle counts node 1
+        no contact of node 0 and gives nan (fewer than two contacts), while NetworkX keeps it as
+        a neighbour and returns 0.2780719051126378 from the signed sums, unchecked.
     networkx:
       call: "as hierarchy with nx.local_constraint(G, i, j, weight = 'weight') on total edge weights"
       differs_when: [zero_weights]
       reason: >-
-        Whether a neighbour joined only by ties of weight 0 is a contact is not fixed by Burt's
-        definition (its p_ij is 0). The candidate and the definition leave it out; the oracle
-        takes NetworkX's neighbours, which keep it (a constraint term of the indirect paths
-        alone). Leaving such neighbours out of NetworkX's own local_constraint reproduces the
-        definition to 5e-16 on bea_use71 and state_migration (118 and 254 arcs of weight 0),
-        and exactly on the fuzz graph s027_power_law of seed 20261214000 (node 2, 0.17927
-        against 0.33058 with the weight-0 arc 4 -> 2 kept).
+        Whether a neighbour joined only by ties of weight 0 is a contact is a choice (its
+        p_ij is 0). The definition leaves it out; the oracle takes
+        NetworkX's neighbours, which keep it (a constraint term of the indirect paths
+        alone). Leaving such neighbours out of NetworkX's own local_constraint reproduces
+        the definition to 5e-16 on bea_use71 and state_migration (118 and 254 arcs of weight
+        0), and exactly on the fuzz graph s027_power_law of seed 20261214000 (node 2,
+        0.17927 against 0.33058 with the weight-0 arc 4 -> 2 kept).
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. Burt's proportional tie
-        strength p_ij = z_ij / sum_q z_iq has a zero denominator in the definition itself:
-        4 of the 130 nodes have ties whose weights sum to exactly zero (and 33 more have a
-        negative total, so p is not a proportion). Their p enters the indirect term
-        p_iq p_qj of every neighbour's constraint, so the index is not defined on this
-        network; the definition oracle and NetworkX both raise ZeroDivisionError here.
+        Burt's proportional tie strength p_ij = z_ij / sum_q z_iq is the share of i's network
+        time and energy invested in j (Burt 1992, Structural Holes, chapter 2), so the tie
+        strengths z_ij = a_ij + a_ji are non-negative by definition; with a negative weight p is
+        no proportion and the index is not defined. A negative weight can make a tie total
+        zero or negative: senate_month (836 of its 2,791 edges negative) has 4 of its 130 nodes
+        whose ties sum to exactly zero (a zero denominator; the definition oracle and NetworkX
+        raise ZeroDivisionError) and 33 more with a negative total. The tag negative_weights
+        declares the same on every input with a negative weight (bea_use71's arc of weight -156
+        as well): deep fuzz of seed 20261228707 met s025_gnp_dense (3 nodes, arcs 0 -> 1 of 2
+        and 1 -> 0 of -2), where the pair's total is 0, so the definition oracle counts node 1
+        no contact of node 0 and gives nan (fewer than two contacts), while NetworkX keeps it as
+        a neighbour and returns 0.2780719051126378 from the signed sums, unchecked.
 
 # ---- Eigenvector centralization ----------------------------------------------
 
 centralization_eigenvector:
   non_numbers: [nan]
   params: {fn: centralization_eigenvector, normalized: true}
+  uniqueness: eigenvector
   applies_to: any
+  # on a regular network the value is 0 and each side gives the rounding of its vector, which the gap of the leading
+  # eigenvalue sizes (fuzz.md, conditioned tolerances)
+  conditioned: eigenvector_centralization
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "sum(max - c_i) / (n - 2) with c the leading eigenvector of A + A^T (loops twice) scaled to max 1, by numpy's eigh"
+      call: "sum(max - c_i) / (n - 2) with c the leading eigenvector of A + A^T (loops twice) scaled to max 1, by numpy's eigh, an element below 1e-13 taken for 0 (it moves the value by less than 1e-12); the divisor n - 2 is Freeman's (1979) general form, the largest such sum of any network of n nodes without loops: with x the vector and x_v = 1 its largest entry, the leading eigenvalue is at least the largest entry of the matrix and is the sum of v's row weighted by x, so the other entries add up to at least 1 (one edge with four isolated nodes attains it, the star on six nodes has 0.691; a loop alone passes it); nan without edges (the zero matrix has no leading eigenvector) and below three nodes"
       undefined_on: [two_triangles_isolate]
       undefined_reason: "The leading eigenvalue is not simple (two identical components), so the eigenvector, and the centralization, is not determined by the network."
     igraph:
@@ -519,12 +595,31 @@ centralization_eigenvector:
         the next 0; the two triangles are identical components, gap 0), so the principal
         eigenvector, and the centralization built from it, is not unique and depends on the
         starting vector.
-      differs_when: [disconnected, two_nodes]
+      differs_when: [disconnected, two_nodes, edgeless]
       reason: >-
-        On a disconnected graph the leading eigenvalue need not be simple, so
-        the eigenvector (and its centralization) depends on the eigensolver's
-        start; on two nodes the theoretical maximum (n - 2) is 0, so igraph
-        divides by zero (inf) where the candidate reports undefined.
+        On a disconnected graph the leading eigenvalue need not be simple, so the
+        eigenvector (and its centralization) depends on the eigensolver's start; on two
+        nodes the theoretical maximum (n - 2) is 0, so igraph divides by zero (inf) where
+        the value is undefined.
+        Without edges igraph gives every node the same score and returns 0, where there are no
+        scores to compare.
+    graphtool:
+      call: "sum(max - x) / (n - 2) with x of graph_tool.centrality.eigenvector(g, epsilon = 1e-15), g read without directions, signed to a positive sum and scaled to maximum 1"
+      undefined_on: [two_triangles_isolate]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the matrix is zero and has no leading eigenvector (0/0). Where two components share the
+        leading eigenvalue (compared component by component with the tool) the eigenvector is not
+        unique, as in the definition.
+    sna:
+      call: "sna::centralization(m, scores, mode = 'graph', diag = TRUE), scores being sna::evcent(m, gmode = 'graph', diag = TRUE, use.eigen = TRUE) over its largest, with the theoretical maximum n - 2; m holds the numbers of ties of each pair without directions, a self-loop twice (r_roles.R)"
+      undefined_on: [two_triangles_isolate]
+      undefined_when: [edgeless, one_node, two_nodes]
+      undefined_reason: >-
+        Without ties the matrix is zero and has no leading eigenvector (0/0); on two_triangles_isolate the
+        leading eigenvalue is not simple, as in the definition. The theoretical maximum n - 2 that the script
+        hands sna is 0 on two nodes and below 0 on one, so there is nothing to divide by and the script does
+        not call the function there.
 
 # ---- Regular and automorphic equivalence --------------------------------------
 
@@ -535,7 +630,14 @@ regular_equivalence:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "greatest relation satisfying White-Reitz regularity on (a_ik, a_ki) tie types, by deleting violating pairs"
+      call: "the coarsest partition in which equivalent nodes have the same types of tie (sent, received, both) to every class: regular equivalence on tie types, what CATREGE computes (Borgatti and Everett 1993), by deleting violating pairs; finer than the maximal regular equivalence of White and Reitz (1983) where a mutual tie has no one-way counterpart"
+      note: >-
+        Not White and Reitz's maximal regular equivalence, which asks only that equivalent
+        nodes send ties to, and receive ties from, equivalent nodes: on the mutual pair 0 <-> 1
+        with the cycle 2 -> 3 -> 4 -> 2 every node has an in- and an out-neighbour, so the maximal
+        regular equivalence is one class, while the tie types (both, against sent or received)
+        split the pair from the cycle: classes (0, 0, 1, 1, 1). The entry is the tie-type
+        (multiplex) regular equivalence; on undirected networks the two coincide.
     sna:
       call: "classes at distance 0 in sna::redist(m, method = 'catrege')"
       undefined_on: [single_node]
@@ -575,25 +677,23 @@ automorphic_equivalence:
     definition:
       call: "orbits found by trying every permutation of the nodes (networks of at most 8 nodes)"
       undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                     gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-                     multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_weights_dir, real_weights_und,
-                     southern_women, twomode_random, twomode_weighted, uniform_weights,
-                     weighted_dir, weighted_und]
+        gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, path10,
+        twomode_split, real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
       undefined_reason: "Enumerating every permutation is feasible only for networks of at most 8 nodes; larger fixtures are covered by the property tests (orbits refine regular equivalence and are refined by structural equivalence)."
     nauty:
       call: 'pynauty.autgrp(Graph).orbits (nauty 2.8.8): orbit of the automorphism group'
       undefined_on: [real_small_glottolog_chibchan]
       undefined_reason: >-
-        nauty graphs are simple: parallel edges (edge multiplicities, which the candidate
-        and the definition oracle respect) cannot be represented. glottolog_chibchan: a tree
-        whose nodes have many leaf children (59 nodes), so its automorphism group is the
-        product of the factorials of the numbers of interchangeable leaves, far too large to
-        enumerate. pynauty's search with the exact group order (sympy) or the canonical
-        labelling did not finish within 30 s in a measured run, so it is not computed here.
+        nauty graphs are simple: parallel edges (edge multiplicities, which the definition
+        oracle respects) cannot be represented. glottolog_chibchan: a tree whose nodes have
+        many leaf children (59 nodes), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's searches (autgrp, certificate) did
+        not finish within 30 s in a measured run, so it is not computed here.
       undefined_when:
       - multi_edges
     pyigraph:
@@ -608,11 +708,13 @@ block_density:
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "ties / pairs per ordered pair of blocks, diagonal excluded, exact arithmetic; one row per block, -1 where no pairs"
+      call: "ties / pairs per ordered pair of blocks, diagonal excluded, exact arithmetic; one row per block, NaN where a pair of blocks has no node pairs"
     sna:
       call: "sna::blockmodel(m, v %% 3, block.content = 'density')$block.model"
-      undefined_on: [pair, single_node]
-      undefined_reason: "sna::blockmodel() needs at least three nodes to form the mod-3 blocks it is given here (the partition has fewer than three blocks and sna indexes them by number)."
+      undefined_on: [single_node]
+      undefined_reason: >-
+        sna::blockmodel() fails on a single node: the mod-3 partition has one block and sna indexes
+        the blocks by number.
     blockmodeling:
       call: "blockmodeling::funByBlocks(m, clu = v %% 3 + 1, ignore.diag = TRUE, FUN = 'mean')"
       undefined_on: [single_node]
@@ -637,6 +739,7 @@ block_density_loops:
         is no pair.
 
 block_density_weighted:
+  non_numbers: [nan]
   params: {fn: block_density, partition: mod3, weighted: true, loops: false}
   applies_to: any
   requires_weights: true
@@ -676,40 +779,52 @@ block_fit:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "overall density and the squared Pearson correlation of ties with their block's density over off-diagonal pairs, exact arithmetic"
+      call: "overall density and the squared Pearson correlation of ties with their block's density over off-diagonal pairs, exact arithmetic; no fit where the ties or the densities do not vary (0 / 0), neither value without a pair"
     sna:
       call: "c(sna::gden(m, mode, diag = FALSE), stats::cor(x, y)^2): x the off-diagonal ties, y their block's density from sna::blockmodel(m, v %% 3, block.content = 'density')$block.model (r_roles.R)"
+      undefined_on: [single_node]
+      undefined_reason: The oracle script does not compute it on a network of one node, which has no off-diagonal pair.
+    stats:
+      call: "the density: the constant of stats::lm(tie ~ 1); the fit: summary(stats::lm(tie ~ block))$r.squared, block the pair of classes as a factor, over the off-diagonal ties (r_roles.R); no fit where the ties or the densities do not vary (0 / 0)"
       undefined_on: [single_node]
       undefined_reason: The oracle script does not compute it on a network of one node, which has no off-diagonal pair.
 
 # ---- Classical scaling -------------------------------------------------------------
 
+# The configuration is unique only up to a rotation or reflection, and where an eigenvalue repeats up to the
+# basis taken in its space, so no coordinate is compared: the runner checks what every right configuration has.
 classical_mds_points:
   params: {fn: classical_mds, k: 2, output: points}
+  conditioned: classical_scaling  # fuzz.md, Conditioned tolerances: an eigenvalue 0 comes back as rounding of the largest
   applies_to: any
-  tolerance: {rel: 1.0e-11, abs: 1.0e-14}
+  tolerance: {rel: 1.0e-10, abs: 1.0e-10}
+  object:
+    check: classical_scaling
+    lines: "one line per node, its coordinates in the two-dimensional configuration (one where a single eigenvalue is positive)"
   oracles:
     definition:
-      call: "eigenvectors of -1/2 J D^2 J by numpy's eigh, scaled by sqrt(eigenvalue), signs fixed so the first non-negligible coordinate is positive"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
-      undefined_reason: "The leading eigenvalues are not distinct (symmetric distance matrices), so the configuration is unique only up to a rotation; eigenvalues and fit are still compared."
-    stats:
-      call: "stats::cmdscale(d, k = 2, eig = TRUE)$points with the same sign rule"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
+      call: "the two largest eigenvalues of B = -1/2 J D^2 J (0 for one that is not positive), then 1, 0. Y is a classical scaling where Y'Y has these eigenvalues and B Y = Y (Y'Y) (Torgerson 1952; Gower 1966), which is what the runner computes from an answer (runner/objects.py classical_scaling); by Jacobi's rotations in extended precision (roles_definition_oracle.py)"
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
-        The leading eigenvalues of -1/2 J D^2 J are repeated (measured, numpy eigvalsh:
-        complete5_dir, complete6 and empty 0.5 four times; star8 2 four times; cycle7_dir
-        8.3753137451 twice, then 0.4096980661 twice; state_migration, a complete digraph read as
-        undirected, 0.5 fifty-one times), so the two-dimensional configuration is
-        unique only up to a rotation of the eigenspace, and the basis LAPACK returns depends on
-        its version.
-      differs_when: [symmetric_nodes, disconnected]
-      reason: >-
-        The configuration is unique only up to a rotation within an eigenspace
-        of the double-centred distances, and equal eigenvalues come with
-        symmetric positions (disconnected graphs: infinite distances, read as
-        the largest finite one); cmdscale and the candidate then pick different
-        bases.
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
+    stats:
+      call: "the same two checks of stats::cmdscale(d, k = 2, eig = TRUE)$points"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
+    pyigraph:
+      call: "the same two checks of Graph.Full(n).layout_mds(dist = igraph's distances, dim = 2)"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, two_cliques, cut_node_multi,
+        repeated_arc_dir, real_small_state_migration, star8]
+      undefined_reason: >-
+        An eigenvalue among the first three repeats there (cycle7_dir: the first two;
+        cut_node_multi and repeated_arc_dir: the second and the third; the others: four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
+        the script writes nothing.
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
 
 classical_mds_eigenvalues:
   params: {fn: classical_mds, k: 2, output: eigenvalues}
@@ -717,17 +832,24 @@ classical_mds_eigenvalues:
   tolerance: {rel: 1.0e-11, abs: 1.0e-12}
   oracles:
     definition:
-      call: "all eigenvalues of -1/2 J D^2 J in decreasing order (numpy eigh)"
+      call: "all eigenvalues of -1/2 J D^2 J in decreasing order, by Jacobi's rotations in extended precision (roles_definition_oracle.py)"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
     stats:
       call: "stats::cmdscale(d, k = 2, eig = TRUE)$eig"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
       tolerance: {rel: 1.0e-11, abs: 1.0e-10}
       note: >-
-        Eigenvalues that are zero in exact arithmetic (a distance matrix of
-        rank below n, as on a tree: 74 nodes, 73 edges, saved fuzz case)
-        come out as rounding residue of about eps times the largest
-        eigenvalue (1e-12 for the candidate, 6e-12 for LAPACK through R); the
-        absolute tolerance of 1e-10 for this tool covers that residue. The
-        nonzero eigenvalues agree to 1e-11 (relative).
+        Eigenvalues that are zero in exact arithmetic (a distance matrix of rank below n, as
+        on a tree: 74 nodes, 73 edges, saved fuzz case) come out as rounding residue of
+        about eps times the largest eigenvalue (6e-12 for LAPACK through R); the absolute
+        tolerance of 1e-10 for this tool covers that residue. The nonzero eigenvalues agree
+        to 1e-11 (relative).
 
 classical_mds_gof:
   params: {fn: classical_mds, k: 2, output: gof}
@@ -735,34 +857,56 @@ classical_mds_gof:
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "sum of the first two eigenvalues over sum |lambda| and over sum max(lambda, 0)"
+      call: "sum of the first two eigenvalues over sum |lambda| and over sum max(lambda, 0) (Mardia, Kent and Bibby 1979, section 14.4)"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
     stats:
       call: "stats::cmdscale(d, k = 2, eig = TRUE)$GOF"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
 
 classical_mds_stress:
   params: {fn: classical_mds, k: 2, output: stress}
+  conditioned: classical_scaling  # fuzz.md, Conditioned tolerances: 0 on a path, where a second axis of rounding adds to the distances
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Kruskal stress-1 of the two-dimensional configuration against D"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
-      undefined_reason: "Stress is compared only where the configuration is unique; with equal eigenvalues the rotation does not change it, but the oracle does not fix one."
+      call: "Kruskal's stress-1 of the two-dimensional configuration against D"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on: [complete5_dir, complete6, empty, two_cliques, cut_node_multi, repeated_arc_dir,
+        real_small_state_migration, star8]
+      undefined_reason: &mds_cut >-
+        The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (complete5_dir,
+        complete6 and empty 0.5 four times; star8 2 four times; two_cliques 5.6547 once, then 0.5
+        five times; cut_node_multi 7.0371 and repeated_arc_dir 3.5
+        once, then 0.5 twice; state_migration 0.5 fifty-one
+        times), so which part of its space is kept, and with it the stress, is not unique
+        (state_migration: 4.4488 and 4.3556 in two runs of R). cycle7_dir keeps the whole space
+        of its first eigenvalue (8.3753137451 twice), where the stress is unique.
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
     stats:
       call: "sqrt(sum((dist(X) - D)^2) / sum(dist(X)^2)) over the pairs, X the two-dimensional configuration of stats::cmdscale(D, k = 2)"
-      undefined_on: [complete5_dir, complete6, empty, real_small_state_migration, star8]
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on: [complete5_dir, complete6, empty, two_cliques, cut_node_multi, repeated_arc_dir,
+        real_small_state_migration, star8]
+      undefined_reason: *mds_cut
+    pyigraph:
+      call: "the same ratio for the points of Graph.Full(n).layout_mds(dist = igraph's distances, dim = 2)"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, two_cliques, cut_node_multi,
+        repeated_arc_dir, real_small_state_migration, star8]
       undefined_reason: >-
-        The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (measured,
-        numpy eigvalsh: complete5_dir, complete6 and empty 0.5 four times; star8 2 four times;
-        state_migration 0.5 fifty-one times), so which part of the eigenspace is kept, and with
-        it the stress, is not unique (state_migration: 4.4488 committed, 4.3556 in verify run
-        48779367813).
-        cycle7_dir keeps its whole two-dimensional eigenspace (8.3753137451 twice, then
-        0.4096980661), where the stress is unique and stays checked.
-      differs_when: [symmetric_nodes, disconnected]
-      reason: >-
-        as for classical_mds_points: with tied eigenvalues the two dimensions
-        kept are not unique, nor is the stress.
+        An eigenvalue among the first three repeats there (cycle7_dir: the first two;
+        cut_node_multi and repeated_arc_dir: the second and the third; the others: four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
+        the script writes nothing.
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
 
 # ---- Geospatial ----------------------------------------------------------------------
 
@@ -772,7 +916,7 @@ edge_lengths_lonlat:
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
   oracles:
     definition:
-      call: "great-circle distance by Vincenty's atan2 formula on a sphere of radius 6371008.7714 m (the candidate uses the haversine formula)"
+      call: "great-circle distance by Vincenty's atan2 formula on a sphere of radius 6371008.7714 m (the haversine formula gives the same distance)"
     s2:
       call: "s2::s2_distance(s2_geog_point(lon, lat) of the two endpoints, radius = 6371008.7714)"
 

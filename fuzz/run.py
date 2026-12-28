@@ -8,6 +8,7 @@ write collected for a fuzz pack (scripts/fuzzpack.py) and its triage
     python3 fuzz/run.py graphs OUT --seed S [...] [--cases]   # OUT/graphs/, OUT/graphs.json
     python3 fuzz/run.py groups                                # JSON list of job groups
     python3 fuzz/run.py scripts GROUP                         # the scripts of a group
+    python3 fuzz/run.py handed GROUP                          # what those scripts give their tools of parallel edges
     python3 fuzz/run.py oracles GROUP --graphs DIR --out DIR [--timeout S] [--jobs N]
     python3 fuzz/run.py local --seed S --out DIR [...]        # all groups in this machine
 
@@ -26,18 +27,21 @@ Oracles. A graph directory is written as a fixture directory
 NETORACLES_FIXTURES_DIR and NETORACLES_GOLDEN_DIR point each oracle script
 at it and at a scratch golden directory: nothing in the scripts is
 reimplemented. The scripts are those of the scheduled oracle job groups
-(scripts/oracle_jobs.py), restricted to the ones the fuzz runs (SELECT): the
-definition and NetworkX scripts of each area (except the areas listed in
-SKIP_AREAS, whose oracles are stochastic, need derived inputs a generated
-graph does not have, or are too slow per graph), the igraph (Python),
-NetworKit and rustworkx tool scripts, and the R scripts but R_SKIP.
+(scripts/oracle_jobs.py), all of them but those of LEFT_OUT, for every entry
+but those of ENTRIES_LEFT_OUT, on every graph but those above MAX_NODES;
+each of the three says why. The event streams, contact times, blocks and
+positions that some areas take beside the graph are functions of its edge
+list (harness/derived), so a random graph has them too.
 
 A script is written for the curated corpus and may stop on a generated
 graph (the null graph, negative weights, a division by zero), or take far
 longer on one graph than on the rest. So every script runs once per graph,
-on a fixture directory that holds that graph alone: a failure or a timeout
-(--timeout per graph) costs that graph only, and is recorded with the
-script's last lines of output. Graphs run from the smallest; a script stops
+on a fixture directory that holds that graph alone: a timeout (--timeout per
+graph) or the end of the script costs that graph only, and is recorded with the
+script's last lines of output; an error in one entry (harness/unit.py goes on
+to the next) costs that entry only, and is recorded with it. A cell the manifest
+declares undefined on the graph is not run (NETORACLES_SKIP_DECLARED): the triage
+reads no value there, and it can be the one that does not end. Graphs run from the smallest; a script stops
 starting new graphs once it has used --budget seconds, and the graphs left
 are recorded as timed out. Every
 script runs under an address-space limit (NETORACLES_FUZZ_MEM_MB, default
@@ -46,8 +50,9 @@ script runs under an address-space limit (NETORACLES_FUZZ_MEM_MB, default
 Output of `oracles`: OUT/values/<oracle>/<graph>/<entry>.csv (the golden
 layout; files over MAX_VALUE_BYTES are left out and counted), the VERSION
 file of each oracle, and OUT/status.json (per script: status, seconds,
-errors with the graph and the last lines of output, graphs timed out; and
-`broken`, the scripts that errored on every graph they ran). The exit status
+errors with the graph, the entry when it was one entry's, and the error or the last
+lines of output, graphs timed out; and `broken`, the scripts that errored on every
+graph they ran and wrote nothing). The exit status
 is 2 when a script is broken: its environment, not the graphs, is at fault.
 """
 from __future__ import annotations
@@ -66,6 +71,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -78,40 +84,101 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(HERE))
 
 from generators import FAMILIES, SMALL_ONLY, TIERS, FuzzGraph, draw  # noqa: E402
+from unit import CELL_DECLINED, CELL_ERROR, CELL_ERRORS, ORACLE_RE  # noqa: E402
 
-# Areas whose oracles are stochastic, need derived inputs that do not exist
-# for generated graphs (event streams, contact times, models), or are far too
-# slow to run per graph.
-SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena", "rewiring",
-              "models"}
-# Tool scripts (not named after an area) run on generated graphs; cdlib is the
-# second side of the partition comparisons (igraph the first).
-TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py"]
-R_SKIP = {"r_rem.R", "r_temporal.R", "r_ergm.R", "r_latentnet.R", "r_siena.R"}
+# What does not run, each with its reason: whole scripts here, single entries in ENTRIES_LEFT_OUT, graphs
+# above a size in MAX_NODES. Every other script of the oracle job groups runs, so a new one is in the lane
+# from the start and a skip is a line of these tables. fuzz.md lists them, with the entries that no random
+# graph reaches, from here (fuzz/not_reached.py); fuzz/tests/test_not_in_the_lane.py holds it to that.
+_CORPUS_INPUT = "reads committed inputs made for the corpus (harness/derived), not a graph"
+LEFT_OUT = {
+    "cpnet_oracle.py": "heuristics with random starts, each a one-sided bound on the optimum of its own criterion; "
+                       "no other tool gives that optimum on a graph too large to enumerate, so there is nothing "
+                       "for the bound to be wrong against",
+    "epidemics_eon_oracle.py": "stochastic simulation: means over thousands of runs, compared within a sampling error",
+    "generators_ext_rustworkx_oracle.py": _CORPUS_INPUT,
+    "io_formats_jgrapht_oracle.py": _CORPUS_INPUT,
+    "io_formats_networkit_oracle.py": _CORPUS_INPUT,
+    "io_formats_pyigraph_oracle.py": _CORPUS_INPUT,
+    "io_formats_scipy_oracle.py": _CORPUS_INPUT,
+    "layout_random_boost_oracle.py": "positions drawn at random from committed inputs, compared as a distribution",
+    "layout_random_rustworkx_oracle.py": "positions drawn at random from committed inputs, compared as a distribution",
+    "published_oracle.py": "values printed in papers for named networks",
+    "r_siena.R": "means of a simulated process (RSiena's simulated panel), within a sampling error",
+    "temporal_pathpy_oracle.py": "a probe, not a source: no entry lists pathpy",
+}
+# {script: {pattern of entry names: why no random graph is given to them}}.
+_FIT = "an estimate: the maximum of a likelihood need not exist on a random graph, and a fit then returns wherever it stopped"
+_SIM = "means of a simulation, within a sampling error"
+_ERGM_OUT = {"ergm_mple_*": _FIT, "ergm_fit_*": _FIT, "ergm_mcmle_*": _FIT + "; found by simulation", "ergm_sim_*": _SIM}
+_REM_OUT = {"rem_fit_*": _FIT}
+_REDRAWS = "redraws without an end on some graphs"
+ENTRIES_LEFT_OUT = {
+    "ergm_definition_oracle.py": {**_ERGM_OUT, "saom_sim_*": _SIM},
+    "r_ergm.R": {**_ERGM_OUT,
+                 "ergm_terms_valued_only": "ergm is the only side", "ergm_terms_operators": "ergm is the only side",
+                 "ergm_terms_tergm_undefined": "ergm is the only side"},
+    "rem_definition_oracle.py": _REM_OUT,
+    "r_rem.R": _REM_OUT,
+    "graphtool_oracle.py": {"epi_*": _SIM, "sbm_posterior*": "a sample of a posterior",
+                            "sbm_fit*": "the best of a random search, a bound on the optimum"},
+    "rewiring_networkx_oracle.py": {"reference_*": _REDRAWS, "small_world_*": "means of a random search",
+                                    "rich_club_normalized": "a mean over random rewirings"},
+}
+MAX_NODES: dict[str, tuple[int, str]] = {
+    "r_latentnet.R": (40, "every entry fits a position for each node before its likelihood is read: five entries take "
+                          "45 seconds on 27 nodes and three minutes on 72"),
+    "r_rem.R": (100, "remstats fills a table of every ordered pair of nodes at every event: 44 statistics take a minute "
+                     "on 81 nodes with 278 events and four minutes on 148 with 147"),
+    "rem_definition_oracle.py": (100, "remstats, the only tool it is compared with, gets no larger graph"),
+}
 MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000
 DEFAULTS = {"small": 2, "medium": 1, "large": 4}
 # Oracle job groups split into shards of at most this many scripts, one CI job each.
 SHARD = 8
 # Scripts whose per-graph work is long by design (permutation tests, model
-# fits) get this many times the --budget.
-BUDGET_SCALE = {"r_inference.R": 4, "r_blockmodeling.R": 2, "r_communities.R": 2}
+# fits) get this many times the --budget. communities_networkx_oracle.py: at a budget of 420 s
+# it left the nine largest of 268 graphs (seed 20270101333), Girvan-Newman on the dense ones took it.
+BUDGET_SCALE = {"r_inference.R": 4, "readings_definition_oracle.py": 2, "r_blockmodeling.R": 2, "r_communities.R": 2,
+                "communities_networkx_oracle.py": 2}
 # Per-graph time limit of scripts whose own limits allow more than --timeout:
 # r_inference.R gives each of its three lnam() fits up to 300 seconds, and
 # lnam alone takes 64 to 142 seconds on graphs of 7 to 11 nodes (sna 2.7.2,
 # one process, local), so at 180 seconds the run killed the script mid-graph
 # and lost every value it had written for that graph.
-TIMEOUT = {"r_inference.R": 960}
+# The readings script recomputes what the tools print, entry after entry, and is stopped
+# with every reading after the one it was at lost: a known key that names one of them
+# (`same_as`) then explains nothing. The densest graphs of seed 20270101333
+# (187 nodes and 29,957 arcs, 198 nodes and 19,503 edges) take 300 s each, 170 s of them
+# computing (one process of four on four cores, local); no cell may take more than 20 s.
+# The budget is process time added up over the --jobs, and it only stops further graphs from
+# being started: the largest come last and run to their end, so a group can last its budget
+# and then up to PARTS times this limit. Every start goes on where the last one stopped.
+# r_inference.R and r_css.R allow a fit 540 seconds on the fixtures; here it stays at 300.
+FIT_LIMIT = 300
+TIMEOUT = {"r_inference.R": 960, "readings_definition_oracle.py": 600}
 # Scripts that run a known-key case only when the case is about an entry of
 # their own manifest area. r_inference.R's lnam() runs to its 300-second limit
 # and fails on graphs of two or three nodes (sna 2.7.2 locally: 300 s for one
 # fit, 600 s for two), so the hundred-odd case graphs of other areas, run first,
 # used up its budget before it reached the cases of its own area.
-CASE_AREA = {"r_inference.R": "inference.yaml"}
+# The scripts of the areas that joined on 25 December 2026 (streams of events, contact times, block models,
+# exponential random graphs) likewise: no case of another area says anything about them. A name without .yaml
+# is a tool: the entries that list it.
+CASE_AREA = {"r_inference.R": "inference.yaml", "r_ergm.R": "ergm", "ergm_definition_oracle.py": "ergm.yaml",
+             "r_rem.R": "rem.yaml", "rem_definition_oracle.py": "rem.yaml",
+             "r_temporal.R": "temporal.yaml", "temporal_definition_oracle.py": "temporal.yaml",
+             "temporal_reticula_oracle.py": "temporal.yaml", "graphtool_oracle.py": "sbm.yaml",
+             "sbm_definition_oracle.py": "sbm.yaml", "r_latentnet.R": "latent_space.yaml",
+             "latent_definition_oracle.py": "latent_space.yaml"}
 
 
 def area_entries(area: str) -> set[str]:
     import yaml
+    if not area.endswith(".yaml"):
+        return {k for p in (HARNESS / "manifest").glob("*.yaml") for k, v in (yaml.safe_load(p.read_text()) or {}).items()
+                if isinstance(v, dict) and area in (v.get("oracles") or {})}
     return {k for k, v in (yaml.safe_load((HARNESS / "manifest" / area).read_text()) or {}).items()
             if isinstance(v, dict)}
 
@@ -122,7 +189,25 @@ def case_entries(graph: str) -> set[str]:
     if not f.exists():
         return set()
     c = json.loads(f.read_text())
-    return {c["entry"], *c.get("also", [])}
+    return {c["entry"], *c.get("also", [])} | witness_entries().get(graph[len("case-"):], set())
+
+
+_WITNESS: dict | None = None
+
+
+def witness_entries() -> dict[str, set[str]]:
+    """{case name: the entries whose oracle blocks name it as `witness`} (fuzz/triage.py
+    check_witnesses): a case graph is run for those entries too."""
+    global _WITNESS
+    if _WITNESS is None:
+        import yaml
+        _WITNESS = {}
+        for p in sorted((HARNESS / "manifest").glob("*.yaml")):
+            for k, v in (yaml.safe_load(p.read_text()) or {}).items():
+                for block in ((v.get("oracles") or {}) if isinstance(v, dict) else {}).values():
+                    for w in (block or {}).get("witness") or []:
+                        _WITNESS.setdefault(w, set()).add(k)
+    return _WITNESS
 
 
 def log(msg: str) -> None:
@@ -213,12 +298,39 @@ def write_graphs(out: Path, seed: int, small: int, medium: int, large: int, case
 # ----------------------------------------------------------------- scripts
 
 def selected(script: Path) -> bool:
-    name = script.name
-    if name.endswith(".R"):
-        return name.startswith("r_") and name not in R_SKIP
-    if name.endswith("_definition_oracle.py") or name.endswith("_networkx_oracle.py"):
-        return name.rsplit("_", 2)[0] not in SKIP_AREAS
-    return name in TOOL_SCRIPTS
+    return script.name not in LEFT_OUT
+
+
+def entries_left_out(script: str, entries) -> dict[str, str]:
+    """{entry: why} of the entries (names) the fuzz does not ask a script for."""
+    return {e: why for e in entries for pat, why in ENTRIES_LEFT_OUT.get(script, {}).items() if fnmatchcase(e, pat)}
+
+
+def manifest_entries() -> dict[str, dict]:
+    global _MANIFEST
+    if _MANIFEST is None:
+        import yaml
+        _MANIFEST = {k: v for p in sorted((HARNESS / "manifest").glob("*.yaml")) if p.stem != "presets"
+                     for k, v in (yaml.safe_load(p.read_text()) or {}).items() if isinstance(v, dict)}
+    return _MANIFEST
+
+
+_MANIFEST: dict | None = None
+
+
+def only_entries(script: Path, graph: str) -> tuple[dict[str, str], set[str]]:
+    """(environment, cells) that keep a script to the entries it is asked for: NETORACLES_MANIFEST_ONLY for a
+    Python script (harness/common.py); for an R script the cells of the others, which harness/unit.R leaves out
+    (NETORACLES_SKIP_CELLS), and ERGM_ENTRY_FILTER, which r_ergm.R reads in place of them."""
+    if script.name not in ENTRIES_LEFT_OUT:
+        return {}, set()
+    every = manifest_entries()
+    out = entries_left_out(script.name, every)
+    keep = [e for e in every if e not in out]
+    if script.suffix == ".py":
+        return {"NETORACLES_MANIFEST_ONLY": ",".join(keep)}, set()
+    cells = {f"{o} {e} {graph}" for e in out for o in every[e].get("oracles") or {} if "/" not in o}
+    return {"ERGM_ENTRY_FILTER": "^(" + "|".join(e for e in keep if "ergm" in (every[e].get("oracles") or {})) + ")$"}, cells
 
 
 def groups() -> dict[str, list[Path]]:
@@ -269,24 +381,117 @@ def run_bounded(cmd: list[str], env: dict, timeout: float) -> tuple[int | None, 
         return code, out.read()
 
 
-def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float) -> tuple[str, str]:
-    """(status, last lines of output); status ok, timeout, skipped or error."""
-    from run_oracles import interpreter
+TIME_LIMIT = "time limit"       # the output of a stop at the limit (fuzz/triage.py)
+PARTS = 4
+
+
+def run_parts(cmd: list[str], env: dict, timeout: float, goldir: Path,
+              not_asked: set[str] = frozenset()) -> tuple[int | None, str, list[tuple[str, str]]]:
+    """(exit code or None, output, [(entry, why)] of the entries that stopped the script). A script that is
+    stopped at `timeout`, or that ends in the middle of an entry, is started again for the entries it has not
+    answered, so one entry costs its own value and not those of the entries after it. The entry it was at is
+    left out from then on; at the time limit only when it alone had run for half of it, otherwise it gets
+    another try, now among the first. At most PARTS starts; None: the last one was stopped too. A script that
+    does not name its cells (harness/unit.py and unit.R do) gets one start. `not_asked`: cells left out from
+    the first start (only_entries)."""
+    texts, left_out, lost = [], set(not_asked), []
+    with tempfile.TemporaryDirectory() as tmp:
+        progress, skip = Path(tmp) / "progress", Path(tmp) / "skip"
+        env = dict(env, NETORACLES_PROGRESS=str(progress), NETORACLES_SKIP_CELLS=str(skip))
+        for _part in range(PARTS):
+            progress.write_text("")
+            skip.write_text("".join(c + "\n" for c in sorted(left_out)))
+            code, text = run_bounded(cmd, env, timeout)
+            texts.append(text)
+            begun = progress.read_text().splitlines()
+            at = begun[-1] if begun else ""         # an empty line: past the last cell
+            if code is None and not begun:
+                # the file it was writing may be cut short
+                files = sorted(goldir.rglob("*.csv"), key=lambda f: f.stat().st_mtime)
+                for f in files[-1:]:
+                    f.unlink()
+            if code in (0, 3) or not at:
+                break
+            alone = time.time() - progress.stat().st_mtime
+            failed = cell_errors(text)[0]
+            # after an entry that met the memory limit the process may fail anywhere: the next one, on which it
+            # ended, has another try in a new process
+            starved = code is not None and any("MemoryError" in why for _e, why in failed)
+            value(goldir, at).unlink(missing_ok=True)       # written in part, if at all
+            entry = at.split(" ")[1]
+            if starved:
+                pass
+            elif code is not None:
+                lost.append((entry, tail_of(text) or f"exit status {code} without output"))
+            elif alone >= timeout / 2:
+                lost.append((entry, TIME_LIMIT))
+            if not starved and (code is not None or alone >= timeout / 2):
+                left_out.add(at)
+            errors = {e for e, _why in failed}
+            left_out |= {c for c in begun[:-1] if c and (c.split(" ")[1] in errors or value(goldir, c).exists())}
+    return code, "\n".join(texts), lost
+
+
+def value(goldir: Path, cell: str) -> Path:
+    """The file of a cell named as harness/unit.py `starting` names it."""
+    oracle, entry, graph = cell.split(" ")
+    return goldir / oracle / graph / f"{entry}.csv"
+
+
+def tail_of(text: str) -> str:
+    return " | ".join(text.strip().splitlines()[-3:])[-500:]
+
+
+def cell_errors(text: str) -> tuple[list[tuple[str, str]], bool]:
+    """([(entry, its error)], whether the script went on to its end) of a unit's output (harness/unit.py)."""
+    found = [m for m in map(CELL_ERROR.match, text.splitlines()) if m]
+    return [(m.group(1), m.group(3)) for m in found], bool(found) and CELL_ERRORS in text
+
+
+def cells_declined(text: str, oracle: str = "") -> list[tuple[str, str, str]]:
+    """[(entry, oracle, "declined: REASON" or "refused: REASON")] of the entries a script wrote nothing for and
+    said why. `oracle`: the tool of a Python unit; an R script, which runs several, names it in the line."""
+    found = [m for m in map(CELL_DECLINED.match, text.splitlines()) if m]
+    # once each: a script started again without the entry that stopped it says its other reasons again
+    return list(dict.fromkeys((m.group(3), m.group(2) or oracle, f"{m.group(1)}: {m.group(5)}") for m in found))
+
+
+# A Java machine reserves address space for its whole heap (a quarter of the machine's memory
+# unless told), its classes and its compiled code before it starts, more than MEM_LIMIT_MB allows.
+JAVA = "-Xmx1536m -XX:CompressedClassSpaceSize=128m -XX:ReservedCodeCacheSize=128m -XX:+UseSerialGC"
+
+
+def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float, build: Path | None = None):
+    """(status, last lines of output, the entries that ended in an error, the entries it gave a reason
+    for not answering: cells_declined); status ok, timeout, skipped,
+    cells (it went on to its end past those entries) or error (it stopped)."""
+    from run_oracles import CPU_KERNEL, interpreter
     cmd, why = interpreter(script)
     if cmd is None:
-        return "skipped", why
+        return "skipped", why, [], []
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(fixdir), NETORACLES_GOLDEN_DIR=str(goldir),
-               PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+               NETORACLES_SKIP_DECLARED="1", NETORACLES_FIT_LIMIT=str(FIT_LIMIT), PYTHONHASHSEED="0",
+               OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
+               JAVA_TOOL_OPTIONS=JAVA, **CPU_KERNEL)
+    if build:                                     # compiled drivers are built once per run
+        env["NETORACLES_BUILD_DIR"] = str(build)
     env.pop("NETORACLES_MANIFEST_ONLY", None)
-    code, text = run_bounded(cmd + [str(script)], env, timeout)
+    more, not_asked = only_entries(script, fixdir.name)
+    code, text, lost = run_parts(cmd + [str(script)], {**env, **more}, timeout, goldir, not_asked)
+    cells, ended = cell_errors(text)
+    cells += lost
+    own = ORACLE_RE.search(script.read_text(encoding="utf-8")) if script.suffix == ".py" else None
+    why_not = cells_declined(text, own.group(1) if own else "")
     if code is None:
-        return "timeout", ""
-    tail = " | ".join(text.strip().splitlines()[-3:])[-500:]
+        return "timeout", "", cells, why_not
+    tail = tail_of(text)
     if code == 3:
-        return "skipped", tail
+        return "skipped", tail, [], []
+    if code and ended or not code and cells:
+        return "cells", tail, cells, why_not
     if code:
-        return "error", tail or f"exit status {code} without output"
-    return "ok", tail
+        return "error", tail or f"exit status {code} without output", cells, why_not
+    return "ok", tail, [], why_not
 
 
 def collect(src: Path, dest: Path, too_large: list[str]) -> list[str]:
@@ -310,11 +515,29 @@ def collect(src: Path, dest: Path, too_large: list[str]) -> list[str]:
     return conflicts
 
 
+def handed(group: str) -> int:
+    """The tests of fuzz/tests/test_tool_inputs.py for the scripts of the group, in the job that has their tools: a tool
+    that is not installed is a failure here, where on the machine of the other tests it is a skip."""
+    import unittest
+    sys.path.insert(0, str(HERE / "tests"))
+    import test_tool_inputs as t
+    asked = {*t.COUNTED, *t.HELD_ONCE, *t.BY_THE_BEST, t.TIED} & {p.name for p in groups()[group]}
+    log(f"{group}: {', '.join(sorted(asked)) or 'no script'} asked for what it hands over of parallel edges")
+    if not asked:
+        return 0
+    try:
+        t.WhatOtherToolsGet.only = asked
+        done = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(t.WhatOtherToolsGet))
+    finally:
+        t.WhatOtherToolsGet.only = None
+    return 0 if done.wasSuccessful() and not done.skipped else 1
+
+
 def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float, jobs: int) -> int:
     """Every script of the group on every graph, one process per (script,
     graph): a script that fails or times out on a graph loses that graph
     only. A script stops starting new graphs once it has used `budget`
-    seconds; the graphs left are recorded as timed out."""
+    seconds of them; the graphs left are recorded as over the budget."""
     scripts = groups().get(group)
     if scripts is None:
         log(f"no fuzz scripts in group {group!r}")
@@ -329,13 +552,17 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     # that runs out of budget loses the largest.
     names = sorted((p.name for p in graphs.iterdir() if (p / "meta.json").exists()),
                    key=lambda nm: (not nm.startswith("case-"), size(nm)))
+    nodes = {nm: json.loads((graphs / nm / "meta.json").read_text())["n"] for nm in names}
     for nm in names:
         shutil.copytree(graphs / nm, work / "in" / nm / nm)
     log(f"{group}: {len(scripts)} scripts on {len(names)} graphs, {timeout:.0f}s per graph, "
         f"{budget:.0f}s per script")
     spent: dict[str, float] = {s.name: 0.0 for s in scripts}
     ran: dict[str, int] = {s.name: 0 for s in scripts}    # graphs run to an end (ok or error)
-    status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "conflicts": []}
+    fruitless: dict[str, int] = {s.name: 0 for s in scripts}   # of them, with an error and no value
+    status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "over_budget": [],
+                       "conflicts": [], "declined": [], "not_given": [],
+                       "not_asked": sorted(entries_left_out(s.name, manifest_entries()))}
               for s in scripts}
     too_large: list[str] = []
     lock = threading.Lock()
@@ -346,19 +573,29 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
         script, nm = job
         rec = status[script.name]
         if script.name in own and nm.startswith("case-") and not case_entries(nm) & own[script.name]:
-            return                                # a case of another area: nothing of this script's to check
+            with lock:
+                rec["not_given"].append(nm)       # a case of another area: nothing of this script's to check
+            return
+        if nodes[nm] > MAX_NODES.get(script.name, (nodes[nm], ""))[0]:
+            with lock:
+                rec["not_given"].append(nm)       # above the size the script is given
+            return
         # The budget stops generated graphs only: a known-key case always runs.
         if not nm.startswith("case-") and spent[script.name] > budget * BUDGET_SCALE.get(script.name, 1):
             with lock:
-                rec["timeouts"].append(nm)
+                rec["over_budget"].append(nm)
                 rec["status"] = "partial"
             return
         t0 = time.monotonic()
         dest = work / "out" / script.stem / nm
-        st, tail = run_script(script, work / "in" / nm, dest, max(timeout, TIMEOUT.get(script.name, 0)))
+        st, tail, cells, why_not = run_script(script, work / "in" / nm, dest,
+                                              max(timeout, TIMEOUT.get(script.name, 0)), work / "build")
         secs = time.monotonic() - t0
         with lock:
-            spent[script.name] += secs
+            # What the saved cases take is not charged to the generated graphs: 199 of them used up the
+            # budget of readings_definition_oracle.py before its first small graph (run 51722706999).
+            if not nm.startswith("case-"):
+                spent[script.name] += secs
             rec["secs"] = round(rec["secs"] + secs, 1)
             if st == "skipped":
                 rec["status"] = "skipped"
@@ -368,9 +605,15 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
             elif st == "error":
                 rec["errors"].append({"graph": nm, "tail": tail})
                 rec["status"] = "partial"
-            if st in ("ok", "error"):
+            if cells:
+                rec["errors"] += [{"graph": nm, "entry": e, "tail": why} for e, why in cells]
+                rec["status"] = "partial"
+            rec["declined"] += [{"graph": nm, "entry": e, "oracle": o, "tail": why} for e, o, why in why_not]
+            if st in ("ok", "error", "cells"):
                 ran[script.name] += 1
-                # An error on one graph may come after the values it did compute.
+                fruitless[script.name] += st != "ok" and not any(dest.glob("*/*/*.csv"))
+            if st in ("ok", "error", "cells", "timeout"):
+                # An error or a stop on one graph may come after the values it did compute.
                 rec["conflicts"] += collect(dest, out / "values", too_large)
         shutil.rmtree(dest, ignore_errors=True)
 
@@ -379,11 +622,14 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         list(pool.map(one, todo))
     for name, s in sorted(status.items()):
-        s["errors"].sort(key=lambda e: e["graph"])
+        s["errors"].sort(key=lambda e: (e["graph"], e.get("entry", "")))
+        s["declined"].sort(key=lambda e: (e["graph"], e["entry"]))
+        s["not_given"].sort()
         s["timeouts"].sort()
+        s["over_budget"].sort()
         log(f"{name}: {s['status']}, {s['secs']:.0f}s, {len(s['errors'])} errors, "
-            f"{len(s['timeouts'])} graphs timed out")
-    bad = broken(status, ran)
+            f"{len(s['timeouts'])} graphs timed out, {len(s['over_budget'])} left when the budget was spent")
+    bad = broken(fruitless, ran)
     for name in bad:
         log(f"::error title=environment broken::{group}: {name} errored on every graph it ran "
             f"({ran[name]}): {status[name]['errors'][0]['tail']}")
@@ -402,10 +648,9 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
 BROKEN_MIN_GRAPHS = 3
 
 
-def broken(status: dict, ran: dict) -> list[str]:
-    """The scripts that errored on every graph they ran (at least BROKEN_MIN_GRAPHS)."""
-    return sorted(k for k, s in status.items()
-                  if ran.get(k, 0) >= BROKEN_MIN_GRAPHS and len(s["errors"]) == ran[k])
+def broken(fruitless: dict, ran: dict) -> list[str]:
+    """The scripts that errored and wrote nothing on every graph they ran (at least BROKEN_MIN_GRAPHS)."""
+    return sorted(k for k, bad in fruitless.items() if ran.get(k, 0) >= BROKEN_MIN_GRAPHS and bad == ran[k])
 
 
 LISTING = "FILES.sha256"
@@ -431,7 +676,7 @@ def listing_ok(d: Path) -> bool:
 
 
 def receive(groups_json: str, src: Path, dest: Path, final: bool) -> int:
-    """Copies into dest/GROUP every group that src/*/fuzz-values-GROUP/GROUP holds
+    """Moves into dest/GROUP every group that src/*/fuzz-values-GROUP/GROUP holds
     complete (listing_ok) and dest does not hold yet. Prints, for the workflow,
     `pattern=` the download pattern of the groups still missing (empty when none);
     with --final a missing group is an error."""
@@ -443,7 +688,7 @@ def receive(groups_json: str, src: Path, dest: Path, final: bool) -> int:
             continue
         for d in sorted(src.glob(f"*/fuzz-values-{g}/{g}")) + sorted(src.glob(f"*/{g}")):
             if listing_ok(d):
-                shutil.copytree(d, dest / g)
+                shutil.move(d, dest / g)       # not a copy: a plan's values fill gigabytes of the disk
                 break
             log(f"{g}: {d} differs from its {LISTING} (an incomplete download)")
         else:
@@ -493,6 +738,8 @@ def main(argv=None) -> int:
     sub.add_parser("groups")
     s = sub.add_parser("scripts")
     s.add_argument("group")
+    h = sub.add_parser("handed")
+    h.add_argument("group")
     o = sub.add_parser("oracles")
     o.add_argument("group")
     o.add_argument("--graphs", required=True)
@@ -533,6 +780,8 @@ def main(argv=None) -> int:
         for p in groups().get(a.group, []):
             print(p.name)
         return 0
+    if a.cmd == "handed":
+        return handed(a.group)
     if a.cmd == "receive":
         return receive(a.groups, Path(a.src), Path(a.dest), a.final)
     if a.cmd == "oracles":

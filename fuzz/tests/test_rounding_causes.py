@@ -1,0 +1,287 @@
+"""Causes that say a tool's difference is rounding, or an equality it takes for granted (fuzz/causes.py; fuzz.md, O46 to
+C53, H19, H20): each holds on the smallest graph that shows it, with the tool's value as it was printed or worked
+out by hand, and not on a value that is wrong in another way.
+
+    python3 -m pytest -q fuzz/tests/test_rounding_causes.py
+"""
+import csv
+import math
+import sys
+import unittest
+from fractions import Fraction
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT / "harness"), str(ROOT)]
+import causes  # noqa: E402
+
+NAN = math.nan
+
+
+def holds(name, n, edges, tool, other, directed=False):
+    return causes.CAUSES[name](causes.Case(n, edges, directed, [(float(x),) for x in tool], [(float(x),) for x in other]))
+
+
+def saved(name):
+    with open(ROOT / "fuzz" / "cases" / name / "edges.csv") as f:
+        return [(int(r["from"]), int(r["to"]), float(r["weight"])) for r in csv.DictReader(f)]
+
+
+class TiedLengths(unittest.TestCase):
+    def test_a_short_edge_far_away_is_walked_back(self):
+        # the path 1 - 0 - 2 with lengths 1 and 1e10: one route joins 1 and 2 (F100, printed by igraph)
+        path = [(0, 1, 1.0), (0, 2, 1e10)]
+        self.assertTrue(holds("lengths_tied", 3, path, [1.5, 0, 0], [1, 0, 0]))
+        self.assertTrue(holds("lengths_tied_strength", 3, [(0, 1, 1.0), (0, 2, 1e-10)], [1.5, 0, 0], [1, 0, 0]))
+        for wrong in ([1.4, 0, 0], [0, 0, 0], [15, 0, 0], [1, 0, 0]):
+            self.assertFalse(holds("lengths_tied", 3, path, wrong, [1, 0, 0]), wrong)
+        self.assertFalse(holds("lengths_tied", 3, path, [1.5, 0, 0], [0.9, 0, 0]))
+        self.assertFalse(holds("lengths_tied", 3, [(0, 1, 1.0), (0, 2, 1e9)], [1.5, 0, 0], [1, 0, 0]))
+
+    def test_every_pair_of_a_path_has_one_route(self):
+        edges = saved("betweenness_weighted--igraph--c7c7155c")
+        near = {v: set() for v in range(27)}
+        for u, v, _w in edges:
+            near[u].add(v)
+            near[v].add(u)
+
+        def side(v, x):
+            seen, todo = {v}, [x]
+            while todo:
+                y = todo.pop()
+                if y not in seen:
+                    seen.add(y)
+                    todo += near[y]
+            return len(seen) - 1
+        want = [float(math.prod(side(v, x) for x in near[v])) if len(near[v]) == 2 else 0.0 for v in range(27)]
+        c = causes.Case(27, edges, False, [], [])
+        got = causes._infinite_lengths(c, False, 0, False, 0, lambda w: w)
+        self.assertEqual(got, want)
+        self.assertEqual(want[0], 153.0)
+        tied = causes._infinite_lengths(c, False, 1e-10, False, 0, lambda w: w)
+        self.assertEqual(tied[0], 148.5)
+        self.assertTrue(holds("lengths_tied", 27, edges, tied, want))
+
+
+    def test_short_routes_tie_at_a_fixed_distance(self):
+        """What igraph 1.0.0 printed for a square whose two ways round differ by 1e-10, and by 3e-10."""
+        tied, right = [0.5] * 4, [1, 1, 0, 0]
+        square = lambda more: [(0, 1, 5e-6), (1, 3, 5e-6), (0, 2, 5e-6), (2, 3, 5e-6 + more)]       # noqa: E731
+        self.assertTrue(holds("lengths_tied", 4, square(1e-10), tied, right))
+        self.assertFalse(holds("lengths_tied", 4, square(3e-10), tied, right))
+        for wrong in ([0.5, 0.5, 0.5, 0.505], [0] * 4, [math.nan] * 4, [1, 0.99, 0, 0]):
+            self.assertFalse(holds("lengths_tied", 4, square(1e-10), wrong, right), wrong)
+            self.assertFalse(holds("lengths_tied", 4, square(1e-10), tied, wrong), wrong)
+        # from the even nodes to 0 and 3, what igraph printed; the other side counts both ends of a pair
+        half, whole = [0, 0.25, 0.25, 0], [0, 1, 0, 0]
+        loop = [(1, 1, 3.0), (1, 0, 7.0), *square(1e-10)]           # a loop and a longer parallel edge are not seen
+        self.assertTrue(holds("lengths_tied_subset", 4, square(1e-10), half, whole))
+        self.assertTrue(holds("lengths_tied_subset", 4, loop, half, whole))
+        self.assertFalse(holds("lengths_tied_subset", 4, square(3e-10), half, whole))
+        for wrong in (whole, [0, 0.5, 0, 0], [0, 0.25, 0.2525, 0], [0] * 4, [math.nan] * 4, [0, 0.5, 0.5, 0]):
+            self.assertFalse(holds("lengths_tied_subset", 4, square(1e-10), wrong, whole), wrong)
+        for wrong in (half, [0, 0.99, 0, 0], [0, 0.5, 0.5, 0], [0] * 4, [math.nan] * 4):
+            self.assertFalse(holds("lengths_tied_subset", 4, square(1e-10), half, wrong), wrong)
+
+
+class Epsilon(unittest.TestCase):
+    PATH = [(v, v + 1, 1.0 if v < 5 else 1e9) for v in range(6)]
+
+    def test_the_center_of_a_path(self):
+        self.assertTrue(holds("least_within_epsilon", 7, self.PATH, [1], [5]))        # graph-tool 4.1, one thread
+        self.assertTrue(holds("largest_within_epsilon", 7, self.PATH, [5], [0, 6]))     # its periphery
+        self.assertFalse(holds("least_within_epsilon", 7, self.PATH, [5], [5]))
+        self.assertFalse(holds("least_within_epsilon", 7, self.PATH, [1], [4]))
+        self.assertFalse(holds("least_within_epsilon", 7, self.PATH[:-1] + [(5, 6, 1e6)], [1], [5]))
+        for wrong in ([], [-6], [1, 1], [1.5], [7]):
+            self.assertFalse(holds("least_within_epsilon", 7, self.PATH, wrong, [5]), wrong)
+        for other in ([0], [6], [6, 0], [1]):
+            self.assertFalse(holds("largest_within_epsilon", 7, self.PATH, [5], other), other)
+
+
+class ExtremeWithinRounding(unittest.TestCase):
+    """The weighted center and periphery from igraph's distances, two eccentricities one within 2 n u. Seed 20270118111, m002_cycle:
+    on a ring of 102 arcs the two largest are 5192148.886156339 and 1.2e-8 less, ten units of 2^-53 of them each a sum of 101
+    lengths rounds by. On a directed ring a node's eccentricity is the length of the ring less the arc into the node."""
+    RING = [(0, 1, 2e-9), (1, 2, 1e6), (2, 3, 1000000.000000001), (3, 0, 1e-9)]
+
+    def holds(self, name, tool, other, ring=RING):
+        return holds(name, len(ring), ring, tool, other, directed=True)
+
+    def test_a_ring(self):
+        self.assertTrue(self.holds("largest_within_rounding", [0, 1], [0]))          # 4.5 units of 2^-53 apart, 8 allowed
+        self.assertTrue(self.holds("least_within_rounding", [2, 3], [3]))
+        for tool, other in (([0, 1], [1]), ([0, 1], [0, 1]), ([0], [0]), ([1], [0]), ([0, 2], [0]), ([0, 1, 2], [0]), ([1, 0], [0]),
+                            ([0, 0.5], [0]), ([0, 4], [0]), ([], [0]), ([0, 1], [])):
+            self.assertFalse(self.holds("largest_within_rounding", tool, other), (tool, other))
+        for tool, other in (([2, 3], [2]), ([0, 3], [3]), ([3], [3]), ([2], [3])):
+            self.assertFalse(self.holds("least_within_rounding", tool, other), (tool, other))
+        self.assertFalse(self.holds("largest_within_rounding", [0, 1], [0], [(0, 1, 2e-8), *self.RING[1:]]))     # 86 units
+        self.assertFalse(self.holds("largest_within_rounding", [0, 1], [0], [(0, 1, 1e-9), *self.RING[1:]]))     # a tie: both are right
+
+    def test_what_must_not_be_left_out(self):
+        ring = [(0, 1, 1.1e-9), (1, 2, 1.2e-9), (2, 3, 2e6), (3, 0, 1e-9)]               # 0, 1 and 2 within one unit
+        self.assertTrue(self.holds("largest_within_rounding", [0, 1, 2], [0], ring))
+        self.assertFalse(self.holds("largest_within_rounding", [0, 2], [0], ring))
+
+
+class Cuts(unittest.TestCase):
+    def test_whole_numbers_do_not_round(self):
+        def rounds(weights):
+            return holds("capacities_rounded", 2, [(0, 1, w) for w in weights], [], [])
+        for weights in ([1.0, 1e6], [0.5, 0.25, 3.0], []):
+            self.assertFalse(rounds(weights), weights)
+        for weights in ([0.1, 0.2], [2.0 ** 52, 0.5], [2.0 ** 60, 1.0]):
+            self.assertTrue(rounds(weights), weights)
+
+
+class Systems(unittest.TestCase):
+    def test_elimination_and_the_sum_over_walks(self):
+        edges = saved("katz_weighted--networkx--44678c79")
+        m, x = causes._katz_system(6, True, edges, 0.5)
+        # the digraph has no cycle: x_v = 1 + sum of alpha w x_u in whole fractions
+        into = {v: [(u, Fraction(w)) for u, t, w in edges if t == v] for v in range(6)}
+
+        def exact(v):
+            return 1 + sum((Fraction(1, 2) * w * exact(u) for u, w in into[v]), Fraction(0))
+        want = np.array([float(exact(v)) for v in range(6)])
+        self.assertLess((abs(x - want) / want).max(), 1e-14)
+        right = want / np.linalg.norm(want)
+        tool = np.linalg.solve(np.eye(6) - m, np.ones(6))
+        tool = tool / np.linalg.norm(tool)
+        self.assertGreater((abs(tool - right) / right).max(), 1e-9)
+        self.assertTrue(holds("katz_eliminated_050", 6, edges, tool, right, True))
+        self.assertLess(abs(tool - right).max(), causes.derived("katz_digits_050", 6, edges, True))
+        self.assertFalse(holds("katz_eliminated_050", 6, edges, right[::-1], right, True))
+        self.assertFalse(holds("katz_eliminated_050", 6, edges, tool, tool * 1.01, True))
+        self.assertLess(causes.derived("katz_digits_050", 3, [(0, 1, 1.0), (1, 2, 2.0)], True), 1e-14)
+
+    def test_a_node_that_feeds_on_itself(self):
+        # node 2 takes 1 - e of its food from itself, e = 7.73e-4 / 30500.000773: its level is 1 + 1 / e
+        edges = [(2, 1, 0.397), (2, 2, 30500.0), (0, 2, 0.000773)]
+        level = float(1 + (Fraction("0.000773") + 30500) / Fraction("0.000773"))
+        bound = causes.derived("trophic_digits", 3, edges, True)
+        self.assertLess(abs(39456664.29753112 - level), bound)      # NetworkX 3.7, off by 0.057
+        self.assertGreater(abs(39456664.29753112 - level), 1e-9 * level)
+        self.assertLess(bound, 1e-5 * level)
+        self.assertLess(causes.derived("trophic_digits", 3, [(0, 1, 1.0), (1, 2, 1.0)], True), 1e-13)
+
+    def test_kemeny_from_the_inverse_without_the_first_node(self):
+        # K = sum over i < j of d_i d_j R_ij / sum d, in whole fractions on a path: R_ij is the sum of 1 / w between them
+        def exact(weights):
+            w = [Fraction(x) for x in weights]
+            d = [a + b for a, b in zip([0] + w, w + [0])]
+            return float(sum(d[i] * d[j] * sum(1 / x for x in w[i:j]) for j in range(len(d)) for i in range(j)) / sum(d))
+        light = [1.0] * 5 + [1e9]
+        k = exact(light)
+        edges = [(i, i + 1, w) for i, w in enumerate(light)]
+        bound = causes.derived("kemeny_grounded_digits", 7, edges, False)
+        self.assertGreater(abs(25.5000002585 - k), 1e-9 * k)        # graph-tool 4.6, a light edge at its first node
+        self.assertLess(abs(25.5000002585 - k), bound)
+        self.assertLess(bound, 1e-3 * k)
+        # numbered from the heavy end nothing is lost, and a value as far off as above is no rounding
+        turned = [(6 - a, 6 - b, w) for a, b, w in edges]
+        self.assertLess(causes.derived("kemeny_grounded_digits", 7, turned, False), 1e-10 * k)
+        self.assertLess(causes.derived("kemeny_grounded_digits", 3, [(0, 1, 1.0), (1, 2, 1.0)], False), 1e-13)
+        # two parts have no constant, and an edge of weight 1e-20 beside one of 1 no bound
+        self.assertEqual(causes.derived("kemeny_grounded_digits", 4, [(0, 1, 1.0), (2, 3, 1.0)], False), 0.0)
+        self.assertEqual(causes.derived("kemeny_grounded_digits", 3, [(0, 1, 1e-20), (1, 2, 1.0)], False), 0.0)
+
+    def test_the_root_of_a_variance_of_zero(self):
+        # two nodes: the walk is back after two steps, always; graph-tool 4.6 gives the root of 8.9e-16 (4 u), not 0
+        edges = [(0, 1, 3.300826)]
+        bound = causes.derived("second_order_digits", 2, edges, False)
+        self.assertLess(2.9802322387695312e-08, bound)
+        self.assertLess(bound, 1e-6)
+        from fuzz import compare
+        self.assertIsNone(compare.conditioned_bound("second_order", 2, edges, False, {"weighted": True}))
+
+    def test_a_laplacian_too_badly_conditioned_for_doubles(self):
+        # a path: the resistance of its ends is the sum of the lengths
+        from fuzz import compare
+        edges = [(0, 1, 1e-7), (1, 2, 3e6), (2, 3, 2e-7), (3, 4, 5.0)]
+        params = {"weighted": True}
+        self.assertIsNone(compare.conditioned_bound("resistance", 5, edges, False, params))
+        rows = compare.conditioned_bound("resistance", 5, edges, False, params, cap=math.inf)
+        lap = np.zeros((5, 5))
+        for u, v, w in edges:
+            lap[[u, v], [u, v]] += 1 / w
+            lap[[u, v], [v, u]] -= 1 / w
+        y = np.linalg.pinv(lap, rcond=1e-20, hermitian=True)
+        error = abs(y[0, 0] + y[4, 4] - 2 * y[0, 4] - 3000005.0000003)
+        self.assertLess(error, 2 * rows[0][4])
+        self.assertLess(rows[0][4], 1e7)
+
+    def test_parts_without_an_information(self):
+        two = [(0, 1, 1.0), (2, 3, 2.0), (1, 2, 0.0)]
+        self.assertTrue(holds("information_of_parts", 5, two, [1e-16, -2e-16, 0, 1e-17, 0], [NAN] * 4 + [0]))
+        self.assertFalse(holds("information_of_parts", 5, two, [1, 1, 1, 1, 0], [NAN] * 4 + [0]))
+        self.assertFalse(holds("information_of_parts", 5, two, [0, 0, 0, 0, 1e-16], [NAN] * 4 + [0]))
+        self.assertFalse(holds("information_of_parts", 4, two[:2] + [(1, 2, 1.0)], [0] * 4, [NAN] * 4))
+
+
+class Partitions(unittest.TestCase):
+    def test_the_next_best_partition_within_the_solvers_tolerance(self):
+        edges = saved("rws_nodes_weighted--networkx--a204be14")
+        self.assertTrue(holds("near_best_partition", 4, edges, [-2.217481753774564e-11], [0]))     # igraph
+        for wrong in ([-3e-11], [-4.642133061833736e-06], [1e-11], [0]):
+            self.assertFalse(holds("near_best_partition", 4, edges, wrong, [0]), wrong)
+
+    def test_a_shared_leading_eigenvalue(self):
+        def explained(x, y, edges):
+            return holds("leading_eigenvalue_of_parts", 6, edges, x, y, True)
+        pairs = [(0, 3, 1.0), (3, 0, 1.0), (4, 2, 2.0), (2, 4, 1.0)]
+        one = [1, 0, 0, 1, 0, 0]
+        for x in ([1, 0, 1, 1, 1, 0], [1, 0, -0.19, 1, -0.19, 0], [1, 0, -1, 1, -1, 0], one):      # 4.1, 4.6, the ends
+            self.assertTrue(explained(x, one, pairs), x)
+        for wrong in ([1, 0, 1, 0, 0, 0],                       # no eigenvector
+                      [1, 0, -0.19, 1, -0.19 - 1e-12, 0],       # a hair off the space
+                      [1, 1e-12, 0, 1, 0, 0],                   # weight on a node without a tie
+                      [1, 0, -1.01, 1, -1.01, 0],               # a sum below 0: graph-tool's sign is turned there
+                      [0.5, 0, 0.5, 0.5, 0.5, 0], [0] * 6, [NAN] * 6):
+            self.assertFalse(explained(wrong, one, pairs), wrong)
+        self.assertFalse(explained(one, [1, 0, -0.19, 1, -0.19, 0], pairs))          # igraph's has nothing below 0
+        self.assertFalse(explained([1, 0, 1, 1, 1, 0], one, [*pairs, (0, 3, 1.0)]))  # one part has the eigenvalue alone
+        self.assertEqual(causes.derived("leading_parts_spread", 6, pairs, True), 2)
+        self.assertEqual(causes.derived("leading_parts_spread", 6, [*pairs, (0, 3, 1.0)], True), 0)
+        # a loop counts twice: one node with a loop and a pair joined twice share 2; the pair's sum is twice the node's
+        self.assertEqual(causes.derived("leading_parts_spread", 3, [(0, 0, 1.0), (1, 2, 1.0), (2, 1, 1.0)], True), 3)
+
+    def test_a_shared_leading_eigenvalue_in_unit_vectors(self):
+        # case eigenvector--any--6671a84b: four ties that share no node
+        ties = [(0, 6, 1.0), (2, 4, 1.0), (3, 7, 1.0), (5, 1, 1.0)]
+        gt = [0.2528218300727177, -0.20464947931838712, 0.50254784604448, -0.3763580413508507,
+              0.50254784604448, -0.20464947931838715, 0.2528218300727177, -0.3763580413508507]
+        even = [0.3535533905932738] * 8
+
+        def explained(x, y, edges=ties, directed=False):
+            return holds("leading_eigenvalue_of_parts_unit", 8, edges, x, y, directed)
+        self.assertTrue(explained(gt, even))
+        off = [gt[0] + 1e-9, *gt[1:]]
+        for x, y in ((off, even), (gt, [even[0] + 1e-9, *even[1:]]), (even, gt), ([2 * v for v in gt], even), (gt, [0.0] * 8),
+                     ([-v for v in gt], even), ([NAN] * 8, even), (gt, [NAN] * 8)):
+            self.assertFalse(explained(x, y), (x, y))
+        self.assertFalse(explained(gt, even, [*ties, (0, 6, 1.0)]))      # one tie doubled has the eigenvalue alone
+        self.assertFalse(explained(gt, even, directed=True))
+        self.assertAlmostEqual(causes.derived("leading_parts_spread_unit", 8, ties, False), math.sqrt(2), 14)
+        self.assertEqual(causes.derived("leading_parts_spread_unit", 8, [*ties, (0, 6, 1.0)], False), 0)
+        # a loop counts once here: one node with a loop and a tie share the eigenvalue 1
+        self.assertAlmostEqual(causes.derived("leading_parts_spread_unit", 3, [(0, 0, 1.0), (1, 2, 1.0)], False), 2, 14)
+
+    def test_a_p_value_on_the_level(self):
+        # node 1: weights 8 and 2 (p = 1/5 for the 8)
+        path = [(1, 2, 2.0), (2, 3, 8.0), (1, 0, 8.0)]
+        self.assertTrue(holds("p_at_level", 4, path, [0, 1, 1], [0, 0, 0]))
+        self.assertFalse(holds("p_at_level", 4, path, [1, 1, 1], [0, 0, 0]))
+        self.assertFalse(holds("p_at_level", 4, path, [0, 1, 1], [0, 0, 1]))
+        self.assertFalse(holds("p_at_level", 4, [(1, 2, 2.0), (2, 3, 7.0), (1, 0, 7.0)], [0, 1, 1], [0, 0, 0]))
+
+    def test_the_spacing_below_one_over_the_smallest_length(self):
+        edges = saved("rws_nodes_weighted--networkx--a204be14")
+        self.assertAlmostEqual(causes.derived("smallest_tie_digits", 4, edges, False), 2.0 ** -53 / 4.56579e-06, 20)
+
+
+if __name__ == "__main__":
+    unittest.main()

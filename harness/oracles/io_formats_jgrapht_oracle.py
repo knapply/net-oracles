@@ -42,6 +42,7 @@ def cases():
         ("io_csv", "adjlist"): [("csv_adjlist", t, d, False, False) for t, d in C.CSV_ADJLIST],
         ("io_csv", "matrix"): [("csv_matrix", t, d, w, ids) for t, d, w, ids in C.CSV_MATRIX],
         ("io_tsplib", None): [("tsplib", t, False, False, False) for t in C.TSPLIB],
+        ("io_tsplib", "geo"): [("tsplib", t, False, False, False) for t in C.TSPLIB_GEO],
     }
 
 

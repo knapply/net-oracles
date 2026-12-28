@@ -2,12 +2,12 @@
 # Golden values from igraph (Csardi and Nepusz 2006) for bicomponents, edge
 # connectivity, Girvan-Newman, leading eigenvector, and greedy modularity
 # partitions, compactness, and the small-world inputs
-# (manifest/groups.yaml).
+# (manifest/groups.yaml); the continuous core-periphery correlation from R's
+# stats package; the MINRES core-periphery fit from psych (Revelle), a black box.
 #
 #   Rscript oracles/r_groups.R
 #
-# Requires the igraph and yaml packages. Run from the repository root.
-# Undefined values (NaN or NA) are written as -1, as the candidate adapter does.
+# Requires the igraph, psych and yaml packages. Run from the repository root.
 # Undefined values (NaN or NA) are written as nan (reference format 2).
 
 suppressPackageStartupMessages(library(igraph))
@@ -62,12 +62,11 @@ read_meta <- function(path) {
 simple_undirected <- function(g) igraph::simplify(igraph::as_undirected(g, mode = "collapse"))
 
 # The simple graph with parallel edges counted in a weight attribute, for
-# routines that refuse multigraphs. Loops are dropped too; they would count
-# toward degree and modularity in the candidate, so fixtures with loops are
-# listed as undefined for this oracle in the manifest.
+# routines that refuse multigraphs. Loops stay (their weights summed): igraph's
+# fast greedy method takes them, and counts them as the definition does.
 collapse_weights <- function(g, weighted) {
   igraph::E(g)$weight <- if (weighted) igraph::E(g)$weight else 1
-  igraph::simplify(g, remove.loops = TRUE, edge.attr.comb = list(weight = "sum"))
+  igraph::simplify(g, remove.loops = FALSE, edge.attr.comb = list(weight = "sum"))
 }
 
 connectivity <- function(g) {
@@ -82,11 +81,94 @@ connectivity <- function(g) {
   m
 }
 
-mean_reciprocal <- function(g, weights) {
-  n <- igraph::vcount(g)
-  if (n < 2) return(NaN)
-  d <- igraph::distances(g, mode = "out", weights = weights)
-  mean((1 / d)[row(d) != col(d)])
+# igraph's leading-eigenvector division, or the reason (a string) why the method has none on the graph.
+# A division is decided by the signs of the leading eigenvector of a community's modularity matrix B. Where the
+# largest eigenvalue of B is repeated (unlinked nodes of one degree left in a community: 13 components among the
+# 14 nodes at the 18th step on mid_plc_und_real_3000, two eigenvalues of 0.0108997886775665), every vector of a
+# whole subspace is a leading one, and ARPACK returns the one its random start leads to. So the division is made
+# from two starts and their vectors are compared at every step.
+# How far they may differ: ARPACK runs to machine precision (igraph's tol = 0), so each vector has a residual r of
+# a few eps ||B|| and lies within about r / gap of the exact one, gap the distance from the largest eigenvalue to
+# the next. Two starts then differ by d, at most about 2 r / gap: d measures that error. A sign is decided when its
+# entry is well above d. The script divides only while every nonzero entry is more than SIGN_MARGIN times d, which
+# is to say while the gap is more than 2 SIGN_MARGIN r / (the smallest entry): a repeated eigenvalue fails it, and
+# so does one that is simple but too close for the signs to be certain. d is taken as at least 1e-14, since two
+# starts can agree by chance. On the networks of the corpora the smallest entry is 6e6 d or more where the starts
+# agree, and below d where they do not. igraph returns a very small entry as exactly 0 (measured on
+# a 9-node ring: one of 4.8e-10 is, one of 4.8e-8 is not) and puts it on one side whatever the start: its choice,
+# not rounding, so a 0 is not asked for a margin.
+# ARPACK may also not converge from a start (an error); twenty are tried, and where none converges igraph has no
+# division: its message is the reason. This test alone decides, on every network of the sized tier, whether igraph is
+# a source. The manifest names one network, large_messy_und_int_200k, for igraph's refusal, which came before this test
+# gave it as a reason.
+# The values and vectors of the steps are those the result itself carries (`eigenvalues`, `eigenvectors`), not a
+# callback's: igraph 2.3.4 refuses every callback here ("Error in R callback function"). On igraph 1.6.0 the
+# two records are equal to the last digit. For the components igraph starts from, the vectors are empty.
+SIGN_MARGIN <- 1000
+# Where the division starts. Newman's method divides the whole network first; igraph's default starts from the
+# connected components (its first step already has them as communities), which is another procedure on a disconnected
+# network: other divisions, and a group of its own for every node without ties. The entries are Newman's method, so
+# igraph is told to start from one community; what its default gives instead is in the manifest and is shown by
+# scripts/tests/test_leading_division.py, which asks for it with start = NULL.
+# Without any weight there is no modularity matrix and nothing to divide (asked to, igraph divides by a vector of
+# NaN): the default stands, and the modularity is NaN.
+one_community <- function(g, w) {
+  total <- if (is.null(w)) igraph::ecount(g) else sum(w)
+  if (total > 0) rep(1, igraph::vcount(g))
+}
+divided <- new.env()
+leading_division <- function(g, w, start = one_community(g, w)) {
+  key <- paste(igraph::vcount(g), paste(igraph::as_edgelist(g, names = FALSE), collapse = " "),
+               paste(w, collapse = " "), paste(start, collapse = " "))
+  if (identical(divided$key, key)) return(divided$value)      # two entries read one division
+  value <- two_divisions(g, w, start)     # an error leaves nothing behind for the next entry to read
+  divided$key <- key
+  divided$value <- value
+  value
+}
+two_divisions <- function(g, w, start) {
+  runs <- list()
+  said_last <- ""
+  for (attempt in 1:20) {
+    set.seed(attempt)
+    cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(g, weights = w, start = start)), error = function(err) {
+      said_last <<- conditionMessage(err)
+      NULL
+    })
+    if (!is.null(cl)) {
+      if (is.null(cl$eigenvectors) || length(cl$eigenvectors) != length(cl$eigenvalues))
+        stop("igraph's result does not carry one eigenvector a step, so its starts cannot be compared")
+      real <- which(lengths(cl$eigenvectors) > 0L)
+      runs[[length(runs) + 1L]] <- list(cl = cl, steps = lapply(real, function(k)
+        list(value = cl$eigenvalues[[k]], vector = cl$eigenvectors[[k]])))
+    }
+    if (length(runs) == 2L) break
+  }
+  if (length(runs) == 0L) {
+    if (!grepl("ARPACK", said_last)) stop("no value from 20 starts: ", said_last)
+    return(paste("ARPACK converged from none of 20 random starts; igraph says:", gsub("\\s+", " ", said_last)))
+  }
+  if (length(runs) == 1L) return("ARPACK converged from one of 20 random starts only, so nothing shows that the division does not follow the start")
+  a <- runs[[1L]]$steps
+  b <- runs[[2L]]$steps
+  for (k in seq_len(min(length(a), length(b)))) {
+    x <- a[[k]]
+    y <- b[[k]]
+    if (x$value <= 1e-8) next      # the eigenvalue 0 belongs to every such matrix and divides nothing
+    seen <- "communities of two sizes"
+    if (length(x$vector) == length(y$vector)) {
+      d <- max(1e-14, min(max(abs(x$vector - y$vector)), max(abs(x$vector + y$vector))))
+      entry <- pmax(abs(x$vector), abs(y$vector))
+      least <- min(entry[entry > 0])
+      if (least > SIGN_MARGIN * d) next
+      seen <- sprintf("%d nodes, eigenvalue %.6g: vectors %.2g apart, smallest entry %.2g", length(x$vector), x$value, d, least)
+    }
+    return(paste0("the largest eigenvalue of a community's modularity matrix is repeated or too close to the next for ",
+                  "the signs of its vector, so the division follows ARPACK's random start (two starts, two vectors; ", seen, ")"))
+  }
+  if (!identical(as.integer(igraph::membership(runs[[1L]]$cl)), as.integer(igraph::membership(runs[[2L]]$cl))))
+    return("two random starts of ARPACK give two divisions")
+  runs[[1L]]$cl
 }
 
 # igraph uses an edge attribute called `weight` unless told otherwise, so
@@ -106,7 +188,39 @@ igraph_values <- function(spec, g, meta) {
       m <- connectivity(su)
       m[upper.tri(m)][order(row(m)[upper.tri(m)], col(m)[upper.tri(m)])]
     },
+    lambda_sets = {
+      # The classes of "edge connectivity at least k" for every k >= 1 (an equivalence:
+      # lambda(u, w) >= min(lambda(u, v), lambda(v, w))), those of two or more nodes, each
+      # once, from igraph's pairwise edge connectivities; sorted as the other oracles write them.
+      m <- connectivity(su)
+      n <- igraph::vcount(su)
+      top <- if (n > 1) max(m[upper.tri(m)]) else 0
+      keys <- character()
+      for (k in seq_len(top)) {
+        seen <- rep(FALSE, n)
+        for (v in seq_len(n)) {
+          if (seen[v]) next
+          cls <- which(seq_len(n) == v | m[v, ] >= k)
+          seen[cls] <- TRUE
+          if (length(cls) > 1) keys <- union(keys, paste(cls - 1L, collapse = " "))
+        }
+      }
+      sets <- lapply(keys, function(x) as.integer(strsplit(x, " ")[[1]]))
+      if (length(sets) > 1) {
+        len <- max(lengths(sets))
+        pad <- do.call(rbind, lapply(sets, function(x) c(x, rep(-1L, len - length(x)))))
+        sets <- sets[do.call(order, as.data.frame(pad))]
+      }
+      sets
+    },
     girvan_newman = {
+      if (identical(e$output, "membership")) {
+        # igraph's membership of the dendrogram: its level of highest modularity.
+        # Without edges there is no level to choose (NetworkX writes NA there).
+        if (igraph::ecount(su) == 0) return(decline("no edge: the dendrogram has no level to choose"))
+        cl <- igraph::cluster_edge_betweenness(su, weights = NA, directed = FALSE)
+        return(as.numeric(igraph::membership(cl)))
+      }
       if (igraph::ecount(su) == 0) return(NaN)
       cl <- igraph::cluster_edge_betweenness(su, weights = NA, directed = FALSE)
       max(cl$modularity)
@@ -116,17 +230,8 @@ igraph_values <- function(spec, g, meta) {
       # routine can pick it up.
       gl <- if (isTRUE(e$weighted)) g else unweighted(g)
       w <- if (isTRUE(e$weighted)) igraph::E(g)$weight else NULL
-      # ARPACK starts from a random vector and on a large network may not converge
-      # from some of them (error: "ARPACK did not converge"). Retry from fixed
-      # seeds, so that a failure of one start does not leave the value unwritten.
-      cl <- NULL
-      for (attempt in 1:20) {
-        set.seed(attempt)
-        cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(gl, weights = w)),
-                       error = function(err) NULL)
-        if (!is.null(cl)) break
-      }
-      if (is.null(cl)) return(NULL)
+      cl <- leading_division(gl, w)
+      if (is.character(cl)) return(decline(paste("no one answer:", cl)))    # run_sized.py decline()
       if (identical(e$output, "membership")) {
         as.integer(igraph::membership(cl)) - 1L
       } else {
@@ -139,7 +244,8 @@ igraph_values <- function(spec, g, meta) {
       cl <- igraph::cluster_fast_greedy(sg, weights = igraph::E(sg)$weight)
       igraph::modularity(sg, igraph::membership(cl), weights = igraph::E(sg)$weight)
     },
-    compactness = mean_reciprocal(g, if (isTRUE(e$weighted)) igraph::E(g)$weight else NA),
+    compactness = igraph::global_efficiency(g, weights = if (isTRUE(e$weighted)) igraph::E(g)$weight else NA,
+                                            directed = TRUE),
     small_world_observed = {
       c <- if (isTRUE(e$local)) {
         igraph::transitivity(su, type = "average", isolates = "zero")
@@ -166,6 +272,8 @@ stats_core_periphery <- function(spec, g, meta) {
   e <- spec$params
   if (!identical(e$fn, "core_periphery")) return(NULL)
   n <- meta$n
+  # 2^n cores: about 4 s on 15 nodes, twice that for each node more
+  if (n > 16) return(decline("more than 16 nodes"))
   if (isTRUE(e$weighted)) {
     a <- matrix(0, n, n)
     ends <- igraph::ends(g, igraph::E(g), names = FALSE)
@@ -216,6 +324,9 @@ stats_factions <- function(spec, g, meta) {
   k <- as.integer(e$k)
   n <- meta$n
   if (k > n) return(NaN)
+  # 2^(n - 1) splits: 17 s on 17 nodes, twice that for each node more; without a limit the script never
+  # came to the entries after this one.
+  if (n > 18) return(decline("more than 18 nodes"))
   a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
   a[a > 0] <- 1
   if (!meta$directed) a <- pmax(a, t(a))
@@ -231,7 +342,7 @@ stats_factions <- function(spec, g, meta) {
     y <- as.numeric(labels[I] == labels[J])
     if (errors) {
       best <- min(best, sum(x != y))
-    } else if (stats::var(x) > 0 && stats::var(y) > 0) {
+    } else if (length(x) > 1L && stats::var(x) > 0 && stats::var(y) > 0) {
       best <- max(best, stats::cor(x, y))
     }
   }
@@ -267,7 +378,7 @@ stats_core_periphery_continuous <- function(spec, g, meta) {
   if (length(x) < 2 || stats::var(x) == 0) return(NaN)
   # The search costs the pairs times the iterations of 30 starts (78 s on senate_month's 130
   # nodes, 8385 pairs); above 130 nodes (the manifest's size_limit) no value is written.
-  if (n > 130) return(NULL)
+  if (n > 130) return(decline("more than 130 nodes"))
   xc <- x - mean(x)
   varies <- FALSE
   score <- function(t) {
@@ -343,6 +454,67 @@ stats_values <- function(spec, g, meta) {
     NULL)
 }
 
+# psych (Revelle), a black box: minimum residual factor analysis with one
+# factor as the MINRES core-periphery fit (fit: minres). Comrey's (1962)
+# minimum residual method chooses loadings c to minimize the squared
+# off-diagonal residuals sum over i != j of (s_ij - c_i c_j)^2 of a symmetric
+# matrix s, the diagonal left out: with s the 0/1 ties (loops dropped), that
+# is Borgatti and Everett's (2000) and Boyd and others' (2010) MINRES
+# objective. For a digraph the sum over ordered pairs of (a_ij - c_i c_j)^2
+# is twice the sum over unordered pairs of (s_ij - c_i c_j)^2 with
+# s = (a + t(a)) / 2, plus a constant, so the minimizer is that of s. A
+# minimizer of a nonnegative matrix may be taken nonnegative (|c| fits no
+# worse), so psych's unconstrained loadings are read as |c|.
+#
+# psych::fa is written for correlation matrices, whose loadings do not
+# exceed 1, and it stops short of the minimum when a coreness is near or
+# above 1 (measured on karate: residual 53.5099 on the ties as they are,
+# 53.5052 once halved). Dividing the matrix by k divides the minimizing c by
+# sqrt(k) and leaves the problem otherwise the same, so fa() is called on
+# s / k for k = 1, 2, 4, ..., 64, each time with a unit diagonal (which
+# minres does not fit), and each answer scaled back (c sqrt(k)) is a
+# coreness vector of the network. The residual written is the smallest of
+# the seven, computed by this script from psych's loadings and the ties as
+# sum (a_ij - c_i c_j)^2 over the pairs the entry counts (each pair once in
+# a graph, each ordered pair in a digraph); the coreness is that vector at
+# unit length.
+psych_minres <- function(spec, g, meta) {
+  e <- spec$params
+  if (!identical(e$fit, "minres") || isTRUE(e$weighted)) return(NULL)
+  n <- meta$n
+  if (n < 2) return(decline("fewer than two nodes"))
+  a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
+  a[a > 0] <- 1
+  if (!meta$directed) a <- pmax(a, t(a))
+  keep <- if (meta$directed) row(a) != col(a) else row(a) < col(a)
+  s0 <- (a + t(a)) / 2
+  best <- Inf
+  coreness <- NULL
+  for (k in 2^(0:6)) {
+    s <- s0 / k
+    diag(s) <- 1
+    fit <- tryCatch(suppressWarnings(suppressMessages(psych::fa(
+      s, nfactors = 1, fm = "minres", rotate = "none", smooth = FALSE, SMC = FALSE,
+      warnings = FALSE, max.iter = 10000, n.obs = 1000))), error = function(err)
+      stop(sprintf("psych::fa on the ties over %d: %s", k, conditionMessage(err))))
+    c <- abs(as.numeric(fit$loadings)) * sqrt(k)
+    # the value is the best of the seven: a scaling passed over would leave the best of fewer under its name
+    if (length(c) != n || !all(is.finite(c))) stop(sprintf("psych::fa on the ties over %d gave no loadings", k))
+    r <- sum((a - outer(c, c))[keep]^2)
+    if (r < best) {
+      best <- r
+      coreness <- c
+    }
+  }
+  if (identical(e$output, "coreness")) coreness / sqrt(sum(coreness^2)) else best
+}
+
+psych_values <- function(spec, g, meta) {
+  switch(spec$params$fn,
+    core_periphery_continuous = psych_minres(spec, g, meta),
+    NULL)
+}
+
 load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
@@ -368,4 +540,11 @@ run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", ge
   ora <- spec$oracles$stats
   if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
   stats_values(spec, fx$g, fx$meta)
+})
+# psych is run on the fixtures its manifest block names (only_on): see the block.
+run_oracle("psych", sprintf("psych %s", utils::packageVersion("psych")), function(variant, spec, fx) {
+  ora <- spec$oracles$psych
+  if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
+  if (!is.null(ora$only_on) && !(fx$name %in% ora$only_on)) return(NULL)
+  psych_values(spec, fx$g, fx$meta)
 })

@@ -17,8 +17,10 @@ one thread, one thread again, and THREADS threads. Rows:
     ENTRY/FIXTURE/partition, /connected, /node_optimal, /merge_optimal, /dominant, /groups_k, /dense
                                   (b) on every seed's answer
     ENTRY/FIXTURE/dist:ORACLE     (c) the sample of each statistic against the oracle's sample (its
-                                  golden: one line `quality groups` per seed), two tests per
-                                  statistic, Holm over every test of the entry at its `alpha`; an
+                                  golden: one line `quality groups` per seed, the first `seeds`
+                                  lines), two tests per statistic, Holm at the entry's `alpha` over
+                                  the entry's whole family (every lane fixture and oracle, whatever
+                                  --fixtures selects: family_size); an
                                   oracle side the manifest declares different or undefined on the
                                   fixture is `documented`, not tested
     ENTRY/FIXTURE/determinism     (d) the three answers are the same bytes, and the same bytes as the
@@ -39,12 +41,14 @@ had, quality honest) and RNOND (the answers of the seeds rotated by a draw from 
 system: each answer correct, the run not reproducible). Each must be flagged at the row it names.
 """
 import argparse
+import json
 import os
+import shutil
 import sys
 import tempfile
 import time
 
-from runner import candidate as candmod, config, judge as judgemod, layers, objects as objmod, plan as planmod, \
+from runner import candidate as candmod, cells, config, declared, judge as judgemod, layers, objects as objmod, plan as planmod, \
     references as refs
 from runner.schema import Outcome, Status, blocked
 
@@ -67,7 +71,7 @@ PLANTS = (("RQ", {"fault": "RQ"}, ("recompute",)),
           ("RNOND", {"fault": "RNOND"}, ("determinism",)))
 MUTATIONS = {"all": "MUT", "one": "MUT1"}
 SPEC_KEYS = {"returns", "objective", "resolution", "weighted", "tol", "properties", "slack", "k",
-             "statistics", "seeds", "alpha", "skip_tags"}
+             "statistics", "seeds", "alpha", "skip_tags", "screen_blocks"}
 RETURNS = ("labels", "quality_labels", "value")
 
 
@@ -127,13 +131,17 @@ def declared_away(ospec, fixture, tags):
     None."""
     for when, on, why in (("differs_when", "differs_on", "reason"),
                           ("undefined_when", "undefined_on", "undefined_reason")):
-        if fixture in (ospec.get(on) or []) or set(ospec.get(when) or []) & tags:
+        spoken = declared.difference_tags(ospec, fixture) if when == "differs_when" else set(ospec.get(when) or [])
+        if fixture in (ospec.get(on) or []) or spoken & tags:
             return str(ospec.get(why) or when).strip()
     return None
 
 
-def reference_sample(refs_dir, oracle, fixture, key):
-    """[(quality, groups)] of an oracle's golden seed sample, or None without the file."""
+def reference_blocks(refs_dir, oracle, fixture, key, size=None):
+    """An oracle's golden seed sample as blocks of `size` lines, [[(quality, groups)]], or None
+    without the file: the first block is the reference sample (seeds 0..size-1), each further whole
+    block a fresh draw the references are screened on (reference_rows). Without `size` the whole
+    file is one block."""
     vals = refs.parse_golden(os.path.join(refs_dir, "golden", oracle, fixture, key + ".csv"))
     if vals is None:
         return None
@@ -141,7 +149,65 @@ def reference_sample(refs_dir, oracle, fixture, key):
     for v in vals:
         t = v if isinstance(v, tuple) else (v,)
         out.append(tuple(round(float(x), layers.STAT_DIGITS) for x in t))
-    return out
+    if not size or len(out) <= size:
+        return [out]
+    return [out[:size]] + [out[i:i + size] for i in range(size, len(out) - size + 1, size)]
+
+
+def block_size(spec):
+    """The lines of an entry's reference sample: its oracles' `seeds` (params)."""
+    n = (spec.get("params") or {}).get("seeds")
+    return int(n) if isinstance(n, int) and n > 0 else None
+
+
+def reference_sample(refs_dir, oracle, fixture, key, size=None):
+    """[(quality, groups)] of an oracle's reference sample (the first `size` lines of its golden
+    seed sample; every line without `size`), or None without the file."""
+    blocks = reference_blocks(refs_dir, oracle, fixture, key, size)
+    return None if blocks is None else blocks[0]
+
+
+def seeds_side(refs_dir, manifest, ospec, fixture, tags):
+    """(entry of seed samples, its oracle, law) of an oracle side of a mean over seeds (its
+    `seed_sample: ENTRY/ORACLE`), or None without a sample on this fixture. law: `same`, `declared` (the
+    manifest declares it different there) or `own` (declared, and the side's `own_law` names the
+    finding with the cause)."""
+    link = (ospec or {}).get("seed_sample")
+    if not link:
+        return None
+    key, oracle = link.split("/")
+    side = ((manifest.get(key) or {}).get("oracles") or {}).get(oracle)
+    if side is None or fixture in (side.get("undefined_on") or []) or set(side.get("undefined_when") or []) & tags \
+            or reference_sample(refs_dir, oracle, fixture, key) is None:
+        return None
+    law = "same" if not declared_away(side, fixture, tags) else "own" if side.get("own_law") else "declared"
+    return key, oracle, law
+
+
+def seeds_entry(refs_dir, manifest, ospec, fixture, tags):
+    """The entry of seed samples that judges a candidate against this side on this fixture in place of
+    the window on the mean, or None: where the side's law is declared different with no cause of
+    its own named, the window stays the only comparison."""
+    got = seeds_side(refs_dir, manifest, ospec, fixture, tags)
+    return got[0] if got and got[2] != "declared" else None
+
+
+def seed_pair(refs_dir, manifest, spec, a, b, fixture, tags):
+    """(the seeds entry's spec, a's sample, b's sample, the sides that follow a law of their own),
+    each sample flat, when the laws of the seeds judge the oracle sides a and b of `spec` on this
+    fixture, so that the window on their means does not (harness/randomized.md, "The windows on a mean
+    quality"); else None."""
+    oracles = spec.get("oracles") or {}
+    got = {o: seeds_side(refs_dir, manifest, oracles.get(o), fixture, tags) for o in (a, b)}
+    if None in got.values() or got[a][0] != got[b][0]:
+        return None
+    own = [o for o in (a, b) if got[o][2] == "own"]
+    if not own and any(g[2] == "declared" for g in got.values()):
+        return None
+    seeds = manifest[got[a][0]]
+    samples = [refs.mode_values(refs.reference_block(refs.parse_golden(refs.golden_path(
+        refs_dir, got[o][1], fixture, got[o][0])), seeds), "distribution") for o in (a, b)]
+    return (seeds, *samples, own)
 
 
 # ------------------------------------------------------------------ planning
@@ -270,31 +336,56 @@ def judge_group(refs_dir, group, recs_by_id, blobs, gcache, corpus, pins=None):
         elif r["returns"] == "quality_labels":
             res.append(("recompute", False, "no partition"))
         for name, ok, detail in res:
-            c = checks.setdefault(name, [0, None])
+            c = checks.setdefault(name, [0, None, 0, None])
             if not ok:
                 c[0] += 1
                 c[1] = c[1] or f"seed {sd[i]}: {detail}"
-    for name, (bad, detail) in checks.items():
+            elif detail:                            # passed with a reservation (`dense`: groups not decided)
+                c[2] += 1
+                c[3] = c[3] or f"seed {sd[i]}: {detail}"
+    for name, (bad, detail, noted, note) in checks.items():
+        passed = f"{len(answers)} answers" + (f"; {noted} of them with a reservation, the first: {note}" if noted else "")
         rows.append(judgemod.Row(f"{base}/{name}", LANE, FAIL if bad else MATCH,
-                                 f"{bad} of {len(answers)} answers: {detail}" if bad else f"{len(answers)} answers"))
+                                 f"{bad} of {len(answers)} answers: {detail}" if bad else passed))
     sample = None
     if r.get("statistics") and checks.get("partition", [1])[0] == 0:
         sample = {s: [layers.statistic(s, g, lab, r) for _q, lab in answers] for s in r["statistics"]}
     return rows, sample
 
 
+def family_size(refs_dir, key, spec, corpus):
+    """The number of tests of an entry's distribution family: two per statistic for every (lane
+    fixture, oracle) with a reference sample that the manifest does not declare away. It is read
+    from the manifest and the references alone, so it does not change with the fixtures a run
+    selects or with what the candidate answers."""
+    r = spec["randomized"]
+    pairs = 0
+    for gid in lane_fixtures(refs_dir, spec):
+        tags = set(corpus[gid]["tags"]) | {"directed" if corpus[gid]["directed"] else "undirected"}
+        for oracle, ospec in (spec.get("oracles") or {}).items():
+            if declared_away(ospec or {}, gid, tags) is None and os.path.exists(
+                    os.path.join(refs_dir, "golden", oracle, gid, key + ".csv")):
+                pairs += 1
+    return pairs * len(r["statistics"]) * layers.TESTS_PER_STATISTIC
+
+
 def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT):
-    """The dist rows of one entry: {fixture: candidate sample} against each oracle's golden sample,
-    Holm over every test of the entry at its alpha."""
+    """The dist rows of one entry: {fixture: candidate sample} against each oracle's reference
+    sample, Holm at its alpha over the entry's whole family (family_size: every lane fixture and
+    oracle, whichever of them this run holds). A run of some of the fixtures can therefore only
+    reject what the whole run rejects (layers.holm); its passing rows say so (`partial family`),
+    since a row may pass here and fail in the whole run."""
     r = spec["randomized"]
     tests, rows = [], []
+    size = block_size(spec)
+    family = family_size(refs_dir, key, spec, corpus)
     for gid, sample in sorted(samples.items()):
         tags = set(corpus[gid]["tags"]) | {"directed" if corpus[gid]["directed"] else "undirected"}
         for oracle, ospec in sorted((spec.get("oracles") or {}).items()):
             ospec = ospec or {}
             rid = f"{prefix}/{key}/{gid}/dist:{oracle}"
             away = declared_away(ospec, gid, tags)
-            ref = reference_sample(refs_dir, oracle, gid, key)
+            ref = reference_sample(refs_dir, oracle, gid, key, size)
             if away is not None:
                 rows.append(judgemod.Row(rid, LANE, DOC, away[:200]))
                 continue
@@ -310,15 +401,18 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT):
                 refcol = [t[si] for t in ref if len(t) > si]
                 for test, x, p in layers.two_sample(sample[stat], refcol):
                     tests.append((k, f"{stat} {test} {x:.3g} p {p:.2g}", p))
-    rej = layers.holm([p for _k, _d, p in tests], float(r["alpha"]))
+    rej = layers.holm([p for _k, _d, p in tests], float(r["alpha"]), family)
     for (k, d, _p), bad in zip(tests, rej):
         if bad:
             rows[k].outcome = FAIL
             rows[k].detail = (rows[k].detail + "; " if rows[k].detail else "") + d
-    n = len(tests)
+    n, m = len(tests), max(len(tests), family)
     for row in rows:
         if row.outcome == MATCH:
-            row.detail = f"no test rejects at family-wise {r['alpha']} (Holm over {n} tests)"
+            row.detail = f"no test rejects at family-wise {r['alpha']} (Holm over {m} tests)" if n == m else (
+                f"partial family: no test of the {n} run rejects at family-wise {r['alpha']} over the "
+                f"entry's {m} (Holm); the whole run may still reject it")
+            row.info["partial_family"] = n != m
     return rows
 
 
@@ -352,8 +446,11 @@ def execute(spec, cfg, out_dir, quiet):
     """({row id: record}, {row id: values or None}) of a plan spec whose rows are each a cell of their
     own (their work differs)."""
     from runner import verify
-    plan = planmod.expand(spec, planmod.host_context(cfg))
     os.makedirs(out_dir, exist_ok=True)
+    stage = tempfile.mkdtemp(prefix="runner-in-")            # opaque copies, as in the verify lane
+    spec = dict(spec, graphs={gid: dict(g) for gid, g in spec["graphs"].items()})
+    verify.stage_inputs(spec["graphs"], stage)
+    plan = planmod.expand(spec, planmod.host_context(cfg))
     ex = verify.SessionExecutor(cfg, None, out_dir=out_dir, emit=(lambda s: None) if quiet else
                                 (lambda s: print(s, file=sys.stderr, flush=True)))
     try:
@@ -364,6 +461,7 @@ def execute(spec, cfg, out_dir, quiet):
                   for i, r in by_id.items()}
     finally:
         ex.drop_held()
+        shutil.rmtree(stage, ignore_errors=True)
     missing = [row["id"] for row in spec["rows"] if row["id"] not in by_id]
     if missing:
         raise planmod.PlanError(f"rows merged into another cell: {missing[:3]}")
@@ -419,7 +517,8 @@ def plant_rows(cand, refs_dir, cfg, out_dir, quiet, targets, seeds=None, threads
         tool = {f"canary_{pid}": cand.fault_tool(dict(fault, **how))}
         rows, _ = run_lane(cand, refs_dir, cfg, os.path.join(out_dir, pid), only={entry}, fixtures={fixture},
                            seeds=seeds, tool=tool, quiet=quiet, threads=threads)
-        hit = [x for x in rows if x.id.split("/")[-1].split(":")[0] in layers_hit and x.outcome == FAIL]
+        layer = lambda x: x.id.split("/")[-1].split(":")[0]
+        hit = sorted((x for x in rows if layer(x) in layers_hit and x.outcome == FAIL), key=lambda x: layers_hit.index(layer(x)))
         detail = f"{hit[0].id.split('/')[-1]}: {hit[0].detail}" if hit else "not flagged: " + "; ".join(
             f"{x.id.split('/')[-1]} {x.outcome}" for x in rows)
         out.append(judgemod.Row(f"canary-{pid}/{entry}/{fixture}", "plant",
@@ -451,68 +550,121 @@ def plant_targets(rows):
     return out
 
 
+SCREEN_BLOCKS = 2
+SCREEN_ALPHA = 0.01
+
+
+def libraries(path=os.path.join(config.REPO, "data", "tools.json")):
+    """{tool: its library} of data/tools.json: two oracles of one library are one source. A missing file is an error,
+    since every tool would then count as its own source."""
+    with open(path) as f:
+        return {t["id"]: t.get("library") or t["id"] for t in json.load(f) if isinstance(t, dict) and "id" in t}
+
+
 def reference_rows(refs_dir):
-    """Every pair of oracle samples of an entry from different libraries, per lane fixture, by the
-    same two tests (Holm per entry): the reference tools against each other. A pair that differs
-    where neither side is declared away fails, and so does a pair a side lists in differs_on that
-    the tests cannot tell apart (a stale declaration)."""
+    """Every pair of oracle samples of an entry from different libraries, per lane fixture: the
+    reference tools against each other, in two steps.
+
+    The reference samples (seeds 0..seeds-1 of each side) by the lane's two tests per statistic,
+    Holm at the entry's alpha over the pair's own tests. A pair rejected there differs.
+
+    The screen. One block cannot tell a pair that shares a law from one whose p-value happened to
+    land above the threshold: such a pair is rejected in a large share of other seed blocks, and a
+    candidate that is one of the two tools then fails against the other by the luck of its seeds.
+    So each side also holds SCREEN_BLOCKS fresh blocks (the lines after the reference sample: seeds
+    seeds..2 seeds-1 and so on, drawn by the same call), from which no candidate verdict is read.
+    Block k of one side is tested against block k of the other with the same tests, and a pair
+    whose smallest p-value is under SCREEN_ALPHA in every fresh block differs too. Two tools of one
+    law are flagged with probability at most (T SCREEN_ALPHA) ** SCREEN_BLOCKS a pair, T its tests
+    (1.6e-3 with two statistics): the screen errs towards declaring a difference, which only takes
+    a fixture out of what a candidate is held to against that reference.
+
+    A pair fails when it differs, by either step, where neither side is declared away; when it
+    is not declared and either side lacks the fresh blocks (it is not admitted as one law
+    unscreened); and when a side lists the fixture in differs_on but no pair of the entry differs
+    there by either step (a stale declaration). A fixture listed in differs_on is one where the law
+    is not uniquely defined: with two libraries their pair must differ there; with three or more
+    every side lists the fixture when any two differ, and a pair the tests cannot tell apart there
+    is reported as agreeing where another pair differs. A side with a law of its own (`own_law`, the
+    finding with the cause) lists only the fixtures where that side differs from another, and neither
+    vouches for the others' lists nor is vouched for by them."""
     from runner import verify
-    try:
-        import json as _json
-        with open(os.path.join(config.REPO, "data", "tools.json")) as f:
-            tools = _json.load(f)
-        # data/tools.json is a list of tools (id, library); two oracles of one library are one source
-        library = {t["id"]: t.get("library") or t["id"] for t in tools if isinstance(t, dict) and "id" in t}
-    except (OSError, ValueError):
-        library = {}
+    library = libraries()
     corpus = verify.corpus(refs_dir)
     rows = []
     for _a, key, spec in entries(refs_dir):
         r = spec["randomized"]
         if not r.get("statistics"):
             continue
-        tests, k_rows = [], []
+        alpha, size = float(r["alpha"]), block_size(spec)
+
+        def differ(xa, xb, level):
+            """(rejected tests, smallest p) of two samples: Holm at `level` over the pair's tests."""
+            tests = []
+            for si, stat in enumerate(r["statistics"]):
+                for test, x, p in layers.two_sample([t[si] for t in xa], [t[si] for t in xb]):
+                    tests.append((f"{stat} {test} {x:.3g} p {p:.2g}", p))
+            rej = layers.holm([p for _d, p in tests], level)
+            return [d for (d, _p), bad in zip(tests, rej) if bad], min((p for _d, p in tests), default=1.0)
+
         for gid in sorted(lane_fixtures(refs_dir, spec)):
             tags = set(corpus[gid]["tags"]) | {"undirected"}
             sides = {}
             for o, os_ in sorted((spec.get("oracles") or {}).items()):
-                smp = reference_sample(refs_dir, o, gid, key)
-                if smp is not None:
-                    sides[o] = (smp, declared_away(os_ or {}, gid, tags), gid in ((os_ or {}).get("differs_on") or []))
-            names = sorted(sides)
+                blocks = reference_blocks(refs_dir, o, gid, key, size)
+                if blocks is not None:
+                    sides[o] = (blocks, declared_away(os_ or {}, gid, tags), gid in ((os_ or {}).get("differs_on") or []),
+                                bool((os_ or {}).get("own_law")))
+            names, g_rows = sorted(sides), []
             for i, a in enumerate(names):
                 for b_ in names[i + 1:]:
                     if library.get(a, a) == library.get(b_, b_):
                         continue
-                    k = len(k_rows)
-                    doc = sides[a][1] or sides[b_][1]
-                    k_rows.append(judgemod.Row(f"reference/{key}/{gid}/{a}~{b_}", LANE, MATCH, "",
-                                               info={"doc": doc, "on": sides[a][2] or sides[b_][2]}))
-                    for si, stat in enumerate(r["statistics"]):
-                        ca = [t[si] for t in sides[a][0]]
-                        cb = [t[si] for t in sides[b_][0]]
-                        for test, x, p in layers.two_sample(ca, cb):
-                            tests.append((k, f"{stat} {test} {x:.3g} p {p:.2g}", p))
-        # Holm over each pair's own tests, as the agreement and corroboration lanes judge two
-        # reference samples (scripts/agreement.py compare_distribution): the pair is one comparison
-        # of two references, not one of the many tests a candidate's entry makes
-        for k in range(len(k_rows)):
-            mine = [(d, p) for kk, d, p in tests if kk == k]
-            for (d, _p), bad in zip(mine, layers.holm([p for _d, p in mine], float(r["alpha"]))):
-                if bad:
-                    k_rows[k].outcome = FAIL
-                    k_rows[k].detail += ("; " if k_rows[k].detail else "") + d
-        for row in k_rows:
-            if row.outcome == FAIL and row.info.get("doc"):
-                row.outcome = DOC
-                row.detail = "differs (declared: " + row.info["doc"][:120] + "): " + row.detail
-            elif row.outcome == MATCH and row.info.get("on"):
-                row.outcome = FAIL
-                row.detail = ("stale declaration: listed in differs_on, but indistinguishable at family-wise "
-                              + str(r["alpha"]) + " over the pair's tests")
-            elif row.outcome == MATCH:
-                row.detail = "indistinguishable at family-wise " + str(r["alpha"]) + " over the pair's tests"
-        rows += k_rows
+                    # Holm over each pair's own tests, as the agreement and corroboration lanes judge
+                    # two reference samples (scripts/agreement.py compare_distribution): the pair is
+                    # one comparison of two references, not one of the many tests a candidate's entry makes
+                    ba, bb = sides[a][0], sides[b_][0]
+                    first, _p0 = differ(ba[0], bb[0], alpha)
+                    fresh = [differ(x, y, 1.0) for x, y in zip(ba[1:], bb[1:])][:SCREEN_BLOCKS]
+                    screened = len(fresh) == SCREEN_BLOCKS
+                    both = screened and all(p < SCREEN_ALPHA for _all, p in fresh)
+                    ps = ", ".join(f"{p:.2g}" for _all, p in fresh)
+                    doc, on = sides[a][1] or sides[b_][1], sides[a][2] or sides[b_][2]
+                    why = "; ".join(first) if first else (
+                        f"every fresh block rejects at {SCREEN_ALPHA} (smallest p {ps})" if both else "")
+                    info = {"screened": screened, "fresh_p": [p for _all, p in fresh], "differs": bool(why),
+                            "sides": (a, b_)}
+                    if why and doc:
+                        oc, detail = DOC, "differs (declared: " + doc[:120] + "): " + why
+                    elif why:
+                        oc, detail = FAIL, why
+                    elif on:                    # settled below, once every pair of the fixture is known
+                        info["stale"] = True
+                        oc, detail = FAIL, ("stale declaration: listed in differs_on, but indistinguishable at "
+                                            f"family-wise {alpha} over the pair's tests"
+                                            + (f", and not rejected in every fresh block (smallest p {ps})"
+                                               if screened else ""))
+                    elif doc:
+                        oc, detail = MATCH, f"indistinguishable at family-wise {alpha} over the pair's tests"
+                    elif not screened:
+                        oc, detail = FAIL, (f"not screened: {len(fresh)} of {SCREEN_BLOCKS} fresh blocks on both sides "
+                                            "(randomized.screen_blocks; the lines after the reference sample), and a "
+                                            "pair is admitted as one law only after them")
+                    else:
+                        oc, detail = MATCH, (f"indistinguishable at family-wise {alpha} over the pair's tests, and "
+                                             f"not rejected in every fresh block at {SCREEN_ALPHA} (smallest p {ps})")
+                    g_rows.append(judgemod.Row(f"reference/{key}/{gid}/{a}~{b_}", LANE, oc, detail, info=info))
+            apart = [row.info["sides"] for row in g_rows if row.info["differs"]]
+            own = {o for o in names if sides[o][3]}
+            shared = any(not own & set(pair) for pair in apart)
+            for row in g_rows:
+                listed = [o for o in row.info["sides"] if sides[o][2]]
+                if row.info.get("stale") and all(any(o in pair for pair in apart) if o in own else shared
+                                                 for o in listed):
+                    row.outcome = MATCH
+                    row.detail = (f"indistinguishable at family-wise {alpha} over the pair's tests (the fixture is "
+                                  "listed in differs_on for another pair of the entry's libraries)")
+            rows += g_rows
     return rows
 
 
@@ -570,9 +722,25 @@ def main(argv=None):
     if args.pack:
         if not args.pack_sha256:
             ap.error("--pack needs --pack-sha256")
-        refs_dir = refs.open_pack(args.pack, args.pack_sha256, tempfile.mkdtemp(prefix="runner-rnd-pack-"))
+        try:
+            refs_dir = refs.open_pack(args.pack, args.pack_sha256, tempfile.mkdtemp(prefix="runner-rnd-pack-"))
+        except refs.ReferenceError_ as e:
+            print(f"INFRA randomized: {e}")
+            return 2
+    else:
+        bad = refs.format_problems(refs_dir)
+        if bad:
+            print(f"INFRA randomized: {bad[0]}")
+            return 2
     only = set(args.entries.split(",")) if args.entries else None
     fixtures = set(args.fixtures.split(",")) if args.fixtures else None
+    if fixtures:
+        specs = [s for _a, _k, s in refs.load_manifest(refs_dir) if s.get("compare") == "distribution"]
+        try:
+            refs.unknown_fixtures(fixtures, {g for s in specs for g in lane_fixtures(refs_dir, s)})
+        except refs.ReferenceError_ as e:
+            print(f"INFRA randomized: {e}")
+            return 2
     if args.references:
         rows = reference_rows(refs_dir)
         return _report(rows, t0)
@@ -641,6 +809,10 @@ def _report(rows, t0):
             print(f"{r.klass} {r.id}: {r.outcome} {r.detail}")
     passed = bool(rows) and all(r.klass == "pass" for r in rows)
     print(f"randomized: {len(rows)} rows (" + ", ".join(f"{n} {o}" for o, n in sorted(counts.items())) + ")")
+    part = sum(1 for r in rows if r.info.get("partial_family"))
+    if part:
+        print(f"partial family: {part} distribution rows pass a part of their entry's tests (some fixtures were not "
+              "run); a row that fails here fails in the whole run, a row that passes here may not")
     print(("passed" if passed else "FAILED") + f"  ({time.monotonic() - t0:.0f} s)")
     return 0 if passed else 1
 
@@ -671,7 +843,6 @@ def selftest_world(tmp, seeds=SELFTEST_SEEDS):
     """A reference directory (karate, one entry `stub_seeds` whose one oracle `stub` holds the
     sample of runner.adapters.stub_random over seeds 0..seeds-1) and a candidate that is the same
     method (runner.adapters.stub_random, answering the lane's own seeds): correct in law."""
-    import json
     from runner.adapters import stub_random
     refs_dir = os.path.join(tmp, "randomized-refs")
     dst = os.path.join(refs_dir, "fixtures", SELFTEST_FIXTURE)
@@ -705,6 +876,7 @@ def selftest_world(tmp, seeds=SELFTEST_SEEDS):
     h = stub_random.prepare({"path": os.path.join(dst, "edges.csv"), "n": n})
     gdir = os.path.join(refs_dir, "golden", "stub", SELFTEST_FIXTURE)
     os.makedirs(gdir)
+    cells.write_format(os.path.join(refs_dir, "golden"))
     with open(os.path.join(gdir, SELFTEST_ENTRY + ".csv"), "w") as f:
         f.write("value\n")
         for s in range(seeds):
@@ -740,7 +912,8 @@ def selftest(tmp, cfg):
              "RNOND": "answers differ under a fixed seed"}
     for row, (pid, _f, layers_hit) in zip(plant_rows(cand, refs_dir, cfg, out_dir, True, targets, threads=2), PLANTS):
         got = row.detail.split(":")[0] if row.klass == "pass" else row.outcome
-        res.append((pid, "/".join(layers_hit), got, notes[pid], row.klass == "pass"))
+        # the entry of the selftest holds every layer, so the first one a plant targets is the one that must see it
+        res.append((pid, layers_hit[0], got, notes[pid], row.klass == "pass" and got.split()[0] == layers_hit[0]))
     tool = {SUBJECT: cand.fault_tool({"fault": MUTATIONS["all"]})}
     mrows, _ = run_lane(cand, refs_dir, cfg, os.path.join(out_dir, "mut"), tool=tool, quiet=True, threads=2)
     surv = [s for s in mutation_survivors(mrows) if s[1] == "unexplained"]

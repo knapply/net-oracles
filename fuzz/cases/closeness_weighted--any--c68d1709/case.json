@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "closeness_weighted",
+ "group": "C60",
+ "tool": "*"
+}

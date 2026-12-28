@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
-manifest/construct.yaml (encodings in the candidate's adapter, derived
+manifest/construct.yaml (encodings in the area's definition oracle, derived
 inputs in derived/construct.py).
 
     python3 oracles/construct_networkx_oracle.py
@@ -92,8 +92,8 @@ def compute(params, fx):
     if fn == "line_graph":
         return line_graph(fx)
     if fn == "paths_simple":
-        if fx.n < 2:
-            return []
+        if fx.n == 0:
+            raise unit.Declined("no nodes")
         g = graph_of(D.loop_free(D.first(fx)), fx)
         return sorted(nx.all_simple_paths(g, 0, fx.n - 1, cutoff=params["cutoff"]))
     g, h = graph_of(D.first(fx), fx), graph_of(D.second(fx), fx)

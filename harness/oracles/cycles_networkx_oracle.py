@@ -7,7 +7,7 @@ Simple cycles, chordless cycles, and find_cycle run on NetworkX's
 multigraph of the fixture (nodes 0..n - 1, then the edges in file order,
 keyed by their position); cycle bases and girth, which NetworkX refuses
 for multigraphs, run on its simple graph built the same way. Encodings
-follow the candidate's adapter.
+follow the area's definition oracle.
 
     python3 oracles/cycles_networkx_oracle.py
 """
@@ -15,16 +15,19 @@ follow the candidate's adapter.
 from __future__ import annotations
 
 import sys
+from itertools import islice
 from pathlib import Path
 
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import sets_digest  # noqa: E402
+from common import NA, sets_digest  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "cycles"
+MAX_CYCLES = 200_000       # as the definition
 
 
 def canonical(cycle, directed):
@@ -109,6 +112,10 @@ def compute(spec, fx):
     if fn in ("simple_cycles", "chordless_cycles"):
         gen = nx.simple_cycles if fn == "simple_cycles" else nx.chordless_cycles
         cycles = gen(multigraph(fx), length_bound=e.get("length_bound"))
+        if e.get("length_bound") is None and fn == "simple_cycles":
+            cycles = list(islice(cycles, MAX_CYCLES + 1))
+            if len(cycles) > MAX_CYCLES:
+                raise unit.Declined(f"more than {MAX_CYCLES} cycles")
         if e.get("form") == "sets_digest":
             return sets_digest(cycles)
         return [canonical(c, fx.directed) for c in cycles]
@@ -121,7 +128,7 @@ def compute(spec, fx):
         try:
             c = nx.find_cycle(multigraph(fx), orientation=orient)
         except nx.NetworkXNoCycle:
-            return []
+            return [NA]
         return [(float(x[2]), 1.0 if len(x) > 3 and x[3] == "reverse" else 0.0) for x in c]
     raise ValueError(fn)
 
@@ -135,7 +142,8 @@ def cell(variant, spec, fx):
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     if fx.name in ospec.get("undefined_on", []) or tags & set(ospec.get("undefined_when", [])):
         return None
-    return compute(spec, fx)
+    values = compute(spec, fx)
+    return objects.of_fixture(spec, fx, values) if spec.get("object") else values
 
 
 if __name__ == "__main__":

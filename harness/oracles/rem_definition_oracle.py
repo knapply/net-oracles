@@ -9,16 +9,17 @@ the decay weight w exp(-(t - t_e) ln 2 / T) ln 2 / T of Brandes, Lerner,
 and Snijders 2009), the event counts, and the last event times, using only
 events strictly before the event's time. Every statistic is then evaluated
 for all ordered pairs at once with dense array formulas, e.g. transitive
-closure sum_h min(x_sh, x_hr) as the minimum over an n x n x n array; the
-candidate instead updates its counters incrementally as each event arrives.
+closure sum_h min(x_sh, x_hr) as the minimum over an n x n x n array (no
+counters updated incrementally as each event arrives).
 
 The fit maximizes the Cox partial likelihood of the ordinal model (Butts
 2008) by Newton's method with step halving on the dense design (events x
-dyads x statistics), with the information matrix inverted by numpy. When
-the iteration does not converge in 200 steps or a coefficient passes 1e4
-(the estimate does not exist: the likelihood is monotone, and the
-iterates keep growing), every value is NA (no value: reference format 2,
-runner/cells.py).
+dyads x statistics), with the information matrix inverted by numpy. Where
+the estimate does not exist every value is NA (no value: reference format 2,
+runner/cells.py). Whether it exists is settled before the search, in fractions
+(`rising`): where it does not, the search follows a likelihood that rises for
+ever, and whether it stops at a flat place (a coefficient of -72 with a
+standard error of 7e15) or runs away depends on the processor's last digits.
 
     python3 oracles/rem_definition_oracle.py
 """
@@ -27,6 +28,7 @@ from __future__ import annotations
 
 import math
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -186,6 +188,73 @@ def design(fx, spec, stats):
     return obs, rows
 
 
+TIED = 1e-12     # how small, beside its terms, a sum of recencies or decayed weights is no more than their rounding
+
+
+def rising(obs, rows, p):
+    """The directions b along which no event becomes less likely: r . b >= 0 for every row r = (statistics of the
+    observed dyad) - (statistics of a dyad at risk). The partial likelihood has a finite and only maximum just where
+    b = 0 is the only one: along any other it rises for ever, or stays the same: it is a sum of
+    -log(1 + sum exp(-r . b)), concave in b, and falls in the end along every direction with an r . b below 0.
+    Returns the generators of that cone, lines and rays; none is left where the
+    estimate exists. The cone is cut by one row at a time (each keeps the generators on its side and joins the pairs across it), the row
+    that the generators miss by most, in fractions: counts are whole, so that nothing is rounded; with recencies or
+    decayed weights a sum within TIED of its terms counts as 0."""
+    whole = all(np.array_equal(X, np.rint(X)) for X in rows)
+    tied = 0 if whole else Fraction(TIED)
+    size = np.maximum(np.max([np.abs(X).max(axis=0) for X in rows], axis=0), 1e-300)
+
+    def against(r, g):
+        terms = [Fraction(float(a)) * b for a, b in zip(r, g)]
+        v = sum(terms, Fraction(0))
+        return v if abs(v) > tied * sum(map(abs, terms)) else Fraction(0)
+
+    def worst(lines, rays):
+        """The row that a line is not at right angles to, or that lies furthest behind a ray."""
+        g = [q for q, _ in rays] + lines + [[-x for x in q] for q in lines]
+        G = np.array([[float(x) for x in q] for q in g]).T
+        G = G / (np.abs(G) * size[:, None]).max(axis=0)
+        found, close = (-1e-6, None), {}
+        for o, X in zip(obs, rows):
+            r = X[o] - X
+            v = r @ G
+            low = np.unravel_index(int(v.argmin()), v.shape)
+            if v[low] < found[0]:
+                found = (v[low], r[low[0]])
+            elif found[1] is None:
+                for i, k in zip(*np.nonzero(v < 0)):
+                    close[tuple(r[i]), k] = None
+        if found[1] is not None:
+            return found[1]
+        return next((np.array(r) for r, k in close if against(r, g[k]) < 0), None)
+
+    lines = [[Fraction(int(i == j)) for i in range(p)] for j in range(p)]
+    rays = []                                          # each with the rows (by number) it is at right angles to
+    done = 0
+    while lines or rays:
+        r = worst(lines, rays)
+        if r is None:
+            break
+        off = next((q for q in lines if against(r, q) != 0), None)
+        if off is not None:
+            a = against(r, off)
+            lines = [[x - against(r, q) / a * y for x, y in zip(q, off)] for q in lines if q is not off]
+            rays = [([x - against(r, q) / a * y for x, y in zip(q, off)], on | {done}) for q, on in rays]
+            rays.append(([x / a for x in off], frozenset(range(done))))
+        else:
+            side = [(against(r, q), q, on) for q, on in rays]
+            kept = [(q, on | {done} if v == 0 else on) for v, q, on in side if v >= 0]
+            for u, q, on in side:
+                for v, h, at in side:
+                    if u > 0 > v and not any(on & at <= z for _, k, z in side if k is not q and k is not h):
+                        new = [u * y - v * x for x, y in zip(q, h)]
+                        top = max(map(abs, new))
+                        kept.append(([x / top for x in new], (on & at) | {done}))
+            rays = kept
+        done += 1
+    return lines + [q for q, _ in rays]
+
+
 def newton(obs, rows, p):
     beta = np.zeros(p)
 
@@ -205,10 +274,7 @@ def newton(obs, rows, p):
 
     ll, g, h = evaluate(beta)
     for _ in range(200):
-        try:
-            step = np.linalg.solve(h, g)
-        except np.linalg.LinAlgError:
-            return None
+        step = np.linalg.solve(h, g)
         t = 1.0
         while True:
             nb = beta + t * step
@@ -217,12 +283,10 @@ def newton(obs, rows, p):
                 break
             t /= 2
         beta, ll, g, h = nb, nll, ng, nh
-        if np.abs(beta).max() > 1e4:
-            return None
         if np.abs(t * step).max() < 1e-11 * (1 + np.abs(beta).max()):
             se = np.sqrt(np.diag(np.linalg.inv(h)))
             return list(beta) + list(se)
-    return None
+    raise RuntimeError("the search for a maximum that exists did not settle in 200 steps")
 
 
 def compute(fx, spec):
@@ -231,8 +295,9 @@ def compute(fx, spec):
         return [(X[o, 0], X[:, 0].sum(), (X[:, 0] ** 2).sum()) for o, X in zip(obs, rows)]
     stats = spec["stats"]
     obs, rows = design(fx, spec, stats)
-    res = newton(obs, rows, len(stats)) if obs else None
-    return res if res is not None else [UNDEFINED] * (2 * len(stats))
+    if not obs or rising(obs, rows, len(stats)):
+        return [UNDEFINED] * (2 * len(stats))
+    return newton(obs, rows, len(stats))
 
 
 def _rows(values):

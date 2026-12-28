@@ -14,7 +14,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homop
 
 ## Definition {#concept-definition}
 
-Gupta-Anderson-May mixing coefficient. Entries grouped here: Gupta-Anderson-May mixing coefficient.
+
 
 *Definition not yet written.* Documented only (Gupta-Anderson-May mixing coefficient (netseg)), never run: the sources give the name and the tool's function; the formula is not recorded and no verified bibliography entry for the original paper is available.
 
@@ -22,15 +22,15 @@ Gupta-Anderson-May mixing coefficient. Entries grouped here: Gupta-Anderson-May 
 
 Measure id: `seg_gamix`. Original family: Mixing and assortativity.
 
-**Definition.** Gupta-Anderson-May mixing coefficient.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netseg.html">netseg</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: netseg is documented-only in this survey; listed in its documentation. <a href="#why-seg_gamix-netseg">details</a></td><td><code>gamix</code></td><td>documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/netseg.html">netseg</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: netseg was never run here; only its documentation was read. <a href="#why-seg_gamix-netseg">details</a></td><td><code>gamix</code></td><td>documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-seg_gamix-netseg"></a>**[netseg](../../tools/netseg.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. netseg (1.0-3) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of netseg 1.0-3: help topics.
+- <a id="why-seg_gamix-netseg"></a>**[netseg](../../tools/netseg.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of netseg 1.0-3 was read. Listed in: CRAN reference manual of netseg 1.0-3: help topics.
 
 **Tools cited:** [tool_netseg](../../references.html#tool_netseg)
 {% endraw %}

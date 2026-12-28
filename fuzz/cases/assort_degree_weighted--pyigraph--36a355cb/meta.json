@@ -1,0 +1,16 @@
+{
+  "n": 2,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "fractional_weights",
+    "loops",
+    "no_two_paths",
+    "not_strongly_connected",
+    "onemode",
+    "two_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "made for F361: a loop of 0.5 and an arc of 0.3, both out of one node"
+}

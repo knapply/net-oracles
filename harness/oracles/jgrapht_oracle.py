@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# oracle-entries: jgrapht
 """Golden values from JGraphT 1.5.2 (Naveh and contributors), run as a black
 box through a small Java driver (system/jgrapht/Oracle.java) that reads the
 fixture files and writes golden files. Needs the private tool prefix
@@ -11,7 +12,6 @@ from __future__ import annotations
 
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,9 +41,8 @@ def batch(fixtures: Path, out: Path) -> None:
     java, javac = _java()
     src = sr.ROOT / "oracles" / "system" / "jgrapht"
     cp = sr.classpath(*sr.pinned("jgrapht-core-1.5.2.jar", "jheaps-0.14.jar", "apfloat-1.10.1.jar"))
-    with tempfile.TemporaryDirectory() as tmp:
-        sr.run([javac, "-d", tmp, "-cp", cp, str(src / "Oracle.java")])
-        sr.run([java, "-cp", sr.classpath(cp, tmp), "Oracle", str(fixtures), str(out)])
+    with sr.built("jgrapht", lambda d: sr.run([javac, "-d", str(d), "-cp", cp, str(src / "Oracle.java")])) as d:
+        sr.run([java, "-cp", sr.classpath(cp, str(d)), "Oracle", str(fixtures), str(out)])
 
 
 if __name__ == "__main__":

@@ -15,8 +15,7 @@ conventions).
   at lags 0 to 3 in exact rational arithmetic, from breadth-first geodesic
   distances; exact p-values over all n! relabelings of y.
 
-This oracle shares no code or algorithmic idea with the candidate: it is
-deliberately slow and simple. Each fit has a hard time limit of 300 seconds
+This oracle is deliberately slow and simple. Each fit has a hard time limit of 300 seconds
 (cell_limit.py, on every platform) and Newton's method at most 100 iterations.
 
     python3 oracles/inference_definition_oracle.py
@@ -34,6 +33,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+from spectral_radius import spectral_radius  # noqa: E402
 import unit  # noqa: E402
 import cell_limit  # noqa: E402
 
@@ -107,10 +107,10 @@ def logistic_fit(x, y):
         try:
             step = np.linalg.solve(info, grad)
         except np.linalg.LinAlgError:
-            return None
+            return unit.nothing("the likelihood of the logistic model has no maximum")
         beta = beta + step
         if np.max(np.abs(beta)) > 50:
-            return None
+            return unit.nothing("the likelihood of the logistic model has no maximum")
         if np.all(np.abs(step) <= 1e-12 * (1.0 + np.abs(beta))):
             eta = x @ beta
             p = 1.0 / (1.0 + np.exp(-eta))
@@ -118,10 +118,10 @@ def logistic_fit(x, y):
             try:
                 cov = np.linalg.inv(info)
             except np.linalg.LinAlgError:
-                return None
+                return unit.nothing("the likelihood of the logistic model has no maximum")
             ll = float(np.sum(y * eta - np.logaddexp(0.0, eta)))
             return beta, np.sqrt(np.diag(cov)), ll
-    return None
+    return unit.nothing("the likelihood of the logistic model has no maximum")
 
 
 def ols_residuals(x, y):
@@ -257,31 +257,42 @@ def autocorrelation(dist, y, kind, lag):
     zz = sum(v * v for v in z)
     pairs = [(i, j) for i in range(n) for j in range(n) if dist[i][j] == lag]
     s0 = len(pairs)
+    if kind == "correlation_as_sna":
+        # What sna's nacf(type = "correlation") writes, seen from its output: 1 at lag 0, 0 at a lag
+        # without pairs, else the autocovariance over the variance of y with divisor n - 1.
+        if lag == 0:
+            return Fraction(1)
+        return Fraction(n - 1, s0) * sum(z[i] * z[j] for i, j in pairs) / zz if s0 else Fraction(0)
     if s0 == 0:
-        return None
+        return unit.nothing("no tie to weigh the pairs by")
     if kind == "geary":
         if zz == 0:
-            return None
+            return unit.nothing("every value alike: the autocorrelation divides by their variance")
         num = sum((Fraction(y[i]) - y[j]) ** 2 for i, j in pairs)
         return Fraction(n - 1, 2 * s0) * num / zz
     cross = sum(z[i] * z[j] for i, j in pairs)
     if kind == "covariance":
         return cross / s0
     if zz == 0:
-        return None
-    if kind == "correlation":
-        return Fraction(1) if lag == 0 else (cross / s0) / (zz / (n - 1))
+        return unit.nothing("every value alike: the autocorrelation divides by their variance")
+    # Moran's I. The network autocorrelation rho = sigma_lag / sigma_0 (the autocovariance at the
+    # lag over the one at lag 0, zz / n) is the same number, (cross / s0) / (zz / n), so it is a second
+    # name of this one (kind "correlation"); what sna's function returns under that name is another
+    # number, its reading ("correlation_as_sna", manifest/inference.yaml).
     return Fraction(n, s0) * cross / zz
 
 
 def nacf(fx, e):
     if fx.n == 0:
         return None
+    kind = e["kind"] + ("_as_sna" if e.get("convention") == "sna" else "")
+    if kind == "correlation_as_sna" and fx.n == 1:
+        raise unit.Refused("one node: nacf's divisor n - 1 is 0")
     dist = distances(fx, e.get("neighborhood", "out"))
     y = num7(fx.n)
     out = []
     for lag in range(e.get("lag_max", 3) + 1):
-        v = autocorrelation(dist, y, e["kind"], lag)
+        v = autocorrelation(dist, y, kind, lag)
         out.append(NAN if v is None else float(v))
     return out
 
@@ -360,10 +371,41 @@ def lnam_score(w, y, x, model, rho):
     return float(r @ (w @ e)) / var - float(np.trace(np.linalg.solve(a, w)))
 
 
+def exact_fit(w, y, x, model, lo, hi) -> bool:
+    """Whether some rho of [lo, hi] and some beta leave no residual. There the variance is 0 and the
+    likelihood, which grows as -n log(sigma), has no maximum: the model has no estimate, and what a
+    double-precision fit writes for sigma and the log-likelihood is its own rounding.
+
+    The residual (I - rho W) y - X beta (lag) or (I - rho W)(y - X beta) (error) vanishes inside the
+    interval, where I - rho W is non-singular, only if y - X beta does (error, at any rho), or at the
+    one rho that minimizes the quadratic |M y - rho M W y|^2, M the projection off X (lag). At an end
+    of the interval I - rho W can be singular, so both ends are asked too. No residual: at most the
+    backward error of a least-squares solve on these data, 16 n u (|t y| + |t X| |beta|)."""
+    n = len(y)
+    u = np.finfo(float).eps / 2
+
+    def none_left(rho):
+        a = np.eye(n) - rho * w
+        ty, tx = a @ y, (x if model == "lag" else a @ x)
+        beta = np.linalg.lstsq(tx, ty, rcond=None)[0]
+        size = (1 + abs(rho) * np.linalg.norm(w)) * (np.linalg.norm(y) + np.linalg.norm(x) * np.linalg.norm(beta))
+        return np.linalg.norm(ty - tx @ beta) <= 16 * n * u * size
+    ask = [0.0, lo, hi]
+    if model == "lag":
+        def off(v):
+            return v - x @ np.linalg.lstsq(x, v, rcond=None)[0]
+        my, mwy = off(y), off(w @ y)
+        if mwy @ mwy > 0:
+            ask.append(min(max(float(my @ mwy / (mwy @ mwy)), lo), hi))
+    return any(none_left(rho) for rho in ask)
+
+
 def lnam(fx, e):
     from scipy.optimize import brentq, minimize_scalar
     n = fx.n
     w = weight_matrix(fx, bool(e.get("weighted", False)))
+    if not w.any():
+        return unit.nothing("no tie: rho is in no term of the model")  # without ties rho is in no term of the model
     y = np.array(num7(n), dtype=float)
     x = np.column_stack([np.ones(n), [(3 * v) % 5 for v in range(n)]])
     model = e.get("model", "lag")
@@ -374,9 +416,14 @@ def lnam(fx, e):
         # Signed weights: the absolute row sums overstate the spectral radius (100 against 2.30
         # on real_small_senate_month, where the maximum would sit on the bound), so the
         # spectral radius itself bounds the interval.
-        r = float(np.abs(np.linalg.eigvals(w)).max())
+        try:
+            r = spectral_radius(w)
+        except unit.Declined:
+            return unit.nothing("the spectral radius of the weights is a repeated eigenvalue, and not determined")
     hi = 1.0 / r if r > 0 else 1.0
     lo = -hi
+    if exact_fit(w, y, x, model, lo, hi):
+        return unit.nothing("the model fits the response exactly: the likelihood has no maximum")
     grid = np.linspace(lo, hi, 2001)[1:-1]
     vals = [lnam_profile(w, y, x, model, r)[0] for r in grid]
     k = int(np.argmax(vals))
@@ -400,26 +447,37 @@ def lnam(fx, e):
     return [tuple(float(b) for b in beta), (rho, sigma, ll)]
 
 
+NO_FIT = "the logistic likelihood has no maximum: separated or collinear covariates"
+
+
 def compute(fx, e: dict):
     fn = e["fn"]
     if fn == "lr_qap":
         if fx.n < 2:
-            return None
+            raise unit.Declined("fewer than two nodes: no dyads")
         if e.get("exhaustive"):
-            if fx.n > MAX_EXACT:
-                return None
+            unit.within(fx.n, MAX_EXACT)
             return lr_qap_exact(fx, e.get("method", "dsp"))
-        if e.get("part") == "p":
-            return lr_qap_monte_carlo(fx, e.get("method", "dsp"), int(e["reps"]), int(e["seed"]))
+        if e.get("part") in ("p", "p_reported"):
+            v = lr_qap_monte_carlo(fx, e.get("method", "dsp"), int(e["reps"]), int(e["seed"]))
+            if v is None:
+                raise unit.Declined(NO_FIT)
+            return v
         fit = lr_qap_fit(fx)
         if fit is None:
-            return None
+            raise unit.Declined(NO_FIT)
         return fit[4:] if e.get("part") == "null_deviance" else fit[:4]
     if fn == "network_autocorrelation_model":
-        return lnam(fx, e)
+        v = lnam(fx, e)
+        if v is None:
+            raise unit.Declined("no ties, or a model that fits the data exactly: the likelihood has no maximum")
+        return v
     if fn == "network_autocorrelation":
         if e.get("exhaustive"):
-            return nacf_exact(fx, e) if fx.n <= MAX_EXACT else None
+            unit.within(fx.n, MAX_EXACT)
+            return nacf_exact(fx, e)
+        if fx.n == 0:
+            raise unit.Declined("no nodes")
         return nacf(fx, e)
     return None
 
@@ -434,8 +492,7 @@ def version() -> str:
 
 def cell(variant, v, fx):
     fixture = fx.name
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     o = v["oracles"][ORACLE]
     if fixture in o.get("undefined_on", []) or ("only_on" in o and fixture not in o["only_on"]):
         return None

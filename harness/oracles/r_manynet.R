@@ -149,12 +149,16 @@ run_oracle <- function(oracle, version, compute) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) ||
           declared_skip(spec, oracle, name, fixtures_dir)) next
+      said$why <- NULL
       v <- tryCatch(suppressWarnings(compute(variant, spec, fx)), error = function(err) {
         errors <<- errors + 1L
-        message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
+        refused_line(oracle, variant, name, err)
         NULL
       })
-      if (is.null(v)) next
+      if (is.null(v)) {
+        declined_line(oracle, variant, name)
+        next
+      }
       write_values(oracle, name, variant, v)
       count <- count + 1L
     }
@@ -190,6 +194,15 @@ compute <- function(variant, spec, fx) {
   e <- spec$params
   if (fx$n < 1 || isTRUE(e$weighted)) return(NULL)
   g <- as_igraph(fx, weighted = FALSE)
+  if (e$fn == "simmelian_ties") {
+    s <- igraph::simplify(g)
+    f <- pick("tie_is_simmelian")
+    if (is.null(f)) stop("no function for simmelian_ties")
+    ends <- igraph::ends(s, igraph::E(s), names = FALSE)[as.logical(f(s)), , drop = FALSE] - 1L
+    # both arcs of a mutual tie are marked: the pair once, the smaller node first
+    pairs <- unique(ends[ends[, 1] < ends[, 2], , drop = FALSE])
+    return(lapply(seq_len(nrow(pairs)), function(i) pairs[i, ]))
+  }
   f <- switch(e$fn,
     constraint = pick("node_constraint", "node_by_constraint"),
     effective_size = pick("node_effsize", "node_by_effsize", "node_effective_size"),

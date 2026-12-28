@@ -1,0 +1,10 @@
+{
+ "also": [
+  "cx_second_order_weighted"
+ ],
+ "class": "convention",
+ "entry": "rws_nodes_weighted",
+ "group": "-",
+ "settled": "a node that 200 walks may miss is no longer read as unreachable, and the return time is allowed the rounding the graph's conditioning leaves",
+ "tool": "networkx"
+}

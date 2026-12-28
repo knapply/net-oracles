@@ -1,12 +1,12 @@
 # Bayesian stochastic block models: the microcanonical description length
 # of a partition and its incremental change under a node move (Peixoto
 # 2017, `peixoto2017nonparametric`; degree correction after Karrer and
-# Newman 2011, `karrer2011stochastic`). Format: see ../README.md.
+# Newman 2011, `karrer2011stochastic`). Format: see ../../README.md.
 #
 # Every fixture is read as a multigraph (weights ignored, parallel edges
 # with multiplicity) with the partitions of derived/models.py:
-# node i in block (7 i + 3) mod k. The candidate adapters are in
-# the candidate's adapter; the oracle oracles/
+# node i in block (7 i + 3) mod k. The runners are in a candidate's adapter;
+# the oracle oracles/
 # sbm_definition_oracle.py evaluates the formulas on dense matrices with
 # math.lgamma and, for moves, recomputes the whole description length.
 #
@@ -23,10 +23,8 @@
 #
 # graph-tool (`peixoto2014graphtool`), the reference implementation, runs on
 # the heavy runner pool (oracles/graphtool_oracle.py) and gives the
-# same description lengths and move deltas. Fitted partitions are checked by
-# planted partition recovery on the candidate's SBM and LFR generators and by
-# exact posterior sampling on all partitions of five nodes (the candidate's source
-# sbm/tests.rs).
+# same description lengths and move deltas. Fitted partitions are checked in
+# models_fit.yaml.
 
 sbm_dl_b1:
   params: {fn: sbm_description_length, blocks: 1, degree_corrected: false}

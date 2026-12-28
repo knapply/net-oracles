@@ -13,6 +13,13 @@
 # runner image (/etc/os-release) and the system libraries the packages link
 # (GEOS, as sf reports it) are held to that file too, and listed in the report:
 # they come from the distribution, not from the snapshot.
+#
+# With --packages tools/locks/r-packages.txt (every package with its sha256): pak comes from the snapshot at
+# the locked version, not from its own site; on Linux, once pak has installed the system libraries and the
+# packages, every locked archive is fetched from the snapshot, held to its sha256 and installed over pak's
+# copy, so the library is those bytes; and a package installed at another version, missing, or not in the
+# lock fails (r_packages.R). macOS and Windows get other binaries: there the versions are checked. A hash the
+# lock does not know yet (`-`) is named; --fill writes it into the lock (the oracles workflow's r-lock job).
 args <- commandArgs(trailingOnly = TRUE)
 option <- function(name) {
   if (!(name %in% args)) return(NULL)
@@ -23,6 +30,16 @@ option <- function(name) {
 }
 report <- option("--report")
 system_file <- option("--system")
+packages_file <- option("--packages")
+fill <- "--fill" %in% args
+args <- setdiff(args, "--fill")
+linux <- Sys.info()[["sysname"]] == "Linux"
+wrong <- character()                              # what is not as r-packages.txt says
+rows <- NULL
+if (!is.null(packages_file)) {
+  source("tools/r_packages.R")
+  rows <- read_packages(packages_file)
+}
 lock_file <- if (length(args)) args[[1]] else "tools/locks/r.txt"
 lines <- trimws(sub("#.*$", "", readLines(lock_file)))
 lines <- lines[nzchar(lines)]
@@ -47,12 +64,20 @@ options(repos = c(CRAN = repo), Ncpus = max(1L, parallel::detectCores()))
 options(HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(),
                                 paste(getRversion(), R.version$platform, R.version$arch, R.version$os)))
 
+archives <- file.path(tempdir(), "r-archives")
 if (!requireNamespace("pak", quietly = TRUE)) {
-  install.packages("pak", repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s",
-                                          .Platform$pkgType, R.Version()$os, R.Version()$arch))
+  if (linux && !is.null(rows)) {
+    own <- rows[rows$package == "pak", ]
+    f <- fetch_packages(own, repo, archives)
+    no <- refused_archives(own, f)
+    if (length(no)) stop(no)
+    install_archives(f)
+  } else {
+    install.packages("pak")                       # of the dated snapshot (options(repos) above)
+  }
 }
 Sys.setenv(PKG_SYSREQS = "true")
-refs <- ifelse(startsWith(src, "github:"), sub("^github:", "", src), pkgs)
+refs <- ifelse(startsWith(src, "github:"), sub("^github:", "", src), pkgs)[pkgs != "pak"]
 ok <- tryCatch({ pak::pkg_install(unname(refs), upgrade = FALSE, ask = FALSE); TRUE },
                error = function(e) { message("pak: ", conditionMessage(e)); FALSE })
 if (!ok) {
@@ -72,6 +97,39 @@ for (p in pkgs[want != "-" & !startsWith(src, "github:")]) {
     tryCatch(pak::pkg_install(sprintf("%s@%s", p, want[[p]]), upgrade = FALSE, ask = FALSE),
              error = function(e) message("NOT PINNED ", p, ": ", conditionMessage(e)))
   }
+}
+
+# The bytes of the lock over what pak installed (Linux: the archives the hashes are of).
+if (!is.null(rows)) {
+  if (linux) {
+    ours <- rows[!startsWith(rows$source, "github:") & rows$source != "cdn", ]
+    files <- fetch_packages(ours, repo, archives)
+    wrong <- refused_archives(ours, files)
+    sums <- setNames(rep("", nrow(rows)), rows$package)
+    sums[ours$package[file.exists(files)]] <- sha256(files[file.exists(files)])
+    # R itself: the .deb that r-lib/actions/setup-r downloaded and installed
+    deb <- file.path(Sys.getenv("RUNNER_TEMP"), sprintf("r-%s_1_amd64.deb", r_version))
+    own <- rows[rows$package == "R", ]
+    if (file.exists(deb)) {
+      sums[["R"]] <- sha256(deb)
+      if (own$sha256 != "-" && own$sha256 != sums[["R"]])
+        wrong <- c(wrong, sprintf("R %s: sha256 %s, the lock has %s", own$version, sums[["R"]], own$sha256))
+    } else {
+      message("R's own package is not at ", deb, ": its sha256 is not checked")
+    }
+    if (!length(wrong) && !install_archives(files[ours$package != "pak"])) wrong <- "R CMD INSTALL of the locked archives failed"
+    for (k in which(startsWith(rows$source, "github:"))) {
+      at <- tryCatch(utils::packageDescription(rows$package[[k]])$RemoteSha, error = function(e) NULL)
+      if (!identical(at, sub("^.*@", "", rows$source[[k]])))
+        wrong <- c(wrong, sprintf("%s: installed from commit %s, the lock has %s", rows$package[[k]],
+                                  if (is.null(at)) "(none recorded)" else at, rows$source[[k]]))
+    }
+    if (any(rows$sha256 == "-")) message(sum(rows$sha256 == "-"), " of ", nrow(rows), " archives have no sha256 in ",
+                                         packages_file, " yet", if (fill) ": written now")
+    if (fill && !length(wrong)) fill_packages(packages_file, rows, unname(sums[rows$package]))
+  }
+  lib_now <- as.data.frame(utils::installed.packages(noCache = TRUE), stringsAsFactors = FALSE)
+  wrong <- c(wrong, library_problems(rows[rows$package != "R", ], lib_now, complete = linux))
 }
 
 have <- vapply(pkgs, function(p) {
@@ -98,9 +156,16 @@ if (!is.null(system_file)) {
     osr <- tryCatch(readLines("/etc/os-release"), error = function(e) character())
     osv <- function(k) sub(sprintf('^%s="?([^"]*)"?$', k), "\\1", grep(sprintf("^%s=", k), osr, value = TRUE))
     image_now <- paste(c(osv("ID"), osv("VERSION_ID")), collapse = "-")
+    deb_version <- function(p) tryCatch(system2("dpkg-query", c("-W", "-f", shQuote("${Version}"), p), stdout = TRUE,
+                                                stderr = FALSE), error = function(e) "", warning = function(w) "")
+    # the library R's linear algebra really loads, links followed: the distribution's OpenBLAS, or another
+    blas_file <- normalizePath(extSoftVersion()[["BLAS"]], mustWork = FALSE)
+    message("BLAS: ", blas_file, "; LAPACK ", La_version(), ": ", La_library())
     sys_have <- vapply(names(sys_want), function(k) {
       v <- if (k == "image") image_now
            else if (k == "GEOS") tryCatch(as.character(sf::sf_extSoftVersion()[["GEOS"]]), error = function(e) "")
+           else if (k == "GLPK") deb_version("libglpk40")
+           else if (k == "OpenBLAS") if (grepl("openblas", blas_file)) deb_version("libopenblas0-pthread") else blas_file
            else ""
       if (length(v) == 1 && nzchar(v)) v else "(unknown)"
     }, "")
@@ -110,6 +175,7 @@ if (!is.null(system_file)) {
     tab <- rbind(tab, data.frame(package = names(sys_want), locked = unname(sys_want), installed = unname(sys_have)))
   }
 }
+bad <- c(bad, wrong)
 print(tab, row.names = FALSE)
 if (!is.null(report)) write.table(tab, report, sep = "\t", quote = FALSE, row.names = FALSE)
 if (length(bad)) {
@@ -117,4 +183,4 @@ if (length(bad)) {
   for (b in bad) message("  ", b)
   quit(status = 1)
 }
-message("every R package as locked (snapshot ", snapshot, ")")
+message("every R package as locked (snapshot ", snapshot, ")", if (!is.null(rows)) sprintf("; %d packages in all", nrow(rows)))

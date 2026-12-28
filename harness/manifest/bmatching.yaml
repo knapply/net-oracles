@@ -1,7 +1,7 @@
 # b-matching: a set of edges in which node v has at most b(v) edges. Every
 # fixture uses the capacity b(v) = 1 + v % 3; direction is ignored, parallel
 # edges are separate, self-loops and (weighted) edges of weight zero or less
-# never join a matching. Runners and encodings: the candidate's adapter.
+# never join a matching. Runners and encodings: a candidate's adapter.
 #
 # No NetworkX, igraph, sna or UCINET function computes a b-matching. The
 # definition oracle is the integer program (scipy.optimize.milp, HiGHS, zero
@@ -28,6 +28,7 @@ bmatching_weight:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   oracles:
     definition:
       call: "the optimum of the integer program: maximize the total weight of the edges chosen with at most b(v) at each node v, every edge once, edges of weight zero or less and self-loops excluded"
@@ -40,22 +41,26 @@ bmatching_valid:
   params: {fn: bmatching_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: three_bmatchings
+    lines: "one number per line, for the b-matching of most edges, the heaviest and the greedy one: its number of edges, then their input positions"
   oracles:
     definition:
-      call: "[exact cardinality matching valid, exact weight matching valid, greedy matching valid] = [1, 1, 1]: distinct edge ids, no self-loop, no edge of weight zero or less when weighted, no node above its capacity"
+      call: "[as many edges as any b-matching, as heavy as any, greedy by falling weight] = [1, 1, 1], each of them with distinct edge ids, no self-loop, no edge of weight zero or less when weighted, no node above its capacity 1 + v % 3"
 
 bmatching_greedy_half:
   params: {fn: bmatching_greedy_double}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   compare: ge
   # open side: the greedy b-matching weighs at most the optimum (every side's reference), so
   # twice it is at most twice the optimum
   other_side: {abs: 0, rel: 1}
   oracles:
     definition:
-      call: "the optimum weight of the integer program; the candidate value is twice the greedy matching's weight, which is at least the optimum (Khan et al. 2016)"
+      call: "the optimum weight of the integer program; the value judged is twice the greedy matching's weight, which is at least the optimum (Khan et al. 2016)"
     networkx:
       call: "the optimum weight: nx.max_weight_matching(gadget) less the total weight, as in bmatching_weight (bmatching_networkx_oracle.py)"
       size_limit: {nodes: 500}
@@ -66,6 +71,7 @@ bmatching_greedy_upper:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   compare: le
   # open side: greedy b-matching on positive weights is a 1/2-approximation (the premise of
   # bmatching_greedy_half), so its weight is at least half the optimum
@@ -83,19 +89,23 @@ bmatching_greedy_bsuitor:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  scaled: 1
   oracles:
     networkit:
       call: "nk.matching.BSuitorMatcher(G, b).run(); the weight of the matched edges (the b-Suitor matching is the greedy one by decreasing weight when no two weights tie)"
       undefined_when: [loops, multi_edges, integer_weights, zero_weights, negative_weights]
+      undefined_on: [uniform_weights]
       undefined_reason: >-
-        NetworKit does not define the matching where the greedy order is
-        ambiguous or the input leaves its scope: equal weights (integer
-        weights tie) are broken by neighbour order, parallel edges and
-        self-loops are not part of its simple-graph model, and edges of weight
-        zero or less are not excluded as the candidate excludes them.
+        NetworKit does not define the matching where the greedy order is ambiguous or the
+        input leaves its scope: equal weights (integer weights tie) are broken by neighbour
+        order (on uniform_weights, every edge 2.5, 500 random orders of the edges give weights from
+        70 to 90), parallel edges and self-loops are not part of its simple-graph model, and
+        edges of weight zero or less are not excluded as the definition excludes them.
     definition:
-      call: "the greedy b-matching: usable edges by decreasing weight, each taken while both ends have capacity; its weight"
+      call: "the greedy b-matching: usable edges by decreasing weight, each taken while both ends have capacity; its weight, and no value where edges of equal weight compete for the capacity of a node"
       undefined_when: [loops, multi_edges, integer_weights, zero_weights, negative_weights]
+      undefined_on: [uniform_weights]
       undefined_reason: >-
         Compared where the greedy order is fixed by the weights (no ties) on
-        simple graphs, the scope of the NetworKit side.
+        simple graphs, the scope of the NetworKit side. On uniform_weights every edge weighs
+        2.5 and the order decides: 500 random orders give weights from 70 to 90.

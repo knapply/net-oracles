@@ -1,0 +1,11 @@
+{
+  "n": 8,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "drawn by hand: a clique of the nodes 0, 2, 4, 6 and one of 1, 2, 3, 5, 7, which share node 2"
+}

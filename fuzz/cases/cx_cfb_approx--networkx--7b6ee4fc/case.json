@@ -1,0 +1,7 @@
+{
+ "class": "harness",
+ "entry": "cx_cfb_approx",
+ "group": "-",
+ "settled": "the definition drew NetworkX's sample of pairs from an ordering of the graph without its loops, and NetworkX orders it with them",
+ "tool": "networkx"
+}

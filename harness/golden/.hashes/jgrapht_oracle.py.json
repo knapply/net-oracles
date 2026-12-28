@@ -1,6 +1,14 @@
 {
- "inputs": "c21a1a6ff3eda3504f7cf9a133a1b82b738627094fe258d6aa7522054c780427",
+ "inputs": "8d5ba16327c6d25798abd1cd37cffe32a4ce6bfc95a792e98cfb4e952f4a1a07",
  "oracles": [
   "jgrapht"
- ]
+ ],
+ "parts": {
+  "script": "712afdbbf4d943ce1a343953b6f46ed8976b3ac43d36db6d71718e82a124b769",
+  "helpers": "2d19fed0ad78fae56f709d5825828d5db744c01c9342af941ecd984d17bff7ff",
+  "lock": "70088d1a3f20c6f33013295bd73a9d750fa5438a6c98a49743ddb2382209512a",
+  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "manifest": "0150efe79faf6d028666611cb6c1de5eac422ca78a3973834d96b9f0696fe749"
+ },
+ "tools": []
 }

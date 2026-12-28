@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from the definitions for manifest/generators_ext.yaml
-(encodings in the candidate's adapter, case tables and node numbering in
+(which gives the encodings; case tables and node numbering in
 derived/generators_ext.py): each family's edge set from its defining rule on
 node pairs, the textbook Pruefer coding, exhaustive search for graphicality,
 and independent implementations of the documented realization rules whose
@@ -344,10 +344,12 @@ def compute(params):
             out.append((int(D.bigraphical_reference(rows, columns)),))
     elif family == "havel_hakimi":
         for sequence in D.realization_cases(family):
-            out += havel_hakimi(sequence)
+            (nodes, _), *edges = havel_hakimi(sequence)
+            out.append(D.realization_checks(sequence, nodes, edges, False))
     elif family == "kleitman_wang":
         for inn, outd in D.realization_cases(family):
-            out += kleitman_wang(inn, outd)
+            (nodes, _), *arcs = kleitman_wang(inn, outd)
+            out.append(D.realization_checks((inn, outd), nodes, arcs, True))
     elif family == "gale_ryser":
         for rows, columns in D.realization_cases(family):
             out += gale_ryser(rows, columns)

@@ -134,15 +134,15 @@ class Units(unittest.TestCase):
             self.assertIn("refused", rep["refused"][0]["reason"])
 
     def test_every_cell_reports_its_peak_memory(self):
-        """Each cell's highest sampled resident memory is in the report (written and refused cells
-        alike) and, with --print-peak-mb, in the log, with the limit it ran under."""
+        """Each cell's highest sampled resident memory and its seconds are in the report (written and refused
+        cells alike) and, with --print-peak-mb and --print-slowest, in the log, with the limit it ran under."""
         with tempfile.TemporaryDirectory() as d:
             report = os.path.join(d, "report.json")
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 rc = emit.main(["--tool", "networkx", "--out", os.path.join(d, "o"), "--fixtures", "empty,karate",
                                 "--entries", "^(nxs_euler_circuit|degree_all)$", "--report", report,
-                                "--print-peak-mb", "0"])
+                                "--print-peak-mb", "0", "--print-slowest", "1"])
             self.assertEqual(rc, 0)
             with open(report) as f:
                 rep = json.load(f)
@@ -152,7 +152,22 @@ class Units(unittest.TestCase):
         self.assertEqual(cells[("karate", "degree_all")]["status"], "written")
         for p in rep["peaks"]:
             self.assertGreater(p["peak_mb"], 0, p)
+            self.assertGreaterEqual(p["seconds"], 0, p)
         self.assertIn("networkx degree_all on karate: peak resident memory", out.getvalue())
+        self.assertEqual(sum(ln.endswith((" s (written)", " s (refused)")) for ln in out.getvalue().splitlines()), 1)
+
+    def test_the_parts_of_the_protocol_job_hold_every_entry_once(self):
+        """runner.yml emits NetworkX's values in parts, each a pattern of entries: every entry of the manifest
+        is in exactly one."""
+        import re
+
+        import yaml
+        with open(os.path.join(config.REPO, ".github", "workflows", "runner.yml")) as f:
+            parts = yaml.safe_load(f)["jobs"]["tools"]["strategy"]["matrix"]["include"]
+        entries = [k for _a, k, s in refs.load_manifest(HARNESS) if "networkx" in s.get("oracles", {})]
+        self.assertGreater(len(entries), 500)
+        for k in entries:
+            self.assertEqual(sum(bool(re.search(p["entries"], k)) for p in parts if p["tool"] == "networkx"), 1, k)
 
     def test_the_memory_limit_of_one_emit_can_be_set(self):
         """--mem-mb sets this run's limit in place of [limits] mem_mb; a child over it fails the run

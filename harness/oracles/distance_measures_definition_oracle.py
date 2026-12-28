@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Golden values for the distance measures computed directly from their
 definitions: exact distances by the Floyd-Warshall recurrence in rational
-arithmetic (the candidate uses breadth-first search, Dial's buckets, or
-Dijkstra's algorithm), then each measure as a sum over pairs; closeness
+arithmetic (no breadth-first search, bucket queue or Dijkstra's
+algorithm), then each measure as a sum over pairs; closeness
 vitality recomputes the distances of the network without each node; local
 efficiency recomputes the distances inside each neighborhood.
 
@@ -121,19 +121,21 @@ def compute(spec, fx):
             if not connected:
                 return []
             if negative_cycle:
-                return None
+                raise unit.Declined("a cycle of negative length: no shortest distances")
             ecc = [max(d[i]) for i in range(n)]
         else:
             if negative_cycle:
-                return None
+                raise unit.Declined("a cycle of negative length: no shortest distances")
             ecc = [max(x for x in d[i] if x is not None) for i in range(n)]
+        if n == 0:
+            raise unit.Declined("no nodes: no least or largest eccentricity")
         best = min(ecc) if fn == "dm_center" else max(ecc)
         return [float(v) for v in range(n) if ecc[v] == best]
     if fn == "dm_barycenter":
         if not connected:
             return []
         if negative_cycle:
-            return None
+            raise unit.Declined("a cycle of negative length: no shortest distances")
         tot = [sum(d[i]) for i in range(n)]
         return [float(v) for v in range(n) if tot[v] == min(tot)]
     if fn == "dm_index":
@@ -144,15 +146,21 @@ def compute(spec, fx):
             deg[b] += 1
         if negative_cycle and index in ("harmonic_diameter", "global_efficiency"):
             return [UNDEFINED]
+        # Both measures take the reciprocal of the distance of every pair of distinct nodes
+        # (Marchiori and Latora 2000; Latora and Marchiori 2001), which a distance of 0 between
+        # two distinct nodes (lengths of 0) does not have: no number, by one rule for both.
+        if index in ("harmonic_diameter", "global_efficiency") and any(
+                d[i][j] == 0 for i in range(n) for j in range(n) if i != j and d[i][j] is not None):
+            return [UNDEFINED]
         if index == "harmonic_diameter":
             inv = sum((1 / d[i][j] for i in range(n) for j in range(n)
-                       if i != j and d[i][j] is not None and d[i][j] != 0), Fraction(0))
+                       if i != j and d[i][j] is not None), Fraction(0))
             if inv != 0:
                 return [float(n * (n - 1) / inv)]
             return [INFINITE if n > 1 else UNDEFINED]
         if index == "global_efficiency":
             if n < 2:
-                return [0.0]
+                return [UNDEFINED]      # a mean over no pair
             inv = sum((1 / d[i][j] for i in range(n) for j in range(n)
                        if i != j and d[i][j] is not None), Fraction(0))
             return [float(inv / (n * (n - 1)))]
@@ -187,15 +195,13 @@ def compute(spec, fx):
         for v in range(n):
             members = sorted(nbrs[v])
             k = len(members)
-            if k < 2:
-                continue
             sub = [(a, b, Fraction(1)) for a in members for b in members
                    if a != b and (b in nbrs[a])]
             idx = {x: i for i, x in enumerate(members)}
             dd = distances(k, [(idx[a], idx[b], L) for a, b, L in sub])
             inv = sum((1 / dd[i][j] for i in range(k) for j in range(k)
                        if i != j and dd[i][j] is not None), Fraction(0))
-            total += inv / (k * (k - 1))
+            total += inv / (k * (k - 1)) if k > 1 else 0     # fewer than two neighbours: 0/0, the convention's 0
         return [float(total / n)]
     if fn == "dm_closeness_vitality":
         if n <= 1 or negative_cycle:
@@ -227,8 +233,7 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     name = fx.name
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     ospec = spec["oracles"].get(ORACLE)
     if ospec is None or not applies(spec, fx):

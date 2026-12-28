@@ -104,9 +104,14 @@ def components(n, adj):
     return comps
 
 
-def cycles_of(fx, limit=10 ** 6):
-    """Simple cycles as node tuples (from their least node), NetworkX's
-    conventions for loops and parallel edges."""
+MAX_CYCLES = 10 ** 6
+
+
+def cycles_of(fx, limit=MAX_CYCLES):
+    """Simple cycles as cyclic sequences of distinct nodes (node tuples from their least
+    node): a loop is a cycle of one node, two nodes joined by parallel edges of an undirected
+    network a cycle of two, counted once whatever the multiplicity, and a longer cycle is
+    counted once however many parallel edges could carry it. None beyond `limit` of them."""
     n = fx.n
     out = []
     loops = sorted({a for a, b in zip(fx.src, fx.tgt) if a == b})
@@ -125,17 +130,20 @@ def cycles_of(fx, limit=10 ** 6):
             if w == start and (fx.directed or len(path) >= 3):
                 if fx.directed or path[1] < path[-1]:
                     out.append(tuple(path))
+                    if len(out) > limit:
+                        return False        # stopped early: the list is incomplete
             elif w > start and w not in on:
                 on.add(w)
                 path.append(w)
-                dfs(start, w, path, on)
+                if not dfs(start, w, path, on):
+                    return False
                 path.pop()
                 on.discard(w)
+        return True
 
     for s in range(n):
-        dfs(s, s, [s], {s})
-        if len(out) > limit:
-            return None  # stopped early: the list is incomplete
+        if not dfs(s, s, [s], {s}):
+            return None
     return out
 
 
@@ -198,15 +206,15 @@ def horton_mcb(fx, w):
     a shortest-path tree T_r, and for every edge xy not in T_r the cycle T_r(x) + xy + T_r(y)
     (with the common part of the two tree paths cancelled, a simple cycle). Horton showed
     these cycles contain a minimum cycle basis; the basis is then taken greedily by weight,
-    independence over GF(2), as for every simple cycle below. The graph is NetworkX's simple
-    graph (the last parallel weight wins), a loop a cycle of its own; weights exact rationals.
-    None when a weight is negative (no shortest-path tree)."""
+    independence over GF(2), as for every simple cycle below. The graph has no parallel edges
+    (compute gives no value otherwise), a loop is a cycle of its own; weights exact rationals.
+    Declined when a weight is negative (no shortest-path tree)."""
     n = fx.n
     best = {}
     for a, b, x in zip(fx.src, fx.tgt, w):
         best[(min(a, b), max(a, b))] = Fraction(x)
     if any(x < 0 for x in best.values()):
-        return None
+        raise unit.Declined("a negative weight: no shortest-path tree")
     edge_ix = {e: i for i, e in enumerate(best)}
     weight_of = {i: best[e] for e, i in edge_ix.items()}
     nbr = [[] for _ in range(n)]
@@ -274,10 +282,20 @@ def compute(spec, fx):
     w = weights(fx)
     if fn == "gb_aperiodic":
         return aperiodic(fx)
+    if fn == "gb_mcb_weight":
+        # On a multigraph each parallel edge closes a cycle of its own and the basis has
+        # m - n + c members; the routines here work on the simple graph, which is not that
+        # object, so with parallel edges there is no value (undefined_when: [multi_edges]).
+        seen_pairs = set()
+        for a, b in zip(fx.src, fx.tgt):
+            key = (min(a, b), max(a, b))
+            if key in seen_pairs:
+                raise unit.Declined("parallel edges: the basis is taken on a simple graph")
+            seen_pairs.add(key)
     if fn == "gb_mcb_weight" and n > spec["params"].get("max_nodes", ENUM_MAX_NODES):
         return horton_mcb(fx, w)
-    if fn in ENUMERATING and n > spec["params"].get("max_nodes", ENUM_MAX_NODES):
-        return None
+    if fn in ENUMERATING:
+        unit.within(n, spec["params"].get("max_nodes", ENUM_MAX_NODES))
     if fn in ("gb_topo_levels", "gb_lex_topo", "gb_longest_path_len", "gb_antichain_width"):
         if has_cycle(fx):
             return NONE
@@ -400,42 +418,45 @@ def compute(spec, fx):
             if a == b:
                 continue
             key = (a, b) if fx.directed else (min(a, b), max(a, b))
-            cap[key] = x  # the last parallel edge, as NetworkX's simple graph keeps it
+            cap[key] = cap.get(key, 0.0) + x  # parallel edges carry flow side by side
         return [min_cut(n, cap, 0, n - 1, fx.directed)]
     if fn == "gb_mincost":
-        if n < 2 or (fx.weighted and any(x != int(x) for x in fx.weights)):
+        if n < 2:
             return NONE
         # With infinite capacities a cycle of negative cost anywhere (a loop
         # included) can carry any amount of flow, so the minimum is unbounded
-        # and there is no value (NetworkX raises NetworkXUnbounded).
-        if any(a == b and x < 0 for a, b, x in zip(fx.src, fx.tgt, w)):
+        # and there is no value (NetworkX raises NetworkXUnbounded). Costs are
+        # exact rationals, so a cycle of cost 0 is never taken for a negative one.
+        cost = [Fraction(x) for x in w]
+        if any(a == b and x < 0 for a, b, x in zip(fx.src, fx.tgt, cost)):
             return NONE
-        pot = [0.0] * n
+        pot = [Fraction(0)] * n
         for _ in range(n):
-            for a, b, x in zip(fx.src, fx.tgt, w):
+            for a, b, x in zip(fx.src, fx.tgt, cost):
                 if a != b and pot[a] + x < pot[b]:
                     pot[b] = pot[a] + x
-        if any(a != b and pot[a] + x < pot[b] for a, b, x in zip(fx.src, fx.tgt, w)):
+        if any(a != b and pot[a] + x < pot[b] for a, b, x in zip(fx.src, fx.tgt, cost)):
             return NONE
-        dist = [float("inf")] * n
-        dist[0] = 0.0
+        dist = [None] * n
+        dist[0] = Fraction(0)
         for _ in range(n):
-            for a, b, x in zip(fx.src, fx.tgt, w):
-                if a != b and dist[a] + x < dist[b]:
+            for a, b, x in zip(fx.src, fx.tgt, cost):
+                if a != b and dist[a] is not None and (dist[b] is None or dist[a] + x < dist[b]):
                     dist[b] = dist[a] + x
-        return NONE if dist[n - 1] == float("inf") else [dist[n - 1]]
+        return NONE if dist[n - 1] is None else [rounded(dist[n - 1])]
     if fn == "gb_cycle_count":
-        if n > spec["params"].get("max_nodes", 12):
-            return NONE
+        unit.within(n, spec["params"].get("max_nodes", 12))
         every = cycles_of(fx)
-        return None if every is None else [float(len(every))]
+        if every is None:
+            raise unit.Declined(f"more than {MAX_CYCLES} cycles")
+        return [float(len(every))]
     if fn == "gb_mcb_weight":
         # The greedy choice is exact only over every simple cycle: when cycles_of
         # stops at its limit the candidates are incomplete and the total can
-        # miss the minimum.
+        # miss the minimum. Horton's candidates suffice then.
         every = cycles_of(fx)
         if every is None:
-            return None
+            return horton_mcb(fx, w)
         best = {}
         for a, b, x in zip(fx.src, fx.tgt, w):
             best[(min(a, b), max(a, b))] = x
@@ -475,7 +496,8 @@ def compute(spec, fx):
             for a, b in zip(fx.src, fx.tgt):
                 if a == b:
                     continue
-                cap[(a, b) if fx.directed else (min(a, b), max(a, b))] = 1.0
+                key = (a, b) if fx.directed else (min(a, b), max(a, b))
+                cap[key] = cap.get(key, 0.0) + 1.0  # each parallel edge is a path of its own
             return [min_cut(n, cap, s, t, fx.directed)]
         adj = succ_sets(fx)
         direct = t in adj[s]
@@ -501,7 +523,8 @@ def compute(spec, fx):
         cap = {}
         for a, b, x in zip(fx.src, fx.tgt, w):
             if a != b:
-                cap[(min(a, b), max(a, b))] = x
+                key = (min(a, b), max(a, b))
+                cap[key] = cap.get(key, 0.0) + x  # a cut severs every parallel edge
         adj = succ_sets(fx)
         if n < 2 or len(reach(adj, 0)) != n:
             return NONE
@@ -556,15 +579,19 @@ def compute(spec, fx):
         touched = set(fx.src) | set(fx.tgt)
         return [float(v) for v in range(n) if v not in touched]
     if fn == "gb_walks":
-        if n > 40:
-            return NONE
-        A = [[0] * n for _ in range(n)]
+        A = [{} for _ in range(n)]          # the arcs from each node, counted by where they lead
         for a, b in zip(fx.src, fx.tgt):
-            A[a][b] += 1
+            A[a][b] = A[a].get(b, 0) + 1
             if not fx.directed and a != b:
-                A[b][a] += 1
-        return [float(sum(A[i][k] * A[k][j] for k in range(n))) for i in range(n)
-                for j in range(n)]
+                A[b][a] = A[b].get(a, 0) + 1
+        out = []
+        for i in range(n):
+            row = [0] * n
+            for k, x in A[i].items():
+                for j, y in A[k].items():
+                    row[j] += x * y
+            out += [float(x) for x in row]
+        return out
     if fn == "gb_chain_count":
         pairs = {(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)}
         adj = succ_sets(fx)
@@ -577,11 +604,32 @@ def compute(spec, fx):
                 or len(reach(adj, 0)) != n:
             return NONE
 
-        def b(v, parent):
-            vals = sorted((b(u, v) for u in adj[v] if u != parent), reverse=True)
-            return max((x + i + 1 for i, x in enumerate(vals)), default=0)
-
-        return [float(max(b(v, None) for v in range(n)))]
+        # t[(v, p)]: the calls v needs for its side of the tree without the neighbour p: v calls its other neighbours
+        # in the order of what they need, the most first (an exchange of two neighbours called in the
+        # other order never ends sooner). First the sides that
+        # point away from node 0, from the leaves up; then those that point to it, from node 0 down.
+        order, parent = [0], {0: None}
+        for v in order:
+            for u in adj[v]:
+                if u not in parent:
+                    parent[u] = v
+                    order.append(u)
+        t = {}
+        for v in reversed(order):
+            vals = sorted((t[u, v] for u in adj[v] if u != parent[v]), reverse=True)
+            t[v, parent[v]] = max((x + i + 1 for i, x in enumerate(vals)), default=0)
+        most = 0
+        for v in order:
+            about = sorted(((t[u, v], u) for u in adj[v]), reverse=True)
+            before = [0]                                    # the largest x + i + 1 of the first i neighbours
+            for i, (x, _u) in enumerate(about):
+                before.append(max(before[-1], x + i + 1))
+            most, after = max(most, before[-1]), 0          # after: that of the later ones, each one call earlier
+            for i, (x, u) in reversed(list(enumerate(about))):
+                if u != parent[v]:
+                    t[v, u] = max(before[i], after)
+                after = max(after, x + i)
+        return [float(most)]
     if fn == "gb_moral_edges":
         pairs = {frozenset((a, b)) for a, b in zip(fx.src, fx.tgt)}
         inc = [dict() for _ in range(n)]  # distinct parents

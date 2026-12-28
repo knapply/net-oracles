@@ -5,9 +5,9 @@
 #   Rscript oracles/r_twomode.R
 #
 # Requires the igraph and yaml packages. Run from the repository root.
-# Undefined values (NaN or NA) are written as -1, as the candidate adapter does.
+# Undefined values (NaN or NA) are written as -1, as every oracle script of the area does.
 # Ego measures other than sizes and neighborhoods use the simple graph
-# (parallel edges collapsed, self-loops dropped), as the candidate does.
+# (parallel edges collapsed, self-loops dropped), as the entry does.
 
 suppressPackageStartupMessages(library(igraph))
 
@@ -160,5 +160,7 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), func
     ego_values(eng, fx$g, fx$gs, fx$meta)
   } else if (!is.null(fx$meta$type)) {
     twomode_values(variant, eng, fx$g, fx$gs, fx$meta)
+  } else {
+    decline("the measure needs two node sets, and the graph has no node types")
   }
 })

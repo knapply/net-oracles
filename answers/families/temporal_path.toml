@@ -45,7 +45,7 @@ and 8-7-6 (c7 at 0, c6 at 3), every other leftward step being one edge. No two a
 share a start time, so every wait in these runs is 2 or 3, never 0. Matrices are written row by
 row, row = origin, column = destination, 100 numbers; inf marks no walk (-inf for a latest
 departure, the maximum over no walk)."""
-verified_by = ["worked by hand from the contact table; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the contact table; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

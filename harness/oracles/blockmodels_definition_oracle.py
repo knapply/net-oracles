@@ -6,8 +6,7 @@ criterion of the partition v % 3, and the smallest criterion over every
 partition into exactly k non-empty clusters (enumerated as restricted
 growth strings) on fixtures of at most 12 nodes.
 
-This oracle shares no code or algorithmic idea with the candidate: every
-block is recounted from the matrix for every partition. Each fit has a hard
+Every block is recounted from the matrix for every partition. Each fit has a hard
 time limit of 300 seconds (cell_limit.py, on every platform).
 
     python3 oracles/blockmodels_definition_oracle.py
@@ -36,12 +35,10 @@ TYPES = {"structural": ("nul", "com"), "regular": ("nul", "reg"),
 def matrix(fx):
     n = fx.n
     m = [[0] * n for _ in range(n)]
-    weights = fx.weights or [1.0] * len(fx.src)
-    for u, v, w in zip(fx.src, fx.tgt, weights):
-        if w > 0:
-            m[u][v] = 1
-            if not fx.directed:
-                m[v][u] = 1
+    for u, v in zip(fx.src, fx.tgt):        # every arc is a tie, whatever its weight
+        m[u][v] = 1
+        if not fx.directed:
+            m[v][u] = 1
     return m
 
 
@@ -109,7 +106,7 @@ def compute(fx, e):
     if e["fn"] == "blockmodel_search":
         k = int(e["k"])
         if fx.n < k or fx.n > MAX_SEARCH:
-            return None
+            return unit.nothing(f"fewer nodes than groups, or more than {MAX_SEARCH}: every partition is tried")
         return [min(criterion(m, p, k, types) for p in partitions(fx.n, k))]
     return None
 
@@ -126,7 +123,7 @@ def cell(variant, v, fx):
     fixture = fx.name
     # The cap holds the partition search; a criterion of a fixed partition is O(n^2).
     if fx.n > MAX_NODES and v["params"]["fn"] != "blockmodel_criterion":
-        return None
+        unit.within(fx.n, MAX_NODES)
     try:
         with cell_limit.limit(CELL_TIME_LIMIT):
             values = compute(fx, v["params"])

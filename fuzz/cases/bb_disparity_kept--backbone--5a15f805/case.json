@@ -1,6 +1,5 @@
 {
  "class": "convention",
  "entry": "bb_disparity_kept",
- "group": "C1",
  "tool": "backbone"
 }

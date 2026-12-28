@@ -4,13 +4,18 @@ was and passes on the fixed one.
 
     python3 -m unittest discover -s fuzz/tests -v
 """
+import functools
+import json
 import math
+import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -18,7 +23,19 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "oracles"))
 sys.path.insert(0, str(ROOT))
+import run_oracles  # noqa: E402
+
+os.environ.update(run_oracles.ONE_THREAD)       # as the scripts run; NumPy reads it when it is first imported, in the tests below
 from runner.cells import is_na  # noqa: E402
+
+
+def no_value(call) -> bool:
+    """Whether the oracle has no value there: None, or declined with its reason (harness/unit.py Declined)."""
+    import unit
+    try:
+        return call() is None
+    except unit.Declined as exc:
+        return bool(str(exc))
 
 
 def graph(n, edges, directed):
@@ -64,8 +81,83 @@ class IharaBass(unittest.TestCase):
 
     def test_not_simple_is_declined(self):
         import spectral_matrices_definition_oracle as sm
-        self.assertEqual(sm.ihara(graph(2, [(0, 1), (0, 1)], False)), [])
-        self.assertEqual(sm.ihara(graph(1, [(0, 0)], False)), [])
+        import unit
+        with self.assertRaises(unit.Refused):
+            sm.ihara(graph(2, [(0, 1), (0, 1)], False))
+        with self.assertRaises(unit.Refused):
+            sm.ihara(graph(1, [(0, 0)], False))
+
+
+    def test_a_determinant_of_0_from_the_arcs(self):
+        """NetworkX's side gave the sign and the log of a rounding residue where I - uB is singular: on the complete
+        graph of n nodes every row of it adds to 1 - (n - 2) u (seeds 20261230424 and 20261230626)."""
+        import spectral_matrices_networkx_oracle as sn
+        def complete(n):
+            return graph(n, [(i, j) for i in range(n) for j in range(i)], False)
+        for n, k in ((7, 1), (12, 0)):
+            got = sn.ihara_left(complete(n))
+            self.assertEqual(got[2 * k: 2 * k + 2], [0.0, -math.inf], n)
+            self.assertIn(got[2 - 2 * k], (-1.0, 1.0))
+            self.assertTrue(math.isfinite(got[3 - 2 * k]))
+        self.assertNotIn(0.0, sn.ihara_left(complete(6)))
+        # the bound that saves the elimination in whole numbers never passes a singular matrix
+        import numpy as np
+        self.assertTrue(sn.surely_regular(np.eye(4)))
+        for m in ([[1.0, 2.0], [2.0, 4.0]], [[1.0, 1 / 3], [3.0, 1.0]], [[1.0, 1.0], [1.0, 1.0 + 2.0 ** -52]]):
+            self.assertFalse(sn.surely_regular(np.array(m)), m)
+        self.assertEqual(sn.ihara_left(graph(3, [], False)), [1.0, 0.0, 1.0, 0.0])
+
+
+class SwapBudget(unittest.TestCase):
+    """NetworkX's random search for three-arc swaps ran out of the 500 tries our script gave it on dense digraphs,
+    where a try rarely hits one, and the row said that there is none (seed 20261230626)."""
+
+    def test_a_dense_digraph_has_its_swaps(self):
+        import rewiring_definition_oracle as rd
+        import rewiring_networkx_oracle as rn
+        d = ROOT / "fuzz" / "cases" / "swap_directed--networkx--c68d1709"
+        arcs = [tuple(map(int, x.split(",")[:2])) for x in (d / "edges.csv").read_text().split()[1:]]
+        e, g = {"fn": "swap_contract", "procedure": "directed"}, graph(10, arcs, True)
+        self.assertEqual(rn.compute(g, e), [(1, 1, 1, 83)])
+        self.assertEqual(rd.compute(g, e), [(1, 1, 1, 83)])
+
+    def test_none_where_none_exists(self):
+        import rewiring_definition_oracle as rd
+        import rewiring_networkx_oracle as rn
+        import unit
+        star, e = graph(5, [(0, i) for i in range(1, 5)], True), {"fn": "swap_contract", "procedure": "directed"}
+        self.assertEqual([is_na(x) for x in rd.compute(star, e)], [True])
+        with self.assertRaises(unit.Refused):       # out of tries: the tool cannot say so
+            rn.compute(star, e)
+
+
+class GreedyWithTies(unittest.TestCase):
+    """The greedy b-matching was given where edges of equal weight compete, so its weight was the tie-break's: 201
+    against NetworKit's 200.5 on a path (seed 20261230626), and on uniform_weights the order of the file."""
+
+    @staticmethod
+    def weighted(n, edges):
+        g = graph(n, [e[:2] for e in edges], False)
+        g.weighted, g.weights = True, [e[2] for e in edges]
+        return g
+
+    def test_ties_that_compete_have_no_value(self):
+        import bmatching_definition_oracle as bd
+        import unit
+        # capacities 1, 2, 3, 1: node 0 can take one of two edges of 0.5, and only one of them leaves 1-2 room
+        with self.assertRaises(unit.Refused):
+            bd.greedy(self.weighted(4, [(0, 1, 0.5), (0, 2, 0.5)]))
+        path = ROOT / "fuzz" / "cases" / "louvain_seeds_weighted--any--51d10465" / "edges.csv"
+        rows = [x.split(",") for x in path.read_text().split()[1:]]
+        with self.assertRaises(unit.Refused):
+            bd.greedy(self.weighted(170, [(int(a), int(b), float(w)) for a, b, w in rows]))
+
+    def test_ties_that_do_not_compete_and_distinct_weights_have_one(self):
+        import bmatching_definition_oracle as bd
+        self.assertEqual(bd.greedy(self.weighted(4, [(1, 2, 0.5), (0, 2, 0.5)])), 1.0)
+        self.assertEqual(bd.greedy(self.weighted(4, [(0, 1, 0.5), (0, 2, 0.75)])), 0.75)
+        # an edge of 0.5 that a heavier one has shut out does not compete
+        self.assertEqual(bd.greedy(self.weighted(4, [(0, 1, 2.5), (0, 2, 0.5), (0, 3, 0.5)])), 2.5)
 
 
 class EulerCircuitOrder(unittest.TestCase):
@@ -209,7 +301,15 @@ class CycleEnumerationLimit(unittest.TestCase):
         return graph(5, pairs, directed)
 
     def test_cycle_count(self):
-        self.assertIsNone(self.tb.compute(self.manifest["gb_cycle_count"], self.complete(False)))
+        self.assertTrue(no_value(lambda: self.tb.compute(self.manifest["gb_cycle_count"], self.complete(False))))
+
+    def test_basis_from_hortons_candidates(self):
+        """gb_mcb_weight had no value where the list stopped early; Horton's cycles hold a minimum basis."""
+        g = self.complete(False)
+        g.weighted, g.weights = True, [1.0, 3.0, 2.0, 7.0, 1.0, 4.0, 2.0, 5.0, 1.0, 2.0]
+        early = self.tb.compute(self.manifest["gb_mcb_weight"], g)
+        self.tb.cycles_of.__defaults__ = self.saved
+        self.assertEqual(early, self.tb.compute(self.manifest["gb_mcb_weight"], g))
 
     def test_aperiodic(self):
         # Cycles of lengths 2 and 3: aperiodic, read from closed walks once cycles_of stops.
@@ -239,7 +339,7 @@ class EnumerationNodeCaps(unittest.TestCase):
             for e in ("gb_antichain_width", "gb_maxflow", "gb_edge_disjoint",
                       "gb_node_disjoint", "gb_stoer_wagner", "gb_k_edge_subgraphs"):
                 with self.subTest(entry=e, directed=directed):
-                    self.assertIsNone(tb.compute(self.manifest[e], g))
+                    self.assertTrue(no_value(lambda: tb.compute(self.manifest[e], g)))
             g12 = graph(12, [(i, i + 1) for i in range(11)], directed)
             g12.weighted, g12.weights = True, [1.0] * 11
             self.assertIsNotNone(tb.compute(self.manifest["gb_stoer_wagner"], g12))
@@ -249,7 +349,7 @@ class EnumerationNodeCaps(unittest.TestCase):
         for e in ("vf2pp_iso", "vf2pp_iso_labels"):
             with self.subTest(entry=e):
                 params = self.manifest[e]["params"]
-                self.assertIsNone(iso.compute(graph(9, [(i, i + 1) for i in range(8)], False), params))
+                self.assertTrue(no_value(lambda: iso.compute(graph(9, [(i, i + 1) for i in range(8)], False), params)))
                 self.assertEqual(iso.compute(graph(8, [(i, i + 1) for i in range(7)], False), params)[0][1], 1)
 
     def test_resilience_brute_force(self):
@@ -261,10 +361,10 @@ class EnumerationNodeCaps(unittest.TestCase):
             g.weighted, g.weights = True, [1.0] * (n - 1)
             return g
         for e, cap in (("flow_betweenness", 25), ("flow_betweenness_capacity", 25),
-                       ("kpp_fragmentation_optimum_k2", 40),
-                       ("kpp_distance_fragmentation_optimum_k2", 40)):
+                       ("kpp_fragmentation_optimum_k2", 200),
+                       ("kpp_distance_fragmentation_optimum_k2", 200)):
             with self.subTest(entry=e):
-                self.assertIsNone(rs.cell(e, self.manifest[e], path(cap + 1)))
+                self.assertTrue(no_value(lambda: rs.cell(e, self.manifest[e], path(cap + 1))))
                 self.assertIsNotNone(rs.cell(e, self.manifest[e], path(5)))
 
 
@@ -288,7 +388,7 @@ class IsomorphismOnTheNullGraph(unittest.TestCase):
                   "could_be_iso_dtc_perturbed", "tree_iso"):
             for mod in mods:
                 with self.subTest(entry=e, oracle=mod.__name__):
-                    self.assertIsNone(mod.compute(graph(0, [], False), manifest[e]["params"]))
+                    self.assertTrue(no_value(lambda: mod.compute(graph(0, [], False), manifest[e]["params"])))
         self.assertEqual(de.compute(graph(1, [], False), manifest["tree_iso"]["params"]),
                          [(1, 1), (1, 1), (1, 1), (0, 0)])
 
@@ -368,7 +468,7 @@ class MaximalCliqueBudget(unittest.TestCase):
         saved = getattr(de, "MAX_CLIQUES", None)
         de.MAX_CLIQUES = 3
         try:
-            self.assertIsNone(de.compute(g, spec))
+            self.assertTrue(no_value(lambda: de.compute(g, spec)))
         finally:
             de.MAX_CLIQUES = saved
         self.assertEqual(de.compute(g, spec), [1])
@@ -379,8 +479,9 @@ class NonPositivePathLengths(unittest.TestCase):
     path lengths without asking whether they are positive: an edge of weight 0 put two
     nodes at distance 0 and the reciprocal raised ZeroDivisionError (kpp distance
     fragmentation and reach), and a negative or zero length broke the path counts of
-    group betweenness (Fraction(0, 0)), so the oracle run stopped. Such lengths are
-    outside these measures; they now give no value. Group closeness keeps lengths of 0."""
+    group betweenness (Fraction(0, 0)), so the oracle run stopped. A distance of 0 has no
+    reciprocal, and a cycle of negative length leaves no shortest path: there these measures give no
+    value. Group closeness keeps lengths of 0, and group betweenness lists the paths one by one."""
 
     def setUp(self):
         import common
@@ -394,17 +495,17 @@ class NonPositivePathLengths(unittest.TestCase):
         return g
 
     def test_zero_and_negative(self):
-        for e in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted",
-                  "group_betweenness_weighted"):
-            for w in ([2.0, 0.0, 1.0], [2.0, -1.0, 1.0]):
+        between = "group_betweenness_weighted"
+        for e in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted", between):
+            for w in ([2.0, 0.0, 1.0], [2.0, -1.0, 1.0])[e == between:]:
                 with self.subTest(entry=e, weights=w):
-                    self.assertIsNone(self.rs.cell(e, self.manifest[e], self.path(w)))
+                    self.assertTrue(no_value(lambda: self.rs.cell(e, self.manifest[e], self.path(w))))
             self.assertIsNotNone(self.rs.cell(e, self.manifest[e], self.path([2.0, 0.5, 1.0])))
 
     def test_group_closeness(self):
         e = "group_closeness_weighted"
         self.assertIsNotNone(self.rs.cell(e, self.manifest[e], self.path([2.0, 0.0, 1.0, 1.0, 3.0])))
-        self.assertIsNone(self.rs.cell(e, self.manifest[e], self.path([2.0, -1.0, 1.0, 1.0, 3.0])))
+        self.assertTrue(no_value(lambda: self.rs.cell(e, self.manifest[e], self.path([2.0, -1.0, 1.0, 1.0, 3.0]))))
 
 
 class SpanningTreesBeyondTheLargestDouble(unittest.TestCase):
@@ -441,7 +542,7 @@ class NegativeWeightsOutsideTheDomain(unittest.TestCase):
         e = "nxo_directed_clustering_weighted"
         g = graph(3, [(0, 1), (1, 2), (2, 0), (1, 0)], True)
         g.weighted, g.weights, g.tags = True, [1.0, -2.0, 1.0, 3.0], []
-        self.assertIsNone(no.cell(e, self.manifest[e], g))
+        self.assertTrue(no_value(lambda: no.cell(e, self.manifest[e], g)))
         g.weights = [1.0, 2.0, 1.0, 3.0]
         self.assertTrue(all(isinstance(x, float) for x in no.cell(e, self.manifest[e], g)))
 
@@ -459,7 +560,7 @@ class NegativeWeightsOutsideTheDomain(unittest.TestCase):
             for mod in mods:
                 with self.subTest(entry=e, oracle=mod.__name__):
                     g.weights = [1.0, -1.0, 2.0, 1.0, 1.0]
-                    self.assertIsNone(mod.cell(e, self.manifest[e], g))
+                    self.assertTrue(no_value(lambda: mod.cell(e, self.manifest[e], g)))
                     g.weights = [1.0, 1.0, 2.0, 1.0, 1.0]
                     self.assertTrue(all(0 <= x <= 1 for x in mod.cell(e, self.manifest[e], g)))
 
@@ -511,8 +612,11 @@ class GroupSharesFromMixing(unittest.TestCase):
             rows = read_values(Path(out) / "x" / "g" / "group_shares.csv")
             self.assertEqual([len(x) for x in rows], [5, 5, 5])
             self.assertEqual(rows[0][3:], (1.0, 1 / 3))
-            self.assertEqual(rows[1][3:], (-1.0, 0.0))
-            self.assertEqual(read_values(Path(out) / "x" / "one" / "group_shares.csv"), [(1.0, 0.0, 0.0, -1.0, -1.0)])
+            self.assertTrue(math.isnan(rows[1][3]))        # no tie: the E-I index is 0 / 0
+            self.assertEqual(rows[1][4], 0.0)
+            one = read_values(Path(out) / "x" / "one" / "group_shares.csv")[0]
+            self.assertEqual(one[:3], (1.0, 0.0, 0.0))
+            self.assertTrue(math.isnan(one[3]) and math.isnan(one[4]))
             nan = read_values(Path(out) / "x" / "nan" / "m.csv")[0]
             self.assertEqual(len(nan), 3)
             self.assertTrue(nan[1] != nan[1])
@@ -533,6 +637,7 @@ class BackboneSymmetricDirected(unittest.TestCase):
               if (is.call(e) && identical(e[[1]], as.name("<-")) &&
                   as.character(e[[2]]) %in% c("adjacency", "compute", "limited", "pvalue_matrix")) eval(e)
             }
+            decline <- function(why) NULL
             spec <- list(params = list(fn = "weighted_backbone", model = "mlf"))
             sym <- list(n = 5, directed = TRUE, weighted = TRUE, from = c(3, 1, 4, 1), to = c(1, 3, 1, 4),
                         weight = c(2, 2, 1, 1))
@@ -615,11 +720,15 @@ class ZeroLengthShortestPaths(unittest.TestCase):
             self.assertEqual(ro.edge_betweenness(weighted(n, edges, w, directed), True, False, False),
                              want, (edges, w, directed))
 
-    def test_zero_loop_precedes_its_node(self):
+    def test_a_zero_loop_precedes_its_node_only_in_the_bare_relation(self):
         import paths_definition_oracle as pd
         spec = {"params": {"fn": "paths_predecessors", "lengths": "weights"}}
-        # one node with two loops of weight 0: d(0) + 0 = d(0), as NetworkX's Dijkstra says
-        self.assertEqual(pd.compute(spec, weighted(1, [(0, 0), (0, 0)], [0, 0])), [(0,)])
+        g = weighted(1, [(0, 0), (0, 0)], [0, 0])
+        # one node with two loops of weight 0: d(0) + 0 = d(0), as NetworkX's Dijkstra says, but no
+        # path visits a node twice, so the loop precedes nothing on a shortest path. A record is
+        # v (n + 1) + u for each predecessor u of v, and u = n where v has none
+        tight = {"params": dict(spec["params"], relation="tight")}
+        self.assertEqual([pd.compute(tight, g), pd.compute(spec, g)], [[(0,)], [(1,)]])
 
 
 class ZeroWeightTieInInformationCentrality(unittest.TestCase):
@@ -718,9 +827,18 @@ class CorePeripheryStarLimit(unittest.TestCase):
             self.assertAlmostEqual(r, limit, delta=10 * eps)
 
     def test_value_is_the_supremum(self):
-        import groups_definition_oracle as gd
-        got = gd.continuous_cp(self.fixture(), False)[0]
-        self.assertAlmostEqual(got, 0.16321907506989, delta=1e-12)   # R stats: 0.16321907506984
+        """In a process of its own on one thread, as the script runs (run_oracles.ONE_THREAD): the search multiplies
+        106 x 106 matrices 20,777 times, 4 s on a hosted machine and 14 s on one thread of a busy one, but a
+        multithreaded OpenBLAS there waits for its threads at every product and took 101 s for the first of 83 searches.
+        The search does end: each is limited to 5,000 steps, and another follows only where the correlation, at most 1, rose
+        by more than 1e-13 (at most 15 in a row on 192 random networks, stars among them)."""
+        code = ("import sys; sys.path[:0] = sys.argv[1:]\n"
+                "import groups_definition_oracle as gd, test_harness_defects as t\n"
+                "print(repr(gd.continuous_cp(t.CorePeripheryStarLimit().fixture(), False)[0]))")
+        done = subprocess.run([sys.executable, "-c", code, *map(str, (ROOT / "harness" / "oracles", ROOT / "harness", Path(__file__).parent))],
+                              env={**os.environ, **run_oracles.ONE_THREAD}, capture_output=True, text=True, timeout=600)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertAlmostEqual(float(done.stdout), 0.16321907506989, delta=1e-12)   # R stats: 0.16321907506984
 
 
 class EigenvectorNearATiedPair(unittest.TestCase):
@@ -770,7 +888,8 @@ class DistancesOnANegativeCycle(unittest.TestCase):
 
     def test_negative_loop(self):
         got = self.run_on("distances", 2, [(0, 1), (1, 1)], [1, -1], True)
-        self.assertTrue(all(math.isnan(x) for r in got for x in r), got)
+        self.assertTrue(math.isnan(got[0][1]) and math.isnan(got[1][1]), got)       # each walk to node 1 can turn there
+        self.assertEqual((got[0][0], got[1][0]), (0.0, math.inf))                  # nobody meets the loop on the way to 0
 
     def test_negative_arc_without_negative_cycle(self):
         got = self.run_on("distances", 3, [(0, 1), (1, 2), (0, 2)], [1, -2, 5], True)
@@ -803,7 +922,11 @@ class AllPairsOnANegativeCycle(unittest.TestCase):
             mod._CACHE.clear()
         g = weighted(*case)
         g.name = repr(case)          # distance_measures caches its distances by network name
-        return mod.compute(self.manifest[entry], g)
+        import unit
+        try:
+            return mod.compute(self.manifest[entry], g)
+        except unit.Declined:
+            return None
 
     ENTRIES = [("distance_measures_definition_oracle", k) for k in (
         "dm_wiener_weighted", "dm_wiener_strength", "dm_schultz_weighted", "dm_gutman_weighted",
@@ -845,7 +968,7 @@ class AllPairsOnANegativeCycle(unittest.TestCase):
         case = (3, [(0, 1), (1, 2)], [0, 2], False)
         self.assertIsNone(gd.compactness(weighted(*case), True))
         self.assertIsNone(lo.stress_value(weighted(*case), True))
-        self.assertIsNone(lo.compute(weighted(*case), {"fn": "layout_stress_value", "weighted": True}))
+        self.assertTrue(no_value(lambda: lo.compute(weighted(*case), {"fn": "layout_stress_value", "weighted": True})))
 
     def test_unreachable_pairs_settle_the_index_on_a_negative_cycle(self):
         # A pair with no path has no distance whatever the lengths: on a disconnected network an
@@ -911,6 +1034,9 @@ class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
         for case in (self.PATH, self.LOOP):
             for entry in self.NUMBERS:
                 got = self.run_entry(entry, case)
+                if entry == "edge_betweenness_weighted_strength":
+                    self.assertIsNone(got, case)            # 1 / w is a length for strengths above 0 alone
+                    continue
                 self.assertTrue(got and all(math.isnan(x) for x in got), (entry, case, got))
         for entry in ("gt_tsp_exact_length", "gt_tsp_heuristics_bound", "gt_tsp_christofides_ratio"):
             got = self.run_entry(entry, self.PATH)
@@ -919,8 +1045,8 @@ class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
     def test_no_value_on_a_negative_cycle(self):
         for entry in ("gt_voronoi_cells", "nxs_fw_tree_dist", "nxs_fw_tree_pred", "nxs_fw_tree_valid",
                       "gt_tsp_nn_tour", "gt_tsp_exact_valid", "gt_tsp_heuristics_valid"):
-            self.assertIsNone(self.run_entry(entry, self.PATH), entry)
-        self.assertIsNone(self.run_entry("gt_voronoi_cells", self.LOOP))
+            self.assertTrue(no_value(lambda: self.run_entry(entry, self.PATH)), entry)
+        self.assertTrue(no_value(lambda: self.run_entry("gt_voronoi_cells", self.LOOP)))
 
     def test_nodes_clear_of_the_cycle_keep_their_values(self):
         nan = math.nan
@@ -944,26 +1070,28 @@ class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
         self.assertEqual(self.run_entry("edge_betweenness_weighted", self.ARC), [2.0, 2.0, 0.0])
         self.assertEqual(self.run_entry("reach_weighted", self.ARC), [2.0, 1.0, 0.0])
         # node 0's distances 1 and -1 sum to 0: no reciprocal, no value
-        self.assertIsNone(self.run_entry("closeness_weighted", self.ARC))
+        self.assertTrue(no_value(lambda: self.run_entry("closeness_weighted", self.ARC)))
         self.assertEqual(self.run_entry("nxs_fw_tree_dist", self.ARC),
                          [(0, 0, 0.0), (0, 1, 1.0), (0, 2, -1.0), (1, 1, 0.0), (1, 2, -2.0), (2, 2, 0.0)])
 
     def test_distance_zero_has_no_reciprocal(self):
         # harmonic centrality divided by a distance of 0 (zero weights) and stopped the run
         case = (3, [(0, 1), (1, 2)], [0, 2], False)
-        self.assertIsNone(self.run_entry("harmonic_weighted", case))
+        self.assertTrue(no_value(lambda: self.run_entry("harmonic_weighted", case)))
 
     def test_the_other_all_pairs_oracles_read_no_negative_length(self):
         # resilience and steiner give no value on any negative length before Floyd-Warshall runs,
         # and twomode's distances count hops, so no negative cycle reaches their numbers
         import resilience_definition_oracle as rd
         import steiner_definition_oracle as sd
+        import unit
         g = weighted(*self.PATH)
         for entry in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted",
                       "group_closeness_weighted", "group_betweenness_weighted"):
             g.name = "path"
-            self.assertIsNone(rd.cell(entry, self.manifest[entry], g), entry)
-        self.assertEqual(sd.compute(g, self.manifest["steiner_bounds_kou_weighted"]["params"]), [])
+            self.assertTrue(no_value(lambda: rd.cell(entry, self.manifest[entry], g)), entry)
+        with self.assertRaises(unit.Refused):
+            sd.compute(g, self.manifest["steiner_bounds_kou_weighted"]["params"])
 
 
 class TrophicLevelsOnNegativeWeights(unittest.TestCase):
@@ -1000,7 +1128,7 @@ class ArpackWithoutConvergence(unittest.TestCase):
         def fails(*args, **kwargs):
             raise ArpackNoConvergence("ARPACK error -1: No convergence", [], [])
         with mock.patch.object(nx, "eigenvector_centrality_numpy", fails):
-            self.assertIsNone(tn.compute("eigenvector_weighted_networkx", spec, g))
+            self.assertTrue(no_value(lambda: tn.compute("eigenvector_weighted_networkx", spec, g)))
 
 
 class KouTreesThroughZeroWeightEdges(unittest.TestCase):
@@ -1075,6 +1203,884 @@ class HomophilyNodeMixingFold(unittest.TestCase):
             for other in ({"isolates", "undirected"}, {"symmetric_nodes", "undirected"}):
                 self.assertEqual(triage.pair_outcome(spec, o["definition"], o["homophily"], ours, theirs, "g",
                                                      other, "definition", "homophily")[0], "differs", (name, other))
+
+
+def time_limits(text: str) -> set[float]:
+    """The seconds that an R script's own time limits can be: each number, or name with a number, that setTimeLimit is given."""
+    named = dict(re.findall(r'^(\w+) <- (?:as\.numeric\(Sys\.getenv\("\w+", ")?([\d.]+)(?:"\)\))?$', text, re.M))
+    given = set(re.findall(r"setTimeLimit\(elapsed = ([\w.]+)", text)) - {"Inf"}
+    out = set()
+    for x in given:
+        if x == "seconds":                  # an argument: its default, and every limit of the script that a call may hand it
+            assert "seconds = FIT_LIMIT)" in text, "setTimeLimit is given an argument without a default that this test can read"
+            out |= {float(v) for k, v in named.items() if k.endswith("_LIMIT")}
+        else:
+            assert x in named or re.fullmatch(r"[\d.]+", x), f"a time limit this test cannot read: {x}"
+            out.add(float(named.get(x, x)))
+    return out
+
+
+class FitsThatDoNotEnd(unittest.TestCase):
+    """One line of stops.tsv excused every fit of r_inference.R that ran into its limit, on any graph: a netlogit
+    slower by a hundred times would have passed. The refusal names the function, and the lines the sizes."""
+
+    def test_a_slowdown_on_a_small_graph_is_not_excused(self):
+        import triage
+        stops, _silent = triage.load_silences(triage.KNOWN)
+        refused = "refused: {} reached the limit of 300 s"
+        for what, tags, n, want in (("netlogit", set(), 60, False), ("netlogit", set(), 61, True),
+                                    ("lnam", set(), 60, False), ("lnam", {"complete"}, 8, True),
+                                    ("lnam", set(), 61, True), ("nacf", set(), 500, False),
+                                    ("lnam on four nodes or fewer", set(), 4, True)):
+            self.assertEqual(triage.listed(stops, "r_inference.R", refused.format(what), tags, n), want, (what, n))
+
+    def test_the_script_names_what_was_stopped(self):
+        text = (ROOT / "harness" / "oracles" / "r_inference.R").read_text(encoding="utf-8")
+        body = text[text.index("limited <- function"):text.index("# ---- end of shared plumbing")]
+        try:
+            r = subprocess.run(["Rscript", "-e", "FIT_LIMIT <- 0.2\n" + body + 'cat(tryCatch(limited("netlogit", repeat Sys.sleep(0.01)),'
+                                ' error = conditionMessage))'], capture_output=True, text=True, timeout=60)
+        except FileNotFoundError:
+            self.skipTest("R")
+        self.assertEqual(r.stdout, "netlogit reached the limit of 0.2 s", r.stderr)
+
+    def test_no_fit_may_run_to_the_wall_of_its_cell(self):
+        """A limit of a script that reaches wall_s never speaks: the runner stops the cell first, and calls a refusal a timeout
+        (sna's lnam on the fixture pair, with 900 s)."""
+        import tomllib
+        wall = tomllib.loads((ROOT / "runner" / "config.toml").read_text(encoding="utf-8"))["limits"]["wall_s"]
+        scripts = {p.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "harness" / "oracles").glob("*.R"))}
+        limits = {n: found for n, text in scripts.items() if (found := time_limits(text))}
+        self.assertLessEqual({"r_backbone.R", "r_blockmodeling.R", "r_css.R", "r_epidemics.R", "r_ergm.R", "r_inference.R", "r_signed.R"}, set(limits))
+        self.assertEqual({n: x for n, x in limits.items() if max(x) >= wall}, {})
+        self.assertIn(300, limits["r_inference.R"])
+        for name, was in (("r_css.R", '"540"'), ("r_inference.R", '"540"'), ("r_inference.R", "LNAM_LIMIT <- 300"), ("r_ergm.R", '"540"'),
+                          ("r_signed.R", "FIT_LIMIT <- 300"), ("r_blockmodeling.R", "elapsed = 300")):
+            for much in ("600", "900"):
+                self.assertIn(was, scripts[name])
+                planted = scripts[name].replace(was, was.replace("540", much).replace("300", much))
+                self.assertGreaterEqual(max(time_limits(planted)), wall, (name, was, much))
+        with self.assertRaises(AssertionError):
+            time_limits("setTimeLimit(elapsed = by_the_moon, transient = TRUE)")
+
+    def test_the_fuzz_keeps_its_own_limit(self):
+        """540 s for a fit on the fixtures, 300 s in the fuzz: every script that runs gets the variable the two scripts read."""
+        import run
+        seen = []
+
+        def parts(_cmd, env, *_rest):
+            seen.append(env.get("NETORACLES_FIT_LIMIT"))
+            return 0, "", []
+        for name in ("r_css.R", "r_inference.R"):
+            script = ROOT / "harness" / "oracles" / name
+            self.assertIn('FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_FIT_LIMIT", "540"))\n', script.read_text(encoding="utf-8"))
+            with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(run, "run_parts", parts), \
+                    unittest.mock.patch("run_oracles.interpreter", lambda _s: (["Rscript"], "")):
+                run.run_script(script, Path(d), Path(d), 1)
+        self.assertEqual(seen, ["300", "300"])
+
+
+class LoopsOfATwoColouring(unittest.TestCase):
+    """bipartite_nx_networkx_oracle.py left the loops out before it asked NetworkX for two colours, and got a
+    colouring of a graph that has none (its own check then gave 0 for it)."""
+
+    def test_networkx_gets_the_loop(self):
+        import bipartite_nx_networkx_oracle as bn
+        import unit
+        with self.assertRaisesRegex(unit.Refused, "Graph is not bipartite"):
+            bn._bc(graph(3, [(0, 1), (1, 1), (1, 2)], False), {})
+        self.assertEqual(sorted(bn._bc(graph(2, [(0, 1)], False), {})), [0, 1])
+
+
+class ListsOfTooManyCycles(unittest.TestCase):
+    """nxs_recursive_cycles lists every cycle of a digraph of up to twelve nodes: a dense one of twelve has over a
+    hundred million, and the script ran out of time or memory with every later answer lost."""
+
+    def test_the_count_before_the_list(self):
+        import nx_shims_definition_oracle as sd
+        import unit
+        full = [[w for w in range(5) if w != v] for v in range(5)]
+        self.assertEqual([sd.D.more_cycles(full, k) for k in (83, 84)], [True, False])    # 10 + 20 + 30 + 24
+        self.assertFalse(sd.D.more_cycles([], 0))
+        dense = graph(12, [(a, b) for a in range(12) for b in range(12) if a != b], True)
+        dense.name = "dense"
+        with self.assertRaisesRegex(unit.Declined, "more than 100000 cycles"):
+            sd.recursive_cycles(dense, False)
+
+
+class SmallCapacityBesideALargeOne(unittest.TestCase):
+    """The minimum cut's sides are read from the residual arcs of python-igraph's flow, and an arc counted as
+    full where less than 1e-9 of the largest capacity was left: beside an edge of weight 7e5 an arc of
+    capacity 1e-4 that carries nothing was closed, and the smallest side lost what lies behind it."""
+
+    @staticmethod
+    def side(largest, side):
+        import types
+        from unittest import mock
+
+        class Graph:                      # python-igraph's answer: the sink is out of reach, no arc carries a flow
+            def __init__(self, n, edges, directed):
+                self.m = len(edges)
+
+            def maxflow(self, a, b, capacity):
+                return types.SimpleNamespace(flow=[0.0] * self.m)
+        with mock.patch.dict(sys.modules, {"igraph": types.SimpleNamespace(Graph=Graph)}):
+            sys.modules.pop("flow_pyigraph_oracle", None)
+            import flow_pyigraph_oracle as fp
+            try:
+                return fp.min_cut_side(weighted(4, [(0, 1), (1, 2)], [1e-4, largest], True), False, side)
+            finally:
+                sys.modules.pop("flow_pyigraph_oracle")
+
+    def test_an_arc_that_carries_nothing_stays_open(self):
+        for largest in (1.0, 7e5, 1e12):
+            self.assertEqual(self.side(largest, "smallest"), [1.0, 1.0, 1.0, 0.0], largest)
+
+
+class WeightedWithoutEdges(unittest.TestCase):
+    """r_descriptive.R and r_descriptive_more.R deleted the weights of every weighted network, which igraph
+    refuses where no edge has one: both scripts stopped, and every answer on such a graph was lost."""
+
+    def test_the_weights_of_no_edge(self):
+        lib = ROOT / "harness" / "oracles" / "r_lib" / "declared.R"
+        code = textwrap.dedent(f"""
+            if (!requireNamespace("igraph", quietly = TRUE)) quit(status = 9)
+            source("{lib}")
+            g <- igraph::make_empty_graph(3)
+            igraph::E(g)$weight <- numeric(0)
+            h <- igraph::make_ring(3)
+            igraph::E(h)$weight <- 1:3
+            cat(igraph::vcount(without_weight(g)), length(igraph::edge_attr_names(without_weight(h))))
+        """)
+        try:
+            r = subprocess.run(["Rscript", "-e", code], capture_output=True, text=True)
+        except FileNotFoundError:
+            self.skipTest("R")
+        if r.returncode == 9:
+            self.skipTest("igraph for R")
+        self.assertEqual((r.returncode, r.stdout), (0, "3 0"), r.stderr)
+        for s in ("r_descriptive.R", "r_descriptive_more.R"):
+            self.assertNotIn("delete_edge_attr(", (ROOT / "harness" / "oracles" / s).read_text(encoding="utf-8"))
+
+
+class ParallelLengthsInALoad(unittest.TestCase):
+    """r_centrality_extra.R gave sna's loadcent a matrix with the last of parallel edges, not the shortest, which alone
+    is on a shortest path: the load of another network (mid_messy_dir_int_2000: 1954 of 2000 nodes, and none after)."""
+
+    def loads(self, edges, directed):
+        if not shutil.which("Rscript"):
+            self.skipTest("R")
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            g = t / "in" / "parallel"
+            g.mkdir(parents=True)
+            (g / "meta.json").write_text(json.dumps({"n": 4, "directed": directed, "weighted": True,
+                                                     "tags": ["multi_edges", "weighted"]}))
+            (g / "edges.csv").write_text("from,to,weight\n" + "".join(f"{a},{b},{w}\n" for a, b, w in edges))
+            env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out"))
+            r = subprocess.run(["Rscript", "oracles/r_centrality_extra.R"], cwd=ROOT / "harness", env=env,
+                               capture_output=True, text=True)
+            if r.returncode == 3 or re.search("no package called .sna.", r.stderr):
+                self.skipTest("sna for R")
+            self.assertEqual(r.returncode, 0, r.stderr[-500:])
+            out = t / "out" / "sna" / "parallel" / "cx_load_weighted_definition.csv"
+            return [float(x) for x in out.read_text().split()[1:]]
+
+    def test_the_shortest_of_parallel_edges_counts_wherever_it_stands(self):
+        """0 -> 1 -> 2 -> 3 of lengths 1 and an arc 0 -> 3 of length 3.5: the way over 1 and 2 is the shorter one, and
+        would not be if 1 -> 2 had the length 9 of its parallel arc. An undirected edge may be written either way round."""
+        if str(ROOT / "fuzz") not in sys.path:
+            sys.path.insert(0, str(ROOT / "fuzz"))
+        import causes
+        for directed, long in ((True, (1, 2, 9.0)), (False, (2, 1, 9.0))):
+            edges = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (0, 3, 3.5)]
+            want = causes._load(4, directed, edges)
+            self.assertEqual(want, [0.0, 2.0, 2.0, 0.0] if directed else [0.0, 4.0, 4.0, 0.0])
+            self.assertNotEqual(causes._load(4, directed, [x for x in edges if x[:2] != (1, 2)] + [long]), want)
+            for order in (edges + [long], [long] + edges):
+                self.assertEqual(causes._load(4, directed, order), want)
+                self.assertEqual(causes._sna_load(4, directed, order), want)
+                self.assertEqual(self.loads(order, directed), want, (directed, order))
+
+
+class ReasonsOfOtherScripts(unittest.TestCase):
+    """r_inference.R reads the whole manifest and declined every entry of sna on fewer than two nodes, those of
+    other scripts too, so that their silence would have counted as explained; and it and r_css.R had a loop of
+    their own that printed no reason at all."""
+
+    def lines(self, script: str, entries: tuple[str, ...]) -> list[str]:
+        import unit
+        if not shutil.which("Rscript"):
+            self.skipTest("R")
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            g = t / "in" / "nobody"
+            g.mkdir(parents=True)
+            (g / "meta.json").write_text('{"n": 0, "directed": false, "weighted": false, "tags": ["null_graph"]}')
+            (g / "edges.csv").write_text("from,to\n")
+            env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out"))
+            r = subprocess.run(["Rscript", f"oracles/{script}"], cwd=ROOT / "harness", env=env, capture_output=True,
+                               text=True)
+        if r.returncode == 3 or re.search("no package called .sna.", r.stderr):
+            self.skipTest("sna for R")
+        self.assertEqual(r.returncode, 0, r.stderr[-500:])
+        found = [m for m in map(unit.CELL_DECLINED.match, (r.stdout + r.stderr).splitlines()) if m]
+        names = {m[3] for m in found}
+        for e in entries:
+            self.assertIn(e, names)
+        return sorted(names)
+
+    def test_inference_speaks_for_its_own_entries(self):
+        names = self.lines("r_inference.R", ("lr_qap", "network_lag_model"))
+        self.assertEqual([e for e in names if self.area(e) != "inference"], [])
+
+    def test_css_gives_its_reasons(self):
+        self.lines("r_css.R", ("css_consensus_central",))
+
+    def area(self, entry: str) -> str:
+        import yaml
+        if not hasattr(self, "areas"):
+            self.areas = {e: p.stem for p in (ROOT / "harness" / "manifest").glob("*.yaml")
+                          for e in yaml.safe_load(p.read_text(encoding="utf-8")) or {}}
+        return self.areas[entry]
+
+
+class SearchesWithoutALimit(unittest.TestCase):
+    """The exhaustive searches of r_groups.R (every core, every split into factions) and of keyplayer's sets in
+    r_resilience.R had no size limit: from 23 nodes on the script never came to the entries after them."""
+
+    def test_each_loop_over_all_subsets_has_a_limit(self):
+        text = (ROOT / "harness" / "oracles" / "r_groups.R").read_text(encoding="utf-8")
+        for name in ("stats_core_periphery", "stats_factions"):
+            body = text.split(f"\n{name} <- function", 1)[1].split("\n}\n", 1)[0]
+            head = body.split("for (", 1)[0] if name == "stats_factions" else body.split("for (k in 0:(2^n", 1)[0]
+            self.assertRegex(head, r"if \(n > \d+\) return\(decline\(")
+        sets = (ROOT / "harness" / "oracles" / "r_resilience.R").read_text(encoding="utf-8")
+        self.assertRegex(sets.split("best_set <- function", 1)[1].split("utils::combn", 1)[0], r"choose\(n, k\) > ")
+
+
+class FactionsOfTwoNodes(unittest.TestCase):
+    """stats_factions of r_groups.R asked the variance of the one tie of two nodes, which is NA, and stopped on
+    `if (NA > 0)`; one tie correlates with nothing, so the answer is that there is none."""
+
+    def test_no_answer_and_no_error(self):
+        code = textwrap.dedent(f"""
+            if (!requireNamespace("igraph", quietly = TRUE)) quit(status = 9)
+            for (x in parse("{ROOT}/harness/oracles/r_groups.R"))
+              if (length(x) == 3 && identical(x[[2]], as.name("stats_factions"))) eval(x)
+            ask <- function(fn, ...) stats_factions(list(params = list(fn = fn, k = 2)),
+                                                    igraph::make_graph(c(...), n = 2, directed = FALSE),
+                                                    list(n = 2, directed = FALSE))
+            cat(ask("factions_correlation", 1, 2), ask("factions_correlation"),
+                ask("factions_errors", 1, 2), ask("factions_errors"))
+        """)
+        try:
+            r = subprocess.run(["Rscript", "-e", code], capture_output=True, text=True)
+        except FileNotFoundError:
+            self.skipTest("R")
+        if r.returncode == 9:
+            self.skipTest("igraph for R")
+        self.assertEqual((r.returncode, r.stdout), (0, "NaN NaN 1 0"), r.stderr)
+
+
+class NetworKitWithoutNodes(unittest.TestCase):
+    """On the graph without nodes NetworKit's edge betweenness ends the process, and with it every entry after
+    it, and its average clustering and eigenvector scores are an error. The script must say so without a call:
+    the NetworKit that stands in here fails the test when it is asked."""
+
+    def test_declined_before_networkit_is_asked(self):
+        import importlib.util
+        from unittest import mock
+
+        import unit
+
+        class Asked:
+            def __getattr__(self, name):
+                if name.startswith("__"):
+                    raise AttributeError(name)
+                return self if name in ("engineering", "setNumberOfThreads") else self.fail(name)
+
+            def __call__(self, *a):
+                return self
+
+            @staticmethod
+            def fail(name):
+                raise AssertionError(f"NetworKit was asked: {name}")
+        spec = importlib.util.spec_from_file_location("nk_without_nodes",
+                                                      ROOT / "harness" / "oracles" / "networkit_oracle.py")
+        nko = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, {"networkit": Asked()}):
+            spec.loader.exec_module(nko)
+        nobody = graph(0, [], False)
+        nobody.weights = []
+        for params in ({"fn": "betweenness"}, {"fn": "edge_betweenness"}, {"fn": "eigenvector"}, {"fn": "katz"},
+                       {"fn": "average_clustering", "weighting": "none", "undefined": "zero"}):
+            with self.assertRaisesRegex(unit.Declined, "no nodes", msg=str(params)):
+                nko.compute("e", {"params": params}, nobody)
+        with self.assertRaises(AssertionError):      # a graph with nodes reaches the tool
+            nko.compute("e", {"params": {"fn": "betweenness"}}, graph(2, [(0, 1)], False))
+
+
+class NetworKitOnANegativeCycle(unittest.TestCase):
+    """NetworKit's all-pairs search does not end on a cycle of negative length, and the entries after it had no
+    value on any graph with one."""
+
+    def test_which_graphs_have_one(self):
+        from tool_common import negative_cycle
+
+        def weighted(n, edges, weights):
+            g = graph(n, edges, True)
+            g.weighted, g.weights = True, weights
+            return g
+        g = weighted(3, [(0, 1), (1, 2), (0, 2)], [3.0, -2.0, 2.0])
+        self.assertFalse(negative_cycle(g, True))
+        self.assertTrue(negative_cycle(g, False))
+        g = weighted(2, [(0, 1), (1, 0)], [-1.0, 1.0])    # a cycle of length 0
+        self.assertFalse(negative_cycle(g, True))
+        g = weighted(2, [(0, 1), (1, 0)], [-1.0, 0.5])
+        self.assertTrue(negative_cycle(g, True))
+
+
+class TiesOfStrengthZero(unittest.TestCase):
+    """pyigraph_oracle.py divided by the weight to get a length and so had no value on any graph with a tie of
+    weight 0 (79 of the graphs of one night, and state_migration). Such a tie is infinitely long: no shortest
+    path takes it, and without it python-igraph gives the definition's values."""
+
+    def test_as_the_definitions(self):
+        try:
+            import pyigraph_oracle as py
+        except ImportError:
+            self.skipTest("python-igraph")
+        import common
+        import core_definition_oracle as core
+        import descriptive_definition_oracle as desc
+        import topography_definition_oracle as topo
+        manifest = common.load_manifest()
+        flat = [x for row in ([0, 1], [1, 2], [0, 2], [2, 3]) for x in row]
+        g = weighted(4, list(zip(flat[::2], flat[1::2])), [2.0, 4.0, 0.0, 0.0])
+        g.tags, g.name = [], "strength 0"
+        for e, mod in (("betweenness_weighted_strength", core), ("distances_weighted_strength", desc),
+                       ("closeness_weighted_strength", topo)):
+            a, b = (m.cell(e, manifest[e], g) for m in (py, mod))
+            a, b = ([float(x) for r in v for x in (r if isinstance(r, (list, tuple)) else [r])] for v in (a, b))
+            self.assertEqual([round(x, 12) if math.isfinite(x) else repr(x) for x in a],
+                             [round(x, 12) if math.isfinite(x) else repr(x) for x in b], e)
+
+
+class NearlyTheFarthestNode(unittest.TestCase):
+    """pyigraph_oracle.py took eccentricities within 1e-12 of each other for one, so that a third node came to the periphery of
+    a cycle of 166 nodes (seed 20270112444) whose eccentricity is 3.8e-13 of itself short of the two farthest nodes'."""
+
+    def test_lengths_apart_and_sums_in_another_order(self):
+        try:
+            import pyigraph_oracle as py
+        except ImportError:
+            self.skipTest("python-igraph")
+        import distance_measures_definition_oracle as dd
+
+        def ends(edges, w, n):
+            g = weighted(n, edges, w)
+            g.name = repr(w)
+            right = dd.compute({"params": {"fn": "dm_periphery", "weighted": True, "reachable": "ignore"}}, g)
+            return py.eccentric_nodes_weighted(g, max), [int(v) for v in right]
+        self.assertEqual(ends([(0, 1), (1, 2)], [1.0, 3e-13], 3), ([0, 2], [0, 2]))
+        self.assertEqual(ends([(0, 1), (1, 2)], [1e-6, 1e-13], 3), ([0, 2], [0, 2]))
+        path = [(i, i + 1) for i in range(99)]
+        lengths = [0.1] * 50 + [1e3] * 49
+        self.assertNotEqual(*(functools.reduce(float.__add__, x) for x in (lengths, lengths[::-1])))     # one route, two sums
+        self.assertEqual(ends(path, lengths, 100), ([0, 99], [0, 99]))
+
+
+class LongestPathByEnd(unittest.TestCase):
+    """trees longest_length listed every path and so stopped at 20 nodes; it now extends the longest path that
+    ends at each node. The same sums as by listing, bit by bit, negative and equal weights included."""
+
+    def test_as_by_listing_every_path(self):
+        import random
+        import trees_definition_oracle as td
+        rng = random.Random(20261224)
+        for k in range(200):
+            n = rng.randrange(0, 8)
+            edges = [(a, b) for a in range(n) for b in range(n) if a != b and rng.random() < 0.4]
+            w = [rng.choice((0.1, 0.7, 1.0, -0.3, 1e-9)) * rng.randrange(1, 4) for _ in edges]
+            arcs = {}
+            for e, x in zip(edges, w):
+                if e[0] < e[1]:
+                    arcs[e] = max(arcs.get(e, x), x)
+
+            def walk(v, total):
+                return max([total] + [walk(b, total + x) for (a, b), x in arcs.items() if a == v])
+            got = td.compute({"params": {"fn": "longest_length", "weighted": True}}, weighted(n, edges, w, True))
+            self.assertEqual(got, [max([walk(v, 0.0) for v in range(n)], default=0.0)], k)
+
+    def test_a_long_path_is_answered(self):
+        import trees_definition_oracle as td
+        g = weighted(300, [(i, i + 1) for i in range(299)], [1] * 299, True)
+        self.assertEqual(td.compute({"params": {"fn": "longest_length"}}, g), [299.0])
+
+
+def saved(name):
+    """The graph of a case of fuzz/cases."""
+    d = ROOT / "fuzz" / "cases" / name
+    meta = json.loads((d / "meta.json").read_text())
+    rows = [x.split(",") for x in (d / "edges.csv").read_text().split()[1:]]
+    g = graph(meta["n"], [(int(r[0]), int(r[1])) for r in rows], meta["directed"])
+    g.weighted, g.weights, g.name, g.tags = True, [float(r[2]) for r in rows], name, meta["tags"]
+    return g
+
+
+class MinimumCutsAreExact(unittest.TestCase):
+    """Cuts within 1e-9 of the least capacity were taken for minimum cuts, so a node whose arc adds 0.00016 to a cut
+    of a million was put on the source side (seed 20261230727)."""
+
+    def side(self, g, side, multi=False):
+        import flow_definition_oracle as fd
+        return fd.compute({"params": {"fn": "min_cut", "side": side, "multi": multi}}, g)
+
+    def test_a_small_arc_beside_large_ones(self):
+        g = saved("flow_min_cut_largest_multi--networkx--fe579805")
+        self.assertEqual(self.side(g, "largest", True), [1.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0])
+
+    def test_ties_in_the_decimals_stay_ties(self):
+        # 0 -> 1 of 0.3 or the two arcs 1 -> 2 of 0.1 and 0.2: equal as written, 5.6e-17 apart in double precision
+        g = graph(3, [(0, 1), (1, 2), (1, 2)], True)
+        g.weighted, g.weights = True, [0.3, 0.1, 0.2]
+        self.assertEqual(self.side(g, "largest"), [1.0, 1.0, 0.0])
+        self.assertEqual(self.side(g, "smallest"), [1.0, 0.0, 0.0])
+        g.weights = [0.3, 0.1, 0.2000000000001]
+        self.assertEqual(self.side(g, "largest"), [1.0, 0.0, 0.0])
+
+    def test_the_flow_in_whole_numbers_finds_the_cuts_the_subsets_give(self):
+        import random
+        import flow_definition_oracle as fd
+        rng = random.Random(5)
+        for i in range(120):
+            n = rng.randint(4, 9)
+            g = graph(n, [(rng.randrange(n), rng.randrange(n)) for _ in range(rng.randint(3, 3 * n))], i % 2 == 0)
+            for multi in (False, True):
+                s, t, _cap, _cost = fd.problem(g, multi)
+                cap = [rng.randint(0, 12) / rng.choice([1, 10, 1000]) for _ in g.src]
+                a, b = fd.min_cuts(g, s, t, cap), fd.whole_flow(g, s, t, cap)
+                self.assertEqual(a[1:], b[1:])
+                self.assertAlmostEqual(a[0], b[0], places=9)
+
+    def test_capacities_as_whole_numbers(self):
+        from derived.flow_check import is_exact_flow, whole_capacities
+        # the arc of 1e16 lies in no minimum cut: the arcs out of node 0 carry 9 at most; it counts as 10
+        arcs = [(0, 1, 3.0), (0, 2, 6.0), (2, 1, 1e16)]
+        self.assertEqual(whole_capacities(arcs, [0], [1]), ([3, 6, 10], 10))
+        self.assertEqual(whole_capacities([(0, 1, 0.1), (0, 1, 0.2), (1, 2, 0.3)], [0], [2]), ([1, 2, 3], 4))
+        self.assertIsNone(whole_capacities([(0, 1, 1e9), (1, 2, 1e9 + 1e-7)], [0], [2]))
+        whole = [(0, 1, 3), (0, 2, 6), (2, 1, 10)]
+        self.assertTrue(is_exact_flow(whole, [3, 6, 6], {0}, 0, 1))
+        for flow, cut in (([3, 5, 5], {0}), ([3, 6, 5], {0}), ([3, 6, 6], {0, 2}), ([3, 6, 6], {0, 1})):
+            self.assertFalse(is_exact_flow(whole, flow, cut, 0, 1), (flow, cut))
+
+
+class SampledPairsOnLoops(unittest.TestCase):
+    """The pairs of cx_cfb_approx were drawn from an ordering of the graph without its loops, NetworkX's from one with
+    them, and a known key excused the difference (seed 20261230727)."""
+
+    def test_the_two_sides_agree_with_a_loop(self):
+        import centrality_extra_definition_oracle as cd
+        import centrality_extra_networkx_oracle as cn
+        e = {"fn": "cx_current_flow_approx", "seed": 1, "epsilon": 0.5}
+        for name in ("cx_cfb_approx--networkx--7b6ee4fc", "cx_cfb_approx--networkx--079b68b6"):
+            g = saved(name)
+            self.assertIn("loops", g.tags)
+            for x, y in zip(cd.current_flow(g, e), cn.compute({"params": e}, g), strict=True):
+                self.assertAlmostEqual(x, y, delta=1e-12)
+
+
+
+class TheWindowOfAContactSequence(unittest.TestCase):
+    """A loop is a contact of the sequence, though no walk takes it: reticula's side of the temporal entries took
+    the window from the contacts between two nodes, so its latest departures and closenesses differed from the
+    definition's and tsna's where the first or the last contact is a loop (seed 20261230000, s015_messy)."""
+
+    def test_both_sides_take_the_same_window(self):
+        import common
+        import temporal_definition_oracle as definition
+        with unittest.mock.patch.dict(sys.modules, {"reticula": unittest.mock.MagicMock()}):
+            sys.modules.pop("temporal_reticula_oracle", None)
+            import temporal_reticula_oracle as ret
+        try:
+            loops = 0
+            for m in range(1, 9):
+                for at in range(m):
+                    src = [0] * m
+                    tgt = [0 if c == at else 1 for c in range(m)]
+                    fx = common.Fixture("t", 2, True, False, [], src, tgt, None)
+                    for e in ({}, {"traversal": "duration"}, {"traversal": 1}, {"instantaneous": True}, {"end": 2}):
+                        model = definition.Model(fx, e)
+                        _net, _adjacency, lo, hi = ret.build(fx, dict(e, strict=True))
+                        self.assertEqual((lo, hi), (model.lo, model.hi), (m, at, e))
+                        kept = [(s, a) for _u, _v, s, a in ret.arcs_of(fx, e)]
+                        loops += bool(kept) and (min(s for s, _ in kept), max(a for _, a in kept)) != (lo, hi)
+            self.assertGreater(loops, 0)        # the window of the contacts between two nodes is another one
+        finally:
+            sys.modules.pop("temporal_reticula_oracle", None)
+
+
+class WeakSymmetrizationInErgm(unittest.TestCase):
+    """ergm 4.12.0 (F420): the change statistics of Symmetrize(~triangle, rule = "weak") read a network without the
+    pairs tied both ways. By hand: 1 <-> 2 -> 3, where the tie 1 -> 3 closes a triangle and ergm's change is 0."""
+
+    def test_the_reading_and_the_definition(self):
+        import common
+        import numpy as np
+        import ergm_definition_oracle as ergm
+        term = 'Symmetrize(~triangle, rule = "weak")'
+        fx = lambda edges: common.Fixture("t", 3, True, False, [], *map(list, zip(*edges)), None)  # noqa: E731
+        params = {"fn": "oracle_only", "kind": "change_sums", "terms": [term, "cycle(3:4)"]}
+        mutual, single = [(0, 1), (1, 0), (1, 2)], [(0, 1), (1, 2)]
+        # 1 -> 3 and 3 -> 1, neither tied: one triangle each; the tie 2 -> 3 and the pair 1, 2 close none
+        self.assertEqual(ergm.catalog_value(params, fx(mutual))[0], [2.0])
+        self.assertEqual(ergm.catalog_value(dict(params, written="ergm"), fx(mutual))[0], [0.0])
+        self.assertEqual(ergm.catalog_value(dict(params, written="ergm"), fx(single))[0], [2.0])
+        self.assertEqual([len(ergm.catalog_value(dict(params, **w), fx(single))[1]) for w in ({}, {"written": "ergm"})], [2, 1])
+        g = common.load_fixture("multi_loops_dir")
+        a = np.array(ergm.adjacency_of(g.n, True, ergm.simple_pairs(g)), dtype=int)
+        entry = common.load_manifest()["ergm_terms_change_sums_directed"]["params"]["terms"]
+        want = common.read_values("ergm", "multi_loops_dir", "ergm_terms_change_sums_directed")[entry.index(term)]
+        self.assertEqual([ergm.weak_triangle_changes_without_mutual(a)], [float(x) for x in (want if isinstance(want, (list, tuple)) else [want])])
+
+
+class WhatErgmWritesWhereATermHasNothingToCount(unittest.TestCase):
+    """ergm 4.12.0 on small networks (seed 20261231777): coincidence with a second mode of one node, and the number
+    of cycles of a network with a loop and a doubled edge."""
+
+    def test_coincidence_without_a_pair(self):
+        import ergm_definition_oracle as ergm
+        import numpy as np
+        one, two = np.array([[1], [1]]), np.array([[1, 1], [1, 0]])
+        self.assertEqual(ergm.bipartite_term("coincidence", one, [0, 1], [2]), [])
+        self.assertEqual(ergm.bipartite_term("coincidence", one, [0, 1], [2], "ergm"), [0])
+        for written in (None, "ergm"):          # one shared partner of the only pair
+            self.assertEqual(ergm.bipartite_term("coincidence", two, [0, 1], [2, 3], written), [1])
+
+    def test_cycles_of_a_network_object(self):
+        import common
+        import readings_definition_oracle as readings
+        import traversal_b_definition_oracle as definition
+        man = common.load_manifest()
+        # a triangle with one edge doubled and a loop: the loop, the doubled edge and the triangle are 3 cycles
+        fx = common.Fixture("t", 3, False, False, ["loops", "multi_edges"], [0, 0, 1, 2, 2], [1, 1, 2, 0, 2], None)
+        self.assertEqual(list(definition.cell("gb_cycle_count", man["gb_cycle_count"], fx)), [3])
+        self.assertEqual(list(readings.cell("gb_cycle_count_as_ergm", man["gb_cycle_count_as_ergm"], fx)), [1])
+
+
+@unittest.skipUnless(shutil.which("Rscript"), "Rscript not installed")
+class ATermThatFailsIsNoValue(unittest.TestCase):
+    """r_ergm.R wrote NaN for a term that failed or ran into its limit of 20 seconds, and the manifest took the NaN of
+    hamming() for ergm's own answer, one that changes from run to run (real_small_activsg200, real_small_go_slim).
+    The entry now has no value there, and the reason names the term. The function is run as it stands in the script,
+    with a summary() in ergm's place that answers one term and stops at the other."""
+
+    def test_the_entry_names_the_term_and_writes_nothing(self):
+        code = """
+        for (e in parse("harness/oracles/r_ergm.R"))
+          if (is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("catalog_value"))) eval(e)
+        fixtures_dir <- ""; catalog_errors <- new.env()
+        elsewhere <- function(...) FALSE
+        catalog_network <- function(...) globalenv()
+        summary <- function(f) if (grepl("slow", deparse(f))) stop("reached elapsed time limit") else 7
+        try_terms <- function(...) tryCatch(unlist(catalog_value("e", list(params = list(kind = "stats", terms = list(...)),
+          oracles = list(ergm = list())), list(name = "g", n = 5))), error = conditionMessage)
+        cat(try_terms("quick"), "\n", try_terms("quick", "slow"), "\n", sep = "")
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.splitlines(), ["7", "the term slow: reached elapsed time limit"])
+
+
+def network(n, edges, directed=False, weights=None):
+    return SimpleNamespace(n=n, src=[a for a, _ in edges], tgt=[b for _, b in edges], directed=directed, weighted=weights is not None,
+                           weights=weights or [1.0] * len(edges), name="g", m=len(edges), meta={})
+
+
+class AFailureIsNoValue(unittest.TestCase):
+    """What a script could not compute (a failure of the tool, a limit of time or size) is a refusal with a reason. Written
+    as NA or NaN it reads as the tool's answer, and two sides that both gave up agree. A failure is planted in each script
+    that had such a place."""
+
+    def test_the_cycles_of_a_large_network_are_not_counted(self):
+        import traversal_b_definition_oracle as definition
+        import traversal_b_networkx_oracle as nx_side
+        import unit
+        for n in (12, 13):
+            g, spec = network(n, [(i, (i + 1) % n) for i in range(n)]), {"params": {"fn": "gb_cycle_count", "max_nodes": 12}}
+            for side in (definition, nx_side):
+                if n == 12:
+                    self.assertEqual(side.compute(spec, g), [1.0])
+                else:
+                    with self.assertRaisesRegex(unit.Declined, "more than 12 nodes"):
+                        side.compute(spec, g)
+        code = """
+        find <- function(e) {
+          if (!is.recursive(e) || is.function(e)) return(NULL)
+          if (is.call(e) && identical(e[[1]], as.name("switch")) && "gb_cycle_count" %in% names(e)) return(e[["gb_cycle_count"]])
+          for (x in as.list(e)) if (!missing(x)) { r <- find(x); if (!is.null(r)) return(r) }
+        }
+        count <- NULL
+        for (x in parse("harness/oracles/r_ergm.R")) if (is.null(count)) count <- find(x)
+        n <- 13; e <- list(max_nodes = 12); decline <- function(why) paste("declined:", why)
+        cat(eval(count))
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout, "declined: more than 12 nodes")
+
+    def test_walks_are_counted_on_any_size(self):
+        import traversal_b_definition_oracle as definition
+        import traversal_b_networkx_oracle as nx_side
+        spec = {"params": {"fn": "gb_walks", "k": 2}}
+        for directed in (True, False):
+            g = network(45, [(i, i + 1) for i in range(44)] + [(3, 3), (5, 6), (5, 6)], directed)
+            self.assertEqual(definition.compute(spec, g), nx_side.compute(spec, g))
+            self.assertEqual(len(definition.compute(spec, g)), 45 * 45)
+
+    def test_networkx_answers_or_fails(self):
+        """NetworkX's "graph contains a cycle" is an answer; any other exception of its is none."""
+        import networkx as nx
+        import traversal_b_networkx_oracle as nx_side
+        import unit
+        from common import NA
+        spec = {"params": {"fn": "gb_topo_levels"}}
+        self.assertEqual(nx_side.compute(spec, network(3, [(0, 1), (1, 2), (2, 0)], True)), [NA])
+        for planted in (nx.NetworkXError("planted"), ValueError("planted")):
+            with unittest.mock.patch.object(nx, "topological_generations", side_effect=planted), \
+                    self.assertRaisesRegex(unit.Refused, "planted"):
+                nx_side.compute(spec, network(3, [(0, 1)], True))
+        with self.assertRaisesRegex(unit.Declined, "fractional"):
+            nx_side.compute({"params": {"fn": "gb_mincost"}}, network(3, [(0, 1), (1, 2)], True, [0.5, 2.0]))
+        for fn in ("gb_mcb_weight", "gb_spanner_ok", "gb_k_edge_subgraphs"):
+            with self.assertRaisesRegex(unit.Declined, "parallel edges"):
+                nx_side.compute({"params": {"fn": fn}}, network(3, [(0, 1), (0, 1), (1, 2)]))
+
+    def test_a_node_without_a_cd_index_is_told_from_a_failure(self):
+        import networkx as nx
+        import nx_shims_networkx_oracle as shims
+        g = network(3, [(0, 1), (1, 2)], True)
+        self.assertTrue(any(math.isnan(x) for x in shims.cd_index(g, 1, False)))
+        with unittest.mock.patch.object(nx, "cd_index", side_effect=nx.NetworkXError("planted")), \
+                self.assertRaisesRegex(nx.NetworkXError, "planted"):
+            shims.cd_index(g, 1, False)
+
+    def test_a_division_by_zero_in_a_power_iteration(self):
+        import networkx as nx
+        import nx_power_networkx_oracle as power
+        import unit
+        from common import NA
+        e = {"fn": "nxp_pagerank", "personalization": "mod3"}
+        self.assertEqual(power.compute(network(1, [], True), e), [NA])      # the one node has a share of 0
+        with unittest.mock.patch.object(nx, "pagerank", side_effect=ZeroDivisionError("planted")), \
+                self.assertRaisesRegex(unit.Refused, "planted"):
+            power.compute(network(3, [(0, 1)], True), e)
+
+    def test_a_power_iteration_that_runs_out_of_steps_is_a_refusal(self):
+        """Not a silence: NetworkX says so, and the sized run would ask a silent call a second time for its reason."""
+        import nx_power_networkx_oracle as power
+        import unit
+        path = network(9, [(i, i + 1) for i in range(8)], False)
+        with self.assertRaisesRegex(unit.Refused, "^PowerIterationFailedConvergence: .* within 2 iterations$"):
+            power.compute(path, {"fn": "nxp_eigenvector", "max_iter": 2})
+        with self.assertRaisesRegex(unit.Refused, "within 30 iterations$"):       # alpha rho = 19: it diverges
+            power.compute(path, {"fn": "nxp_katz", "alpha": 10, "max_iter": 30})
+
+    def test_out_of_tries_is_no_value_of_a_swap(self):
+        """NetworkX's random search that gives up does not say whether a swap exists. "Too small for a swap" does."""
+        import networkx as nx
+        import readings_definition_oracle as readings
+        import rewiring_definition_oracle as definition
+        import rewiring_networkx_oracle as nx_side
+        import unit
+        from common import NA
+        complete = [(a, b) for a in range(5) for b in range(5) if a != b]
+        for procedure, tool, directed, edges in (
+                ("double", "double_edge_swap", False, [(a, b) for a, b in complete if a < b]),
+                ("directed", "directed_edge_swap", True, complete)):
+            e = {"fn": "swap_contract", "procedure": procedure}
+            path = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)]
+            self.assertEqual(nx_side.compute(network(5, edges[:1], directed), e), [NA])         # too few edges
+            self.assertEqual(nx_side.compute(network(3, path[:2], directed), e), [NA])          # too few nodes
+            self.assertEqual(definition.compute(network(5, edges, directed), e), [NA])          # no swap exists
+            with self.assertRaisesRegex(unit.Refused, "Maximum number of swap attempts"):
+                nx_side.compute(network(5, edges, directed), e)
+            self.assertNotEqual(nx_side.compute(network(6, path, directed), e), [NA])
+            for planted in (nx.NetworkXAlgorithmError("Maximum number of swap attempts (7) exceeded"),
+                            nx.NetworkXError("planted"), ValueError("Graph has fewer than four nodes.")):
+                with unittest.mock.patch.object(nx, tool, side_effect=planted), \
+                        self.assertRaisesRegex(unit.Refused, type(planted).__name__):
+                    nx_side.compute(network(6, path, directed), e)
+        with self.assertRaisesRegex(unit.Declined, "out of tries"):
+            readings.networkx_double_swap(network(5, [(a, b) for a, b in complete if a < b]), {})
+        for g in (network(3, [(0, 1), (1, 2)]), network(5, [(0, 1)])):
+            self.assertEqual(readings.networkx_double_swap(g, {}), [NA])
+
+    def test_a_core_that_fails_is_not_an_empty_core(self):
+        import networkx as nx
+        import cores_networkx_oracle as cores
+        for which, tool in (("core", "k_core"), ("shell", "k_shell"), ("crust", "k_crust"), ("corona", "k_corona")):
+            e = {"fn": "core_subset", "which": which, "k": 1}
+            with unittest.mock.patch.object(nx, tool, side_effect=ValueError("planted")):
+                self.assertEqual(cores.compute(network(0, []), e), [])
+                with self.assertRaisesRegex(ValueError, "planted"):
+                    cores.compute(network(3, [(0, 1), (1, 2)]), e)
+
+    def test_only_a_network_without_a_cycle_has_no_cycle_ratio(self):
+        """Boost gives an infinity where there is no cycle. The function of the driver that writes the ratios is compiled
+        with a stand-in for Boost that gives a planted number: a NaN of the tool is written as nan, not as NA."""
+        source = (ROOT / "harness/oracles/system/boost/oracle.cpp").read_text()
+
+        def cut(start, end):
+            return source[source.index(start):source.index(end, source.index(start)) + len(end)]
+        code = """
+        #include <cmath>
+        #include <cstdint>
+        #include <cstdlib>
+        #include <cstring>
+        #include <iomanip>
+        #include <iostream>
+        #include <limits>
+        #include <sstream>
+        #include <string>
+        #include <vector>
+        struct Fx { bool weighted; int n; std::vector<int> s, t; std::vector<double> w; };
+        struct CRG {
+          struct edge_property_type { struct next_type { next_type(double, int) {} }; edge_property_type(double, next_type) {} };
+          CRG(int) {}
+        };
+        static double planted;
+        enum { vertex_index, edge_weight, edge_weight2, edge_index };
+        static int get(int, CRG&) { return 0; }
+        static void add_edge(int, int, CRG::edge_property_type, CRG&) {}
+        static double maximum_cycle_ratio(CRG&, int, int, int) { return planted; }
+        static double minimum_cycle_ratio(CRG&, int, int, int) { return planted; }
+        static double maximum_cycle_mean(CRG&, int, int, int) { return planted; }
+        static double minimum_cycle_mean(CRG&, int, int, int) { return planted; }
+        template <class G, class F> static void attempt(const Fx&, const std::string&, F f) { f(); }
+        """ + cut("static const std::uint64_t NA_BITS", "static const double NAV = na_value();") + "\n" \
+            + cut("static std::string fmt(double x)", "\n}\n") + """
+        static void put1(const Fx&, const std::string&, const std::vector<double>& xs) { std::cout << fmt(xs.at(0)) << " "; }
+        """ + cut("static void cycle_ratios(const Fx& f)", "\n}\n") + """
+        int main(int, char** argv) {
+          planted = std::strtod(argv[1], nullptr);
+          cycle_ratios(Fx{true, 2, {0, 1}, {1, 0}, {1.0, 2.0}});
+        }
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "ratios.cpp").write_text(textwrap.dedent(code))
+            subprocess.run(["g++", "-std=c++17", "-o", f"{tmp}/ratios", f"{tmp}/ratios.cpp"], check=True)
+            for planted, written in (("nan", "nan"), ("inf", "NA"), ("-inf", "NA"), ("1.5", "1.5")):
+                out = subprocess.run([f"{tmp}/ratios", planted], capture_output=True, text=True, check=True).stdout
+                self.assertEqual(out.split(), [written] * 6)
+
+    def test_every_algorithm_of_cpnet_counts(self):
+        """The bound is the best of three coreness vectors. The tool is a stand-in here, for it has an environment of its own."""
+        import importlib
+        import unit
+
+        class Fine:
+            def detect(self, g):
+                self.g = g
+
+            def get_coreness(self):
+                return {v: 0.5 for v in self.g}
+
+        class Fails(Fine):
+            def detect(self, g):
+                raise AttributeError("planted")
+        cpnet = SimpleNamespace(MINRES=Fine, Rombach=Fine, Rossa=Fine)
+        spec = {"params": {"fn": "core_periphery_continuous"}}
+        with unittest.mock.patch.dict(sys.modules, {"cpnet": cpnet, "numba": SimpleNamespace(njit=lambda f: f)}):
+            sys.modules.pop("cpnet_oracle", None)
+            script = importlib.import_module("cpnet_oracle")
+            try:
+                self.assertEqual(len(script.compute("e", spec, network(3, [(0, 1)]))), 1)
+                cpnet.Rossa = Fails
+                with self.assertRaisesRegex(unit.Refused, "cpnet.Rossa: AttributeError: planted"):
+                    script.compute("e", spec, network(3, [(0, 1)]))
+            finally:
+                sys.modules.pop("cpnet_oracle", None)
+
+    def test_a_gradient_that_latentnet_does_not_give(self):
+        code = """
+        for (e in parse("harness/oracles/r_latentnet.R"))
+          if (is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("evaluate"))) eval(e)
+        theta <- list(Z = matrix(0, 3, 2)); ns <- new.env(); ns$ergmm.lpY <- function(...) 1
+        for (grad in list(function(...) list(beta = 2, Z = matrix(3, 3, 2)), function(...) stop("planted"), function(...) list(beta = 2))) {
+          ns$ergmm.lpY.grad <- grad
+          cat(tryCatch(unlist(evaluate(NULL, theta)), error = conditionMessage), "\n")
+        }
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual([x.strip() for x in out.stdout.splitlines()],
+                         ["1 2 3 3 3 3 3 3", "planted", "latentnet's gradient lacks the intercept or the positions"])
+
+    def test_every_scaling_of_psych_counts(self):
+        code = """
+        for (e in parse("harness/oracles/r_groups.R"))
+          if (is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("psych_minres"))) eval(e)
+        calls <- 0
+        stand_ins <- list(simplify = identity, as_adjacency_matrix = function(g, ...) g,
+                          fa = function(...) { calls <<- calls + 1; planted(calls) })
+        `::` <- function(package, name) stand_ins[[as.character(substitute(name))]]
+        ask <- function(f) { planted <<- f; calls <<- 0
+          tryCatch(psych_minres(list(params = list(fit = "minres", output = "residual")), matrix(c(0, 1, 1, 0), 2), list(n = 2, directed = FALSE)),
+                   error = conditionMessage) }
+        fine <- list(loadings = c(1, 1))
+        cat(is.numeric(ask(function(k) fine)), ask(function(k) if (k == 3) stop("planted") else fine),
+            ask(function(k) if (k == 3) list(loadings = c(1, NaN)) else fine), sep = "\n")
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.splitlines(),
+                         ["TRUE", "psych::fa on the ties over 4: planted", "psych::fa on the ties over 4 gave no loadings"])
+
+    def test_a_strength_of_0_beside_a_parallel_tie(self):
+        """Two parallel ties of strengths 0 and 2, in either order: the length is 1/2. Taken away without its key, the tie
+        added last went, and 1 was divided by the 0 that stayed."""
+        import importlib
+
+        import common
+        spec = common.load_manifest()["dm_wiener_strength"]
+        script, definition = (importlib.import_module(f"distance_measures_{x}_oracle") for x in ("networkx", "definition"))
+        for directed, back, due in ((True, [(1, 0)], 0.75), (False, [], 0.5)):
+            for two in ([0, 2], [2, 0], [0, 2, 0], [0, 0, 2]):
+                g = weighted(2, [(0, 1)] * len(two) + back, two + [4] * len(back), directed)
+                g.name = repr((directed, two))
+                for mod in (script, definition):
+                    self.assertEqual([float(x) for x in mod.compute(spec, g)], [due], (directed, two, mod.__name__))
+
+    def test_the_mean_of_gephis_runs_is_of_all_of_them(self):
+        """louvainRuns as it stands in Oracle.java, with a Louvain20 that hangs or ends at its third run."""
+        source = (ROOT / "harness" / "oracles" / "system" / "gephi" / "Oracle.java").read_text()
+        body = source[source.index("    static double[] louvainRuns("):source.index("    static void process(Fx f)")]
+        planted = """
+            import java.io.*; import java.nio.file.*; import java.util.*;
+            public class Planted {
+                static class Fx { Path dir; }
+            %s
+                public static void main(String[] a) {
+                    for (String way : new String[] {"well", "hangs", "ends"}) {
+                        Fx f = new Fx(); f.dir = Paths.get(way);
+                        try { System.out.println(louvainRuns(f, false, 4, 5).length); }
+                        catch (Exception e) { System.out.println(e.getMessage()); }
+                    }
+                }
+            }
+            class Louvain20 {
+                public static void main(String[] a) throws Exception {
+                    for (int i = 0; i < 4; i++) {
+                        if (i == 2 && a[0].equals("hangs")) Thread.sleep(60000);
+                        if (i == 2 && a[0].equals("ends")) System.exit(1);
+                        System.out.println("R " + i + " 0.5");
+                    }
+                }
+            }""" % body
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "Planted.java").write_text(planted)
+            subprocess.run(["javac", "-d", d, str(Path(d) / "Planted.java")], capture_output=True, text=True, check=True)
+            out = subprocess.run(["java", "-cp", d, "Planted"], capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.splitlines(), ["4", "run 2 of 4 did not finish in 5 s", "Louvain20 ended at run 2 of 4"])
 
 
 if __name__ == "__main__":

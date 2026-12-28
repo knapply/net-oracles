@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "assort_numeric",
+ "group": "O1",
+ "tool": "networkx"
+}

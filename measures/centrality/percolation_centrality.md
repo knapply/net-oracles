@@ -36,29 +36,44 @@ Percolation centrality of every node for given percolation states (Piraveenan, P
 
 ## References {#concept-references}
 
-[brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+- [piraveenan2013percolation](../../references.html#piraveenan2013percolation) Piraveenan, M.; Prokopenko, M.; Hossain, L. (2013) Percolation Centrality: Quantifying Graph-Theoretic Impact of Nodes during Percolation in Networks. *PLoS ONE*, 8(1), e53095. doi:10.1371/journal.pone.0053095
+- [brandes2001faster](../../references.html#brandes2001faster) Brandes, U. (2001) A Faster Algorithm for Betweenness Centrality. *Journal of Mathematical Sociology*, 25(2), 163–177. doi:10.1080/0022250X.2001.9990249
 
 ## Percolation {#cx_percolation}
+
+**One source on some networks:** `cx_percolation` on 2 of 41, `cx_percolation_weighted` on 1 of 13.
 
 Measure id: `cx_percolation`. Original family: Centrality.
 
 **Definition.** Percolation centrality of every node for given percolation states (Piraveenan, Prokopenko and Hossain 2013).
 
+<p><strong>What is computed.</strong> The formula above for given states \(x\); with equal states it reduces to normalized betweenness.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>percolation_centrality</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: listed in the tool's public API listing; no comparison set up for this measure yet. <a href="#why-cx_percolation-graphtool">details</a></td><td><code>vertex_percolation</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>percolation_centrality</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cx_percolation-graphtool">details</a></td><td><code>vertex_percolation</code></td><td>API listing</td></tr></tbody></table></div>
+
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
+<ul>
+<li>NetworkX: <code>cx_percolation</code>, <code>cx_percolation_weighted</code></li>
+</ul>
+</details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_percolation-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. graph-tool 3.9 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (graph-tool public classes and functions); API names: vertex\_percolation.
+- <a id="why-cx_percolation-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cx_percolation</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) one_node</td><td>defaults, multi_edges</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.percolation_centrality(G, states = {v: ((37 v) mod 11) / 10})</code></td><td>With one node NetworkX multiplies by 1/(n - 2) = -1 and returns -0; the measure is undefined for n &lt;= 2 and the reference returns NaN (NetworkX raises ZeroDivisionError for n = 2, which the oracle records as undefined).</td></tr><tr><td><code>cx_percolation_weighted</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) one_node</td><td>defaults, multi_edges</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.percolation_centrality(G, states = ..., weight = 'weight')</code></td><td>With one node NetworkX multiplies by 1/(n - 2) = -1 and returns -0; the measure is undefined for n &lt;= 2 and the reference returns NaN (NetworkX raises ZeroDivisionError for n = 2, which the oracle records as undefined).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cx_percolation</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) one_node, (no value) two_nodes</td><td>defaults, multi_edges</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.percolation_centrality(G, states = {v: ((37 v) mod 11) / 10})</code></td><td>With one node NetworkX multiplies by 1/(n - 2) = -1 and returns -0; the measure is undefined for n &lt;= 2 and the reference returns NaN (NetworkX raises ZeroDivisionError for n = 2, which the oracle records as undefined).</td></tr><tr><td><code>cx_percolation_weighted</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>zero_weights, (no value) one_node, (no value) two_nodes, (no value) negative_weights</td><td>defaults, multi_edges</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.percolation_centrality(G, states = ..., weight = 'weight')</code></td><td>O7: shortest paths through an edge of length 0: NetworkX counts paths at tied distances, so the two ends of the edge are each other's predecessors and a node is credited with paths it is not on (fuzz.md).</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>cx_percolation</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_percolation.csv">karate</a></td></tr><tr><td><code>cx_percolation_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/cut_node_multi/cx_percolation_weighted.csv">cut_node_multi</a></td></tr></tbody></table></div>
+
+**References:** [brandes2001faster](../../references.html#brandes2001faster), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 {% endraw %}

@@ -28,7 +28,7 @@ Stochastic block model fit by minimum description length: agglomerative start, a
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_fit">Sbm fit</a></td><td><code>sbm_fit</code></td><td>1</td><td>Blocks, their number and the description length of the best partition found over several restarts.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_fit">Stochastic block model fit</a></td><td><code>sbm_fit</code></td><td>1</td><td>Blocks, their number and the description length of the best partition found over several restarts.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,25 +38,42 @@ Stochastic block model fit by minimum description length: agglomerative start, a
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li><strong>graph-tool</strong>: no value. The oracle script does not run graph-tool on a network with fewer than two nodes or without edges. <em>(conventions.json sbm_fit)</em></li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li><strong>graph-tool</strong>: no value. The oracle script does not run graph-tool on a network with fewer than two nodes or without edges. <em>(conventions.json sbm_fit)</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
-## Sbm fit {#sbm_fit}
+## References {#concept-references}
+
+- [peixoto2017nonparametric](../../references.html#peixoto2017nonparametric) Peixoto, T.P. (2017) Nonparametric Bayesian inference of the microcanonical stochastic block model. *Physical Review E*, 95(1), 012317. doi:10.1103/PhysRevE.95.012317
+- [peixoto2014efficient](../../references.html#peixoto2014efficient) Peixoto, T.P. (2014) Efficient Monte Carlo and greedy heuristic for the inference of stochastic block models. *Physical Review E*, 89(1), 012804. doi:10.1103/PhysRevE.89.012804
+- [peixoto2020mergesplit](../../references.html#peixoto2020mergesplit) Peixoto, T.P. (2020) Merge-split Markov chain Monte Carlo for community detection. *Physical Review E*, 102(1), 012305. doi:10.1103/PhysRevE.102.012305
+- [karrer2011stochastic](../../references.html#karrer2011stochastic) Karrer, B.; Newman, M.E.J. (2011) Stochastic blockmodels and community structure in networks. *Physical Review E*, 83(1), 016107. doi:10.1103/PhysRevE.83.016107
+
+## Stochastic block model fit {#sbm_fit}
+
+**Not established for every form.** `sbm_fit_dc_vs_graphtool`, `sbm_fit_vs_graphtool`: the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry. `sbm_fit_check`, `sbm_fit_dc_check`, `sbm_fit_merge_split_check`: the reference is the same on every network, so a match says nothing about the tool.
 
 Measure id: `sbm_fit`. Original family: Statistical fitting.
 
 **Definition.** Stochastic block model fit by minimum description length: agglomerative start, annealed and Markov chain refinement, best of several restarts; returns the blocks, their number and the description length with its parts.
 
+<p><strong>What is computed.</strong> Blocks, their number and the description length of the best partition found over several restarts.</p>
+
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: no independent value to agree with on the pack's fixtures. <a href="#why-sbm_fit-graphtool">details</a></td><td><code>minimize_blockmodel_dl</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (2 of 4 entries); nothing else (2 of 4 entries)</td><td></td><td><code>minimize_blockmodel_dl</code></td><td></td></tr></tbody></table></div>
 
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-sbm_fit-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for graph-tool: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/sbm\_fit\_dc\_vs\_graphtool, complete5\_dir/sbm\_fit\_vs\_graphtool, complete6/sbm\_fit\_dc\_vs\_graphtool, complete6/sbm\_fit\_vs\_graphtool, cycle7\_dir/sbm\_fit\_dc\_vs\_graphtool, cycle7\_dir/sbm\_fit\_vs\_graphtool and 46 more.
+<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<ul>
+<li>graph-tool: <code>sbm_fit_dc_optimum</code>, <code>sbm_fit_dc_vs_graphtool</code>, <code>sbm_fit_optimum</code>, <code>sbm_fit_vs_graphtool</code></li>
+</ul>
+</details>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>sbm_fit_dc_vs_graphtool</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td></td><td>The oracle script does not run graph-tool on a network with fewer than two nodes or without edges.</td></tr><tr><td><code>sbm_fit_vs_graphtool</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td></td><td>The oracle script does not run graph-tool on a network with fewer than two nodes or without edges.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>sbm_fit_dc_vs_graphtool</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs (a limit: at most the reference value, the other side is not judged)</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>the least description length (degree_dl_kind = "uniform") over 10 seeded runs of graph-tool minimize_blockmodel_dl(g, state_args = dict(deg_corr = True)), each refined by greedy mcmc_sweep under the same entropy; graphtool_oracle.py</code></td><td>The oracle script does not run graph-tool on a network with fewer than two nodes or without edges.</td></tr><tr><td><code>sbm_fit_vs_graphtool</code></td><td>graph-tool</td><td>any</td><td>no-value-on-some-inputs (a limit: at most the reference value, the other side is not judged)</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>the least description length (degree_dl_kind = "uniform") over 10 seeded runs of graph-tool minimize_blockmodel_dl(g, state_args = dict(deg_corr = False)), each refined by greedy mcmc_sweep under the same entropy; graphtool_oracle.py</code></td><td>The oracle script does not run graph-tool on a network with fewer than two nodes or without edges.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/models_fit.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/models_fit.yaml); [harness/golden/graphtool/](https://github.com/knapply/net-oracles/tree/main/harness/golden/graphtool/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>sbm_fit_dc_vs_graphtool</code></td><td>graph-tool</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/graphtool_oracle.py">graphtool_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/graphtool/karate/sbm_fit_dc_vs_graphtool.csv">karate</a></td></tr><tr><td><code>sbm_fit_vs_graphtool</code></td><td>graph-tool</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/graphtool_oracle.py">graphtool_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/graphtool/karate/sbm_fit_vs_graphtool.csv">karate</a></td></tr></tbody></table></div>
 
 **Tools cited:** [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 {% endraw %}

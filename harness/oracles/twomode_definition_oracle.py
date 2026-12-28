@@ -2,19 +2,18 @@
 """Golden values for ego networks and two-mode networks, computed directly
 from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate.
 Neighborhoods come from repeated expansion of adjacency sets; ties among
 alters are checked pair by pair; components come from the boolean
 transitive closure; ego betweenness and two-mode betweenness count
 shortest paths pair by pair from Floyd-Warshall distances with exact
-integers and fractions (the candidate uses Brandes' accumulation over
-breadth-first searches). Two-mode scores are evaluated on the incidence
+integers and fractions (not Brandes' accumulation over breadth-first
+searches). Two-mode scores are evaluated on the incidence
 matrix: projections as exact matrix products, eigenvector scores from a
-dense singular value decomposition with numpy (the candidate uses power
-iteration), and normalizations from the formulas of Borgatti and Everett
+dense singular value decomposition with numpy (no value where the leading
+singular value is repeated or 0: the vectors are then not unique), and normalizations from the formulas of Borgatti and Everett
 (1997).
 
-Undefined values (NaN) are written as -1, as the candidate adapter does.
+Undefined values (NaN) are written as -1.
 
     python3 oracles/twomode_definition_oracle.py
 """
@@ -32,16 +31,21 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, FIXTURES  # noqa: E402
 import unit  # noqa: E402
+from eigen_check import exact_pair  # noqa: E402
 
 ORACLE = "definition"
 AREA = "twomode"
-MAX_NODES = 200
+MAX_NODES = 600
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INF = None
+# Two leading singular values within this (relative) are a repeated value: the rule of the
+# one-mode eigenvector entries (topography_definition_oracle.py).
+SIMPLE_GAP = 1e-8
 
 
 def node_types(fx):
-    return json.loads((FIXTURES / fx.name / "meta.json").read_text()).get("type")
+    """The modes of the network's nodes; a network read another way (readings_definition_oracle.renamed) has those of its own."""
+    return json.loads((FIXTURES / fx.name.split("'")[0] / "meta.json").read_text()).get("type")
 
 
 # ---- Adjacency ----------------------------------------------------------------
@@ -201,7 +205,7 @@ def incidence(fx, types, weighted=False):
         if types[s] == types[t]:
             raise ValueError(f"edge {e} joins one mode")
         u, v = (s, t) if types[s] == 0 else (t, s)
-        w = Fraction(fx.weights[e]) if weighted else Fraction(1)
+        w = Fraction(fx.weights[e]) if weighted and fx.weights is not None else Fraction(1)
         if weighted:
             b[r[u]][c[v]] += w
         else:
@@ -237,8 +241,8 @@ def twomode_measure(fx, types, e):
     for j, v in enumerate(cols):
         deg[v] = sum(1 for i in range(n1) if b[i][j])
     if measure == "degree":
-        if e.get("normalized", True):
-            return [float(Fraction(deg[v], size[1 - types[v]])) for v in range(fx.n)]
+        if e.get("normalized", True):       # 0/0 where the other mode has no nodes
+            return [float(Fraction(deg[v], size[1 - types[v]])) if size[1 - types[v]] else UNDEFINED for v in range(fx.n)]
         return [float(deg[v]) for v in range(fx.n)]
     arcs = bipartite_arcs(fx)
     nodes = list(range(fx.n))
@@ -248,7 +252,7 @@ def twomode_measure(fx, types, e):
         for v in nodes:
             reach = [d[v][u] for u in nodes if u != v and d[v][u] is not INF]
             r, total = len(reach), sum(reach)
-            if r == 0:
+            if r == 0:              # 0/0; with the share reached as a factor the index is 0
                 out.append(0.0 if e.get("unreachable") == "wasserman_faust" else UNDEFINED)
                 continue
             own, other = size[types[v]], size[1 - types[v]]
@@ -263,16 +267,26 @@ def twomode_measure(fx, types, e):
         for v in nodes:
             raw = node_betweenness(nodes, arcs, v, directed=False)
             if e.get("normalized", True):
-                m = b_max(size[types[v]], size[1 - types[v]])
-                out.append(float(raw / m) if m > 0 else UNDEFINED)
+                m = size[1 - types[v]] and b_max(size[types[v]], size[1 - types[v]])       # 0: 0/0
+                out.append(float(raw / m) if m else UNDEFINED)
             else:
                 out.append(float(raw))
         return out
     if measure == "eigenvector":
         a = np.array([[float(x) for x in row] for row in b])
-        u, _, vt = np.linalg.svd(a)
-        left, right = np.abs(u[:, 0]), np.abs(vt[0, :])
-        left, right = left / np.linalg.norm(left), right / np.linalg.norm(right)
+        if not a.size or not a.any():
+            return unit.nothing("no ties: every vector is a singular vector")
+        u, sv, vt = np.linalg.svd(a)
+        if len(sv) > 1 and sv[0] - sv[1] <= SIMPLE_GAP * sv[0]:
+            # the leading singular value is repeated (two components reach it: Perron-Frobenius
+            # makes it simple inside a connected component), so every vector of the leading
+            # singular subspace is an answer and none is the value
+            return unit.nothing("the largest singular value is repeated: no one vector")
+        # the solver's vectors are off by its rounding over the distance to the next value, up to 1e-8: worked out from b
+        pair = exact_pair(b, sv[0], u[:, 0], vt[0, :])
+        if pair is None:
+            return unit.nothing("the singular vector is not determined in double precision")
+        left, right = np.abs(pair[0]), np.abs(pair[1])
         out = [0.0] * fx.n
         for i, v in enumerate(rows):
             out[v] = float(left[i])
@@ -308,14 +322,14 @@ def projection(fx, types, e):
     rows, cols, b = incidence(fx, types)
     if e["second"]:
         nodes = cols
-        b = [list(col) for col in zip(*b)]
+        b = [[row[j] for row in b] for j in range(len(cols))]        # rows without a column where the first mode is empty
     else:
         nodes = rows
     valued = None
     if weight == "product":
         r2, c2, w = incidence(fx, types, weighted=True)
-        valued = [list(col) for col in zip(*w)] if e["second"] else w
-    partners_of = [sum(1 for i in range(len(b)) if b[i][j]) for j in range(len(b[0]) if b else 0)]
+        valued = [[row[j] for row in w] for j in range(len(cols))] if e["second"] else w
+    partners_of = [sum(1 for x in col if x) for col in zip(*b)]
     out = []
     for i in range(len(nodes)):
         for j in range(i if e.get("loops") else i + 1, len(nodes)):
@@ -355,7 +369,7 @@ def compute(fx, e):
         return ego_measure(fx, e)
     types = node_types(fx)
     if types is None:
-        return None
+        raise unit.Declined("a network of one node set")
     if fn == "twomode":
         return twomode_measure(fx, types, e)
     if fn == "project":
@@ -372,8 +386,7 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     return compute(fx, v["params"])
 
 

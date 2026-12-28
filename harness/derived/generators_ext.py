@@ -1,13 +1,13 @@
 """Deterministic inputs for the named graphs, graph operations and degree
 realizations of manifest/generators_ext.yaml, shared by the
-candidate adapter (the candidate's adapter) and both oracles.
+entry adapter (the area's definition oracle) and both oracles.
 
 Every family is checked on a table of cases (the fixture graph is not used).
 A case result is the node count and edge count, then the sorted edge list
 (an undirected edge as (smaller, larger), an arc as (source, target)); for
 the graphicality questions a case result is the single value 1 or 0.
 
-Node numbering (also in docs/drafts/convention_atlas.md):
+Node numbering:
 
 - barbell, lollipop, generalized Petersen, Turan, LCF, Dorogovtsev-
   Goltsev-Mendes: NetworkX's integer numbering (Turan: NetworkX's parts, the
@@ -98,8 +98,8 @@ PRODUCT_PAIRS = [("path3", "edge"), ("edge", "path3"), ("cycle4", "triangle"),
                  ("edge", "null"), ("mixed", "loop"), ("loop", "mixed"), ("star4", "path3"),
                  ("arcs3", "arc"), ("arc", "arcs4"), ("arcs4", "arcs3")]
 
-# Parameters outside the documented domain: (kind label, text the error
-# message must contain). The kind labels are those of the candidate's adapter.
+# Parameters outside the domain: (family, parameters, why, extra numbers). Each is outside the family's definition, for the reason
+# given: only the refusal is asked for, never a wording, and no size that one tool caps is listed.
 INVALID = [
     ("barbell", [1, 0], "at least 2 nodes"),
     ("lollipop", [1, 3], "at least 2 nodes"),
@@ -107,9 +107,8 @@ INVALID = [
     ("generalized_petersen", [6, 4], "1 <= k <= n / 2"),
     ("turan", [3, 4], "1 <= r <= n"),
     ("turan", [3, 0], "1 <= r <= n"),
-    ("dgm", [17], "generations"),
-    ("hexagonal", [3, 3, 1], "even number of columns"),
-    ("triangular", [2, 5, 1], "rows > 2 and columns > 4"),
+    ("hexagonal", [3, 3, 1], "a periodic lattice needs an even number of columns"),
+    ("triangular", [2, 5, 1], "a periodic lattice needs rows > 2 and columns > 4 to stay simple"),
     ("havel_hakimi", [3, 3, 1, 1], "not graphical"),
     ("kleitman_wang", [2, 2, 0, 0, 2], "not digraphical"),
     ("gale_ryser", [2, 3, 0, 1, 1], "not bigraphical"),
@@ -117,14 +116,12 @@ INVALID = [
     ("windmill", [1, 3], "at least two cliques"),
     ("windmill", [0, 3], "at least two cliques"),
     ("windmill", [2, 1], "at least two nodes"),
-    ("binomial_tree", [40], "order"),
     ("interval", [1], "starts after it ends", [3.0, 2.0]),
     ("interval", [1], "finite", [float("nan"), 2.0]),
     ("interval", [2], "finite", [0.0, 1.0, 1.0, float("inf")]),
     ("navigable_small_world", [3, 0, 1, 2], "p must be at least 1", [2.0]),
     ("navigable_small_world", [3, 1, 1, 0], "dimension", [2.0]),
     ("navigable_small_world", [3, 1, 1, 2], "r must be", [-1.0]),
-    ("navigable_small_world", [1000, 1, 1, 3], "too many nodes", [2.0]),
 ]
 
 FAMILIES = {
@@ -136,6 +133,8 @@ FAMILIES = {
 
 
 def normalize(edges, directed):
+    """The sorted edges of a simple graph: an edge named twice is written once (the families are
+    simple graphs; a realization of a degree sequence never passes through here)."""
     return sorted({(a, b) if directed else (min(a, b), max(a, b)) for a, b in edges})
 
 
@@ -161,6 +160,24 @@ def realization_cases(family):
     if family == "kleitman_wang":
         return [c for c in DIGRAPHICAL if digraphical_reference(*c)]
     return [c for c in BIGRAPHICAL if bigraphical_reference(*c)]
+
+
+def realization_checks(case, nodes, edges, directed):
+    """(every node has its degree, no loop and no repeated edge) of one graph on 0 .. nodes - 1; a
+    directed case is (in-degrees, out-degrees), an arc (source, target)."""
+    edges = [tuple(e) for e in edges]
+    ends = range(nodes)
+    if any(a not in ends or b not in ends for a, b in edges):
+        return 0, 0
+    if directed:
+        want_in, want_out = (list(x) for x in case)
+        met = ([sum(b == v for _, b in edges) for v in ends] == want_in
+               and [sum(a == v for a, _ in edges) for v in ends] == want_out)
+        keys = edges
+    else:
+        met = [sum((a == v) + (b == v) for a, b in edges) for v in ends] == list(case)
+        keys = [(min(e), max(e)) for e in edges]
+    return int(met), int(all(a != b for a, b in edges) and len(set(keys)) == len(keys))
 
 
 def graphical_reference(sequence):
