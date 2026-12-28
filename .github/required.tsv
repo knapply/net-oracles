@@ -162,7 +162,7 @@ oracles.yml	run	push,schedule,workflow_dispatch	bash harness/tools/micromamba.sh
 oracles.yml	run	push,schedule,workflow_dispatch	bash harness/tools/oracle_envs.sh "$ENV_NAME"
 oracles.yml	run	push,schedule,workflow_dispatch	fx=$(python3 scripts/oracle_jobs.py fixtures "$GROUP")
 oracles.yml	run	push,schedule,workflow_dispatch	k=$(python3 scripts/oracle_jobs.py needs "$GROUP")
-oracles.yml	run	push,schedule,workflow_dispatch	python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" ${fx:+--fixtures "$fx"} --mem-mb "$2" --wall-s "$wall" --print-peak-mb 1024 2>&1
+oracles.yml	run	push,schedule,workflow_dispatch	python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" ${fx:+--fixtures "$fx"} --mem-mb "$2" --print-peak-mb 1024 2>&1
 oracles.yml	run	push,schedule,workflow_dispatch	python harness/tools/pinned_fetch.py --all
 oracles.yml	run	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt
 oracles.yml	run	push,schedule,workflow_dispatch	python scripts/oracle_jobs.py compare --report "compare-$GROUP.json" --summary "$GITHUB_STEP_SUMMARY"

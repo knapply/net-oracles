@@ -3795,13 +3795,6 @@ items = [
 ]
 
 [[loosened]]
-from = "item"
-why = "The protocol step of the R jobs gives a cell 960 s in place of 600, because r_css.R and r_inference.R allow a fit 900 s: sna's lnam on a network of two nodes runs into that limit and the script refuses it, but the shorter limit of the protocol came first and failed the job. The bytes the step compares are as before."
-items = [
-  "oracles.yml: commands: - python -m runner emit --tool \"$t\" --out emit-r --report \"out/emit-$t.j... (05e0bf5714)",
-]
-
-[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
