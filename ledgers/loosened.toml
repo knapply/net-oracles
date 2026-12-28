@@ -5045,3 +5045,11 @@ why = "The first screen offers, for a row that fails, a reading the manifest kno
 items = [
   "runner/readings.py: screen(): does 71bee4237fdf -> 87a5a1faf647",
 ]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The command also fails when the list of ranges has another number of lines than its pin; nothing it refused before passes."
+items = [
+  "scripts/golden_audit.py: main(): does d2376233d5ed -> 8145c449a48b",
+]

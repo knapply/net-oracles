@@ -79,6 +79,10 @@ class Numbers(unittest.TestCase):
         self.assertIn("finds 2 numbers that differ", self.world(code="SHARE = 0.1\nMOST = 1000\nMOST = 2\n")[0])
         self.assertIn("a record in words", self.world(table=TABLE.replace("the day of the measurement", "x"))[0])
 
+    def test_an_emptied_table_leaves_every_number_uncovered(self):
+        bad = self.world(table=TABLE.split("[[number]]")[0])
+        self.assertGreaterEqual(sum("no line of" in b for b in bad), 4, bad)
+
     def test_every_number_of_the_page_is_seen_when_it_changes(self):
         """The mistake a person makes, at each place in turn: a digit in front."""
         text = (ROOT / "README.md").read_text()
