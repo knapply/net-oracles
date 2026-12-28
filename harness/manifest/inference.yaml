@@ -73,8 +73,8 @@ lr_qap:
         2,652 arcs; every dyad tied): measured in two runs, sna's coefficients of the two predictors
         came out -5.8e-10 and -9.8e-7, and their permutation p-values 0.465 and 0.006 (the committed
         golden, and verify run 48779367813). On activsg200 (200 nodes) sna::netlogit with 1000
-        permutations took 177 s alone on one core (measured), near r_inference.R's 300 s per-fit
-        limit; in verify run 49070888438 it passed the limit and wrote nothing, so whether a value
+        permutations took 177 s alone on one core (measured), near the 300 s that r_inference.R
+        then allowed a fit; in verify run 49070888438 it passed the limit and wrote nothing, so whether a value
         exists would depend on the runner's load.
 
 lr_qap_null:
@@ -121,7 +121,7 @@ lr_qap_p:
         coefficients of the two predictors came out -5.8e-10 and -9.8e-7, and their permutation
         p-values 0.465 and 0.006 (the committed golden, and verify run 48779367813). On activsg200
         (200 nodes) sna::netlogit with 1000 permutations took 177 s alone on one core (measured),
-        near r_inference.R's 300 s per-fit limit; in verify run 49070888438 it passed the limit and
+        near the 300 s that r_inference.R then allowed a fit; in verify run 49070888438 it passed the limit and
         wrote nothing, so whether a value exists would depend on the runner's load.
     definition:
       call: "Monte Carlo double semi-partialling: 1000 relabelings from numpy.random.default_rng(1).permutation, z of the permuted residual column, pleeq, pgreq, pgreqabs over the draws (inference_definition_oracle.py)"

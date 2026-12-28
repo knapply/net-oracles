@@ -155,6 +155,8 @@ BUDGET_SCALE = {"r_inference.R": 4, "readings_definition_oracle.py": 2, "r_block
 # The budget is process time added up over the --jobs, and it only stops further graphs from
 # being started: the largest come last and run to their end, so a group can last its budget
 # and then up to PARTS times this limit. Every start goes on where the last one stopped.
+# r_inference.R and r_css.R allow a fit 900 seconds on the fixtures; here it stays at 300.
+FIT_LIMIT = 300
 TIMEOUT = {"r_inference.R": 960, "readings_definition_oracle.py": 600}
 # Scripts that run a known-key case only when the case is about an entry of
 # their own manifest area. r_inference.R's lnam() runs to its 300-second limit
@@ -468,7 +470,8 @@ def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float, build: 
     if cmd is None:
         return "skipped", why, [], []
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(fixdir), NETORACLES_GOLDEN_DIR=str(goldir),
-               NETORACLES_SKIP_DECLARED="1", PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
+               NETORACLES_SKIP_DECLARED="1", NETORACLES_FIT_LIMIT=str(FIT_LIMIT), PYTHONHASHSEED="0",
+               OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
                JAVA_TOOL_OPTIONS=JAVA, **CPU_KERNEL)
     if build:                                     # compiled drivers are built once per run
         env["NETORACLES_BUILD_DIR"] = str(build)

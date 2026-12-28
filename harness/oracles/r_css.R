@@ -6,8 +6,8 @@
 #
 #   Rscript oracles/r_css.R
 #
-# Each call has a time limit of 300 seconds and iterative methods at most
-# 30 iterations. Requires sna, yaml; exits with status 3 without sna.
+# Each call has a time limit of 900 seconds (NETORACLES_FIT_LIMIT) and
+# iterative methods at most 30 iterations. Requires sna, yaml; exits with status 3 without sna.
 
 if (!requireNamespace("sna", quietly = TRUE)) {
   cat("sna is not installed; no sna golden files written.\n")
@@ -129,8 +129,11 @@ dyad_rule <- function(rule, n) {
   m
 }
 
-# A call under the per-fit time limit of 300 seconds.
-FIT_LIMIT <- 300
+# A call under a time limit of its own. The consensus of Romney, Weller and
+# Batchelder on real_small_go_slim (140 nodes) took 107, 217 and 244 s on hosted
+# machines and passed the former limit of 300 s in a fourth run: 900 s leaves
+# more than three times the longest. The fuzz sets 300 (fuzz/run.py).
+FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_FIT_LIMIT", "900"))
 limited <- function(expr) {
   setTimeLimit(elapsed = FIT_LIMIT, transient = TRUE)
   on.exit(setTimeLimit(elapsed = Inf))

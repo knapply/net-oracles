@@ -1229,6 +1229,22 @@ class FitsThatDoNotEnd(unittest.TestCase):
             self.skipTest("R")
         self.assertEqual(r.stdout, "netlogit reached the limit of 0.2 s", r.stderr)
 
+    def test_the_fuzz_keeps_its_own_limit(self):
+        """900 s for a fit on the fixtures, 300 s in the fuzz: every script that runs gets the variable the two scripts read."""
+        import run
+        seen = []
+
+        def parts(_cmd, env, *_rest):
+            seen.append(env.get("NETORACLES_FIT_LIMIT"))
+            return 0, "", []
+        for name in ("r_css.R", "r_inference.R"):
+            script = ROOT / "harness" / "oracles" / name
+            self.assertIn('FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_FIT_LIMIT", "900"))\n', script.read_text(encoding="utf-8"))
+            with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(run, "run_parts", parts), \
+                    unittest.mock.patch("run_oracles.interpreter", lambda _s: (["Rscript"], "")):
+                run.run_script(script, Path(d), Path(d), 1)
+        self.assertEqual(seen, ["300", "300"])
+
 
 class LoopsOfATwoColouring(unittest.TestCase):
     """bipartite_nx_networkx_oracle.py left the loops out before it asked NetworkX for two colours, and got a

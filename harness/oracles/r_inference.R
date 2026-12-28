@@ -9,7 +9,7 @@
 #
 #   Rscript oracles/r_inference.R
 #
-# Each fit has a time limit of 300 seconds; glm inside netlogit keeps its
+# Each fit has a time limit of 900 seconds (NETORACLES_FIT_LIMIT); glm inside netlogit keeps its
 # default of at most 25 iterations (under the cap of 30). Requires sna,
 # yaml; exits with status 3 without sna.
 
@@ -133,9 +133,11 @@ dyad_rule <- function(rule, n) {
   m
 }
 
-# A call under the per-fit time limit of 300 seconds. The refusal names the function that ran into
-# it, so that fuzz/known/stops.tsv can say for each from which size on that is expected.
-FIT_LIMIT <- 300
+# A call under a time limit of its own. The refusal names the function that ran into it, so that
+# fuzz/known/stops.tsv can say for each from which size on that is expected. netlogit on
+# real_small_go_slim took 188 s on a hosted machine, and those vary more than twofold (r_css.R):
+# 900 s in place of the former 300. The fuzz sets 300 (fuzz/run.py).
+FIT_LIMIT <- as.numeric(Sys.getenv("NETORACLES_FIT_LIMIT", "900"))
 limited <- function(what, expr) {
   setTimeLimit(elapsed = FIT_LIMIT, transient = TRUE)
   on.exit(setTimeLimit(elapsed = Inf))
