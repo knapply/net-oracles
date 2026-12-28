@@ -376,7 +376,7 @@ N11d,groups,core_periphery_zeros_vs_cpnet,core_periphery,no-reference,0,0,-,run:
 N11d,groups,factions_correlation_k2,cat_factions,partial,15,1,answers:partition_optima_small_graphs;definition,run: stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,factions_errors_k2,factions_errors,partial,15,2,answers:partition_optima_small_graphs;definition,run: stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,factions_errors_k3,factions_errors,partial,12,2,answers:partition_optima_small_graphs;definition,run: stats (already an oracle of this measure on other entries); documented: ucinet
-N11d,groups,fast_greedy_membership,fast_greedy,partial,12,11,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: pyigraph ucinet
+N11d,groups,fast_greedy_membership,fast_greedy,partial,12,11,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,girvan_newman,girvan_newman,partial,23,22,definition;igraph;networkx,documented: jgrapht ucinet
 N11d,groups,girvan_newman_membership,girvan_newman,partial,23,18,definition;igraph;networkx,documented: jgrapht ucinet
 N11d,groups,k_plexes_2,k_plexes,partial,37,13,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,documented: ucinet
