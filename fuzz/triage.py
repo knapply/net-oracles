@@ -689,7 +689,8 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
         return True, WORDS
     wrong = "; ".join(f"{n} gives {why}" for n, why in said.items() if why)
     if wrong and len(said) == len(docs):
-        return False, wrong
+        at_fault = [(n, why) for n, why in said.items() if why]
+        return False, f"{at_fault[0][0]} {ALONE}gives {at_fault[0][1]}" if len(at_fault) == 1 else wrong
     if said and not wrong:
         return True, ""
     docs = {n: o for n, o in docs.items() if n not in said}
@@ -755,7 +756,7 @@ def beside_others(detail: str, outcomes: dict) -> list[tuple[str, str]]:
     """The other pairs that differ of a tool whose value was found wrong by itself (by the formula worked out a second time,
     by what its words say, as no answer where several are right, or beside the definition), the one with the definition first: the fault of a
     value is the same whichever other tool it is met by, so its key is."""
-    side = next((x for mark in (SECOND, ALONE, ASTRAY) for x, said, _ in [detail.partition(f" {mark}")] if said), None)
+    side = next((x.split(" ")[-1] for mark in (SECOND, ALONE, ASTRAY) for x, said, _ in [detail.partition(f" {mark}")] if said), None)
     if side is None or side == DEFINITION:
         return []
     return sorted((k for k, v in outcomes.items() if side in k and v[0] == "differs"), key=lambda k: (DEFINITION not in k, k))

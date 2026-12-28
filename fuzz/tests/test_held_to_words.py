@@ -47,7 +47,7 @@ class Declared(unittest.TestCase):
         self.assertEqual(self.asked({"x": ""}, {}, WORDS), (True, ""))
 
     def test_plants_a_wrong_answer_is_a_difference_that_names_the_tool(self):
-        self.assertEqual(self.asked({"x": "no vector"}, {}, WORDS), (False, "x gives no vector"))
+        self.assertEqual(self.asked({"x": "no vector"}, {}, WORDS), (False, f"x {triage.ALONE}gives no vector"))
         self.assertFalse(self.asked({"x": "no vector", "definition": ""}, WORDS, WORDS)[0])
 
     def test_an_undecided_one_stays_in_words(self):
@@ -316,6 +316,7 @@ class OtherPairs(unittest.TestCase):
         oc = {("definition", "x"): ("differs", ""), ("a", "x"): ("differs", ""), ("a", "b"): ("differs", ""), ("x", "y"): ("agree", "")}
         for mark in (triage.SECOND, triage.ALONE, triage.ASTRAY):
             self.assertEqual(triage.beside_others(f"x {mark}why", oc), [("definition", "x"), ("a", "x")])
+            self.assertEqual(triage.beside_others(f"index 0: a 1.0, x 2.0; x {mark}why", oc), [("definition", "x"), ("a", "x")])
         self.assertEqual(triage.beside_others("index 0: x 1.0, y 2.0", oc), [])
         self.assertEqual(triage.beside_others(f"definition {triage.SECOND}why", oc), [])
 

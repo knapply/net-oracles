@@ -1103,3 +1103,16 @@ against = ["definition", "sknetwork"]
 within = {labels = true}
 cause = "degrees_joined_without_a_mark"
 what = "NetworkX hashes a node's label and its neighbours' joined without a mark between them, and the first labels are the degrees in digits, so a node of degree 2 beside degrees 1 and 12 reads 2112 like one beside 11 and 2, and the two get one hash after two rounds (F452)"
+
+# Hosted fuzz of seed 20270213777 (s028_sbm); fuzz.md, C62.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "*"
+class = "convention"
+group = "C62"
+when = ["negative_weights"]
+# the bound: two vectors whose largest element is 1 in size
+within = {abs = 2.0}
+cause = "plane_of_a_complex_pair"
+outside = true
+what = "With a weight below 0 the eigenvalue of largest real part can be one of a complex pair, 3.044 +- 2.109i on 10 nodes, and there is no leading eigenvector in real numbers: igraph and python-igraph each give the real part of some multiple of the complex vector, and neither is an eigenvector"
