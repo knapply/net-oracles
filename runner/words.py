@@ -66,9 +66,22 @@ WIDE = 1e-3                     # a distance of more than this share of the larg
 WALKTRAP = {"walktrap": False, "walktrap_steps2": False, "walktrap_weighted": True}         # entry: weighted
 
 
+NOT_FINITE = "a value that is not finite, which no answer of this measure has"
+
+
 def verdict(entry, side, g, values) -> str | None:
     """What the rule of (entry, side) says of its values as they are read from a file, a list of numbers or of rows: "", what is
-    wrong with them, or None where there is no rule or it does not decide."""
+    wrong with them, or None where there is no rule or it does not decide. A rule that cannot be worked out because it reads nodes, groups or a
+    fraction where the answer has an infinity or no number refuses the answer; any other error is raised."""
+    try:
+        return _verdict(entry, side, g, values)
+    except (OverflowError, ValueError):
+        if all(isinstance(x, (int, float)) and math.isfinite(x) for r in values for x in (r if isinstance(r, (list, tuple)) else (r,))):
+            raise
+        return NOT_FINITE
+
+
+def _verdict(entry, side, g, values) -> str | None:
     rule = AT_LEAST.get((entry, side))
     if rule is None:
         why = in_words.verdict(entry, side, g, values)

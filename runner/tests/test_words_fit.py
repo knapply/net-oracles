@@ -2,8 +2,9 @@
 (runner/words.py) judges the candidate's answer where the cell has no established value, and the tool's where it has one."""
 import math
 import unittest
+from unittest import mock
 
-from runner import objects, verify
+from runner import objects, verify, words
 from runner.schema import Outcome
 
 TOL = {"abs": 0.0, "rel": 1e-9}
@@ -57,6 +58,36 @@ class WordsFit(unittest.TestCase):
     def test_a_row_that_a_rule_judges_can_fail(self):
         self.assertFalse(verify.cannot_fail(meta(), [HALF, 1.0, HALF], TOL))
         self.assertTrue(verify.cannot_fail(meta(oracle="nobody"), [HALF, 1.0, HALF], TOL))
+
+
+class OddValues(unittest.TestCase):
+    """Every rule, asked of an infinity, of no number and of numbers that are no node: a verdict, never an error."""
+    TRIANGLE = objects.Graph(5, False, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0), (2, 3, 2.0), (3, 4, 1.0)], True)
+
+    def test_no_rule_breaks(self):
+        for x in (math.inf, -math.inf, math.nan, 1e300, -1.0, 0.5, 99.0):
+            for n in (1, 5):
+                rows = [[x], *([float(i)] for i in range(1, n))]
+                for (entry, side) in words.OWN:
+                    with self.subTest(entry=entry, side=side, x=x, n=n):
+                        for net in (self.TRIANGLE, objects.Graph(5, True, self.TRIANGLE.edges, True)):
+                            words.verdict(entry, side, net, rows)
+                for (entry, side), rule in words.WITHIN.items():
+                    with self.subTest(entry=entry, side=side, x=x, n=n):
+                        rule(self.TRIANGLE, [r[0] for r in rows])
+
+    def test_an_infinity_among_nodes_groups_and_modularities_is_refused(self):
+        for entry, side in (("max_cliques", "jgrapht"), ("fast_greedy_membership", "networkx"), ("walktrap", "igraph"), ("walktrap_weighted", "igraph")):
+            for x in (math.inf, math.nan):
+                if x == x or not entry.startswith("walktrap"):
+                    net = objects.Graph(3, True, [(0, 1, 1.0), (1, 2, 1.0)], True) if entry == "max_cliques" else self.TRIANGLE
+                    self.assertTrue(words.verdict(entry, side, net, [[x]]), (entry, x))
+
+    def test_an_error_on_finite_values_is_not_hidden(self):
+        def broken(g, v):
+            raise ValueError("a fault of the rule")
+        with mock.patch.dict(words.AT_LEAST, {("e", "t"): broken}):
+            self.assertRaises(ValueError, words.verdict, "e", "t", self.TRIANGLE, [[1.0]])
 
 
 class Windows(unittest.TestCase):
