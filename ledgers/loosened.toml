@@ -5069,10 +5069,21 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: An update run leaves the new bytes of a definition that calls no numerical library, where it had put the older ones back. They are within the rerun tolerance still, and the run's page names them.)"
+lets_pass = "more"
+why = "An update run leaves the new bytes of a definition that works in fractions, whole numbers or plain float operations, where it had put the older ones back. They are within the rerun tolerance still, and the run's page names them."
 items = [
   "scripts/oracle_jobs.py: cmd_keep_committed(): does 46f81481c493 -> 84c9b986a0cb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Words for a failing row, and for one its author has declared: the tool's stopping rule or reason on that very network, and a name for an answer stopped early or left out as a tool's is. No verdict changes. A run with such a row now offers the readings of the measure's other rows, where it had offered none."
+items = [
+  "runner/readings.py: explain(): does 6c10da83beda -> 7263580f3290",
+  "runner/readings.py: screen(): does 71bee4237fdf -> 117d5e584dfc",
+  "runner/readings.py: why(): does 832b5d1da097 -> b4aac97e733c",
+  "runner/verify.py: settle_rows(): does 352dfb4e9676 -> 17f70777f710",
 ]
 
 [[loosened]]

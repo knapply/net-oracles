@@ -204,6 +204,10 @@ python3 -m runner verify --candidate mylib --out mylib-out
 A row whose source differs in a documented way is first judged once your value has a pin, so the run with `--pin` can name a few rows
 that the one before did not; its `readings.toml` has them, to be copied as before.
 
+A fitted value (an exponent, a coefficient) can fail because the search stopped early. If it equals a tool that does so, the
+line names the tool with its stopping rule and offers the reading; declared, the row counts as a documented difference, not as
+agreement. If it is as near as that tool but not equal to it, the line says so and offers nothing: carry the search on.
+
 If your library does not take some kind of graph, say so once, in `mylib/expect/declined.toml`:
 
 ```toml

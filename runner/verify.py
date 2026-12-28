@@ -2536,6 +2536,8 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             r.detail = estimate_says(m["estimate"])
         elif r.info["class"] == COARSE:
             r.detail = m["coarse"]
+        elif r.info["class"] == OWN_TESTED:
+            r.detail += own_note(b, m)
         if m.get("one_source") and not r.id.startswith("canary-"):
             not_established(r, m)
         if needs_pin(m, ours, ref):
@@ -2548,6 +2550,19 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
     for sides in hits_sides.values():
         if set(sides) == {"hubs", "authorities"}:
             hits_pair(sides["hubs"], sides["authorities"])
+
+
+def own_note(b, m):
+    """What the manifest says of the tools that a tested reading of the candidate names, on this network: why they
+    differ, or how they stop (readings.tool_note)."""
+    if not hasattr(b, "blocks_of"):
+        b.blocks_of = {k: s.get("oracles") or {} for _a, k, s in b.manifest}
+    out = []
+    for name in declmod.same_as(m.get("own_reading")):
+        if name in b.blocks_of.get(m["entry"], {}):
+            said = readmod.tool_note(b.blocks_of[m["entry"]][name], b.meta.get(f"{m['fixture']}/{m['entry']}/{name}"), m["fixture"])
+            out += [f"; the manifest of {name}: {said}"] if said else []
+    return "".join(out)
 
 
 def by_one_source(m) -> bool:
