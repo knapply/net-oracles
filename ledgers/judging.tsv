@@ -1130,14 +1130,14 @@ harness/oracles/r_centiserve.R	the file	30c40e3da764
 harness/oracles/r_centrality_extra.R	the file	e633a068836c
 harness/oracles/r_communities.R	the file	925b22b956d0
 harness/oracles/r_core.R	the file	5e8722a49e24
-harness/oracles/r_css.R	the file	13a7a7f12b2c
+harness/oracles/r_css.R	the file	abd6669f1949
 harness/oracles/r_descriptive.R	the file	e3fb596c2a3c
 harness/oracles/r_descriptive_more.R	the file	6f58fa416b4d
 harness/oracles/r_egor.R	the file	98ad0ee1ae05
 harness/oracles/r_epidemics.R	the file	00bac38743cd
-harness/oracles/r_ergm.R	the file	fd11b7159faa
+harness/oracles/r_ergm.R	the file	5cef4e3102fc
 harness/oracles/r_groups.R	the file	5792fa155ff7
-harness/oracles/r_inference.R	the file	2e8304043f2e
+harness/oracles/r_inference.R	the file	6bf2ab05bb5e
 harness/oracles/r_influencer.R	the file	efde7f37ae12
 harness/oracles/r_latentnet.R	the file	250b3b75089e
 harness/oracles/r_lib/declared.R	the file	6676c058957a

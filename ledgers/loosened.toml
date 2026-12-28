@@ -3757,8 +3757,6 @@ lets_pass = "fewer"
 why = "A fit that ends between 300 and 900 s has a value now, which is judged, where the script recorded that it did not end. The consensus fit took 107, 217 and 244 s on hosted machines and passed 300 s on another, and the regression fit 188 s. The fuzz sets the limit to the 300 s that it had."
 items = [
   "fuzz/run.py: run_script(): does 5d6dadb42e73 -> 29424d1ff3ae",
-  "harness/oracles/r_css.R: the file: does f18ece71f352 -> 13a7a7f12b2c",
-  "harness/oracles/r_inference.R: the file: does 3e0c9a35267d -> 2e8304043f2e",
 ]
 
 [[loosened]]
@@ -3810,6 +3808,23 @@ lets_pass = "more"
 why = "The table of bounds has new names, for keys that are new; each is planted on both sides (fuzz/tests/test_hosted_causes.py). The bound of Kemeny's constant takes the digits that NetworkX's method loses on this network, measured, in place of nothing where the condition number is too large. The centralization read off an iteration that stops early is held to what the iterate can be off, worked out from the network."
 items = [
   "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> 7d86bba65ed6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An ergm fit is refused after 540 s and not after 600, which is where the runner stops the whole cell: the script's own refusal could not come before that."
+items = [
+  "harness/oracles/r_ergm.R: the file: does fd11b7159faa -> 5cef4e3102fc",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A consensus or regression fit that ends between 300 and 540 s has a value now, which is judged, where the script recorded that it did not end; the limit stays under the 600 s at which the runner stops the cell. The consensus fit took 107, 129, 217 and 244 s on hosted machines and passed 300 s on another, and the regression fit 188 s. sna's lnam keeps its 300 s, and the fuzz sets 300 s for all."
+items = [
+  "harness/oracles/r_css.R: the file: does f18ece71f352 -> abd6669f1949",
+  "harness/oracles/r_inference.R: the file: does 3e0c9a35267d -> 6bf2ab05bb5e",
 ]
 
 [[loosened]]
