@@ -57,6 +57,8 @@ on:
       - "runner/tool_rules.py"
       - "runner/scaled.py"
       - "runner/again.py"
+      - "runner/proven.py"
+      - "runner/perron.py"
       - "runner/in_words.py"
       - "runner/words.py"
       - "runner/at_least.py"

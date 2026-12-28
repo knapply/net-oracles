@@ -54,3 +54,5 @@ runner/hits_spectrum.py	svd	scaled	the singular values of a block are compared i
 runner/tool_rules.py	eigvals	scaled	an eigenvalue counts as as large as the leading one within a part of the 2-norm of the matrix
 runner/in_words.py	eigvals, svd	scaled	each bound is in proportion to the 2-norm of the matrix, or to the largest eigenvalue
 runner/leading_eigen.py	eigh	scaled	each bound is in proportion to the mean absolute row sum of the matrix of the group; igraph's own step of 1e-8 is a step of the tool (F457)
+runner/perron.py	eig, eigvals	scaled	the bounds of the largest eigenvalue are quotients of the matrix's own numbers after it is scaled part by part; the bound of the others is in proportion to the matrix
+runner/at_least.py	eigvals	unit	each row of the matrix is divided by its sum, so no weight changes its size; the values only say where rho has a pole

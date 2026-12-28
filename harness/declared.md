@@ -110,6 +110,9 @@ reading (section 5).
   of a triangle have the same least degree, for there the tool's value can change from run to run (F172). The fuzz then holds it to the values that
   the orders of these nodes give, one order for all triangles, as the tool keeps one (3,000 runs on a network that tells the two apart). In a group of
   more than 12 such nodes the orders are not followed, each triangle chooses by itself, and more values pass than the tool can give.
+  The rule of sna's autocorrelation models asks whether the rho given is a peak of the likelihood and does not choose between peaks: a rho past a pole
+  with a lower likelihood than a peak inside (-1, 1) has, as on two triangles and a node apart, passes as the documented difference, on a network of the
+  fuzz as on the fixtures.
 - **Agreement lane (scripts/agreement.py, as_declared).** A differing pair with a documented side
   is `documented` only if that side's `expect` holds against the other side (both sides
   documented: either's, or element by element one of the two). Refused, the pair is `differs`
