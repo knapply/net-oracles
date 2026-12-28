@@ -1504,7 +1504,7 @@ def _restarted_walk(c, weighted) -> list | None:
     """The share of its time that a walk spends at each node which from any node returns to node 0 with chance 1/5, and from one
     without a way out always. An undirected loop is one way."""
     import numpy as np
-    if any(w < 0 for *_e, w in c.edges):
+    if weighted and any(w < 0 for *_e, w in c.edges):
         return None
     a = _matrix(c, weighted)
     total = a.sum(axis=1)
