@@ -129,16 +129,19 @@ def call(fn, *args, known=(), cpu=CPU_SECONDS, wall=WALL_SECONDS, extra=EXTRA_BY
 _worker, _turn = None, threading.Lock()
 
 
+MARK = b"\x00check\x00\x01"       # before every message: anything else in the stream is no message
+
+
 def _send(f, data):
-    f.write(struct.pack("<Q", len(data)) + data)
+    f.write(MARK + struct.pack("<Q", len(data)) + data)
     f.flush()
 
 
 def _receive(f):
-    head = f.read(8)
-    if len(head) < 8:
+    head = f.read(len(MARK) + 8)
+    if len(head) < len(MARK) + 8 or not head.startswith(MARK):
         raise EOFError
-    size = struct.unpack("<Q", head)[0]
+    size = struct.unpack("<Q", head[len(MARK):])[0]
     data = f.read(size)
     if len(data) < size:
         raise EOFError
@@ -244,7 +247,10 @@ def _apart(fn, args, known, first, cpu, wall, extra):
                     return FAILED, "no process for the check: the worker cannot be held to a limit"
             got = _worker.ask(data, cpu, wall, extra)
             if got is None:
-                return FAILED, f"the check ended with status {_worker.p.wait()}"
+                try:
+                    return FAILED, f"the check ended with status {_worker.p.wait(timeout=5)}"
+                except subprocess.TimeoutExpired:
+                    return FAILED, "the process of the check sent something that is no answer"
             if isinstance(got, tuple):
                 return got
             got = pickle.loads(got)
@@ -258,10 +264,14 @@ def _apart(fn, args, known, first, cpu, wall, extra):
 
 
 def _serve():
-    """The worker: checks from standard input, answers to standard output, which no check can write to."""
-    get, put = sys.stdin.buffer, os.fdopen(os.dup(1), "wb")
+    """The worker: checks from its standard input, answers to its standard output. Both are moved out of the way first: what a
+    check or a program it starts prints goes to standard error, and what it reads is empty."""
+    get, put = os.fdopen(os.dup(0), "rb"), os.fdopen(os.dup(1), "wb")
+    empty = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(empty, 0)
+    os.close(empty)
     os.dup2(2, 1)
-    sys.stdout = sys.stderr
+    sys.stdin, sys.stdout = open(os.devnull), sys.stderr
     from runner import objects, standing     # noqa: F401 (read now, so that no check pays for it)
     done = False
     while True:

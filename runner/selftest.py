@@ -166,7 +166,7 @@ PLANTS = (
     "P8b", "P9a", "P9b", "P10", "P14", "P11", "P12", "P13", "T2R", "THR", "T2A", "THA", "T2U",
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
     "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VSR", "VSB", "VSD", "VSG", "VWO", "VWH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
-    "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "BW", "K0", "K2", "KH", "KU",
+    "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "BO", "BW", "K0", "K2", "KH", "KU",
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OA", "OAN", "SM", "SX", "SA", "SL", "SO", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
     "RMUT", "NIN", "NRH", "NRL", "NRR", "NRC", "NRW", "NRI", "NRO", "NRT", "NRP", "NRS",
@@ -467,6 +467,7 @@ def object_plants():
         ("BN", "selftest_undecided", {}, one, path, one, {"decl": "undefined"}, "undefined", "and declared undefined"),
         ("BE", "selftest_fails", {}, one, path, one, {}, "check_failed", "a check that breaks on the answer"),
         ("BT", "selftest_spins", {}, one, path, one, {}, "undecided", "a check past its time limit"),
+        ("BO", "selftest_prints", {}, one, path, one, {}, "match", "a check that prints: no part of its answer"),
         ("BW", "selftest_spins", {}, one, path, one, {}, "undecided", "and where no process can be forked"),
     ]
 
@@ -485,15 +486,22 @@ def _spins(g, params, lines):
         pass
 
 
+def _prints(g, params, lines):
+    print("planted: a check that prints")
+    sys.stdout.flush()
+    os.write(1, b"planted: a check that writes to standard output itself\n")
+    return [1.0 if not sys.stdin.read() and not os.read(0, 1) else 0.0]
+
+
 def plant_checks():
     """The planted object checks, known by name: here, and in the process a check runs in (guarded.call `first`)."""
     from runner import objects
-    objects.CHECKS.update(selftest_undecided=_undecided, selftest_fails=_fails, selftest_spins=_spins)
+    objects.CHECKS.update(selftest_undecided=_undecided, selftest_fails=_fails, selftest_spins=_spins, selftest_prints=_prints)
 
 
 def part_objects(res):
-    """verify.settle_rows on planted answers of entries with an object check. The last plant, BW, is BT where no process can
-    be forked, as on Windows: there the check once ran in the run itself, which then never ended."""
+    """verify.settle_rows on planted answers of entries with an object check. The plants BO and BW run where no process can be forked,
+    as on Windows. BW is BT there: the check once ran in the run itself, which then never ended."""
     from runner import guarded, objects
     b = verify.Built()
     checks, limits, fork = dict(objects.CHECKS), dict(guarded.call.__kwdefaults__), guarded.FORK
@@ -501,7 +509,7 @@ def part_objects(res):
     guarded.call.__kwdefaults__.update(cpu=2, first=(plant_checks,))
     try:
         for plant in object_plants():
-            guarded.FORK = fork and plant[0] != "BW"
+            guarded.FORK = fork and plant[0] not in ("BO", "BW")
             _object_plant(res, b, *plant)
     finally:
         guarded.FORK = fork
