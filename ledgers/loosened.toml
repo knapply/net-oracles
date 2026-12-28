@@ -5138,14 +5138,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The draws of small_world_sigma and small_world_omega are computed in processes started afresh, not forked, and the processors are counted on every system: on macOS and Windows the script failed at the affinity call and gave no value at all. A draw depends on its seed alone, so the values are those of one process, which a test holds."
-items = [
-  "harness/oracles/rewiring_networkx_oracle.py: the file: does b56c7411871e -> 4ca9c8313540",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "more"
 why = "Two places let something new through. The runs of a division are followed further on small networks (2,000,000 over nodes times edges, 400 at least), so the key that takes the distance between two runs as its size has one on more networks; its cause still finds both sides among the runs that it lists. And the trace of a published count accepts a unit that differs without a pair, where its `against` says that the side's own words refuse it: a side alone in its cell has no pair to name. Planted in fuzz/tests/test_computed_causes.py and scripts/tests/test_agreement.py."
 items = [
@@ -5282,6 +5274,14 @@ items = [
   "fuzz/causes.py: _spectrum_of(): does ffa3d647c7cc -> 56ed23fb27a4",
   "fuzz/causes.py: plane_of_a_complex_pair(): does 30d66be1e300 -> 34fbc6a8b346",
   "runner/eigen_space.py: _space_of_parts(): does d6b100475089 -> 3747f8b378d8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The draws of small_world_sigma and small_world_omega are computed in processes started afresh, not forked, and the processors are counted on every system: on macOS and Windows the script failed at the affinity call and gave no value at all. A draw depends on its seed alone, so the values are those of one process, which a test holds. The function such a process gets stands in a module of its own, harness/oracles/seeded_draw.py: a process imports it by name, and a script loaded by the adapter has none that it could import, so it started process after process without an end. The draws and their order are the same."
+items = [
+  "harness/oracles/rewiring_networkx_oracle.py: the file: does b56c7411871e -> 6463e717d192",
 ]
 
 [[loosened]]
