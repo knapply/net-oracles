@@ -97,6 +97,10 @@ def load_candidate(d):
         c = tomllib.load(f)
     if int(c.get("protocol", 0)) != 1:
         sys.exit(f"{d}: candidate.toml must say protocol = 1")
+    if any(w in str(x) for x in c.get("cmd", []) for w in ("{python}", "{dir}")):
+        sys.exit(f"{d}: candidate.toml was made for judging: its cmd holds {{python}} or {{dir}}, which only `python3 -m runner verify` fills in. "
+                 "Timing is another protocol and needs a program of its own (bench/PROTOCOL.md, bench/example_candidate; "
+                 "runner/JUDGE_YOUR_LIBRARY.md section 6 sets the two beside each other)")
     entries = {}
     if os.path.exists(os.path.join(d, "entries.toml")):
         with open(os.path.join(d, "entries.toml"), "rb") as f:

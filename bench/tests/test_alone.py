@@ -344,6 +344,16 @@ class OneProtocol(unittest.TestCase):
 
 
 class Paths(unittest.TestCase):
+    def test_a_candidate_made_for_judging_is_told_so(self):
+        for cmd in (["{python}", "-m", "x"], ["python3", "{dir}/adapter.py"]):
+            with tempfile.TemporaryDirectory() as d:
+                with open(os.path.join(d, "candidate.toml"), "w") as f:
+                    f.write(f'name = "x"\nprotocol = 1\ncmd = {json.dumps(cmd)}\n')
+                with self.assertRaises(SystemExit) as e:
+                    rounds.load_candidate(d)
+                self.assertIn("made for judging", str(e.exception))
+        self.assertEqual(rounds.load_candidate(os.path.join(BENCH, "example_candidate"))["name"], "example-candidate")
+
     @unittest.skipUnless(LINUX, "needs /proc")
     def test_a_candidate_finds_the_graph_when_the_cache_is_given_relative_to_here(self):
         with tempfile.TemporaryDirectory() as d:
