@@ -909,7 +909,7 @@
   "eigenvector_sna/sna/C11": [["59b7c4c440c6","sna","definition"],["152ee313d9f5","sna","definition"],["5d342816ab11","sna","definition"]],
   "eigenvector_sna/sna/C35": [["2a60ca0b794c","sna","definition"],["e932d5349401","sna","definition"],["a8dd89db13d0","sna","definition"]],
   "eigenvector_undirected/*/C53": [["e2b6f896b09a","graphtool","igraph"],["6c0b6c015bdb","graphtool","igraph"],["f361c15ea20e","graphtool","igraph"]],
-  "eigenvector_weighted/*/C62": [["5749ba2a75a5","definition","igraph"]],
+  "eigenvector_weighted/*/C62": [["5749ba2a75a5","igraph","pyigraph"]],
   "eigenvector_weighted/igraph/O15": [["79e409146320","igraph","definition"],["39378af7f862","igraph","definition"],["188f1b284880","igraph","definition"]],
   "eigenvector_weighted/igraph/O61": [["4eceec59fad5","igraph","graphtool"],["79e409146320","igraph","graphtool"],["5ac7ec3528a0","igraph","graphtool"]],
   "eigenvector_weighted/networkit/H22": [["27de5ff7afac","networkit","definition"],["3dfce7469d11","networkit","definition"],["f8a5f4907e9a","networkit","pyigraph"]],
