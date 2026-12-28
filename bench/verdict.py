@@ -56,6 +56,11 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   one CPU (`not-pinned` otherwise). In mode `all` a ratio is given only between tools that each used more than one
   core, MORE_THAN_ONE, with both figures beside it; a tool that used one has its ratio in mode `one`.
 
+- alone: every other subject is stopped while one is timed; one that could run all the same is `not-alone`, and records of
+  this protocol (PROTOCOL) that do not say it are too.
+- rest: a subject that went on using CPU for the whole second after an answer that the runner waits is `not-at-rest`: it works off the clock.
+- pages: `paged` where most of the timed requests had to wait for a page from a disk: memory was short, or the page cache had been emptied.
+
 Replicates (`join_replicates`): a tool's cell is clean only when every replicate job that was planned finished it
 without a flag. Else the worst flag is shown with its count (`over-budget in 2 of 3`), and unless that is one
 of SOFT (the machine was busy, the clock too coarse) the tool gets no ratio at all, in no replicate.
@@ -87,6 +92,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+PROTOCOL = "bench-cell/2"  # the way of measuring of this version (rounds.py SCHEMA); records of an earlier one are shown, never mixed with it
+SETTLE_FAILED = 9.0     # rounds.py
 MIN_SAMPLES = 7
 BAND = 0.10
 CLOCK_ABS = 0.003       # seconds of a request a subject's clock may leave out
@@ -143,9 +150,9 @@ def mode_of(rec):
 
 
 def read_all(paths):
-    """({(job, mode): job record}, cells, refused records) of record files (plain or .gz)."""
+    """({(job, mode): job record}, cells, refused records) of record files (plain or .gz), all made by one way of measuring."""
     import gzip
-    jobs, cells, refused = {}, [], []
+    jobs, cells, refused, made = {}, [], [], set()
     known = json.load(open(REFERENCES)) if os.path.exists(REFERENCES) else {}
     for p in paths:
         with (gzip.open(p, "rt") if str(p).endswith(".gz") else open(p)) as f:
@@ -153,6 +160,7 @@ def read_all(paths):
                 if not ln.strip():
                     continue
                 d = json.loads(ln)
+                made.add(d.get("schema"))
                 if d.get("kind") == "job":
                     jobs[(d["job"], mode_of(d))] = d
                 elif d.get("kind") == "cell":
@@ -163,6 +171,8 @@ def read_all(paths):
                     cells.append(d)
                 elif d.get("kind") == "refused":
                     refused.append(d)
+    if len(made) > 1:
+        raise ValueError(f"records of different protocols are never put together: {', '.join(sorted(map(str, made)))} in {', '.join(map(str, paths))}")
     return jobs, cells, refused
 
 
@@ -225,9 +235,19 @@ def ran_on(cell):
 
 
 def memory_hidden(cell):
-    """Whether the timed calls took much more memory than the one call it was measured on (`rounds_mb`, `call_mb`)."""
+    """Why the memory of a cell is no figure, or "": the timed calls took much more than the one call it was measured on
+    (`rounds_mb`, `call_mb`), or processes of the tool held or touched as much more where no sample could see it (`unseen_mb`)."""
     m = cell.get("memory") or {}
-    return m.get("rounds_mb") is not None and m.get("call_mb") is not None and m["rounds_mb"] > LATER_FACTOR * m["call_mb"] + LATER_MB
+    if m.get("call_mb") is None:
+        return ""
+    if m.get("unmarked"):
+        return "it set back the kernel's mark of its own peak"
+    most = LATER_FACTOR * m["call_mb"] + LATER_MB
+    if (m.get("rounds_mb") or 0) > most:
+        return f"its timed calls took up to {m['rounds_mb']:.0f} MB, the measured one {m['call_mb']:.0f}"
+    if m["call_mb"] + (m.get("unseen_mb") or 0) > most:
+        return f"processes that came and went may have held {m['unseen_mb']:.0f} MB more than was seen"
+    return ""
 
 
 def memory_of(cell):
@@ -372,6 +392,13 @@ def timing_flags(cell, job=None, meas=None):
     alone, each = cell.get("single"), median(o) if o else None
     if alone is not None and (alone > SINGLE_ANY * each or (alone > SINGLE_FACTOR * each and alone - each > SINGLE_ABS)):
         flags.append(f"batch-short (a call alone takes {alone / each:.3g} times a call of the batch)")
+    if cell.get("schema") == PROTOCOL and (cell.get("alone") or {}).get("awake") != 0:
+        n = (cell.get("alone") or {}).get("awake")
+        flags.append(f"not-alone ({n or 'an unknown number of'} processes of other subjects could run during its timed requests)")
+    if (cell.get("settle") or 0) >= SETTLE_FAILED:
+        flags.append("not-at-rest (it still used CPU time a second after an answer)")
+    if statistics.median(cell.get("faults") or [0]) > 0:
+        flags.append(f"paged (its timed requests waited for pages from a disk: {statistics.median(cell['faults']):g} in the median)")
     if cell.get("left_group"):
         flags.append(f"left-group ({cell['left_group']} of its processes left its process group: their memory is in no figure)")
     late = late_times(cell)
@@ -605,11 +632,11 @@ def job_band(pairs):
 
 # What may be wrong with a cell, the worst first. After any of HARD in any replicate the tool gets no ratio: the
 # answer, the clock or the run cannot be trusted, and the replicates without it are not better ones but lucky
-# ones. After SOFT the replicates that are clean still give a ratio, and the page says how many are not.
+# ones. After SOFT, which says something of the machine at that time, the replicates that are clean still give a ratio, and the page says how many are not.
 HARD = ["unequal-work", "digest-disagrees", "wrong-graph", "kept-answer", "work-unproven", "refused", "error", "not-installed", "unsupported", "over-budget",
         "no-record", "rounds-unchecked", "batch-short", "late-work", "clock-fast", "time-outside-clock", "clock-short", "unseen-unchecked", "left-group", "not-pinned", "not-one-thread", "threads-exceed",
-        "few-samples", "conversion-in-call"]
-SOFT = ["clock-resolution", "busy-machine", "cores-unmeasured"]
+        "few-samples", "not-at-rest", "conversion-in-call"]
+SOFT = ["clock-resolution", "busy-machine", "not-alone", "paged", "cores-unmeasured"]
 
 
 def group_of(job):
@@ -737,7 +764,7 @@ def analyse(jobs, cells, meas, refused=()):
                        "reference_threads": ref.get("threads") if ref else None, "reference_cores": cpu_cores(ref) if ref else None,
                        "reference_ran_on": ran_on(ref) if ref else None, "ratio": None, "lo": None, "hi": None, "verdict": "",
                        "band": band[(job, mode)], "foreign_cores": busy, "peak_mb": mem.get("above_preload_mb"),
-                       "baseline_mb": mem.get("preload_mb"), "planned": together["planned"], "finished": together["finished"],
+                       "baseline_mb": mem.get("preload_mb"), "memory_note": memory_hidden(c) if c["status"] == "ok" else "", "planned": together["planned"], "finished": together["finished"],
                        "clean": len(together["clean"]), "replicate_flag": together["flag"], "call_overhead": False,
                        "without_kept": median(c["rebuilt"]["without"]) / median(c["rebuilt"]["with"]) if c["status"] == "ok" and c.get("rebuilt") else None,
                        "call_mb": mem.get("call_mb"), "first_seconds": first_call(c), "start_seconds": (c.get("first") or {}).get("start"),
@@ -850,11 +877,21 @@ def cores_text(rows):
 
 
 def memory_text(rows):
-    """The baseline and the peak above it, two table cells; a peak the method does not resolve is marked, not given."""
-    if not rows:
-        return " | "
-    base, peak = (median([r[k] for r in rows if r.get(k) is not None]) for k in ("baseline_mb", "peak_mb"))
-    return f"{base:.0f} | " + (f"under {MEMORY_RESOLVES:g} (not resolved)" if peak < MEMORY_RESOLVES else fnum(peak, 4 if peak >= 100 else 3))
+    """The baseline and the peak above it, two table cells: the median of the replicates and, of more than one, the smallest and the
+    largest; a peak the method does not resolve is marked, not given, and one that is no figure has the reason in its place."""
+    have = [r for r in rows if r.get("peak_mb") is not None]
+    why = sorted({r["memory_note"] for r in rows if r.get("memory_note")})
+    if not have:
+        return " | " + (f"no figure: {'; '.join(why)}" if why else "")
+
+    def say(xs, one):
+        return one(median(xs)) + (f" ({one(min(xs))} to {one(max(xs))})" if len(xs) > 1 else "")
+
+    def mb(x):
+        return f"under {MEMORY_RESOLVES:g}" if x < MEMORY_RESOLVES else fnum(x, 4 if x >= 100 else 3)
+    peaks = [r["peak_mb"] for r in have]
+    peak = f"under {MEMORY_RESOLVES:g} (not resolved)" if max(peaks) < MEMORY_RESOLVES else say(peaks, mb)
+    return say([r["baseline_mb"] for r in have], "{:.0f}".format) + " | " + peak + (f" (from {len(have)} of {len(rows)} replicates: {'; '.join(why)})" if why else "")
 
 
 def named(rows):
@@ -970,8 +1007,8 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
           f"are compared. *Mostly call overhead*: the call of the reference takes under {1000 * OVERHEAD_S:g} ms, so the ratio compares what it costs to call the "
           "tools and hand over the answer more than how they compute it; it is in no summary. Baseline MB: the resident memory of the tool's processes before the graph was read, "
           "after every call had been made on a small graph: interpreter, libraries, compiled code, and any pool a tool takes on a first call and keeps. "
-          "Peak MB above it: at the peak during one call; the medians of the replicates. The two belong together, a pool in the first is missing in the second, and no memory ratio is given. "
-          f"Under {MEMORY_RESOLVES:g} MB the method resolves nothing. First call s: the wall time of the first call on the graph with "
+          "Peak MB above it: at the peak during one call. Both are the median of the replicates, with the smallest and the largest of them in brackets: each replicate measures one call on its own machine, so that range is the spread of the figure and no standard error. The two belong together, a pool in the first is missing in the second, and no memory ratio is given. "
+          f"Under {MEMORY_RESOLVES:g} MB the method resolves nothing. *No figure*: the kernel's counts leave room for much more than was seen, for the reason beside it. First call s: the wall time of the first call on the graph with "
           "nothing kept from earlier calls. A tool that converts the graph on its first call (graphblas) or reads it in every process "
           "(gapbs) shows that cost here and not in Median s: a user pays it once per graph, or in every process.", ""]
     if not any(r.get("peak_mb") is not None for r in rows):
@@ -979,6 +1016,10 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
               "adapters made later, so the figures were largely those imports (`bench/results/hosted-changes.json`).", ""]
     if not any(r.get("first_seconds") is not None for r in rows):
         L += ["**The first call is not in these records** in a form that can be shown: what an earlier measure had kept was not dropped before it.", ""]
+    if {c.get("schema") for c in cells} - {PROTOCOL}:
+        L += ["**These records were made under an earlier protocol** (`bench-cell/1`; the present one is `" + PROTOCOL + "`): all tools stayed alive on one CPU between their turns, so "
+              "what one did between its calls could fall on another's time, up to the load limit of a quarter of a core, and a tool was held to its CPU by a mask that it could have lifted. None of these "
+              "tools used more than one core there, by the CPU clock. No record of the present protocol is put beside them: the next full run replaces them all (`bench/PROTOCOL.md`, *What a full run leaves*).", ""]
     if not any("unseen" in c for c in cells):
         L += ["**These records do not show that every timed answer was worked out**: they were made before the runner asked each tool for a first call on a graph "
               "it had not seen (`bench/PROTOCOL.md`, *An answer has to be worked out*).", ""]
@@ -1067,7 +1108,7 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
             # the times of the clean replicates; of all that finished where there is none
             timed = [r for r in timed if not r["flags"]] or timed
             med = [r["median_seconds"] for r in timed]
-            mem = [r for r in rs if r.get("peak_mb") is not None and r["status"] == "ok"]
+            mem = [r for r in rs if r["status"] == "ok"]
             flag, rt, iv = rs[0]["replicate_flag"], "", ""
             own, v = "", rs[0]["joint_verdict"]
             if ok and rs[0]["joint_ratio"] is not None:

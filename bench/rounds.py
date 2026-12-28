@@ -24,8 +24,13 @@ an answer for (unseen_calls), and for the digest of up to BLANK answers that too
 says of itself: an adapter's own clock is taken in place of the runner's only where measures.yaml `kernel_programs` names it.
 
 Thread modes. `--threads 1` is mode `one`: every subject is offered one thread and its process is
-held to one CPU by its affinity mask, set before it runs any code and read back after the rounds.
+held to one CPU by its affinity mask, set before it runs any code, fixed by a filter of the kernel from then on (hold.py;
+`hold` in the job record: "filter", or "mask" where there is none) and read back after the rounds.
 `--threads 0` is mode `all`: every CPU offered. Subjects are compared within one mode only.
+
+One at a time. While a subject has a request, every process of all the others is stopped (session.py, `Session.on`): no work a
+subject does between its calls falls on another's. `alone` in the record: how many subjects were stopped, and how many of their
+processes were found able to run after a timed request. `faults`: the pages each timed request had to wait for from a disk.
 
 Machine load. Before the subjects of a graph start, the machine must be quiet: at most `--load-limit`
 cores busy over one second (session.machine_load), waited for up to `--quiet-wait` seconds. A graph
@@ -61,14 +66,15 @@ import common  # noqa: E402
 import graphs as G  # noqa: E402
 import reference as REF  # noqa: E402
 import run as R  # noqa: E402
+import hold as H  # noqa: E402
 from session import Session, adopt_orphans, graph_proof, load_record, quiet_gate, scrubbed_env, thread_env  # noqa: E402
 
-SCHEMA = "bench-cell/1"
+SCHEMA = "bench-cell/2"  # the way of measuring, too: records of two are never put together (verdict.py read_all, published.py)
 BATCH_S = 0.05     # a call shorter than this is repeated within one request to about this long
 BATCH_MAX = 10000  # repeats per request at most
 LOAD_LIMIT = 0.25  # cores busy with other work above which a machine, or a cell, is busy
-EXIT_REFUSED = 3
-SETTLE_FAILED = 9.0  # recorded as the settle time of a subject that kept using CPU after its answer for the whole wait   # a graph was refused: busy machine, or an input that is not the pinned one
+EXIT_REFUSED = 3  # a graph was refused: busy machine, or an input that is not the pinned one
+SETTLE_FAILED = 9.0  # recorded as the settle time of a subject that kept using CPU after its answer for the whole wait
 CONTROL_PREFERENCE = ["pyigraph", "networkx", "igraph", "networkit"]
 
 
@@ -98,7 +104,8 @@ def load_candidate(d):
 
 
 class Subject:
-    def __init__(self, name, adapter, role, cmd, env, cwd=None, limits_as=None, limits=None, entries=None, work=None, cpus=None, program=False, other_forms=False):
+    def __init__(self, name, adapter, role, cmd, env, cwd=None, limits_as=None, limits=None, entries=None, work=None, cpus=None, program=False, other_forms=False, fixed=False):
+        self.fixed = fixed  # whether the kernel refuses to change the CPUs it is held to (hold.py)
         self.other_forms = other_forms  # its adapter may build another form of the graph before the clock (measures.yaml `other_forms`)
         self.program = program  # an adapter that starts another program for each call (measures.yaml `kernel_programs`)
         self.name, self.adapter, self.role, self.cmd, self.env, self.cwd = name, adapter, role, cmd, env, cwd
@@ -154,7 +161,7 @@ class Subject:
         """Start the session and load `path`; returns False (with self.failure) when it cannot."""
         self.stop()
         self.failure = None
-        self.s = Session(self.cmd, env=self.env, cwd=self.cwd, cpus=self.cpus)
+        self.s = Session(self.cmd, env=self.env, cwd=self.cwd, cpus=self.cpus, fixed=self.fixed)
         h, _, _ = self.s.request({"op": "hello", "protocol": 1}, 300)
         if not h or not h.get("ok"):
             self.failure = ("not-installed" if h and "ModuleNotFound" in str(h.get("note", "")) else "error",
@@ -221,7 +228,7 @@ class Subject:
     def memory(self, mid, base, peak, method):
         """The memory part of the record of the watched call just made."""
         return cell_memory(self.preload_mb, base, peak, self.s.watch_procs, method, self.primed, self.s.kernel_seen,
-                           self.s.kernel == "child", self.image_mb.get(mid))
+                           self.s.kernel == "child", self.image_mb.get(mid), self.s.unseen_mb) | ({"unmarked": True} if self.s.unmarked else {})
 
     def answer(self, handle, budget):
         """The digest of a kept answer, computed by the subject after its clock has stopped."""
@@ -515,11 +522,11 @@ def blank_fetches(subj, cell, mid, path, a):
     return out
 
 
-def cell_memory(preload, base, peak, procs, method, primed=False, seen=True, child=False, image=None):
+def cell_memory(preload, base, peak, procs, method, primed=False, seen=True, child=False, image=None, unseen=0.0):
     """The memory part of a cell record (MB): `preload` before the graph was read, `base` before the
     call (graph loaded), `peak` during it. A kernel that is a process of its own (`child`) reads the graph
     itself: its figure is what the call added, less the `image` it holds on the priming graph; the wrapper's
-    own memory is not the tool's. Without a sample of that process, or without its image, there is no figure."""
+    own memory is not the tool's. `unseen`: what the group may have held beyond `peak` (session.py _unseen). Without a sample of that process, or without its image, there is no figure."""
     if preload is None or base is None:
         return None
     peak = max(peak or 0.0, base)
@@ -529,8 +536,18 @@ def cell_memory(preload, base, peak, procs, method, primed=False, seen=True, chi
         m["image_mb"] = round(image, 1)
     if not m["kernel_seen"]:
         return m
+    m["unseen_mb"] = round(unseen, 1)
     call = max(peak - base - (image if child else 0.0), 0.0)
     return m | {"peak_mb": round(peak, 1), "above_preload_mb": round(call if child else max(peak - preload, 0.0), 1), "call_mb": round(call, 1)}
+
+
+def hold_of(a):
+    """What keeps the subjects on their CPUs: "filter" (hold.py), "mask" (the mask alone) or None (they are held to none)."""
+    if not pin_cpus(a):
+        return None
+    if a.hold == "filter" and not H.available():
+        sys.exit("--hold filter: this kernel does not let a process give up the changing of its mask")
+    return "mask" if a.hold == "mask" or not H.available() else "filter"
 
 
 def plan_subjects(a, adapters, meas):
@@ -539,21 +556,21 @@ def plan_subjects(a, adapters, meas):
     if missing:
         sys.exit("no adapter for: " + ", ".join(missing))
     subjects = []
-    cpus = pin_cpus(a)
+    cpus, fixed = pin_cpus(a), hold_of(a) == "filter"
     for t in tools:
         cmd = R.command(t, adapters[t]) + ["--session"]
-        subjects.append(Subject(t, t, "tool", cmd, thread_env(a.threads), cpus=cpus, program=t in (meas.get("kernel_programs") or {}),
+        subjects.append(Subject(t, t, "tool", cmd, thread_env(a.threads), cpus=cpus, fixed=fixed, program=t in (meas.get("kernel_programs") or {}),
                                 other_forms=t in (meas.get("other_forms") or {})))
     aa = a.aa if a.aa is not None else next((t for t in CONTROL_PREFERENCE if t in tools), "")
     if aa:
         if aa not in tools:
             sys.exit(f"--aa {aa}: not among the tools")
         subjects.append(Subject(aa + "~aa", aa, "control", R.command(aa, adapters[aa]) + ["--session"], thread_env(a.threads), limits_as=aa,
-                                cpus=cpus, program=aa in (meas.get("kernel_programs") or {}), other_forms=aa in (meas.get("other_forms") or {})))
+                                cpus=cpus, fixed=fixed, program=aa in (meas.get("kernel_programs") or {}), other_forms=aa in (meas.get("other_forms") or {})))
     for d in a.candidate:
         c = load_candidate(d)
         subjects.append(Subject(c["name"], c["name"], "candidate", c["cmd"], scrubbed_env(a.threads), cwd=c["dir"],
-                                limits=c["limits"], entries=c["entries"], work=c["work"], cpus=cpus))
+                                limits=c["limits"], entries=c["entries"], work=c["work"], cpus=cpus, fixed=fixed))
     return subjects, aa
 
 
@@ -585,6 +602,8 @@ def main():
     ap.add_argument("--threads", type=int, default=0, help="threads offered to every subject (0 = every CPU offered: mode all; "
                                                            "1: mode one, each subject held to one CPU)")
     ap.add_argument("--no-pin", action="store_true", help="mode one: do not hold the subjects to one CPU by affinity")
+    ap.add_argument("--hold", choices=["best", "filter", "mask"], default="best", help="mode one: what keeps a subject on its CPU: a filter in the kernel "
+                                                                                     "(hold.py), or its mask alone, which it can lift (default: the filter where there is one)")
     ap.add_argument("--load-limit", type=float, default=LOAD_LIMIT, help="cores busy with other work above which the machine is busy")
     ap.add_argument("--quiet-wait", type=float, default=120, help="seconds to wait for a quiet machine before a graph is refused")
     ap.add_argument("--allow-busy", action="store_true", help="time on a busy machine all the same (the load is recorded; "
@@ -601,6 +620,7 @@ def main():
     ap.add_argument("--job", default="", help="job label written to every record (e.g. g12/r1)")
     ap.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", ""))
     a = ap.parse_args()
+    a.cache = os.path.abspath(a.cache)  # a candidate runs in its own directory and is given paths in this one
 
     meas, gr = R.load_yaml("measures.yaml"), R.load_yaml("graphs.yaml")
     adapters = R.discover(a.adapters_dir)
@@ -632,7 +652,7 @@ def main():
     out = open(a.out, "a")
     print(json.dumps({"schema": SCHEMA, "kind": "job", "job": job, "mode": mode, "run": a.run_id, "planned": [x for x in a.planned.split(",") if x], "commit": commit_of(), "environment": env, "rounds": a.rounds,
                       "aa": aa, "budget": a.budget, "threads_offered": a.threads or len(os.sched_getaffinity(0)),
-                      "pinned_cpus": sorted(pinned) if pinned else None, "load_limit": a.load_limit, "batch_s": BATCH_S,
+                      "pinned_cpus": sorted(pinned) if pinned else None, "hold": hold_of(a), "load_limit": a.load_limit, "batch_s": BATCH_S,
                       "subjects": [s.name for s in subjects]}), file=out, flush=True)
     print(f"job {job} mode {mode}: {len(subjects)} subjects, {len(names)} graphs, {len(ids)} measures, {a.rounds} rounds, "
           f"A/A {aa or 'none'}" + (f", subjects held to CPU {sorted(pinned)}" if pinned else ""), flush=True)
@@ -813,7 +833,7 @@ def main():
                         peak, method = subj.s.memory_peak()
                         mem = subj.memory(mid, mem_base, peak, method)
                 warm[subj.name] = {"digest": dg, "reps": reps, "threads": ans.get("threads"), "inner": [], "outer": [], "cpu": [],
-                                   "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem, "answers": 0, "others": [], "collect": [], "fetch": [], "ready": made}
+                                   "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem, "answers": 0, "others": [], "awake": 0, "faults": [], "collect": [], "fetch": [], "ready": made}
             # rounds, rotated order
             for r in range(a.rounds):
                 k = len(parts)
@@ -831,7 +851,8 @@ def main():
                     if took is not None:
                         w["collect"].append(took)
                     ans, outer, cpu = subj.s.request(req, a.budget * w["reps"])
-                    foreign = subj.s.foreign
+                    foreign, faults, ended = subj.s.foreign, subj.s.major, subj.s.ended_mb  # before the next request
+                    w["awake"] = max(w["awake"], subj.s.others_awake())
                     if ans and ans.get("status") == "ok" and ans.get("handle") is not None:
                         check_answer(w, subj.answer(ans["handle"], a.budget))
                         w["fetch"].append(subj.fetch_s)
@@ -853,6 +874,8 @@ def main():
                     w["cpu"].append(cpu / w["reps"])
                     w["foreign"].append(None if foreign is None else foreign / w["reps"])
                     w["order"].append(pos)
+                    w["faults"].append(faults)
+                    w["ended"] = max(w.get("ended", 0.0), ended / w["reps"])
             copies = None if prime is None else Copies(at["path"], a.cache, at["proof"]["n"], ((references.get(mid) or {}).get("census") or {}).get("census"))
             for subj in parts:
                 w = warm.get(subj.name)
@@ -860,8 +883,9 @@ def main():
                     continue
                 mem = w["memory"]
                 if mem and "call_mb" in mem and mem["method"] == "hwm+sampled" and subj.s and not subj.s.dead:
-                    # the kernel's mark still stands from the warm-up call: what the timed calls took more than it
-                    mem["rounds_mb"] = round(max((subj.s.peak_mb() or 0.0) - mem["base_mb"], 0.0), 1)
+                    # the kernel's marks still stand from the warm-up call: what the timed calls took more than it, in any process
+                    # of the group; and what those of them touched that ended in one call
+                    mem["rounds_mb"] = round(max(subj.s.marks_mb() - mem["base_mb"], w.get("ended", 0.0), 0.0), 1)
                 extra = after_rounds(subj, w, f"{gname}/{mid}", mid, a) if subj.s and not subj.s.dead and "fail" not in w and len(w["inner"]) == a.rounds else {}
                 allowed = subj.s.allowed_cpus() if subj.s and not subj.s.dead else None
                 if copies and subj.s and not subj.s.dead and "fail" not in w and len(w["inner"]) == a.rounds:
@@ -881,7 +905,7 @@ def main():
                     status, note = "error", f"{len(w['inner'])} of {a.rounds} samples"
                 record(subj, status, samples=[round(x, 9) for x in w["inner"]], outer=[round(x, 9) for x in w["outer"]],
                        cpu=[round(x, 6) for x in w["cpu"]], foreign=[None if x is None else round(x, 6) for x in w["foreign"]],
-                       order=w["order"], threads=w["threads"], repeats=w["reps"],
+                       order=w["order"], alone={"others": len(parts) - 1, "awake": w["awake"]}, faults=w["faults"], threads=w["threads"], repeats=w["reps"],
                        batched=w["reps"] > 1, warmup=[round(x, 9) for x in w["warm"]], first={"seconds": round(w["warm"][1], 9),
                        "fresh": bool(subj.hello.get("forget")) or subj.s.kernel == "child", "start": subj.start_s.get(mid)}, digest=w["digest"],
                        cpus_allowed=len(allowed) if allowed else None, memory=mem, settle=round(w.get("settle", 0.0), 3),

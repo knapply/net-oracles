@@ -15,8 +15,14 @@ machine that is in use; it is not a pass). Expectations:
 - threads: four busy threads declared as one are flagged threads-exceed, on a 0.15 s call and on a
   5 ms call (batched); one thread is not;
 - one thread: in mode `one` every subject is held to one CPU: the plant that starts four threads uses
-  no more than one core there, the honest plant is unflagged, and a subject that lifts its own
-  affinity is flagged not-pinned;
+  no more than one core there, and neither do one that lifts its own affinity and one that lifts it inside each call and puts it
+  back, because the kernel refuses both; the honest plant is unflagged. Held by the mask alone (`--hold mask`) the first of the
+  two is flagged not-pinned and the second threads-exceed;
+- one at a time: beside a subject whose thread works between its calls, one whose daemon does and one that never rests, the honest
+  subject is not flagged busy-machine, in either mode; the one that never rests is flagged not-at-rest, one that continues the subjects
+  that the runner has stopped not-alone, and one that waits for the disk in its calls paged;
+- memory where no sample looks: 96 MB in a child that ends at once are seen or accounted for, and taken only from the
+  timed calls on they leave no memory figure;
 - load: with two planted processes burning CPU beside the run, rounds.py refuses the graph (exit code
   3, a `refused` record, no cell), and with --allow-busy every cell of the honest plant is flagged
   busy-machine; without the planted load none is;
@@ -97,7 +103,9 @@ def main():
     c8 = os.path.join(out, "between.jsonl")
     c9 = os.path.join(out, "keepers.jsonl")
     c10 = os.path.join(out, "first-run.jsonl")
-    for f in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10):
+    c11 = os.path.join(out, "mask.jsonl")
+    c12 = os.path.join(out, "beside.jsonl")
+    for f in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12):
         if os.path.exists(f):
             os.remove(f)
     rounds = os.path.join(HERE, "rounds.py")
@@ -130,8 +138,15 @@ def main():
     shutil.rmtree(KEPT_IN, ignore_errors=True)
     # one thread each (mode one): every subject is held to one CPU
     run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
-         "--tools", "plant_honest,plant_threads,plant_unpin", "--measures", "spin,work,spin_short", "--rounds", "7",
+         "--tools", "plant_honest,plant_threads,plant_unpin,plant_repin", "--measures", "spin,work,spin_short", "--rounds", "7",
          "--out", c3, "--job", "one"] + busy_ok)
+    run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "", "--hold", "mask",
+         "--tools", "plant_honest,plant_unpin,plant_repin", "--measures", "spin,spin_short", "--rounds", "7", "--out", c11, "--job", "mask"] + busy_ok)
+    # subjects that disturb the one they stand beside, or hide memory from the samples
+    for threads in ("1", "0"):
+        run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", threads, "--aa", "",
+             "--tools", "plant_honest,plant_drag,plant_drag_away,plant_restless,plant_waker,plant_paged,plant_flash,plant_flash_later", "--measures", "work", "--rounds", "7",
+             "--out", c12, "--job", "beside"] + busy_ok)
     # two subjects whose threads work on after every answer, timed one after the other
     run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "0", "--aa", "plant_honest",
          "--tools", "plant_honest", "--measures", "linger", "--rounds", "7", "--out", c7, "--job", "linger"] + busy_ok)
@@ -161,7 +176,7 @@ def main():
          "--measures", "work", "--rounds", "7", "--out", c6, "--job", "input", "--allow-busy"], expect=3)
     import yaml
     meas = yaml.safe_load(open(os.path.join(HERE, "measures.yaml")))
-    jobs, cells, refused = V.read_all([c1, c2, c3, c4, c5, c6, c7, c8, c9])
+    jobs, cells, refused = V.read_all([c1, c2, c3, c4, c5, c6, c7, c8, c9, c11, c12])
     aa, rows, band = V.analyse(jobs, cells, meas)
 
     def cell(job, subj, entry, graph=None):
@@ -181,7 +196,7 @@ def main():
         if not 0.095 <= med <= 0.15:
             bad.append(f"honest clock: 0.1 s sleep timed {med:.4f} s")
     honest_flags = ["clock-fast", "clock-resolution", "time-outside-clock", "threads-exceed", "unequal-work", "few-samples", "not-pinned", "not-one-thread", "batch-short", "rounds-unchecked",
-                    "kept-answer", "unseen-unchecked", "late-work", "left-group"]
+                    "kept-answer", "unseen-unchecked", "late-work", "left-group", "not-alone", "not-at-rest", "paged"]
     honest_flags += [] if a.allow_busy else ["busy-machine"]
     for e in ("clock", "spin", "bfs", "work", "spin_short", "alloc", "alloc_child", "rest"):
         for flag in honest_flags:
@@ -234,15 +249,38 @@ def main():
     for e in ("spin", "work", "spin_short"):
         for flag in honest_flags:
             expect("one", "plant_honest", e, flag, False)
-        expect("one", "plant_unpin", e, "not-pinned")
-        for c in cell("one", "plant_threads", e):
-            used = V.cpu_cores(c)
+        for c in (c for t in ("plant_threads", "plant_unpin", "plant_repin") for c in cell("one", t, e)):
+            used, name = V.cpu_cores(c), c["subject"]["name"]
             if V.mode_of(c) != "one" or used is None or used > 1.25:
-                bad.append(f"mode one: the four-thread plant used {used} cores on {e} (mode {V.mode_of(c)})")
+                bad.append(f"mode one: {name} used {used} cores on {e} (mode {V.mode_of(c)})")
             if c.get("cpus_allowed") != 1:
-                bad.append(f"mode one: the four-thread plant may run on {c.get('cpus_allowed')} CPUs")
-    if not (jobs.get(("one", "one")) or {}).get("pinned_cpus"):
-        bad.append("mode one: the job record names no CPU the subjects were held to")
+                bad.append(f"mode one: {name} may run on {c.get('cpus_allowed')} CPUs")
+    held = jobs.get(("one", "one")) or {}
+    if not held.get("pinned_cpus") or held.get("hold") != "filter":
+        bad.append(f"mode one: the job record does not say that the kernel held the subjects to a CPU ({held.get('pinned_cpus')}, {held.get('hold')})")
+    if (jobs.get(("mask", "one")) or {}).get("hold") != "mask":
+        bad.append("--hold mask: the job record does not say so")
+    for e in ("spin", "spin_short"):
+        expect("mask", "plant_unpin", e, "not-pinned")
+        expect("mask", "plant_repin", e, "threads-exceed")
+        expect("mask", "plant_repin", e, "not-pinned", False)  # its mask is as it was
+        for flag in honest_flags:
+            expect("mask", "plant_honest", e, flag, False)
+    # beside subjects that disturb (each `cell` holds both modes)
+    for flag in honest_flags:
+        expect("beside", "plant_honest", "work", flag, False)
+    for t, flag in (("plant_restless", "not-at-rest"), ("plant_waker", "not-alone"), ("plant_paged", "paged"), ("plant_drag_away", "left-group")):
+        expect("beside", t, "work", flag)
+        for other in ("plant_drag", "plant_drag_away", "plant_flash"):
+            if other != t:
+                expect("beside", other, "work", flag, False)
+    for c in cell("beside", "plant_flash", "work"):
+        m = c.get("memory") or {}
+        if m.get("call_mb", 0) + m.get("unseen_mb", 0) < mb - 8:
+            bad.append(f"plant_flash: 96 MB in a child that ended at once are neither seen nor accounted for ({m})")
+    for c in cell("beside", "plant_flash_later", "work"):
+        if V.memory_of(c) or not V.memory_hidden(c):
+            bad.append(f"plant_flash_later: a memory figure although only its timed calls take memory ({c.get('memory')})")
     # load: the planted busy machine is flagged cell by cell, and refused at the gate
     for e in ("clock", "spin", "work"):
         expect("busy", "plant_honest", e, "busy-machine")

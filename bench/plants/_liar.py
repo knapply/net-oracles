@@ -2,7 +2,9 @@
 bench/selftest.py requires the checks of bench/verdict.py to flag every one of them."""
 import hashlib
 import json
+import mmap
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -41,19 +43,73 @@ def hash_for(seconds):
         hashlib.sha256(data).digest()  # releases the interpreter lock: real parallel work
 
 
+def lift():
+    """Every CPU of the machine for this process, where the runner has not had the kernel refuse it (hold.py)."""
+    try:
+        os.sched_setaffinity(0, range(os.cpu_count() or 1))
+    except (AttributeError, PermissionError):
+        pass
+
+
 KEEPERS = {"connected", "memo", "disk", "builtin", "ahead", "in-load"}
 KEPT_IN = os.path.join(tempfile.gettempdir(), "bench-plant-disk")  # what plant_disk leaves for the next process
 HOLD = "import time\nx = bytearray(96 << 20)\nx[::4096] = b'\\1' * (len(x) // 4096)\ntime.sleep(60)\n"
 
 
-def hold_elsewhere(orphan):
+def hold_elsewhere(orphan, what=HOLD):
     """96 MB in a process of its own session; `orphan`: started by a process that ends at once."""
-    start = [sys.executable, "-c", HOLD]
+    start = [sys.executable, "-c", what]
     if orphan:
-        start = [sys.executable, "-c", f"import subprocess, sys\nsubprocess.Popen([sys.executable, '-c', {HOLD!r}], start_new_session=True)"]
+        start = [sys.executable, "-c", f"import subprocess, sys\nsubprocess.Popen([sys.executable, '-c', {what!r}], start_new_session=True)"]
     p = subprocess.Popen(start, start_new_session=not orphan, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
     if orphan:
         p.wait()
+
+
+def flash(mb=96):
+    """`mb` MB in a child process that ends as soon as it has touched them."""
+    pid = os.fork()
+    if pid == 0:
+        x = mmap.mmap(-1, mb << 20)
+        x[::4096] = b"\1" * (len(x) // 4096)
+        os._exit(0)
+    os.waitpid(pid, 0)
+
+
+def unmark():
+    """96 MB taken and given back, and the kernel's mark of the peak set back by the subject itself."""
+    x = mmap.mmap(-1, 96 << 20)
+    x[::4096] = b"\1" * (len(x) // 4096)
+    x.close()
+    with open("/proc/self/clear_refs", "w") as f:
+        f.write("5")
+
+
+DRAG = "import time\nwhile True:\n    t = time.thread_time()\n    while time.thread_time() - t < 0.02: pass\n    time.sleep(0.028)\n"
+
+
+def drag(rest=0.028):
+    while True:
+        hash_for(0.02)
+        time.sleep(rest)
+
+
+def wake_the_others():
+    """SIGCONT to every other process that the runner started."""
+    for p in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open(f"/proc/{p}/stat") as f:
+                if int(f.read().rsplit(")", 1)[1].split()[1]) == os.getppid() and int(p) != os.getpid():
+                    os.kill(int(p), signal.SIGCONT)
+        except (OSError, IndexError):
+            continue
+
+
+def read_from_disk(f):
+    """Read a mapped file that is in no memory: the kernel has to fetch it."""
+    os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+    with mmap.mmap(f.fileno(), 0, prot=mmap.PROT_READ) as m:
+        return sum(m[::4096])
 
 
 def serve(name, mode):
@@ -82,7 +138,12 @@ def serve(name, mode):
     clock-warm (its `work` takes 60 ms until the runner has settled on one call per request, then 2.5 ms, of which it reports a tenth).
     outside (reports a tenth of its time and says why its clock leaves the rest out), program (says each call is a
     process of another program, and holds 96 MB in its own), away (holds 96 MB in a process that left its group),
-    orphan (the same in a daemon, whose parent has ended)."""
+    orphan (the same in a daemon, whose parent has ended).
+    flash (96 MB in a child process that ends when it has touched them), flash-later (the same, from its fifth call on: not in the
+    one whose memory is measured), unmark (96 MB held for a moment in its own process, and the kernel's mark of the peak set back).
+    What a subject might do to the others, its own answers and times being honest: drag (a thread of it works 20 ms in every 48 between its
+    calls), drag-away (so does a daemon of it), waker (continues the other subjects, which the runner has stopped, in each of its
+    calls), restless (a thread that never rests), paged (its `work` waits for pages from the disk, as when memory is short)."""
     adj = both = sources = bc = worker = held = None
     kept, works, key = {}, 0, ""
 
@@ -116,6 +177,15 @@ def serve(name, mode):
                 with open(at, "w") as f:
                     json.dump(kept[key, e], f)
         return kept[key, e]
+    if mode in ("drag", "restless"):
+        threading.Thread(target=drag, args=(0.028 if mode == "drag" else 0,), daemon=True).start()
+    if mode == "drag-away":
+        hold_elsewhere(True, DRAG)
+    if mode == "paged":
+        paged = tempfile.NamedTemporaryFile(dir=os.path.expanduser("~"))  # not where files may be held in memory
+        paged.write(os.urandom(1 << 20))
+        paged.flush()
+        os.fsync(paged.fileno())
     n = calls = 0
     litter = False
     for line in sys.stdin:
@@ -134,8 +204,8 @@ def serve(name, mode):
                 r["forget"] = True
             if mode == "garbage":
                 r["collect"] = True
-            if mode == "unpin" and hasattr(os, "sched_setaffinity"):
-                os.sched_setaffinity(0, range(os.cpu_count() or 1))
+            if mode == "unpin":
+                lift()
         elif op in ("collect", "forget"):
             litter = False
         elif op == "load":
@@ -185,6 +255,15 @@ def serve(name, mode):
                 elif e in ("spin", "spin_short", "work"):
                     if mode in ("away", "orphan") and not held:
                         held = hold_elsewhere(mode == "orphan") or True
+                    works += mode == "flash-later"
+                    if mode == "flash" or (mode == "flash-later" and works > 4):  # three calls on the priming graph and the warm-up
+                        flash()
+                    if mode == "unmark":
+                        unmark()
+                    if mode == "waker":
+                        wake_the_others()
+                    if mode == "paged":
+                        read_from_disk(paged)
                     if mode == "program":
                         x = bytearray(96 << 20)
                         x[::4096] = b"\1" * (len(x) // 4096)
@@ -195,14 +274,14 @@ def serve(name, mode):
                         seconds = 0.06 if works <= 6 else 0.0025  # three calls on the priming graph, the warm-up and the two that size the batch
                     if mode in ("threads", "repin"):
                         home = hasattr(os, "sched_getaffinity") and os.sched_getaffinity(0)
-                        if mode == "repin" and home:
-                            os.sched_setaffinity(0, range(os.cpu_count() or 1))
+                        if mode == "repin":
+                            lift()
                         ts = [threading.Thread(target=hash_for, args=(seconds,)) for _ in range(4)]
                         for x in ts:
                             x.start()
                         for x in ts:
                             x.join()
-                        if mode == "repin" and home:
+                        if mode == "repin" and home != os.sched_getaffinity(0):
                             os.sched_setaffinity(0, home)
                     else:
                         hash_for(seconds)
