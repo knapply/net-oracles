@@ -5092,3 +5092,12 @@ items = [
   "scripts/sized_agreement.py: build(): does 007542bbd706 -> 4e8007709000",
   "scripts/sized_agreement.py: main(): does eb39d6e249c3 -> 8997a57eca9e",
 ]
+
+[[loosened]]
+from = "commit"
+why = "The limit of the rule for JGraphT's transitivity, the comparison of the last judgement with the one before, and 92 cells less that pass on garbage."
+commits = ["533a27986"]
+items = [
+  "runner/garbage.tsv: rows of ergm_terms_change_sums_directed_contested: + ergm_terms_change_sums_directed_contested / pinned / gnp_dir_dense, gn... (9d3e98f37e)",
+  "runner/garbage.tsv: rows of ergm_terms_change_sums_undirected_contested: + ergm_terms_change_sums_undirected_contested / pinned / davis_twomode, ... (2f5f936c26)",
+]

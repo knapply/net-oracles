@@ -63,7 +63,7 @@ def clique_size(g, v):
 # ------------------------------------------------------------------ votes and sums that tie
 
 def elected(g, v):
-    """VoteRank (Zhang et al. 2016) with ties in the votes broken in any way: each node of the list has the most votes left, to
+    """VoteRank with ties in the votes broken in any way: each node of the list has the most votes left, to
     the rounding of a sum in doubles, and the list ends where the most votes are 0, to that rounding."""
     if not nodes_in(g, v) or len(set(v)) != len(v):
         return "different nodes are due"
@@ -165,7 +165,7 @@ def _reaching(g):
 
 
 def reaching(whole):
-    """Mones, Vicsek and Vicsek (2012) with weights, each path one of the shortest: a node's value lies between the least and the
+    """The local reaching centrality with weights, each path one of the shortest: a node's value lies between the least and the
     largest that its shortest paths give, and is the answer where the two are one."""
     def rule(g, v):
         try:
