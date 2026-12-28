@@ -416,6 +416,8 @@ class Memory(unittest.TestCase):
         self.assertIsNone(rows[0]["peak_mb"])
         self.assertIn("No memory figure is published", V.page({}, [], rows, band, []))
         self.assertTrue(published.carries(old, "memory-of-imports"))
+        for change in ({}, {"primed": False}, {"kernel_seen": False}, {"rounds_mb": 500.0}):  # no figure for another reason, or one
+            self.assertFalse(published.carries(timed("gapbs", 1, 1) | {"memory": m | change}, "memory-of-imports"), change)
 
     def test_the_sampler_says_whether_it_saw_the_kernels_process(self):
         import rounds

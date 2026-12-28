@@ -271,7 +271,7 @@ every planned replicate is (`verdict.py join_replicates`).
 
 ### What a full run leaves
 
-The published records are still those of run 51388136035 (23 December 2026), made under `bench-cell/1`. No result under the present protocol is published yet, and no memory figure at all. The next full run replaces every one of them, and only a full
+The published records are those of run 52308335562 (28 December 2026), the first full run under `bench-cell/2`. The next full run replaces every one of them, and only a full
 run can: a part of the groups would stand beside older ones and is refused. It is one job for each of the six groups (`d8`, `g12`, `g14`, `g16`, `g18`, `statnet`) and three replicates, 18 machines, each in both modes, 36 job records. It leaves in
 `results/hosted-cells.jsonl.gz`, for every tool, graph and measure of a job, one record as described above, and for every graph that was refused a line that says why. From these alone come:
 

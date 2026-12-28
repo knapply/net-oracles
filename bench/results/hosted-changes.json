@@ -10,71 +10,41 @@
    },
    "gapbs": {
     "betweenness": 162,
-    "bfs": 162,
-    "components": 162,
     "pagerank": 162,
-    "triangles": 162
+    "triangles": 24
    },
    "graphblas": {
-    "bfs": 138,
-    "pagerank": 138,
-    "triangles": 138
+    "triangles": 24
    },
    "graphtool": {
-    "betweenness": 162,
-    "bfs": 162,
-    "closeness": 97,
-    "components": 162,
     "pagerank": 162,
-    "triangles": 90
+    "triangles": 24
    },
    "igraph": {
-    "bfs": 162,
-    "closeness": 96,
-    "components": 162,
-    "pagerank": 162,
-    "triangles": 162
+    "triangles": 24
    },
    "latentnet": {
     "latent_fit": 12
    },
-   "network": {
-    "network_build": 36,
-    "network_frame": 36
-   },
    "networkit": {
     "betweenness": 162,
-    "bfs": 162,
-    "closeness": 97,
-    "components": 162,
     "pagerank": 162,
-    "triangles": 90
+    "triangles": 24
    },
    "networkx": {
-    "betweenness": 90,
-    "bfs": 90,
-    "closeness": 60,
-    "pagerank": 90,
-    "triangles": 90
+    "triangles": 18
    },
    "nx_parallel": {
-    "betweenness": 138,
-    "triangles": 138
+    "triangles": 24
    },
    "pyigraph": {
-    "betweenness": 162,
-    "bfs": 162,
-    "closeness": 96,
-    "components": 162,
-    "pagerank": 162,
-    "triangles": 162
+    "triangles": 24
    },
    "rsiena": {
     "siena_mom": 6
    },
    "sna": {
-    "closeness": 30,
-    "components": 90
+    "closeness": 12
    },
    "tergm": {
     "tergm_fit": 6
@@ -85,30 +55,24 @@
   "date": "2026-12-24",
   "flag": "conversion-in-call",
   "change": "The graphblas times hold a conversion of the graph in every call, because the adapter switched off NetworkX's cache of converted graphs, which is on by default. The method page said that the backend left no choice: that was false. The times stay, as times of the conversion and the call, and have no ratio to tools that convert once.",
-  "cells": {
-   "graphblas": {
-    "bfs": 138,
-    "pagerank": 138,
-    "triangles": 138
-   }
-  }
+  "cells": {}
  },
  {
   "date": "2026-12-24",
   "flag": "one-core-used",
-  "change": "In mode all, these cells used one core (CPU time over wall time not above 1.10, the limit bench/verdict.py derives), whatever number of threads they declare. They were published as having used every core, and compared with tools that had. They have no ratio in mode all now; their ratios are in mode one.",
+  "change": "In mode all, these cells used one core (CPU time over wall time not above 1.10, the limit bench/verdict.py derives), whatever number of threads they declare. Until this date such cells were published as having used every core, and compared with tools that had. They have no ratio in mode all now; their ratios are in mode one.",
   "cells": {
    "ergm": {
-    "ergm_mcmle": 3,
+    "ergm_mcmle": 2,
     "ergm_mple": 18
    },
    "graphblas": {
-    "bfs": 64,
-    "pagerank": 69,
-    "triangles": 27
+    "bfs": 39,
+    "pagerank": 36,
+    "triangles": 12
    },
    "graphtool": {
-    "bfs": 65,
+    "bfs": 53,
     "closeness": 6,
     "components": 81,
     "pagerank": 6
@@ -118,7 +82,7 @@
     "closeness": 48,
     "components": 81,
     "pagerank": 81,
-    "triad_census": 29,
+    "triad_census": 28,
     "triangles": 81
    },
    "latentnet": {
@@ -138,12 +102,11 @@
     "closeness": 30,
     "components": 45,
     "pagerank": 45,
-    "triad_census": 19,
+    "triad_census": 20,
     "triangles": 45
    },
    "nx_parallel": {
-    "components": 31,
-    "triangles": 6
+    "components": 5
    },
    "pyigraph": {
     "betweenness": 81,
@@ -151,7 +114,7 @@
     "closeness": 48,
     "components": 81,
     "pagerank": 81,
-    "triad_census": 29,
+    "triad_census": 28,
     "triangles": 81
    },
    "rsiena": {
@@ -172,14 +135,21 @@
   "flag": "replicate-not-clean",
   "change": "These cells are clean themselves, but another replicate of the same tool, graph and measure is not: it did not finish, or its answer or clock cannot be trusted. Until this date the page gave a ratio from the replicates that had one, counted every replicate, and did not say so. Such a tool has no ratio now, and the page and hosted.csv show the worst flag with its count.",
   "cells": {
-   "igraph": {
-    "triad_census": 4
+   "graphtool": {
+    "closeness": 2
    },
-   "networkx": {
+   "igraph": {
     "triad_census": 2
    },
-   "pyigraph": {
+   "networkit": {
+    "bfs": 4,
+    "closeness": 2
+   },
+   "networkx": {
     "triad_census": 4
+   },
+   "pyigraph": {
+    "triad_census": 2
    }
   }
  },
@@ -187,114 +157,65 @@
   "date": "2026-12-24",
   "flag": "memory-of-imports",
   "change": "These memory figures are withdrawn. The memory before the graph was read was taken before the adapters imported what they need: numpy for the Python tools and GAP (about 12 to 20 MB of every figure), a compiled library for graphblas (150 MB on a graph of 256 nodes), SciPy on the first PageRank of NetworkX (13 MB), and what graph-tool (8 MB), igraph for R (25 MB) and nx-parallel (7 MB) load on a first call. In 491 of 810 GAP cells no sample saw the kernel's process at all, only the wrapper's. What is left (networkit, sna) has nothing equal to stand beside. New records take the figure after every call has been made on a small graph, and hold none when the kernel was not seen.",
-  "cells": {
-   "ergm": {
-    "ergm_mcmle": 36,
-    "ergm_mple": 36
-   },
-   "gapbs": {
-    "betweenness": 162,
-    "bfs": 162,
-    "components": 162,
-    "pagerank": 162,
-    "triangles": 162
-   },
-   "graphblas": {
-    "bfs": 138,
-    "load": 138,
-    "pagerank": 138,
-    "triangles": 138
-   },
-   "graphtool": {
-    "betweenness": 162,
-    "bfs": 162,
-    "closeness": 97,
-    "components": 162,
-    "load": 162,
-    "pagerank": 162,
-    "triangles": 90
-   },
-   "igraph": {
-    "bfs": 162,
-    "closeness": 96,
-    "components": 162,
-    "load": 162,
-    "pagerank": 162,
-    "triad_census": 58,
-    "triangles": 162
-   },
-   "latentnet": {
-    "latent_fit": 12
-   },
-   "network": {
-    "network_build": 36,
-    "network_frame": 36
-   },
-   "networkit": {
-    "betweenness": 162,
-    "bfs": 162,
-    "closeness": 97,
-    "components": 162,
-    "load": 162,
-    "pagerank": 162,
-    "triangles": 90
-   },
-   "networkx": {
-    "betweenness": 90,
-    "bfs": 90,
-    "closeness": 60,
-    "components": 90,
-    "load": 90,
-    "pagerank": 90,
-    "triad_census": 38,
-    "triangles": 90
-   },
-   "nx_parallel": {
-    "betweenness": 138,
-    "components": 78,
-    "load": 138,
-    "triangles": 138
-   },
-   "pyigraph": {
-    "betweenness": 162,
-    "bfs": 162,
-    "closeness": 96,
-    "components": 162,
-    "load": 162,
-    "pagerank": 162,
-    "triad_census": 58,
-    "triangles": 162
-   },
-   "rsiena": {
-    "siena_mom": 6
-   },
-   "sna": {
-    "closeness": 30,
-    "components": 90,
-    "load": 90,
-    "triad_census": 12
-   },
-   "tergm": {
-    "tergm_fit": 6
-   }
-  }
+  "cells": {}
  },
  {
   "date": "2026-12-25",
   "flag": "no-speed-claim",
   "change": "These cells keep their ratios on the page and are called neither faster nor slower: the group d8 is a check of the instrument (two replicates of it, on two processor models, gave ratios up to 2.4 times apart), and where the reference's call takes under 0.1 ms the ratio is mostly the cost of the call. They are in no summary, and hosted.csv says so in their flag. From the same date faster and slower are said only where the interval of every replicate and the joint one agree.",
   "cells": {
+   "gapbs": {
+    "triangles": 9
+   },
+   "graphblas": {
+    "bfs": 12,
+    "pagerank": 12,
+    "triangles": 15
+   },
+   "graphtool": {
+    "betweenness": 24,
+    "bfs": 18,
+    "closeness": 18,
+    "components": 12
+   },
    "igraph": {
-    "triad_census": 12
+    "bfs": 12,
+    "closeness": 12,
+    "components": 12,
+    "pagerank": 12,
+    "triad_census": 12,
+    "triangles": 12
+   },
+   "networkit": {
+    "bfs": 12,
+    "closeness": 24,
+    "components": 12
    },
    "networkx": {
+    "betweenness": 12,
+    "bfs": 12,
+    "closeness": 12,
     "components": 12,
-    "triad_census": 12
+    "pagerank": 12,
+    "triad_census": 12,
+    "triangles": 12
+   },
+   "nx_parallel": {
+    "betweenness": 24,
+    "triangles": 24
    },
    "pyigraph": {
-    "triad_census": 12
+    "betweenness": 12,
+    "bfs": 12,
+    "closeness": 12,
+    "components": 12,
+    "pagerank": 12,
+    "triad_census": 12,
+    "triangles": 12
    },
    "sna": {
+    "closeness": 6,
+    "components": 12,
     "triad_census": 6
    }
   }
@@ -303,11 +224,7 @@
   "date": "2026-12-26",
   "flag": "kept-answer",
   "change": "These times are not those of the work. igraph for Python remembers with a graph that it is connected: its first components call on a connected graph searches it, every later one does not (65,536 nodes: 19 to 36 ms, then 1.5 to 2.9 ms), and the timed calls were later ones. The times stay in the records and carry this flag; no ratio was ever taken from them, as their digests prove nothing either. Its times on graphs of several parts, and those of igraph for R 1.6.0, are searches. New records time components on the graph with a node more that has no edge, which every tool has to search in every call.",
-  "cells": {
-   "pyigraph": {
-    "components": 78
-   }
-  }
+  "cells": {}
  },
  {
   "date": "2026-12-24",
