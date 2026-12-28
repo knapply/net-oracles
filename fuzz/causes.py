@@ -6916,27 +6916,17 @@ def reciprocals_in_one_sum(c) -> bool:
     return abs(o[0] - right) <= 4 * (c.n + 3) * u * right and abs(t[0] - one / pairs) <= 4 * u * right and abs(t[0] - o[0]) > 8 * (c.n + 3) * u * right
 
 
-@both
-def missed_one_dominating_node(c) -> bool:
-    """The largest correlation of the ties with c_i c_j, c at least 0, where it is a limit: one node's c grows past all others, and
-    the products are the pairs of that node. With its k ties fitted and its other pairs at 0 that is the correlation of the
-    m ties among N pairs with those k, sqrt(k (N - m) / (m (N - k))), largest for the node of most ties. The other side has
-    it. The tool ended at a lesser value where a search from random starts ends as well: a maximum of its neighbourhood, found here again to
-    1e-8, and no start of 200 finds one above the other side's. Undirected, no node of ties to all, at most 60 nodes."""
+@per_graph
+def _ends_of_a_search(c) -> list[float]:
+    """The correlations of the ties with c_i c_j at which a search ends from each of 200 random starts, on a network with a tied and
+    an untied pair."""
     import numpy as np
-    t, o = c.flat(c.t), c.flat(c.o)
-    if c.directed or len(t) != 1 or len(o) != 1 or not 2 < c.n <= 60 or not 0 < t[0] < o[0]:
-        return False
     ties = _simple(c)
-    big, m = c.n * (c.n - 1) // 2, len(ties)
-    k = max(Counter(x for e in ties for x in e).values(), default=0)
-    if not 0 < m < big or k == c.n - 1 or abs(o[0] - math.sqrt(k * (big - m) / (m * (big - k)))) > 1e-9:
-        return False
     i, j = np.triu_indices(c.n, 1)
     a = np.zeros((c.n, c.n))
     for u, v in ties:
         a[u, v] = a[v, u] = 1
-    y = a[i, j] - m / big
+    y = a[i, j] - len(ties) / (c.n * (c.n - 1) // 2)
     y /= np.linalg.norm(y)
 
     def loss(x):
@@ -6950,13 +6940,27 @@ def missed_one_dominating_node(c) -> bool:
         g = np.zeros((c.n, c.n))
         g[i, j] = (y - r * p / size) / size
         return -r, -2 * x * ((g + g.T) @ z)
-    rng, met = np.random.default_rng(1), False
-    for _ in range(200):
-        got = -_descend(loss, rng.random(c.n))
-        if got > o[0] + 1e-9:
-            return False
-        met = met or abs(got - t[0]) <= 1e-8
-    return met
+    rng = np.random.default_rng(1)
+    return [-_descend(loss, rng.random(c.n)) for _ in range(200)]
+
+
+@both
+def missed_one_dominating_node(c) -> bool:
+    """The largest correlation of the ties with c_i c_j, c at least 0, where it is a limit: one node's c grows past all others, and
+    the products are the pairs of that node. With its k ties fitted and its other pairs at 0 that is the correlation of the
+    m ties among N pairs with those k, sqrt(k (N - m) / (m (N - k))), largest for the node of most ties. The other side has
+    it. The tool ended at a lesser value where a search from random starts ends as well: a maximum of its neighbourhood, found here again to
+    1e-8, and no start of 200 finds one above the other side's. Undirected, no node of ties to all, at most 60 nodes."""
+    t, o = c.flat(c.t), c.flat(c.o)
+    if c.directed or len(t) != 1 or len(o) != 1 or not 2 < c.n <= 60 or not 0 < t[0] < o[0]:
+        return False
+    ties = _simple(c)
+    big, m = c.n * (c.n - 1) // 2, len(ties)
+    k = max(Counter(x for e in ties for x in e).values(), default=0)
+    if not 0 < m < big or k == c.n - 1 or abs(o[0] - math.sqrt(k * (big - m) / (m * (big - k)))) > 1e-9:
+        return False
+    ends = _ends_of_a_search(c)
+    return max(ends) <= o[0] + 1e-9 and any(abs(x - t[0]) <= 1e-8 for x in ends)
 
 
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone

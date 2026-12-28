@@ -64,6 +64,7 @@ fuzz/causes.py	_edit_pair()	55cbb955bb2f
 fuzz/causes.py	_eigen_equation()	cfbe153a9a45
 fuzz/causes.py	_eigenpairs_stated()	a6629dfbca37
 fuzz/causes.py	_eliminated()	9adffac4feaf
+fuzz/causes.py	_ends_of_a_search()	36ec75aeab0a
 fuzz/causes.py	_even_pairs()	2cfa8a5575b9
 fuzz/causes.py	_extreme_within_epsilon()	a1874f5851ad
 fuzz/causes.py	_extreme_within_rounding()	a657692f4926
@@ -351,7 +352,7 @@ fuzz/causes.py	lost_in_doubles()	9de0cc31c870
 fuzz/causes.py	lost_ties()	a7c0e1ce6c4b
 fuzz/causes.py	missed_leading_vector()	48ea86783509
 fuzz/causes.py	missed_leading_vector_weighted()	e07a9d1aef97
-fuzz/causes.py	missed_one_dominating_node()	949d13de4943
+fuzz/causes.py	missed_one_dominating_node()	9fa2e7c805a0
 fuzz/causes.py	modularity_in_doubles()	0f1ca6cd8d8b
 fuzz/causes.py	modularity_over_zero()	d2040b96d008
 fuzz/causes.py	move_short_of_the_loops()	38e7edfbd387
