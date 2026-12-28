@@ -364,7 +364,9 @@ def autocorrelation_model(model):
         left = (top - like) / (abs(like) + 1)
         if left <= STEP:
             return ""
-        return None if at is None or left <= FAR else f"rho {rho!r} is no peak: the logarithm of the likelihood is {like!r} there and {top!r} at {at!r}"
+        return None if at is None or left <= FAR else (
+            f"rho {rho!r} is no peak of the likelihood without bounds on rho, which is the tool's reading: its logarithm is {like!r} there "
+            f"and {top!r} at {at!r}" + ("; as the largest within [-1, 1], the definition's reading, an end can be right" if abs(abs(rho) - 1) <= 1e-6 else ""))
     return rule
 
 

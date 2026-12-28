@@ -257,6 +257,28 @@ class PeakOfTheLikelihood(unittest.TestCase):
         for rho in (20.0, 5.0, 1.0):
             self.assertIn("is no peak", rule(g, self.fitted("error", g, rho)), rho)
 
+    def test_the_end_of_the_definitions_interval_is_refused_as_the_tools_answer_and_says_so(self):
+        """The definition looks in [-1, 1] alone, and some of its answers are an end: right by its reading, no peak by sna's."""
+        ends = 0
+        for model in ("lag", "error"):
+            for p in sorted((GOLDEN / "definition").glob(f"*/network_{model}_model.csv")):
+                rows = refs.parse_golden(str(p))
+                v = [x for r in rows for x in (r if isinstance(r, (list, tuple)) else [r])] if isinstance(rows, list) else []
+                if len(v) != 5 or abs(abs(v[2]) - 1) > 1e-6:
+                    continue
+                said = at_least.autocorrelation_model(model)(network(p.parent.name), v)
+                if said and "no peak" in said:
+                    ends += 1
+                    self.assertIn("without bounds on rho, which is the tool's reading", said)
+                    self.assertIn("within [-1, 1], the definition's reading, an end can be right", said)
+        inside = self.fitted("error", objects.Graph(5, True, [(1, 0, 2.0), (4, 3, 1.0)], True), 0.5)
+        said = at_least.autocorrelation_model("error")(objects.Graph(5, True, [(1, 0, 2.0), (4, 3, 1.0)], True), inside)
+        self.assertIn("no peak", said)
+        self.assertNotIn("an end can be right", said)           # 0.5 is right by neither
+        end = self.fitted("error", objects.Graph(5, True, [(1, 0, 2.0), (4, 3, 1.0)], True), 1.0)
+        self.assertIn("an end can be right", at_least.autocorrelation_model("error")(objects.Graph(5, True, [(1, 0, 2.0), (4, 3, 1.0)], True), end))
+        self.assertEqual(ends, 11)
+
     def test_a_search_that_never_leaves_0_is_refused(self):
         """sna 2.7.2 gives 0 on five nodes with the arcs 0 to 3 and 2 to 3: the slope there is 0, and the likelihood the lowest around."""
         g = objects.Graph(5, True, [(0, 3, 1.0), (2, 3, 1.0)], True)

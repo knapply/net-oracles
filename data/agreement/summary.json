@@ -11,11 +11,12 @@
  "pairs": {
   "agree": 111054,
   "agree_no_value": 2313,
+  "at_its_word": 208,
   "bound": 315,
   "constant": 2899,
-  "documented": 8284,
+  "documented": 8098,
   "no_value": 34,
-  "other_unjudged": 766,
+  "other_unjudged": 744,
   "vacuous": 2145,
   "value_vs_undefined": 250
  },
@@ -215,7 +216,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "4985bae8ada81f4c0120bf8bd3205dbaee772eb4cb00a58d29d00b9670e0dbcd",
+   "sha256": "e2480a5d38bdc3023e1b3032e045af8fc748bcdf00100f35049f7a4188d0ba0d",
    "lines": 128060
   },
   "units.csv": {

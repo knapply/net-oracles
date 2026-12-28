@@ -222,10 +222,13 @@ class Words(unittest.TestCase):
             pairs, units = self.judge("karate", "walktrap", "igraph", change)
             self.assertEqual(units["igraph"], due, pairs)
 
-    def test_an_undecided_side_stays_documented_and_is_counted(self):
+    def test_an_undecided_side_is_at_its_word_and_is_counted(self):
         pairs, _units = self.judge("gnp_und_sparse", "fast_greedy", "igraph")
-        got = {k: v for k, v in pairs.items() if "igraph" in k and v[0] == "documented"}
+        got = {k: v for k, v in pairs.items() if "igraph" in k and v[0] == "at_its_word"}
         self.assertTrue(got and all(v[1].startswith(ag.WORDS) for v in got.values()), pairs)
+        self.assertFalse([v for v in pairs.values() if ag.WORDS in v[1] and v[0] != "at_its_word"])
+        self.assertEqual(ag.unjudged_rows([{"fixture": "g", "entry": "e", "a": "x", "b": "y", "outcome": o, **u} for o, u in (
+            ("at_its_word", {}), ("other_unjudged", {"unjudged": "x"}))])[0]["judged_on"], 0)
         out = ag.in_words_alone([dict(fixture="g", entry="fast_greedy", outcome=o, detail=d) for o, d in got.values()]
                                 + [dict(fixture="g", entry="other", outcome="documented", detail="max diff 1")],
                                 [dict(fixture=g, entry="x", oracle="y", at_its_word=g != "c") for g in "abc"])

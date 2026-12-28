@@ -91,6 +91,9 @@ entry's alpha). Outcomes:
                 side's value alone (a reading, a constant, a property) and
                 nothing judges the other value: the declaration holds, and the
                 other side's value rests on that side alone
+    at_its_word differ, a side's block states its difference in words alone, and no
+                rule judged its value (none is written, or it did not decide): the
+                lane says nothing of it, and any value would have passed
     untested    differ, and the reading or the property that would test the
                 declared difference is not at hand (the detail names it): no
                 verdict, and no convention for the documenting tool
@@ -806,6 +809,9 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                 pairs.append(p)
         judge_cell(spec, e, g, sd, [p for p in pairs[first:] if not p.get("own")], refs_dir, rng, prove,
                    by_hand(refs_dir, g, e, spec, sd))
+        for p in pairs[first:]:
+            if p["outcome"] in pmod.AS_DECLARED and WORDS in p["detail"]:
+                p["outcome"] = pmod.AT_ITS_WORD
         for o in set(have) - {x for p in pairs[first:] for x in (p["a"], p["b"])}:
             # published without a side to compare it with: the words of its block are all that can refuse it
             r = sd[o]["row"]
@@ -1452,9 +1458,9 @@ def trace(data: Path = DATA) -> list[str]:
 
 
 def in_words_alone(pairs: list[dict], units: list[dict]) -> dict:
-    """The documented pairs that no rule judged and the sides that stand alone in their cell and that no rule judged: how
+    """The pairs at a side's word, which no rule judged, and the sides that stand alone in their cell and that no rule judged: how
     many, and for each side that was taken at its word on how many networks (summary.json `in_words`)."""
-    open_ = [p for p in pairs if p["outcome"] in pmod.AS_DECLARED and WORDS in p["detail"]]
+    open_ = [p for p in pairs if p["outcome"] == pmod.AT_ITS_WORD]
     by = collections.defaultdict(set)
     for p in open_:
         for side in p["detail"].split(f"{WORDS}: ", 1)[1].split(";")[0].split(", "):
@@ -1489,7 +1495,7 @@ def unjudged_rows(pairs: list[dict]) -> list[dict]:
         for x in (p["a"], p["b"]):
             if x == s:
                 open_[p["entry"], x].add(p["fixture"])
-            elif p["outcome"] in ("agree", *pmod.AS_DECLARED):
+            elif p["outcome"] in ("agree", pmod.DOCUMENTED, pmod.OTHER_UNJUDGED):       # at a side's word nothing is judged
                 seen[p["entry"], x].add(p["fixture"])
     return [{"entry": e, "side": x, "judged_on": len(seen[e, x] - gs), "unjudged_on": len(gs), "networks": ";".join(sorted(gs))}
             for (e, x), gs in sorted(open_.items())]

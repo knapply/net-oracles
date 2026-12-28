@@ -8,6 +8,8 @@ Outcomes of a pair beside agree, differs, bound and known:
                     the tool's value is twice it), or by a source of another library in the same cell
     other_unjudged  they differ as a side declares, in a form that reads that side's value alone (a reading, a
                     constant, a property), and nothing in the cell judges the other value: it could be anything
+    at_its_word     they differ, and a side whose block states its difference in words alone, or in a form that cannot be asked there,
+                    was judged by nothing: any value would have passed
     untested        they differ, a side declares a difference, and what would test it is not at hand: the detail
                     names the reading without a value on the graph, or the check that did not decide
     agree_no_value  both sides say that there is no value (NaN or NA in every cell), and the definition, or an answer
@@ -19,10 +21,10 @@ import math
 
 from runner import declared, judge as judgemod, ranges
 
-DOCUMENTED, OTHER_UNJUDGED, UNTESTED = "documented", "other_unjudged", "untested"
+DOCUMENTED, OTHER_UNJUDGED, AT_ITS_WORD, UNTESTED = "documented", "other_unjudged", "at_its_word", "untested"
 NO_VALUE, AGREE_NO_VALUE = "no_value", "agree_no_value"
 SAME = ("agree", AGREE_NO_VALUE, NO_VALUE)      # outcomes of two sides that say the same
-AS_DECLARED = (DOCUMENTED, OTHER_UNJUDGED)      # outcomes of a pair whose declared difference holds
+AS_DECLARED = (DOCUMENTED, OTHER_UNJUDGED, AT_ITS_WORD)     # outcomes of a pair whose declared difference holds, or is not refuted
 BOUNDS = ("ge", "le")
 # How the detail of a documented pair begins where a side declares its difference in words and no rule judged its value
 # (harness/declared_unchecked.tsv; runner/words.py has none, or did not decide): any value would have passed.
