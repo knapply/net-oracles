@@ -56,7 +56,6 @@ data/concepts.json	Pons and Latapy 2006	abstract	arXiv cond-mat/0412368	groups m
 data/concepts.json	Raghavan, Albert and Kumara 2007	abstract	arXiv 0709.2938	every node takes the label most of its neighbours have
 data/concepts.json	Telesford et al. 2011	abstract	arXiv 1109.5454	clustering beside a lattice, path length beside random networks
 data/concepts.json	Watts and Strogatz 1998	second	en.wikipedia.org/wiki/Clustering_coefficient	the share of a node's pairs of neighbours that are tied, and its mean
-data/conventions.json	Valiant 1979	second	arXiv 2103.06102	counting simple paths between two nodes is #P-complete
 data/definitions/centrality.json	Frantz et al. 2009	none	the file itself says so	the file says that the paper could not be read
 data/definitions/centrality.json	Potamias et al. 2010	none	the file itself says so	the file says that the paper could not be read
 data/definitions/centrality.json	Sinclair 2009	record	centralityzoo.github.io/gil-schmidt-power-index, doi 10.1016/j.socnet.2009.04.004	named alone

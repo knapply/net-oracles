@@ -397,6 +397,36 @@ class Delivers(unittest.TestCase):
         self.assertEqual(self.review("stats::cmdscale(d)$points", "stats", m=named), [])
         self.assertTrue(any("is not in it" in p for p in self.review("our own loop", "stats", m=named)))
 
+    LOOPS = {"lineage": "networkx", "entries": ["pair"], "why": "it lists a loop as one pair of ends, and every other undirected edge from both",
+             "corroborated_by": "a second tool that takes a loop of an undirected network as one pair of ends too"}
+    SHOWN = {"shown_by": ["both"], "entries": ["cell"], "why": "the cell of a loop is one in the matrix of two other tools, which the entry named shows"}
+    ONCE = {e: {"params": {"loops": "once"}} for e in ("pair", "cell", "both", "new")} | {"plain": {}}
+    SEEN = {("pair", "g"): {"networkx"}, ("cell", "g"): {"networkx"}, ("both", "g"): {"networkx", "rustworkx"}, ("plain", "g"): {"networkx"}}
+
+    def test_a_loop_taken_once_as_one_tool_takes_it(self):
+        lin = {**self.LIN, "looped": {"g"}, "loops_once": [self.LOOPS, self.SHOWN]}
+        self.assertEqual(co.lineage_of(lin, "definition", "pair", "area", "g"), "networkx")
+        for e, g in (("pair", "h"), ("pair", None), ("cell", "g"), ("plain", "g")):
+            self.assertEqual(co.lineage_of(lin, "definition", e, "area", g), "definition", (e, g))
+
+    def test_the_tables_of_a_loop_taken_once_are_held_to_the_values(self):
+        def review(tables, seen=self.SEEN):
+            return " | ".join(co.loops_review({"loops_once": tables}, self.ONCE, seen))
+        self.assertEqual(review([self.LOOPS, self.SHOWN]), "")
+        self.assertIn("pair takes an undirected self-loop once and one tool alone", review([self.SHOWN]))
+        self.assertIn("new takes", review([self.LOOPS, self.SHOWN], {**self.SEEN, ("new", "g"): {"igraph"}}))
+        self.assertIn("by rustworkx, not by networkx alone", review([self.LOOPS, self.SHOWN], {**self.SEEN, ("pair", "g"): {"rustworkx"}}))
+        self.assertIn("pair is no entry", review([self.LOOPS, self.SHOWN], {**self.SEEN, ("pair", "g"): {"rustworkx", "igraph"}}))
+        self.assertIn("both does not show it", review([self.LOOPS, self.SHOWN], {**self.SEEN, ("both", "g"): {"networkx"}}))
+        self.assertIn("plain is no entry", review([self.LOOPS, dict(self.SHOWN, entries=["cell", "plain"])]))
+        self.assertIn("listed twice", review([self.LOOPS, self.LOOPS, self.SHOWN]))
+        self.assertIn("at least 12 words", review([dict(self.LOOPS, why="short"), self.SHOWN]))
+        given = {"given_to": "igraph", "entries": ["new"], "why": "it correlates the pairs that our script lists, and a loop is one of them there"}
+        self.assertEqual(review([self.LOOPS, self.SHOWN, given], {**self.SEEN, ("new", "g"): {"igraph"}}), "")
+        self.assertIn("not by igraph alone", review([self.LOOPS, self.SHOWN, given], {**self.SEEN, ("new", "g"): {"networkx"}}))
+        self.assertEqual(co.loops_review({"loops_once": [self.SHOWN], "restated": [{"entries": ["pair"]}]}, self.ONCE, self.SEEN), [])
+        self.assertIn("takes entries and why", review([dict(self.LOOPS, on="loops"), self.SHOWN]))
+
     def test_lineage_of_what_the_script_computes(self):
         lin = {**self.LIN, "delivers": {("sna", "a"): ("steps", "x"), ("sna", "b"): ("input", "x"),
                                         ("sna", "c"): ("object", "x"), ("sna", "d"): ("value", "-")}}

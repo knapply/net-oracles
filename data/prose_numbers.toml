@@ -289,3 +289,53 @@ pattern = '^PIN_MAX_BYTES = (\d+) \* 1024$'
 [[number]]
 says = "-0.0 as {0}), so any change"
 record = "zero, which is one number with either sign"
+
+[[number]]
+says = "Of {1,963} of the 118,704 files the run"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tno run is known to have written these very bytes$'
+
+[[number]]
+says = "Of 1,963 of the {118,704} files the run"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tvalue files$'
+
+[[number]]
+says = "{8,857} files were written in"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\twritten by a job that failed$'
+
+[[number]]
+says = "For {2,480} the last job"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tcomputed again last by a job that failed$'
+
+[[number]]
+says = "{2,429} of them were written by a job that succeeded"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tof those, written by a job that succeeded$'
+
+[[number]]
+says = "and the other {51} are among"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
+
+[[number]]
+says = "are among the {1,963}, so that"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tno run is known to have written these very bytes$'
+
+[[number]]
+says = "so that for these {51} only"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
+
+[[number]]
+says = "are kept for {14} days"
+file = ".github/workflows/oracles.yml"
+pattern = 'name: oracles-\$\{\{ matrix.group \}\}\n +path: out/\n +retention-days: (\d+)$'
+
+[[number]]
+says = "and all {8,857} were computed again"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tof those, computed again by a job that succeeded$'

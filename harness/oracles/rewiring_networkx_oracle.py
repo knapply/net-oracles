@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import math
 import multiprocessing
-import os
 import re
 import sys
 import warnings
@@ -23,8 +22,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402
 import unit  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from runner import portable  # noqa: E402
+
 ORACLE = "networkx"
 AREA = "rewiring"
+MOST_PROCESSES = 60     # Windows waits for at most 63 handles at once
 
 
 def simple(fx):
@@ -83,10 +86,11 @@ def draws(f, g, niter, nrand, seeds):
     real_small_senate_month (2,791 edges, about 12 CPU seconds a draw)."""
     first = draw((f, g, niter, nrand, 0))
     jobs = [(f, g, niter, nrand, s) for s in range(1, seeds)]
-    cores = len(os.sched_getaffinity(0))
+    cores = min(portable.usable_cpus(), MOST_PROCESSES)
     if cores < 2 or seeds < 50:
         return [first] + [draw(j) for j in jobs]
-    with multiprocessing.get_context("fork").Pool(cores) as pool:
+    # started afresh, not forked: Windows has no fork, and every platform takes the same way
+    with multiprocessing.get_context("spawn").Pool(cores) as pool:
         return [first] + pool.map(draw, jobs, chunksize=1)
 
 

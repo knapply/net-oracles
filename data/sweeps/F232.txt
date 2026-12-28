@@ -1,0 +1,2 @@
+graphs of two to five nodes with an edge: 1094 
+membership() has a lower modularity than the largest of the list: 157

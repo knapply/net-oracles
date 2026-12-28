@@ -1,0 +1,3 @@
+connected random graphs of 2 to 7 nodes with lengths in tenths: 1500
+value other than the largest distance: 1326
+value other than the largest distance in doubles cut to a whole number: 0

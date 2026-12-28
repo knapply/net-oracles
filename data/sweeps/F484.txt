@@ -1,0 +1,3 @@
+seed 2108: node 191 gains 5e-05
+seed 2446: node 191 gains 5e-05
+2 of 3000 seeds

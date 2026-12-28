@@ -24,6 +24,9 @@ weakens it, and the plants of `python3 -m runner selftest` that must then miss. 
 
 Every plant of the selftest is named by a mutation, or by BY_REASON with why it needs none.
 
+A rule that no plant reaches stands under TESTED with the unit test that holds it: the test passes on the unchanged tree and
+must fail, by an assertion of its own, on a copy with the rule removed or weakened.
+
 Exit 0 when every mutant is killed. --check does step 1 only (the checks workflow runs it on every
 change; scripts/tests/test_mutation_campaign.py holds the list's shape).
 """
@@ -213,7 +216,7 @@ MUTATIONS = [
      ("LFL",), "a label per node is a finite number"),
     ("label-count", "layers.py", '    if len(lab) != n:\n        return f"{len(lab)} labels for {n} nodes"',
      '    if False:\n        return f"{len(lab)} labels for {n} nodes"', ("LLN",), "a label per node"),
-    ("holm", "layers.py", "        if pvalues[i] <= alpha / (m - rank):", "        if False:", ("RCONST", "RUNIF"),
+    ("holm", "layers.py", "        if pvalues[i] <= alpha / (m - rank):", "        if False:", ("RCONST", "RUNIF", "RWORST"),
      "the rejections of the distribution tests"),
     ("ks", "layers.py", '    return [("ks", d, p_ks), (f"chi2[{df}]", c2, p_c2)]',
      '    return [("ks", d, 1.0), (f"chi2[{df}]", c2, p_c2)]', ("LKS",), "the Kolmogorov-Smirnov test"),
@@ -221,6 +224,14 @@ MUTATIONS = [
      '    return [("ks", d, p_ks), (f"chi2[{df}]", c2, 1.0)]', ("LCH",), "the chi-square test"),
     ("determinism", "layers.py", '        h.update(struct.pack("<d", float(x)))', "        pass", ("RNOND",),
      "the same seeds give the same bytes"),
+    ("rounding-judged", "randomized.py", "        if why:\n            away[stat] = why", "        if False:\n            away[stat] = why",
+     ("RLAW",), "a law that rounding decides is not judged"),
+    ("rare-any", "randomized.py", "    if p > rounding.RARE_ALPHA:", "    if True:", ("RTEN",),
+     "answers improvable more often than a library's are wrong"),
+    ("rare-none", "randomized.py", "    if p > rounding.RARE_ALPHA:", "    if False:", ("RRARE",),
+     "answers improvable as rarely as a library's are documented"),
+    ("rare-unknown", "randomized.py", "    if x is None:\n        return FAIL, \"\"", "    if x is None:\n        return DOC, \"\"",
+     ("RONE",), "one improvable answer is wrong where no library has any"),
     # ---- a judge too strict, or too wide by an order: the controls and the coarse plants
     ("rel-ten", "judge.py", 'tol["abs"] + tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0)',
      'tol["abs"] + 20 * tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0)', ("P1", "C1"),
@@ -310,6 +321,9 @@ MUTATIONS = [
      ("BE",), "a check that breaks is the runner's error, not the answer's"),
     ("check-time", "guarded.py", "os.WTERMSIG(status) in (signal.SIGXCPU, signal.SIGKILL):", "os.WTERMSIG(status) in (signal.SIGKILL,):",
      ("BT",), "a check past its time limit decides nothing"),
+    ("check-time-apart", "guarded.py", "            if used - cpu0 > cpu:\n                return STOPPED,", "            if used - cpu0 > cpu:\n                return FAILED,",
+     ("BW",), "nor does one where no process can be forked"),
+    ("check-prints", "guarded.py", "    os.dup2(2, 1)\n", "", ("BO",), "what a check prints is no part of its answer"),
     # ---- the object checks and what they prove (runner/objects.py, runner/standing.py)
     ("arcs-too-many", "objects.py",
      "    if any(not reach[c] >> a & 1 for a, c in (pairs[i] for i in cut)):\n        return [0.0]\n    fewest = fewest_arcs(g, len(cut))\n"
@@ -392,6 +406,104 @@ BY_REASON = {
 
 def by_id():
     return {m[0]: m for m in MUTATIONS}
+
+
+# Rules that the selftest's plants do not reach: a network no fixture has, a definition's own script. (id, file of the
+# repository, the check, its replacement, the test that must then fail, what the rule is.) The test passes on the unchanged
+# tree and fails on the mutant; a test that cannot run there is BROKEN. An error in the mutant's own words counts as no kill.
+SWAP2 = "runner.tests.test_again.SwapOfTwoEdges.test_every_small_graph"
+MERGER = "runner.tests.test_in_words.Fitted.test_a_greedy_merger_that_is_not_the_best"
+SWAPS, WORDS = "runner/again.py", "runner/in_words.py"
+TESTED = [
+    ("swap2-new-loop", SWAPS, 'any(a != d and c != b and d not in near[a]',
+     'any(c != b and d not in near[a]', SWAP2, 'a new edge from an end to itself is no swap'),
+    ("swap2-twice", SWAPS, 'd not in near[a] and b not in near[c] and {a, d} != {c, b}\n',
+     'd not in near[a] and b not in near[c]\n', SWAP2, 'the two new edges are not one and the same'),
+    ("swap2-taken", SWAPS, 'and c != b and d not in near[a] and b not in near[c] and {a, d}',
+     'and c != b and b not in near[c] and {a, d}', SWAP2, 'the first new edge must not be there yet'),
+    ("swap2-loops", SWAPS, 'ends = [*m, *((b, a) for a, b in ties)]',
+     'ends = [*ties, *((b, a) for a, b in ties)]', SWAP2, 'a loop is an end of a swap too'),
+    ("swap2-both-ways", SWAPS, 'ends = [*m, *((b, a) for a, b in ties)]',
+     'ends = [*m]', SWAP2, 'an edge is swapped from either end'),
+    ("greedy-range", WORDS, 'if not -0.5 - 1e-12 <= v[0] <= most + Fraction(1, 10 ** 12):',
+     'if False:', MERGER, 'a modularity above the best or below -1/2 is none'),
+    ("greedy-unit", WORDS, 'if abs(off - round(off)) > unit * Fraction(1, 10 ** 12):',
+     'if False:', MERGER, 'a modularity is a whole number of units'),
+    ("greedy-run-off", WORDS, 'if run(g, ends, v[0], True) is False:',
+     'if False:', MERGER, 'a value that no run of mergers ends at is wrong'),
+    ("greedy-run-on", WORDS, 'if run(g, ends, v[0], True) is False:',
+     'if True:', MERGER, 'and one that a run ends at is not'),
+    ("greedy-given-up", WORDS, 'left -= len(pairs) if any_pair else 1 ',
+     'left -= 1 ', MERGER, 'the runs of any merger are given up before they fill the memory'),
+    ("swap-definition", 'harness/oracles/rewiring_definition_oracle.py', 'return [(1, 1, m)] if any_double_swap(fx, pairs) else [NA]',
+     'return [(1, 1, m)] if fx.n >= 4 and any_double_swap(fx, pairs) else [NA]', SWAP2, 'the definition finds a swap on fewer than four nodes'),
+]
+
+
+def tested_problems(root: Path = ROOT) -> list[str]:
+    """Why a mutation of TESTED no longer applies under `root`, or which of its tests is not there."""
+    out, seen = [], {m[0] for m in MUTATIONS}
+    for mid, name, old, new, test, _what in TESTED:
+        n = (root / name).read_text().count(old)
+        if n != 1 or old == new:
+            out.append(f"{mid}: its check occurs {n} times in {name} (exactly once is due, and a change of it)")
+        file, cls, *method = test.split(".tests.")[1].split(".")
+        text = (root / test.split(".tests.")[0] / "tests" / f"{file}.py").read_text()
+        if f"class {cls}(" not in text or any(f"def {m}(" not in text for m in method):
+            out.append(f"{mid}: {test} is no test")
+        if mid in seen:
+            out.append(f"{mid}: listed twice")
+        seen.add(mid)
+    return out
+
+
+def tree(work: Path) -> None:
+    """A copy of the repository under `work` in which any file of code can be changed: the reference values, which no
+    mutation touches, are links."""
+    code = {"runner", "fuzz", "scripts", "harness"}
+    work.mkdir(parents=True)
+    for p in ROOT.iterdir():
+        if p.name in code or p.name.startswith("."):
+            continue
+        (work / p.name).symlink_to(p)
+    skip = shutil.ignore_patterns("__pycache__")
+    for name in sorted(code - {"harness"}):
+        shutil.copytree(ROOT / name, work / name, ignore=skip)
+    (work / "harness").mkdir()
+    for p in (ROOT / "harness").iterdir():
+        if p.name == "oracles":
+            shutil.copytree(p, work / "harness" / p.name, ignore=skip)
+        elif p.is_file():
+            shutil.copy(p, work / "harness" / p.name)
+        elif p.name != "__pycache__":
+            (work / "harness" / p.name).symlink_to(p)
+
+
+def run_test(cwd: Path, test: str, timeout: int) -> tuple[str, str]:
+    """(passes | fails | broken, the end of the output) of one unit test under `cwd`."""
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    env.pop("PYTHONPATH", None)
+    try:
+        r = subprocess.run([sys.executable, "-B", "-m", "unittest", "-f", test], cwd=cwd, capture_output=True, text=True,
+                           timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        return "broken", f"no result within {timeout} s"
+    last = (r.stderr.strip().splitlines() or [""])[-1]
+    ran = "Ran 0 tests" not in r.stderr and "skipped" not in last
+    return ("passes" if r.returncode == 0 and ran else "fails" if ran and last.startswith("FAILED (failures=") and "errors" not in last
+            else "broken"), last[:200]
+
+
+def run_tested(m, scratch: Path, timeout: int) -> tuple[str, str, str]:
+    """(id, KILLED | SURVIVED | BROKEN, detail) of one mutation of TESTED in its own copy of the repository."""
+    mid, name, old, new, test, _what = m
+    work = scratch / mid
+    tree(work)
+    path = work / name
+    path.write_text(path.read_text().replace(old, new))
+    said, tail = run_test(work, test, timeout)
+    shutil.rmtree(work, ignore_errors=True)
+    return mid, {"fails": "KILLED", "passes": "SURVIVED"}.get(said, "BROKEN"), f"{test}: {tail}"
 
 
 def apply_problems(root: Path = ROOT) -> list[str]:
@@ -492,34 +604,42 @@ def main(argv=None) -> int:
     if a.list:
         for mid, name, _o, _n, plants, what in MUTATIONS:
             print(f"{mid}\trunner/{name}\t{','.join(plants)}\t{what}")
+        for mid, name, _o, _n, test, what in TESTED:
+            print(f"{mid}\t{name}\t{test}\t{what}")
         return 0
-    bad = apply_problems() + plant_problems()
+    bad = apply_problems() + plant_problems() + tested_problems()
     for b in bad:
         print(f"FAIL {b}")
     if bad or a.check:
-        print(f"mutations {len(MUTATIONS)}, applying {len(MUTATIONS) - len({b.split(':')[0] for b in bad})}")
+        print(f"mutations {len(MUTATIONS) + len(TESTED)}, applying {len(MUTATIONS) + len(TESTED) - len({b.split(':')[0] for b in bad})}")
         return 1 if bad else 0
     want = [x for x in a.only.split(",") if x]
-    unknown = [x for x in want if x not in by_id()]
+    unknown = [x for x in want if x not in by_id() and x not in {m[0] for m in TESTED}]
     if unknown:
         ap.error("no such mutation: " + ", ".join(unknown))
     todo = [m for m in MUTATIONS if not want or m[0] in want]
+    also = [m for m in TESTED if not want or m[0] in want]
     plants = tuple(dict.fromkeys(p for m in todo for p in m[4]))
-    base, tail = run_selftest(ROOT, plants, a.timeout * 2)
+    base, tail = run_selftest(ROOT, plants, a.timeout * 2) if plants else ({}, "")
     not_flagged = [p for p in plants if base.get(p) != "flagged"]
     if not_flagged:
         print(f"FAIL the unchanged runner does not flag {', '.join(not_flagged)} ({tail}): nothing to compare with")
         return 1
-    print(f"unchanged runner: {len(plants)} plants flagged")
+    first = {t: run_test(ROOT, t, a.timeout) for t in dict.fromkeys(m[4] for m in also)}
+    if any(s != "passes" for s, _t in first.values()):
+        print(f"FAIL on the unchanged tree: {[(t, *x) for t, x in first.items() if x[0] != 'passes']}: nothing to compare with")
+        return 1
+    print(f"unchanged runner: {len(plants)} plants flagged, {len(first)} tests pass")
     scratch = a.keep or Path(tempfile.mkdtemp(prefix="mutation-campaign-"))
     scratch.mkdir(parents=True, exist_ok=True)
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
             results = list(ex.map(lambda m: run_mutant(m, scratch, a.timeout), todo))
+            results += ex.map(lambda m: run_tested(m, scratch, a.timeout), also)
     finally:
         if not a.keep:
             shutil.rmtree(scratch, ignore_errors=True)
-    what = {m[0]: m[5] for m in MUTATIONS}
+    what = {m[0]: m[5] for m in [*MUTATIONS, *TESTED]}
     lines = [f"{mid}\t{state}\t{what[mid]}\t{detail}" for mid, state, detail in results]
     for line in lines:
         print(line)

@@ -394,7 +394,7 @@ gb_walks:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "square of the adjacency matrix in integers"
+      call: "square of the adjacency matrix in integers; an undirected self-loop is one step"
     networkx:
       call: "nx.number_of_walks(M, 2)"
 

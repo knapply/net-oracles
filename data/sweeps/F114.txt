@@ -1,0 +1,3 @@
+random digraphs of three to five nodes with a spanning arborescence: 20000
+minimum_spanning_arborescence raises on 17, maximum_spanning_arborescence on 14
+results that are no arborescence: 0

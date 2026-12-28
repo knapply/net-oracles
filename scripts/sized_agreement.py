@@ -39,7 +39,7 @@ its bound, they agree (`within_bounds`), and the detail gives the largest bound.
 Outcomes of a pair: agree, no_value, vacuous, bound, documented, known (as in agreement.py), explained (a
 difference agreement/sized_explained.toml names, with its reason, for the entry and the tools, no larger than
 its `within` and to the side its `direction` says), and
-differs. A pair is `at_its_word`, and counts in `at_their_word` by the reason, where a side's block states its difference in words alone and no
+differs. A pair is `not_judged`, and counts in `at_their_word` by the reason, where a side's block states its difference in words alone and no
 rule of runner/words.py judged them (`words_alone`; a rule reads a full answer), or has a declared form that cannot be asked here: the reading
 it names was not computed on that network (`reading_missing_tested_on_the_small`, `reading_missing_tested_nowhere`: whether a small network has
 both), or a summary shows too little (`summary_shows_too_little`). A pair with two such sides counts under each reason. A form that can be asked is
@@ -89,7 +89,7 @@ from runner import places, scaled, sized, words  # noqa: E402
 EXPLAINED = ROOT / "agreement" / "sized_explained.toml"
 OUT = ROOT / "data" / "agreement"
 DIRECTIONS = ("below", "above", "either")
-OUTCOMES = ("agree_full", "agree_summary", "no_value", "vacuous", "bound", "documented", "at_its_word", "known", "explained", "differs")
+OUTCOMES = ("agree_full", "agree_summary", "no_value", "vacuous", "bound", "documented", "not_judged", "known", "explained", "differs")
 
 
 # ------------------------------------------------------------- comparison
@@ -243,7 +243,7 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
         if ok is None:
             wrong, open_ = in_their_words(asset, g, e, spec, {a: have[a], b: have[b]})
         if not wrong:
-            return out | {"outcome": pmod.AT_ITS_WORD if open_ else "documented", "why": "; ".join(open_)}
+            return out | {"outcome": pmod.NOT_JUDGED if open_ else "documented", "why": "; ".join(open_)}
         detail = out["detail"] = f"{detail}{ag.UNDECLARED}{wrong}"
     cond = None if any(partial) else asset.bounds_of(g, e, a, b)
     if cond and not within_bounds(spec, va, vb, tol, cond):
@@ -521,11 +521,11 @@ def build(assets: dict[str, Asset], pin: dict, kdir: Path) -> tuple[dict, list[s
         count = collections.Counter(p["outcome"] for p in pairs)
         tiers[tier] = {"networks": len(asset.packs), "entries": len({p["entry"] for p in pairs}), "sides": sides,
                        "pairs": {o: count[o] for o in OUTCOMES if count[o]},
-                       "at_their_word": {k: sum(p["outcome"] == pmod.AT_ITS_WORD and x in p["why"] for p in pairs)
+                       "at_their_word": {k: sum(p["outcome"] == pmod.NOT_JUDGED and x in p["why"] for p in pairs)
                                          for k, x in (("words_alone", pmod.WORDS), ("reading_missing_tested_on_the_small", f"{NO_READING}, {SMALL_TOO}"),
                                                       ("reading_missing_tested_nowhere", f"{NO_READING}, {NOWHERE}"),
                                                       ("summary_shows_too_little", SAMPLED))}
-                       | {"pairs": sum(p["outcome"] == pmod.AT_ITS_WORD for p in pairs)}}
+                       | {"pairs": sum(p["outcome"] == pmod.NOT_JUDGED for p in pairs)}}
         table += [dict(p, tier=tier, abs=repr(p["abs"]), rel=repr(p["rel"])) for p in pairs]
         problems += [f"unexplained: {p['fixture']}/{p['entry']}/{p['a']}~{p['b']}: {p['detail']}" for p in pairs if p["outcome"] == "differs"]
     problems += [f"plant {x['plant']} at {x['row']}: {x['outcome']}, planted for {x['expect']}" for x in made if not x["ok"]]
@@ -556,7 +556,7 @@ def main(argv=None) -> int:
         a.tables.mkdir(parents=True, exist_ok=True)
         (a.tables / "sized-rows.csv").write_bytes(table.encode())
     for tier, t in summary["tiers"].items():
-        print(f"{tier}: networks {t['networks']}, entries {t['entries']}, pairs {t['pairs']}, of the documented {t['at_their_word']} at their word, sides {t['sides']}")
+        print(f"{tier}: networks {t['networks']}, entries {t['entries']}, pairs {t['pairs']}, at their word {t['at_their_word']}, sides {t['sides']}")
     print("plants " + ", ".join(f"{x['plant']}: {x['outcome']}" for x in summary["plants"]))
     if problems:
         print("\n".join(problems[:60]), file=sys.stderr)

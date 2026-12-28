@@ -1,0 +1,2 @@
+random weighted digraphs of 2 to 7 nodes whose arcs are loops alone: 73, EmptyObject on 73
+random weighted digraphs of 2 to 7 nodes with an arc between two nodes: 885, EmptyObject on 0

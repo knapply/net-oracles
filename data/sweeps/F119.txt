@@ -1,0 +1,4 @@
+directed, without a self-loop: 782 random graphs of 2 to 6 nodes, isomorphisms missed on 0, too many on 0
+directed, with a self-loop: 2218 random graphs of 2 to 6 nodes, isomorphisms missed on 11, too many on 0
+undirected, without a self-loop: 837 random graphs of 2 to 6 nodes, isomorphisms missed on 0, too many on 0
+undirected, with a self-loop: 2163 random graphs of 2 to 6 nodes, isomorphisms missed on 0, too many on 0

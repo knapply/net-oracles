@@ -449,7 +449,11 @@ no_reference_entries = 32
 # 6574 to 6576, a rise by two rows that were not counted before; no value lost its source. The directed marginal likelihood
 # filter has values on the state migration network now, where backbone gives none for the ties of weight 0 and the definition
 # gives 1. On a single node communicability betweenness has no value by the definition and is 0 in graph-tool.
-uncorroborated_rows = 6576
+# 6576 to 6599, a raise; no value changed. NetworkX lists a self-loop as one pair of ends in its mixing counts and
+# assortativity coefficients, igraph and graph-tool list it from both. Twelve entries take it as NetworkX does, and on the two
+# undirected networks with a loop their definition had counted as a second source for that reading. It no longer does
+# ([[loops_once]] of agreement/lineage.toml): 23 rows. What would end it: a second tool that takes the pair once.
+uncorroborated_rows = 6599
 # 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
 # (agreement/no_second_source.toml), so they are counted here.

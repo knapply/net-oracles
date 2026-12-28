@@ -340,6 +340,25 @@ NN_ENTRIES = {
 }
 
 
+class ListedRanges(unittest.TestCase):
+    def test_the_committed_list_has_its_lines(self):
+        self.assertEqual(ga.pinned_lines(ga.load_ranges(ROOT / ga.RANGES)), [])
+
+    def test_planted_a_list_emptied_shortened_or_grown(self):
+        ranges = ga.load_ranges(ROOT / ga.RANGES)
+        for cut in ({}, dict(list(ranges.items())[:-1])):
+            self.assertIn("holds nobody", ga.pinned_lines(cut)[0])
+        self.assertIn("raise the pin", ga.pinned_lines({**ranges, "new": (0, 1, "why")})[0])
+
+    def test_a_proven_bound_that_is_gone_is_said(self):
+        from runner import verify
+        ranges, proven = ga.load_ranges(ROOT / ga.RANGES), verify.load_bounds_proven()
+        self.assertEqual(ga.pinned_lines(ranges, proven), [])
+        cut = dict(list(proven.items())[1:])
+        self.assertIn("not judged any more", ga.pinned_lines(ranges, cut)[0])
+        self.assertIn("raise the pin", ga.pinned_lines(ranges, {**proven, ("new", "x"): "why"})[0])
+
+
 class NonNumbers(unittest.TestCase):
     """golden_audit.py nonnumbers: non-numbers are written out of band (reference format 2) and only
     where the entry declares them; an in-band marker of format 1 fails unless listed as not migrated."""
@@ -510,8 +529,8 @@ class ExitStatus(unittest.TestCase):
 
     def test_ranges(self):
         for bad in ([], ["a planted value outside its range"]):
-            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: bad, beneath_problems=lambda *a: []), len(bad))
-            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: [], beneath_problems=lambda *a: bad), len(bad))
+            self.assertEqual(self.status("ranges", load_ranges=lambda p: dict.fromkeys(range(ga.RANGES_PIN)), range_problems=lambda *a: bad, beneath_problems=lambda *a: []), len(bad))
+            self.assertEqual(self.status("ranges", load_ranges=lambda p: dict.fromkeys(range(ga.RANGES_PIN)), range_problems=lambda *a: [], beneath_problems=lambda *a: bad), len(bad))
 
     def test_sized(self):
         n = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}

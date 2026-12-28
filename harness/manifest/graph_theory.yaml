@@ -687,10 +687,14 @@ gt_tsp_christofides_ratio:
 gt_plfit_alpha:
   params: {fn: gt_plfit_alpha, xmin: 2.0}
   applies_to: any
-  tolerance: {rel: 1.0e-4, abs: 1.0e-4}
+  # What a search that compares log-likelihoods in double precision can reach: near its maximum the log-likelihood L falls by
+  # I d^2 / 2 at a distance d, I the information, and it is known to 2^-52 |L|, so the search ends within
+  # sqrt(2^-51 |L| / I) of the maximum, at most 5.8e-8 in the exponent and 1.0e-7 of itself on the fixtures up to 90 nodes. A tool that
+  # stops earlier has a tolerance of its own below.
+  tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
     definition:
-      call: "maximizer of the discrete power-law log-likelihood over the degrees at or above 2 (Hurwitz zeta by Euler-Maclaurin, bisection on the slope in the oracle)"
+      call: "maximizer of the discrete power-law log-likelihood over the degrees at or above 2 (Hurwitz zeta and its derivative by Euler-Maclaurin, bisection on the slope)"
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
@@ -701,6 +705,11 @@ gt_plfit_alpha:
       call: >-
         powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False, parameter_ranges={'alpha':
         [1, 1000]}).power_law.alpha
+      tolerance: {rel: 0, abs: 1.0e-4}
+      note: >-
+        powerlaw 2.0.0 looks for the exponent by the Nelder-Mead method of scipy.optimize.minimize with tol = 1e-4
+        (its source, distributions.py): it stops when its two last points lie within 1e-4 of each other. The
+        committed exponents are at most 4.0e-5 off (complete5_dir).
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
@@ -711,7 +720,8 @@ gt_plfit_alpha:
 gt_plfit_alpha_small:
   params: {fn: gt_plfit_alpha, xmin: 2.0, small_sample_below: 50}
   applies_to: any
-  tolerance: {rel: 1.0e-4, abs: 1.0e-4}
+  # as gt_plfit_alpha
+  tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
     definition:
       call: "the maximizing exponent a, corrected to a (n - 1) / n + 1 / n for a tail of n observations when fewer than 50 nodes have a positive degree; uncorrected otherwise"
@@ -724,6 +734,7 @@ gt_plfit_alpha_small:
         - 1) / n + 1 / n is 1, where no power law exists (igraph refuses it).
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').alpha"
+      tolerance: {rel: 0, abs: 1.0e-4}
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
@@ -734,12 +745,14 @@ gt_plfit_alpha_small:
       note: >-
         igraph applies the finite-size correction a (n - 1) / n + 1 / n to every fit of under 50
         data points (python-igraph passes the positive degrees), which is the entry's small_sample
-        option; its L-BFGS search matches the exact maximizer to the tolerance
+        option; its search, whose stopping rule is not known here, ends within 1e-4 of the exact maximizer: at most 1.6e-5 off on the fixtures (twomode_split) and 2.4e-5 on 150 degree lists, where a search in double precision could reach 1e-7
 
 gt_plfit_loglik:
   params: {fn: gt_plfit_loglik, xmin: 2.0}
   applies_to: any
-  tolerance: {rel: 1.0e-6, abs: 1.0e-6}
+  # The value at the maximum does not feel where the search ended: a distance d costs I d^2 / 2, which is below the rounding
+  # of the sum at any d that a search in double precision leaves. So the entry is held to that rounding.
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
       call: "the discrete power-law log-likelihood of the tail at the maximizing exponent"
@@ -753,6 +766,12 @@ gt_plfit_loglik:
       call: >-
         sum of law.loglikelihoods(law.data) for law = powerlaw.Fit(degrees, xmin=2, discrete=True,
         estimate_discrete=False, parameter_ranges={'alpha': [1, 1000]}).power_law
+      tolerance: {rel: 1.0e-6, abs: 0}
+      note: >-
+        The value at powerlaw's own exponent, which stops within d = 1e-4 of the maximizer a (gt_plfit_alpha). The
+        information is at most 1 / (a - 1) of the size of the log-likelihood, so the value is at most d^2 / (2 (a - 1))
+        of itself too low: 5e-7 for an exponent of 1.01 or more. The
+        committed values are at most 7.1e-10 of themselves off.
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
@@ -763,7 +782,8 @@ gt_plfit_loglik:
 gt_plfit_loglik_small:
   params: {fn: gt_plfit_loglik, xmin: 2.0, small_sample_below: 50}
   applies_to: any
-  tolerance: {rel: 1.0e-6, abs: 1.0e-6}
+  # as gt_plfit_alpha: at the corrected exponent the likelihood has a slope, so the value follows the exponent
+  tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
     definition:
       call: "the discrete power-law log-likelihood of the tail at the small-sample corrected exponent (see gt_plfit_alpha_small)"
@@ -792,7 +812,8 @@ gt_plfit_loglik_small:
 gt_plfit_distance:
   params: {fn: gt_plfit_distance, xmin: 2.0}
   applies_to: any
-  tolerance: {rel: 1.0e-4, abs: 1.0e-4}
+  # as gt_plfit_alpha: the distance follows the exponent, and ends at most 2.1e-8 off with it
+  tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
     definition:
       call: "largest gap between the empirical and the fitted distribution function over every integer at or above the cut-off (at each observed value after its step, and just below it)"
@@ -804,7 +825,10 @@ gt_plfit_distance:
         and is compared.
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').D"
+      tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
+        The distance is taken at igraph's own exponent, within 1e-4 of the maximizer (gt_plfit_alpha_small). The share
+        of the law above a point moves by at most 1 / (e (a - 1)) of that, 1e-4 for an exponent a of 1.37 or more.
         igraph takes the gap only just below each observed degree (F108). On the fixtures that is
         the largest one at the cut-off 2; 97 degrees of 2 and two of 3 give 0.00095 for 0.00120.
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
@@ -819,8 +843,10 @@ gt_plfit_distance:
       call: >-
         powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False, parameter_ranges={'alpha':
         [1, 1000]}).power_law.D
+      tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
-        The package takes the gap only just below each observed degree (F371). On the fixtures that is
+        The distance is taken at powerlaw's own exponent, within 1e-4 of the maximizer (gt_plfit_alpha), which moves it by
+        no more, as for python-igraph. The package takes the gap only just below each observed degree (F371). On the fixtures that is
         the largest one at the cut-off 2; the degrees 2 (four times), 3 and 4 give 0.0478 for 0.0635.
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
       undefined_reason: >-

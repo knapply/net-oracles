@@ -9,34 +9,35 @@
  "fixtures_not_judged": [],
  "known_keys_sha256": "4572b50ba62452f458792449104a1bbd19d0f57c2cf867ba570b770311ebfcc3",
  "pairs": {
-  "agree": 111054,
+  "agree": 111049,
   "agree_no_value": 2313,
-  "at_its_word": 208,
   "bound": 315,
   "constant": 2899,
-  "documented": 8098,
+  "documented": 8087,
   "no_value": 34,
+  "not_judged": 224,
   "other_unjudged": 744,
   "vacuous": 2145,
   "value_vs_undefined": 250
  },
  "units": {
-  "agree": 52335,
+  "agree": 52308,
   "agree_no_value": 1646,
   "alone": 1562,
   "bound": 389,
   "constant": 2288,
-  "convention": 3233,
+  "convention": 3118,
   "no_value": 51,
-  "one_source": 4904,
+  "not_judged": 128,
+  "one_source": 4925,
   "outside": 25,
-  "unconfirmed": 30,
+  "unconfirmed": 23,
   "undefined": 9238,
   "undefined_valued": 36,
   "vacuous": 1290
  },
  "in_words": {
-  "pairs": 208,
+  "pairs": 193,
   "alone": 82,
   "networks": {
    "ap_clique_removal/networkx": 41,
@@ -55,13 +56,13 @@
    "infomap_codelength/infomap": 1,
    "infomap_quality/igraph": 1,
    "label_prop_fast_seeds/pyigraph": 3,
-   "leiden_seeds/leidenalg": 9,
-   "leiden_seeds/networkit": 9,
-   "leiden_seeds/networkx": 14,
-   "leiden_seeds/pyigraph": 9,
-   "leiden_seeds_cpm/leidenalg": 4,
-   "leiden_seeds_cpm/networkx": 14,
-   "leiden_seeds_cpm/pyigraph": 4,
+   "leiden_seeds/leidenalg": 7,
+   "leiden_seeds/networkit": 8,
+   "leiden_seeds/networkx": 13,
+   "leiden_seeds/pyigraph": 7,
+   "leiden_seeds_cpm/leidenalg": 1,
+   "leiden_seeds_cpm/networkx": 10,
+   "leiden_seeds_cpm/pyigraph": 1,
    "leiden_seeds_weighted/leidenalg": 3,
    "leiden_seeds_weighted/networkit": 3,
    "leiden_seeds_weighted/pyigraph": 3,
@@ -79,6 +80,48 @@
    "voronoi_radius1/pyigraph": 2,
    "walktrap_cut2/igraph": 1,
    "walktrap_steps2/igraph": 1
+  }
+ },
+ "by_rounding": {
+  "pairs": 31,
+  "in_part": 37,
+  "networks": {
+   "leiden_cpm_quality": [
+    "florentine",
+    "gnp_und_sparse",
+    "karate",
+    "les_miserables",
+    "real_small_activsg200",
+    "real_weights_und",
+    "twomode_random",
+    "uniform_weights",
+    "weighted_und"
+   ],
+   "leiden_quality": [
+    "twomode_random",
+    "twomode_weighted"
+   ],
+   "leiden_seeds": [
+    "twomode_random",
+    "twomode_weighted"
+   ],
+   "leiden_seeds_cpm": [
+    "florentine",
+    "gnp_und_sparse",
+    "karate",
+    "les_miserables",
+    "real_small_activsg200",
+    "real_weights_und",
+    "twomode_random",
+    "uniform_weights",
+    "weighted_und"
+   ],
+   "louvain_seeds": [
+    "twomode_weighted"
+   ],
+   "louvain_seeds_resolution": [
+    "kite"
+   ]
   }
  },
  "in_windows": {
@@ -216,11 +259,11 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e2480a5d38bdc3023e1b3032e045af8fc748bcdf00100f35049f7a4188d0ba0d",
+   "sha256": "4c662216ac0356a01df237c034391bb11887d881b092645ac19c694836132288",
    "lines": 128060
   },
   "units.csv": {
-   "sha256": "fd17467facf0220ebb113480d815c1e7be6f948a713fab1380ab7fc4416a9274",
+   "sha256": "fe9fec470937eb2d325681df2266c96712c88df58156251b5577b019f74623a9",
    "lines": 77027
   }
  }

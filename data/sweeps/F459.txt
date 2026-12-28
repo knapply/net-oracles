@@ -1,0 +1,3 @@
+moves of one node in 400 random graphs of 2 to 7 nodes: 4809, of a node with two or more self-loops: 2436
+announced gain other than the change of quality(): 2436
+announced gain other than that change less 2 (k - 1) for a node of k > 1 self-loops: 0

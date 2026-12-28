@@ -114,7 +114,8 @@ that last condition a key on x would explain a new bug of y, wherever the two ar
 pair (x, y) of a key that blames x, the third sides with a value there are asked, the definition oracle
 alone where it answered, else every side that is not of the library of x or y (SAME_LIBRARY):
 
-    one agrees with x and not with y      the key is contradicted
+    one agrees with x and not with y      the key is contradicted, unless its `cause` works out the right value and holds y to it
+                                          and the one is not the definition: then it is wrong as x is
     one agrees with y and not with x      the blame is borne out (two answers of one leading singular subspace agree)
     the definition oracle agrees with neither   the pair of y with it is a key of its own, triaged there
     none decides                          the key explains the pair where its `cause` works out the right value too and
@@ -400,6 +401,7 @@ SILENT_COLS = ("tool", "entry", "when", "min_n", "reason")
 TIME_LIMIT = "time limit"       # the `output` of a script, or of an entry of it, that ran out of time
 OVER_BUDGET = "time limit (the graph was not begun: the budget of the script was spent)"
 SLOW = TIME_LIMIT + ": "        # an `output` that names the entries, parted by commas, whose time limit it speaks of
+OR_TIES = re.compile(r"; or from (\d+) ties$")   # at the end of a `reason` of open_pairs.tsv: a network of fewer nodes with that many edges is open too
 TIES = re.compile(r"; from (\d+) ties$")        # at the end of an `output`: the least number of edges, where time or memory goes with them
 OF = re.compile(r"; of ([\w,]+)$")             # at the end of an `output`: the entries it speaks of
 SOMETIMES = "sometimes"         # in `when`: the tool answers on some of these networks, and nothing the network shows tells which
@@ -1382,7 +1384,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     return {"graphs": len(graphs), "without": sorted(without), "missing": sorted(gone - said), "not_missing": sorted(said - gone), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
             "broken": [dict(zip(("graph", "entry", "side", "cause", "error"), x)) for x in broken],
-            "rows": rows, "open": open_pairs(rows, may_open or [], {g: m["n"] for g, m in metas.items()}), "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
+            "rows": rows, "open": open_pairs(rows, may_open or [], {g: m["n"] for g, m in metas.items()},
+                                               {g: m.get("ties", 0) for g, m in metas.items()}), "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
                                                 lambda e, g, want: tolerance(scaled.settled(manifest[e], {"definition": want}, lambda: [
                                                     w for *_uv, w in graph_of(gdir / g, metas[g], {})[0]]), {}))
             + check_witnesses(graphs, per_graph, manifest, states),
@@ -1720,7 +1723,8 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambd
         return tuple(found(w, x) in right or found(w, x) == "differs" and alike(*sorted((w, x))) for x in (t, other))
     votes = {vote(w) for w in asked}
     if (True, False) in votes:
-        return "contradicted"
+        # a tool with the fault of t is no witness against the right value, which a cause of the key worked out and found in `other`
+        return "borne out" if asked != [DEFINITION] and cmod.computes_other(cause_names(r)) else "contradicted"
     if (False, True) in votes or (asked == [DEFINITION] and t != DEFINITION and (True, True) not in votes):
         return "borne out"
     return "borne out" if other in r.get("alone", ()) or cmod.computes_other(cause_names(r)) else "open"
@@ -2099,21 +2103,25 @@ def not_in(manifest: dict, vdir: Path) -> frozenset:
 
 def load_open(kdir: Path = KNOWN) -> list[dict]:
     """The lines of fuzz/known/open_pairs.tsv, where a value may pass unjudged: side `side` of `entry` (`*`: of any)
-    beside `against` (`*`: any side), on graphs of at least `min_n` nodes, or `least-most`."""
+    beside `against` (`*`: any side), on graphs of at least `min_n` nodes, or `least-most`. Where the time goes with the edges
+    the reason ends in `; or from N ties`: a graph of that many is open too, whatever its nodes, and no other small one is."""
     rows, seen = table(kdir / "open_pairs.tsv", OPEN_COLS), set()
     for r in rows:
         k = tuple(r[c] for c in OPEN_COLS[:4])
         if k in seen or r["kind"] not in OPEN_KINDS or not re.fullmatch(r"\d+(-\d+)?", r["min_n"]):
             raise ValueError(f"open_pairs.tsv: {k}: one line for each, a kind of {OPEN_KINDS} and a number of nodes, or least-most")
         seen.add(k)
+        least = OR_TIES.search(r["reason"])
+        r["ties"] = int(least.group(1)) if least else None
     return rows
 
 
-def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int]) -> list[dict]:
+def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int], ties: dict[str, int] | None = None) -> list[dict]:
     """The pairs that passed without a judgement of both values, one record per entry, side at fault, other side and
     kind: how often, some graphs, how often the tool that would judge it is not in the pack (`away`, and `judges`: those tools),
-    and how often else fuzz/known/open_pairs.tsv does not name it (`new`). `sizes`: the nodes of each graph."""
+    and how often else fuzz/known/open_pairs.tsv does not name it (`new`). `sizes`: the nodes of each graph, `ties` its edges."""
     room = {tuple(r[c] for c in OPEN_COLS[:4]): (int((x := r["min_n"].partition("-"))[0]), int(x[2] or sys.maxsize)) for r in listed}
+    many = {tuple(r[c] for c in OPEN_COLS[:4]): r["ties"] for r in listed if r.get("ties") is not None}
     by: dict = {}
     for r in rows:
         for kind, side in ((k, x) for k, sides in r.get("open", ()) for x in sides):
@@ -2123,7 +2131,8 @@ def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int]) -> l
             x["count"] += 1
             if len(x["graphs"]) < 5:
                 x["graphs"].append(r["graph"])
-            if not any(k in room and room[k][0] <= n <= room[k][1] for k in product((r["entry"], "*"), (side, "*"), (other, "*"), (kind,))):
+            m = (ties or {}).get(r["graph"], 0)
+            if not any(k in room and (room[k][0] <= n <= room[k][1] or m >= many.get(k, sys.maxsize)) for k in product((r["entry"], "*"), (side, "*"), (other, "*"), (kind,))):
                 if r.get("away"):
                     x["away"] += 1
                     x["judges"] = sorted({*x["judges"], *r["away"]})

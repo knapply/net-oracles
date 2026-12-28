@@ -1,0 +1,4 @@
+random digraphs of 3 to 7 nodes with an arc of weight 0, and with levels once those arcs are gone: 1000
+IndexError: 417
+NetworkXError, as if there were no node to start from or one were out of reach: 267
+levels other than those without the arcs of weight 0: 0

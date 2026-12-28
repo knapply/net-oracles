@@ -798,6 +798,7 @@ fuzz/triage.py	NO_BOUND	870ae73d2a3e
 fuzz/triage.py	OF	95532a759aea
 fuzz/triage.py	OPEN_COLS	c86d411d86fe
 fuzz/triage.py	OPEN_KINDS	9f77eee89be6
+fuzz/triage.py	OR_TIES	04fb57fe8098
 fuzz/triage.py	OVER_BUDGET	1027a5ddd25a
 fuzz/triage.py	PYTHON_SIDES	b71abc56d618
 fuzz/triage.py	REASON	aa9a96c9da02
@@ -832,7 +833,7 @@ fuzz/triage.py	asked_of()	5c806a46693a
 fuzz/triage.py	bad_within()	9b15e1c1a63b
 fuzz/triage.py	beside()	17069a6d721f
 fuzz/triage.py	beside_others()	2f50d3d9d853
-fuzz/triage.py	blame()	37337a883992
+fuzz/triage.py	blame()	3e811b96fc86
 fuzz/triage.py	bounds_fn()	1a3ab26fce62
 fuzz/triage.py	cause_names()	ad536eaef2a1
 fuzz/triage.py	check_cases()	5b3b4051e7c3
@@ -866,7 +867,7 @@ fuzz/triage.py	listed()	7507dca2e52f
 fuzz/triage.py	load_case()	e7ba6d45e15e
 fuzz/triage.py	load_known()	5a9a23c596f6
 fuzz/triage.py	load_manifest()	376748928fad
-fuzz/triage.py	load_open()	251dea7d2ffb
+fuzz/triage.py	load_open()	f0ab7c620d93
 fuzz/triage.py	load_silences()	58030b30f5a0
 fuzz/triage.py	lost_to()	02e11c6006cd
 fuzz/triage.py	main()	4be0e8163b0a
@@ -879,7 +880,7 @@ fuzz/triage.py	one_library()	66095638a181
 fuzz/triage.py	one_sided()	1e239fa32054
 fuzz/triage.py	open_lines()	291027e3000e
 fuzz/triage.py	open_of()	a1a42c521cc4
-fuzz/triage.py	open_pairs()	9eb3d74ee1f6
+fuzz/triage.py	open_pairs()	7a5f92e1a38a
 fuzz/triage.py	other_room()	09c69d95d4bb
 fuzz/triage.py	other_vector()	cb5fe166283c
 fuzz/triage.py	own_free()	ff66975847a8
@@ -915,7 +916,7 @@ fuzz/triage.py	told_of()	bfc30b9300db
 fuzz/triage.py	tool_versions()	c32b89d0e5fc
 fuzz/triage.py	top_weight()	a626279214c8
 fuzz/triage.py	torn()	9d74685d1699
-fuzz/triage.py	triage()	5f00444b8d7c
+fuzz/triage.py	triage()	464e55c37787
 fuzz/triage.py	unbroken()	112e2a5847d2
 fuzz/triage.py	unread()	13c6e9ff1877
 fuzz/triage.py	untrue()	a730abb1d4d4
@@ -1074,7 +1075,7 @@ harness/oracles/generators_ext_rustworkx_oracle.py	the file	7622eb0a86b8
 harness/oracles/gephi_oracle.py	the file	ed5f39160342
 harness/oracles/graph_matrices_definition_oracle.py	the file	779380ab2444
 harness/oracles/graph_matrices_networkx_oracle.py	the file	965e4522d625
-harness/oracles/graph_theory_definition_oracle.py	the file	6d631a85252c
+harness/oracles/graph_theory_definition_oracle.py	the file	8da08829d67d
 harness/oracles/graph_theory_networkx_oracle.py	the file	9e7ac7243d1c
 harness/oracles/graph_theory_powerlaw_oracle.py	the file	800c6f93e409
 harness/oracles/graph_theory_pyigraph_oracle.py	the file	5f83b4634656
@@ -1090,7 +1091,7 @@ harness/oracles/groups_definition_oracle.py	the file	5171fd029d02
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
-harness/oracles/inference_definition_oracle.py	the file	fcffc48b4f10
+harness/oracles/inference_definition_oracle.py	the file	5a9cb6451fb5
 harness/oracles/infomap_oracle.py	the file	5914c17ce410
 harness/oracles/io_formats_cases.py	the file	57113fa59828
 harness/oracles/io_formats_common.py	the file	e8f3386d4baf
@@ -1183,7 +1184,7 @@ harness/oracles/rem_definition_oracle.py	the file	bc3925086065
 harness/oracles/resilience_definition_oracle.py	the file	74b19ba18208
 harness/oracles/resilience_networkx_oracle.py	the file	1d649100e2b6
 harness/oracles/rewiring_definition_oracle.py	the file	897281a99719
-harness/oracles/rewiring_networkx_oracle.py	the file	b56c7411871e
+harness/oracles/rewiring_networkx_oracle.py	the file	4ca9c8313540
 harness/oracles/roles_definition_oracle.py	the file	143276579e6b
 harness/oracles/roles_networkx_oracle.py	the file	37aaa9920ad8
 harness/oracles/rustworkx_oracle.py	the file	d8fd09435bef
@@ -1298,7 +1299,7 @@ harness/unit_adapter.py	the lines outside every function	8e417b0b4e04
 harness/unit_adapter.py	values()	9cf404a27886
 runner/__main__.py	the lines outside every function	76ff516174b0
 runner/adapters/__init__.py	the file	ad2e13b69c4f
-runner/adapters/fault_proxy.py	the file	800013088040
+runner/adapters/fault_proxy.py	the file	b6a42cf02a68
 runner/adapters/host.R	the file	6bfb93fb2123
 runner/adapters/host.py	the file	038ac5b6f487
 runner/adapters/lazy.py	the file	136f6a36c0d0
@@ -1468,7 +1469,7 @@ runner/at_least.py	_overstated()	51e6ced26ec7
 runner/at_least.py	_reaching()	d53b2ba95ae2
 runner/at_least.py	_stated()	e1f1b25ed51d
 runner/at_least.py	_whole()	ae8dd43a27d0
-runner/at_least.py	autocorrelation_model()	304731928cef
+runner/at_least.py	autocorrelation_model()	71ac7f95a193
 runner/at_least.py	bounded()	8ece3c784656
 runner/at_least.py	clique_removal()	f28e26ccd7fd
 runner/at_least.py	clique_size()	051fe6c295ae
@@ -1725,10 +1726,27 @@ runner/graphio.py	read_canonical()	675847143ec6
 runner/graphio.py	sha256_file()	b8ee09a3e904
 runner/graphio.py	write_canonical()	a8197e14badb
 runner/guarded.py	(OK, FAILED, STOPPED)	74ae048ff679
+runner/guarded.py	(_worker, _turn)	aa9e193bafca
+runner/guarded.py	FORK	a8a78fcab8a2
+runner/guarded.py	MARK	24ccfaec2458
+runner/guarded.py	WATCH	7179366db739
+runner/guarded.py	_Worker.__init__()	271d55f52a21
+runner/guarded.py	_Worker._read()	a5fb532b84bc
+runner/guarded.py	_Worker._write()	d2c43e9ff63e
+runner/guarded.py	_Worker.ask()	52b70b5efc4c
+runner/guarded.py	_Worker.end()	3f0abbbd069a
+runner/guarded.py	_Worker.uses()	8836111d1683
+runner/guarded.py	_apart()	7ecba764fe88
+runner/guarded.py	_end_worker()	a99f31ead5bf
 runner/guarded.py	_held()	95fd526b0c13
 runner/guarded.py	_limit()	7d8e0dfd5900
+runner/guarded.py	_receive()	e3afd5e2d659
+runner/guarded.py	_resident()	7cd1204ab830
+runner/guarded.py	_serve()	1b0d25ab6e6d
 runner/guarded.py	_tried()	906b83ed9c51
-runner/guarded.py	call()	1030a39ac220
+runner/guarded.py	call()	26e65cc9c39f
+runner/guarded.py	class _Worker	f865256c77f3
+runner/guarded.py	the lines outside every function	d3d2105b3dea
 runner/hits_spectrum.py	APART	09c64d7c3efe
 runner/hits_spectrum.py	KINDS	96579a90b1ac
 runner/hits_spectrum.py	SCALES	d1d9f3f1e854
@@ -1801,7 +1819,7 @@ runner/in_words.py	krackhardt_sna()	233095cc9400
 runner/in_words.py	leading_eigenvector()	4b043884613e
 runner/in_words.py	one_a_pair()	b6d760ebdcae
 runner/in_words.py	passed()	4277433d2a92
-runner/in_words.py	power_iterate()	41f53f50c53d
+runner/in_words.py	power_iterate()	43608c3b86b3
 runner/in_words.py	reads()	538a4d35be80
 runner/in_words.py	summed_ties()	2d81098b92ea
 runner/in_words.py	triad_statistics_ergm()	b0cf985f65c4
@@ -2027,9 +2045,11 @@ runner/lineage.py	OURS	10cc7703d6e1
 runner/lineage.py	TOOLS	4332af6f3995
 runner/lineage.py	computed_here()	54cc93dcf1cd
 runner/lineage.py	covers()	7e938573406c
-runner/lineage.py	lineage_of()	cb680e7e9a4c
-runner/lineage.py	load()	0a5258b6453a
+runner/lineage.py	lineage_of()	eab77312360a
+runner/lineage.py	load()	58b6a007b021
 runner/lineage.py	load_delivers()	164799f217d1
+runner/lineage.py	loop_reading()	c116216d8b46
+runner/lineage.py	looped()	dcc8f3ce3f54
 runner/not_unique.py	BESIDE	bd6108eea3b5
 runner/not_unique.py	KINDS	cd0d9e676875
 runner/not_unique.py	PAIR	d29a887f1c8f
@@ -2272,7 +2292,7 @@ runner/optima.py	smallest_feedback_nodes()	605b1bfd1895
 runner/optima.py	tour_at_least()	ccfb33802db6
 runner/optima.py	tree_length()	3ba864023d75
 runner/optima.py	whole()	a2f996a6ae64
-runner/pairs.py	(DOCUMENTED, OTHER_UNJUDGED, UNTESTED)	0ac97ef77627
+runner/pairs.py	(DOCUMENTED, OTHER_UNJUDGED, NOT_JUDGED, UNTESTED)	5999e1dea187
 runner/pairs.py	(NO_VALUE, AGREE_NO_VALUE)	34634ab6d0af
 runner/pairs.py	AS_DECLARED	80915a9edf4f
 runner/pairs.py	BOUNDS	e6cc1a2fe5b3
@@ -2400,12 +2420,16 @@ runner/portable.py	O_NONBLOCK	e4afe1c5d3bd
 runner/portable.py	PAGE_KB	50f03a0e5fb6
 runner/portable.py	PIPE_SELECT	d3b963b6fce0
 runner/portable.py	WinJob.(BASIC_ACCOUNTING, PROCESS_ID_LIST, EXTENDED_LIMIT)	e8572f9e7b13
-runner/portable.py	WinJob.__init__()	6c167a0d1780
+runner/portable.py	WinJob.__init__()	2f5f6b219dc9
 runner/portable.py	WinJob._extended_type()	4860a5bf63af
+runner/portable.py	WinJob._limits()	a66c1f082561
 runner/portable.py	WinJob.close()	4653d1b77ee3
 runner/portable.py	WinJob.kill()	3b5da872f6cd
+runner/portable.py	WinJob.limit_memory()	e6c3bcdee467
 runner/portable.py	WinJob.peak_kb()	f721e19f6461
-runner/portable.py	WinJob.stats()	cbab6d8026a7
+runner/portable.py	WinJob.pids()	10d80ee68d17
+runner/portable.py	WinJob.stats()	d6dfb33a2cd0
+runner/portable.py	WinJob.take()	471f5d3b3b41
 runner/portable.py	_LIBPROC	43160eb5911b
 runner/portable.py	_TASKINFO	43160eb5911b
 runner/portable.py	_TIMEBASE	43160eb5911b
@@ -2414,11 +2438,11 @@ runner/portable.py	_mac_taskinfo()	503625b50323
 runner/portable.py	_pmc_type()	c6071aafd2e4
 runner/portable.py	_taskinfo_type()	b761c8d7a6f8
 runner/portable.py	_win()	de5dc393dc39
-runner/portable.py	_win_counters()	b96b0e43b6d1
+runner/portable.py	_win_counters()	9f222b9ed8c8
 runner/portable.py	_win_self_counters()	74723d851016
 runner/portable.py	class WinJob	f865256c77f3
 runner/portable.py	create_new()	792cb19f7bec
-runner/portable.py	limitations()	9fab03b5067d
+runner/portable.py	limitations()	26471b319996
 runner/portable.py	lock_exclusive()	ebb1fb94e216
 runner/portable.py	mac_group_stats()	89b92a2ff51b
 runner/portable.py	machine_memory_mb()	31c87930ae7b
@@ -2428,6 +2452,7 @@ runner/portable.py	read_into_file()	0308a2e3b3ec
 runner/portable.py	replace()	82864dea9a20
 runner/portable.py	self_peak_kb()	7af693c592a9
 runner/portable.py	self_rss_kb()	f566147ad27a
+runner/portable.py	shown()	52e869db8fb8
 runner/portable.py	the lines outside every function	0ba0c36b31e7
 runner/portable.py	unlock()	50cce8b30725
 runner/portable.py	usable_cpus()	fbeef13afc37
@@ -2445,7 +2470,7 @@ runner/randomized.py	(MATCH, FAIL, DOC)	488a2d2a5113
 runner/randomized.py	EXPECT	e05efc45ddaf
 runner/randomized.py	LANE	fc0270a8cb68
 runner/randomized.py	MUTATIONS	fe9352000180
-runner/randomized.py	PLANTS	70c81fdb98c5
+runner/randomized.py	PLANTS	f6929b52b5f6
 runner/randomized.py	RETURNS	95c5e447d37d
 runner/randomized.py	SELFTEST_EDGES	ae49dfbd68e6
 runner/randomized.py	SELFTEST_ENTRY	1d4465470c16
@@ -2454,33 +2479,37 @@ runner/randomized.py	SELFTEST_TYPE	793a1cdfd49b
 runner/randomized.py	SPEC_KEYS	266ef6adf01b
 runner/randomized.py	SUBJECT	ec8bad4c8861
 runner/randomized.py	_graph()	68904bc168c6
-runner/randomized.py	_report()	27171e8d9e8d
+runner/randomized.py	_report()	a8228af5e80b
 runner/randomized.py	block_size()	d225e998301e
 runner/randomized.py	build_spec()	3be8e32c092d
 runner/randomized.py	declared_away()	76fc81f6459f
 runner/randomized.py	entries()	4d59f3ce3f90
 runner/randomized.py	execute()	6cd85c3548f3
-runner/randomized.py	family_size()	003406c7c0d2
-runner/randomized.py	judge_distributions()	dab8f4613cba
-runner/randomized.py	judge_group()	f01d9593c927
+runner/randomized.py	family_size()	2fcda7dd65a2
+runner/randomized.py	judge_distributions()	76e39d07d3df
+runner/randomized.py	judge_group()	f0da69809da5
+runner/randomized.py	judged_statistics()	d61322861a4f
 runner/randomized.py	lane_fixtures()	418903de9e22
 runner/randomized.py	libraries()	612daadc8e2f
 runner/randomized.py	load_pins()	40a4a18f19ec
 runner/randomized.py	main()	78e9f2c01d56
-runner/randomized.py	mutation_survivors()	0ba11d4d1257
+runner/randomized.py	mutation_survivors()	efda32a81984
+runner/randomized.py	not_here_of()	4d1e89b05644
 runner/randomized.py	plant_rows()	7ae1ee99767f
-runner/randomized.py	plant_targets()	096362dd110b
+runner/randomized.py	plant_targets()	a94c8f731d79
+runner/randomized.py	rare()	4a1f6a9c01f1
 runner/randomized.py	reference_blocks()	1c6f70e5369c
-runner/randomized.py	reference_rows()	e22e89deac7f
+runner/randomized.py	reference_rows()	f354fc44965c
 runner/randomized.py	reference_sample()	f66529b23828
-runner/randomized.py	run_lane()	8c38e74bb684
+runner/randomized.py	run_lane()	4911ec36eae6
 runner/randomized.py	seed_pair()	9c81a834b44b
 runner/randomized.py	seeds_entry()	6e8c3a8afb70
 runner/randomized.py	seeds_side()	55c8dc227328
-runner/randomized.py	selftest()	6afe2dde926a
+runner/randomized.py	selftest()	aca11ed8d589
 runner/randomized.py	selftest_world()	fe8652caa3d8
 runner/randomized.py	spec_problems()	bbab117e2dec
 runner/randomized.py	threads_for()	c5e1a72ec486
+runner/randomized.py	told_of_rounding()	7bc27da4ee10
 runner/randomized.py	write_pins()	3e887c02f3ba
 runner/ranges.py	HEADER	c9f2a052309b
 runner/ranges.py	PATH	255c75d6f797
@@ -2494,9 +2523,12 @@ runner/ranges.py	load()	e80f5bcaf317
 runner/ranges.py	of()	85e5112c2c37
 runner/ranges.py	outside()	b88b7fec3ab9
 runner/ranges.py	size_of()	9868c35b39d0
+runner/readings.py	EARLY	a54767ceab6e
 runner/readings.py	FACTORS	4476fd39a427
+runner/readings.py	NOTHING	7cd6ad026eb8
 runner/readings.py	REORDERED	de2299db050e
 runner/readings.py	VALUE_OUTCOMES	8fb387fb9f40
+runner/readings.py	_about()	1fe0d2779433
 runner/readings.py	_count()	fbf619710e65
 runner/readings.py	_example()	2e962a684037
 runner/readings.py	_informative()	97e0a5122d7e
@@ -2505,14 +2537,17 @@ runner/readings.py	_same()	af0f291fb26e
 runner/readings.py	_sentence()	766fc56e4a5b
 runner/readings.py	_size()	e1903a524141
 runner/readings.py	_toml()	e21c95d1a525
+runner/readings.py	as_a_tool()	d53a15e05785
 runner/readings.py	choose()	80c12badc673
-runner/readings.py	explain()	6c10da83beda
+runner/readings.py	declarable()	c2320672e9d4
+runner/readings.py	explain()	7263580f3290
 runner/readings.py	fits()	e359dd1dbb12
 runner/readings.py	names_for()	0646357e6251
 runner/readings.py	output()	70941b2f463a
 runner/readings.py	report()	1cb40f0d9534
-runner/readings.py	screen()	71bee4237fdf
-runner/readings.py	why()	832b5d1da097
+runner/readings.py	screen()	5a84c5b34cfb
+runner/readings.py	tool_note()	d72d35960209
+runner/readings.py	why()	b4aac97e733c
 runner/references.py	CONSTANT_LIST	0469df2c23eb
 runner/references.py	INPUT_INDEPENDENT	45688baa7d87
 runner/references.py	MARKER_CELLS	78c1fbead2c7
@@ -2570,6 +2605,17 @@ runner/renamed.py	_simple()	c31056a2c6aa
 runner/renamed.py	class Renaming	29388f655227
 runner/renamed.py	of()	b7d877447a57
 runner/renamed.py	the lines outside every function	265268423746
+runner/rounding.py	HERE	7aa467c96af2
+runner/rounding.py	LAWS	c07cdb45cfc4
+runner/rounding.py	LAW_COLUMNS	36128a2c2e70
+runner/rounding.py	RATES	407d07a6c53b
+runner/rounding.py	RATE_COLUMNS	6f2254cddfd5
+runner/rounding.py	digest()	60554443c240
+runner/rounding.py	laws()	f455e50d843e
+runner/rounding.py	more_often()	4b267937d132
+runner/rounding.py	not_judged()	fc5e41849a39
+runner/rounding.py	read()	68e44872c5ac
+runner/rounding.py	worst_rates()	e7e9f9277ae3
 runner/run.py	CLK	716849bc1e4c
 runner/run.py	CellFail.__init__()	91dcd7fd5541
 runner/run.py	Child.__init__()	33d9e6be070e
@@ -2971,11 +3017,12 @@ runner/verify.py	needs_pin()	ed82271a26f2
 runner/verify.py	no_information()	933878da7900
 runner/verify.py	not_a_pass()	728ba83e32fa
 runner/verify.py	not_established()	8f9b5f8fefad
-runner/verify.py	object_checks()	5732057e71bc
+runner/verify.py	object_checks()	af27725a7f6d
 runner/verify.py	open_sized()	b7334e6278e7
 runner/verify.py	ordered_outcome()	015b6b3cfabd
 runner/verify.py	other_total()	e8bca8ea102e
 runner/verify.py	own_fit()	f557eb345115
+runner/verify.py	own_note()	876da2eb67a9
 runner/verify.py	own_reading_problems()	006dd0e3347d
 runner/verify.py	parse_shape()	42a5983e6e79
 runner/verify.py	partial_outcome()	1b956162f4a9
@@ -3002,7 +3049,7 @@ runner/verify.py	run_verify()	8fc94e74383d
 runner/verify.py	same_as_pin()	2c5b3d24d7e7
 runner/verify.py	sampling_of()	012ffd9ade79
 runner/verify.py	settle()	248be6dffb59
-runner/verify.py	settle_rows()	752d1adf5cea
+runner/verify.py	settle_rows()	577f4b8c83d0
 runner/verify.py	shape_problems()	0181642918f5
 runner/verify.py	shape_text()	e7492bbdd4a6
 runner/verify.py	share_text()	eaafdd1316df
@@ -3067,32 +3114,36 @@ scripts/agreement.py	MAP	5ccba428471d
 scripts/agreement.py	NONE	c6ac9c0ea5e0
 scripts/agreement.py	NOT_JUDGED	be07563b233a
 scripts/agreement.py	OUT	fe8b06ca2587
-scripts/agreement.py	OUTCOMES	f105cbce787e
+scripts/agreement.py	OUTCOMES	b211215b3b06
 scripts/agreement.py	OWN_WORDS	2eefb7267e6e
 scripts/agreement.py	PIN	cc803efa42a3
 scripts/agreement.py	PLATFORM_COLUMNS	a1f01e48c4cb
 scripts/agreement.py	PLATFORM_DATA	90912afe60fe
 scripts/agreement.py	PLATFORM_OUTCOMES	00667ce1cabe
 scripts/agreement.py	ROOT	105d73ed2ade
+scripts/agreement.py	ROUNDING	17af67d99985
 scripts/agreement.py	STALE	656648f4e8bd
 scripts/agreement.py	TRACE	e78c8abfbd17
 scripts/agreement.py	UNDECLARED	7b593f515259
-scripts/agreement.py	UNJUDGED	b97e55a4c89b
+scripts/agreement.py	UNJUDGED	cd7866e33302
 scripts/agreement.py	UNJUDGED_COLUMNS	dc4cb3db27a4
 scripts/agreement.py	as_declared()	27db968b2717
-scripts/agreement.py	assemble()	a0a4bfd1cc3d
+scripts/agreement.py	assemble()	0ca5e3c57616
+scripts/agreement.py	at_word()	e65d1430eedf
 scripts/agreement.py	base()	9e73d7739191
 scripts/agreement.py	blamed()	f8ac2cbf7c6b
 scripts/agreement.py	build()	1d76fca08c2b
 scripts/agreement.py	by_hand()	05fc400de489
+scripts/agreement.py	by_rounding()	08808ad34276
 scripts/agreement.py	capabilities()	c1ccd9e01ca8
-scripts/agreement.py	compare_distribution()	334bd4604e6b
+scripts/agreement.py	compare_distribution()	b5305ea69ca7
 scripts/agreement.py	compare_sides()	3fb8f2d8f10e
 scripts/agreement.py	compare_values()	437558c49765
 scripts/agreement.py	constant_names()	2bfb96912ddb
 scripts/agreement.py	convention_reason()	514c09c1ba79
 scripts/agreement.py	csv_text()	6d27a75107a9
 scripts/agreement.py	current_manifest()	0b352d0ed55f
+scripts/agreement.py	decided_by_rounding()	63a74f2d29bc
 scripts/agreement.py	declared_canaries()	d0043120d9e2
 scripts/agreement.py	documented_unjudged()	1205d205ccaf
 scripts/agreement.py	followups()	5250374de41e
@@ -3100,9 +3151,9 @@ scripts/agreement.py	fuzz_triage()	704fb0325980
 scripts/agreement.py	graph_size()	19becb3d178a
 scripts/agreement.py	hand_answers()	59db44f4e9d4
 scripts/agreement.py	in_windows()	1ad0ea52a95f
-scripts/agreement.py	in_words_alone()	2847827cbc9c
+scripts/agreement.py	in_words_alone()	0a9842eb79c6
 scripts/agreement.py	judge_cell()	380a468afdd8
-scripts/agreement.py	judge_pairs()	249f4b522822
+scripts/agreement.py	judge_pairs()	7e7533de1972
 scripts/agreement.py	known_for()	32d300dda048
 scripts/agreement.py	load_known()	8fa94a27045b
 scripts/agreement.py	load_map()	efde6a3e3afe
@@ -3110,7 +3161,7 @@ scripts/agreement.py	load_pin()	411ff403c8eb
 scripts/agreement.py	load_stale()	137eb3866e34
 scripts/agreement.py	main()	82145210982c
 scripts/agreement.py	measure_links()	83facabb02c7
-scripts/agreement.py	not_judged_reason()	e350c33f87a1
+scripts/agreement.py	not_judged_reason()	01ecf6663227
 scripts/agreement.py	one_source()	9f06e195ee20
 scripts/agreement.py	open_pinned()	6150c331e140
 scripts/agreement.py	outside_rows()	da57b3831e37
@@ -3127,7 +3178,8 @@ scripts/agreement.py	read_rows()	dad32e889750
 scripts/agreement.py	refreshed()	20c4909556d7
 scripts/agreement.py	run_canaries()	2ceb2677f859
 scripts/agreement.py	script_limits()	d705611d200c
-scripts/agreement.py	settle_unit()	c3ecd67df7df
+scripts/agreement.py	seed_laws()	f23f5569f1d7
+scripts/agreement.py	settle_unit()	a22b53602fc2
 scripts/agreement.py	side_values()	7906d6a62972
 scripts/agreement.py	stale_waivers()	9d9906da6e02
 scripts/agreement.py	state_of()	90bc15057e05
@@ -3140,7 +3192,7 @@ scripts/agreement.py	trace_full()	3a1f5d0aa97c
 scripts/agreement.py	unexplained_lines()	9bf64bab7be0
 scripts/agreement.py	unflatten()	a56401cb4f22
 scripts/agreement.py	units_of()	4ec19609f067
-scripts/agreement.py	unjudged_rows()	3da193573066
+scripts/agreement.py	unjudged_rows()	c4cc3ec0f54f
 scripts/answer_bounds.py	CLOSURES	52981254bfaa
 scripts/answer_bounds.py	EARLY	43160eb5911b
 scripts/answer_bounds.py	KINDS	76922a192383
@@ -3224,7 +3276,7 @@ scripts/corroboration.py	_FUNCS	08745e4cd574
 scripts/corroboration.py	_num()	d8686597751a
 scripts/corroboration.py	area_of()	276f2a4e234e
 scripts/corroboration.py	basis_of()	7d0fc36d2e25
-scripts/corroboration.py	build()	b24febb8436b
+scripts/corroboration.py	build()	307196b5162a
 scripts/corroboration.py	case_lines()	97a8cb075a78
 scripts/corroboration.py	case_vector()	38e470e74502
 scripts/corroboration.py	class Tree	6dc72b97770d
@@ -3248,6 +3300,7 @@ scripts/corroboration.py	load_markers()	a044fbea6919
 scripts/corroboration.py	load_pin()	38ff1181541e
 scripts/corroboration.py	load_raise()	afb691f3c6fc
 scripts/corroboration.py	load_reasons()	276cde9fd734
+scripts/corroboration.py	loops_review()	8ed34a2d3dea
 scripts/corroboration.py	lost_problems()	05958c2ebf81
 scripts/corroboration.py	main()	9ef6eadbb0be
 scripts/corroboration.py	marker_of()	251d54c19ccb
@@ -3441,6 +3494,7 @@ scripts/golden_audit.py	MISSING	a5250bb7f195
 scripts/golden_audit.py	MISSING_HEADER	37c9b19a35b2
 scripts/golden_audit.py	OUTCOMES	ad5a9c5981ad
 scripts/golden_audit.py	PREDICATE	e73ee7be7371
+scripts/golden_audit.py	PROVEN	c066368a4dd0
 scripts/golden_audit.py	RANGES	f3c286a5ef2a
 scripts/golden_audit.py	ROOT	105d73ed2ade
 scripts/golden_audit.py	UNANSWERED	85722438a100
@@ -3451,7 +3505,7 @@ scripts/golden_audit.py	beneath_problems()	a5b13dba2af8
 scripts/golden_audit.py	check()	dda11dd83b2f
 scripts/golden_audit.py	check_constant()	c6605b97bcdd
 scripts/golden_audit.py	check_missing()	bd572494b7f9
-scripts/golden_audit.py	constant()	cbcb7a4bcf1c
+scripts/golden_audit.py	constant()	88c8c3cec7d5
 scripts/golden_audit.py	declared_differs()	ae1abe09cd81
 scripts/golden_audit.py	finite_numbers()	05dfc8dc536a
 scripts/golden_audit.py	golden_files()	49507878ae8a
@@ -3464,11 +3518,12 @@ scripts/golden_audit.py	load_constant()	914487b6bb44
 scripts/golden_audit.py	load_inband()	47b5504479db
 scripts/golden_audit.py	load_missing()	9d4aa3cba235
 scripts/golden_audit.py	load_ranges()	65edcddb8990
-scripts/golden_audit.py	main()	d2376233d5ed
+scripts/golden_audit.py	main()	8145c449a48b
 scripts/golden_audit.py	marker_refused()	9a01358a2b58
 scripts/golden_audit.py	missing()	b4cc4569c0f9
 scripts/golden_audit.py	nonnumber_problems()	2ca0bea36eec
 scripts/golden_audit.py	orphans()	bf33a9f2c6b0
+scripts/golden_audit.py	pinned_lines()	a0edbcc28e79
 scripts/golden_audit.py	planned()	06aa81b65e52
 scripts/golden_audit.py	range_problems()	ab84cb032d27
 scripts/golden_audit.py	read_pairs()	da5dd210f6e0
@@ -3605,9 +3660,11 @@ scripts/oracle_jobs.py	MOVED	010f0975c0da
 scripts/oracle_jobs.py	NOT_ATTEMPTED	103d6c1eb919
 scripts/oracle_jobs.py	NOT_PLANNED	1fa45bd3f5ff
 scripts/oracle_jobs.py	NO_ONE_ANSWER	d19f41c43792
+scripts/oracle_jobs.py	NUMERICAL	e98f9e1fd747
 scripts/oracle_jobs.py	ORACLES	0584fdb14cb0
 scripts/oracle_jobs.py	PROTOCOL_PASS	f9225723c80f
 scripts/oracle_jobs.py	ROOT	105d73ed2ade
+scripts/oracle_jobs.py	ROUNDED	e949168386fb
 scripts/oracle_jobs.py	R_PKG_RE	22a692a9b5c5
 scripts/oracle_jobs.py	R_RUN_RE	da961e40563c
 scripts/oracle_jobs.py	R_SIZED	1948fc130c7d
@@ -3638,7 +3695,7 @@ scripts/oracle_jobs.py	check_jobs()	2f15df5b882c
 scripts/oracle_jobs.py	classify()	63d3f659568c
 scripts/oracle_jobs.py	cmd_compare()	883e01f45493
 scripts/oracle_jobs.py	cmd_guard_sized()	93c215170def
-scripts/oracle_jobs.py	cmd_keep_committed()	46f81481c493
+scripts/oracle_jobs.py	cmd_keep_committed()	84c9b986a0cb
 scripts/oracle_jobs.py	cmd_protocol_check()	6e1b2b86a44d
 scripts/oracle_jobs.py	cmd_run()	88b8d77cdfb0
 scripts/oracle_jobs.py	compare_bytes()	2c2161f4c01f
@@ -3650,9 +3707,11 @@ scripts/oracle_jobs.py	entry_rules()	af42e8fd6f07
 scripts/oracle_jobs.py	fixture_tags()	ce422e011b02
 scripts/oracle_jobs.py	groups()	ef2cbf30bfda
 scripts/oracle_jobs.py	hosted_shards()	a72d5be885cc
+scripts/oracle_jobs.py	imported()	21543f44e0cc
 scripts/oracle_jobs.py	job_fixtures()	0ac1f1f041da
 scripts/oracle_jobs.py	jobs()	07135da6035f
 scripts/oracle_jobs.py	keep_committed()	2e65c06bdee1
+scripts/oracle_jobs.py	machine_free()	395b128e1451
 scripts/oracle_jobs.py	main()	0dbbce7c801e
 scripts/oracle_jobs.py	mark_unplanned()	15c24d6231ff
 scripts/oracle_jobs.py	needs()	e8f6f1777bb5
@@ -3660,6 +3719,7 @@ scripts/oracle_jobs.py	no_answer()	b864a31cd940
 scripts/oracle_jobs.py	no_value()	365b99bd7811
 scripts/oracle_jobs.py	own_tolerance()	17311f64a962
 scripts/oracle_jobs.py	parse_path()	21485310a990
+scripts/oracle_jobs.py	plain_definitions()	17af5e2d950c
 scripts/oracle_jobs.py	protocol_check()	4a5d2e8b5cf9
 scripts/oracle_jobs.py	r_packages()	44ed699b17eb
 scripts/oracle_jobs.py	rerun_tolerance()	902ae10342c4
@@ -3868,20 +3928,20 @@ scripts/sized_agreement.py	EXPLAINED	85662a1f95c0
 scripts/sized_agreement.py	NOT_ASKED	9fb788e87635
 scripts/sized_agreement.py	NO_READING	79a2dae7236c
 scripts/sized_agreement.py	OUT	a7c208dec90c
-scripts/sized_agreement.py	OUTCOMES	dafc2254a34e
+scripts/sized_agreement.py	OUTCOMES	be34f4681c76
 scripts/sized_agreement.py	ROOT	105d73ed2ade
 scripts/sized_agreement.py	SAMPLED	cb93ee3aaa03
 scripts/sized_agreement.py	as_the_forms_say()	db36ddb497ab
-scripts/sized_agreement.py	build()	4e8007709000
+scripts/sized_agreement.py	build()	d4a77765d003
 scripts/sized_agreement.py	class Asset	f865256c77f3
 scripts/sized_agreement.py	compare()	e2fc721e1105
 scripts/sized_agreement.py	explains()	8213eafb9b5e
 scripts/sized_agreement.py	in_their_words()	531820d5553f
 scripts/sized_agreement.py	judge()	6f6d3117cda7
-scripts/sized_agreement.py	judge_pair()	a3d62af5abb6
+scripts/sized_agreement.py	judge_pair()	f87e954c6067
 scripts/sized_agreement.py	left_open()	bcc72cd5d8d2
 scripts/sized_agreement.py	load_explained()	978fce612848
-scripts/sized_agreement.py	main()	8997a57eca9e
+scripts/sized_agreement.py	main()	ad2f972f9977
 scripts/sized_agreement.py	numbers()	8ff2d3d464bc
 scripts/sized_agreement.py	on_the_small()	be024692d92b
 scripts/sized_agreement.py	open_asset()	8bfa97cea5a4

@@ -1,0 +1,3 @@
+random weighted graphs of 1 to 7 nodes, up to three loops at a node: 1000
+value other than Newman's modularity: 845
+value other than the rule's: 0

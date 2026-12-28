@@ -251,9 +251,12 @@ N11d,approximation,ap_nx_anneal,ap_nx_anneal,no-reference,0,0,-,"known-answer fa
 N11d,approximation,ap_nx_random,ap_nx_random,no-reference,0,0,-,documented: graphtool
 N11d,approximation,ap_treewidth,ap_treewidth,partial,41,12,answers:approximation_small_graphs;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,approximation,ap_vertex_cover,ap_vertex_cover,partial,41,13,answers:approximation_small_graphs;answers:edgeless_and_pair_forced;answers:one_node_forced;networkx,documented: networkit
-N11d,assortativity,assort_attribute,assort,partial,41,39,definition;networkx,run: bctpy pyigraph (already an oracle of this measure on other entries); documented: netseg
-N11d,assortativity,assort_attribute_subset,assort,partial,41,39,definition;networkx,run: bctpy pyigraph (already an oracle of this measure on other entries); documented: netseg
+N11d,assortativity,assort_attribute,assort,partial,41,37,definition;networkx,run: bctpy pyigraph (already an oracle of this measure on other entries); documented: netseg
+N11d,assortativity,assort_attribute_subset,assort,partial,41,37,definition;networkx,run: bctpy pyigraph (already an oracle of this measure on other entries); documented: netseg
+N11d,assortativity,assort_degree,assort,partial,41,39,bct;definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: netseg
+N11d,assortativity,assort_degree_pearson,assort,partial,41,39,definition;networkx,run: bctpy pyigraph (already an oracle of this measure on other entries); documented: netseg
 N11d,assortativity,assort_degree_weighted,assort,partial,15,14,bct;igraph;networkx,documented: netseg
+N11d,assortativity,assort_numeric,assort,partial,41,39,definition;networkx,run: bctpy pyigraph (already an oracle of this measure on other entries); documented: netseg
 N11d,assortativity,avg_deg_conn,avg_deg_conn,partial,41,39,definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,assortativity,avg_deg_conn_in_in,avg_deg_conn,partial,17,16,definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,assortativity,avg_deg_conn_out_out,avg_deg_conn,partial,17,16,definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -265,6 +268,10 @@ N11d,assortativity,avg_nbr_deg_out_in,avg_nbr_deg,partial,17,16,definition;graph
 N11d,assortativity,avg_nbr_deg_subset,avg_nbr_deg,partial,41,39,definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,assortativity,avg_nbr_deg_total,avg_nbr_deg,partial,17,16,definition;graphtool;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,assortativity,avg_nbr_deg_weighted,avg_nbr_deg,partial,15,9,definition;networkx,run: graphtool (already an oracle of this measure on other entries)
+N11d,assortativity,mixing_attribute,mixing,partial,41,39,definition;networkx,run: graphtool homophily (already an oracle of this measure on other entries); documented: ucinet
+N11d,assortativity,mixing_attribute_subset,mixing,partial,41,39,definition;networkx,run: graphtool homophily (already an oracle of this measure on other entries); documented: ucinet
+N11d,assortativity,mixing_degree,mixing,partial,41,39,definition;networkx,run: graphtool homophily (already an oracle of this measure on other entries); documented: ucinet
+N11d,assortativity,mixing_degree_weighted,mixing,partial,15,14,definition;networkx,run: graphtool homophily (already an oracle of this measure on other entries); documented: ucinet
 N11d,backbone,bb_disparity,cat_disparity,partial,8,6,backbone;definition;networkit,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,backbone,bb_disparity_directed,cat_disparity,partial,5,3,backbone;definition,run: networkit (already an oracle of this measure on other entries)
 N11d,backbone,bb_disparity_kept,cat_disparity,partial,8,7,backbone;definition,run: networkit (already an oracle of this measure on other entries)
@@ -492,7 +499,10 @@ N11d,spatial,spatial_within_ll2_chord,proximity,uncorroborated,41,0,definition,r
 N11d,spatial,spatial_within_ll3_chord,proximity,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries); documented: ucinet
 N11d,spatial,spatial_within_ll3_surface,proximity,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries); documented: ucinet
 N11d,spatial,spatial_within_ll3_surface_tie,proximity,uncorroborated,41,0,definition,run: s2 scipy sf (already an oracle of this measure on other entries); documented: ucinet
+N11d,spectral,assortativity_degree_networkx,assortativity_degree,partial,41,39,definition;graphtool;networkx,run: bct bctpy homophily igraph networkit pyigraph (already an oracle of this measure on other entries)
 N11d,spectral,assortativity_degree_weighted,assortativity_degree,partial,15,14,bct;igraph;networkx,run: graphtool homophily networkit (already an oracle of this measure on other entries)
+N11d,spectral,assortativity_nominal_networkx,assortativity_nominal,partial,41,39,definition;graphtool;networkx,run: homophily igraph pyigraph (already an oracle of this measure on other entries); documented: ucinet
+N11d,spectral,assortativity_values_networkx,assortativity_values,partial,41,39,definition;graphtool;networkx,run: homophily igraph pyigraph (already an oracle of this measure on other entries); documented: bct
 N11d,spectral,bonacich_sna,bonacich,partial,35,33,definition;igraph;sna,documented: ucinet
 N11d,spectral,bonacich_unit,bonacich,partial,35,33,definition;igraph;sna,documented: ucinet
 N11d,spectral,ei_index_group,ei_index,trivial,41,2,answers:no_edge_forced;definition,run: egor graphtool homophily (already an oracle of this measure on other entries); documented: netseg ucinet

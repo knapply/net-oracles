@@ -555,6 +555,23 @@ class AbsentDefinition(unittest.TestCase):
             self.assertEqual(got, want, (xz, yz))
         self.assertEqual(blame(key, "y", {x: (y, ""), ("x", z): (y, ""), ("y", z): (y, "")}, ["x", "y", z]), "open")
 
+    def test_a_fellow_in_the_fault_is_no_witness_against_the_value_that_a_cause_works_out(self):
+        """graph-tool and NetworkX both lose the tie 1/10 + 1/15 = 1/6; igraph has the exact betweenness and the definition ran out of
+        time. NetworkX's vote for graph-tool had the key contradicted."""
+        from fuzz import causes
+        from fuzz.triage import blame
+        why = ["lost_ties", "other_is_strength_betweenness"]
+        edges = [(0, 1, 10.0), (1, 2, 15.0), (0, 2, 6.0), (0, 3, 7.0)]
+        lost, right = [(2.0,), (0.0,), (0.0,), (0.0,)], [(2.0,), (1.0,), (0.0,), (0.0,)]
+        self.assertTrue(all(causes.holds(w, 4, edges, False, lost, right) for w in why))
+        self.assertFalse(causes.holds(why[1], 4, edges, False, lost, [(2.5,), *right[1:]]))         # a new bug of igraph
+        out = {("graphtool", "igraph"): ("differs", ""), ("graphtool", "networkx"): ("agree", ""), ("igraph", "networkx"): ("differs", ""),
+               ("definition", "graphtool"): ("agree", ""), ("definition", "igraph"): ("differs", "")}
+        sides = ["graphtool", "igraph", "networkx"]
+        self.assertEqual(blame({"tool": "graphtool", "cause": why}, "igraph", out, sides), "borne out")
+        self.assertEqual(blame({"tool": "graphtool", "cause": why[:1]}, "igraph", out, sides), "contradicted")
+        self.assertEqual(blame({"tool": "graphtool", "cause": why}, "igraph", out, [*sides, "definition"]), "contradicted")
+
     def test_two_bindings_of_one_library_are_one_witness(self):
         self.assertEqual(run({"igraph": [2.0], "x": [1.0], "pyigraph": [2.0]}, [self.BARE]),
                          {("igraph", "x"): "unknown", ("pyigraph", "x"): "unknown"})

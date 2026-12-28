@@ -224,11 +224,11 @@ class Words(unittest.TestCase):
 
     def test_an_undecided_side_is_at_its_word_and_is_counted(self):
         pairs, _units = self.judge("gnp_und_sparse", "fast_greedy", "igraph")
-        got = {k: v for k, v in pairs.items() if "igraph" in k and v[0] == "at_its_word"}
+        got = {k: v for k, v in pairs.items() if "igraph" in k and v[0] == "not_judged"}
         self.assertTrue(got and all(v[1].startswith(ag.WORDS) for v in got.values()), pairs)
-        self.assertFalse([v for v in pairs.values() if ag.WORDS in v[1] and v[0] != "at_its_word"])
+        self.assertFalse([v for v in pairs.values() if ag.WORDS in v[1] and v[0] != "not_judged"])
         self.assertEqual(ag.unjudged_rows([{"fixture": "g", "entry": "e", "a": "x", "b": "y", "outcome": o, **u} for o, u in (
-            ("at_its_word", {}), ("other_unjudged", {"unjudged": "x"}))])[0]["judged_on"], 0)
+            ("not_judged", {}), ("other_unjudged", {"unjudged": "x"}))])[0]["judged_on"], 0)
         out = ag.in_words_alone([dict(fixture="g", entry="fast_greedy", outcome=o, detail=d) for o, d in got.values()]
                                 + [dict(fixture="g", entry="other", outcome="documented", detail="max diff 1")],
                                 [dict(fixture=g, entry="x", oracle="y", at_its_word=g != "c") for g in "abc"])
@@ -287,6 +287,38 @@ class Units(unittest.TestCase):
         self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "untested")])[0], "untested")
         self.assertEqual(ag.settle_unit("definition", sd, [pair("x", "definition", "untested")])[0], "unconfirmed")
         self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "other_unjudged")])[0], "convention")
+
+    def test_a_difference_that_nothing_judged_is_no_convention(self):
+        sd = {"definition": side("definition"), "x": side("x", "documented", waiver="tag"), "y": side("y", "documented", waiver="tag")}
+        word = dict(pair("x", "y", "not_judged"), detail="declared in words alone: x; index 0")
+        self.assertEqual(ag.settle_unit("x", sd, [word]), ("not_judged", "y"))
+        self.assertEqual(ag.settle_unit("y", sd, [word])[0], "convention")            # its own declared form was held
+        both = dict(word, detail="declared in words alone: x, y; index 0")
+        self.assertEqual([ag.settle_unit(s, sd, [both])[0] for s in "xy"], ["not_judged"] * 2)
+        seeds = dict(word, detail="rounding decides the law of quality")
+        self.assertEqual([ag.settle_unit(s, sd, [seeds])[0] for s in "xy"], ["not_judged"] * 2)
+        held = pair("x", "definition", "documented")
+        self.assertEqual(ag.settle_unit("x", dict(sd, definition=side("definition")), [held, word])[0], "convention")
+        self.assertIsNone(ag.state_of(collections.Counter(not_judged=9)))
+        self.assertTrue(ag.documented_unjudged({"outcome": "not_judged", "waiver": "tag"}))
+
+    def test_a_statistic_that_rounding_decides_is_left_out(self):
+        spec = {"randomized": {"statistics": ["quality", "groups"], "alpha": 0.001}}
+        flat = lambda q, k: [x for i in range(200) for x in (q + i % 7, k + i % 3)]
+        def judged(a, b, away):
+            with mock.patch.object(ag, "unflatten", lambda v: list(zip(v[::2], v[1::2]))):
+                return ag.compare_distribution(spec, a, b, away)
+        one, other, groups = flat(0, 3), flat(5, 3), flat(0, 9)
+        self.assertEqual(judged(one, other, ())[0], "differs")
+        self.assertEqual(judged(one, other, {"quality": "why"}), ("agree", "rounding decides the law of quality"))
+        self.assertEqual(judged(one, groups, {"quality": "why"})[0], "differs")
+        self.assertEqual(judged(one, other, {"quality": "", "groups": ""}),
+                         ("not_judged", "rounding decides the law of quality; rounding decides the law of groups"))
+        told = [dict(pair("x", "y", o), entry="s", fixture="g", detail=d) for o, d in (
+            ("not_judged", "rounding decides the law of quality"), ("agree", "rounding decides the law of quality"),
+            ("not_judged", "declared in words alone: x; index 0"))]
+        self.assertEqual(ag.by_rounding(told), {"pairs": 1, "in_part": 1, "networks": {"s": ["g"]}})
+        self.assertEqual(ag.in_words_alone(told, [])["pairs"], 1)
 
     def test_no_value_is_no_agreeing_value(self):
         sd = {"definition": side("definition"), "x": side("x"), "y": side("y")}

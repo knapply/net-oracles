@@ -1,0 +1,5 @@
+networks of two to four nodes with an edge and a loop, at most one at a node: 997
+some merge not of least delta sigma where a loop counts as 2: 1
+some merge not of least delta sigma where a loop counts as 1: 43
+networks of two to four nodes with up to three edges a pair and no loop: 4161
+some merge not of least delta sigma where parallel edges add up: 21, with the newest group in every better pair: 21

@@ -46,13 +46,9 @@
 lr_qap:
   params: {fn: lr_qap, method: dsp, reps: 1000, seed: 1}
   applies_to: any
-  tolerance: {rel: 2.0e-4, abs: 1.0e-8}
-  note: >-
-    rel 2e-4: glm stops when the relative change of the deviance falls below 1e-8 and takes the
-    standard errors from the working weights of its last iteration, one step before the
-    coefficients it reports; the definition oracle iterates to the estimate and takes the
-    information there. The coefficients and deviances agree to about 1e-8; the standard errors
-    and z-values differ by up to 1e-4 (gnp_dir_sparse, cycle7_dir).
+  # Newton's steps on the exact score end at its root and not where a likelihood stops moving, so the entry is held to the
+  # rounding of the linear algebra: the definition is within 5e-12 of the values worked out with 50 digits.
+  tolerance: {rel: 1.0e-10, abs: 1.0e-10}
   oracles:
     definition:
       call: "Newton iterations on the logistic log-likelihood of the vectorized dyads, Gauss-Jordan solves (inference_definition_oracle.py)"
@@ -65,6 +61,12 @@ lr_qap:
         permutation p-values 0.465 and 0.006 (the committed golden, and verify run 48779367813).
     sna:
       call: "sna::netlogit(y, list(x1, adiff), intercept = TRUE, mode = m, diag = FALSE, nullhyp = 'qapspp', reps = 1000)"
+      tolerance: {rel: 2.0e-4, abs: 1.0e-8}
+      note: >-
+        glm stops when the relative change of the deviance falls below 1e-8 and takes the standard errors from the
+        working weights of its last iteration, one step before the coefficients it reports; the definition iterates
+        to the estimate and takes the information there. The coefficients and deviances agree to about 1e-8; the
+        standard errors and z-values differ by up to 1e-4 (gnp_dir_sparse, cycle7_dir).
       undefined_on: [complete5_dir, complete6, empty, pair, real_small_activsg200,
                      real_small_state_migration, single_node]
       undefined_reason: >-
@@ -429,10 +431,10 @@ network_autocorrelation_geary_exact:
 # likelihood, where the likelihood is flat in rho: the log-likelihoods
 # agree to 1e-11 and rho and beta to about 3e-4 (uniform_weights); the
 # definition oracle maximizes the likelihood concentrated in rho over
-# (-1 / r, 1 / r), r the largest absolute row sum of W, which bounds its
-# spectral radius ((-1, 1) for a row-normalized W, the usual parameter
+# [-1 / r, 1 / r], r the largest absolute row sum of W, which bounds its
+# spectral radius ([-1, 1] for a row-normalized W, the usual parameter
 # space of the model; Anselin 1988). Where the likelihood still rises at an
-# end of that interval the estimate is that end (to about 1e-12), while
+# end of that interval the estimate is that end, while
 # sna's unconstrained search goes beyond it. Undefined where the likelihood
 # is flat in rho (no ties: empty)
 # or the model fits exactly or is not identified (pair, single_node).
@@ -440,10 +442,17 @@ network_autocorrelation_geary_exact:
 network_lag_model:
   params: {fn: network_autocorrelation_model, model: lag}
   applies_to: any
-  tolerance: {rel: 5.0e-4, abs: 1.0e-6}
+  # What a search that compares log-likelihoods in double precision can reach (gt_plfit_alpha says how): on the fixtures up to
+  # 90 nodes it ends within 7.0e-7 of the maximum in rho, the coefficients and sigma. sna stops earlier.
+  tolerance: {rel: 1.0e-6, abs: 1.0e-6}
   oracles:
     definition:
-      call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r): the root of its analytic score, bracketed by the best of 1999 grid points (the bounded minimizer where the maximum is on the boundary), dense log-determinants (inference_definition_oracle.py)"
+      call: "maximum of the likelihood concentrated in rho over the closed interval [-1 / r, 1 / r]: the root of its analytic score, bracketed by the best of 1999 grid points, or the end itself where the likelihood still rises there (never an end where I - rho W is singular: the log-likelihood falls to minus infinity); no value where the likelihood is the same at every rho, decided in fractions, dense log-determinants (inference_definition_oracle.py)"
+      note: >-
+        On complete5_dir, complete6, gnp_dir_dense and real_small_state_migration the likelihood rises to the end rho = -1,
+        and the value is that of the end: a tool that keeps inside the interval lands beside it. On the
+        complete networks among them it does so for every y: the log-likelihood is a constant plus
+        log(1 - rho) - log(1 + rho / (n - 1)).
       undefined_on: [empty, pair, single_node]
       undefined_when: [null_graph, edgeless, one_node, two_nodes]
       undefined_reason: >-
@@ -451,6 +460,12 @@ network_lag_model:
         fits exactly or is not identified on one or two nodes.
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W1 = W, control = list(maxit = 30))"
+      tolerance: {rel: 5.0e-4, abs: 1.0e-6}
+      note: >-
+        lnam looks for rho with R's optim, whose help gives the stopping rule: a step that raises the log-likelihood by
+        less than 1.5e-8 of itself. Such a step can lie 6e-3 from the maximum (the flattest likelihood of the
+        fixtures up to 90 nodes). The tolerance of this side is held below that, and the committed values are at
+        most 3.0e-4 of themselves off.
       rerun: {abs: 1.0e-7, rel: 1.0e-7}
       rerun_reason: as network_error_model
       differs_on: [gnp_dir_dense]
@@ -462,20 +477,26 @@ network_lag_model:
       undefined_reason: >-
         The likelihood is flat in rho without ties (empty), and the model
         fits exactly or is not identified on one or two nodes; sna's lnam gives
-        no fit on the complete graphs, where every row of a row-normalized W
-        is the same up to the diagonal and rho is not identified.
+        no fit on the complete networks, where the likelihood has the same shape for
+        every y and rises to the end rho = -1 and beyond (the definition's value there).
         state_migration is a complete digraph (every ordered pair of states is an arc, the zero
-        flows included, and the model's W is binary), so as on complete5_dir every row of the
-        row-normalized W is the same up to the diagonal and rho is not identified; on the hosted
+        flows included, and the model's W is binary), so this holds
+        as on complete5_dir; on the hosted
         runner lnam ran past the 300 s limit of a cell (scheduled verify run 50643147449).
 
 network_error_model:
   params: {fn: network_autocorrelation_model, model: error}
   applies_to: any
-  tolerance: {rel: 5.0e-4, abs: 1.0e-6}
+  # as network_lag_model
+  tolerance: {rel: 1.0e-6, abs: 1.0e-6}
   oracles:
     definition:
-      call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r): the root of its analytic score, bracketed by the best of 1999 grid points (the bounded minimizer where the maximum is on the boundary), dense log-determinants (inference_definition_oracle.py)"
+      call: "maximum of the likelihood concentrated in rho over the closed interval [-1 / r, 1 / r]: the root of its analytic score, bracketed by the best of 1999 grid points, or the end itself where the likelihood still rises there (never an end where I - rho W is singular: the log-likelihood falls to minus infinity); no value where the likelihood is the same at every rho, decided in fractions, dense log-determinants (inference_definition_oracle.py)"
+      note: >-
+        On complete5_dir, complete6, gnp_dir_dense, real_small_state_migration, cut_node_multi, repeated_arc_dir and two_cliques the likelihood rises to the end rho = -1,
+        and the value is that of the end: a tool that keeps inside the interval lands beside it. On the
+        complete networks among them it does so for every y: the log-likelihood is a constant plus
+        log(1 - rho) - log(1 + rho / (n - 1)).
       undefined_on: [empty, pair, single_node]
       undefined_when: [null_graph, edgeless, one_node, two_nodes]
       undefined_reason: >-
@@ -483,6 +504,8 @@ network_error_model:
         fits exactly or is not identified on one or two nodes.
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W2 = W, control = list(maxit = 30))"
+      tolerance: {rel: 5.0e-4, abs: 1.0e-6}
+      note: The stopping rule is that of network_lag_model.
       rerun: {abs: 1.0e-7, rel: 1.0e-7}
       rerun_reason: >-
         lnam locates rho by optimizing the likelihood, which is flat at its
@@ -496,33 +519,37 @@ network_error_model:
       differs_on: [gnp_dir_dense, two_triangles_isolate, two_cliques, cut_node_multi,
         repeated_arc_dir]
       reason: >-
-        The likelihood still rises at an end of the parameter space (-1, 1) of a
+        The likelihood still rises at rho = -1, an end of the parameter space of a
         row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond
-        it.
+        it. On two_triangles_isolate the maximum lies inside, at 0.794, and sna ends past the
+        pole at rho = 1, at 1.263 with a lower likelihood (F482).
       undefined_on: [complete5_dir, complete6, empty, pair, single_node, real_small_state_migration]
       undefined_reason: >-
         The likelihood is flat in rho without ties (empty), and the model
         fits exactly or is not identified on one or two nodes; sna's lnam gives
-        no fit on the complete graphs, where every row of a row-normalized W
-        is the same up to the diagonal and rho is not identified.
+        no fit on the complete networks, where the likelihood has the same shape for
+        every y and rises to the end rho = -1 and beyond (the definition's value there).
         state_migration is a complete digraph (every ordered pair of states is an arc, the zero
-        flows included, and the model's W is binary), so as on complete5_dir every row of the
-        row-normalized W is the same up to the diagonal and rho is not identified; on the hosted
+        flows included, and the model's W is binary), so this holds
+        as on complete5_dir; on the hosted
         runner lnam stops with "singular matrix 'a' in solve" (scheduled verify run 50643147449).
 
 network_lag_model_weighted:
   params: {fn: network_autocorrelation_model, model: lag, weighted: true}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 5.0e-4, abs: 1.0e-6}
+  # as network_lag_model
+  tolerance: {rel: 1.0e-6, abs: 1.0e-6}
   oracles:
     definition:
-      call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r) as for network_lag_model, W of summed weights (inference_definition_oracle.py)"
+      call: "maximum of the likelihood concentrated in rho over [-1 / r, 1 / r] as for network_lag_model, no value included, W of summed weights (inference_definition_oracle.py)"
       undefined_when: [null_graph, edgeless, one_node, two_nodes]
       undefined_reason: >-
         The likelihood is flat in rho without ties, and the model fits exactly or is not
         identified on one or two nodes.
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W1 = W) with W the row-normalized summed weights"
+      tolerance: {rel: 5.0e-4, abs: 1.0e-6}
+      note: The stopping rule is that of network_lag_model.
       rerun: {abs: 1.0e-7, rel: 1.0e-7}
       rerun_reason: as network_error_model

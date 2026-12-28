@@ -4,7 +4,7 @@
  "counts": {
   "uncorroborated_entries": 121,
   "no_reference_entries": 32,
-  "uncorroborated_rows": 6576,
+  "uncorroborated_rows": 6599,
   "unexplained_entries": 0,
   "constant_entries": 102,
   "limit_entries": 10,
@@ -13,14 +13,14 @@
  "pin": {
   "uncorroborated_entries": 121,
   "no_reference_entries": 32,
-  "uncorroborated_rows": 6576,
+  "uncorroborated_rows": 6599,
   "unexplained_entries": 0,
   "constant_entries": 102,
   "limit_entries": 10,
   "trivial_entries": 14
  },
  "raise": {
-  "rows": 2324,
+  "rows": 2336,
   "entries": 3,
   "scope": [
    "cut_node_multi",
@@ -38,10 +38,10 @@
  },
  "entries": {
   "constant": 102,
-  "corroborated": 883,
+  "corroborated": 873,
   "limit-established": 10,
   "no-reference": 32,
-  "partial": 367,
+  "partial": 377,
   "reading": 250,
   "trivial": 14,
   "uncorroborated": 121
@@ -49,18 +49,18 @@
  "constant_entries_checked_on_the_object": 57,
  "rows": {
   "constant": 2942,
-  "corroborated": 31721,
+  "corroborated": 31698,
   "no_value": 356,
   "reading": 6785,
-  "single": 5825,
-  "split": 751,
+  "single": 5840,
+  "split": 759,
   "unchecked": 8790
  },
  "corroborated_by": {
   "value_checked_rows": 38297,
-  "corroborated_rows": 31721,
+  "corroborated_rows": 31698,
   "two_tools": 12278,
-  "definition_tool": 18523,
+  "definition_tool": 18500,
   "tool_answer": 280,
   "definition_answer": 640,
   "definition_tool_in_tool_area": 2195,
@@ -114,8 +114,8 @@
   "refused": 157
  },
  "told_apart": {
-  "corroborated_entries": 883,
-  "counted_once": 805
+  "corroborated_entries": 873,
+  "counted_once": 797
  },
  "repeats": [
   [
@@ -1894,10 +1894,10 @@
  },
  "vectors": {
   "value": 98358,
-  "uncorroborated": 12098,
+  "uncorroborated": 12143,
   "uncorroborated_by_oracle": {
-   "definition": 6399,
-   "networkx": 2693,
+   "definition": 6422,
+   "networkx": 2715,
    "scipy": 820,
    "pyigraph": 540,
    "tsna": 308,
@@ -1932,8 +1932,8 @@
    "partial": 8
   },
   "assortativity": {
-   "corroborated": 16,
-   "partial": 14
+   "corroborated": 9,
+   "partial": 21
   },
   "automorphisms": {
    "constant": 3,
@@ -2199,8 +2199,8 @@
    "uncorroborated": 20
   },
   "spectral": {
-   "corroborated": 41,
-   "partial": 8,
+   "corroborated": 38,
+   "partial": 11,
    "trivial": 4
   },
   "spectral_matrices": {
@@ -2270,7 +2270,7 @@
   "N11a": 37,
   "N11b": 74,
   "N11c": 123,
-  "N11d": 300
+  "N11d": 310
  },
  "no_second_source": {
   "kinds": {
@@ -73601,7 +73601,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "4d6bc95d752cec1d010d62cb6bce4ade8fab96333a8dee317acd86ef028149cd",
+   "sha256": "5b959679c39ec8e3a101e467ccf03cc36d655cf7149905e46567a06bb66ed169",
    "lines": 57170
   }
  }

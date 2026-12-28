@@ -1280,8 +1280,8 @@
      "definition_gives": "No random walk: not defined.",
      "tools": {
       "infomap": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1291,8 +1291,8 @@
      "definition_gives": "Trivial one-module code (needs a loop for a walk).",
      "tools": {
       "infomap": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: map_equation).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1302,8 +1302,8 @@
      "definition_gives": "A walker never visits an isolate (no flow): it has no code.",
      "tools": {
       "infomap": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: map_equation).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1324,8 +1324,8 @@
      "definition_gives": "Weights add to the transition probabilities.",
      "tools": {
       "infomap": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_dir). It differs as the manifest declares on others (multi_loops_und: map_equation).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1335,8 +1335,8 @@
      "definition_gives": "Directed flow uses the stationary distribution of the (teleporting) walk; undirected flow is proportional to degree.",
      "tools": {
       "infomap": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1346,8 +1346,8 @@
      "definition_gives": "Transition probabilities from weights.",
      "tools": {
       "infomap": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1357,8 +1357,8 @@
      "definition_gives": "Equal codelengths: the search returns one partition.",
      "tools": {
       "infomap": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1368,8 +1368,8 @@
      "definition_gives": "Flow does not cross components: modules cannot span them.",
      "tools": {
       "infomap": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (multi_loops_und: map_equation).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }

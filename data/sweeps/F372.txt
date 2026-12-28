@@ -1,0 +1,2 @@
+connected random networks of 3 to 10 nodes with whole lengths of up to 1e9: 1000
+eccentricities other than the exact ones with epsilon = 0: 0

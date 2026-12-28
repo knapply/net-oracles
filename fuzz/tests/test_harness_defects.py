@@ -131,6 +131,40 @@ class SwapBudget(unittest.TestCase):
             rn.compute(star, e)
 
 
+class DrawsOnEverySystem(unittest.TestCase):
+    """The draws of small_world_sigma and _omega asked for the affinity of the process and for a fork, which macOS or
+    Windows do not have: the script failed there and gave no value (platforms run 52290901680)."""
+
+    def test_the_values_do_not_depend_on_the_processes(self):
+        import networkx as nx
+        import rewiring_networkx_oracle as rn
+        g = nx.connected_watts_strogatz_graph(12, 4, 0.3, seed=1)
+        got = {}
+        for cores in (1, 2):
+            with unittest.mock.patch.object(rn.portable, "usable_cpus", return_value=cores):
+                got[cores] = rn.draws(nx.sigma, g, 1, 2, 50)
+        self.assertEqual(got[1], got[2])
+        self.assertGreater(len(set(got[1])), 1)
+
+    def test_neither_affinity_nor_fork_is_needed(self):
+        import networkx as nx
+        import rewiring_networkx_oracle as rn
+        g = nx.connected_watts_strogatz_graph(12, 4, 0.3, seed=1)
+        ask = rn.multiprocessing.get_context
+
+        def windows(method=None):
+            if method == "fork":
+                raise ValueError("cannot find context for 'fork'")
+            return ask(method)
+        without = {k: v for k, v in vars(os).items() if k != "sched_getaffinity"}
+        two = {k: lambda: 2 for k in ("cpu_count", "process_cpu_count") if k in without}
+        with unittest.mock.patch.object(rn.multiprocessing, "get_context", windows), \
+                unittest.mock.patch.object(rn.portable, "os", SimpleNamespace(**{**without, **two})):
+            self.assertEqual(rn.portable.usable_cpus(), 2)
+            got = rn.draws(nx.sigma, g, 1, 2, 50)
+        self.assertEqual(len(got), 50)
+
+
 class GreedyWithTies(unittest.TestCase):
     """The greedy b-matching was given where edges of equal weight compete, so its weight was the tie-break's: 201
     against NetworKit's 200.5 on a path (seed 20261230626), and on uniform_weights the order of the file."""

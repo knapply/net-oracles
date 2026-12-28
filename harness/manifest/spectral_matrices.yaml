@@ -417,7 +417,7 @@ gsp_adjacency:
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "numpy.linalg.eigvalsh of A"
+      call: "numpy.linalg.eigvalsh of A; A holds an undirected self-loop once"
     networkx:
       call: "np.sort(np.real(nx.adjacency_spectrum(G)))"
 
@@ -450,7 +450,7 @@ gsp_normalized_laplacian:
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "numpy.linalg.eigvalsh of D^-1/2 (D - A) D^-1/2; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py); a node of degree 0 has a row of zeros, as in gm_normalized_laplacian"
+      call: "numpy.linalg.eigvalsh of D^-1/2 (D - A) D^-1/2; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py); a node of degree 0 has a row of zeros, as in gm_normalized_laplacian; A holds an undirected self-loop once"
     networkx:
       call: "nx.normalized_laplacian_spectrum(G, weight = None)"
 

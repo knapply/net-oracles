@@ -23,6 +23,9 @@ one thread, one thread again, and THREADS threads. Rows:
                                   --fixtures selects: family_size); an
                                   oracle side the manifest declares different or undefined on the
                                   fixture is `documented`, not tested
+    ENTRY/FIXTURE/law:STATISTIC   not_judged, in place of the statistic's tests: rounding decides its law on this
+                                  network (runner/rounding.py, runner/catalog/last_place.tsv), so another processor
+                                  gives another law and no candidate is held to it
     ENTRY/FIXTURE/determinism     (d) the three answers are the same bytes, and the same bytes as the
                                   digest the candidate's expect/randomized.tsv pins (written on one
                                   platform with --write-expect, reproduced on every other)
@@ -37,7 +40,8 @@ Plants (`--candidate`, unless --no-canaries; runner selftest runs the same on a 
 the candidate behind runner.adapters.fault_proxy with RQ (the reported quality off by 1e-6), RDIS (a
 node moved into a group it does not touch, or a group cut in two, the quality reported honestly), RCONST (every seed
 answered with the first seed's answer), RUNIF (labels drawn uniformly among the groups the answer
-had, quality honest) and RNOND (the answers of the seeds rotated by a draw from the operating
+had, quality honest), RWORST (each answer the worst of 20 of the candidate's own: right partitions, a worse
+search) and RNOND (the answers of the seeds rotated by a draw from the operating
 system: each answer correct, the run not reproducible). Each must be flagged at the row it names.
 """
 import argparse
@@ -49,7 +53,7 @@ import tempfile
 import time
 
 from runner import candidate as candmod, cells, config, declared, judge as judgemod, layers, objects as objmod, plan as planmod, \
-    references as refs
+    references as refs, rounding
 from runner.schema import Outcome, Status, blocked
 
 SUBJECT = "candidate"
@@ -68,6 +72,7 @@ PLANTS = (("RQ", {"fault": "RQ"}, ("recompute",)),
           ("RDIS", {"fault": "RDIS"}, ("connected", "dominant", "merge_optimal")),
           ("RCONST", {"fault": "RCONST"}, ("dist",)),
           ("RUNIF", {"fault": "RUNIF"}, ("dist",)),
+          ("RWORST", {"fault": "RWORST"}, ("dist",)),
           ("RNOND", {"fault": "RNOND"}, ("determinism",)))
 MUTATIONS = {"all": "MUT", "one": "MUT1"}
 SPEC_KEYS = {"returns", "objective", "resolution", "weighted", "tol", "properties", "slack", "k",
@@ -285,10 +290,26 @@ def _graph(refs_dir, gid, g, weighted, cache):
     return cache[k]
 
 
-def judge_group(refs_dir, group, recs_by_id, blobs, gcache, corpus, pins=None):
+def rare(key, name, bad, n, rates):
+    """(outcome, what to add to the detail) of a property that `bad` of a candidate's n answers fail. An answer that
+    can be improved is never right. Where an established library's own answers fail the same property of the entry, a
+    candidate that does so no more often (Fisher's exact test, one-sided) differs for that documented reason; above
+    it, or where no library fails, it is wrong."""
+    x = rates.get((key, name))
+    if x is None:
+        return FAIL, ""
+    p = rounding.more_often(bad, n, x["failures"], x["seeds"])
+    told = f"{x['tool']} on {x['network']}, {x['system']}: {x['failures']} of {x['seeds']}, {x['finding']}; one-sided p {p:.2g}"
+    if p > rounding.RARE_ALPHA:
+        return DOC, f"; no more often than an established library ({told})"
+    return FAIL, f"; more often than any established library ({told}, under {rounding.RARE_ALPHA})"
+
+
+def judge_group(refs_dir, group, recs_by_id, blobs, gcache, corpus, pins=None, rates=None):
     """Rows of one (entry, fixture) except the distribution rows, and the candidate's sample per
     statistic ({stat: [values]}) for them (None when no answer could be read)."""
     base, key, gid, spec, call, sd, ids = group
+    rates = rounding.worst_rates() if rates is None else rates
     r = spec["randomized"]
     rows = []
     recs = [recs_by_id.get(i) for i in ids]
@@ -345,41 +366,67 @@ def judge_group(refs_dir, group, recs_by_id, blobs, gcache, corpus, pins=None):
                 c[3] = c[3] or f"seed {sd[i]}: {detail}"
     for name, (bad, detail, noted, note) in checks.items():
         passed = f"{len(answers)} answers" + (f"; {noted} of them with a reservation, the first: {note}" if noted else "")
-        rows.append(judgemod.Row(f"{base}/{name}", LANE, FAIL if bad else MATCH,
-                                 f"{bad} of {len(answers)} answers: {detail}" if bad else passed))
+        outcome, more = rare(key, name, bad, len(answers), rates) if bad else (MATCH, "")
+        rows.append(judgemod.Row(f"{base}/{name}", LANE, outcome,
+                                 f"{bad} of {len(answers)} answers: {detail}{more}" if bad else passed))
     sample = None
     if r.get("statistics") and checks.get("partition", [1])[0] == 0:
         sample = {s: [layers.statistic(s, g, lab, r) for _q, lab in answers] for s in r["statistics"]}
     return rows, sample
 
 
-def family_size(refs_dir, key, spec, corpus):
-    """The number of tests of an entry's distribution family: two per statistic for every (lane
+def judged_statistics(key, spec, gid, path, laws):
+    """([statistic that is judged on this network], {statistic: why it is not}, whether the last-place criterion was run
+    on this network for every one of them; True where the entry has no resolution to move)."""
+    sha, judged, away, run = rounding.digest(path), [], {}, True
+    for stat in spec["randomized"]["statistics"]:
+        why, known = rounding.not_judged(laws, key, gid, stat, sha)
+        run = run and known
+        if why:
+            away[stat] = why
+        else:
+            judged.append(stat)
+    return judged, away, run or "resolution" not in spec["params"]
+
+
+def family_size(refs_dir, key, spec, corpus, laws):
+    """The number of tests of an entry's distribution family: two per judged statistic for every (lane
     fixture, oracle) with a reference sample that the manifest does not declare away. It is read
-    from the manifest and the references alone, so it does not change with the fixtures a run
+    from the manifest, the references and the last-place table alone, so it does not change with the fixtures a run
     selects or with what the candidate answers."""
-    r = spec["randomized"]
-    pairs = 0
+    tests = 0
     for gid in lane_fixtures(refs_dir, spec):
+        judged = judged_statistics(key, spec, gid, corpus[gid]["path"], laws)[0]
         tags = set(corpus[gid]["tags"]) | {"directed" if corpus[gid]["directed"] else "undirected"}
         for oracle, ospec in (spec.get("oracles") or {}).items():
             if declared_away(ospec or {}, gid, tags) is None and os.path.exists(
                     os.path.join(refs_dir, "golden", oracle, gid, key + ".csv")):
-                pairs += 1
-    return pairs * len(r["statistics"]) * layers.TESTS_PER_STATISTIC
+                tests += len(judged) * layers.TESTS_PER_STATISTIC
+    return tests
 
 
-def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT):
+def not_here_of(row, spec):
+    return row.info["judged"] != list(spec["randomized"]["statistics"])
+
+
+def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, laws=None):
     """The dist rows of one entry: {fixture: candidate sample} against each oracle's reference
     sample, Holm at its alpha over the entry's whole family (family_size: every lane fixture and
     oracle, whichever of them this run holds). A run of some of the fixtures can therefore only
     reject what the whole run rejects (layers.holm); its passing rows say so (`partial family`),
-    since a row may pass here and fail in the whole run."""
+    since a row may pass here and fail in the whole run. A statistic that rounding decides on a network is
+    not tested there: one not_judged row says so, and with none left the oracles have no row."""
     r = spec["randomized"]
     tests, rows = [], []
     size = block_size(spec)
-    family = family_size(refs_dir, key, spec, corpus)
+    laws = rounding.laws() if laws is None else laws
+    family = family_size(refs_dir, key, spec, corpus, laws)
     for gid, sample in sorted(samples.items()):
+        judged, not_here, criterion = judged_statistics(key, spec, gid, corpus[gid]["path"], laws)
+        rows += [judgemod.Row(f"{prefix}/{key}/{gid}/law:{stat}", LANE, str(Outcome.not_judged), why,
+                              info={"worse_search_unseen": not judged}) for stat, why in sorted(not_here.items())]
+        if not judged:
+            continue
         tags = set(corpus[gid]["tags"]) | {"directed" if corpus[gid]["directed"] else "undirected"}
         for oracle, ospec in sorted((spec.get("oracles") or {}).items()):
             ospec = ospec or {}
@@ -395,9 +442,13 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT):
             k = len(rows)
             first = sample[r["statistics"][0]]
             top = max((first.count(x) for x in set(first)), default=0)
-            rows.append(judgemod.Row(rid, LANE, MATCH, "", info={"distinct": len(set(first)),
-                                                                 "mode_share": top / max(1, len(first))}))
+            rows.append(judgemod.Row(rid, LANE, MATCH, "", info={"distinct": len(set(first)), "judged": judged,
+                                                                 "mode_share": top / max(1, len(first)),
+                                                                 "last_place": criterion,
+                                                                 "worst_of": "quality" in judged and r["returns"] == "quality_labels"}))
             for si, stat in enumerate(r["statistics"]):
+                if stat not in judged:
+                    continue
                 refcol = [t[si] for t in ref if len(t) > si]
                 for test, x, p in layers.two_sample(sample[stat], refcol):
                     tests.append((k, f"{stat} {test} {x:.3g} p {p:.2g}", p))
@@ -413,6 +464,10 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT):
                 f"partial family: no test of the {n} run rejects at family-wise {r['alpha']} over the "
                 f"entry's {m} (Holm); the whole run may still reject it")
             row.info["partial_family"] = n != m
+            if not_here_of(row, spec):
+                row.detail += "; tested: " + ", ".join(row.info["judged"])
+            if not row.info["last_place"]:
+                row.detail += "; whether rounding decides the law on this network has not been measured"
     return rows
 
 
@@ -469,7 +524,7 @@ def execute(spec, cfg, out_dir, quiet):
 
 
 def run_lane(cand, refs_dir, cfg=None, out_dir=None, only=None, fixtures=None, seeds=None, tool=None,
-             pins=None, quiet=False, threads=None):
+             pins=None, quiet=False, threads=None, laws=None, rates=None):
     """Plan, run and judge the candidate (or the plan tool `tool`, {name: tool}, whose name prefixes
     the row ids): (rows, {(key, fixture): digest of the first answer})."""
     from runner import verify
@@ -486,7 +541,7 @@ def run_lane(cand, refs_dir, cfg=None, out_dir=None, only=None, fixtures=None, s
     corpus = verify.corpus(refs_dir)
     gcache, rows, samples, digests = {}, [], {}, {}
     for group in groups:
-        rr, sample = judge_group(refs_dir, group, recs, values.get, gcache, corpus, pins)
+        rr, sample = judge_group(refs_dir, group, recs, values.get, gcache, corpus, pins, rates)
         rows += rr
         if values.get(group[6][0]) is not None:
             digests[(group[1], group[2])] = layers.determinism_digest(values[group[6][0]])
@@ -494,7 +549,7 @@ def run_lane(cand, refs_dir, cfg=None, out_dir=None, only=None, fixtures=None, s
             samples.setdefault(group[1], {})[group[2]] = sample
     specs = {k: s for _a, k, s in entries(refs_dir)}
     for key, smp in sorted(samples.items()):
-        rows += judge_distributions(refs_dir, key, specs[key], smp, corpus, prefix)
+        rows += judge_distributions(refs_dir, key, specs[key], smp, corpus, prefix, laws)
     return rows, digests
 
 
@@ -531,7 +586,7 @@ def plant_targets(rows):
     """{pid: (entry, fixture)}: for each plant an (entry, fixture) of the candidate's seed samples
     where a row of the layer it targets passes and determinism passes (so the run can answer), the
     fixture whose candidate sample spreads most first (most distinct qualities, the most frequent
-    at most 80%): there a degenerate, uniform or rotated answer stands out, and a node has a group
+    at most 80%; for RWORST one whose reported quality is judged): there a degenerate, uniform or rotated answer stands out, and a node has a group
     it does not touch to be moved into."""
     have = {}
     for r in rows:
@@ -545,7 +600,8 @@ def plant_targets(rows):
     order = sorted(ok, key=lambda k: -ok[k]["dist"].info.get("distinct", 0))
     out = {}
     for pid, _fault, layers_hit in PLANTS:
-        cands = [k for x in layers_hit for k in order if ok[k].get(x) is not None and ok[k][x].outcome == MATCH]
+        cands = [k for x in layers_hit for k in order if ok[k].get(x) is not None and ok[k][x].outcome == MATCH
+                 and (pid != "RWORST" or ok[k]["dist"].info.get("worst_of", True))]
         out[pid] = cands[0] if cands else None          # the first layer named first (connected before dominant)
     return out
 
@@ -561,7 +617,7 @@ def libraries(path=os.path.join(config.REPO, "data", "tools.json")):
         return {t["id"]: t.get("library") or t["id"] for t in json.load(f) if isinstance(t, dict) and "id" in t}
 
 
-def reference_rows(refs_dir):
+def reference_rows(refs_dir, laws=None):
     """Every pair of oracle samples of an entry from different libraries, per lane fixture: the
     reference tools against each other, in two steps.
 
@@ -587,8 +643,13 @@ def reference_rows(refs_dir):
     every side lists the fixture when any two differ, and a pair the tests cannot tell apart there
     is reported as agreeing where another pair differs. A side with a law of its own (`own_law`, the
     finding with the cause) lists only the fixtures where that side differs from another, and neither
-    vouches for the others' lists nor is vouched for by them."""
+    vouches for the others' lists nor is vouched for by them.
+
+    A statistic whose law rounding decides on a network (runner/rounding.py) is left out there, as a candidate is not judged on
+    it; where none is left the pair is not_judged. A listed fixture where the statistics that are left do not differ is
+    not_judged as well: the difference may lie in the one that is left out."""
     from runner import verify
+    laws = rounding.laws() if laws is None else laws
     library = libraries()
     corpus = verify.corpus(refs_dir)
     rows = []
@@ -598,10 +659,12 @@ def reference_rows(refs_dir):
             continue
         alpha, size = float(r["alpha"]), block_size(spec)
 
-        def differ(xa, xb, level):
-            """(rejected tests, smallest p) of two samples: Holm at `level` over the pair's tests."""
+        def differ(xa, xb, level, judged):
+            """(rejected tests, smallest p) of two samples: Holm at `level` over the pair's tests of the judged statistics."""
             tests = []
             for si, stat in enumerate(r["statistics"]):
+                if stat not in judged:
+                    continue
                 for test, x, p in layers.two_sample([t[si] for t in xa], [t[si] for t in xb]):
                     tests.append((f"{stat} {test} {x:.3g} p {p:.2g}", p))
             rej = layers.holm([p for _d, p in tests], level)
@@ -610,6 +673,8 @@ def reference_rows(refs_dir):
         for gid in sorted(lane_fixtures(refs_dir, spec)):
             tags = set(corpus[gid]["tags"]) | {"undirected"}
             sides = {}
+            judged, away, _run = judged_statistics(key, spec, gid, corpus[gid]["path"], laws)
+            left_out = "; ".join(f"{stat} is not judged, {why}" for stat, why in away.items())
             for o, os_ in sorted((spec.get("oracles") or {}).items()):
                 blocks = reference_blocks(refs_dir, o, gid, key, size)
                 if blocks is not None:
@@ -623,9 +688,13 @@ def reference_rows(refs_dir):
                     # Holm over each pair's own tests, as the agreement and corroboration lanes judge
                     # two reference samples (scripts/agreement.py compare_distribution): the pair is
                     # one comparison of two references, not one of the many tests a candidate's entry makes
+                    if not judged:
+                        g_rows.append(judgemod.Row(f"reference/{key}/{gid}/{a}~{b_}", LANE, str(Outcome.not_judged), left_out,
+                                                   info={"differs": False, "sides": (a, b_)}))
+                        continue
                     ba, bb = sides[a][0], sides[b_][0]
-                    first, _p0 = differ(ba[0], bb[0], alpha)
-                    fresh = [differ(x, y, 1.0) for x, y in zip(ba[1:], bb[1:])][:SCREEN_BLOCKS]
+                    first, _p0 = differ(ba[0], bb[0], alpha, judged)
+                    fresh = [differ(x, y, 1.0, judged) for x, y in zip(ba[1:], bb[1:])][:SCREEN_BLOCKS]
                     screened = len(fresh) == SCREEN_BLOCKS
                     both = screened and all(p < SCREEN_ALPHA for _all, p in fresh)
                     ps = ", ".join(f"{p:.2g}" for _all, p in fresh)
@@ -638,6 +707,8 @@ def reference_rows(refs_dir):
                         oc, detail = DOC, "differs (declared: " + doc[:120] + "): " + why
                     elif why:
                         oc, detail = FAIL, why
+                    elif on and away:           # the difference may lie in what rounding decides: neither stale nor borne out
+                        oc, detail = str(Outcome.not_judged), f"indistinguishable by {', '.join(judged)}, and listed in differs_on"
                     elif on:                    # settled below, once every pair of the fixture is known
                         info["stale"] = True
                         oc, detail = FAIL, ("stale declaration: listed in differs_on, but indistinguishable at "
@@ -653,6 +724,7 @@ def reference_rows(refs_dir):
                     else:
                         oc, detail = MATCH, (f"indistinguishable at family-wise {alpha} over the pair's tests, and "
                                              f"not rejected in every fresh block at {SCREEN_ALPHA} (smallest p {ps})")
+                    detail += f"; {left_out}" if left_out else ""
                     g_rows.append(judgemod.Row(f"reference/{key}/{gid}/{a}~{b_}", LANE, oc, detail, info=info))
             apart = [row.info["sides"] for row in g_rows if row.info["differs"]]
             own = {o for o in names if sides[o][3]}
@@ -679,7 +751,7 @@ def mutation_survivors(rows, mode="all"):
     the answer cannot be read at all); anything else is `unexplained`, a hole in the judge."""
     out = []
     for r in rows:
-        if r.klass != "pass" or r.canary:
+        if r.klass != "pass" or r.canary or r.outcome == Outcome.not_judged:      # held to nothing, so nothing passed
             continue
         layer = r.id.split("/")[-1].split(":")[0]
         if layer == "determinism":
@@ -798,6 +870,25 @@ def main(argv=None):
     return _report(rows, t0)
 
 
+def told_of_rounding(rows):
+    """What the run did not judge because rounding decides it, and where nobody has measured whether it does."""
+    away, blind, unknown = {}, {}, {}
+    for r in rows:
+        parts = r.id.split("/")
+        if r.canary or len(parts) < 4:
+            continue
+        if r.outcome == Outcome.not_judged:
+            away.setdefault((parts[1], parts[3].split(":")[-1]), set()).add(parts[2])
+            if r.info.get("worse_search_unseen"):
+                blind.setdefault(parts[1], set()).add(parts[2])
+        elif r.info.get("last_place") is False:
+            unknown.setdefault(parts[1], set()).add(parts[2])
+    out = [f"not judged: {key} {stat} on {', '.join(sorted(g))} (rounding decides its law there)" for (key, stat), g in sorted(away.items())]
+    out += [f"a worse search goes unseen: {key} on {', '.join(sorted(g))} (no statistic is judged there)" for key, g in sorted(blind.items())]
+    return out + [f"not measured: whether rounding decides the law of {key} on {', '.join(sorted(g))} (harness/tools/last_place.py)"
+                  for key, g in sorted(unknown.items())]
+
+
 def _report(rows, t0):
     counts = {}
     for r in rows:
@@ -813,6 +904,8 @@ def _report(rows, t0):
     if part:
         print(f"partial family: {part} distribution rows pass a part of their entry's tests (some fixtures were not "
               "run); a row that fails here fails in the whole run, a row that passes here may not")
+    for line in told_of_rounding(rows):
+        print(line)
     print(("passed" if passed else "FAILED") + f"  ({time.monotonic() - t0:.0f} s)")
     return 0 if passed else 1
 
@@ -894,8 +987,8 @@ def selftest_world(tmp, seeds=SELFTEST_SEEDS):
 
 
 def selftest(tmp, cfg):
-    """[(pid, expect, got, note, ok)]: R0 the correct stub passes every row; RQ, RDIS, RCONST, RUNIF
-    and RNOND each flagged at the layer it targets; RMUT the stub under the mutation fault fails a
+    """[(pid, expect, got, note, ok)]: R0 the correct stub passes every row; RQ, RDIS, RCONST, RUNIF, RWORST
+    and RNOND each flagged at the layer it targets; RRARE documented, RTEN and RONE flagged (rare); RLAW not judged; RMUT the stub under the mutation fault fails a
     row and leaves no unexplained survivor."""
     refs_dir, cand_dir = selftest_world(tmp)
     cand = candmod.load(cand_dir)
@@ -909,11 +1002,33 @@ def selftest(tmp, cfg):
     targets = {pid: (SELFTEST_ENTRY, SELFTEST_FIXTURE) for pid, _f, _l in PLANTS}
     notes = {"RQ": "reported quality off by 1e-6", "RDIS": "a disconnected group, honest quality",
              "RCONST": "every seed the same answer", "RUNIF": "uniformly random labels",
-             "RNOND": "answers differ under a fixed seed"}
+             "RWORST": "each answer the worst of 20 right ones", "RNOND": "answers differ under a fixed seed"}
     for row, (pid, _f, layers_hit) in zip(plant_rows(cand, refs_dir, cfg, out_dir, True, targets, threads=2), PLANTS):
         got = row.detail.split(":")[0] if row.klass == "pass" else row.outcome
         # the entry of the selftest holds every layer, so the first one a plant targets is the one that must see it
         res.append((pid, layers_hit[0], got, notes[pid], row.klass == "pass" and got.split()[0] == layers_hit[0]))
+    how = {"objective": "modularity", "resolution": 1.0, "weighted": False, "properties": ["connected", "node_optimal", "merge_optimal"]}
+    known = {(SELFTEST_ENTRY, "merge_optimal"): {"tool": "stub", "network": SELFTEST_FIXTURE, "system": "any", "failures": 10,
+                                                 "seeds": 1000, "finding": "the selftest's"}}
+    # one answer in a hundred can be improved, as in the library's own runs; ten in a hundred; one where no library's can
+    for pid, count, rates, expect, note in (("RRARE", 1, known, DOC, "as rarely improvable as an established library's"),
+                                            ("RTEN", 10, known, FAIL, "improvable ten times as often"),
+                                            ("RONE", 1, {}, FAIL, "improvable once, where no library is")):
+        tool = {SUBJECT: cand.fault_tool(dict(how, fault="RCUT", count=count))}
+        got = {x.id.split("/")[-1]: str(x.outcome) for x in run_lane(cand, refs_dir, cfg, os.path.join(out_dir, pid), tool=tool,
+                                                                    quiet=True, threads=2, rates=rates)[0]}
+        others = {k: v for k, v in got.items() if k in ("connected", "node_optimal") and v != MATCH}
+        res.append((pid, f"merge_optimal {expect}", f"merge_optimal {got.get('merge_optimal')}" + (f", {others}" if others else ""),
+                    note, got.get("merge_optimal") == expect and not others))
+    laws = {(SELFTEST_ENTRY, SELFTEST_FIXTURE, s): {
+        "verdict": "decided by rounding", "smallest_p": "0", "of": "planted", "rejected_by": "stub", "alpha": "0.001", "tests": "1",
+        "seeds": "1", "edges_sha256": rounding.digest(os.path.join(refs_dir, "fixtures", SELFTEST_FIXTURE, "edges.csv"))}
+        for s in ("quality", "groups")}
+    got = [x for x in run_lane(cand, refs_dir, cfg, os.path.join(out_dir, "RLAW"), quiet=True, threads=2, laws=laws)[0]
+           if x.id.split("/")[-1].split(":")[0] in ("law", "dist")]
+    said = ", ".join(sorted(f"{x.id.split('/')[-1]} {x.outcome}" for x in got))
+    want = "law:groups not_judged, law:quality not_judged"
+    res.append(("RLAW", want, said, "a law that rounding decides is not judged, and not agreed", said == want))
     tool = {SUBJECT: cand.fault_tool({"fault": MUTATIONS["all"]})}
     mrows, _ = run_lane(cand, refs_dir, cfg, os.path.join(out_dir, "mut"), tool=tool, quiet=True, threads=2)
     surv = [s for s in mutation_survivors(mrows) if s[1] == "unexplained"]

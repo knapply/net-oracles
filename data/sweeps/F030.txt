@@ -1,0 +1,2 @@
+nodes labelled by whole numbers below 24: 11164 groups of three in 1,000 random graphs, 1103 with a wrong value
+nodes labelled by 0 to n - 1: 11232 groups of three in 1,000 random graphs, 0 with a wrong value

@@ -33,6 +33,9 @@ request; `objective`, `resolution` and `weighted` say how a changed partition's 
            back gains (not merge-optimal) instead
     RCONST every seed answered with the first seed's answer (a degenerate distribution)
     RUNIF  every answer's labels drawn uniformly among its groups (a generator seeded by the block)
+    RWORST every seed answered with the worst of 20 answers (its own and those of the next 19 seeds): each a
+           partition the method gives, so only the law of the quality shows the worse search
+    RCUT   in the first `count` answers that allow it a group cut in two parts that gain by merging, no other property broken
     RNOND  the answers of the seeds rotated by an offset the operating system draws (each answer
            correct, the run not reproducible)
 
@@ -89,7 +92,8 @@ def perturb(fault, vals):
     return vals
 
 
-RANDOMIZED = ("RQ", "RDIS", "RCONST", "RUNIF", "RNOND")
+RANDOMIZED = ("RQ", "RDIS", "RCONST", "RUNIF", "RNOND", "RWORST", "RCUT")
+WORST_OF = 20
 _GRAPH = {}
 
 
@@ -148,6 +152,40 @@ def _split(fault, lab, adj):
     return lab
 
 
+def _cut(fault, lab, adj):
+    """The labels with one group cut in two so that of the entry's properties only merge_optimal fails; the group and
+    the length of the cut are the first that do it; None without one."""
+    from runner import layers
+    if "simple" not in _GRAPH:
+        _GRAPH["simple"] = layers.SimpleGraph.from_objects_graph(_GRAPH["graph"], bool(fault.get("weighted")))
+    groups, fresh = layers.groups_of(lab), max(lab) + 1.0
+    spec = {k: fault[k] for k in ("objective", "resolution", "weighted", "properties") if k in fault}
+    spec["slack"] = 1e-10
+    for c in sorted(groups, key=lambda c: (-len(groups[c]), c)):
+        members = set(groups[c])
+        for start in sorted(members):
+            order, queue = [], [start]
+            while queue:
+                v = queue.pop(0)
+                if v not in order:
+                    order.append(v)
+                    queue += [u for u in sorted(adj[v]) if u in members and u not in order]
+            for k in range(2, len(order) - 1):
+                part = set(order[:k])
+                cut = [fresh if v in part else x for v, x in enumerate(lab)]
+                if [name for name, ok, _d in layers.property_checks(_GRAPH["simple"], cut, spec) if not ok] == ["merge_optimal"]:
+                    return cut
+    return None
+
+
+def _worst(bs, n):
+    """Each block replaced by the one of lowest reported quality among itself and the WORST_OF - 1 after it."""
+    q = [_answer(list(b), n)[0] for b in bs]
+    if None in q:
+        return bs
+    return [list(bs[min(((i + j) % len(bs) for j in range(WORST_OF)), key=lambda k: q[k])]) for i in range(len(bs))]
+
+
 def perturb_blocks(fault, vals):
     import os as _os
     import random as _random
@@ -160,13 +198,15 @@ def perturb_blocks(fault, vals):
     n = _GRAPH["graph"].n if "graph" in _GRAPH else None
     if f == "RCONST":
         bs = [list(bs[0]) for _ in bs] if bs else bs
+    elif f == "RWORST" and n is not None:
+        bs = _worst(bs, n)
     elif f == "RNOND" and len(bs) > 1:
         k = 1 + int.from_bytes(_os.urandom(8), "little") % (len(bs) - 1)
         bs = bs[k:] + bs[:k]
     elif n is not None:
         g = _GRAPH["graph"]
         adj = g.simple_adj()
-        out = []
+        out, left = [], int(fault.get("count", 0))
         for i, b in enumerate(bs):
             q, lab = _answer(list(b), n)
             if f == "RQ" and q is not None:
@@ -176,6 +216,9 @@ def perturb_blocks(fault, vals):
                 k = len(set(lab))
                 rng = _random.Random(1000003 * i + 17)
                 lab = [float(rng.randrange(k)) for _ in lab]
+            elif f == "RCUT":
+                cut = _cut(fault, lab, adj) if left else None
+                lab, left = (lab, left) if cut is None else (cut, left - 1)
             elif f == "RDIS" and not set(fault.get("properties") or ["connected"]) & {"connected", "dominant"}:
                 lab = _split(fault, lab, adj)
             elif f == "RDIS":

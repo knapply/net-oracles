@@ -5034,6 +5034,150 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
+why = "A line of open_pairs.tsv may end its reason in `; or from N ties`: a network of fewer nodes with that many edges is open too, planted on both sides (fuzz/tests/test_open_pairs.py). Used once, for a script whose time goes with the edges; that line began at 400 nodes and is back at 1,391, so that networks of 400 to 1,390 nodes with few ties are judged again."
+items = [
+  "fuzz/triage.py: load_open(): does 251dea7d2ffb -> f0ab7c620d93",
+  "fuzz/triage.py: open_pairs(): does 9eb3d74ee1f6 -> 7a5f92e1a38a",
+  "fuzz/triage.py: triage(): does 5f00444b8d7c -> 464e55c37787",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The slope of a power law's likelihood is worked out and not taken from differences, which left the exponent up to 1.3e-8 of itself off in a long tail; against 50 digits it is now right to the last digits (scripts/tests/test_fitted_tolerances.py)."
+items = [
+  "harness/oracles/graph_theory_definition_oracle.py: the file: does 6d631a85252c -> 8da08829d67d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "An estimate at the end of the interval is written as the end, which the search had missed by 1.6e-8. No value is written any more where the likelihood is the same at every rho, decided in fractions: any rho is as good there, and the script had written the one its search ended at. No network of the reference pack is one."
+items = [
+  "harness/oracles/inference_definition_oracle.py: the file: does fcffc48b4f10 -> 5a9cb6451fb5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The definition of an entry that takes a self-loop once as NetworkX alone does is no second source on an undirected network with a loop ([[loops_once]] of agreement/lineage.toml); 23 rows lose their second source and none gains one."
+items = [
+  "runner/lineage.py: lineage_of(): does cb680e7e9a4c -> eab77312360a",
+  "runner/lineage.py: load(): does 0a5258b6453a -> 58b6a007b021",
+  "scripts/corroboration.py: build(): does b24febb8436b -> 307196b5162a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "An update run leaves the new bytes of a definition that works in fractions, whole numbers or plain float operations, where it had put the older ones back. They are within the rerun tolerance still, and the run's page names them."
+items = [
+  "scripts/oracle_jobs.py: cmd_keep_committed(): does 46f81481c493 -> 84c9b986a0cb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Words for a failing row, and for one its author has declared: the tool's stopping rule or reason on that very network, and a name for an answer stopped early or left out as a tool's is. No verdict changes. A run with such a row now offers the readings of the measure's other rows, where it had offered none."
+items = [
+  "runner/readings.py: explain(): does 6c10da83beda -> 7263580f3290",
+  "runner/readings.py: why(): does 832b5d1da097 -> b4aac97e733c",
+]
+
+[[loosened]]
+from = "item"
+why = "The job ran only when the plan was green; it now runs whenever the plan named its environments, a red plan included, so more runs than before. A red plan still fails the workflow."
+items = [
+  "reproductions.yml: job run if: always -> needs.plan.outputs.envs != ''",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The first screen offers, for a row that fails, a reading the manifest knows where one fits, and says of the others that it does not know them. No verdict is made here: a row fails or counts as before, by verify.py."
+items = [
+  "runner/readings.py: screen(): does 71bee4237fdf -> 5a84c5b34cfb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The command also fails when the list of ranges, or that of the bounds a theorem proves, has another number of lines than its pin; nothing it refused before passes."
+items = [
+  "scripts/golden_audit.py: main(): does d2376233d5ed -> 8145c449a48b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "It looks for the module runner in this checkout as well as in the tree it reads, so that a test alone in its part finds it; what it lists is the same."
+items = [
+  "scripts/golden_audit.py: constant(): does cbcb7a4bcf1c -> 88c8c3cec7d5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Where no process can be forked (Windows) a check of a candidate's object ran in the run itself without any limit, and on macOS without a limit on its memory. Both have the limits of Linux now, so an answer whose check runs past them is undecided there too. On Linux the call does what it did."
+items = [
+  "runner/guarded.py: call(): does 1030a39ac220 -> 26e65cc9c39f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Words and plumbing, no verdict: of steps of a power iteration equally near but for rounding the message names the first, where the processor chose one; the message of a check stopped says that it met its limit; the Windows job object lists its processes and can limit their memory, beside the counts it gave; and the limitations a run prints name how a check is limited on macOS and Windows."
+items = [
+  "runner/in_words.py: power_iterate(): does 41f53f50c53d -> 43608c3b86b3",
+  "runner/portable.py: WinJob.__init__(): does 6c167a0d1780 -> 2f5f6b219dc9",
+  "runner/portable.py: WinJob.stats(): does cbab6d8026a7 -> d6dfb33a2cd0",
+  "runner/portable.py: _win_counters(): does b96b0e43b6d1 -> 9f222b9ed8c8",
+  "runner/portable.py: limitations(): does 9fab03b5067d -> 26471b319996",
+  "runner/verify.py: object_checks(): does 5732057e71bc -> af27725a7f6d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The draws of small_world_sigma and small_world_omega are computed in processes started afresh, not forked, and the processors are counted on every system: on macOS and Windows the script failed at the affinity call and gave no value at all. A draw depends on its seed alone, so the values are those of one process, which a test holds."
+items = [
+  "harness/oracles/rewiring_networkx_oracle.py: the file: does b56c7411871e -> 4ca9c8313540",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The law of a statistic is not judged on a network where a change of the resolution by one unit in the last place changes it for an established library: rounding decides it there and another processor gives another law (runner/catalog/last_place.tsv, 20 of 176 cases; on 7 networks of an entry no statistic is left and a worse search goes unseen, which the page and the run say). The outcome is not_judged, never agreed. An answer that a move or a merge improves is documented and no longer wrong where the candidate returns one no more often than an established library does (F483, F484; Fisher's test at 0.05); above that rate it stays wrong."
+items = [
+  "runner/randomized.py: family_size(): does 003406c7c0d2 -> 2fcda7dd65a2",
+  "runner/randomized.py: judge_distributions(): does dab8f4613cba -> 76e39d07d3df",
+  "runner/randomized.py: judge_group(): does f01d9593c927 -> f0da69809da5",
+  "runner/randomized.py: run_lane(): does 8c38e74bb684 -> 4911ec36eae6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "New plants: a search that returns the worst of 20 answers, answers improvable at a library's rate, at ten times it and where no library has any, and a law that rounding decides. A candidate whose lane does not flag the first has a hole."
+items = [
+  "runner/adapters/fault_proxy.py: the file: does 800013088040 -> b6a42cf02a68",
+  "runner/randomized.py: PLANTS: does 70c81fdb98c5 -> f6929b52b5f6",
+  "runner/randomized.py: plant_targets(): does 096362dd110b -> a94c8f731d79",
+  "runner/randomized.py: selftest(): does 6afe2dde926a -> aca11ed8d589",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "What a run prints of the statistics it did not judge and of the networks where nobody measured whether rounding decides; a row held to nothing is not counted among the survivors of a mutation."
+items = [
+  "runner/randomized.py: _report(): does 27171e8d9e8d -> a8228af5e80b",
+  "runner/randomized.py: mutation_survivors(): does 0ba11d4d1257 -> efda32a81984",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
 why = "Two places let something new through. The runs of a division are followed further on small networks (2,000,000 over nodes times edges, 400 at least), so the key that takes the distance between two runs as its size has one on more networks; its cause still finds both sides among the runs that it lists. And the trace of a published count accepts a unit that differs without a pair, where its `against` says that the side's own words refuse it: a side alone in its cell has no pair to name. Planted in fuzz/tests/test_computed_causes.py and scripts/tests/test_agreement.py."
 items = [
   "fuzz/causes.py: _divisions(): does b581a3ffa38f -> 4def4e767b93",
@@ -5058,13 +5202,10 @@ items = [
   "runner/verify.py: _row_group(): does 54b72caaf745 -> ed165bdacd7c",
   "runner/verify.py: documented_fit(): does fc3aabd53e67 -> b917a6ad431d",
   "scripts/agreement.py: as_declared(): does 6a7fefbd5802 -> 27db968b2717",
-  "scripts/agreement.py: judge_pairs(): does a6da944bc9ad -> 249f4b522822",
   "scripts/agreement.py: prover(): does 7c4209a239a2 -> 89e1207b870c",
-  "scripts/agreement.py: settle_unit(): does c10aee2c67a9 -> c3ecd67df7df",
   "scripts/key_teeth.py: bare_problems(): does fa5735cd13c8 -> 4d9d44da85f1",
   "scripts/key_teeth.py: loose_problems(): does 232d565fe442 -> 7f23b0696df0",
   "scripts/key_teeth.py: survey_of(): does 019f7d374d73 -> b935e2c1fea9",
-  "scripts/sized_agreement.py: judge_pair(): does 59510324ee3b -> a3d62af5abb6",
 ]
 
 [[loosened]]
@@ -5078,9 +5219,7 @@ items = [
   "runner/verify.py: NOT_JUDGED_ORDER: does b19440e8cecd -> 7327106c7cb7",
   "runner/verify.py: first_look(): does c4437694efb9 -> 2694aaba2b2c",
   "runner/verify.py: settle(): does db7ed166df9b -> 248be6dffb59",
-  "runner/verify.py: settle_rows(): does 352dfb4e9676 -> 752d1adf5cea",
   "runner/verify.py: verdict_line(): does a309d8226ecd -> 84b58dd6619b",
-  "scripts/agreement.py: assemble(): does 6fc0227b0850 -> a0a4bfd1cc3d",
   "scripts/agreement.py: main(): does 66463f892d77 -> 82145210982c",
   "scripts/agreement.py: run_canaries(): does de7f1402f899 -> 2ceb2677f859",
   "scripts/agreement.py: units_of(): does df87bb11cc94 -> 4ec19609f067",
@@ -5088,8 +5227,6 @@ items = [
   "scripts/key_teeth.py: merged(): does 50073f202726 -> 10d1b7791896",
   "scripts/key_teeth.py: text_of(): does 52095058407d -> cf50adb388d9",
   "scripts/sized_agreement.py: Asset.__init__(): does 08348a7263e2 -> 9bf93c4c45f0",
-  "scripts/sized_agreement.py: build(): does 007542bbd706 -> 4e8007709000",
-  "scripts/sized_agreement.py: main(): does eb39d6e249c3 -> 8997a57eca9e",
 ]
 
 [[loosened]]
@@ -5124,4 +5261,106 @@ items = [
   "fuzz/causes.py: _spectrum_of(): does ffa3d647c7cc -> 56ed23fb27a4",
   "fuzz/causes.py: plane_of_a_complex_pair(): does 30d66be1e300 -> 34fbc6a8b346",
   "runner/eigen_space.py: _space_of_parts(): does d6b100475089 -> 3747f8b378d8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair of which nothing was judged is not_judged where it read as documented: a side whose difference stands in words that no rule tests, a form that cannot be asked on a large network, seeded searches whose law rounding decides. No side is a convention on such a pair alone, so five entries that had no other lost their checked state. 1,433 pairs change their label. Planted in scripts/tests/test_agreement.py and test_sized_agreement.py."
+items = [
+  "runner/pairs.py: (DOCUMENTED, OTHER_UNJUDGED, UNTESTED): does 0ac97ef77627 -> gone",
+  "scripts/agreement.py: OUTCOMES: does f105cbce787e -> b211215b3b06",
+  "scripts/agreement.py: UNJUDGED: does b97e55a4c89b -> cd7866e33302",
+  "scripts/agreement.py: judge_pairs(): does a6da944bc9ad -> 7e7533de1972",
+  "scripts/agreement.py: not_judged_reason(): does e350c33f87a1 -> 01ecf6663227",
+  "scripts/agreement.py: settle_unit(): does c10aee2c67a9 -> a22b53602fc2",
+  "scripts/agreement.py: unjudged_rows(): does 3da193573066 -> c4cc3ec0f54f",
+  "scripts/sized_agreement.py: OUTCOMES: does dafc2254a34e -> be34f4681c76",
+  "scripts/sized_agreement.py: judge_pair(): does 59510324ee3b -> f87e954c6067",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two libraries' seeded searches are not compared by a statistic whose law one unit in the last place of the resolution changes on that very network (runner/catalog/last_place.tsv, held to the sha256 of its edges), as a candidate is not either; a difference there is no longer a failure, and an agreement no longer an agreement. The statistics that are left still count. Planted on both sides in runner/tests/test_reference_screen.py (S5) and scripts/tests/test_agreement.py."
+items = [
+  "runner/randomized.py: reference_rows(): does e22e89deac7f -> f354fc44965c",
+  "scripts/agreement.py: compare_distribution(): does 334bd4604e6b -> b5305ea69ca7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A key whose cause works out the right value and finds it in the other tool is no longer contradicted by a third tool that has the same fault as the one it blames: NetworkX loses the ties that graph-tool loses, and igraph has the exact betweenness. The definition's vote still contradicts, and so does any vote against a key without such a cause. Planted in fuzz/tests/test_triage.py."
+items = [
+  "fuzz/triage.py: blame(): does 37337a883992 -> 3e811b96fc86",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The counts by reason are written beside the outcomes, in the summaries of both sizes of network and in the last line of a run; the rules are read from runner/words.py as before. No verdict hangs on them."
+items = [
+  "scripts/agreement.py: assemble(): does 6fc0227b0850 -> 0ca5e3c57616",
+  "scripts/sized_agreement.py: build(): does 007542bbd706 -> d4a77765d003",
+  "scripts/sized_agreement.py: main(): does eb39d6e249c3 -> ad2f972f9977",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Two changes meet here, each with a reason of its own elsewhere: the counts of what stands at its word or inside a window, and the words for a failing row or one that its author has declared. Neither changes a verdict."
+items = [
+  "runner/verify.py: settle_rows(): does 352dfb4e9676 -> 577f4b8c83d0",
+]
+
+[[loosened]]
+from = "commit"
+why = "A self-loop taken once: the entries say so, and where that is NetworkX's reading alone their definition is no second source on a network with a loop."
+commits = ["de375b57d"]
+items = [
+  "agreement/corroboration_pin.toml: uncorroborated_rows: 6576 -> 6599",
+  "agreement/corroboration_raise.tsv: rows of row: + row / cut_node_multi / assort_attribute, row / cut_node_multi / assort_attribute_subset, row / cut_node_multi / assort_degree, row / cut_node_multi / assort_degree_pearson, row / cut_node_multi / assort_numeric, row / cut_node_multi / assortativity_degree_networkx and 6 more (1702fd2793)",
+  "assort_attribute: params: {\"coefficient\": \"attribute\", \"fn\": \"assort\"} -> {\"coefficient\": \"attribute\", \"fn\": \"assort\", \"loops\": \"once\"}",
+  "assort_attribute_subset: params: {\"coefficient\": \"attribute\", \"fn\": \"assort\", \"subset\": true} -> {\"coefficient\": \"attribute\", \"fn\": \"assort\", \"loops\": \"once\", \"subset\": true}",
+  "assort_degree: params: {\"coefficient\": \"degree\", \"fn\": \"assort\"} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\"}",
+  "assort_degree_pearson: params: {\"coefficient\": \"degree\", \"fn\": \"assort\"} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\"}",
+  "assort_degree_subset: params: {\"coefficient\": \"degree\", \"fn\": \"assort\", \"subset\": true} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\", \"subset\": true}",
+  "assort_degree_subset_both_ends: params: {\"coefficient\": \"degree\", \"fn\": \"assort\", \"keep\": \"both_ends\", \"subset\": true} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"keep\": \"both_ends\", \"loops\"... (6532fecd12)",
+  "assort_degree_weighted: params: {\"coefficient\": \"degree\", \"fn\": \"assort\", \"weighted\": true} -> {\"coefficient\": \"degree\", \"fn\": \"assort\", \"loops\": \"once\", \"weighted\": true}",
+  "assort_numeric: params: {\"coefficient\": \"numeric\", \"fn\": \"assort\"} -> {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"loops\": \"once\"}",
+  "assort_numeric_subset: params: {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"subset\": true} -> {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"loops\": \"once\", \"subset\": true}",
+  "assort_numeric_subset_set_values: params: {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"keep\": \"set_values\", \"subset\": true} -> {\"coefficient\": \"numeric\", \"fn\": \"assort\", \"keep\": \"set_values\", \"loop... (aca8496150)",
+  "avg_deg_conn: params: {\"fn\": \"avg_deg_conn\"} -> {\"fn\": \"avg_deg_conn\", \"loops\": \"twice\"}",
+  "avg_deg_conn_subset: params: {\"fn\": \"avg_deg_conn\", \"subset\": true} -> {\"fn\": \"avg_deg_conn\", \"loops\": \"twice\", \"subset\": true}",
+  "avg_deg_conn_weighted: params: {\"fn\": \"avg_deg_conn\", \"weighted\": true} -> {\"fn\": \"avg_deg_conn\", \"loops\": \"twice\", \"weighted\": true}",
+  "avg_nbr_deg: params: {\"fn\": \"avg_nbr_deg\"} -> {\"fn\": \"avg_nbr_deg\", \"loops\": \"twice\"}",
+  "avg_nbr_deg_subset: params: {\"fn\": \"avg_nbr_deg\", \"subset\": true} -> {\"fn\": \"avg_nbr_deg\", \"loops\": \"twice\", \"subset\": true}",
+  "avg_nbr_deg_weighted: params: {\"fn\": \"avg_nbr_deg\", \"weighted\": true} -> {\"fn\": \"avg_nbr_deg\", \"loops\": \"twice\", \"weighted\": true}",
+  "harness/one_source.tsv: rows of assort_attribute: + assort_attribute / single",
+  "harness/one_source.tsv: rows of assort_attribute_subset: + assort_attribute_subset / single",
+  "harness/one_source.tsv: rows of assort_degree: + assort_degree / split",
+  "harness/one_source.tsv: rows of assort_degree_pearson: + assort_degree_pearson / single",
+  "harness/one_source.tsv: rows of assort_numeric: + assort_numeric / single",
+  "harness/one_source.tsv: rows of assortativity_degree_networkx: + assortativity_degree_networkx / split",
+  "harness/one_source.tsv: rows of assortativity_nominal_networkx: + assortativity_nominal_networkx / split",
+  "harness/one_source.tsv: rows of assortativity_values_networkx: + assortativity_values_networkx / split",
+  "harness/one_source.tsv: rows of mixing_attribute: + mixing_attribute / single",
+  "harness/one_source.tsv: rows of mixing_attribute_subset: + mixing_attribute_subset / single",
+  "harness/one_source.tsv: rows of mixing_degree: + mixing_degree / single",
+  "harness/one_source.tsv: rows of mixing_degree_weighted: + mixing_degree_weighted / single",
+  "mixing_attribute: params: {\"fn\": \"mixing\", \"kind\": \"attribute\"} -> {\"fn\": \"mixing\", \"kind\": \"attribute\", \"loops\": \"once\"}",
+  "mixing_attribute_subset: params: {\"fn\": \"mixing\", \"kind\": \"attribute\", \"subset\": true} -> {\"fn\": \"mixing\", \"kind\": \"attribute\", \"loops\": \"once\", \"subset\": true}",
+  "mixing_degree: params: {\"fn\": \"mixing\", \"kind\": \"degree\"} -> {\"fn\": \"mixing\", \"kind\": \"degree\", \"loops\": \"once\"}",
+  "mixing_degree_subset: params: {\"fn\": \"mixing\", \"kind\": \"degree\", \"subset\": true} -> {\"fn\": \"mixing\", \"kind\": \"degree\", \"loops\": \"once\", \"subset\": true}",
+  "mixing_degree_subset_both_ends: params: {\"fn\": \"mixing\", \"keep\": \"both_ends\", \"kind\": \"degree\", \"subset\": true} -> {\"fn\": \"mixing\", \"keep\": \"both_ends\", \"kind\": \"degree\", \"loops\": \"once\", \"subset\": true}",
+  "mixing_degree_weighted: params: {\"fn\": \"mixing\", \"kind\": \"degree\", \"weighted\": true} -> {\"fn\": \"mixing\", \"kind\": \"degree\", \"loops\": \"once\", \"weighted\": true}",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "agreement/lineage.toml: [[loops_once]]: + given_to=graphtool mixing_degree_subset, given_to=igraph assort_degree_subset, given_to=igraph assort_numeric_subset, lineage=networkx assort_attribute, lineage=networkx assort_attribute_subset, lineage=networkx assort_degree and 21 more (e8366b7a61)",
+  "agreement/lineage.toml: [[reviewed]]: + area=inference imports=[\"numpy.linalg.cond\", \"numpy.linalg.eig\", \"nump... (dccf60f7a5)",
+  "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
 ]

@@ -61,5 +61,15 @@ Measure id: `bridging_centrality`. Original family: Roles and positions.
 - <a id="why-bridging_centrality-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX counts two adjacent nodes once, however many parallel edges join them; the reference value counts each parallel edge as a shortest path of its own. NetworkX 3.7 was run. Of 4 comparisons with the reference value 0 agree and 4 differ, on cut\_node\_multi, multi\_loops\_dir, multi\_loops\_und and twomode\_split.
 - <a id="why-bridging_centrality-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>bridging_centrality</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>multi_edges</td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>nx.betweenness_centrality(simple G, normalized = False) times the NetworkX bridging coefficient</code></td><td>NetworkX counts a pair of adjacent nodes once however many parallel edges join them (its graph here is simple); the definition counts each parallel edge as a distinct shortest path.</td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/roles.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/roles.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>bridging_centrality</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/roles_networkx_oracle.py">roles_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/bridging_centrality.csv">karate</a></td></tr></tbody></table></div>
+
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

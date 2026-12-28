@@ -9,6 +9,7 @@ changed without the run that would have written it.
     python3 scripts/provenance.py list                  # relist the tree, only while an update is pending
     python3 scripts/provenance.py convert COMMIT        # the input records, after the rule of the hash changed
     python3 scripts/provenance.py generated [--write]   # the networks sizes/gen.py makes, against their lock
+    python3 scripts/provenance.py summary [--write]     # how many values have which kind of run
 
 Files, all under harness/provenance/ (a reference pack and a sized asset carry them):
 
@@ -20,7 +21,9 @@ Files, all under harness/provenance/ (a reference pack and a sized asset carry t
                     keeps the older bytes). `-`: none is known.
     runs/RUN.json   one file per run a line names: the commit, and per job the attempt, the runner
                     image and its version, the processor model, the BLAS kernel and the Python version,
-                    written by the job itself.
+                    written by the job itself; `outcome` is that of the step that ran the scripts, and
+                    `failed` names the scripts (and their networks) that ended it as a failure.
+    summary.tsv     how many values have which kind of run: README.md quotes it.
     pending.toml    the named hosted updates the tree waits for, each with a reason, a date and what it
                     will bring; `record` drops what has arrived, and an entry that waits for nothing fails.
     unmade.tsv      the values no script of the hosted update writes, each with its reason.
@@ -31,6 +34,10 @@ Files, all under harness/provenance/ (a reference pack and a sized asset carry t
   run of the tools, and the update job of the oracles workflow writes the line. The listing is a file
   like any other, so someone who changes a value and its line together passes here; the line then names
   a run whose outputs anyone can compare, and the change stands in the diff of two files;
+- a value has only jobs whose run step failed, unless the job names the scripts that failed and none of them
+  is the value's: such a job goes on with its other scripts, whose files are whole. Every other value of a
+  failed job stands because a job that succeeded wrote it, or computed it again;
+- summary.tsv is not what the listing gives;
 - a value has no run (`made` and `rerun` both `-`) and is not in unmade.tsv (waits: `values`), or names a
   run no file describes;
 - an input record (harness/golden/.hashes/SCRIPT.json) is not the one the tree gives: the script, its
@@ -193,6 +200,71 @@ def kernel(recorded: str, host: str) -> str:
     return f"{BY_CPU}: {', '.join(sorted(seen))}" if seen else BY_CPU
 
 
+def failed_scripts(report: dict) -> list[dict]:
+    """The scripts of a job's report (oracle_jobs.py run --report) that failed, with the networks and entries they were on; a
+    report of a sized run names none."""
+    return [{k: r[k] for k in ("script", "fixtures", "entries") if r.get(k)} for r in report.get("results", []) if r["status"].startswith("FAILED")]
+
+
+def outcome_of(key: str, runs: dict[str, dict]) -> str:
+    """How the run step of RUN/JOB ended: "success", "failure", or "-" where no run is named."""
+    if key == "-":
+        return "-"
+    run, _, job = key.partition("/")
+    return str(((runs.get(run) or {}).get("jobs") or {}).get(job, {}).get("outcome") or "-")
+
+
+def failed_problems(rows: dict[str, Row], runs: dict[str, dict], scripts) -> list[str]:
+    """Values that no job with a good end wrote or computed again, and that the failure may have touched.
+    `scripts`: a function, value file -> the scripts it may come from."""
+    out = []
+    for p, (_s, made, rerun) in sorted(rows.items()):
+        ends = {k: outcome_of(k, runs) for k in (made, rerun) if k != "-"}
+        if not ends or "success" in ends.values():
+            continue
+        for k in ends:
+            run, _, job = k.partition("/")
+            named = ((runs.get(run) or {}).get("jobs") or {}).get(job, {}).get("failed")
+            on = p.split("/")[3]
+            hit = sorted({f["script"] for f in named or [] if f["script"] in scripts(p) and (not f.get("fixtures") or on in f["fixtures"])})
+            if not named or hit:
+                out.append(f"{p}: only the failed job {k} wrote or computed it, "
+                           + (f"and {', '.join(hit)} failed there" if hit else "and it does not say which script failed") + ": compute it again")
+    return out
+
+
+def scripts_behind(root: Path):
+    areas, own = script_areas(root), manifest_areas(root)
+
+    def of(path: str) -> list[str]:
+        _h, tier, tool, rest = path.split("/", 3)
+        return scripts_of(tool, Path(rest).stem, areas, own) if tier == "golden" else []
+    return of
+
+
+def summary(rows: dict[str, Row], runs: dict[str, dict]) -> str:
+    ends = [(outcome_of(r[1], runs), outcome_of(r[2], runs)) for r in rows.values()]
+
+    def n(f) -> int:
+        return sum(map(f, ends))
+    lines = [(len(ends), "value files"),
+             (n(lambda e: e[0] == "-"), "no run is known to have written these very bytes"),
+             (n(lambda e: e == ("-", "success")), "of those, computed again within the tolerance by a job that succeeded"),
+             (n(lambda e: e == ("-", "failure")), "of those, computed again within the tolerance by a job in which another script failed"),
+             (n(lambda e: e == ("-", "-")), "of those, never computed by a recorded run"),
+             (n(lambda e: e[0] == "failure"), "written by a job that failed"),
+             (n(lambda e: e == ("failure", "success")), "of those, computed again by a job that succeeded"),
+             (n(lambda e: e[1] == "failure"), "computed again last by a job that failed"),
+             (n(lambda e: e == ("success", "failure")), "of those, written by a job that succeeded")]
+    return "\n".join(["# Generated by scripts/provenance.py from the listing and runs/.", "count\twhat", *(f"{c}\t{w}" for c, w in lines)]) + "\n"
+
+
+def summary_problems(root: Path, rows: dict[str, Row], runs: dict[str, dict]) -> list[str]:
+    f = prov(root) / "summary.tsv"
+    return [] if f.exists() and f.read_text() == summary(rows, runs) else [
+        "harness/provenance/summary.tsv is not what the listing gives (python3 scripts/provenance.py summary --write)"]
+
+
 def update_rows(rows: dict[str, Row], key: str, written: set[str], changed: dict[str, str],
                 outcomes: dict[str, str], tree_sha) -> None:
     """The lines of what one job wrote. `changed`: {path: sha256} of the files it carries to the update;
@@ -222,6 +294,9 @@ def record(artifacts: Path, groups: list[str], root: Path = ROOT) -> str:
         more = d / f"again-{g}.json"        # sized pairs run once more with a longer limit (run_sized.py once_more)
         twice = json.loads(more.read_text()) if more.exists() else []
         run["jobs"][g] = {**me["job"], "blas_kernel": blas, "outcome": out["run_outcome"], **({"again": twice} if twice else {})}
+        said = d / f"report-{g}.json"
+        if out["run_outcome"] == "failure" and said.exists() and (bad := failed_scripts(json.loads(said.read_text()))):
+            run["jobs"][g]["failed"] = bad
         w = d / f"written-{g}.txt"
         written = {x for x in (w.read_text().split("\n") if w.exists() else []) if x}
         rep = d / f"compare-{g}.json"
@@ -240,6 +315,7 @@ def record(artifacts: Path, groups: list[str], root: Path = ROOT) -> str:
         else:
             (d / f"{r}.json").unlink(missing_ok=True)
     write_listing(root, rows)
+    (prov(root) / "summary.tsv").write_text(summary(rows, runs), newline="")
     gone = settle(root)
     waiting = [e["name"] for e in read_pending(root)]
     left = [p for p, r in sorted(rows.items()) if r[1:] == ("-", "-")]
@@ -536,6 +612,8 @@ def check(root: Path = ROOT, build: bool = True) -> tuple[list[str], list[str]]:
     entries = read_pending(root)
     form = pending_problems(entries)
     red, waiting, idle = split(found, [] if form else entries)
+    rows, runs = read_listing(root), read_runs(root)
+    hard += failed_problems(rows, runs, scripts_behind(root)) + summary_problems(root, rows, runs)
     if build:
         hard += generated_problems(generated(root), read_generated(root))
     notes += [f"{n} wait for the update {k}" for k, n in waiting.items()]
@@ -549,6 +627,20 @@ def manifest_areas(root: Path) -> dict[str, str]:
     return {k: p.stem for p in sorted((root / "harness" / "manifest").glob("*.yaml")) for k in ro._parsed(p.read_text())}
 
 
+def versions(root: Path, path: str, scripts: list[str]) -> list[str]:
+    """What the value was computed with: the packages in the input record of each script that may have written it, or
+    the version a sized pack names."""
+    if path.endswith(".json.gz"):
+        return [json.loads(gzip.decompress((root / path).read_bytes()))["version"]]
+    out = []
+    for x in scripts:
+        f = root / "harness" / "golden" / ".hashes" / f"{x}.json"
+        if f.exists():
+            tools = [t.replace("==", " ") for t in json.loads(f.read_text())["tools"] if not t.startswith("--")]
+            out.append((", ".join(tools) or "standard library only") + (f" ({x})" if len(scripts) > 1 else ""))
+    return out
+
+
 def where(root: Path, what: str) -> list[str]:
     rows, runs = read_listing(root), read_runs(root)
     tool, _, rest = what.partition("/")
@@ -558,8 +650,9 @@ def where(root: Path, what: str) -> list[str]:
     if path is None:
         return []
     s, made, rerun = rows[path]
-    out = [f"file    {path}", f"sha256  {s}",
-           "script  " + " or ".join(f"harness/oracles/{x}" for x in scripts_of(tool, entry, script_areas(root), manifest_areas(root)))]
+    scripts = scripts_of(tool, entry, script_areas(root), manifest_areas(root))
+    out = [f"file    {path}", f"sha256  {s}", "script  " + " or ".join(f"harness/oracles/{x}" for x in scripts),
+           "version " + "; ".join(versions(root, path, scripts) or ["not recorded"])]
     for label, key in (("made", made), ("rerun", rerun)):
         if key == "-":
             out.append(f"{label:<7} no run is recorded" + (": older than these records" if label == "made" else ""))
@@ -568,7 +661,14 @@ def where(root: Path, what: str) -> list[str]:
         rec = runs[run]
         j = rec["jobs"][job]
         out.append(f"{label:<7} https://github.com/{rec['repository']}/actions/runs/{run} job {job}, commit {rec['commit']}, "
-                   f"image {j['image']} {j['image_version']}, processor {j['cpu']}, BLAS kernel {j['blas_kernel']}, Python {j['python']}")
+                   f"image {j['image']} {j['image_version']}, processor {j['cpu']}, BLAS kernel {j['blas_kernel']}, Python {j['python']}; "
+                   f"its run step: {j['outcome']}")
+        if j["outcome"] != "success":
+            what = ", ".join(sorted({f["script"] for f in j.get("failed", [])}))
+            out.append("        " + (f"failed there: {what}; " if what else "")
+                       + ("the value counts because the other job, which succeeded, " + ("computed it again" if label == "made" else "wrote it")
+                          if "success" in (outcome_of(made, runs), outcome_of(rerun, runs))
+                          else "the value counts because its own script ran to the end: a job goes on after a script that fails"))
     return out
 
 
@@ -586,8 +686,8 @@ def main(argv=None) -> int:
     r.add_argument("--artifacts", required=True, type=Path)
     r.add_argument("--groups", required=True)
     sub.add_parser("convert").add_argument("commit", help="the tree the records were made on")
-    g = sub.add_parser("generated")
-    g.add_argument("--write", action="store_true")
+    for name in ("generated", "summary"):
+        sub.add_parser(name).add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "machine":
         a.out.mkdir(parents=True, exist_ok=True)
@@ -613,6 +713,12 @@ def main(argv=None) -> int:
         done, bad = convert(ROOT, a.commit)
         print("\n".join([*bad, f"{done} input records written by the present rule, {len(bad)} left as they are"]))
         return 1 if bad else 0
+    if a.cmd == "summary":
+        text = summary(read_listing(ROOT), read_runs(ROOT))
+        if a.write:
+            (prov(ROOT) / "summary.tsv").write_text(text, newline="")
+        print(text, end="")
+        return 0
     if a.cmd == "generated":
         have = generated(ROOT)
         if a.write:

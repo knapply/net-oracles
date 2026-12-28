@@ -1,0 +1,2 @@
+random graphs of 5 to 9 nodes: 1000
+fewer communities than with the sums in whole fractions: 22, of them with a lower modularity: 0

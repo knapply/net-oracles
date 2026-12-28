@@ -1,0 +1,4 @@
+networks of two to four nodes with an edge, one or two loops at some nodes: 5230
+the level chosen is not one with the largest number of the finding: 0
+another level of the same run has a higher modularity: 4405
+500 random networks of 30 nodes, 60 edges and 6 loops: another level has a higher modularity on 184, by up to 0.051

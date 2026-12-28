@@ -11,7 +11,7 @@ from common import load_manifest  # noqa: E402
 
 
 def row(outcome, note="", **more):
-    return {"variant": "m", "tool": "t", "outcome": outcome, "differs_when": [], "undefined_when": [], "only_on": [], "note": note, **more}
+    return {"variant": "m", "tool": "t", "outcome": outcome, "differs_when": [], "undefined_when": [], "only_on": [], "note": note, "tolerance": {"rel": 0.0, "abs": 0.0}, **more}
 
 
 def manifest(**block):
@@ -49,6 +49,31 @@ class Rows(unittest.TestCase):
         self.assertEqual(cv.due(row("differs", note="old"), manifest(**b))["note"], "old")
         self.assertEqual(cv.due(row("differs", note="old"), manifest(**{"undefined_when": ["null_graph"], "undefined_reason": "none"}))["note"], "none")
         self.assertEqual(cv.due(row("differs", note="old"), manifest(**{}))["note"], "")
+
+    def test_plant_a_side_that_differs_and_has_no_row(self):
+        block = manifest(differs_when=["loops"], reason="r")
+        self.assertIn("m/t: differs by its block and has no row", cv.problems([], block, {"t"})[0])
+        self.assertEqual(cv.problems([], block, {"u"}), [])                # a tool without a page
+        for quiet in (manifest(), manifest(undefined_when=["loops"])):
+            self.assertEqual(cv.problems([], quiet, {"t"}), [])
+        block["m"].update(applies_to="any", tolerance={"rel": 1e-9, "abs": 0})
+        new = cv.new_row("m", "t", block, {("m", "t"): ("degree", "manifest.d/x.yaml")})
+        self.assertEqual((new["measure"], new["outcome"], new["note"], new["tolerance"]["rel"]), ("degree", "differs", "r", 1e-9))
+        self.assertEqual(cv.problems([new], block, {"t"}), [])
+
+    def test_plant_the_rows_of_a_measure_deleted_and_the_file_emptied(self):
+        rows, m = json.loads(cv.FILE.read_text()), load_manifest()
+        self.assertEqual(cv.problems(rows, m), [])
+        cut = [r for r in rows if (r["measure"], r["tool"]) not in (("betweenness", "networkx"), ("betweenness_normalized", "networkx"))]
+        gone = [r for r in rows if r not in cut and r["outcome"] == "differs"]
+        self.assertGreaterEqual(len(gone), 2)
+        self.assertEqual(len(cv.problems(cut, m)), len(gone))
+        self.assertGreater(len(cv.problems([], m)), 500)
+
+    def test_plant_another_tolerance(self):
+        block = manifest(tolerance={"rel": 1e-6})
+        self.assertIn("tolerance", cv.problems([row("agrees")], block)[0])
+        self.assertEqual(cv.problems([row("agrees", tolerance={"rel": 1e-6, "abs": 0.0})], block), [])
 
     def test_a_limit_is_said(self):
         """Whether the entry, the tool's block or the definition's compares by a limit."""

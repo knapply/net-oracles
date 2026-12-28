@@ -1,0 +1,2 @@
+stars: 19400
+-inf on 1199, inf on 571, nan on 17630

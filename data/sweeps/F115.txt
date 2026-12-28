@@ -1,0 +1,2 @@
+random strongly connected digraphs of five to eight nodes: 100, a value other than the best group's: 95
+random connected undirected graphs of five to eight nodes: 100, a value other than the best group's: 0

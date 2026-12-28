@@ -1,0 +1,2 @@
+connected random graphs of 4 to 12 nodes: 9000
+the group of one node is not a node of least distance sum: 90
