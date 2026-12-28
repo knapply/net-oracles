@@ -54,6 +54,18 @@ def ignores_the_limit():
     resource.setrlimit(resource.RLIMIT_AS, (resource.RLIM_INFINITY,) * 2)
 
 
+def writes(n):
+    """To standard output by every way: Python's, the descriptor's and that of a program it starts."""
+    print("x" * n, flush=True)
+    os.write(1, b"x" * n)
+    subprocess.run([sys.executable, "-c", f"print('x' * {n})"], check=True)
+    return n
+
+
+def reads():
+    return sys.stdin.read(), os.read(0, 10)
+
+
 def leaves_a_mark():
     leaves_a_mark.calls = getattr(leaves_a_mark, "calls", 0) + 1
     return os.getpid(), leaves_a_mark.calls
@@ -283,7 +295,21 @@ class Apart(Limits):
         self.assertEqual(str(settle("planted", [1.0], [1.0]).outcome), "mismatch.shape")   # none of it is left
 
     def test_what_a_check_prints_is_no_answer(self):
-        self.assertEqual(guarded.call(print, "x" * 100), (guarded.OK, None))
+        pid = guarded.call(os.getpid)[1]
+        for n in (1, 100, 5_000):
+            self.assertEqual(guarded.call(writes, n), (guarded.OK, n))
+        self.assertEqual(guarded.call(reads), (guarded.OK, ("", b"")))            # nor does it read the next check
+        self.assertEqual(guarded.call(os.getpid), (guarded.OK, pid))
+
+    def test_a_stream_with_anything_else_in_it_is_no_answer(self):
+        import io
+        import pickle
+        good = io.BytesIO()
+        guarded._send(good, pickle.dumps((guarded.OK, 1)))
+        self.assertEqual(pickle.loads(guarded._receive(io.BytesIO(good.getvalue()))), (guarded.OK, 1))
+        for bad in (b"x" + good.getvalue(), b"planted\n" + good.getvalue(), good.getvalue()[:-1], b""):
+            with self.assertRaises(EOFError):
+                guarded._receive(io.BytesIO(bad))
 
     def test_no_worker_no_check(self):
         """Without a process that can be held to its limits, no check runs, and the row names it."""
