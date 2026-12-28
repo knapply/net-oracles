@@ -578,7 +578,7 @@ fuzz/conditions.py	CONDITIONS	254ec014025d
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
-fuzz/conditions.py	SAID	e34dbd38530d
+fuzz/conditions.py	SAID	6bd9aa7d47ad
 fuzz/conditions.py	_negative_somewhere()	afc230ba90bd
 fuzz/conditions.py	acyclic()	9f7e188ec247
 fuzz/conditions.py	class Network	f865256c77f3

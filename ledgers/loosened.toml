@@ -5285,6 +5285,21 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A reason that lists several, 'no ties, a model that fits the data exactly, or ...', needs only one of them. The triage read its first words as a claim that the network has no ties, and would have called it untrue of a network with ties. The reason 'no ties' alone is held to the network as before."
+items = [
+  "fuzz/conditions.py: SAID: does e34dbd38530d -> 6bd9aa7d47ad",
+]
+
+[[loosened]]
+from = "item"
+why = "The check for separated fits only declines a fit without a maximum: its lines change no answer. The line that counts the tails of netlogit's draws was called an input; it is a step between netlogit's answer and the value compared, and the pages say so again."
+items = [
+  "harness/tool_arithmetic.tsv: rows of r_inference.R: + r_inference.R / for (i in seq_len(nrow(s) - 1)) for (j in (i + 1):nrow(s)) { / input / -, r_inference.R / s <- unique(x * (2 * y - 1)) / input / -, r_inference.R / tail_of(function(x, o, h) abs(x) >= abs(o) - h)) / sca... (b9ab2b914a), r_inference.R / v <- s %*% c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - ... (d5d4d46b0c)",
+]
+
+[[loosened]]
 from = "commit"
 why = "A self-loop taken once: the entries say so, and where that is NetworkX's reading alone their definition is no second source on a network with a loop."
 commits = ["de375b57d"]
@@ -5328,18 +5343,11 @@ items = [
 ]
 
 [[loosened]]
-from = "commit"
-why = "Registers follow the check for separated fits: its lines are registered, its rank is reviewed, and the fuzz starts on the four runner modules its checks import."
-commits = ["aea0d09c8"]
-items = [
-  "harness/tool_arithmetic.tsv: rows of r_inference.R: + r_inference.R / for (i in seq_len(nrow(s) - 1)) for (j in (i + 1):nrow(s)) { / input / -, r_inference.R / s <- unique(x * (2 * y - 1)) / input / -, r_inference.R / v <- s %*% c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - ... (d5d4d46b0c)",
-]
-
-[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[loops_once]]: + given_to=graphtool mixing_degree_subset, given_to=igraph assort_degree_subset, given_to=igraph assort_numeric_subset, lineage=networkx assort_attribute, lineage=networkx assort_attribute_subset, lineage=networkx assort_degree and 21 more (e8366b7a61)",
   "agreement/lineage.toml: [[reviewed]]: + area=inference imports=[\"numpy.linalg.cond\", \"numpy.linalg.eig\", \"nump... (15cd22386d)",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
+  "fuzz/known/stops.tsv: rows of inference_definition_oracle.py: + inference_definition_oracle.py / ^declined: no ties, a model that fits... (5c296d47e0), inference_definition_oracle.py / ^declined: the likelihood is the same... (57318ff10e)",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 4a5fad050553a4a8",
 ]
