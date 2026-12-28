@@ -17,7 +17,7 @@ import math
 from collections import Counter, defaultdict
 from fractions import Fraction
 
-from runner import again, at_least
+from runner import again
 from runner.again import Merges, TooLarge, components, held, merge_cost, ratio, ties_by_group, walk_sums, whole
 from runner.objects import Graph, written
 
@@ -417,10 +417,7 @@ def walktrap_run(steps, output, weighted=False):
             return "" if goal == {sum(1 << i for i in p) for p in parts} else "the groups are not the components"
         if output == "cut" and len(goal) != min(2, g.n):
             return f"{len(goal)} groups"
-        why = _of_a_run(g, steps, weighted, output, v, goal)
-        if why is None and output == "modularity" and g.edges and all(w >= 0 for *_e, w in g.edges):
-            return at_least.quality(g, v[0], g.n, 1.0, False, weighted) or None       # of a run or not: is it a modularity?
-        return why
+        return _of_a_run(g, steps, weighted, output, v, goal)
     return rule
 
 
@@ -844,12 +841,6 @@ def cliques_along_arcs(g, v):
     return "" if got == sorted(tuple(sorted(x)) for x in due) else f"{len(due)} other sets are found along the arcs"
 
 
-def coloured(strategy):
-    """A proper colouring that the strategy gives (runner/objects.py greedy_color_valid)."""
-    proved = again.proved("greedy_color_valid", {"strategy": strategy})
-    return lambda g, v: proved(g, v)
-
-
 _IGRAPH = dict(loops=2, scale="max")            # ARPACK with its default tolerance, the precision of the machine
 _GRAPHTOOL = dict(loops=2, step=1e-15, steps=1_000_000, zero=True)        # epsilon and max_iter as the oracle sets them
 
@@ -902,41 +893,7 @@ OWN = {
     ("eig_laplacian_smallest_lanczos", "networkit"): reads(one_a_pair, again.laplacian_pairs(False, drops=True)),
     ("eig_laplacian_weighted", "networkit"): reads(one_a_pair, again.laplacian_pairs(True, drops=True)),
 }
-# rules made for the words alone, most of a range, a shape or a sum (runner/at_least.py); tests: runner/tests/test_at_least.py
-AT_LEAST = {
-    ("bcapprox_all_weighted", "networkx"): passed(_paths_networkx, True, raw=2),
-    ("cx_voterank", "networkx"): at_least.elected,
-    ("dm_barycenter_weighted", "networkx"): at_least.nearest_all,
-    ("cx_reaching_local_weighted", "networkx"): at_least.reaching(False),
-    ("cx_reaching_global_weighted", "networkx"): at_least.reaching(True),
-    ("nxo_prominent_group_members", "networkx"): at_least.prominent_members,
-    ("nxo_prominent_greedy", "networkx"): at_least.prominent_greedy(3),
-    ("network_lag_model", "sna"): at_least.autocorrelation_model("lag"),
-    ("network_error_model", "sna"): at_least.autocorrelation_model("error"),
-    ("paths_goldberg_radzik_shift", "networkx"): at_least.goldberg_radzik_shift,
-    ("color_saturation_largest_first", "definition"): coloured("saturation_largest_first"),
-    # a first free colour for every node in some order, whichever: that the order is a connected one is not asked
-    ("color_connected_sequential_bfs", "definition"): at_least.bounded(coloured("connected_sequential_bfs")),
-    ("color_connected_sequential_dfs", "definition"): at_least.bounded(coloured("connected_sequential_dfs")),
-    ("ap_clique_removal", "networkx"): at_least.bounded(at_least.clique_removal),
-    ("ap_large_clique_size", "networkx"): at_least.bounded(at_least.clique_size),
-    ("css_consensus_romney_batchelder", "definition"): at_least.bounded(at_least.reports),
-    ("cx_load_weighted_definition", "sna"): at_least.bounded(at_least.loads),
-    ("epi_sir_continuous", "igraph"): at_least.bounded(at_least.spreading(5)),
-    ("ergm_terms_change_sums_undirected_contested", "ergm"): at_least.bounded(at_least.contested_changes),
-    ("infomap_codelength", "infomap"): at_least.bounded(at_least.code_length),
-    ("infomap_quality", "igraph"): at_least.code_length_igraph,
-    ("louvain_quality", "gephi"): at_least.bounded(at_least.mean_modularity),
-}
-SAMPLES = {("label_prop_fast_seeds", "pyigraph"): at_least.outcomes()}
-SAMPLES |= {("leiden_seeds", x): at_least.outcomes() for x in ("leidenalg", "networkit", "networkx", "pyigraph")}
-SAMPLES |= {("leiden_seeds_weighted", x): at_least.outcomes(weighted=True) for x in ("leidenalg", "networkit", "pyigraph")}
-SAMPLES |= {("leiden_seeds_cpm", x): at_least.outcomes(resolution=0.1, cpm=True) for x in ("leidenalg", "networkx", "pyigraph")}
-SAMPLES |= {("louvain_seeds", x): at_least.outcomes() for x in ("networkx", "pyigraph")}
-SAMPLES |= {("louvain_seeds_resolution", x): at_least.outcomes(resolution=0.5) for x in ("networkx", "pyigraph")}
-AT_LEAST |= SAMPLES
-OWN |= AT_LEAST
-OF_ROWS = (cliques_along_arcs, *SAMPLES.values())       # these read the rows of an answer, not one list of all its numbers
+OF_ROWS = (cliques_along_arcs,)         # these read the rows of an answer, not one list of all its numbers
 
 
 def verdict(entry, side, g, values) -> str | None:
@@ -948,10 +905,3 @@ def verdict(entry, side, g, values) -> str | None:
     rows = [[math.nan if x is None or isinstance(x, str) else float(x) for x in (r if isinstance(r, (list, tuple)) else (r,))]
             for r in values]
     return rule(g, rows if rule in OF_ROWS else [x for r in rows for x in r])
-
-
-def told(entry, side, g, values, block, fixture) -> str | None:
-    """`verdict`, on a fixture of the manifest. Where the side's block names the network itself (`differs_on`), its words
-    speak of the tool's fault there (walktrap, F010; the prominent group, F115), and the answer that the fault gives is the one documented."""
-    why = verdict(entry, side, g, values)
-    return "" if why in (STALE, at_least.OVERSTATED) and fixture in ((block or {}).get("differs_on") or ()) else why

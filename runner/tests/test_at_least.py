@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT)]
-from runner import at_least, in_words, objects  # noqa: E402
+from runner import at_least, objects, words  # noqa: E402
 from runner import references as refs  # noqa: E402
 
 GOLDEN = ROOT / "harness/golden"
@@ -25,7 +25,7 @@ def network(name):
 
 def answers(entry, side):
     """(fixture, network, answer as the rule reads it) of every small network with a committed answer."""
-    rule = in_words.OWN[entry, side]
+    rule = words.OWN[entry, side]
     for p in sorted((GOLDEN / side).glob(f"*/{entry}.csv")):
         name = p.parent.name
         g = network(name)
@@ -34,7 +34,7 @@ def answers(entry, side):
         rows = refs.parse_golden(str(p))
         if isinstance(rows, list):
             many = [r if isinstance(r, (list, tuple)) else [r] for r in rows]
-            yield name, g, many if rule in in_words.OF_ROWS else [x for r in many for x in r]
+            yield name, g, many if rule in words.OF_ROWS else [x for r in many for x in r]
 
 
 def at(i, x):
@@ -71,24 +71,24 @@ PLANTS = {
     ("infomap_codelength", "infomap"): [at(0, 30.0), at(0, -0.1), at(0, math.nan)],
     ("infomap_quality", "igraph"): [at(0, 30.0), at(0, -0.1)],
     ("louvain_quality", "gephi"): [at(0, 1.0), at(0, -1.5), at(0, math.nan)],
-    **{k: GROUPS + ([] if k[0].endswith("weighted") else OFF_STEP) for k in in_words.SAMPLES},
+    **{k: GROUPS + ([] if k[0].endswith("weighted") else OFF_STEP) for k in words.SAMPLES},
 }
 
 
 class AtLeast(unittest.TestCase):
     def test_every_rule_has_its_plants(self):
-        self.assertEqual(set(PLANTS), set(in_words.AT_LEAST))
+        self.assertEqual(set(PLANTS), set(words.AT_LEAST))
 
     def test_no_committed_answer_is_wrong_and_every_plant_is(self):
         for (entry, side), plants in PLANTS.items():
             met = [0] * len(plants)
             for name, g, v in answers(entry, side):
                 block = {"differs_on": ["cycle7_dir"]}
-                self.assertIn(in_words.told(entry, side, g, v, block, name), ("", None), (entry, side, name))
+                self.assertIn(words.told(entry, side, g, v, block, name), ("", None), (entry, side, name))
                 if not v or not any(a != b for a, b, _w in g.edges):
                     continue
                 for i, plant in enumerate(plants):
-                    if not met[i] and in_words.told(entry, side, g, plant(list(v)), block, name):
+                    if not met[i] and words.told(entry, side, g, plant(list(v)), block, name):
                         met[i] = 1
             self.assertTrue(all(met), (entry, side, met))
 
@@ -100,11 +100,11 @@ class Prominent(unittest.TestCase):
         """F115: the directed cycle of 7 nodes, where NetworkX gives the group 6, 3, 2 a value of 1.58 and it has 10 / 12."""
         entry, side = "nxo_prominent_greedy", "networkx"
         given = [1.58, 6, 3, 2]
-        self.assertEqual(in_words.verdict(entry, side, self.RING, given), at_least.OVERSTATED)
-        self.assertEqual(in_words.told(entry, side, self.RING, given, {"differs_on": ["ring"]}, "ring"), "")
-        self.assertEqual(in_words.told(entry, side, self.RING, given, {"differs_on": ["ring"]}, "other"), at_least.OVERSTATED)
+        self.assertEqual(words.verdict(entry, side, self.RING, given), at_least.OVERSTATED)
+        self.assertEqual(words.told(entry, side, self.RING, given, {"differs_on": ["ring"]}, "ring"), "")
+        self.assertEqual(words.told(entry, side, self.RING, given, {"differs_on": ["ring"]}, "other"), at_least.OVERSTATED)
         for wrong in (1.56, 1.6, 0.9):
-            self.assertIn("0.8333", in_words.verdict(entry, side, self.RING, [wrong, 6, 3, 2]))
+            self.assertIn("0.8333", words.verdict(entry, side, self.RING, [wrong, 6, 3, 2]))
 
     def test_the_betweenness_of_a_group_by_hand(self):
         """A star of 5 leaves: the centre and any leaf have every pair of the other leaves, 6 of 6."""

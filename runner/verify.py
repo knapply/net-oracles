@@ -145,6 +145,8 @@ from runner import candidate as candmod, cells, config, declared as declmod, dec
 from runner import lineage as linmod  # noqa: E402
 from runner import readings as readmod  # noqa: E402
 from runner import renamed  # noqa: E402
+from runner import again, words  # noqa: E402
+from runner import emit as emitmod  # noqa: E402
 from runner import scaled  # noqa: E402
 from runner.schema import Outcome, Status
 
@@ -2124,6 +2126,36 @@ AS_DECLARED = "differs as declared"                # the detail of a documented 
 BY_DIRECTION = "within the declared direction"     # a one-sided form alone: every value on its side passes
 HAS_PROPERTY = "has the declared property"         # a necessary condition of a right answer, no more
 NOT_READ = "untested, value held by its pin"       # no form read the candidate's value
+IN_WORDS = "documented in words alone"
+
+
+def words_fit(meta, v):
+    """What the rule of a block that states its difference in words (runner/words.py) says of an answer: "", what
+    is wrong with it, or None: no rule, or not decided."""
+    key = (meta.get("entry"), meta.get("oracle"))
+    if key not in words.OWN or meta.get("graph") is None or meta.get("expect") or meta.get("mode") == "distribution":
+        return None
+    rows = emitmod.unflatten(v) if list(v[:1]) == [-math.inf] else list(v)
+    return words.told(*key, meta["graph"], rows, {"differs_on": [meta.get("fixture")] if meta.get("waiver") == "cell" else []},
+                         meta.get("fixture"))
+
+
+def by_words(meta, ours, ref):
+    """documented_fit of a block that states no form, on a row whose cell has no established value. The rule is of the tool's own
+    answer, and a candidate can be right by the definition instead: it is refused where the rule refuses it, and the
+    second computation of the definition (runner/again.py) does not find it right or stop before it can tell."""
+    why = words_fit(meta, ours)
+    if why is None:
+        return None, f"{IN_WORDS}, and no rule judges this answer; value held by its pin"
+    if not why:
+        return None, f"{AS_DECLARED}: an answer that the words of the block allow"
+    again_ = again.AGAIN.get(meta["entry"])
+    if again_ is not None:
+        said = again_(meta["graph"], ours)
+        if not said:
+            return None, f"{IN_WORDS}, value held by its pin: not what the words of the block say ({why}), and " + (
+                "right by the definition" if said == "" else "the definition is not decided here")
+    return False, f"fits neither the reference nor the words of its declared difference: {why}"
 
 
 def documented_fit(meta, ours, ref, tol):
@@ -2145,11 +2177,15 @@ def documented_fit(meta, ours, ref, tol):
     test = lambda forms: declmod.holds_for_row(forms, ref, ours, tol, named, mode, meta.get("graph"), meta.get("params"), rng)
     fits, why = test(expect) if expect and plain else (None, "the block states no form" if not expect else "a bound, a "
                                                        "partial table, a summary or a constant within the tolerance")
+    if known is not None and not expect and plain:
+        said = words_fit(meta, ref)                 # the tool's answer: the candidate's is the established one
+        if said is not None:
+            fits, why = said == "", said and f"the tool's own value is not what its words say ({said})"
     if known is not None:
         return (None, f"{AS_DECLARED}: the candidate has the established value ({known[1]})" + (f"; {why}" if why else "")
                 if fits else f"{NOT_READ}: the established value ({known[1]}), and the tool's difference is not shown: {why}")
     if not expect:
-        return None, ""
+        return by_words(meta, ours, ref) if plain else (None, "")
     check = declmod.property_of(expect)
     if check and plain and meta.get("graph") is not None:
         ok, why = declmod.has_property(check, meta["graph"], meta.get("params"), ours)
@@ -2516,7 +2552,8 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             m["established"] = None if m["waiver"] == "file" or m.get("one_source") else established(
                 sides.get((m["fixture"], m["entry"]), ()), ours, records, blobs)
             m["only_bounds"] = all(s["special"] in ("ge", "le") for s, _j in sides.get((m["fixture"], m["entry"]), ()))
-            if declmod.reads_network(m.get("own_reading") or m.get("expect")):
+            if declmod.reads_network(m.get("own_reading") or m.get("expect")) or not m.get("own_reading") and not m.get("expect") \
+                    and m["waiver"] != "file" and (m["entry"], m["oracle"]) in words.OWN:
                 m["graph"] = graph_of(b, m["fixture"])
         key = (m["fixture"], m["entry"], m["oracle"])
         pin = (overlay or {}).get(m["pin_id"], pins.get(m["pin_id"]))
@@ -3169,7 +3206,8 @@ def _row_items(verdict, plan, records, blobs, b):
 #                has the established value, or stands in the declared relation to the tool's; `direction`:
 #                it lies on the declared side; `property`: it has the property the block names, which a
 #                right answer must have and a wrong one can; `untested`: the block's `expect` reads the tool alone, or
-#                names an output that is missing; `pinned`: the block has no `expect`)
+#                names an output that is missing; `pinned`: the block states its difference in words alone, and no rule of
+#                runner/words.py judged the answer)
 #   own_tested   it differs by the candidate's own declaration, whose reading held and is a convention
 #                the manifest knows for the measure (listed_reading)
 #   own_untested it differs, and only the author's word says why; or its reading holds and is no

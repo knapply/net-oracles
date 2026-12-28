@@ -1,4 +1,4 @@
-"""Rules of runner/in_words.py for answers of which the words of the block leave less to hold: a list elected with ties in the
+"""Rules of runner/words.py for answers of which the words of the block leave less to hold: a list elected with ties in the
 votes, the mean over one of several shortest paths, a fit that ran past the end of its parameters, the outcomes of a random
 search. A rule that settles the answer gives "" for a right one. One that asks only what every answer must have (`bounded`: a
 range, a shape, a sum) gives None for all it does not refuse: the answer stays declared in words alone, and is counted so.

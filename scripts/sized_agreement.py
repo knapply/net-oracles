@@ -40,7 +40,7 @@ Outcomes of a pair: agree, no_value, vacuous, bound, documented, known (as in ag
 difference agreement/sized_explained.toml names, with its reason, for the entry and the tools, no larger than
 its `within` and to the side its `direction` says), and
 differs. A documented pair counts in `at_their_word` where a side's block states its difference in words alone and no
-rule of runner/in_words.py judged them (`words_alone`; a rule reads a full answer), or has a declared form (`form_not_asked`:
+rule of runner/words.py judged them (`words_alone`; a rule reads a full answer), or has a declared form (`form_not_asked`:
 that is held on the small networks). A value that a rule refuses is `differs`. `check` fails on any `differs`, and on an explanation that explains nothing.
 
 Outputs: data/agreement/sized.csv, one row per tier, entry and pair of tools with the count of each outcome;
@@ -76,11 +76,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import agreement as ag  # noqa: E402
 import refpack  # noqa: E402
 from fuzz import compare as bounds  # noqa: E402
-from runner import in_words  # noqa: E402
 from runner import objects as objmod  # noqa: E402
 from runner import pairs as pmod  # noqa: E402
 from runner import references as refs  # noqa: E402
-from runner import scaled, sized  # noqa: E402
+from runner import scaled, sized, words  # noqa: E402
 
 EXPLAINED = ROOT / "agreement" / "sized_explained.toml"
 OUT = ROOT / "data" / "agreement"
@@ -161,7 +160,7 @@ class Asset:
         return self._weights[g]
 
     def graph(self, g: str):
-        """The network, for the rules of runner/in_words.py."""
+        """The network, for the rules of runner/words.py."""
         if g not in self._graphs:
             with (self.dir / sized.FIXTURES / g / "edges.csv").open(newline="") as f:
                 edges = [(int(r["from"]), int(r["to"]), float(r.get("weight") or 1.0)) for r in csv.DictReader(f)]
@@ -265,7 +264,7 @@ NOT_ASKED = "declared form not asked here"
 
 def in_their_words(asset, g, e, spec, sides: dict) -> tuple[str, list[str]]:
     """(what is wrong with a documented side by the rule of its words, what was not judged of the sides) of a pair that
-    differs. Judged are the sides whose block has no `expect`, by runner/in_words.py on the full answer; a summary shows
+    differs. Judged are the sides whose block has no `expect`, by runner/words.py on the full answer; a summary shows
     too little of one, and a declared form (`expect`) is asked in the lane of the small networks alone. Both
     leave the side at its word."""
     open_ = []
@@ -273,10 +272,10 @@ def in_their_words(asset, g, e, spec, sides: dict) -> tuple[str, list[str]]:
         if row["class"] != "documented":
             continue
         block, why = (spec.get("oracles") or {}).get(name) or {}, None
-        if (e, name) in in_words.OWN and "expect" not in block and v[0] == "full" and "partial" not in row["flags"].split(";") \
+        if (e, name) in words.OWN and "expect" not in block and v[0] == "full" and "partial" not in row["flags"].split(";") \
                 and g not in block.get("pending_on", []):
-            rows = v[1] if in_words.OWN[e, name] in in_words.OF_ROWS else refs.flatten(v[1])
-            why = in_words.told(e, name, asset.graph(g), rows, block, g)
+            rows = v[1] if words.OWN[e, name] in words.OF_ROWS else refs.flatten(v[1])
+            why = words.told(e, name, asset.graph(g), rows, block, g)
         if why:
             return f"{name} gives {why}", []
         if why is None:

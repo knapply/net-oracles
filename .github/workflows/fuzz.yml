@@ -58,6 +58,8 @@ on:
       - "runner/scaled.py"
       - "runner/again.py"
       - "runner/in_words.py"
+      - "runner/words.py"
+      - "runner/at_least.py"
       - "runner/ranges.py"
       - "runner/references.py"
       - "harness/eigen_terms.py"     # runner/eigen_space.py reads it

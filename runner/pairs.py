@@ -25,7 +25,7 @@ SAME = ("agree", AGREE_NO_VALUE, NO_VALUE)      # outcomes of two sides that say
 AS_DECLARED = (DOCUMENTED, OTHER_UNJUDGED)      # outcomes of a pair whose declared difference holds
 BOUNDS = ("ge", "le")
 # How the detail of a documented pair begins where a side declares its difference in words and no rule judged its value
-# (harness/declared_unchecked.tsv; runner/in_words.py has none, or did not decide): any value would have passed.
+# (harness/declared_unchecked.tsv; runner/words.py has none, or did not decide): any value would have passed.
 WORDS = "declared in words alone"
 
 

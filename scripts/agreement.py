@@ -233,7 +233,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from runner import declared as dmod  # noqa: E402
-from runner import in_words  # noqa: E402
+from runner import words  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
 from runner import objects as objmod  # noqa: E402
 from runner import pairs as pmod  # noqa: E402
@@ -534,7 +534,7 @@ WORDS = pmod.WORDS
 def prover(refs_dir: str, g: str, spec: dict, size: tuple, sd: dict, entry: str = ""):
     """prove(side): a function of an object check's name giving (holds, detail) of the check on that side's answer
     (runner/declared.py has_property), each asked once; `prove.graph` gives the network, for a constant whose place is a
-    rule of it (runner/places.py); `prove.own(side, values)` what a side's words say of its answer (runner/in_words.py:
+    rule of it (runner/places.py); `prove.own(side, values)` what a side's words say of its answer (runner/words.py:
     what is wrong with it, "" nothing, None not decided or no rule)."""
     @functools.cache
     def graph():
@@ -552,8 +552,8 @@ def prover(refs_dir: str, g: str, spec: dict, size: tuple, sd: dict, entry: str 
     @functools.cache
     def own(side: str, values: tuple) -> str | None:
         rows = unflatten(list(values)) if values[:1] == (-math.inf,) else list(values)
-        return in_words.told(entry, side, graph(), rows, (spec.get("oracles") or {}).get(side), g)
-    prove.own = lambda side, values: own(side, tuple(values)) if (entry, side) in in_words.OWN else None
+        return words.told(entry, side, graph(), rows, (spec.get("oracles") or {}).get(side), g)
+    prove.own = lambda side, values: own(side, tuple(values)) if (entry, side) in words.OWN else None
     return prove
 
 
@@ -562,7 +562,7 @@ def as_declared(spec: dict, g: str, side_a, side_b, tol: dict, sd: dict, refs_di
     """Whether a differing pair with a documented side differs as that side's block declares
     (`expect`, runner/declared.py; harness/declared.md). A documented side whose block has no
     `expect` (the blocks of harness/declared_unchecked.tsv) is held to what its words say where a rule tells
-    (runner/in_words.py), as in the fuzz: the pair is documented only when the rule finds nothing wrong. Where there is
+    (runner/words.py), as in the fuzz: the pair is documented only when the rule finds nothing wrong. Where there is
     no rule, or it does not decide, and for a pending_on cell, a partial side or a distribution, the side is taken at its
     word, and `why` begins with WORDS, by which the summary counts it (`in_words`). Else the pair is documented only when the values fit: a declared form
     of the other side's value, the output of the oracle `same_as` names on the fixture, or a property of
@@ -966,12 +966,12 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
 
     def free(p) -> bool:
         """A declared side without an `expect` and without a rule for its words: either holds the far value."""
-        return not any("expect" in (manifest[p["entry"]]["oracles"][x] or {}) or (p["entry"], x) in in_words.OWN
+        return not any("expect" in (manifest[p["entry"]]["oracles"][x] or {}) or (p["entry"], x) in words.OWN
                        for x in (p["a"], p["b"]) if (p["fixture"], p["entry"], x) in declared)
 
     def ruled(p) -> bool:
-        """The side a plant moves declares its difference in words that have a rule (runner/in_words.py)."""
-        return (*k, p["b"]) in declared and (p["entry"], p["b"]) in in_words.OWN \
+        """The side a plant moves declares its difference in words that have a rule (runner/words.py)."""
+        return (*k, p["b"]) in declared and (p["entry"], p["b"]) in words.OWN \
             and "expect" not in (manifest[p["entry"]]["oracles"][p["b"]] or {}) and p["entry"] not in keyed
     for p in pairs:
         k = (p["fixture"], p["entry"])

@@ -173,7 +173,7 @@ class Cells(unittest.TestCase):
 
 
 class Words(unittest.TestCase):
-    """A documented side whose block has no `expect` is held to what its words say, by its rule of runner/in_words.py. The
+    """A documented side whose block has no `expect` is held to what its words say, by its rule of runner/words.py. The
     committed networks, blocks and answers, one number of a tool's changed."""
 
     def judge(self, g: str, entry: str, side: str, change=None):

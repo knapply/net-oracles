@@ -219,7 +219,7 @@ import causes as cmod  # noqa: E402
 import conditions  # noqa: E402
 from harness.common import TAGS, all_tags  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
-from runner import again as againmod, declared as dmod, eigen_space, hits_spectrum, in_words, judge as judgemod, not_unique  # noqa: E402
+from runner import again as againmod, declared as dmod, eigen_space, hits_spectrum, in_words, judge as judgemod, not_unique, words  # noqa: E402
 from runner import objects as objmod, pairs as pmod, ranges, references as refs, scaled  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -603,13 +603,13 @@ def torn(outcomes: dict, x: str, y: str) -> bool:
 
 
 def unbroken(broken: list, asked: tuple[str, str], rule, *args) -> str | None:
-    """What a rule of runner/again.py or runner/in_words.py says of `asked` (entry, side). One that breaks finds nothing
+    """What a rule of runner/again.py or runner/words.py says of `asked` (entry, side). One that breaks finds nothing
     right and goes to `broken`: the other graphs of the night are judged, and the night fails whatever a key or
     --fail-on allows (`failing`), for the fault is the triage's own."""
     try:
         return rule(*args)
     except Exception as e:                          # noqa: BLE001
-        broken.append((*asked, "a rule of runner/again.py or runner/in_words.py", told_of(e)))
+        broken.append((*asked, "a rule of runner/again.py or runner/words.py", told_of(e)))
         return f"{BROKE}{type(e).__name__}: {e}"[:200]
 
 
@@ -653,9 +653,9 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, en
 
     def own(side: str) -> str | None:
         """What is wrong with the answer of a side that declares its difference in words, beside what the words say
-        (runner/in_words.py OWN); empty: nothing; None: not decided, or no rule."""
+        (runner/words.py); empty: nothing; None: not decided, or no rule."""
         if side not in owned:
-            owned[side] = unbroken(broken, (entry, side), in_words.verdict, entry, side, network(), st[side]) if isinstance(st[side], list) else None
+            owned[side] = unbroken(broken, (entry, side), words.verdict, entry, side, network(), st[side]) if isinstance(st[side], list) else None
         return owned[side]
     owned: dict = {}
     prove.own = own
@@ -672,7 +672,7 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
     """Whether a pair that differs, with a side whose block documents a difference on the graph,
     differs as that block declares (its `expect`, runner/declared.py; harness/declared.md). A
     documenting side without an `expect` is held to what its words say where a rule tells (`prove.own(name)`,
-    runner/in_words.py; one with an `expect` that does not hold, or cannot be laid beside it, is asked the same), else taken at its word (the blocks without one
+    runner/words.py; one with an `expect` that does not hold, or cannot be laid beside it, is asked the same), else taken at its word (the blocks without one
     are listed in harness/declared_unchecked.tsv), and `why` says so: WORDS, or UNREAD where the form cannot be laid
     beside the answer. Where every documenting side has one, the pair
     is documented only when the values fit: the other side's value in a declared form, or the
