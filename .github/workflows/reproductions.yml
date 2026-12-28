@@ -50,6 +50,7 @@ jobs:
       - run: python scripts/sweeps.py check
         if: ${{ !cancelled() }}
       - id: e
+        if: ${{ !cancelled() }}
         run: echo "envs=$(python scripts/reproductions.py envs)" >> "$GITHUB_OUTPUT"
       - name: Every file read here starts this workflow
         if: ${{ !cancelled() }}
