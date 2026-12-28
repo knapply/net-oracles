@@ -70,6 +70,7 @@ PLANTS = {
     ("ergm_terms_change_sums_undirected_contested", "ergm"): [at(1, lambda x: x * 1.01 + 0.01), at(2, lambda x: x + 1), at(2, lambda x: x + 2 ** 32 * 10 ** 6)],
     ("infomap_codelength", "infomap"): [at(0, 30.0), at(0, -0.1), at(0, math.nan)],
     ("infomap_quality", "igraph"): [at(0, 30.0), at(0, -0.1)],
+    ("voronoi_radius1", "pyigraph"): [at(0, 0.5), at(-1, -1.0), lambda v: v[1:]],
     ("louvain_quality", "gephi"): [at(0, 1.0), at(0, -1.5), at(0, math.nan)],
     **{k: GROUPS + ([] if k[0].endswith("weighted") else OFF_STEP) for k in words.SAMPLES},
 }
@@ -78,6 +79,17 @@ PLANTS = {
 class AtLeast(unittest.TestCase):
     def test_every_rule_has_its_plants(self):
         self.assertEqual(set(PLANTS), set(words.AT_LEAST))
+
+    def test_every_block_in_words_has_a_rule_or_the_reason_why_not(self):
+        lines = (ROOT / "harness/declared_unchecked.tsv").read_text().splitlines()
+        listed = {tuple(x.split("\t")[:2]) for x in lines if x and not x.startswith("#")} - {("entry", "oracle")}
+        self.assertEqual({k for k in listed if not words.judged(*k)}, set(words.NO_RULE))
+        self.assertLessEqual(set(words.AT_LEAST), listed)
+
+    def test_a_rule_that_only_refuses_finds_no_answer_right(self):
+        for (entry, side) in PLANTS:
+            if words.judged(entry, side) == "refused" and entry != "infomap_quality":
+                self.assertEqual({words.verdict(entry, side, g, v) for _n, g, v in answers(entry, side)}, {None}, entry)
 
     def test_no_committed_answer_is_wrong_and_every_plant_is(self):
         for (entry, side), plants in PLANTS.items():

@@ -37,6 +37,7 @@ AT_LEAST = {
     ("ergm_terms_change_sums_undirected_contested", "ergm"): at_least.bounded(at_least.contested_changes),
     ("infomap_codelength", "infomap"): at_least.bounded(at_least.code_length),
     ("infomap_quality", "igraph"): at_least.code_length_igraph,
+    ("voronoi_radius1", "pyigraph"): at_least.bounded(at_least.labels),
     ("louvain_quality", "gephi"): at_least.bounded(at_least.mean_modularity),
 }
 SAMPLES = {("label_prop_fast_seeds", "pyigraph"): at_least.outcomes()}
@@ -48,6 +49,10 @@ SAMPLES |= {("louvain_seeds_resolution", x): at_least.outcomes(resolution=0.5) f
 AT_LEAST |= SAMPLES
 OWN = {**in_words.OWN, **AT_LEAST}
 OF_ROWS = (*in_words.OF_ROWS, *SAMPLES.values())        # these read the rows of an answer, not one list of all its numbers
+# why no rule judges the others of harness/declared_unchecked.tsv
+_FIT = "a partial table of a fit whose optimizer stops short of its own maximum: how far is known by example only"
+NO_RULE = {("rem_fit_activity", "remstats"): _FIT, ("rem_fit_basic", "remstats"): _FIT, ("rem_fit_closure", "remstats"): _FIT,
+           ("rem_fit_ties", "remstats"): "a partial table of a fit of another likelihood, which the optimizer does not always bring to its maximum"}
 WALKTRAP = {"walktrap": False, "walktrap_steps2": False, "walktrap_weighted": True}         # entry: weighted
 
 
@@ -65,6 +70,13 @@ def verdict(entry, side, g, values) -> str | None:
     rows = [[math.nan if x is None or isinstance(x, str) else float(x) for x in (r if isinstance(r, (list, tuple)) else (r,))]
             for r in values]
     return rule(g, rows if rule in OF_ROWS else [x for r in rows for x in r])
+
+
+def judged(entry, side) -> str:
+    """What a rule makes of a side's answer: "worked out" (right or wrong, where it reaches), "refused" (only what no answer
+    can be is told; none is found right), or "" without a rule."""
+    rule = OWN.get((entry, side))
+    return "" if rule is None else "refused" if getattr(rule, "refuses_only", False) or rule is at_least.code_length_igraph else "worked out"
 
 
 def told(entry, side, g, values, block, fixture) -> str | None:

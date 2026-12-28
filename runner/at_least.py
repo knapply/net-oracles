@@ -22,6 +22,7 @@ def bounded(rule):
             return rule(g, v) or None
         except TooLarge:
             return None
+    asked.refuses_only = True
     return asked
 
 
@@ -485,7 +486,13 @@ def outcomes(seeds=200, resolution=1.0, cpm=False, weighted=False):
             if wrong:
                 return f"seed {i}: {wrong}"
         return None
+    rule.refuses_only = True
     return rule
+
+
+def labels(g, v):
+    """A group for each node."""
+    return None if len(v) == g.n and all(_whole(x) and x >= 0 for x in v) else f"{g.n} whole numbers are due"
 
 
 def mean_modularity(g, v):
