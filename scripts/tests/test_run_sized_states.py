@@ -117,6 +117,32 @@ class Planted(unittest.TestCase):
         self.assertEqual(seconds("mid_plc_dir_4000", {"igraph": ["triad_census"], "sna": ["degree_all"]}), 240)
         self.assertEqual(seconds("mid_gnm_dir_3000", {"sna": ["triad_census"]}), 120)
 
+    def test_a_slow_pair_runs_by_itself_from_the_start_with_forty_minutes(self):
+        """Hosted runs 52201822294 and 52218315063: twelve pairs shared 1980 s, the slow one used them up, and 660 s alone were
+        too few for it. The plant: the slow pair needs 2400 s, and the others end only when it is not among them."""
+        calls = []
+
+        def prepare(task, todo, tag):
+            calls.append({o: list(vs) for o, vs in todo.items()})
+            return ["planted"], {}, self.tmp
+
+        def run(cmd, *a, timeout=None, **k):
+            todo = calls[-1]
+            if "triad_census" in todo.get("sna", []) and (timeout < 2400 or sum(map(len, todo.values())) > 1):
+                raise subprocess.TimeoutExpired(cmd, timeout)
+            for o, vs in todo.items():
+                (task.dir / "golden" / o / task.fixture).mkdir(parents=True, exist_ok=True)
+                for v in vs:
+                    (task.dir / "golden" / o / task.fixture / f"{v}.csv").write_text("value\n1\n")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        wanted = {"igraph": ["degree_all", "triad_census"], "sna": ["degree_all", "triad_census", "dyad_census"]}
+        task = run_sized.Task(Path("r_core.R"), "mid_plc_dir_4000", "mid", wanted, 120, {}, 4000, 15014)
+        with mock.patch.object(run_sized, "prepare", prepare), mock.patch.object(run_sized.subprocess, "run", run):
+            run_sized.run_chunk(task, wanted)
+        self.assertEqual(calls, [{"igraph": ["degree_all", "triad_census"], "sna": ["degree_all", "dyad_census"]}, {"sna": ["triad_census"]}])
+        self.assertTrue(all(run_sized.have_golden(task, o, v) for o, vs in wanted.items() for v in vs))
+        self.assertEqual(task.skipped, {"igraph": {}, "sna": {}})
+
     def timed(self, slow_at, committed=True, name="fx_planted", oracle="networkx", entry="a"):
         """One pair whose script ends only with a limit of `slow_at` seconds or more; the limits it was given."""
         limits = []
