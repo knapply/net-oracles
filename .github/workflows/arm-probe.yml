@@ -1,0 +1,56 @@
+name: arm-probe
+# Never to be merged: the seeded searches with their labels on four systems. Linux on arm64 tells the processor from the
+# C++ library of macOS.
+on:
+  push:
+    branches: [arm-probe]
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: "1"
+defaults:
+  run:
+    shell: bash
+jobs:
+  partitions:
+    name: ${{ matrix.tool }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, windows-latest]
+        tool: [pyigraph, leidenalg, networkit, infomap]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Line endings as committed
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install harness/oracles/envs/${{ matrix.tool }}.txt
+      - run: python probe/partitions.py ${{ matrix.tool }} out/${{ matrix.tool }}-${{ matrix.os }}.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: partitions-${{ matrix.tool }}-${{ matrix.os }}
+          path: out/
+          retention-days: 14
+
+  draws:
+    # the repaired small-world script on the systems where it failed
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Line endings as committed
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt
+      - run: python -m unittest -v fuzz.tests.test_harness_defects.DrawsOnEverySystem
