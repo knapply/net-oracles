@@ -5215,7 +5215,7 @@ items = [
   "runner/verify.py: first_look(): does c4437694efb9 -> 2694aaba2b2c",
   "runner/verify.py: settle(): does db7ed166df9b -> 248be6dffb59",
   "runner/verify.py: settle_rows(): does 352dfb4e9676 -> 577f4b8c83d0",
-  "runner/verify.py: verdict_line(): does a309d8226ecd -> 84b58dd6619b",
+  "runner/verify.py: verdict_line(): does a309d8226ecd -> e68fe47a3a3f",
   "scripts/agreement.py: assemble(): does 6fc0227b0850 -> a0a4bfd1cc3d",
   "scripts/agreement.py: main(): does 66463f892d77 -> 82145210982c",
   "scripts/agreement.py: run_canaries(): does de7f1402f899 -> 2ceb2677f859",
@@ -5234,4 +5234,26 @@ why = "These two lines of the list name fewer networks than before (three and tw
 items = [
   "runner/garbage.tsv: rows of ergm_terms_change_sums_directed_contested: + ergm_terms_change_sums_directed_contested / pinned / gnp_dir_dense, gn... (9d3e98f37e)",
   "runner/garbage.tsv: rows of ergm_terms_change_sums_undirected_contested: + ergm_terms_change_sums_undirected_contested / pinned / davis_twomode, ... (2f5f936c26)",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The list of garbage says in one line how many cells there are, of how many asked, and by which reason, and a line that is wrong fails. No cell is judged otherwise."
+items = [
+  "runner/garbage.py: list_text(): does e713de0077ae -> c74c2afce23a",
+  "runner/garbage.py: main(): does 6c6084a66c40 -> 5b37c46b4168",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "any wrong answer on these twelve cells, which are counted as not judged"
+why = "Six measures of assortativity on the two small networks with a loop. There the definition takes a loop once, which is NetworkX's reading alone, so it is no second source for it, and no two independent sources agree on a value. Before, the definition was counted as one."
+items = [
+  "runner/garbage.tsv: rows of assort_attribute: + assort_attribute / one_source_differs / cut_node_multi, empty, multi_l... (c60a36a020)",
+  "runner/garbage.tsv: rows of assort_attribute_subset: + assort_attribute_subset / one_source_differs / cut_node_multi, empty, ... (45d1b2b35b)",
+  "runner/garbage.tsv: rows of assort_degree: + assort_degree / one_source_differs / cut_node_multi, multi_loops_und",
+  "runner/garbage.tsv: rows of assortativity_degree_networkx: + assortativity_degree_networkx / one_source_differs / cut_node_multi, multi_loops_und",
+  "runner/garbage.tsv: rows of assortativity_nominal_networkx: + assortativity_nominal_networkx / one_source_differs / cut_node_multi, multi_loops_und",
+  "runner/garbage.tsv: rows of assortativity_values_networkx: + assortativity_values_networkx / one_source_differs / cut_node_multi, multi_loops_und",
 ]

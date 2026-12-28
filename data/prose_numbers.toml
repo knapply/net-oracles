@@ -339,3 +339,58 @@ pattern = 'name: oracles-\$\{\{ matrix.group \}\}\n +path: out/\n +retention-day
 says = "and all {8,857} were computed again"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again by a job that succeeded$'
+
+[[number]]
+says = "a network of at most {60} nodes and a measure"
+file = "runner/garbage.py"
+pattern = '^MAX_NODES = (\d+)$'
+
+[[number]]
+says = "They are {1,666} of the"
+file = "runner/garbage.tsv"
+pattern = '^# (\d+) of \d+ cells asked'
+
+[[number]]
+says = "of the {9,758} cells asked"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of (\d+) cells asked'
+
+[[number]]
+says = "{1,055} have values and no two independent sources that agree on one"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) one_source_differs\b'
+
+[[number]]
+says = "{311} are declared undefined"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) undefined\b'
+
+[[number]]
+says = "{95} were not computed by any source"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) not_computed\b'
+
+[[number]]
+says = "{90} belong to a measure that a tool answers on other networks alone"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) only_on\b'
+
+[[number]]
+says = "{71} have sources that each document their answer as their own"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) pinned\b'
+
+[[number]]
+says = "{41} have a declared difference that nothing tests there"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) untested\b'
+
+[[number]]
+says = "{2} have one tool with a value and another that has none"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) one_sided\b'
+
+[[number]]
+says = "{1} is held to a property alone"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) property\b'

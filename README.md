@@ -384,11 +384,22 @@ tool not run at that size) is counted by reason in the line "listed by the manif
 and given no row" and in `summary.json` (`unplanned`).
 
 How much a candidate that knows nothing can hold is measured: `python3 -m
-runner.garbage` answers every small cell that carries a documented difference with a
-vector that is no answer, pins it and declares every form there is. No cell may be
-held on it, and the cells left without a failing row, those for which no
-source gives a value to hold it to, are listed by name in `runner/garbage.tsv`:
-a new one fails.
+runner.garbage` answers every small cell (a network of at most 60 nodes and a measure)
+that carries a documented difference with a vector that is no answer, pins it and
+declares every form there is. No cell may be held on it. The cells left without a
+failing row are listed by name in `runner/garbage.tsv`, and a new one fails. They are
+1,666 of the 9,758 cells asked. **In these a wrong answer of any kind goes unrefused**,
+because no source gives an established value to hold it to, so no answer there is
+counted as agreed: it is counted as not judged. By reason: 1,055 have values and no two
+independent sources that agree on one (`one_source_differs`); 311 are declared undefined
+(`undefined`); 95 were not computed by any source (`not_computed`); 90 belong to a
+measure that a tool answers on other networks alone (`only_on`); 71 have sources that
+each document their answer as their own (`pinned`); 41 have a declared difference that
+nothing tests there (`untested`); 2 have one tool with a value and another that has none
+(`one_sided`); 1 is held to a property alone (`property`). The last line of every
+`verify` run, passed or failed, gives the same two numbers for the run itself: how many
+rows agreed with the established answer, and how many were not judged, with the reasons
+in brackets.
 
 Sized tier. A candidate whose `pin.toml` has `[sized.mid]` or `[sized.large]`
 (tag, commit, sha256) is judged in gate mode on that sized asset too

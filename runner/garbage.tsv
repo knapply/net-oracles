@@ -4,13 +4,18 @@
 # pinned, property, direction, untested: each source documents that its answer is its own (a heuristic, an optimum that
 # several answers reach), so none gives an established value; one_sided: a source has none and another has one; one_source_differs:
 # no two sources agree on a value there (harness/one_source.tsv), so none is established.
+# 1666 of 9758 cells asked: 1055 one_source_differs, 311 undefined, 95 not_computed, 90 only_on, 71 pinned, 41 untested, 2 one_sided, 1 property
 measure	why	fixtures
 ap_node_connectivity_any	one_source_differs	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, single_node, southern_women, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 ap_nx_anneal	undefined	multi_loops_und, single_node, two_triangles_isolate, twomode_split
-assort_attribute	one_source_differs	empty, single_node
-assort_attribute_subset	one_source_differs	empty, single_node
+assort_attribute	one_source_differs	cut_node_multi, empty, multi_loops_und, single_node
+assort_attribute_subset	one_source_differs	cut_node_multi, empty, multi_loops_und, single_node
+assort_degree	one_source_differs	cut_node_multi, multi_loops_und
 assort_degree_weighted	one_source_differs	cut_node_multi
+assortativity_degree_networkx	one_source_differs	cut_node_multi, multi_loops_und
 assortativity_degree_weighted	one_source_differs	cut_node_multi
+assortativity_nominal_networkx	one_source_differs	cut_node_multi, multi_loops_und
+assortativity_values_networkx	one_source_differs	cut_node_multi, multi_loops_und
 avg_deg_conn	one_source_differs	empty, single_node
 avg_deg_conn_in_in	one_source_differs	empty
 avg_deg_conn_out_out	one_source_differs	empty

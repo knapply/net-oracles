@@ -1702,11 +1702,12 @@ runner/garbage.py	_worth()	59e004b26772
 runner/garbage.py	build()	37f5315a28c5
 runner/garbage.py	by_cell()	b0585fb231e0
 runner/garbage.py	class Candidate	f865256c77f3
+runner/garbage.py	counts_line()	953ab80f6cae
 runner/garbage.py	flat_of()	105e72dda364
 runner/garbage.py	garbage_answers()	6a57f86e05af
 runner/garbage.py	judged()	4b87969ee0f3
-runner/garbage.py	list_text()	e713de0077ae
-runner/garbage.py	main()	6c6084a66c40
+runner/garbage.py	list_text()	c74c2afce23a
+runner/garbage.py	main()	5b37c46b4168
 runner/garbage.py	nonsense()	bffec67b7f78
 runner/garbage.py	population()	337d90df42ce
 runner/garbage.py	problems()	fcf7e37d52db
@@ -3018,7 +3019,7 @@ runner/verify.py	undefined_why()	15293447f026
 runner/verify.py	value_class()	e5d67418e85e
 runner/verify.py	value_digest()	dec304f6665d
 runner/verify.py	verdict_groups()	b9eb1e19f067
-runner/verify.py	verdict_line()	84b58dd6619b
+runner/verify.py	verdict_line()	e68fe47a3a3f
 runner/verify.py	waiver_counts()	80bbadfc2f8c
 runner/verify.py	wall_for()	3255efcf1a78
 runner/verify.py	weights_of()	4c45c6257a4b

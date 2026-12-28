@@ -3474,8 +3474,8 @@ def estimate_parts(n):
 
 
 def verdict_line(word, ok, groups, cells=None):
-    """The verdict of a run in one line. A run that fails says so. A run whose every row passes says
-    what the rows are: "passes" stands without a qualification only beside the numbers of the rows
+    """The verdict of a run in one line. A run that fails says so, and how many of its other rows agreed
+    and how many nothing judged. A run whose every row passes says what the rows are: "passes" stands without a qualification only beside the numbers of the rows
     that did not agree with an established answer, and a run that leans on its author (not_a_pass) is
     not called a pass at all."""
     n = {g: sum(groups[g].values()) for g in groups}
@@ -3485,7 +3485,9 @@ def verdict_line(word, ok, groups, cells=None):
         if n.get(CHECK_FAILED):
             why.append(f"the runner's own check broke on {n[CHECK_FAILED]} rows, an error of the runner that says nothing "
                        "of the candidate")
-        return f"{word} fails" + (": " + "; ".join(why) if why else "")
+        return (f"{word} fails" + (": " + "; ".join(why) if why else "") + f"; of the rows that did not fail {n.get('agreed', 0)} agreed "
+                f"with the established answer and {n.get('not_judged', 0)} were not judged"
+                + (f" ({parts('not_judged')})" if n.get("not_judged") else ""))
     leans = not_a_pass(groups)
     head = f"{word} does not pass: no row failed, and " + "; ".join(leans) + ";" if leans else f"{word} passes with"
     tested = groups["manifest"].get("tested", 0)
