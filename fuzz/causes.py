@@ -6420,9 +6420,9 @@ class _Merges:
 
 
 @per_graph
-def _walktrap_run(c, weighted):
+def _walktrap_run(c, weighted, steps=4):
     """(the merges of the published rule, the members of the groups after each), None as for _walk_positions."""
-    walk = _walk_positions(c, weighted)
+    walk = _walk_positions(c, weighted, steps)
     if walk is None:
         return None
     run, merges, levels = _Merges(c.n, walk), [], [[[i] for i in range(c.n)]]
@@ -6479,16 +6479,53 @@ pair_at_its_old_place_groups = _pair_at_its_old_place("pair_at_its_old_place_gro
 pair_at_its_old_place_two_groups = _pair_at_its_old_place("pair_at_its_old_place_two_groups", "walktrap_cut2")
 
 
-@cause
-def queue_not_searched_out(c) -> bool:
-    """Walktrap with weights: the other side's value is the definition's, the tool's no run of the published method, and whether a
-    run with igraph's fault F010 gives it the search does not decide: where many pairs may stand at an old place the runs are too
-    many to list (runner/in_words.py TRIES). The tool's value is then judged by nothing but the range of
-    a modularity of n nodes, from -1/2 to 1 - 1 / n."""
-    from runner import again, in_words
-    v = c.flat(c.t)
-    return again.AGAIN["walktrap_weighted"](c, c.flat(c.o)) == "" and in_words.OWN["walktrap_weighted", "igraph"](c, v) is None \
-        and len(v) == 1 and -0.5 <= v[0] <= 1 - 1 / c.n and c.n <= in_words.LARGE
+def _levels_of_every_run(c, weighted, steps) -> list | None:
+    """The levels of Walktrap that the choice under F010 cannot change, those before the first pair of least delta sigma that
+    holds a group made by a merge: [(merges made, modularity)]. No run's best level lies below any of them."""
+    run = _walktrap_run(c, weighted, steps)
+    if run is None or not c.ties:
+        return None
+    forced = sum(1 for _ in itertools.takewhile(lambda m: max(m) < c.n, run[0]))
+    return [_level_quality(c, level, weighted) for level in run[1][:forced + 1]]
+
+
+def _level_quality(c, level, weighted) -> float:
+    at = {v: i for i, g in enumerate(level) for v in g}
+    inside, strength, total = [], [0.0] * len(level), 0.0
+    for u, v, w in c.ties:
+        w = w if weighted else 1.0
+        total += w
+        strength[at[u]] += w
+        strength[at[v]] += w
+        if at[u] == at[v]:
+            inside.append(w)
+    return math.fsum(inside) / total - math.fsum(x * x for x in strength) / (4 * total * total)
+
+
+def _queue_not_searched_out(name, entry, weighted, steps):
+    def rule(c) -> bool:
+        from runner import again, in_words
+        v = c.flat(c.t)
+        if len(v) != 1 or not -0.5 <= v[0] <= 1 - 1 / c.n:
+            return False
+        least = _levels_of_every_run(c, weighted, steps)
+        if least is None or v[0] < max(least) - 1e-12:
+            return False
+        if not weighted and abs((x := v[0] * 4 * len(c.ties) ** 2) - round(x)) > 1e-3:
+            return False                                    # with ties of weight 1, a whole number of 1 / 4 m^2
+        return in_words.OWN[entry, "igraph"](c, v) is None and again.AGAIN[entry](c, c.flat(c.o)) == ""
+    rule.__name__ = name
+    rule.__doc__ = """Walktrap: the other side's value is the definition's, the tool's no run of the published method, and whether a run
+    with igraph's fault F010 gives it the search does not decide: where many pairs may stand at an old place the runs are too many
+    to list, and networks of more than 200 nodes are not searched (runner/in_words.py TRIES, LARGE). The tool's value is then held to
+    what every run must have: at least the modularity of each level before the first pair that the fault can move, at most
+    1 - 1 / n, and without weights a whole number of 1 / 4 m^2."""
+    return cause(rule)
+
+
+queue_not_searched_out = _queue_not_searched_out("queue_not_searched_out", "walktrap_weighted", True, 4)
+queue_not_searched_out_plain = _queue_not_searched_out("queue_not_searched_out_plain", "walktrap", False, 4)
+queue_not_searched_out_two_steps = _queue_not_searched_out("queue_not_searched_out_two_steps", "walktrap_steps2", False, 2)
 
 
 def walktrap_span(n: int, directed: bool, edges) -> float:
@@ -6520,6 +6557,31 @@ def two_groups_of_another_run(c) -> bool:
     reach = c.reach([e for e in c.ties if t[e[0]] == t[e[1]]], False)
     forced = itertools.takewhile(lambda m: max(m) < c.n, right[0])
     return all(len(reach[t.index(x)]) == t.count(x) for x in (0.0, 1.0)) and all(t[a] == t[b] for a, b in forced)
+
+
+@both
+def groups_of_another_run(c) -> bool:
+    """The groups of Walktrap's best level: the other side has those of the published rule (runner/again.py), and whether a run
+    under F010 gives the tool's the search does not decide (runner/in_words.py). The tool's are held to what every run's have:
+    each group held together by ties; the merges that no choice of igraph's can change made, as far as there are that many; and
+    a modularity no lower than that of any level that every run passes."""
+    from runner import again, in_words
+    if len(c.t) != c.n or len(c.o) != c.n:
+        return False
+    run, least = _walktrap_run(c, False), _levels_of_every_run(c, False, 4)
+    if run is None or least is None:
+        return False
+    t = _from_the_first(c.flat(c.t))
+    made = run[0][:min(len(least) - 1, c.n - len(set(t)))]
+    reach = c.reach([e for e in c.ties if t[e[0]] == t[e[1]]], False)
+    groups: dict = {}
+    for v, x in enumerate(t):
+        groups.setdefault(x, []).append(v)
+    if any(len(reach[g[0]]) != len(g) for g in groups.values()) or any(t[a] != t[b] for a, b in made) \
+            or _level_quality(c, list(groups.values()), False) < max(least) - 1e-12:
+        return False
+    return in_words.OWN["walktrap_membership", "igraph"](c, c.flat(c.t)) is None \
+        and again.AGAIN["walktrap_membership"](c, c.flat(c.o)) == ""
 
 
 def _descend(loss, x) -> float:

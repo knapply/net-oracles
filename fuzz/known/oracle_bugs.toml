@@ -1568,8 +1568,9 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O60"
 against = ["definition"]
-within = {abs = 0.5}
+within = {derived = "walktrap_span"}
 cause = "pair_at_its_old_place"
+unjudged = "queue_not_searched_out_plain"
 what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): the largest modularity along such a run, on six nodes and six ties 0 where every run of the published rule reaches 0.111. The answer is held to such a run, and the definition's to the published rule"
 
 [[key]]
@@ -1578,8 +1579,9 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O60"
 against = ["definition"]
-within = {abs = 0.5}
+within = {derived = "walktrap_span"}
 cause = "pair_at_its_old_place_two_steps"
+unjudged = "queue_not_searched_out_two_steps"
 what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): as for walktrap, with walks of two steps. The answer is held to such a run, and the definition's to the published rule"
 
 [[key]]
@@ -1602,6 +1604,16 @@ against = ["definition"]
 within = {labels = true}
 cause = "pair_at_its_old_place_groups"
 what = "When two groups join, igraph may leave the pair of the new group and a neighbour at the place in its queue that an old pair had, though its delta sigma is lower, and joins others before it (F010): the groups of the best level of such a run. The answer is held to such a run, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_membership"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "groups_of_another_run"
+what = "As for walktrap_merges (F010), on a network too large to search for the run that igraph made (252 nodes): the groups are held to what the best level of every such run has"
 
 [[key]]
 entry = "walktrap_cut2"
