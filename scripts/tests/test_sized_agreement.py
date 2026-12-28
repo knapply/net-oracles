@@ -74,6 +74,23 @@ class Pair(unittest.TestCase):
         self.assertEqual(self.judge([1.0, 2.1], compare="ge")["outcome"], "differs")       # two statements of one limit
         self.assertEqual(self.judge([1.0, float("nan")], compare="ge")["outcome"], "differs")
 
+    def test_a_documented_side_is_held_to_the_rule_of_its_words(self):
+        """igraph's eigenvector has a largest entry of 1; the plant has an entry of 7."""
+        path = sa.objmod.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)], True)
+        self.asset.graph = lambda g: path
+        half, row = 0.5 ** 0.5, {"class": "value", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
+
+        def judge(b, entry="eigenvector"):
+            have = {"definition": (row, ("full", [0.5, half, 0.5])), "igraph": (dict(row, **{"class": "documented"}), ("full", b))}
+            return sa.judge_pair(self.asset, "g", entry, {"compare": "values"}, "definition", "igraph", have, {}, [])
+        got = judge([half, 1.0, half])
+        self.assertEqual((got["outcome"], got["why"]), ("documented", ""))
+        got = judge([half, 7.0, half])
+        self.assertEqual(got["outcome"], "differs")
+        self.assertIn("igraph gives a vector of size", got["detail"])
+        got = judge([half, 7.0, half], entry="no_such_rule")
+        self.assertEqual((got["outcome"], got["why"]), ("documented", "declared in words alone: igraph"))
+
     def test_an_explanation_covers_its_own_network_only(self):
         ex = {"entry": "e", "tools": ["q"], "fixtures": ["g"], "class": "precision", "why": "w",
               "within": {"abs": 0.2}, "direction": "above"}

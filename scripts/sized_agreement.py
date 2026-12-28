@@ -74,6 +74,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import agreement as ag  # noqa: E402
 import refpack  # noqa: E402
 from fuzz import compare as bounds  # noqa: E402
+from runner import in_words  # noqa: E402
+from runner import objects as objmod  # noqa: E402
 from runner import pairs as pmod  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner import scaled, sized  # noqa: E402
@@ -147,6 +149,7 @@ class Asset:
                 self.packs[g][p.parent.name] = json.loads(gzip.decompress(p.read_bytes()))
         self._bounds: dict = {}
         self._weights: dict = {}
+        self._graphs: dict = {}
 
     def weights(self, g: str) -> list[float]:
         """The weights of a network."""
@@ -154,6 +157,14 @@ class Asset:
             with (self.dir / sized.FIXTURES / g / "edges.csv").open(newline="") as f:
                 self._weights[g] = [float(r["weight"]) for r in csv.DictReader(f) if "weight" in r]
         return self._weights[g]
+
+    def graph(self, g: str):
+        """The network, for the rules of runner/in_words.py."""
+        if g not in self._graphs:
+            with (self.dir / sized.FIXTURES / g / "edges.csv").open(newline="") as f:
+                edges = [(int(r["from"]), int(r["to"]), float(r.get("weight") or 1.0)) for r in csv.DictReader(f)]
+            self._graphs = {g: objmod.Graph(self.nodes[g], "directed" in self.tags[g], edges, True)}         # one at a time
+        return self._graphs[g]
 
     def bounds_of(self, g: str, e: str, a: str, b: str) -> list[float] | None:
         """The computed bound of each element of a pair (fuzz/compare.py conditioned_of); None without one."""
@@ -220,7 +231,10 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
     if oc != "differs":
         return out
     if "documented" in (ra["class"], rb["class"]):
-        return out | {"outcome": "documented"}
+        wrong, open_ = in_their_words(asset, g, e, spec, {a: have[a], b: have[b]})
+        if not wrong:
+            return out | {"outcome": "documented", "why": f"{pmod.WORDS}: {', '.join(open_)}" if open_ else ""}
+        detail = out["detail"] = f"{detail}{ag.UNDECLARED}{wrong}"
     cond = None if any(partial) else asset.bounds_of(g, e, a, b)
     if cond and not within_bounds(spec, va, vb, tol, cond):
         return out | {"outcome": "agree_" + va[0], "why": "bound", "detail": f"{detail}; within the computed bounds, the largest {max(cond):.3g}"}
@@ -242,6 +256,27 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
             x["used"] = x.get("used", 0) + 1
             return out | {"outcome": "explained", "why": x["class"]}
     return out
+
+
+def in_their_words(asset, g, e, spec, sides: dict) -> tuple[str, list[str]]:
+    """(what is wrong with a documented side by the rule of its words, the sides that were not judged) of a pair that
+    differs. Judged are the sides whose block has no `expect`, by runner/in_words.py on the full answer; a summary shows
+    too little of one, and a declared form (`expect`) is asked in the lane of the small networks alone. Both
+    leave the side at its word."""
+    open_ = []
+    for name, (row, v) in sides.items():
+        if row["class"] != "documented":
+            continue
+        block, why = (spec.get("oracles") or {}).get(name) or {}, None
+        if (e, name) in in_words.OWN and "expect" not in block and v[0] == "full" and "partial" not in row["flags"].split(";") \
+                and g not in block.get("pending_on", []):
+            rows = v[1] if in_words.OWN[e, name] in in_words.OF_ROWS else refs.flatten(v[1])
+            why = in_words.told(e, name, asset.graph(g), rows, block, g)
+        if why:
+            return f"{name} gives {why}", []
+        if why is None:
+            open_.append(name)
+    return "", open_
 
 
 def numbers(v) -> list[float]:
@@ -415,7 +450,8 @@ def build(assets: dict[str, Asset], pin: dict, kdir: Path) -> tuple[dict, list[s
         rows += [{"tier": tier, "entry": e, "a": a, "b": b, **{o: c[o] for o in OUTCOMES}} for (e, a, b), c in sorted(by.items())]
         count = collections.Counter(p["outcome"] for p in pairs)
         tiers[tier] = {"networks": len(asset.packs), "entries": len({p["entry"] for p in pairs}), "sides": sides,
-                       "pairs": {o: count[o] for o in OUTCOMES if count[o]}}
+                       "pairs": {o: count[o] for o in OUTCOMES if count[o]},
+                       "at_their_word": sum(p["outcome"] == "documented" and bool(p["why"]) for p in pairs)}
         table += [dict(p, tier=tier, abs=repr(p["abs"]), rel=repr(p["rel"])) for p in pairs]
         problems += [f"unexplained: {p['fixture']}/{p['entry']}/{p['a']}~{p['b']}: {p['detail']}" for p in pairs if p["outcome"] == "differs"]
     problems += [f"plant {x['plant']} at {x['row']}: {x['outcome']}, planted for {x['expect']}" for x in made if not x["ok"]]
@@ -446,7 +482,7 @@ def main(argv=None) -> int:
         a.tables.mkdir(parents=True, exist_ok=True)
         (a.tables / "sized-rows.csv").write_bytes(table.encode())
     for tier, t in summary["tiers"].items():
-        print(f"{tier}: networks {t['networks']}, entries {t['entries']}, pairs {t['pairs']}, sides {t['sides']}")
+        print(f"{tier}: networks {t['networks']}, entries {t['entries']}, pairs {t['pairs']}, of the documented {t['at_their_word']} at their word, sides {t['sides']}")
     print("plants " + ", ".join(f"{x['plant']}: {x['outcome']}" for x in summary["plants"]))
     if problems:
         print("\n".join(problems[:60]), file=sys.stderr)
