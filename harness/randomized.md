@@ -124,7 +124,7 @@ Entries checked without a reference law (no `statistics`, so no layer (c)):
 ### Leiden: three sources, judged on the guarantees and the objective
 
 The Leiden method iterated until an iteration changes nothing has three implementations whose
-every answer meets what Traag, Waltman and van Eck (2019) guarantee for a stable iteration:
+answers meet, but for the rare runs named below, what Traag, Waltman and van Eck (2019) guarantee for a stable iteration:
 python-igraph 1.0.0's `community_leiden(n_iterations = -1)`, leidenalg 0.12.0 (the authors' own
 library; GPL, run as a black box) and NetworKit 11.3's `ParallelLeiden` (one thread, up to 100
 iterations, which a stable partition ends; MIT). All three are the sources of leiden_seeds and
@@ -137,7 +137,13 @@ labels:
   two groups, which is `merge_optimal`; and `dense`, below. On the 18 unweighted lane fixtures
   (modularity, and CPM at 0.1) and the 6 weighted ones, 200 seeds each, every partition of the
   three libraries holds all four (harness/tools/seed_laws.py with `connected,node_optimal,merge_optimal,dense
-  1e-10`; runner/tests/test_layers.py, ReferencePartitions, on 20 seeds of the first two and 10 of NetworKit);
+  1e-10`; runner/tests/test_layers.py, ReferencePartitions, on 20 seeds of the first two and 10 of NetworKit).
+  More seeds find exceptions. leidenalg with CPM at 0.1 on twomode_random: 4 of 3000 seeds end at a partition where
+  merging two groups gains (seed 360: its own quality() is 39.4, and 39.8 with the two merged), none of 3000 on karate,
+  les_miserables and florentine; its documentation of `n_iterations = -1` says that it runs until an iteration without
+  an improvement, and nothing of the partition. NetworKit on real_small_activsg200 with weights: a node would gain by a
+  move in 1 of 600 seeds on Windows and 3 of 600 on macOS, none on Linux. python-igraph: none of 3000 with CPM on
+  twomode_random, karate, davis_twomode and florentine;
 - the objective, layers (a) and (c): the quality each reports is the exact quality of its
   partition, and the law of the quality and of the number of groups over 200 seeds agrees by the
   lane's tests (Holm at 0.001 over a pair's four tests, as the agreement and corroboration lanes
