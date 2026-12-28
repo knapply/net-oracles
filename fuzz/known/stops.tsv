@@ -6,7 +6,7 @@
 script	output	when	min_n	reason
 *	MemoryError|Unable to allocate|cannot fit .int. into an index-sized integer|error return without exception set		12	the memory limit of one graph (fuzz/run.py MEM_LIMIT_MB): the output or the search grows past it with the graph
 *	^declined: no nodes$	null_graph	0	the cell of a script has nothing on the network without nodes (harness/unit.py answer), which the network itself shows
-approximation_networkx_oracle.py	RecursionError	symmetric_nodes	231	ramsey_R2 calls itself once per node of an independent set or a clique, finding F474: 230 nodes without an edge work, 250 do not
+approximation_networkx_oracle.py	RecursionError	symmetric_nodes	327	ramsey_R2 calls itself once per node of an independent set or a clique, finding F474: through this script a star of 326 nodes works, one of 327 does not
 communities_networkx_oracle.py	is not a valid partition of the graph	undirected	250	NetworkX's fluid communities stop after 100 rounds, too few to reach every node of a path of about 300 nodes, so its sets leave nodes out and their modularity is refused; with 5000 rounds they cover the graph
 networkit_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	negative_weights	0	the tool ends the process with negative weights instead of refusing the graph
 networkit_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
@@ -15,7 +15,7 @@ r_resilience.R	An irrecoverable exception occurred. R is aborting	null_graph	0	t
 similarity_networkx_oracle.py	ExceededMaxIterations: simrank did not converge after .* iterations\.; of simrank_weighted	negative_weights,sometimes	0	weights below 0 over their sum can grow in size, so that the iteration settles or not by the weights; NetworkX raises after 1000 rounds
 similarity_networkx_oracle.py	NetworkXUnfeasible: Panther similarity is not defined for the isolated source node .*\.; of panther	no_tie_first_bare	0	the entry asks from the node with the most neighbours, the first where none has any; NetworkX refuses one without a tie or a loop
 similarity_networkx_oracle.py	ValueError: max\(\) iterable argument is empty; of panther	null_graph	0	the entry asks from the node with the most neighbours, and the graph has no node
-structure_nx_networkx_oracle.py	RecursionError	not_strongly_connected	241	tournament.hamiltonian_path calls itself once per node, finding F475: a transitive tournament of 240 nodes works, one of 300 does not
+structure_nx_networkx_oracle.py	RecursionError	not_strongly_connected	330	tournament.hamiltonian_path calls itself once per node, finding F475: through this script a transitive tournament of 329 nodes works, one of 330 does not
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	twomode	0	NetworkX's normalization of bipartite betweenness is 0 where the other side has a single node
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	null_graph	0	NetworkX divides by the size of a side, 0 without nodes
 *	time limit		1000	the time limit of one graph or the budget of the script, on a graph of the large tier
