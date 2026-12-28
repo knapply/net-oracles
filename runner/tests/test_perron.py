@@ -74,7 +74,8 @@ class Bounds(unittest.TestCase):
     def test_eigenvalues_of_any_signs_are_given_only_with_a_bound(self):
         got, off = perron.values([[0, 1], [-1, 0]])
         self.assertAlmostEqual(max(got.imag), 1, delta=off + 1e-15)
-        self.assertIsNone(perron.values([[0, 1], [0, 0]]))              # one vector for an eigenvalue that is there twice
+        self.assertIsNone(perron.values([[1, 1], [-1, -1]]))            # one vector for an eigenvalue that is there twice
+        self.assertEqual(perron.values([[0, 1], [0, 0]])[0].tolist(), [0, 0])       # two parts, each by itself
         long = perron.values(matrix(cycle([-LONG[0], *LONG[1:]])))
         self.assertTrue(long is None or long[1] > 1)
 
@@ -109,6 +110,29 @@ class Judged(unittest.TestCase):
         self.assertEqual([rule(g, right), rule(g, near)], ["", ""])
         for v in ([1.0] * 5, right[1:] + right[:1], [0.5 if x < 1e-3 else x for x in right]):
             self.assertIn("no eigenvector", rule(g, v) or "")
+
+    def test_an_error_of_1e_7_in_the_scale_of_the_answer_is_one(self):
+        """What is left over is not made smaller by the length of a vector whose largest number is 1."""
+        rng = random.Random(3)
+        g = objects.Graph(30, False, [(i, j, 1.0) for i in range(30) for j in range(i) if rng.random() < 0.6], True)
+        vals, vecs = np.linalg.eigh(matrix(g) + matrix(g).T)
+        x = abs(vecs[:, -1])
+        x /= x.max()
+        rule = proven.AGAIN["eigenvector_weighted"]
+        least = int(np.argmin(x))
+        self.assertEqual(rule(g, list(x)), "")
+        self.assertIn("no eigenvector", rule(g, [y + 1.5e-7 * (i == least) for i, y in enumerate(x)]) or "")
+
+    def test_a_weight_below_0(self):
+        """The eigenvalues of the parts are held by themselves: the whole has too few vectors where a node has no arc back."""
+        ties = [(0, 1, 2.0), (1, 2, 1.0), (2, 0, 3.0), (0, 2, 1.0), (2, 1, -0.5), (3, 4, 1.0), (4, 0, 1.0), (2, 5, 1.0), (5, 6, 1.0)]
+        g = objects.Graph(7, True, ties, True)
+        vals, vecs = np.linalg.eig(matrix(g))
+        x = vecs[:, int(np.argmax(vals.real))].real
+        x = x / x[int(np.argmax(abs(x)))]
+        rule = proven.AGAIN["eigenvector_weighted"]
+        self.assertEqual(rule(g, list(x)), "")
+        self.assertIn("no eigenvector", rule(g, [y + 1e-5 * (i == 5) for i, y in enumerate(x)]) or "")
 
     def test_the_property_of_igraph(self):
         g, right = cycle(LONG), due(LONG)

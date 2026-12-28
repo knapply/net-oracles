@@ -107,17 +107,21 @@ def radius(a) -> tuple[float, float, list]:
 
 def values(a) -> tuple[np.ndarray, float] | None:
     """(eigenvalues, how far any of them can be off) of a matrix of any signs, by Bauer and Fike's bound: the condition of the matrix of
-    vectors times what they leave over. None where the vectors are too close to one another to say anything, as they are where an
-    eigenvalue has too few of them."""
+    vectors times what they leave over. The eigenvalues are those of the strong parts, so each part is taken by itself. None where the
+    vectors of one are too close to one another to say anything, as they are where an eigenvalue has too few of them."""
+    from runner.in_words import _parts
     a = np.asarray(a, dtype=float)
-    if not len(a):
-        return np.zeros(0), 0.0
-    vals, vecs = np.linalg.eig(a)
-    cond = np.linalg.cond(vecs)
-    if not cond < 1e12:
-        return None
-    left = np.linalg.norm(a @ vecs - vecs * vals, 2) + 4 * len(a) * np.finfo(float).eps * np.linalg.norm(a, 2)
-    return vals, float(np.linalg.norm(np.linalg.inv(vecs), 2) * left) * 1.01
+    found, off = [np.zeros(0)], 0.0
+    for p in _parts(a) if len(a) else ():
+        b = a[np.ix_(p, p)]
+        vals, vecs = np.linalg.eig(b)
+        cond = np.linalg.cond(vecs)
+        if not cond < 1e12:
+            return None
+        left = np.linalg.norm(b @ vecs - vecs * vals, 2) + 4 * len(b) * np.finfo(float).eps * np.linalg.norm(b, 2)
+        found.append(vals)
+        off = max(off, float(np.linalg.norm(np.linalg.inv(vecs), 2) * left) * 1.01)
+    return np.concatenate(found), off
 
 
 def root(a) -> float | None:
@@ -154,14 +158,15 @@ def judged(a, x) -> str | None:
         return None
     ax = a @ x
     value = min(max(float(x @ ax) / length ** 2, low), high)
+    # what is left over is taken in the scale the answer has, its largest number 1 or its length 1
     left = float(np.linalg.norm(ax - value * x))
     if left <= 1e-7 * high:
         return ""
     if len(parts) == 1 and (due := vector(a)) is not None and due[1] < 1e-8:
-        y = due[0] / np.linalg.norm(due[0])
-        if np.abs(y - x / length).max() <= 1e-7:
+        scale = 1 / np.linalg.norm(due[0]) if abs(length - 1) <= 1e-9 else 1.0         # length 1, or largest number 1
+        if np.abs(due[0] * scale - x).max() <= 1e-7:
             return ""
-    if left / length > 1e-9 * math.sqrt(len(a)) * float(np.linalg.norm(a, 2)) + (high - low):
+    if left > 1e-9 * math.sqrt(len(a)) * float(np.linalg.norm(a, 2)) + (high - low):
         return f"no eigenvector of the largest eigenvalue {float(value)!r}"
     return None
 
