@@ -400,6 +400,43 @@ def exact_fit(w, y, x, model, lo, hi) -> bool:
     return any(none_left(rho) for rho in ask)
 
 
+def rho_in_no_term(fx, weighted, model) -> bool:
+    """Whether the likelihood is the same at every rho, so that no rho is the estimate. Asked in fractions, where the arcs hold
+    no cycle but loops, which the model leaves out: then I - rho W has determinant 1 at every rho, and the likelihood follows the
+    least sum of squared residuals alone. That is a ratio of two Gram determinants, polynomials in rho of degree 6 and 4 at
+    most (two covariates and y, each of degree 1), so it is one number everywhere if it is at eight values of rho. With
+    a cycle and weights above 0 the determinant falls to 0 at one over the largest eigenvalue, and the likelihood moves."""
+    n = fx.n
+    w = [{} for _ in range(n)]
+    for u, v, x in zip(fx.src, fx.tgt, fx.weights or [1.0] * len(fx.src)):
+        if u != v:
+            for p, q in ((u, v),) if fx.directed else ((u, v), (v, u)):
+                w[p][q] = w[p].get(q, 0) + Fraction(repr(float(x))) if weighted else Fraction(1)
+    left = set(range(n))
+    while (sinks := {v for v in left if not left & w[v].keys()}):
+        left -= sinks
+    if left:
+        return False
+    rows = [(s, {v: x / s for v, x in r.items()}) if (s := sum(r.values())) else (0, r) for r in w]
+    y, x = num7(n), [[1] * n, [(3 * v) % 5 for v in range(n)]]
+
+    def moved(z, rho):
+        return [z[v] - rho * sum(c * z[u] for u, c in rows[v][1].items()) for v in range(n)]
+
+    def least(rho):
+        ty = moved(y, rho)
+        a, b = x if model == "lag" else [moved(c, rho) for c in x]
+        dot = lambda p, q: sum(i * j for i, j in zip(p, q))  # noqa: E731
+        aa, ab, bb = dot(a, a), dot(a, b), dot(b, b)
+        det = aa * bb - ab * ab
+        if det == 0:
+            return None         # the covariates are one column at this rho: another value is asked in its place
+        ay, by = dot(a, ty), dot(b, ty)
+        return dot(ty, ty) - (bb * ay * ay - 2 * ab * ay * by + aa * by * by) / det
+    got = [v for k in range(16) if (v := least(Fraction(k, 17))) is not None][:8]
+    return len(got) == 8 and len(set(got)) == 1
+
+
 def lnam(fx, e):
     from scipy.optimize import brentq, minimize_scalar
     n = fx.n
@@ -424,6 +461,8 @@ def lnam(fx, e):
     lo = -hi
     if exact_fit(w, y, x, model, lo, hi):
         return unit.nothing("the model fits the response exactly: the likelihood has no maximum")
+    if rho_in_no_term(fx, bool(e.get("weighted", False)), model):
+        return unit.nothing("the likelihood is the same at every rho: rho is not identified")
     grid = np.linspace(lo, hi, 2001)[1:-1]
     vals = [lnam_profile(w, y, x, model, r)[0] for r in grid]
     k = int(np.argmax(vals))
@@ -432,12 +471,23 @@ def lnam(fx, e):
     # The maximum is the root of the score in the bracket around the best grid point. The
     # likelihood is flat at its maximum, so minimizing it locates rho only to about the square root
     # of its rounding (1e-7 relative, and two machines' BLAS gave two such answers); the score
-    # crosses zero with a nonzero slope, so its root is fixed to rounding. Where the score keeps
-    # one sign across the bracket (the maximum on the boundary of the interval, or a flat
-    # likelihood) the bounded minimizer is kept.
-    sa, sb = lnam_score(w, y, x, model, a), lnam_score(w, y, x, model, b)
-    if np.isfinite(sa) and np.isfinite(sb) and sa > 0 > sb:
-        rho = float(brentq(lambda r: lnam_score(w, y, x, model, r), a, b, xtol=1e-15, rtol=8.9e-16,
+    # crosses zero with a nonzero slope, so its root is fixed to rounding. Where the likelihood
+    # still rises at an end of the interval, the end is the estimate. Where I - rho W is singular
+    # there, the likelihood falls to minus infinity (a residual of 0 was asked above), so the score
+    # points inwards, whatever its rounding says. Only where the score keeps one sign across an
+    # inner bracket (a flat likelihood) is the bounded minimizer kept.
+    def score(rho):
+        if rho in (lo, hi) and np.linalg.cond(np.eye(n) - rho * w) > 1e12:
+            return np.inf if rho == lo else -np.inf
+        return lnam_score(w, y, x, model, rho)
+    sa, sb = score(a), score(b)
+    if a == lo and sa <= 0:
+        rho = lo
+    elif b == hi and sb >= 0:
+        rho = hi
+    elif sa > 0 > sb:
+        inner = [r if np.isfinite(s) else r * (1 - 1e-12) for r, s in ((a, sa), (b, sb))]
+        rho = float(brentq(lambda r: lnam_score(w, y, x, model, r), *inner, xtol=1e-15, rtol=8.9e-16,
                            maxiter=500))
     else:
         res = minimize_scalar(lambda r: -lnam_profile(w, y, x, model, r)[0], bounds=(a, b),
@@ -470,7 +520,7 @@ def compute(fx, e: dict):
     if fn == "network_autocorrelation_model":
         v = lnam(fx, e)
         if v is None:
-            raise unit.Declined("no ties, or a model that fits the data exactly: the likelihood has no maximum")
+            raise unit.Declined("no ties, a model that fits the data exactly, or a likelihood that is the same at every rho: no estimate")
         return v
     if fn == "network_autocorrelation":
         if e.get("exhaustive"):

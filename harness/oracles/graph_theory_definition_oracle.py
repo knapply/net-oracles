@@ -638,6 +638,17 @@ def scaled_zeta(s, q, direct=2000):
     return total + tail * (1 + direct / q) ** -s
 
 
+def scaled_zeta_slope(s, q, direct=2000):
+    """The derivative of scaled_zeta in s, term by term: the direct sum, and the tail as a polynomial over powers of a."""
+    total = -math.fsum(math.log1p(k / q) * (1 + k / q) ** -s for k in range(1, direct))
+    a = direct + q
+    p3, p5 = s * (s + 1) * (s + 2), s * (s + 1) * (s + 2) * (s + 3) * (s + 4)
+    tail = a / (s - 1) + 0.5 + s / a / 12 - p3 / a ** 3 / 720 + p5 / a ** 5 / 30240
+    slope = (-a / (s - 1) ** 2 + 1 / a / 12 - (3 * s ** 2 + 6 * s + 2) / a ** 3 / 720
+             + (5 * s ** 4 + 40 * s ** 3 + 105 * s ** 2 + 100 * s + 24) / a ** 5 / 30240)
+    return total + (slope - math.log1p(direct / q) * tail) * (1 + direct / q) ** -s
+
+
 def share_from(alpha, x, xmin):
     """The model's probability of a degree of at least x: zeta(alpha, x) / zeta(alpha, xmin)."""
     return (x / xmin) ** -alpha * scaled_zeta(alpha, x) / scaled_zeta(alpha, xmin)
@@ -652,11 +663,11 @@ def loglik_discrete(alpha, xs, xmin):
 
 
 def alpha_discrete(xs, xmin):
-    """The exponent of largest likelihood, by bisection of the slope. The maximum has no upper bound of its own: degrees
+    """The exponent of largest likelihood, by bisection of the slope, which is worked out and not taken from differences of the
+    likelihood: those leave the root uncertain by their rounding, 3e-7 on 5,000 degrees of 2 and one of 3. The maximum has no upper bound of its own: degrees
     of 242 to 251 have it at 110, so the end of the range is doubled until the likelihood falls there."""
-    f = lambda a: loglik_discrete(a, xs, xmin)  # noqa: E731
-    h = 1e-6
-    slope = lambda a: (f(a + h) - f(a - h)) / (2 * h)  # noqa: E731
+    logs, n = math.fsum(math.log(x / xmin) for x in xs), len(xs)
+    slope = lambda a: -logs - n * scaled_zeta_slope(a, xmin) / scaled_zeta(a, xmin)  # noqa: E731
     lo, hi = 1.0001, 50.0
     while slope(hi) > 0:
         lo, hi = hi, 2 * hi
