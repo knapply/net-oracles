@@ -683,6 +683,39 @@ class Divisions(unittest.TestCase):
         self.assertTrue(holds("division_of_tied_edges", 8, edges, [(0.0,)], [(1 / 81,)]))
         self.assertFalse(holds("division_of_tied_edges", 8, edges, [(0.006,)], [(1 / 81,)]))
 
+    MANY = [(u, v, 1.0) for u, v in itertools.combinations(range(9), 2)]
+
+    def test_above_the_limit_a_pair_is_held_to_what_every_run_has(self):
+        """On this network of 20 nodes NetworkX, igraph and the definition agree."""
+        fixture = ROOT / "harness" / "fixtures" / "multi_loops_und" / "edges.csv"
+        with fixture.open() as f:
+            edges = [(int(r["from"]), int(r["to"]), 1.0) for r in csv.DictReader(f)]
+        c = causes.Case(20, edges, False, [], [])
+        self.assertTrue(causes.GIVES_UP["division_of_tied_edges"](c))
+        right, m = 0.22802457466918713, len(causes._simple(c))
+        step = 1 / (4 * m * m)
+        self.assertTrue(holds("division_of_tied_edges", 20, edges, [(right + step,)], [(right,)]))   # what another run might give
+        for bad in (0.2382, right + 0.01, right + step / 2, right / 2, -right, 1.0, math.nan, right * (1 + 1e-6)):
+            self.assertFalse(holds("division_of_tied_edges", 20, edges, [(bad,)], [(right,)]), bad)
+            self.assertFalse(holds("division_of_tied_edges", 20, edges, [(right,)], [(bad,)]), bad)
+
+    def test_partitions_above_the_limit(self):
+        parts = [(float(x),) for x in causes.a_run(9, tuple(e[:2] for e in self.MANY), 3)[-1]]
+        self.assertTrue(causes.GIVES_UP["division_into_three"](causes.Case(9, self.MANY, False, [], [])))
+        self.assertTrue(holds("division_into_three", 9, self.MANY, parts, parts))
+        for bad in ([(0.0,)] * 9, [(float(v),) for v in range(9)], [(float(v % 2),) for v in range(9)], parts[:-1]):
+            self.assertFalse(holds("division_into_three", 9, self.MANY, bad, parts))
+        # two squares joined by a path of three ties: the middle ties go first, whichever of a square's goes next
+        squares = [(0, 1), (1, 2), (2, 3), (3, 0), (3, 4), (4, 5), (5, 6), (6, 7), (7, 5)]
+        c = causes.Case(8, [(u, v, 1.0) for u, v in squares], False, [], [])
+        levels, over = causes._forced_levels(c, 0)
+        self.assertFalse(over)
+        for q, best in causes._divisions(8, tuple(sorted(causes._simple(c))), 0):
+            self.assertFalse(causes._modularity_of_no_division(c, float(q)))
+            self.assertFalse(any(causes._of_no_division(c, p, 0) for p in best))
+        apart = causes._labels([0, 1, 0, 1, 2, 3, 3, 3])                    # 0 and 2 are not tied
+        self.assertTrue(causes._of_no_division(c, apart, 0))
+
     def test_every_partition_of_the_highest_modularity_of_a_run(self):
         """s060_gnm of seed 20270110222: three groups and then five at 17/126; between them one at 0.1032."""
         edges = [(u, v, 1.0) for u, v in (
