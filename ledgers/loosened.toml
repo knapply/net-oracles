@@ -5594,6 +5594,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "What a rerun on macOS and Windows answered otherwise than Linux in run 52378332290, measured on entries and networks that no recorded run had: each row holds its size, a larger one fails again, and each measure has its cause in harness/platforms/reasons.tsv, or says there that the cause is open. No candidate is judged by these rows."
+items = [
+  "harness/platforms/differences.tsv: rows of macos: + macos / ergm / ergm_sim_dyadind_undirected / cut_node_multi / differs, macos / ergm / ergm_sim_dyadind_undirected / two_cliques / differs, macos / ergm / ergm_sim_dyadind_undirected / twomode_split / differs, macos / gephi / louvain_quality / two_cliques / differs, macos / graphtool / cx_cbc / real_small_activsg200 / differs, macos / graphtool / epi_seir_discrete / cut_node_multi / differs and 132 more (f10cdae3d4)",
+  "harness/platforms/differences.tsv: rows of windows: + windows / gephi / louvain_quality / two_triangles_isolate / removed, windows / networkit / leiden_seeds / davis_twomode / differs, windows / networkit / leiden_seeds / florentine / differs, windows / networkit / leiden_seeds / gnp_und_dense / differs, windows / networkit / leiden_seeds / gnp_und_sparse / differs, windows / networkit / leiden_seeds / karate / differs and 18 more (aa4c9c1bfb)",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "fuzz/known/loose.tsv: rows of mean_distance_weighted_strength: + mean_distance_weighted_strength / graphtool / H27 / none",
@@ -5609,6 +5617,8 @@ items = [
   "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea)",
   "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 427",
   "fuzz/nightly.tsv: rows: + 52299900474, 52318506162, 52377686242",
+  "harness/platforms/reasons.tsv: rows of macos: + macos / graphtool / cx_cbc, macos / graphtool / sbm_fit_dc_vs_graphtool, macos / graphtool / sbm_fit_vs_graphtool, macos / graphtool / sbm_posterior, macos / graphtool / sbm_posterior_dc, macos / graphtool / sbm_posterior_tempered and 17 more (c06e7c885e)",
+  "harness/platforms/reasons.tsv: rows of windows: + windows / networkit / leiden_seeds, windows / networkit / leiden_seeds_weighted, windows / psych / core_periphery_minres, windows / script:graphtool_centrality_oracle.py / *, windows / script:graphtool_matrices_oracle.py / *, windows / script:graphtool_more_oracle.py / * and 1 more (e1172c7809)",
   "known key core_periphery_correlation/stats/H28 (2): + known",
   "known key dm_periphery_reachable_weighted/graphtool/C63: + known",
   "known key dm_periphery_weighted/graphtool/C63: + known",
