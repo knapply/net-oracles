@@ -3393,7 +3393,83 @@ def _labels(v) -> tuple:
     return tuple(first.setdefault(x, i) for i, x in enumerate(v))
 
 
+def _runs_on_a_forest(c, many: int):
+    """Modularities of runs of Girvan and Newman's division of a network without a cycle, each the best of its levels, by drawing which
+    of the edges that tie is removed. An edge of a tree of s nodes that leaves a on one side has the betweenness a (s - a)."""
+    import random
+    edges = sorted(_simple(c))
+    m, rng = len(edges), random.Random(c.n)
+    near: list = [[] for _ in range(c.n)]
+    for i, (u, v) in enumerate(edges):
+        near[u].append((v, i))
+        near[v].append((u, i))
+
+    def tree(root, gone):
+        """(degree sum, betweenness of each edge) of the tree the node is in"""
+        order, up = [root], {root: (None, None)}
+        for v in order:
+            for w, i in near[v]:
+                if i not in gone and w not in up:
+                    up[w] = (v, i)
+                    order.append(w)
+        size = dict.fromkeys(order, 1)
+        for v in reversed(order[1:]):
+            size[up[v][0]] += size[v]
+        return sum(len(near[v]) for v in order), {up[v][1]: size[v] * (len(order) - size[v]) for v in order[1:]}
+    whole, seen = {}, set()
+    for v in range(c.n):
+        if v not in seen:
+            seen_now, stack = {v}, [v]
+            while stack:
+                for w, _i in near[stack.pop()]:
+                    if w not in seen_now:
+                        seen_now.add(w)
+                        stack.append(w)
+            seen |= seen_now
+            whole[v] = tree(v, ())
+    for _ in range(many):
+        parts, gone, squares = dict(whole), set(), sum(d * d for d, _b in whole.values())
+        best = Fraction(4 * m * m - squares, 4 * m * m)
+        while len(gone) < m:
+            top = max(max(b.values()) for _d, b in parts.values() if b)
+            root, cut = rng.choice([(r, i) for r, (_d, b) in parts.items() for i, x in b.items() if x == top])
+            gone.add(cut)
+            squares -= parts.pop(root)[0] ** 2
+            for end in edges[cut]:
+                parts[end] = tree(end, gone)
+                squares += parts[end][0] ** 2
+            best = max(best, Fraction(4 * m * (m - len(gone)) - squares, 4 * m * m))
+        yield best
+
+
 @both
+def runs_of_the_division_on_a_forest(c) -> bool:
+    """Each side's modularity is that of a run of the division that was carried out here, the edges that tie drawn: for networks
+    without a cycle where the runs are too many to follow all (division_of_tied_edges then holds a value to bounds alone)."""
+    if c.directed or len(c.t) != 1 or len(c.o) != 1 or not 1 < c.n <= 400:
+        return False
+    edges = _simple(c)
+    root = list(range(c.n))
+
+    def top(v):
+        while root[v] != v:
+            v = root[v]
+        return v
+    for u, v in edges:
+        if top(u) == top(v):
+            return False
+        root[top(u)] = top(v)
+    left = {c.t[0][0], c.o[0][0]}
+    if not edges or len(edges) != len(c.edges) or not all(map(math.isfinite, left)):
+        return False
+    for q in _runs_on_a_forest(c, 2000):
+        left = {x for x in left if abs(x - float(q)) > 1e-12}
+        if not left:
+            return True
+    return False
+
+
+@cause
 def division_of_tied_edges(c) -> bool:
     """Both sides' value (a partition, or its modularity) is that of some run of the division, whichever of the edges
     that tie is removed. Where the runs are too many to follow, edges tie and each side's value is held to what every run's
@@ -5247,12 +5323,24 @@ def two_consensus_fits(c) -> bool:
 def seed_laws_near(c) -> bool:
     """Two libraries' samples of (modularity, number of groups): at equal ranks at most 0.082 of modularity and
     three groups apart, the farthest any two seeds were on 121 samples of random graphs and the corpus; and every
-    number of groups one a partition of the nodes has. A number of groups grows with the network: up to 3 for 1,000 nodes
-    apart where the modularities are at most 0.0001 (on 2,979 nodes, 703 groups, leidenalg lies 6 groups and 0.00001 from NetworKit)."""
+    number of groups one a partition of the nodes has."""
     if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or r[1] != r[1] // 1 or not 1 <= r[1] <= c.n for r in c.t + c.o):
         return False
-    far = [max(abs(x - y) for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o))) for k in (0, 1)]
-    return far[0] <= 0.0821 and far[1] <= 3 or far[0] <= 1e-4 and far[1] <= 0.003 * c.n
+    return all(abs(x - y) <= most for k, most in ((0, 0.0821), (1, 3))
+               for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
+
+
+@cause
+def seed_laws_near_of_many_groups(c) -> bool:
+    """As seed_laws_near; or on a network of 1,000 nodes or more, where more groups are nearly as good apart as joined, at equal ranks at
+    most six groups and 0.00002 of modularity apart, and so fewer than one group in a hundred (on 2,979 nodes leidenalg lies up to 6
+    of 703 groups and 0.000012 from NetworKit)."""
+    if seed_laws_near(c):
+        return True
+    if c.n < 1000 or not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or r[1] != r[1] // 1 or not 600 <= r[1] <= c.n for r in c.t + c.o):
+        return False
+    return all(abs(x - y) <= most for k, most in ((0, 2e-5), (1, 6))
+               for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
 
 
 def _cut_tie_lost(c, sources, sinks, smallest) -> bool:
@@ -5385,9 +5473,7 @@ def one_iteration_beside_stable(c) -> bool:
 
 def _stable_rows(c, objective) -> bool:
     """Every (quality, number of groups) of either side is that of a division found here (fuzz/leiden_runs.py unseen) that
-    has each guarantee of a stable iteration of the Leiden method. Of a method without them hardly a row is. Where the two
-    stop at more than 100 rows between them, up to 1 seed in 50 of either may have one that the search did not come upon (on 194
-    nodes and 718 edges 4 of 133 rows, each of one seed of the 400), if some division has it."""
+    has each guarantee of a stable iteration of the Leiden method. Of a method without them hardly a row is."""
     e = _plain_edges(c)
     if e is None or not _samples(c):
         return False
@@ -5402,11 +5488,9 @@ def _stable_rows(c, objective) -> bool:
 
 
 def _come_upon(c, e, objective, *sides) -> bool:
-    """Whether the search came upon every row of the samples, or upon all but rare ones of more than 100 (_stable_rows)."""
+    """Whether the search came upon every row of the samples."""
     from fuzz import leiden_runs
-    rows = frozenset((round(q, 10), k) for side in sides for q, k in side)
-    left = leiden_runs.unseen(c.n, e, objective, rows)
-    return not left or len(rows) > 100 and all(50 * sum((round(q, 10), k) in left for q, k in side) <= len(side) for side in sides)
+    return not leiden_runs.unseen(c.n, e, objective, frozenset((round(q, 10), k) for side in sides for q, k in side))
 
 
 @both
@@ -5428,7 +5512,9 @@ def one_iteration_of_leiden_modularity(c) -> bool:
     """As one_iteration_of_leiden, of (modularity, number of groups), the weights not read: the tool's row for every seed is
     that of one iteration as NetworkX makes it. The other side, whose mean is the higher one, stopped at divisions with every
     guarantee of a stable iteration (_stable_rows); on more than 400 nodes, where these are too many to come upon, every one of its
-    rows is above the tool's row for the same rank, and one that some division has."""
+    rows is above the tool's row for the same rank and within what that many connected groups can have: with c components k groups cut
+    k - c edges at least, and the squares of their degrees are least where these are equal, so q <= 1 - (k - c) / m - 1 / k. The rule
+    says no more of that side: a third one has to bear it out."""
     from fuzz import leiden_runs
     e = _plain_edges(c)
     if e is None or not _samples(c) or not sum(r[0] for r in c.o) - sum(r[0] for r in c.t) > 1e-9 * len(c.t):
@@ -5438,8 +5524,10 @@ def one_iteration_of_leiden_modularity(c) -> bool:
         return False
     if c.n > 400 and not leiden_runs._is_path(c.n, e):
         whole = 4 * len(e) ** 2
+        parts = len(set(_components(c.n, [(u, v) for u, v, _w in e])))
         return all(x[0] < y[0] for x, y in zip(sorted(c.t), sorted(c.o))) \
-            and all(abs(whole * q - round(whole * q)) <= 1e-3 + 1e-15 * whole for q, _k in c.o)
+            and all(k == k // 1 and parts <= k <= c.n and abs(whole * q - round(whole * q)) <= 1e-3 + 1e-15 * whole
+                    and q <= 1 - (k - parts) / len(e) - 1 / k + 1e-12 for q, k in c.o)
     return not leiden_runs.unseen(c.n, e, objective, frozenset((round(q, 10), k) for q, k in c.o))
 
 
