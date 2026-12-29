@@ -598,7 +598,7 @@ fuzz/compare.py	tolerance()	5c34e5b0731c
 fuzz/compare.py	undefined()	0659ec14a94e
 fuzz/compare.py	uniform()	53e5bfb7edff
 fuzz/compare.py	weighted_edges()	9b52879f7eac
-fuzz/conditions.py	CONDITIONS	254ec014025d
+fuzz/conditions.py	CONDITIONS	a4308d7cc1d6
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
@@ -614,6 +614,7 @@ fuzz/conditions.py	met()	1487f7305938
 fuzz/conditions.py	negative_closed_walk()	bad6a8cc2f7c
 fuzz/conditions.py	nilpotent_iteration_unfinished()	0dfc1752cdea
 fuzz/conditions.py	not_from_basal()	f93c4a4f9022
+fuzz/conditions.py	one_path()	9bfc2fb0d1db
 fuzz/conditions.py	parts()	e19278819080
 fuzz/conditions.py	pieces()	f16182325ea0
 fuzz/conditions.py	reaches_at_0()	7753bb467ebc

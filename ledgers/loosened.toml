@@ -5741,6 +5741,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A condition was added, one_path: the network is one path, whatever the directions. It lets a line speak of long paths alone, and one does: scikit-network's Fiedler vector of the normalized Laplacian may be left out on a path of 1,671 nodes or more, where the smallest eigenvalues lie within 0.0000018 of 0, and on no other network."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does 254ec014025d -> a4308d7cc1d6",
+]
+
+[[loosened]]
 from = "commit"
 why = "sna's closeness centralization has no reading from 1,671 nodes on, where the script's time ends: on the directed path of 1,671 nodes of seed 20261229000 only the first node reaches all others, so graph-tool's 2 / 1671 is the definition and sna's 2 / 1670 follows its own divisor (n - 1)^2 / n, both worked out by hand."
 commits = ["2d353c704"]
@@ -5817,7 +5825,7 @@ items = [
   "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea), r_subgroups.R / ^refused: .*Out of memory; of max_cliques_min3; from 100000 ties / / 0, r_subgroups.R / ^refused: cannot allocate vector of size .*; of modula... (623e4e8ad1), r_subgroups.R / no more error handlers available .recursive errors|cou... (3b8535105d)",
   "fuzz/known/stops.tsv: rows of rem_definition_oracle.py: + rem_definition_oracle.py / time limit: -; from 6600 ties / / 0",
   "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 427",
-  "fuzz/known/stops.tsv: rows of sknetwork_oracle.py: + sknetwork_oracle.py / ^refused: \\S*ArpackNoConvergence: ARPACK error -... (7234f3fe8c)",
+  "fuzz/known/stops.tsv: rows of sknetwork_oracle.py: + sknetwork_oracle.py / ^refused: \\S*ArpackNoConvergence: ARPACK error -... (ae233416d3)",
   "fuzz/known/stops.tsv: rows of subgroups_networkx_oracle.py: + subgroups_networkx_oracle.py / time limit: max_cliques; from 4000 ties / / 0",
   "fuzz/nightly.tsv: rows: + 52299900474, 52318506162, 52377686242",
   "harness/platforms/reasons.tsv: rows of macos: + macos / graphtool / cx_cbc, macos / graphtool / sbm_fit_dc_vs_graphtool, macos / graphtool / sbm_fit_vs_graphtool, macos / graphtool / sbm_posterior, macos / graphtool / sbm_posterior_dc, macos / graphtool / sbm_posterior_tempered and 17 more (c06e7c885e)",
