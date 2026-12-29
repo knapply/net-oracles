@@ -240,7 +240,7 @@ fuzz/causes.py	arcs_both_ways_modularity()	7f2a0f327197
 fuzz/causes.py	arcs_both_ways_searched()	9e617ff19f73
 fuzz/causes.py	authorities_of_node_0()	e8d32af74663
 fuzz/causes.py	authority_of_node_0()	9ecc38255a4b
-fuzz/causes.py	barrat_infinite_beside_a_loop()	4a3c7c1b2958
+fuzz/causes.py	barrat_infinite_beside_a_loop()	cdd714c5379a
 fuzz/causes.py	best_division_missed()	b03d1b656421
 fuzz/causes.py	best_level_of_another_run()	cba8b48f7a9e
 fuzz/causes.py	blocks_not_maximal()	c30fdc26fc0b
