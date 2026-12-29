@@ -279,14 +279,20 @@ def nilpotent_iteration_unfinished(g: Network, steps=100_000, tol=1e-14) -> bool
 
 
 def error_model_without_maximum(g: Network) -> bool:
-    """Whether every other node of a digraph is tied to one and the same node and to no other, and that node lies off the line of the
-    others in the data of our scripts' network models (y = 7 v mod 11, x = 3 v mod 5). In y = a + b x + e, e = rho W e + nu, the
-    others then share the term rho e_c of the centre c, a second constant. The best fit takes e_c to 0 and rho without end, and none
-    is reached; on the line rho may be anything. With one more node that has no tie the constant is held, and there is a maximum."""
+    """Whether every other node of a digraph is tied to one and the same node and to no other, or it to each of them and none of them
+    to any, and that node lies off the line of the others in the data of our scripts' network models (y = 7 v mod 11, x = 3 v mod 5).
+    In y = a + b x + e, e = rho W e + nu, the others then share the term rho e_c of the centre c, a second constant. The best fit
+    takes e_c to 0 and rho without end, and none is reached; on the line rho may be anything. With one more node that has no tie the
+    constant is held, and there is a maximum.
+    With the ties the other way only e_c = rho mean(e of the others) + nu_c has rho, and at the best fit of the others that mean is 0:
+    the nearer it is to 0 and the larger rho, the smaller nu_c, and again none is reached."""
     ties = {(a, b) for a, b, _w in g.ties}
-    if not g.directed or g.n < 3 or len(ties) != g.n - 1 or len({b for _a, b in ties}) != 1:
+    if not g.directed or g.n < 3 or len(ties) != g.n - 1:
         return False
-    c = next(iter(ties))[1]
+    side = next((k for k in (1, 0) if len({t[k] for t in ties}) == 1), None)
+    if side is None:
+        return False
+    c = next(iter(ties))[side]
     x, y = [3 * v % 5 for v in range(g.n)], [7 * v % 11 for v in range(g.n)]
     rest = [v for v in range(g.n) if v != c]
     mx, my = Fraction(sum(x[v] for v in rest), len(rest)), Fraction(sum(y[v] for v in rest), len(rest))
