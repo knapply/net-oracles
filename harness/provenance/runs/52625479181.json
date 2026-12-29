@@ -1,27 +1,17 @@
 {
- "commit": "bda1f37010b4927532a356fb76167d22f89c87f5",
+ "commit": "9c523feeb98ec50173187b24cf58f463b18f847f",
  "jobs": {
-  "base-1of6": {
+  "base-1": {
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
    "python": "3.12.16"
   },
-  "base-2of6": {
-   "arch": "x86_64",
-   "attempt": "1",
-   "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "AMD EPYC 9V74 80-Core Processor",
-   "image": "ubuntu24",
-   "image_version": "20261129.29.1",
-   "outcome": "success",
-   "python": "3.12.16"
-  },
-  "base-3of6": {
+  "base-2": {
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
@@ -31,31 +21,21 @@
    "outcome": "success",
    "python": "3.12.16"
   },
-  "base-4of6": {
+  "base-3": {
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
    "python": "3.12.16"
   },
-  "base-5of6": {
-   "arch": "x86_64",
-   "attempt": "1",
-   "blas_kernel": "chosen by the processor: Haswell",
-   "cpu": "AMD EPYC 7763 64-Core Processor",
-   "image": "ubuntu24",
-   "image_version": "20261129.29.1",
-   "outcome": "success",
-   "python": "3.12.16"
-  },
-  "base-6of6": {
+  "base-4": {
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
@@ -75,7 +55,7 @@
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
@@ -85,7 +65,7 @@
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
