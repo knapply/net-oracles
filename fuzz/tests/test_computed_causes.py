@@ -1107,6 +1107,14 @@ class OneIterationAmongStable(unittest.TestCase):
         self.assertFalse(holds(name, 8, tree, nx_[::-1], igraph))                             # the same law, other seeds
         self.assertFalse(holds(name, 8, tree, nx_, [best] * 199 + [(0.5, 3.0)]))              # no stable division has it
 
+    def test_the_other_side_by_itself(self):
+        name, tree = "one_iteration_short_of_stable", self.TREE
+        nx_ = [tuple(r) for r in leiden_runs.networkx_rows(8, tuple((u, v, 1) for u, v, _w in tree), ("cpm", 0.1), 200)]
+        best = max(nx_)
+        self.assertTrue(holds(name, 8, tree, nx_, [best] * 200))
+        self.assertFalse(holds(name, 8, tree, [best] * 200, nx_))                            # the sides exchanged
+        self.assertFalse(holds(name, 8, tree, nx_, [best] * 199 + [(0.5, 3.0)]))              # no stable division has it
+
 
 class StopByRounding(unittest.TestCase):
     """NetworKit's iteration with large weights (fuzz.md, H22): seed 20270104666, s036_isolates."""

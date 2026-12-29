@@ -5388,7 +5388,6 @@ def _stable_rows(c, objective) -> bool:
     has each guarantee of a stable iteration of the Leiden method. Of a method without them hardly a row is. Where the two
     stop at more than 100 rows between them, up to 1 seed in 50 of either may have one that the search did not come upon (on 194
     nodes and 718 edges 4 of 133 rows, each of one seed of the 400), if some division has it."""
-    from fuzz import leiden_runs
     e = _plain_edges(c)
     if e is None or not _samples(c):
         return False
@@ -5399,8 +5398,22 @@ def _stable_rows(c, objective) -> bool:
         may = all(abs(x - round(x)) <= 1e-3 + 2e-10 * len(e) ** 2 for x in (4 * len(e) ** 2 * q for q, _k in rows))  # q to 10 digits
     if not may or len(rows) < 2:
         return False
-    left = leiden_runs.unseen(c.n, e, objective, frozenset(rows))
-    return not left or len(rows) > 100 and all(50 * sum((round(q, 10), k) in left for q, k in side) <= len(side) for side in (c.t, c.o))
+    return _come_upon(c, e, objective, c.t, c.o)
+
+
+def _come_upon(c, e, objective, *sides) -> bool:
+    """Whether the search came upon every row of the samples, or upon all but rare ones of more than 100 (_stable_rows)."""
+    from fuzz import leiden_runs
+    rows = frozenset((round(q, 10), k) for side in sides for q, k in side)
+    left = leiden_runs.unseen(c.n, e, objective, rows)
+    return not left or len(rows) > 100 and all(50 * sum((round(q, 10), k) in left for q, k in side) <= len(side) for side in sides)
+
+
+@both
+def one_iteration_short_of_stable(c) -> bool:
+    """As one_iteration_of_leiden, and the other side is held by itself: each of its rows is that of a division with every guarantee
+    of a stable iteration (_stable_rows). For a network on which a third library's sample happens to look like NetworkX's."""
+    return one_iteration_of_leiden(c) and _come_upon(c, _plain_edges(c), ("cpm", 0.1), c.o)
 
 
 @cause

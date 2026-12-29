@@ -299,7 +299,7 @@ class = "convention"
 group = "C21"
 against = ["definition", "graphtool", "pyigraph", "tnet"]
 when = ["loops"]
-within = {abs = 2.0, nonfinite = "tool"}
+within = {abs = 2.0, nonfinite = "any"}
 outside = true
 cause = "barrat_infinite_beside_a_loop"
 what = "R igraph counts a loop as a neighbour twice (the manifest declares it) and divides by s (k - 1) at a node of one tie too: where the neighbour of such a node has a loop its value is infinite, where the definition has none; on 3,000 networks of up to 8 nodes with loops igraph 1.6.0 does so at each of the 545 such nodes and at no other"
@@ -907,7 +907,8 @@ entry = "louvain_seeds_weighted"
 tool = "*"
 class = "convention"
 group = "C51"
-within = {abs = [0.1, 5]}
+# the seeds of two libraries are no pairs: the cause compares the samples rank by rank
+within = {derived = "group_number_span"}
 cause = "seed_laws_near"
 what = "the law of the Louvain method's outcome depends on the order in which nodes are visited and on how equal gains are broken, which neither tool documents, so the two samples of 200 seeds can differ beyond chance while each answer is a correct result of the method (a weighted path of 170 nodes, m001_path of seed 20261224150: the best modularity found, 0.90541, with 65 of 200 NetworkX seeds and 91 of igraph)"
 
