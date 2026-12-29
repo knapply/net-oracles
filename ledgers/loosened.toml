@@ -5676,5 +5676,5 @@ items = [
   "known key eigenvector_weighted/pyigraph/O67 (2): + known",
   "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
   "known key mean_distance_weighted_strength/graphtool/H27: + known",
-  "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 040d6a4870f3d196",
+  "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 869609a43728394c",
 ]
