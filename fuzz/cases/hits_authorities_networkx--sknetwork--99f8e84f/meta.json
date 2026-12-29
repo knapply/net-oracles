@@ -1,0 +1,16 @@
+{
+  "n": 40,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "integer_weights",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "fuzz medium 20261229002 cycle"
+}

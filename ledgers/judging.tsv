@@ -32,6 +32,7 @@ fuzz/causes.py	_both_ways()	c8469f23dd0b
 fuzz/causes.py	_bound_returned()	6f0fb705a3ad
 fuzz/causes.py	_branchings()	bfeb0cc4e17b
 fuzz/causes.py	_cancellation()	d79ef3240003
+fuzz/causes.py	_cells_within()	7813916ea39a
 fuzz/causes.py	_chained_root()	cd3939932f7f
 fuzz/causes.py	_chordless_of_networkx()	7ae8b380f0fe
 fuzz/causes.py	_chords_unseen()	cd5061a64489
@@ -156,7 +157,7 @@ fuzz/causes.py	_other_is()	001f2f15bb4c
 fuzz/causes.py	_other_is_pagerank()	ff7027fb0e2a
 fuzz/causes.py	_other_is_ratio_of_loop()	e74be82b5a9c
 fuzz/causes.py	_pair_at_its_old_place()	8a8a70262fe6
-fuzz/causes.py	_pair_divisions()	94f8a916f9b1
+fuzz/causes.py	_pair_divisions()	cb366b6474fd
 fuzz/causes.py	_pair_left_whole()	4e1f0c200efe
 fuzz/causes.py	_parallel()	ab5617254d94
 fuzz/causes.py	_parts()	d49e38092d64
@@ -221,10 +222,11 @@ fuzz/causes.py	_unit_flows()	726aacad0bca
 fuzz/causes.py	_upper_tail()	5d52d09e1387
 fuzz/causes.py	_value_arcs()	aa8a285bc9d4
 fuzz/causes.py	_voronoi_best()	d99c398ba599
-fuzz/causes.py	_voronoi_cells()	b8bbeb3fd736
+fuzz/causes.py	_voronoi_cells()	922ea9f067f8
 fuzz/causes.py	_voronoi_field()	13a9747c8af7
 fuzz/causes.py	_voronoi_possible()	0325812c2c9a
 fuzz/causes.py	_voronoi_searched()	8985040d7230
+fuzz/causes.py	_voronoi_weighted_cells()	5b32e54118b2
 fuzz/causes.py	_votes()	6e18d6374d1f
 fuzz/causes.py	_walk_positions()	92ea638ae31c
 fuzz/causes.py	_walktrap_run()	3eb8410c2970
@@ -242,6 +244,7 @@ fuzz/causes.py	authorities_of_node_0()	e8d32af74663
 fuzz/causes.py	authority_of_node_0()	9ecc38255a4b
 fuzz/causes.py	best_division_missed()	b03d1b656421
 fuzz/causes.py	best_level_of_another_run()	cba8b48f7a9e
+fuzz/causes.py	best_radius_passed_over()	8737af515edf
 fuzz/causes.py	blocks_not_maximal()	c30fdc26fc0b
 fuzz/causes.py	both()	40f811a36972
 fuzz/causes.py	bound_for_no_largest_mean()	941a1125646c
@@ -487,6 +490,7 @@ fuzz/causes.py	strengths_cancel()	47397a5779cf
 fuzz/causes.py	subset_value_missing()	6f5b00ae0028
 fuzz/causes.py	subset_variance_zero()	7fabfd563273
 fuzz/causes.py	tied_division_spread()	ffbc4c5eac33
+fuzz/causes.py	tied_singular_vector()	994ae8b765b7
 fuzz/causes.py	tool_of_a_matrix_within_rounding()	5bd71fdd52d8
 fuzz/causes.py	tool_of_another_eigenvalue()	80fc95b84431
 fuzz/causes.py	tool_of_another_eigenvalue_weighted()	5806c4d3358f
@@ -699,7 +703,7 @@ fuzz/leiden_runs.py	networkx_rows()	f35a855d8b1f
 fuzz/leiden_runs.py	on_a_path()	daede181ef96
 fuzz/leiden_runs.py	quality()	01c4a6055b36
 fuzz/leiden_runs.py	stable_span()	ed18cf17d8eb
-fuzz/leiden_runs.py	unseen()	757232ff9df1
+fuzz/leiden_runs.py	unseen()	521589c44fff
 fuzz/not_reached.py	(BEGIN, END)	926cb064ae2b
 fuzz/not_reached.py	DIRECTIONS	83998be92bfc
 fuzz/not_reached.py	HERE	bf4a0309f6d5
@@ -1486,6 +1490,7 @@ runner/again.py	whole()	829f5f35b78a
 runner/again.py	wiener()	b905af6d77f7
 runner/again.py	wiener_of()	53e23f676256
 runner/again.py	without()	769abf7f3500
+runner/at_least.py	(GEPHI_MOST, GEPHI_ALONE)	655bf811d4b1
 runner/at_least.py	OVERSTATED	98ca1808789d
 runner/at_least.py	_group()	5dd41603983f
 runner/at_least.py	_less()	5b8c113c2a43
@@ -1503,6 +1508,8 @@ runner/at_least.py	code_length_igraph()	82fa98dd4ff0
 runner/at_least.py	contested_changes()	ed8583281b2c
 runner/at_least.py	elected()	c5dd61954172
 runner/at_least.py	energy()	34d851a4ac52
+runner/at_least.py	gephi_eigenvector()	d113e53cc896
+runner/at_least.py	gephi_iterate()	593370bca0fa
 runner/at_least.py	goldberg_radzik_shift()	0f000ec1a001
 runner/at_least.py	labels()	aa133b7fca9c
 runner/at_least.py	loads()	36dd9fcdd7c8
@@ -2491,11 +2498,12 @@ runner/program.py	heaviest_once()	16d2db322d81
 runner/program.py	solve()	40cc0713f536
 runner/program.py	the lines outside every function	1265089df5fb
 runner/proven.py	AGAIN	eebb7eeb1834
-runner/proven.py	PROVEN	1ef29e565947
+runner/proven.py	PROVEN	3a1e4c6d42c3
 runner/proven.py	communicability_betweenness()	205e04f770e7
 runner/proven.py	katz()	b66e592b97a7
 runner/proven.py	leading_vector()	f0e164581acc
 runner/proven.py	one_leading_line()	656dd475fa67
+runner/proven.py	personal_rank_weighted()	3e03f10d6a65
 runner/randomized.py	(MATCH, FAIL, DOC)	488a2d2a5113
 runner/randomized.py	EXPECT	e05efc45ddaf
 runner/randomized.py	LANE	fc0270a8cb68
@@ -3120,7 +3128,7 @@ runner/verify.py	write_pins()	76bd203e80ec
 runner/verify.py	write_renamed()	1ed4861aa083
 runner/verify.py	wrong_answers()	38b0c91ab6c2
 runner/words.py	AT_LEAST	4ee976794f59
-runner/words.py	BESIDE	6c60f1d9e13b
+runner/words.py	BESIDE	2f0ccb9c8470
 runner/words.py	EIGEN	c311f80af854
 runner/words.py	NOT_FINITE	0a007af729fc
 runner/words.py	NO_RULE	4f242d16c663

@@ -715,3 +715,73 @@ def sums_of_orders(triangles) -> int:
                 out |= sums[left & ~(1 << i)] << sum(adds.get(1 << i, 0) for adds in open_)
         sums.append(out)
     return sums[-1]
+
+
+# ------------------------------------------------------------------ Gephi's eigenvector centrality
+
+GEPHI_MOST, GEPHI_ALONE = 400, 4000
+
+
+def gephi_iterate(g, either=False, runs=10 ** 6):
+    """(Gephi's eigenvector centrality after `runs` steps (finding F014), how often another node takes the largest sum after step 4,000), None
+    above 400 nodes. A step is z = z + B x, x = z / max z, from z = 0 and x = 1, B_vu the edges u -> v, a loop once; with `either` the
+    directions are left out, and p arcs one way and q the other are max(p, q) edges.
+
+    From step 4,000 on many are taken at once, up to a quarter of those behind: together they multiply z by
+    exp(sum of log(I + B / m_j)), m_j = max z, and m_j is a polynomial through its values at eight of the steps as long as one node
+    holds the largest sum. Where another takes over, m_j has a corner: there the block is halved until the steps about it are taken
+    alone. The reading `eigenvector_as_gephi` of the definition does not halve, and was 1.3e-8 off on 106 nodes and 87 arcs without a
+    cycle, where node 56 passes node 35 at step 42,614; a million single steps give Gephi's values there to 3e-16, these blocks to 2.3e-14."""
+    import numpy as np
+    if not 0 < g.n <= GEPHI_MOST:
+        return None
+    b, z, x = np.zeros((g.n, g.n)), np.zeros(g.n), np.ones(g.n)
+    for u, v, _w in g.edges:
+        b[v, u] += 1
+        if not g.directed and u != v:
+            b[u, v] += 1
+    if either:
+        b = np.maximum(b, b.T)
+    if not b.any():
+        return [0.0] * g.n, 0
+    poly = np.polynomial.polynomial
+    k, size, held, changes = 0, 0, 0, 0
+    while k < runs:
+        size = min(k // 4, runs - k, 4 * size or runs) if k >= GEPHI_ALONE else 0
+        while size > 8:
+            at = np.unique(np.round((1 - np.cos(np.pi * np.arange(8) / 7)) / 2 * size).astype(int))
+            top, one = z.max(), True
+            m = top * (1 + at / k)
+            for _ in range(20):
+                grown = top * poly.polyval(np.arange(size) / size, poly.polyfit(at / size, m / top, len(at) - 1))
+                sums = [np.concatenate(([0.0], np.cumsum(grown ** -p)))[at, None] * (-1) ** (p + 1) / p for p in (1, 2, 3, 4)]
+                y = term = np.repeat(z[None], len(at), 0)
+                for i in range(1, 60):
+                    power, term = term, 0.0
+                    for a in sums:
+                        power = power @ b.T
+                        term = term + a * power / i
+                    y = y + term
+                    if np.abs(term).max() <= 1e-17 * y.max():
+                        break
+                last, m = m, y.max(axis=1)
+                one = bool((y[:, held] >= m * (1 - 1e-13)).all())
+                if not one or np.abs(m - last).max() <= 1e-14 * m.max():
+                    break
+            if one:
+                z, k = y[-1], k + size
+                break
+            size //= 2
+        else:
+            z, k = z + b @ (z / z.max() if k else x), k + 1
+        if z[held] < z.max() * (1 - 1e-13):
+            held, changes = int(np.argmax(z)), changes + (k > GEPHI_ALONE)
+    return (z / z.max()).tolist(), changes
+
+
+def gephi_eigenvector(either=False):
+    """The rule of Gephi's eigenvector centrality: its own iteration, to the 1e-9 of its reading."""
+    def rule(g, v):
+        due = gephi_iterate(g, either)
+        return None if due is None else compared(due[0], v, ROUND, ROUND)
+    return rule
