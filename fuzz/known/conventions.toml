@@ -291,19 +291,6 @@ within = {nonfinite = "any"}
 cause = "zero_strength_or_no_pair"
 what = "Weights that cancel leave a node of strength 0, where the ratio is a number over 0: no value by the definition, an infinity by graph-tool; beside it graph-tool gives 0 at a node with fewer than two neighbours, which the manifest declares"
 
-# Found by a round of seed 20261229100 (m013_messy, 104 nodes and 58 edges).
-[[key]]
-entry = "clustering_barrat"
-tool = "igraph"
-class = "convention"
-group = "C21"
-against = ["definition", "graphtool", "pyigraph", "tnet"]
-when = ["loops"]
-within = {abs = 2.0, nonfinite = "any"}
-outside = true
-cause = "barrat_infinite_beside_a_loop"
-what = "R igraph counts a loop as a neighbour twice (the manifest declares it) and divides by s (k - 1) at a node of one tie too: where the neighbour of such a node has a loop its value is infinite, where the definition has none; on 3,000 networks of up to 8 nodes with loops igraph 1.6.0 does so at each of the 545 such nodes and at no other"
-
 [[key]]
 entry = "constraint_weighted"
 tool = "*"

@@ -17,8 +17,8 @@ MOST_WALKS = 200                # nodes, for a matrix exponential per node
 
 
 def _ratio(x, d):
-    """x / d as a processor divides: 0 / 0 is NaN, any other number over 0 infinite."""
-    return x / d if d else math.nan if x == 0 or x != x else math.copysign(math.inf, x)
+    """x / d as a processor divides: 0 / 0 is NaN, any other number over 0 infinite, of the sign of both (a 0 has one too)."""
+    return x / d if d else math.nan if x == 0 or x != x else math.copysign(math.inf, x) * math.copysign(1, d)
 
 
 def _ends(g):
@@ -33,12 +33,13 @@ def _ends(g):
 def barrat_igraph(g):
     """R igraph's transitivity(type = "barrat"), fitted: a loop is a neighbour that a node has twice, in its strength, in
     its degree k and among the neighbours j whose own neighbours h are looked through, so that
-    sum over j and over h, h a neighbour of the node, of (w_j + w_h) / 2 is divided by s (k - 1). No value below degree 2."""
+    sum over j and over h, h a neighbour of the node, of (w_j + w_h) / 2 is divided by s (k - 1). At a node of one tie too, where that is 0: 0 / 0 is no number, and beside a
+    neighbour with a loop the sum is not 0, so the value is infinite. No value without a tie."""
     ends, out = _ends(g), []
     for mine in ends:
         w = dict(mine)
         x = math.fsum((a + w[h]) / 2 for j, a in mine for h, _w in ends[j] if h in w)
-        out.append(math.nan if len(mine) < 2 else _ratio(x, math.fsum(a for _j, a in mine) * (len(mine) - 1)))
+        out.append(_ratio(x, math.fsum(a for _j, a in mine) * (len(mine) - 1)))
     return out
 
 

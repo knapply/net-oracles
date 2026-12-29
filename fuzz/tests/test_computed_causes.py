@@ -179,17 +179,6 @@ class DegreesReadAlike(unittest.TestCase):
         self.assertFalse(holds(name, 28, edges, tool, [right[2], *right[1:]]))
 
 
-class BarratBesideALoop(unittest.TestCase):
-    """igraph 1.6.0 in R on ties 0-1, 1-1 and 2-3: Inf, 7/6, NaN, NaN (fuzz.md, C21)."""
-
-    def test_values_of_igraph(self):
-        name, edges, nan = "barrat_infinite_beside_a_loop", [(0, 1, 1.0), (1, 1, 1.0), (2, 3, 1.0)], math.nan
-        for gave, may in (([math.inf, 7 / 6, nan, nan], True), ([nan, 7 / 6, nan, nan], False), ([math.inf, 1.0, nan, nan], False),
-                          ([math.inf, 7 / 6, math.inf, nan], False), ([-math.inf, 7 / 6, nan, nan], False)):
-            self.assertEqual(holds(name, 4, edges, gave, [nan, nan, nan, nan]), may, gave)
-        self.assertFalse(holds(name, 4, edges[::2], [nan] * 4, [nan] * 4))              # no loop: nothing to explain
-
-
 class LeidenLaws(unittest.TestCase):
     """Two seed samples of the CPM quality at 0.1 (fuzz.md, C34 and O42)."""
 

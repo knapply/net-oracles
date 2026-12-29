@@ -3656,21 +3656,6 @@ def _named_first(c, weighted: bool, hubs: bool) -> bool:
 
 
 @cause
-def barrat_infinite_beside_a_loop(c) -> bool:
-    """R igraph divides by s (k - 1) at a node of one tie too: 0 over 0 is no number, and where the neighbour has a loop the sum
-    above is positive, so the value is infinite. Every other value is the one the manifest declares for igraph
-    (runner/tool_rules.py barrat_igraph)."""
-    from runner import tool_rules
-    if c.directed or any(w <= 0 for _u, _v, w in c.edges):
-        return False
-    ends = tool_rules._ends(c)
-    beside = {i for i, mine in enumerate(ends) if len(mine) == 1 and any(h == mine[0][0] for h, _w in ends[mine[0][0]])}
-    right = [math.inf if i in beside else x for i, x in enumerate(tool_rules.barrat_igraph(c))]
-    t = c.flat(c.t)
-    return bool(beside) and len(t) == c.n and all(c.same(x, y) for x, y in zip(right, t))
-
-
-@cause
 def eigenvector_of_node_0(c) -> bool:
     """Two nodes that no edge joins, node 1 with the more loops: the vector is node 1's alone, and the tool names node 0."""
     return _named_first(c, False, False)
