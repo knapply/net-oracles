@@ -1,0 +1,66 @@
+name: mac-probe
+on:
+  push:
+    branches: [mac-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    env:
+      NETORACLES_ORACLE_ENVS: /Users/runner/oracle-envs
+      TMPDIR_POSIX: /Users/runner/work/_temp
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - run: mkdir -p out
+      - name: Install (graph-tool)
+        run: |
+          set +e -u                      # a failed install is recorded below, not the end of the job
+          log=out/install-env-graph-tool.log
+          mm="$TMPDIR_POSIX/micromamba"
+          [ "$RUNNER_OS" = Windows ] && mm="$mm.exe"
+          # off Linux: the locked versions of graph-tool, Python and the Python packages the scripts import
+          specs=""
+          for p in graph-tool python numpy scipy pyyaml zstandard; do
+            pv=$(sed -n "s|.*/$p-\([0-9][0-9.]*\)-[^/#]*#.*|\1|p" harness/tools/locks/graph-tool.conda.lock | head -1)
+            [ -n "$pv" ] && specs="$specs $p=$pv"
+          done
+          (
+            set -e
+            bash harness/tools/micromamba.sh "$mm"     # the pinned package and binary; other bytes are refused
+            if [ "$RUNNER_OS" = Linux ]; then
+              "$mm" create -y -q -r "$TMPDIR_POSIX/mamba" -p "$TMPDIR_POSIX/gt" -f harness/tools/locks/graph-tool.conda.lock
+            else
+              # the explicit lock is of linux-64 packages: here the locked graph-tool and Python versions
+              echo "no explicit lock for $RUNNER_OS-$RUNNER_ARCH: from conda-forge at the locked versions:$specs"
+              "$mm" create -y -r "$TMPDIR_POSIX/mamba" -p "$TMPDIR_POSIX/gt" -c conda-forge $specs
+            fi
+            if [ "$RUNNER_OS" = Windows ]; then
+              mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool"
+              cmd //c mklink /D "$(cygpath -w "$NETORACLES_ORACLE_ENVS/graph-tool/Scripts")" "$(cygpath -w "$TMPDIR_POSIX/gt")"
+            else
+              mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool/bin"
+              ln -sf "$TMPDIR_POSIX/gt/bin/python" "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python"
+            fi
+            python - <<'PY'
+          import os, subprocess
+          d = os.path.join(os.environ["NETORACLES_ORACLE_ENVS"], "graph-tool")
+          py = os.path.join(d, "Scripts", "python.exe") if os.name == "nt" else os.path.join(d, "bin", "python")
+          subprocess.run([py, "-c", "import graph_tool; print('graph-tool', graph_tool.__version__)"], check=True)
+          PY
+          ) > "$log" 2>&1
+          rc=$?
+          if [ "$rc" -eq 0 ]; then s=ok; else s=failed; fi
+          printf 'env-graph-tool\t%s\tinstall-env-graph-tool.log\n' "$s" >> out/install.tsv
+          echo "graph-tool: $s"; tail -n 5 "$log"
+
+
+      - name: Probe
+        run: $NETORACLES_ORACLE_ENVS/graph-tool/bin/python probe_gt.py 2>&1
