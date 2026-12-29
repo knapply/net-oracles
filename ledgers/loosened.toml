@@ -5733,12 +5733,28 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The error model has no maximum on a star whose centre is tied to all others either, and sna::lnam's search, which does not end there, may leave the entry out: with rho large the centre's own error goes to 0 and the likelihood rises towards a bound that it never reaches (worked out in the condition; at rho of 100 and 10,000 it is nearer and nearer to it on 6, 11 and 30 nodes). A star with the centre on the line of the others is still refused."
+items = [
+  "fuzz/conditions.py: error_model_without_maximum(): does 3b3755451da9 -> 63cb1d73fde0",
+]
+
+[[loosened]]
 from = "commit"
 why = "Causes of the random networks of seed 20261229100. - R igraph's Barrat clustering is infinite at a node of one tie whose neighbour has a loop; its eigenvector centrality on two nodes with one loop names the other node (F430, in R as in Python). - NetworkX's Goldberg-Radzik search reports a negative cycle outside the source's reach (F004): the rule works out the right distances, so it needs no third side beyond 200 nodes, where the definition ends."
 commits = ["2cd01599b"]
 items = [
   "fuzz/known/open_pairs.tsv: rows of krackhardt_lubness: + krackhardt_lubness / definition / sna / unjudged / 626",
   "fuzz/known/stops.tsv: rows of structure_nx_networkx_oracle.py: + structure_nx_networkx_oracle.py / time limit: -,st_polynomials; from 20 ties / / 0",
+]
+
+[[loosened]]
+from = "commit"
+why = "Seed 20261229000: reasons for the entries that a tool or a definition leaves out on six more of its networks; a star whose centre is tied to all others has no maximum of the error model either."
+commits = ["47aaa7890"]
+items = [
+  "fuzz/known/pins.toml: sometimes_silences: 33 -> 35",
 ]
 
 [[loosened]]
@@ -5776,21 +5792,24 @@ items = [
   "fuzz/known/open_pairs.tsv: rows of walks_ppr_push_weighted: + walks_ppr_push_weighted / graphtool / networkx / unjudged / 1401",
   "fuzz/known/silent.tsv: rows of igraph: + igraph / max_cliques_min3 / sometimes / 101",
   "fuzz/known/stops.tsv: rows of *: + * / time limit; from 100000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of centrality_extra_definition_oracle.py: + centrality_extra_definition_oracle.py / ^declined: more shortest paths... (60312d35e9)",
   "fuzz/known/stops.tsv: rows of combinatorial_definition_oracle.py: + combinatorial_definition_oracle.py / time limit: max_weight_clique; from 4000 ties / / 0",
   "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: -; from 15500 ties / / 0, communities_definition_oracle.py / time limit: voronoi_membership,voro... (31b0f07eea)",
   "fuzz/known/stops.tsv: rows of cycles_pyigraph_oracle.py: + cycles_pyigraph_oracle.py / ^refused: more than 2500 edges: too many c... (d07928fa6d)",
-  "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (8371ee38e3), graph_theory_pyigraph_oracle.py / ^refused: feedback_vertex_set did no... (18cccf2b2c)",
+  "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (2b71a241b6), graph_theory_pyigraph_oracle.py / ^refused: feedback_vertex_set did no... (18cccf2b2c)",
   "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / time limit: max_cliques,max_cliques_min3; from 6100 ties / / 0",
-  "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (80ad703658)",
+  "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gm_incidence... (b57ea427b4), graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (80ad703658)",
   "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^declined: gt.subgraph_isomorphism does not... (5cfa8afab7), graphtool_more_oracle.py / time limit: vf2pp_iso,vf2pp_iso_labels; from 58 ties / / 0",
+  "fuzz/known/stops.tsv: rows of graphtool_search_oracle.py: + graphtool_search_oracle.py / ^refused: MemoryError$; of trav_edge_dfs,... (8e52971ec8)",
   "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / ^refused: MemoryError(: std::bad_alloc)?$; from 4000 ties / / 0",
-  "fuzz/known/stops.tsv: rows of pyigraph_oracle.py: + pyigraph_oracle.py / time limit: -,kpp_distance_reach_optimum_k2 / / 626, pyigraph_oracle.py / time limit: -,n_clans_2 / / 194",
+  "fuzz/known/stops.tsv: rows of pyigraph_oracle.py: + pyigraph_oracle.py / ^refused: MemoryError$; of n_cliques_3_min4; from... (a6b4cf5ba4), pyigraph_oracle.py / time limit: -,kpp_distance_reach_optimum_k2 / / 626, pyigraph_oracle.py / time limit: -,n_clans_2 / / 194",
   "fuzz/known/stops.tsv: rows of r_css.R: + r_css.R / no more error handlers available \\(recursive errors\\?\\); of ... (d4f0c1c153)",
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term .*(time limit|elapsed); from 6100 ties / / 0, r_ergm.R / time limit: -; from 15500 ties / / 0",
   "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: (std::bad_alloc|cannot allocate vector of size .*)... (42224ab866)",
-  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea), r_subgroups.R / no more error handlers available .recursive errors|cou... (3b8535105d)",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea), r_subgroups.R / ^refused: .*Out of memory; of max_cliques_min3; from 100000 ties / / 0, r_subgroups.R / ^refused: cannot allocate vector of size .*; of modula... (623e4e8ad1), r_subgroups.R / no more error handlers available .recursive errors|cou... (3b8535105d)",
   "fuzz/known/stops.tsv: rows of rem_definition_oracle.py: + rem_definition_oracle.py / time limit: -; from 6600 ties / / 0",
   "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 427",
+  "fuzz/known/stops.tsv: rows of sknetwork_oracle.py: + sknetwork_oracle.py / ^refused: \\S*ArpackNoConvergence: ARPACK error -... (7234f3fe8c)",
   "fuzz/known/stops.tsv: rows of subgroups_networkx_oracle.py: + subgroups_networkx_oracle.py / time limit: max_cliques; from 4000 ties / / 0",
   "fuzz/nightly.tsv: rows: + 52299900474, 52318506162, 52377686242",
   "harness/platforms/reasons.tsv: rows of macos: + macos / graphtool / cx_cbc, macos / graphtool / sbm_fit_dc_vs_graphtool, macos / graphtool / sbm_fit_vs_graphtool, macos / graphtool / sbm_posterior, macos / graphtool / sbm_posterior_dc, macos / graphtool / sbm_posterior_tempered and 17 more (c06e7c885e)",
