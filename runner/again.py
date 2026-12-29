@@ -862,7 +862,10 @@ def whole(g, weighted):
 
 class Merges:
     """The groups of Clauset, Newman and Moore (2004): `gain` of each pair of groups that a tie joins, in whole numbers
-    ((2 m)^2 / 2 times that of the modularity). A group is named by its least member."""
+    ((2 m)^2 / 2 times that of the modularity). A group is named by its least member. A merger gives its groups and its modularity at
+    once; the strengths `k` and the ties `tie`, which are the size of the network, are worked out when they are first asked for, from the
+    level before. So the many mergers that are equally good (15,576 in a complete network of 177 nodes) cost a list of names each and no
+    copy of the network until one is taken up."""
 
     def __init__(self, g, ends):
         self.two_m = 2 * sum(w for *_e, w in ends)
@@ -890,19 +893,27 @@ class Merges:
                         pairs.append((x, y))
         return most, sorted(pairs)
 
-    def merged(self, x, y, d):
-        new = object.__new__(Merges)
-        new.two_m, new.k, new.tie = self.two_m, list(self.k), list(self.tie)
-        new.k[x] += new.k[y]
-        new.k[y] = 0
-        joined = self.tie[x] + self.tie[y] if all(self.tie[x].values()) and all(self.tie[y].values()) else \
-            Counter({z: self.tie[x][z] + self.tie[y][z] for z in {*self.tie[x], *self.tie[y]}})
+    def __getattr__(self, name):
+        """`k` and `tie` of a level that a merger gave, the first time one is asked for."""
+        if name not in ("k", "tie") or "from_" not in self.__dict__:
+            raise AttributeError(name)
+        old, x, y = self.__dict__.pop("from_")
+        k, tie = list(old.k), list(old.tie)
+        k[x] += k[y]
+        k[y] = 0
+        joined = tie[x] + tie[y] if all(tie[x].values()) and all(tie[y].values()) else Counter({z: tie[x][z] + tie[y][z] for z in {*tie[x], *tie[y]}})
         joined.pop(x, None)
         joined.pop(y, None)
-        new.tie[x], new.tie[y] = joined, Counter()
+        tie[x], tie[y] = joined, Counter()
         for z in joined:
-            new.tie[z] = Counter({v: w for v, w in self.tie[z].items() if v != y})
-            new.tie[z][x] = joined[z]
+            tie[z] = Counter({v: w for v, w in tie[z].items() if v != y})
+            tie[z][x] = joined[z]
+        self.k, self.tie = k, tie
+        return self.__dict__[name]
+
+    def merged(self, x, y, d):
+        new = object.__new__(Merges)
+        new.two_m, new.from_ = self.two_m, (self, x, y)
         new.lab = tuple(x if v == y else v for v in self.lab)
         new.q = self.q + Fraction(2 * d, self.two_m ** 2)
         return new

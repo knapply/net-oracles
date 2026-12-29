@@ -5326,26 +5326,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "These carry the new counts and words, and decide no verdict otherwise: the rules are read from runner/words.py, the summaries have the counts of what stands at its word or inside a window, the last line of a run names the two new groups, the new part of the recorded graphs is read and written, and one more canary is planted, whose value a rule refuses."
-items = [
-  "fuzz/triage.py: WORDS: does 3938b645899d -> d3e78e5abb68",
-  "fuzz/triage.py: unbroken(): does 19a226a09c41 -> 112e2a5847d2",
-  "runner/verify.py: GROUPS: does 6487cfdeb6ee -> 5af197312847",
-  "runner/verify.py: NOT_JUDGED_ORDER: does b19440e8cecd -> 7327106c7cb7",
-  "runner/verify.py: first_look(): does c4437694efb9 -> 2694aaba2b2c",
-  "runner/verify.py: settle(): does db7ed166df9b -> 248be6dffb59",
-  "scripts/agreement.py: main(): does 66463f892d77 -> 82145210982c",
-  "scripts/agreement.py: run_canaries(): does de7f1402f899 -> 2ceb2677f859",
-  "scripts/agreement.py: units_of(): does df87bb11cc94 -> 4ec19609f067",
-  "scripts/key_teeth.py: main(): does a8e118959477 -> 4fc12b940612",
-  "scripts/key_teeth.py: merged(): does 50073f202726 -> 10d1b7791896",
-  "scripts/key_teeth.py: text_of(): does 52095058407d -> cf50adb388d9",
-  "scripts/sized_agreement.py: Asset.__init__(): does 08348a7263e2 -> 9bf93c4c45f0",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "A pair of which nothing was judged is not_judged where it read as documented: a side whose difference stands in words that no rule tests, a form that cannot be asked on a large network, seeded searches whose law rounding decides. No side is a convention on such a pair alone, so five entries that had no other lost their checked state. 1,433 pairs change their label. Planted in scripts/tests/test_agreement.py and test_sized_agreement.py."
 items = [
@@ -5390,9 +5370,19 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "Two changes meet here, each with a reason of its own elsewhere: the counts of what stands at its word or inside a window, and the words for a failing row or one that its author has declared. Neither changes a verdict."
+why = "The greedy mergers keep less and say the same. A level's strengths and ties are worked out when it is taken up, not for each of the equally good mergers, of which a complete network of 177 nodes has 15,576; the groups seen are kept by a name of 16 bytes; and a state that the limit on their number keeps from ever being taken up is dropped. Old and new gave the same outcome in each of 64,114 calls on 2,950 random networks of 2 to 9 nodes, with the limit at 4,000, 40 and 12 states."
 items = [
-  "runner/verify.py: settle_rows(): does 352dfb4e9676 -> 577f4b8c83d0",
+  "runner/again.py: Merges.merged(): does 233d38c8308a -> f5974385800c",
+  "runner/in_words.py: greedy_igraph(): does 47262863999e -> d839c52717c1",
+  "runner/in_words.py: greedy_networkx(): does b424342e7f8c -> 237258f65277",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The sentence of a refused vector says by how many times it passes its bound, or that it belongs to another eigenvalue, and no longer that it is no eigenvector. What is refused is the same."
+items = [
+  "runner/in_words.py: leading_eigenvector(): does 4b043884613e -> 33686ba4cadc",
 ]
 
 [[loosened]]

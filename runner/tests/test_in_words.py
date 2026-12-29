@@ -12,7 +12,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT)]
 import triage  # noqa: E402
-from runner import again, in_words, objects  # noqa: E402
+from runner import again, guarded, in_words, objects  # noqa: E402
 from runner.tests.test_again import NETWORKS, planted  # noqa: E402
 
 GAVE = json.loads((Path(__file__).parent / "data" / "in_words.json").read_text())
@@ -88,9 +88,9 @@ class InWords(unittest.TestCase):
             self.assertTrue(same_words(got, c["verdict"]), (got, c))
 
     def test_plants_other_words_or_another_number(self):
-        one = "no eigenvector: of the value 2.890855738039365: beside -0.03 it leaves 4.5"
+        one = "leaves 2.890855738039365 times the bound: 4.5 beside its own value -0.03"
         self.assertTrue(same_words(one, one.replace("365", "3605")))
-        for other in (one.replace("2.8908", "2.8909"), one.replace("no e", "an e"), one + " 1.5", one.replace("4.5", "4"), "", None):
+        for other in (one.replace("2.8908", "2.8909"), one.replace("the b", "a b"), one + " 1.5", one.replace("4.5", "4"), "", None):
             self.assertFalse(same_words(one, other), other)
 
     def test_no_committed_answer_is_wrong(self):
@@ -169,7 +169,7 @@ class Vectors(unittest.TestCase):
             for r, x in zip(roots, vectors.T):
                 if r < roots[-1] - 0.1:
                     x = x if c["entry"].endswith("networkx") else x / max(x) if max(x) > 0 else x / min(x)
-                    self.assertIn("no eigenvector of the largest", said(c, g, list(x)), (c, r))
+                    self.assertRegex(said(c, g, list(x)), "times the bound: |^belongs to another eigenvalue: ", (c, r))
                     other += 1
         self.assertGreater(other, 20)
 
@@ -198,8 +198,8 @@ class Vectors(unittest.TestCase):
         rule = in_words.OWN["eigenvector_sna", "sna"]
         ring, x = [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)], [2 / 3, 2 / 3, 1 / 3]
         self.assertEqual(rule(objects.Graph(3, True, ring), x), "")
-        self.assertIn("no eigenvector", rule(objects.Graph(3, True, [*ring, (0, 2, 1.0)]), x))
-        self.assertIn("no eigenvector", in_words.OWN["eigenvector_sna", "definition"](objects.Graph(3, True, ring), x))
+        self.assertIn("times the bound: ", rule(objects.Graph(3, True, [*ring, (0, 2, 1.0)]), x))
+        self.assertIn("times the bound: ", in_words.OWN["eigenvector_sna", "definition"](objects.Graph(3, True, ring), x))
 
 
 class Walktrap(unittest.TestCase):
@@ -265,7 +265,6 @@ class Fitted(unittest.TestCase):
         for wrong in (GREEDY[2] + 0.3 / unit, GREEDY[3] + 1e-9, GREEDY[2] * 1.001, 1.5, -0.7):
             self.assertTrue(rule(g, [wrong]), wrong)
         # the runs of any mergers are too many on a larger network: given up before their states fill the memory
-        # the runs of any mergers are too many on a larger network: given up before their states fill the memory
         ties = [(a, b, 1000.0 + (7919 * a + 104729 * b) % 997) for a in range(80) for b in range(a) if (a * b + a) % 7 == 1]
         big, made, merged = objects.Graph(80, False, ties, True), [], in_words.Merges.merged
         with mock.patch.object(in_words.Merges, "merged", lambda *x: made.append(1) or merged(*x)):
@@ -276,6 +275,40 @@ class Fitted(unittest.TestCase):
         self.assertIsNone(rule(path, [-1 / 18]))        # 1 and 2 first, then 0, then all: the last level is the best, so the one before
         for wrong in (0.0, -5 / 18, 1 / 18):            # one group; the nodes one by one, below the best of any run; no level
             self.assertTrue(rule(path, [wrong]), wrong)
+
+    @unittest.skipUnless(sys.platform == "linux" and guarded.FORK, "needs a limit on the memory of a process")
+    def test_equally_good_mergers_do_not_fill_the_memory(self):
+        """In a complete network of 177 nodes each of the 15,576 first mergers is as good as the others. Every rule of the greedy
+        mergers says there what it has to in a process that may take 400 MB more. Planted: a copy of the network for each merger, as it
+        was made before, does not fit."""
+        n, rules = 177, [again.AGAIN["fast_greedy_membership"], *(in_words.OWN["fast_greedy_membership", "networkx"],) * 2, in_words.OWN["fast_greedy", "igraph"]]
+        full = objects.Graph(n, False, [(a, b, 1.0) for a in range(n) for b in range(a)])
+        answers = [[float(i % 2) for i in range(n)], [0.0] * n, [float(i % 2) for i in range(n)], [-1 / n]]
+        merged = again.Merges.merged
+
+        def eager():
+            def copied(*x):
+                new = merged(*x)
+                new.k                                   # works out the whole level
+                return new
+            again.Merges.merged = copied
+
+        for rule, x, due in zip(rules, answers, (None, "", None, None)):
+            self.assertEqual(guarded.call(rule, full, x, extra=400 << 20), (guarded.OK, due), (rule, x[:2]))
+        for rule, x in zip(rules[::3], answers[::3]):
+            self.assertEqual(guarded.call(rule, full, x, extra=400 << 20, first=(eager,))[0], guarded.STOPPED, rule)
+
+    def test_a_level_worked_out_late_is_the_level(self):
+        """The strengths and the ties after some mergers are those of the network whose nodes are the groups."""
+        ties = [(a, b, float((a * b + a) % 5)) for a in range(12) for b in range(a + 1) if (3 * a + b) % 4]
+        now = in_words.Merges(objects.Graph(12, False, ties, True), again.whole(objects.Graph(12, False, ties, True), True))
+        while pairs := now.best()[1]:
+            x, y = pairs[-1]
+            now = now.merged(x, y, now.two_m * now.tie[x][y] - now.k[x] * now.k[y])
+            told = in_words.Merges(objects.Graph(12, False, [(now.lab[a], now.lab[b], w) for a, b, w in ties], True),
+                                   [(now.lab[a], now.lab[b], w) for a, b, w in again.whole(objects.Graph(12, False, ties, True), True)])
+            self.assertEqual((now.k, now.tie, now.q), (told.k, told.tie, told.q))
+        self.assertEqual(len(set(now.lab)), 1)
 
     def test_the_paths_of_length_zero_are_counted_as_the_tool_counts_them(self):
         """The recorded networks have ties of length 0 on which the definition's value is another, and each tool's its own."""

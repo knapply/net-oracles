@@ -96,7 +96,7 @@ def on_proven_root(g, values, why, weighted, loops, into=True, simple=False) -> 
     """`why`, what a rule that trusts a solver's eigenvalue says of a vector, where the proven bounds bear that eigenvalue out; else
     what they say by themselves (runner/perron.py). Weights that lie far apart round a cycle are where a solver is off, and a right
     vector was called wrong. What the rule says of the size or the length of the answer holds either way."""
-    if why and not why.startswith("no eigenvector"):
+    if why and not why.startswith(("leaves ", "belongs to another eigenvalue: ", "no eigenvector")):
         return why
     import numpy as np
 

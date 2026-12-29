@@ -1311,9 +1311,10 @@ runner/adapters/replay.py	the file	6108fac7e310
 runner/adapters/stub_fault.py	the file	cc5ad19b8598
 runner/adapters/stub_random.py	the file	407470cdba92
 runner/again.py	AGAIN	823c673e07e3
+runner/again.py	Merges.__getattr__()	bbef3aa53dbd
 runner/again.py	Merges.__init__()	5e86aad20a10
 runner/again.py	Merges.best()	f5258a95bc68
-runner/again.py	Merges.merged()	233d38c8308a
+runner/again.py	Merges.merged()	f5974385800c
 runner/again.py	NAN	b24be9dfea7f
 runner/again.py	Paths.__init__()	cb46ea5777e9
 runner/again.py	Paths.counts()	ee12406b9d62
@@ -1804,6 +1805,7 @@ runner/in_words.py	_Search.total()	b1cab95f1c0d
 runner/in_words.py	_arcs()	f5f6347dd60a
 runner/in_words.py	_chain()	d955e1d969f7
 runner/in_words.py	_group_networkx()	2b8c04e44177
+runner/in_words.py	_named()	a59c413e8751
 runner/in_words.py	_of_a_run()	7c8b3f043a67
 runner/in_words.py	_parts()	5689f3592ac2
 runner/in_words.py	_paths_networkit()	d303d6e60a85
@@ -1818,11 +1820,11 @@ runner/in_words.py	eigenvector_centralization_igraph()	d2d4d092afcf
 runner/in_words.py	folded()	4f6f6e33e171
 runner/in_words.py	folded_ei()	073a40192676
 runner/in_words.py	folded_table()	050ae6e2d91e
-runner/in_words.py	greedy_igraph()	47262863999e
-runner/in_words.py	greedy_networkx()	b424342e7f8c
+runner/in_words.py	greedy_igraph()	d839c52717c1
+runner/in_words.py	greedy_networkx()	237258f65277
 runner/in_words.py	information_sna()	3cb9008d7be7
 runner/in_words.py	krackhardt_sna()	233095cc9400
-runner/in_words.py	leading_eigenvector()	4b043884613e
+runner/in_words.py	leading_eigenvector()	33686ba4cadc
 runner/in_words.py	one_a_pair()	b6d760ebdcae
 runner/in_words.py	passed()	4277433d2a92
 runner/in_words.py	power_iterate()	43608c3b86b3
@@ -3101,7 +3103,7 @@ runner/words.py	_FIT	0b574ee91ceb
 runner/words.py	_verdict()	9722cfd58a3d
 runner/words.py	coloured()	7d993193a8e2
 runner/words.py	judged()	cdce4afbbcbe
-runner/words.py	on_proven_root()	f60c994a5d32
+runner/words.py	on_proven_root()	337f173f4bf3
 runner/words.py	the lines outside every function	c808c125b34a
 runner/words.py	told()	d32f4ee92775
 runner/words.py	verdict()	bea4edd1721d

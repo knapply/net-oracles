@@ -10,7 +10,9 @@ None is no pass: the pair stays declared in words alone and is counted so.
 Each rule is written from the tool's documentation and the published method, or fitted to the tool's output.
 runner/tests/test_in_words.py holds each to answers that the tools gave and to wrong ones.
 """
+import array
 import functools
+import hashlib
 import heapq
 import itertools
 import math
@@ -165,8 +167,11 @@ def leading_eigenvector(weighted, loops, scale, into=True, simple=False, step=0.
             loose = p * allowed / top * max(1.0, big / top) ** (p - 1)
             if p > 1 and loose <= 1e-3 and np.linalg.norm(back - x) <= 2 * loose:
                 return ""
-        if off > 100 * max(allowed, near if h > 1 else 0) or abs(value - top) > 100 * near and off <= allowed:
-            return f"no eigenvector of the largest eigenvalue {float(top)!r}: beside {value!r} it leaves {off:.2g}"
+        bound = max(allowed, near if h > 1 else 0)
+        if off > 100 * bound:
+            return f"leaves {off / bound:.2g} times the bound: {off:.2g} beside its own value {value!r}, where the largest eigenvalue is {float(top)!r}"
+        if abs(value - top) > 100 * near and off <= allowed:
+            return f"belongs to another eigenvalue: {value!r}, where the largest is {float(top)!r}"
         return None
     return rule
 
@@ -718,6 +723,12 @@ def passed(search, one, output="nodes", raw=1):
 
 # ------------------------------------------------------------------ greedy mergers
 
+def _named(lab) -> bytes:
+    """A name of 16 bytes for the groups, to know them again: the lists themselves, one of all nodes for each of up to millions of mergers, fill
+    the memory."""
+    return hashlib.blake2b(array.array("q", lab).tobytes(), digest_size=16).digest()
+
+
 def greedy_networkx(g, v):
     """The groups are those of a run of the same mergers, ties broken in any way, that stops before the first one that lowers the
     modularity; one that leaves it as it is may be made or not."""
@@ -727,7 +738,7 @@ def greedy_networkx(g, v):
     if ends is None or not g.edges:
         return None
     goal, left = [min(i for i, y in enumerate(v) if y == x) for x in v], again.STATES
-    open_, seen = [Merges(g, ends)], set()
+    open_, seen = [Merges(g, ends)], set()              # of `open_` the last is next: what lies below the `left` + 2 last ones is never reached
     while open_:
         now = open_.pop()
         most, pairs = now.best()
@@ -739,9 +750,10 @@ def greedy_networkx(g, v):
         if left < 0:
             return None
         for x, y in pairs if pairs and most >= 0 else ():
-            if goal[x] == goal[y] and (new := now.merged(x, y, most)).lab not in seen:
-                seen.add(new.lab)
+            if goal[x] == goal[y] and (name := _named((new := now.merged(x, y, most)).lab)) not in seen:
+                seen.add(name)
                 open_.append(new)
+        del open_[:-(left + 2)]
     return "the groups are of no run of the best mergers"
 
 
@@ -755,11 +767,16 @@ def greedy_igraph(weighted):
         """Whether some run reports `goal`; None where the runs are too many. `any_pair`: each merger joins any two tied groups."""
         left = again.STATES
         start = Merges(g, ends)
-        # a state: the groups, the largest modularity, whether it is this level's, and that of the level before
-        open_, seen = {0: [(start, start.q, True, None)]}, set()
+        group = list(range(g.n))                        # the parts of the network: where each is one group a run is over
+        for a, b, _w in ends:
+            if group[a] != group[b]:
+                group = [group[a] if c == group[b] else c for c in group]
+        last = len(set(group))
+        # a state: the groups, the largest modularity, whether it is this level's, that of the level before, and how many groups
+        open_, seen = {0: [(start, start.q, True, None, g.n)]}, set()
         while open_:
             many = min(open_)
-            now, top, here, before = open_[many].pop()
+            now, top, here, before, size = open_[many].pop()
             if not open_[many]:
                 del open_[many]
             most, pairs = now.best()
@@ -774,10 +791,21 @@ def greedy_igraph(weighted):
                 return None
             for k, (x, y) in enumerate(pairs):
                 new = now.merged(x, y, now.two_m * now.tie[x][y] - now.k[x] * now.k[y] if any_pair else most)
-                state = (new, max(top, new.q), new.q > top, now.q)
-                if (name := (new.lab, *state[1:])) not in seen:
+                state = (new, max(top, new.q), new.q > top, now.q, size - 1)
+                if (name := (_named(new.lab), *state[1:])) not in seen:
                     seen.add(name)
                     open_.setdefault(many + (k > 0), []).append(state)
+            # a state is taken up after those above it, each of which costs one of `left` if its run is not over: with more of them than
+            # that it never is, and goes
+            above = 0
+            for level in sorted(open_) if sum(map(len, open_.values())) > left + 1 else ():
+                kept = []
+                while open_[level] and above <= left + 1:
+                    kept.append(open_[level].pop())
+                    above += kept[-1][-1] > last
+                open_[level] = kept[::-1]
+                if not kept:
+                    del open_[level]
         return False
 
     def rule(g, v):
