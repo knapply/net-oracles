@@ -1693,7 +1693,7 @@ def raw_outcome(special, ours, ref, tol, other=None, spread=None):
         return partial_outcome(ours, ref, tol)
     if special in ("ge", "le"):
         out = ordered_outcome(special, ours, ref, tol, other)
-        if special == "le" and spread and out[0] == Outcome.mismatch_value and len(ref) == 1:
+        if special == "le" and spread and out[0] == Outcome.mismatch_value and len(ref) == 1 and spreadmod.holds(spread, ref[0]):
             most = spreadmod.bound(spread)
             again = ordered_outcome(special, ours, [max(ref[0], most)], tol, other)
             return again if again[0] == Outcome.match else (

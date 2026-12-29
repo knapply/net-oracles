@@ -15,8 +15,8 @@ comparison sees, a partition that differs only in its sha256, a golden for an in
 refused, a size_limited row over its budget cap, a sized plan change refused in gate mode, the
 sized canary, sized rows under both mutations, one library behind a cell, and a tampered asset refused); the plants N* of what
 the candidate is handed (a path that leads to no golden; a lookup table failing on an input with its
-nodes renamed); and the single-alarm plants J*, L*, Z* (runner/selftest_alarms.py: each check of the
-judge, the load proof, the layers and the sized summaries seen by itself). Each plant must yield
+nodes renamed); and the single-alarm plants J*, L*, Z*, D* (runner/selftest_alarms.py: each check of the
+judge, the load proof, the layers, the sized summaries and the rules for answers from draws seen by itself). Each plant must yield
 its EXACT status and outcome; any other result fails. Output: one line per
 plant and "plants N, flagged N". A full run must yield exactly the ids of PLANTS, each once:
 `python -m runner selftest --count` prints their number, which the workflows expect in that line.
@@ -175,6 +175,8 @@ PLANTS = (
     "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
     "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
     "ZGL", "ZGP", "ZGH", "ZGC", "ZGN", "ZGS", "ZUR",
+    "DWH", "DWO", "DWF", "DWS", "DWX", "DWE", "DWR", "DLO", "DLT", "DLI", "DLN", "DMH", "DMO", "DML", "DMN",
+    "DSH", "DSO", "DSI", "DSX", "DSU", "DSE", "DSB", "DEH", "DEO", "DEU", "DEF",
 )
 
 
@@ -1324,7 +1326,7 @@ def part_alarms(res, only):
     """The single-alarm plants (runner/selftest_alarms.py)."""
     from runner import selftest_alarms as al
     for prefix, parts in (("J", (al.judge_plants, al.flat_plants, al.verdict_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
-                          ("Z", (al.summary_plants,))):
+                          ("Z", (al.summary_plants,)), ("D", (al.draws_plants,))):
         if only is None or any(p.startswith(prefix) for p in only):
             for fn in parts:
                 for pid, expect, got, note, ok in fn():
