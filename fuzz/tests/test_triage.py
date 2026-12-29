@@ -2039,6 +2039,25 @@ class Silence(unittest.TestCase):
             for tags, want in ({"twomode", "edgeless", "one_node"}, True), ({"twomode"}, False), ({"onemode", "edgeless"}, False):
                 self.assertEqual(triage.listed(stops, "twomode_networkx_oracle.py", said, tags, 1, "project_first"), want, (said, tags))
 
+    def test_the_dense_networks_of_seed_20261229000(self):
+        """101 nodes with 4,094 ties, 82 with 6,642: known from 4,000, 6,600 and 2,501 ties on. The plants: a tie fewer, another entry, another reason."""
+        stops, silent = triage.load_silences(triage.KNOWN)
+        memory = "  could not allocate memory (0 Mb) in C function 'R_AllocStringBuffer' | Calls: run_oracle ... deparse | Execution halted"
+        cycles = "refused: more than 2500 edges: too many cycles of at most 4 nodes to list"
+        for script, tail, n, entry, least, others in (
+                ("combinatorial_definition_oracle.py", "time limit", 101, "max_weight_clique", 4000, ["max_weight_matching"]),
+                ("subgroups_networkx_oracle.py", "time limit", 101, "max_cliques", 4000, ["ego_density"]),
+                ("r_subgroups.R", memory, 101, "max_cliques", 4000, ["ego_density"]),
+                ("networkit_oracle.py", "refused: MemoryError", 101, "max_cliques", 4000, []),
+                ("rem_definition_oracle.py", "time limit", 82, "-", 6600, []),
+                ("r_rem.R", "refused: std::bad_alloc", 82, "rem_cyclic", 6600, []),
+                ("cycles_pyigraph_oracle.py", cycles, 82, "cyc_simple_bound4", 2501, [])):
+            says = lambda m, e=entry, t=tail: triage.listed(stops, script, t, {"onemode"}, n, e, m)       # noqa: B023, E731
+            self.assertEqual([says(least), says(least - 1)], [True, False], script)
+            self.assertFalse(says(least, t="TypeError: no such thing"), script)
+            for e in others:
+                self.assertFalse(says(least, e), (script, e))
+
     def test_a_value_left_out_for_its_size(self):
         self.assertEqual(self.judge(self.V, self.RAN, too_large=["networkx/h/e.csv"])[0],
                          {("networkx", "h"): ("too large", "known")})
