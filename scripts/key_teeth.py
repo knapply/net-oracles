@@ -22,7 +22,8 @@ grossly wrong one, and asks fuzz/triage.py. No plant may be `known` through the 
     far, out           the far end of the measure's range; a value outside it (harness/value_ranges.tsv)
     half, tenth_less, percent_less   every number 0.5, 0.9 or 0.99 of itself (small_plants)
     nan_one, inf_one, neg_inf_one, inf_turned, inf_gone, mean, scaled, millionth, percent_one, exchanged   an error easily
-                       made (small_plants): one NaN; one infinity, or one infinity turned or gone; every number the mean of all, n / (n - 1) times itself, or 1e-6 of itself more; one number 1% more; two exchanged
+                       made (small_plants): one NaN; one infinity, or one infinity turned or gone; every number the
+                       mean of all, n / (n - 1) times itself, or 1e-6 of itself more; one number 1% more; two exchanged
     one, alone, drop, bogus   a partition into one group or into single nodes; a list one item short, or with a made-up one
 
 each with every side of the entry present and with the pair alone (nobody to ask). Where a key's tag is its
@@ -209,7 +210,8 @@ def small_plants(v: list, mode: str) -> list[tuple[str, list]]:
     """(name, a value wrong by a mistake that is easily made and hard to see) for a side's value `v`: every number
     n / (n - 1) times itself, n its length (another normalization), or 1e-6 of itself larger (single precision, an
     iteration stopped early), or half, 0.9 and 0.99 of itself (a scale that a bound from above lets through); the first number other than 0 1% larger; one NaN; the first two unequal numbers
-    exchanged; an infinity for the first number, or a number or the other infinity for the first infinity; every number the mean of all. The numbers of a row that is a tuple count one by one."""
+    exchanged; an infinity for the first number, or a number or the other infinity for the first infinity; every number the mean
+    of all. The numbers of a row that is a tuple count one by one."""
     if mode not in ("values", "sorted", "ge", "le"):
         return []
     x = triage.flat(v)
