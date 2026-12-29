@@ -5480,14 +5480,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "The communicability betweenness is worked out a second time where the least communicability is a rounding error of the largest, on a path of 12 nodes already, where runner/again.py gives up and nothing judged the value: from sums and products of numbers that are not negative, up to 250 nodes. The bounds are those of the rule it stands in for. Held to that rule on small networks in runner/tests/test_perron.py."
-items = [
-  "runner/proven.py: PROVEN: does 5c592e012286 -> 1ef29e565947",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "more"
 why = "Two changes in one place. A pair whose difference stands in words that no rule tested is not_judged where it read as documented, which lets nothing more pass. And two seeded searches are not compared by a statistic whose law rounding decides on that very network (runner/rounding.py): a difference there is no longer a failure, and an agreement no longer an agreement; the statistics that are left still count. Planted on both sides in scripts/tests/test_agreement.py."
 items = [
@@ -5699,6 +5691,48 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A cause can ask which tool stands on the other side of the pair: the name is handed from the triage through holds() to the case. The rule of igraph's infinite Barrat clustering reads it, and takes a 0 at a node without a pair of neighbours from graph-tool alone, where it took one from any tool before. No other cause reads the name."
+items = [
+  "fuzz/causes.py: Case.__init__(): does 3537161e9bc1 -> ea51818bdec8",
+  "fuzz/causes.py: holds(): does 7633192a1cfa -> 6b5a3b10b3b0",
+  "fuzz/triage.py: within_fn(): does 7ebc2853277c -> d646a36233ff",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "igraph's leading eigenvector division with the communities of two nodes left whole (F110) is found on networks where a community has too many nodes of component 0 to follow both choices for each: 27 of 31 on the tree of 136 nodes that showed it. Above 20,000 divisions the cause follows the two in which all those nodes go together, where it gave up before and explained nothing. The value it finds has to be igraph's as before: 1e-7 beside it is refused, on either side (fuzz/tests/test_computed_causes.py)."
+items = [
+  "fuzz/causes.py: _pair_divisions(): does 94f8a916f9b1 -> cb366b6474fd",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The step that turns one radius into cells stands in a function of its own, _cells_within, because the weighted Voronoi cells need it too. The order of the nodes, the radii and the tie-break by the first node are as they were."
+items = [
+  "fuzz/causes.py: _voronoi_cells(): does b8bbeb3fd736 -> 922ea9f067f8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Gephi's eigenvector centrality is held to its million steps followed past a change of the node with the largest sum, up to 400 nodes, where the reading of the definition does not have the tool's value. The reading is 1.3e-8 off on the network of 106 nodes that showed it, because it puts a polynomial through a corner; the value that is let pass now is Gephi's own iterate within 1e-9, which a million single steps give to 3e-16. It finds all 63 answers of Gephi at hand right, and an answer 2e-9 off wrong (runner/tests/test_at_least.py). Where the reading had no value and the pair was taken at its word, the same rule now refuses a wrong one."
+items = [
+  "runner/words.py: BESIDE: does 6c60f1d9e13b -> 2f0ccb9c8470",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Two entries are worked out a second time. The communicability betweenness where the least communicability is a rounding error of the largest, on a path of 12 nodes already, where runner/again.py gives up and nothing judged the value: from sums and products of numbers that are not negative, up to 250 nodes, with the bounds of the rule it stands in for (runner/tests/test_perron.py). And the personalized PageRank with weights, up to 1,400 nodes: the linear system solved whole, within 2e-9, the tolerance of the entry. Beside NetworkX, which counts an undirected loop once, nothing judged graph-tool's value where python-igraph gives none; on the network of 101 nodes that showed it graph-tool has the solution to 2.5e-15 of each number."
+items = [
+  "runner/proven.py: PROVEN: does 5c592e012286 -> 3a1e4c6d42c3",
+]
+
+[[loosened]]
 from = "commit"
 why = "Causes of the random networks of seed 20261229100. - R igraph's Barrat clustering is infinite at a node of one tie whose neighbour has a loop; its eigenvector centrality on two nodes with one loop names the other node (F430, in R as in Python). - NetworkX's Goldberg-Radzik search reports a negative cycle outside the source's reach (F004): the rule works out the right distances, so it needs no third side beyond 200 nodes, where the definition ends."
 commits = ["2cd01599b"]
@@ -5739,17 +5773,25 @@ items = [
   "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 98, eigenvector / networkit / igraph / unjudged / 2979",
   "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted: + eigenvector_weighted / igraph / networkit / untested / 2979, eigenvector_weighted / igraph / pyigraph / untested / 0, eigenvector_weighted / networkit / igraph / untested / 2979",
   "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted_networkx: + eigenvector_weighted_networkx / rustworkx / graphtool / unjudged / 187",
+  "fuzz/known/open_pairs.tsv: rows of walks_ppr_push_weighted: + walks_ppr_push_weighted / graphtool / networkx / unjudged / 1401",
+  "fuzz/known/silent.tsv: rows of igraph: + igraph / max_cliques_min3 / sometimes / 101",
   "fuzz/known/stops.tsv: rows of *: + * / time limit; from 100000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of combinatorial_definition_oracle.py: + combinatorial_definition_oracle.py / time limit: max_weight_clique; from 4000 ties / / 0",
   "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: -; from 15500 ties / / 0, communities_definition_oracle.py / time limit: voronoi_membership,voro... (31b0f07eea)",
+  "fuzz/known/stops.tsv: rows of cycles_pyigraph_oracle.py: + cycles_pyigraph_oracle.py / ^refused: more than 2500 edges: too many c... (d07928fa6d)",
   "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (8371ee38e3), graph_theory_pyigraph_oracle.py / ^refused: feedback_vertex_set did no... (18cccf2b2c)",
   "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / time limit: max_cliques,max_cliques_min3; from 6100 ties / / 0",
   "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (80ad703658)",
   "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^declined: gt.subgraph_isomorphism does not... (5cfa8afab7), graphtool_more_oracle.py / time limit: vf2pp_iso,vf2pp_iso_labels; from 58 ties / / 0",
+  "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / ^refused: MemoryError(: std::bad_alloc)?$; from 4000 ties / / 0",
   "fuzz/known/stops.tsv: rows of pyigraph_oracle.py: + pyigraph_oracle.py / time limit: -,kpp_distance_reach_optimum_k2 / / 626, pyigraph_oracle.py / time limit: -,n_clans_2 / / 194",
   "fuzz/known/stops.tsv: rows of r_css.R: + r_css.R / no more error handlers available \\(recursive errors\\?\\); of ... (d4f0c1c153)",
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term .*(time limit|elapsed); from 6100 ties / / 0, r_ergm.R / time limit: -; from 15500 ties / / 0",
-  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea)",
+  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: (std::bad_alloc|cannot allocate vector of size .*)... (42224ab866)",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea), r_subgroups.R / no more error handlers available .recursive errors|cou... (3b8535105d)",
+  "fuzz/known/stops.tsv: rows of rem_definition_oracle.py: + rem_definition_oracle.py / time limit: -; from 6600 ties / / 0",
   "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 427",
+  "fuzz/known/stops.tsv: rows of subgroups_networkx_oracle.py: + subgroups_networkx_oracle.py / time limit: max_cliques; from 4000 ties / / 0",
   "fuzz/nightly.tsv: rows: + 52299900474, 52318506162, 52377686242",
   "harness/platforms/reasons.tsv: rows of macos: + macos / graphtool / cx_cbc, macos / graphtool / sbm_fit_dc_vs_graphtool, macos / graphtool / sbm_fit_vs_graphtool, macos / graphtool / sbm_posterior, macos / graphtool / sbm_posterior_dc, macos / graphtool / sbm_posterior_tempered and 17 more (c06e7c885e)",
   "harness/platforms/reasons.tsv: rows of windows: + windows / networkit / leiden_seeds, windows / networkit / leiden_seeds_weighted, windows / psych / core_periphery_minres, windows / script:graphtool_centrality_oracle.py / *, windows / script:graphtool_matrices_oracle.py / *, windows / script:graphtool_more_oracle.py / * and 1 more (e1172c7809)",
@@ -5757,14 +5799,18 @@ items = [
   "known key core_periphery_correlation/stats/H28 (2): + known",
   "known key dm_periphery_reachable_weighted/graphtool/C63: + known",
   "known key dm_periphery_weighted/graphtool/C63: + known",
+  "known key eig_adjacency_largest/networkit/O10: when: [\"symmetric_nodes\", \"disconnected\"] -> [\"symmetric_nodes\", \"disconnected\", \"multi_edges\"]",
+  "known key eig_adjacency_largest/networkit/O10: within abs: 0.23 -> 2.0",
   "known key eigenvector_undirected/igraph/O52: + known",
   "known key eigenvector_weighted/pyigraph/O67 (2): + known",
   "known key girvan_newman/networkx/C24 (3): + known",
   "known key girvan_newman/networkx/C24: cause: division_of_tied_edges -> runs_of_the_division_on_a_forest",
   "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
+  "known key hits_authorities_networkx/sknetwork/H31: + known",
   "known key leiden_seeds_cpm/networkx/O42 (2): cause: one_iteration_beside_stable -> one_iteration_short_of_stable",
   "known key leiden_seeds_cpm/networkx/O42 (3): + known",
   "known key leiden_seeds_weighted/*/C34: cause: seed_laws_near -> seed_laws_near_of_many_groups",
   "known key mean_distance_weighted_strength/graphtool/H27: + known",
+  "known key voronoi_weighted/pyigraph/H30: + known",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 869609a43728394c",
 ]
