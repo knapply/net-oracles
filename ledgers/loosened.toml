@@ -5607,7 +5607,6 @@ lets_pass = "more"
 why = "A side of a one-sided row that is one draw of a seeded search is no bound within 1e-9: Infomap built for macOS, which draws other numbers from the same seed, failed in 16 of 21 cells, all inside the range of 200 draws on Linux. The bound is what 200 independent draws of the same call reach (runner/catalog/search_spread.tsv), and as far beyond the worst as that lies from the median; 3 of 4,000 fresh draws lay beyond the worst and none beyond the bound. It lets pass a search somewhat worse than the tool's own; one group, single nodes and a greedy search cut short still fail (runner/tests/test_spread.py), and an exact side still decides to 1e-9. A stated length is not held to a partition, for these entries return none: as before, one too short is seen only beside an exact side. In the same functions: a mean quality above another tool's window passes up to the proven optimum of the network (louvain_quality); a mean stated too high, up to that optimum, passes with it, and none where no optimum is proven. And where an exact side stands in the cell, a candidate that declares its draws is held beside another finite sample to the noise of both and not to the entry's 0.03: this lets pass a share up to 0.07 from graph-tool's 4,000 draws at 4,000 of its own, and up to 0.09 at 2,000 (sbm_posterior), which the exact side, at 0.03 and by the joint test, still refuses."
 items = [
   "runner/verify.py: build(): does 84048c6f3975 -> 68ed92330b52",
-  "runner/verify.py: raw_outcome(): does 67320922e4b0 -> 0b90f93cacd5",
   "runner/verify.py: row_raw(): does 4225547e4c3a -> 43a07a5c0de1",
 ]
 
@@ -5697,6 +5696,22 @@ lets_pass = "more"
 why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, each division found still checked exactly; where more than 100 rows are asked for, up to 1 seed in 50 of a side may have one not come upon (2 rows of 133 there, a seed each), if some division has it. test_rows_the_search_did_not_come_upon holds 5 of 200, and any on 90 rows, to fail."
 items = [
   "fuzz/causes.py: _stable_rows(): does 67842b0dcb7f -> c519996e00d8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An overlay row is refused where it is held less strictly than the manifest holds the output it reads in four more ways: a one-sided row without the manifest's other side, or with a wider one; a row without the manifest's `scaled`, whose absolute tolerance then keeps its size on light weights; and a row that names an optimum, an object or a uniqueness of its own (`most`, `object`, `uniqueness`), which let an answer pass that the comparison refuses. Nothing that was refused is accepted. Each is a plant of the self-check (OR8, OR9, ORL, ORW, ORS)."
+items = [
+  "runner/references.py: overlay_problem(): does 1236677292bb -> f4a44eef8737",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Against the base, where a one-sided row had one draw of a seeded search for its bound: the bound is now what 200 independent draws of the same call reach, and as far beyond the worst as that lies from the median (runner/spread.py says why, with its measured rate of false alarms). That lets pass a search somewhat worse than the tool's own; an exact side still decides to 1e-9. It is narrower than when it was first written: a line of the table whose draws do not hold the reference's own value widens nothing, so a line of another network, call or release cannot. Plants DWH to DWR of the self-check hold it, each by a mutation."
+items = [
+  "runner/verify.py: raw_outcome(): does 67320922e4b0 -> d4350d6dc066",
 ]
 
 [[loosened]]

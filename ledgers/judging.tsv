@@ -2613,7 +2613,7 @@ runner/references.py	mode_values()	1b03deb8958f
 runner/references.py	one_source()	13f73ff4b200
 runner/references.py	open_pack()	56b0cad1935c
 runner/references.py	oracle_version()	360e506070ad
-runner/references.py	overlay_problem()	1236677292bb
+runner/references.py	overlay_problem()	f4a44eef8737
 runner/references.py	pack_meta()	bfe17a468c94
 runner/references.py	parse_golden()	d575b4fd216b
 runner/references.py	parse_golden_text()	3e13217b6f8c
@@ -2824,7 +2824,8 @@ runner/sized.py	unflatten()	1a35418c83f4
 runner/sized.py	whole()	a1bb10d2dda1
 runner/spread.py	TABLE	e67cb1213266
 runner/spread.py	bound()	a1036e596447
-runner/spread.py	load()	b26db80a4cee
+runner/spread.py	holds()	74dbd7b009ac
+runner/spread.py	load()	a3ffe3a74085
 runner/standing.py	_anneal()	2fee2369b762
 runner/standing.py	_at_least()	c0626197539c
 runner/standing.py	_beats_idle()	9c2ac240a406
@@ -3064,7 +3065,7 @@ runner/verify.py	plan_ids()	3499fe43c32d
 runner/verify.py	plan_shape()	a91550e1cff7
 runner/verify.py	pool_problems()	e9ba6dbb7bca
 runner/verify.py	raw_or_vector()	393ab7876efe
-runner/verify.py	raw_outcome()	0b90f93cacd5
+runner/verify.py	raw_outcome()	d4350d6dc066
 runner/verify.py	read_fixture()	e1d8da93332d
 runner/verify.py	records_agree()	073dcb825a6a
 runner/verify.py	reference_noise()	9ab51d7b56dd
