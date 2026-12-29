@@ -217,7 +217,7 @@ class BarratBesideALoop(unittest.TestCase):
                           ([math.inf, 7 / 6, math.inf, nan], False), ([-math.inf, 7 / 6, nan, nan], False)):
             self.assertEqual(holds(name, 4, edges, gave, [nan, nan, nan, nan]), may, gave)
         self.assertFalse(holds(name, 4, edges[::2], [nan] * 4, [nan] * 4))              # no loop: nothing to explain
-        for other, may in (([0.0] * 4, True), ([1.0, nan, nan, nan], False), ([nan, 7 / 6, nan, nan], False), ([math.inf, nan, nan, nan], False)):
+        for other, may in (([0.0] * 4, False), ([1.0, nan, nan, nan], False), ([nan, 7 / 6, nan, nan], False), ([math.inf, nan, nan, nan], False)):
             self.assertEqual(holds(name, 4, edges, [math.inf, 7 / 6, nan, nan], other), may, other)
 
     def test_the_other_side_at_a_node_with_a_pair(self):
@@ -227,9 +227,11 @@ class BarratBesideALoop(unittest.TestCase):
         case = causes.Case(4, edges, False, [], [])
         tool = [*tool_rules.barrat_igraph(case)[:3], math.inf]
         right = [(3 + 2) / (9 * 2), 1.0, 1.0, math.nan]                         # node 0: (3 + 2) / 2 for each order of 1 and 2
-        for other, may in ((right, True), ([*right[:3], 0.0], True), (tool_rules.barrat_pyigraph(case), True), (right[::-1], False),
+        for other, may in ((right, True), ([*right[:3], 0.0], False), (tool_rules.barrat_pyigraph(case), True), (right[::-1], False),
                            ([right[0], 1.0, 1.001, math.nan], False), ([0.0] * 4, False)):
             self.assertEqual(holds("barrat_infinite_beside_a_loop", 4, edges, tool, other), may, other)
+        for other, may in (([*right[:3], 0.0], True), (right, False), ([0.0] * 4, False), ([right[0], 1.0, 1.001, 0.0], False)):
+            self.assertEqual(causes.holds("barrat_infinite_beside_a_loop", 4, edges, False, tool, other, 1e-12, 1e-14, other="graphtool"), may, other)
 
 
 class LeidenLaws(unittest.TestCase):

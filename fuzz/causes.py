@@ -73,13 +73,14 @@ def per_graph(fn):
 class Case:
     """One graph and the two values of a pair on it."""
 
-    def __init__(self, n, edges, directed, t, o, rel=0.0, abs_=0.0, room=0.0):
+    def __init__(self, n, edges, directed, t, o, rel=0.0, abs_=0.0, room=0.0, other=""):
         self.n, self.directed = n, directed
         self.edges = [(int(u), int(v), float(w)) for u, v, w in edges]
         self._t = [x if isinstance(x, tuple) else (x,) for x in t]
         self._o = [x if isinstance(x, tuple) else (x,) for x in o]
         self.rel, self.abs = rel, abs_
         self.room = room        # how far the other side may lie from the right value: 0 but for a tool that keys hold to a bound
+        self.other = other      # the name of the other side, where the caller says it
         self.read, self.allowed = False, None       # what the rule looked at: the values, the rows it lets differ
 
     @property
@@ -152,10 +153,10 @@ def absent(name: str, n, edges, directed, v, rel=0.0, abs_=0.0) -> bool | None:
     return None if c.read else not r
 
 
-def holds(name: str, n, edges, directed, t, o, rel=0.0, abs_=0.0, room=0.0) -> bool:
+def holds(name: str, n, edges, directed, t, o, rel=0.0, abs_=0.0, room=0.0, other="") -> bool:
     """Whether the cause `name` holds; a value of another shape than the rule reads is not the defect's."""
     try:
-        return bool(CAUSES[name](Case(n, edges, directed, t, o, rel, abs_, room)))
+        return bool(CAUSES[name](Case(n, edges, directed, t, o, rel, abs_, room, other)))
     except (IndexError, ValueError, OverflowError):
         return False
 
@@ -3735,8 +3736,8 @@ def _named_first(c, weighted: bool, hubs: bool) -> bool:
 def barrat_infinite_beside_a_loop(c) -> bool:
     """R igraph divides by s (k - 1) at a node of one tie too: 0 over 0 is no number, and where the neighbour has a loop the sum
     above is positive, so the value is infinite. Every other value is the one the manifest declares for igraph
-    (runner/tool_rules.py barrat_igraph). The other side has Barrat's coefficient without the loops, worked out here, with graph-tool's 0
-    or no number at a node of fewer than two neighbours, or what the manifest declares for python-igraph (barrat_pyigraph)."""
+    (runner/tool_rules.py barrat_igraph). The other side has Barrat's coefficient without the loops, worked out here, no
+    number at a node of fewer than two neighbours (graph-tool: 0), or what the manifest declares for python-igraph (barrat_pyigraph)."""
     from runner import tool_rules
     if c.directed or any(w <= 0 for _u, _v, w in c.edges):
         return False
@@ -3753,7 +3754,7 @@ def barrat_infinite_beside_a_loop(c) -> bool:
     may = [math.nan if len(mine) < 2 else float(sum((a + b) / 2 for j, a in mine.items() for h, b in mine.items() if h in near[j])
                                                 / (sum(mine.values()) * (len(mine) - 1))) for mine in near]
     return any(all(c.same(x, y) for x, y in zip(want, o))
-               for want in (may, [0.0 if math.isnan(x) else x for x in may], tool_rules.barrat_pyigraph(c)))
+               for want in ([[0.0 if math.isnan(x) else x for x in may]] if c.other == "graphtool" else [may, tool_rules.barrat_pyigraph(c)]))
 
 
 @cause

@@ -3,7 +3,7 @@ fuzz/causes.py	(NUMBERINGS, NUMBERING_ROOM, MOST_LOST)	69b9a9369de4
 fuzz/causes.py	APART	8c7c2062f58e
 fuzz/causes.py	AS_GIVEN	2376e72ccc13
 fuzz/causes.py	BOTH	7b605091bb71
-fuzz/causes.py	Case.__init__()	3537161e9bc1
+fuzz/causes.py	Case.__init__()	ea51818bdec8
 fuzz/causes.py	Case.flat()	b84598b5eb90
 fuzz/causes.py	Case.nbrs()	52167b7f664a
 fuzz/causes.py	Case.o()	3a839f2e2227
@@ -240,7 +240,7 @@ fuzz/causes.py	arcs_both_ways_modularity()	7f2a0f327197
 fuzz/causes.py	arcs_both_ways_searched()	9e617ff19f73
 fuzz/causes.py	authorities_of_node_0()	e8d32af74663
 fuzz/causes.py	authority_of_node_0()	9ecc38255a4b
-fuzz/causes.py	barrat_infinite_beside_a_loop()	cdd714c5379a
+fuzz/causes.py	barrat_infinite_beside_a_loop()	bd295a30e368
 fuzz/causes.py	best_division_missed()	b03d1b656421
 fuzz/causes.py	best_level_of_another_run()	cba8b48f7a9e
 fuzz/causes.py	blocks_not_maximal()	c30fdc26fc0b
@@ -311,7 +311,7 @@ fuzz/causes.py	has_loops()	b6741f302c03
 fuzz/causes.py	heaviest_of_shifted_weights()	7db1cee2868a
 fuzz/causes.py	hits_stopped_between()	05340fbdf44d
 fuzz/causes.py	hits_stopped_between_sums()	1771e9d4bd8e
-fuzz/causes.py	holds()	7633192a1cfa
+fuzz/causes.py	holds()	6b5a3b10b3b0
 fuzz/causes.py	howard_slack()	7d0b512d038a
 fuzz/causes.py	hub_of_node_0()	515c251e92a0
 fuzz/causes.py	igraph_cancellation_both_ends()	1d0fdc76ffd3
@@ -943,7 +943,7 @@ fuzz/triage.py	unread()	13c6e9ff1877
 fuzz/triage.py	untrue()	a730abb1d4d4
 fuzz/triage.py	versions_moved()	58eaf88f1fc1
 fuzz/triage.py	wide_lines()	75cb031523e1
-fuzz/triage.py	within_fn()	7ebc2853277c
+fuzz/triage.py	within_fn()	d646a36233ff
 fuzz/triage.py	witnesses()	e02e62ce5094
 fuzz/triage.py	words_of()	41f3325d6f6b
 harness/check_manifest.py	APPLIES	14588cd59104

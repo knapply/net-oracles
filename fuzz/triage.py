@@ -1641,9 +1641,9 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         room = 0.0 if r["tool"] == ANY else other_room(r, names[1 - i], bound)
 
         def held_by(c):
-            k = (c, id(t), id(o), tol, room)
+            k = (c, id(t), id(o), tol, room, names[1 - i])
             if k not in memo:
-                memo[k] = timed(f"cause {c}", cmod.holds, c, n, edges, directed, t, o, *tol, room), t, o   # no id is reused
+                memo[k] = timed(f"cause {c}", cmod.holds, c, n, edges, directed, t, o, *tol, room, names[1 - i]), t, o   # no id is reused
             return memo[k][0]
 
         def reading_of_its_own():       # the other side is a tool with the same defect, and gives what its own key says
