@@ -37,7 +37,7 @@ fuzz/causes.py	_chordless_of_networkx()	7ae8b380f0fe
 fuzz/causes.py	_chords_unseen()	cd5061a64489
 fuzz/causes.py	_closed()	8eb2915652b5
 fuzz/causes.py	_closeness_of()	a2a368c1475a
-fuzz/causes.py	_come_upon()	aeb5d6ec86bc
+fuzz/causes.py	_come_upon()	f7fcc87fb4c0
 fuzz/causes.py	_communicability()	98801929f4a7
 fuzz/causes.py	_communicability_betweenness()	c680fca692e7
 fuzz/causes.py	_components()	8c3f54a6c8f5
@@ -182,6 +182,7 @@ fuzz/causes.py	_return_in_doubles()	a3591f2a2a03
 fuzz/causes.py	_reversals()	aa41d80f2960
 fuzz/causes.py	_rounded_stop()	daba2fc25797
 fuzz/causes.py	_rounding_of_nothing()	31dfc3e453f5
+fuzz/causes.py	_runs_on_a_forest()	023899b1bc93
 fuzz/causes.py	_samples()	6d585f7391c6
 fuzz/causes.py	_second_leads()	44355e6a548e
 fuzz/causes.py	_second_order()	638b9c9ce58e
@@ -283,7 +284,7 @@ fuzz/causes.py	degree_variance_zero()	5d8d5c5da9d6
 fuzz/causes.py	degrees_joined_without_a_mark()	568fb78e0e83
 fuzz/causes.py	derived()	6588736f0bed
 fuzz/causes.py	division_into_three()	6264e31b0bbf
-fuzz/causes.py	division_of_tied_edges()	ac8d684a2a47
+fuzz/causes.py	division_of_tied_edges()	714f45e69f6c
 fuzz/causes.py	edit_of_nothing()	c124dc72e921
 fuzz/causes.py	eigenvector_of_node_0()	8e43728d2238
 fuzz/causes.py	eigenvector_of_node_0_weighted()	b4d852685c0c
@@ -394,7 +395,7 @@ fuzz/causes.py	one_best_quality()	d5a465d128fb
 fuzz/causes.py	one_iteration_among_stable()	c73ab87d969b
 fuzz/causes.py	one_iteration_beside_stable()	f06e25b25e67
 fuzz/causes.py	one_iteration_of_leiden()	10c05c09ced3
-fuzz/causes.py	one_iteration_of_leiden_modularity()	6f8d4e2808a6
+fuzz/causes.py	one_iteration_of_leiden_modularity()	5ece40ea093a
 fuzz/causes.py	one_iteration_short_of_stable()	8638eb673304
 fuzz/causes.py	one_loop_all_cost()	ae612459c836
 fuzz/causes.py	one_loop_all_weight()	86c6963cf5e4
@@ -465,11 +466,13 @@ fuzz/causes.py	queue_not_searched_out_two_steps	9cb2beb39bf5
 fuzz/causes.py	reciprocals_in_one_sum()	056cff084864
 fuzz/causes.py	relabeling_tails()	59c15055db06
 fuzz/causes.py	relabeling_tails_of_ties()	b3bc5f12864e
+fuzz/causes.py	runs_of_the_division_on_a_forest()	1017c8f65168
 fuzz/causes.py	second_order_digits_loops_lost()	fdf418c87e81
 fuzz/causes.py	second_vector_of_a_block()	9340a66cd93c
 fuzz/causes.py	second_vector_of_a_block_weighted()	940854d5be9d
 fuzz/causes.py	second_vector_without_a_cycle_weighted()	a2a73257ccfc
-fuzz/causes.py	seed_laws_near()	858ba2f8d0e2
+fuzz/causes.py	seed_laws_near()	2c8b61b1b5c7
+fuzz/causes.py	seed_laws_near_of_many_groups()	47b2d01430b0
 fuzz/causes.py	shifted_weight_digits()	2aaa4e580503
 fuzz/causes.py	small_eigenvalue_left_whole_weighted()	e0e898c4ac4f
 fuzz/causes.py	smallest_tie_digits()	ac90de55b06a
@@ -696,7 +699,7 @@ fuzz/leiden_runs.py	networkx_rows()	f35a855d8b1f
 fuzz/leiden_runs.py	on_a_path()	daede181ef96
 fuzz/leiden_runs.py	quality()	01c4a6055b36
 fuzz/leiden_runs.py	stable_span()	ed18cf17d8eb
-fuzz/leiden_runs.py	unseen()	54bba254a957
+fuzz/leiden_runs.py	unseen()	757232ff9df1
 fuzz/not_reached.py	(BEGIN, END)	926cb064ae2b
 fuzz/not_reached.py	DIRECTIONS	83998be92bfc
 fuzz/not_reached.py	HERE	bf4a0309f6d5
@@ -2581,6 +2584,8 @@ runner/references.py	MARKER_CELLS	78c1fbead2c7
 runner/references.py	MODES	ff966d05ccf6
 runner/references.py	ONE_SOURCE_LIST	0873603f9c68
 runner/references.py	OVERLAY_AREA	1f3010d66c94
+runner/references.py	OVERLAY_BLOCK	6725d719cf13
+runner/references.py	OVERLAY_ENTRY	1bb4ec0c8303
 runner/references.py	OWN_FORM	77258a67cb05
 runner/references.py	TRIVIAL_LIST	266b13006149
 runner/references.py	UNCHECKED	9faf5794764a
@@ -2613,7 +2618,7 @@ runner/references.py	mode_values()	1b03deb8958f
 runner/references.py	one_source()	13f73ff4b200
 runner/references.py	open_pack()	56b0cad1935c
 runner/references.py	oracle_version()	360e506070ad
-runner/references.py	overlay_problem()	1236677292bb
+runner/references.py	overlay_problem()	ab02b24929f0
 runner/references.py	pack_meta()	bfe17a468c94
 runner/references.py	parse_golden()	d575b4fd216b
 runner/references.py	parse_golden_text()	3e13217b6f8c
@@ -2824,7 +2829,8 @@ runner/sized.py	unflatten()	1a35418c83f4
 runner/sized.py	whole()	a1bb10d2dda1
 runner/spread.py	TABLE	e67cb1213266
 runner/spread.py	bound()	a1036e596447
-runner/spread.py	load()	b26db80a4cee
+runner/spread.py	holds()	74dbd7b009ac
+runner/spread.py	load()	a3ffe3a74085
 runner/standing.py	_anneal()	2fee2369b762
 runner/standing.py	_at_least()	c0626197539c
 runner/standing.py	_beats_idle()	9c2ac240a406
@@ -3064,7 +3070,7 @@ runner/verify.py	plan_ids()	3499fe43c32d
 runner/verify.py	plan_shape()	a91550e1cff7
 runner/verify.py	pool_problems()	e9ba6dbb7bca
 runner/verify.py	raw_or_vector()	393ab7876efe
-runner/verify.py	raw_outcome()	0b90f93cacd5
+runner/verify.py	raw_outcome()	d4350d6dc066
 runner/verify.py	read_fixture()	e1d8da93332d
 runner/verify.py	records_agree()	073dcb825a6a
 runner/verify.py	reference_noise()	9ab51d7b56dd

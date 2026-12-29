@@ -94,10 +94,22 @@ class Spread(unittest.TestCase):
         self.assertEqual(verify.row_raw(meta, [x - 0.01], [x], LE)[0], Outcome.mismatch_value)
         self.assertEqual(verify.row_raw(meta, [x + 0.01], [x], LE)[0], Outcome.mismatch_value)
 
+    def test_a_line_that_does_not_hold_the_reference_widens_nothing(self):
+        """A line of another network, or one drawn for a search of the most, in the place of a cell's own."""
+        cell = "infomap_native", "infomap", "gnp_und_sparse"
+        x, other = value(*cell)[0], TABLE["infomap_native", "infomap", "real_weights_und"]
+        down = {"draws": 200, "best": 9.0, "median": 8.0, "worst": 1.0}
+        for r in (other, down):
+            self.assertFalse(spread.holds(r, x))
+            meta = {"special": "le", "mode": "values", "other_side": {"abs": 0.0, "rel": 1.0}, "spread": r}
+            self.assertEqual(verify.row_raw(meta, [x], [x], LE)[0], Outcome.match)
+            self.assertEqual(verify.row_raw(meta, [x + 1e-6], [x], LE)[0], Outcome.mismatch_value)
+
     def test_a_line_that_cannot_be_one_is_refused(self):
         import tempfile
         good = "e\to\tn\t200\t1.0\t2.0\t3.0\n"
-        for bad in ("e\to\tn\t200\t1.0\t4.0\t3.0\n", good + good, "e\to\tn\t200\t1.0\t2.0\n"):
+        for bad in ("e\to\tn\t200\t1.0\t4.0\t3.0\n", good + good, "e\to\tn\t200\t1.0\t2.0\n", good.replace("200", "199"),
+                    good.replace("3.0", "inf"), good.replace("1.0", "-inf"), good.replace("2.0", "nan")):
             with tempfile.NamedTemporaryFile("w", suffix=".tsv", delete=False) as f:
                 f.write(bad)
             with self.assertRaises(ValueError):

@@ -5607,7 +5607,6 @@ lets_pass = "more"
 why = "A side of a one-sided row that is one draw of a seeded search is no bound within 1e-9: Infomap built for macOS, which draws other numbers from the same seed, failed in 16 of 21 cells, all inside the range of 200 draws on Linux. The bound is what 200 independent draws of the same call reach (runner/catalog/search_spread.tsv), and as far beyond the worst as that lies from the median; 3 of 4,000 fresh draws lay beyond the worst and none beyond the bound. It lets pass a search somewhat worse than the tool's own; one group, single nodes and a greedy search cut short still fail (runner/tests/test_spread.py), and an exact side still decides to 1e-9. A stated length is not held to a partition, for these entries return none: as before, one too short is seen only beside an exact side. In the same functions: a mean quality above another tool's window passes up to the proven optimum of the network (louvain_quality); a mean stated too high, up to that optimum, passes with it, and none where no optimum is proven. And where an exact side stands in the cell, a candidate that declares its draws is held beside another finite sample to the noise of both and not to the entry's 0.03: this lets pass a share up to 0.07 from graph-tool's 4,000 draws at 4,000 of its own, and up to 0.09 at 2,000 (sbm_posterior), which the exact side, at 0.03 and by the joint test, still refuses."
 items = [
   "runner/verify.py: build(): does 84048c6f3975 -> 68ed92330b52",
-  "runner/verify.py: raw_outcome(): does 67320922e4b0 -> 0b90f93cacd5",
   "runner/verify.py: row_raw(): does 4225547e4c3a -> 43a07a5c0de1",
 ]
 
@@ -5653,14 +5652,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, each division found still checked exactly; where more than 100 rows are asked for, up to 1 seed in 50 of a side may have one not come upon (2 rows of 133 there, a seed each), if some division has it. test_rows_the_search_did_not_come_upon holds 5 of 200, and any on 90 rows, to fail."
-items = [
-  "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 54bba254a957",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "The body is as it was. It is marked as a rule that works out the other side's value too, which it always did (exact distances from node 0), so that graph-tool beside NetworkX is explained beyond 200 nodes, where the definition ends."
 items = [
@@ -5669,34 +5660,42 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "On more than 400 nodes no search comes upon every stable division (each of 200 seeds has a row of its own on 2,979 nodes). NetworkX's 200 rows are still held to its one iteration seed by seed; the other side's are held to lie above them rank by rank and to be a value some division has. test_one_iteration_on_a_large_network plants a row that no division has, one below the tool's, other seeds and the two sides exchanged."
-items = [
-  "fuzz/causes.py: one_iteration_of_leiden_modularity(): does e130a88a5e7f -> 6f8d4e2808a6",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Three groups apart was measured on small networks. Where the modularities at equal ranks are at most 0.0001 apart, 3 groups for 1,000 nodes are let pass: 6 of 703 on 2,979 nodes, the modularities 0.00001 apart. test_laws_of_a_large_network holds 9 groups, a modularity 0.0006 off and a smaller network to fail."
-items = [
-  "fuzz/causes.py: seed_laws_near(): does 2c8b61b1b5c7 -> 858ba2f8d0e2",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
-why = "The body is as it was: it holds both sides, each by itself, to a run of the division, or, where the runs are too many to follow, to what every run has. It is marked as a rule that holds the other side as well, so that NetworkX beside igraph is explained where the definition has no value (m014_tree of seed 20261229100, 136 nodes)."
-items = [
-  "fuzz/causes.py: division_of_tied_edges(): does 714f45e69f6c -> ac8d684a2a47",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, each division found still checked exactly; where more than 100 rows are asked for, up to 1 seed in 50 of a side may have one not come upon (2 rows of 133 there, a seed each), if some division has it. test_rows_the_search_did_not_come_upon holds 5 of 200, and any on 90 rows, to fail."
+why = "The question whether the search came upon every row is a function of its own now (_come_upon), which one_iteration_short_of_stable asks too; every row of both sides has to be come upon, as before. What the search itself does more is under unseen()."
 items = [
   "fuzz/causes.py: _stable_rows(): does 67842b0dcb7f -> c519996e00d8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On more than 400 nodes no search comes upon every stable division (each of 200 seeds has a row of its own on 2,979 nodes). NetworkX's 200 rows are still held to its one iteration seed by seed; the other side's are held to lie above them rank by rank and to a modularity that so many connected groups can have, and a third side has to bear it out. test_one_iteration_on_a_large_network plants numbers of groups that no division of that modularity has, a value between two that divisions have, a row below the tool's, other seeds and the two sides exchanged."
+items = [
+  "fuzz/causes.py: one_iteration_of_leiden_modularity(): does e130a88a5e7f -> 5ece40ea093a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Against the base, where a one-sided row had one draw of a seeded search for its bound: the bound is now what 200 independent draws of the same call reach, and as far beyond the worst as that lies from the median (runner/spread.py says why, with its measured rate of false alarms). That lets pass a search somewhat worse than the tool's own; an exact side still decides to 1e-9. It is narrower than when it was first written: a line of the table whose draws do not hold the reference's own value widens nothing, so a line of another network, call or release cannot. Plants DWH to DWR of the self-check hold it, each by a mutation."
+items = [
+  "runner/verify.py: raw_outcome(): does 67320922e4b0 -> d4350d6dc066",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An overlay row is refused where it is held less strictly than the manifest holds the output it reads in more ways: a one-sided row without the manifest's other side, or with a wider one; a row without the manifest's `scaled`, whose absolute tolerance then keeps its size on light weights; and a row that names an optimum, an object or a uniqueness of its own (`most`, `object`, `uniqueness`), which let an answer pass that the comparison refuses. A row is also refused where it is read otherwise than the manifest reads its source (as groups or sorted, whatever its block says of the comparison), and where it uses a word that is not on the short list of overlay_problem and does not stand in the manifest the same. Nothing that was refused is accepted. Each is a plant of the self-check (OR8, OR9, ORL, ORW, ORS, ORR, ORK)."
+items = [
+  "runner/references.py: overlay_problem(): does 1236677292bb -> ab02b24929f0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, up to four times afresh, and comes upon all 133 rows of leidenalg and python-igraph and all 116 of leidenalg's alone. Each division found is still checked exactly, so a row passes only where a stable division has it: of NetworkX's 34 rows there, of one iteration, 33 are refused. It gives up where more than a tenth of the rows is missing after the first of these times, which refuses more and never less."
+items = [
+  "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 757232ff9df1",
 ]
 
 [[loosened]]
@@ -5738,6 +5737,14 @@ commits = ["2cd01599b"]
 items = [
   "fuzz/known/open_pairs.tsv: rows of krackhardt_lubness: + krackhardt_lubness / definition / sna / unjudged / 626",
   "fuzz/known/stops.tsv: rows of structure_nx_networkx_oracle.py: + structure_nx_networkx_oracle.py / time limit: -,st_polynomials; from 20 ties / / 0",
+]
+
+[[loosened]]
+from = "commit"
+why = "Causes that hold both sides hold them to a run that was carried out: Girvan and Newman's division of a forest by drawing the ties; every row of a Leiden sample come upon, none let off; the laws of many groups capped at what was measured; NetworkX's one iteration beside rows that so many groups can have."
+commits = ["2352b3650"]
+items = [
+  "known key girvan_newman/networkx/C24 (2): within derived: tied_division_spread -> none",
 ]
 
 [[loosened]]
@@ -5787,10 +5794,12 @@ items = [
   "known key dm_periphery_weighted/graphtool/C63: + known",
   "known key eigenvector_undirected/igraph/O52: + known",
   "known key eigenvector_weighted/pyigraph/O67 (2): + known",
+  "known key girvan_newman/networkx/C24 (3): + known",
+  "known key girvan_newman/networkx/C24: cause: division_of_tied_edges -> runs_of_the_division_on_a_forest",
   "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
-  "known key leiden_seeds_cpm/networkx/O42 (2): against: [\"leidenalg\", \"pyigraph\"] -> [\"leidenalg\"]",
   "known key leiden_seeds_cpm/networkx/O42 (2): cause: one_iteration_beside_stable -> one_iteration_short_of_stable",
   "known key leiden_seeds_cpm/networkx/O42 (3): + known",
+  "known key leiden_seeds_weighted/*/C34: cause: seed_laws_near -> seed_laws_near_of_many_groups",
   "known key mean_distance_weighted_strength/graphtool/H27: + known",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 869609a43728394c",
 ]

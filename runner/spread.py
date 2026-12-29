@@ -17,11 +17,15 @@ result the bound is that result, and nothing is given away.
 
 What it lets pass: a search somewhat worse than the tool's own. It says that a candidate searches no worse
 than the tool can, never that it found the best; where the best is known (the definition's side: every
-partition listed) that side decides, to 1e-9. A side without a line in the table keeps its one draw."""
+partition listed) that side decides, to 1e-9. A side without a line in the table keeps its one draw, and so
+does one whose committed draw is not among the draws of its line (`holds`): that line is of another call,
+another network or another release of the tool, and widens nothing."""
+import math
 import os
 
 TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "search_spread.tsv")
 FIELDS = 7
+FEWEST = 200             # draws: what the rule and its measured rate of false alarms rest on
 
 
 def load(path=TABLE):
@@ -35,12 +39,22 @@ def load(path=TABLE):
             if len(c) != FIELDS:
                 raise ValueError(f"{path}: {len(c)} fields, not {FIELDS}: {line!r}")
             best, median, worst = map(float, c[4:])
+            if not all(map(math.isfinite, (best, median, worst))):
+                raise ValueError(f"{path}: {' '.join(c[:3])}: a draw is no finite number")
+            if int(c[3]) < FEWEST:
+                raise ValueError(f"{path}: {' '.join(c[:3])}: {c[3]} draws, and a bound takes {FEWEST}")
             if tuple(c[:3]) in out:
                 raise ValueError(f"{path}: {' '.join(c[:3])} is listed twice")
             if not (best <= median <= worst or best >= median >= worst):
                 raise ValueError(f"{path}: {' '.join(c[:3])}: the median is not between the best and the worst")
             out[tuple(c[:3])] = {"draws": int(c[3]), "best": best, "median": median, "worst": worst}
     return out
+
+
+def holds(rec, x):
+    """Whether the committed draw `x` of a search for the least is among the draws of `rec` (to 1e-9)."""
+    slack = 1e-9 * max(1.0, abs(x))
+    return rec["best"] - slack <= x <= rec["worst"] + slack
 
 
 def bound(rec):

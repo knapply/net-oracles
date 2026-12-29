@@ -15,8 +15,8 @@ comparison sees, a partition that differs only in its sha256, a golden for an in
 refused, a size_limited row over its budget cap, a sized plan change refused in gate mode, the
 sized canary, sized rows under both mutations, one library behind a cell, and a tampered asset refused); the plants N* of what
 the candidate is handed (a path that leads to no golden; a lookup table failing on an input with its
-nodes renamed); and the single-alarm plants J*, L*, Z* (runner/selftest_alarms.py: each check of the
-judge, the load proof, the layers and the sized summaries seen by itself). Each plant must yield
+nodes renamed); and the single-alarm plants J*, L*, Z*, D* (runner/selftest_alarms.py: each check of the
+judge, the load proof, the layers, the sized summaries and the rules for answers from draws seen by itself). Each plant must yield
 its EXACT status and outcome; any other result fails. Output: one line per
 plant and "plants N, flagged N". A full run must yield exactly the ids of PLANTS, each once:
 `python -m runner selftest --count` prints their number, which the workflows expect in that line.
@@ -167,7 +167,7 @@ PLANTS = (
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
     "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VSR", "VSB", "VSD", "VSG", "VWO", "VWH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
     "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "BO", "BW", "K0", "K2", "KH", "KU",
-    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OA", "OAN", "SM", "SX", "SA", "SL", "SO", "SG",
+    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OR8", "OR9", "ORL", "ORW", "ORS", "ORR", "ORK", "OA", "OAN", "SM", "SX", "SA", "SL", "SO", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RWORST", "RNOND",
     "RRARE", "RTEN", "RONE", "RLAW", "RMUT", "NIN", "NRH", "NRL", "NRR", "NRC", "NRW", "NRI", "NRO", "NRT", "NRP", "NRS",
     "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JCN", "JCF", "JCZ",
@@ -175,6 +175,8 @@ PLANTS = (
     "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
     "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
     "ZGL", "ZGP", "ZGH", "ZGC", "ZGN", "ZGS", "ZUR",
+    "DWH", "DWO", "DWF", "DWS", "DWX", "DWE", "DWR", "DLO", "DLT", "DLI", "DLN", "DMH", "DMO", "DML", "DMN",
+    "DSH", "DSO", "DSI", "DSR", "DSX", "DSU", "DSE", "DSB", "DEH", "DEO", "DEU", "DEF",
 )
 
 
@@ -620,6 +622,18 @@ degree_preset:
       only_on: [g6]
 """
 
+# an overlay row that holds the source `length` as the manifest does
+OVERLAY_BOUND = """
+degree_preset:
+  compare: le
+  scaled: 1
+  other_side: {abs: 0, rel: 0.5}
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    clean/length:
+      only_on: [g6]
+"""
+
 # id, overlay.yaml text, the words the refusal must hold, note
 OVERLAY_REFUSALS = [
     ("OR1", "degree:\n  oracles:\n    clean/degree: {only_on: [g6]}\n", "'degree' is already in the public manifest",
@@ -636,6 +650,18 @@ OVERLAY_REFUSALS = [
      "an overlay row with a tolerance of its own"),
     ("OR7", OVERLAY_GOOD + "      compare: ge\n", "compared as 'ge', which the manifest compares as 'values'",
      "an overlay row held to a direction alone"),
+    ("OR8", OVERLAY_GOOD + "  most: clean/degree\n", "`most`, which the manifest does not say of it",
+     "an overlay row that a better value passes"),
+    ("OR9", OVERLAY_GOOD + "  object: {check: mis_check, lines: a node}\n", "`object`, which the manifest does not say of it",
+     "an overlay row that a check of an object passes"),
+    ("ORL", OVERLAY_BOUND.replace("  other_side: {abs: 0, rel: 0.5}\n", ""), "no `other_side`, where the manifest limits the open side",
+     "an overlay row without the bound's other side"),
+    ("ORW", OVERLAY_BOUND.replace("rel: 0.5", "rel: 9"), "other_side rel 9, wider than the manifest's 0.5",
+     "an overlay row with a wider other side"),
+    ("ORS", OVERLAY_BOUND.replace("  scaled: 1\n", ""), "without `scaled: 1`", "an overlay row whose tolerance keeps its size"),
+    ("ORR", OVERLAY_GOOD.replace("only_on: [g6]", "only_on: [g6]\n      compare: values") + "  compare: partition\n",
+     "read as 'partition', which the manifest reads as 'values'", "an overlay row compared as values and read as groups"),
+    ("ORK", OVERLAY_GOOD + "  randomized: true\n", "`randomized`, which the manifest does not say of it", "an overlay row with a word of its own"),
 ]
 
 
@@ -654,9 +680,11 @@ def _overlay_world(tmp):
     with open(os.path.join(fx, "edges.csv"), "w") as f:
         f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in EDGES))
     with open(os.path.join(refs_dir, "manifest", "core.yaml"), "w") as f:
-        f.write("degree:\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n")
-    with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree.csv"), "w") as f:
-        f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
+        f.write("degree:\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
+                "length:\n  compare: le\n  scaled: 1\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {other_side: {abs: 0, rel: 0.5}}\n")
+    for entry in ("degree", "length"):
+        with open(os.path.join(refs_dir, "golden", "clean", "g6", entry + ".csv"), "w") as f:
+            f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
     cand = os.path.join(tmp, "overlay-cand")
     os.makedirs(cand)
     with open(os.path.join(cand, "adapter.py"), "w") as f:
@@ -1324,7 +1352,7 @@ def part_alarms(res, only):
     """The single-alarm plants (runner/selftest_alarms.py)."""
     from runner import selftest_alarms as al
     for prefix, parts in (("J", (al.judge_plants, al.flat_plants, al.verdict_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
-                          ("Z", (al.summary_plants,))):
+                          ("Z", (al.summary_plants,)), ("D", (al.draws_plants,))):
         if only is None or any(p.startswith(prefix) for p in only):
             for fn in parts:
                 for pid, expect, got, note, ok in fn():

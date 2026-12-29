@@ -122,7 +122,8 @@ jobs:
   plan:
     if: ${{ !github.event.inputs.judge_run }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The tests took 10.3 min in run 52535240179 and 13.6 in run 52573672067; run 52573667366 ended at the old limit of 15.
+    timeout-minutes: 45
     outputs:
       groups: ${{ steps.p.outputs.groups }}
       seed: ${{ steps.p.outputs.seed }}

@@ -179,6 +179,35 @@ class DegreesReadAlike(unittest.TestCase):
         self.assertFalse(holds(name, 28, edges, tool, [right[2], *right[1:]]))
 
 
+class RunsOnAForest(unittest.TestCase):
+    """The modularity of Girvan and Newman's division where edges tie, each side held to a run that was carried out (fuzz.md, C24)."""
+    NAME = "runs_of_the_division_on_a_forest"
+
+    def test_every_run_of_small_trees_and_no_other_value(self):
+        import random
+        rng, several = random.Random(11), 0
+        for _ in range(25):
+            n = rng.randint(5, 11)
+            edges = [(rng.randrange(max(0, v - 3), v), v, 1.0) for v in range(1, n) if rng.random() < 0.9]
+            if not edges:
+                continue
+            may = {float(q) for q, _p in causes._divisions(n, tuple(sorted((u, v) for u, v, _w in edges)), 0)}
+            self.assertEqual({round(float(q), 12) for q in causes._runs_on_a_forest(causes.Case(n, edges, False, [], []), 400)}, {round(q, 12) for q in may})
+            several += len(may) > 1
+            one, unit = min(may), 1 / (4 * len(edges) ** 2)
+            for x in may:
+                self.assertTrue(holds(self.NAME, n, edges, [one], [x]))
+                for wrong in (x + unit, x - unit, x + 0.01):
+                    if all(abs(wrong - q) > 1e-9 for q in may):
+                        self.assertFalse(holds(self.NAME, n, edges, [one], [wrong]))
+                        self.assertFalse(holds(self.NAME, n, edges, [wrong], [one]))
+        self.assertGreater(several, 1)
+
+    def test_no_forest(self):
+        self.assertFalse(holds(self.NAME, 3, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)], [0.0], [0.0]))
+        self.assertFalse(holds(self.NAME, 3, [(0, 1, 1.0), (1, 2, 1.0), (1, 2, 1.0)], [0.0], [0.0]))
+
+
 class LeidenLaws(unittest.TestCase):
     """Two seed samples of the CPM quality at 0.1 (fuzz.md, C34 and O42)."""
 
@@ -195,12 +224,15 @@ class LeidenLaws(unittest.TestCase):
             self.assertFalse(holds(name, 15, edges, tool, [*other[:-1], (0.4375, 1.0)]))
         self.assertFalse(holds(name, 15, edges, tool, tool))
 
-    def test_laws_of_a_large_network(self):
-        near = lambda n, k, q: holds("seed_laws_near", n, [(0, 1, 1.0)], [(0.992594, 703.0)] * 200, [(q, k)] * 200)
+    def test_laws_of_many_groups(self):
+        near = lambda n, k, q, of=703.0: holds("seed_laws_near_of_many_groups", n, [(0, 1, 1.0)], [(0.992594, of)] * 200, [(q, k)] * 200)
         self.assertTrue(near(2979, 697.0, 0.992582))
-        self.assertFalse(near(2979, 694.0, 0.992582))                       # nine groups apart
-        self.assertFalse(near(2979, 697.0, 0.992))                          # the modularities are apart as well
-        self.assertFalse(near(1500, 697.0, 0.992582))                       # the network is smaller
+        self.assertFalse(near(2979, 696.0, 0.992582))                       # seven groups apart
+        self.assertFalse(near(100_000, 690.0, 0.992582))                    # the network's size allows no more
+        self.assertFalse(near(2979, 697.0, 0.99257))                        # the modularities are apart as well
+        self.assertFalse(near(999, 697.0, 0.992582))                        # the network is smaller
+        self.assertFalse(near(2979, 97.0, 0.992582, 103.0))                 # few groups
+        self.assertFalse(holds("seed_laws_near", 2979, [(0, 1, 1.0)], [(0.992594, 703.0)] * 200, [(0.992582, 699.0)] * 200))
 
     def test_one_iteration_on_a_large_network(self):
         import random
@@ -213,17 +245,19 @@ class LeidenLaws(unittest.TestCase):
         self.assertFalse(holds(name, 420, edges, tool[::-1], other))        # the rows of other seeds
         self.assertFalse(holds(name, 420, edges, other, tool))              # the side that iterates lies lower
         self.assertFalse(holds(name, 420, edges, tool, [(other[0][0] + unit / 2, other[0][1]), *other[1:]]))    # no division has it
+        for q, k in ((0.999, 2.0), (0.999, 420.0), (other[0][0], 1.0), (other[0][0], 419.0)):       # no such number of groups has it
+            self.assertFalse(holds(name, 420, edges, tool, [(round(q / unit) * unit, k)] * 12), (q, k))
         low = min(tool)
         self.assertFalse(holds(name, 420, edges, tool, [(low[0] - 20 * unit, low[1]), *other[1:]]))     # one row below the tool's
 
-    def test_rows_the_search_did_not_come_upon(self):
+    def test_a_row_the_search_did_not_come_upon(self):
         from unittest import mock
-        edges = [(i, i + 1, 1.0) for i in range(300)]
-        for kinds, missed, may in ((120, 4, True), (120, 5, False), (90, 1, False), (90, 0, True)):
-            rows = [(i / 1000, 100.0) for i in range(kinds)]
-            side, out = [rows[i % kinds] for i in range(200)], frozenset(rows[kinds - missed:])
-            with mock.patch.object(causes, "_cpm_of_connected", return_value=True), mock.patch.object(leiden_runs, "unseen", return_value=out):
-                self.assertEqual(holds("stable_divisions_cpm", 301, edges, side, side), may, (kinds, missed))
+        edges, rows = [(i, i + 1, 1.0) for i in range(300)], [(i / 1000, 100.0) for i in range(120)]
+        side = [rows[i % 120] for i in range(200)]
+        for missed in (0, 1):
+            with mock.patch.object(causes, "_cpm_of_connected", return_value=True), \
+                    mock.patch.object(leiden_runs, "unseen", return_value=frozenset(rows[:missed])):
+                self.assertEqual(holds("stable_divisions_cpm", 301, edges, side, side), not missed)
 
     def test_the_number_of_groups_grows_with_the_network(self):
         # pairs of nodes, each a group of its own or halves: quality (2 e - S / 10) / 2 m

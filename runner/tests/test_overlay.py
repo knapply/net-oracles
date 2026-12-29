@@ -74,6 +74,63 @@ class Refused(World):
     def test_another_comparison_or_a_partial_table(self):
         self.refused("compared as 'ge', which the manifest compares as 'values'", compare="ge")
         self.refused("`partial`, which the manifest does not say", partial=True)
+        for word in ("draws", "precision", "expect", "references"):
+            self.refused(f"`{word}`, which the manifest does not say", **{word: 1})
+
+    def test_a_row_read_otherwise_than_it_is_compared(self):
+        """The entry's `compare` says how the values are read, the tool's block how they are compared: twice every degree is the same partition."""
+        for mode in ("partition", "sorted"):
+            self.overlay(scale=2, compare="values")
+            p = os.path.join(self.cand, "overlay.yaml")
+            with open(p) as f:
+                spec = yaml.safe_load(f)
+            spec["degree_preset"]["compare"] = mode
+            with open(p, "w") as f:
+                yaml.safe_dump(spec, f)
+            with self.assertRaisesRegex(refs.ReferenceError_, f"read as '{mode}', which the manifest reads as 'values'"):
+                refs.load_manifest(self.refs, None, p)
+
+
+    def test_an_output_that_the_manifest_compares_with_nothing(self):
+        """A file of the pack whose entry has no such side: nothing says how near an answer must come."""
+        self.sides_are("clean: {}")
+        self.refused("the manifest has no 'degree' of 'half'", source="half")
+
+    def test_a_value_under_review_or_none_at_all(self):
+        for said, words in (("pending_on: [g6]", "has half's value under review"), ("undefined_on: [g6]", "half gives no value"),
+                            ("undefined_when: [onemode]", "half gives no value"), ("only_on: [g7]", "half gives no value")):
+            self.sides_are("clean: {}\n    half: {" + said + "}")
+            self.refused(words, source="half")
+        self.sides_are("clean: {}\n    half: {}")
+        self.overlay(source="half")
+        self.assertEqual(refs.load_manifest(self.refs, None, os.path.join(self.cand, "overlay.yaml"))[-1][1], "degree_preset")
+
+    def sides_are(self, text):
+        with open(os.path.join(self.refs, "manifest", "core.yaml"), "w") as f:
+            f.write("degree:\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    " + text + "\n")
+
+    def bound(self, change=(), **more):
+        spec = yaml.safe_load(selftest.OVERLAY_BOUND)
+        spec["degree_preset"].update(more)
+        for k in change:
+            del spec["degree_preset"][k]
+        with open(os.path.join(self.cand, "overlay.yaml"), "w") as f:
+            yaml.safe_dump(spec, f)
+        return refs.load_manifest(self.refs, None, os.path.join(self.cand, "overlay.yaml"))
+
+    def test_every_way_past_the_comparison_is_the_manifests(self):
+        """What a row may lean on beside its reference: the manifest's own word passes, another or a wider one is refused."""
+        with open(os.path.join(self.refs, "manifest", "core.yaml"), "w") as f:
+            f.write(self.sides + "length:\n  compare: le\n  scaled: 1\n  other_side: {abs: 0, rel: 0.5}\n  most: clean/degree\n"
+                    "  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n")
+        for more in ({}, {"most": "clean/degree"}, {"other_side": {"abs": 0, "rel": 0.1}}):
+            self.assertEqual(self.bound(**more)[-1][1], "degree_preset", more)
+        for words, change, more in (("no `other_side`", ["other_side"], {}), ("other_side abs 1, wider", (), {"other_side": {"abs": 1, "rel": 0}}),
+                                    ("without `scaled: 1`", ["scaled"], {}), ("without `scaled: 1`", (), {"scaled": -1}),
+                                    ("`most`, which", (), {"most": "clean/length"}), ("`object`, which", (), {"object": {"check": "mis_check"}}),
+                                    ("`uniqueness`, which", (), {"uniqueness": "hits"})):
+            with self.assertRaisesRegex(refs.ReferenceError_, words):
+                self.bound(change, **more)
 
 
 class Counted(World):
