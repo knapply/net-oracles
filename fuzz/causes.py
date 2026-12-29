@@ -616,16 +616,19 @@ def _quality(c, cells) -> int:
 def _voronoi_cells(c, apart) -> list:
     """[(_quality, the cells as labels)] at every radius, from the smallest to the largest. Of nodes that tie the first is taken."""
     density, far, _one = _voronoi_field(c, apart)
-    order, out = sorted(range(c.n), key=lambda v: (-density[v], v)), []
-    for radius in _voronoi_searched(c, apart):
-        gone, chosen = set(), []
-        for v in order:
-            if v not in gone:
-                chosen.append(v)
-                gone |= {v} | {x for x in range(c.n) if far[v][x] is not None and far[v][x] < radius}
-        cells = _labels([min((far[s][v], i) for i, s in enumerate(chosen) if far[s][v] is not None)[1] for v in range(c.n)])
-        out.append((_quality(c, cells), cells))
-    return out
+    cells = [_cells_within(density, far, radius) for radius in _voronoi_searched(c, apart)]
+    return [(_quality(c, x), x) for x in cells]
+
+
+def _cells_within(density, far, radius) -> list:
+    """The cells as labels: a node is a generator unless a denser one is nearer to it than the radius, and each node is with
+    its nearest. Of nodes that tie the first is taken."""
+    n, gone, chosen = len(density), set(), []
+    for v in sorted(range(n), key=lambda v: (-density[v], v)):
+        if v not in gone:
+            chosen.append(v)
+            gone |= {v} | {x for x in range(n) if far[v][x] is not None and far[v][x] < radius}
+    return _labels([min((far[s][v], i) for i, s in enumerate(chosen) if far[s][v] is not None)[1] for v in range(n)])
 
 
 def _voronoi_best(c):
@@ -723,6 +726,69 @@ def arcs_both_ways_modularity(c) -> bool:
     near = lambda x, q: abs(x - q / whole) <= 1e-12     # noqa: E731
     return best is not None and near(c.o[0][0], _quality(c, best)) and any(
         near(c.t[0][0], q) and (q > max(found[0], found[-1]) or q == max(found)) for q in found)
+
+
+@per_graph
+def _voronoi_weighted_cells(c):
+    """[(modularity, the cells as labels)] of the Voronoi method with weights at every radius, in fractions: lengths 1 / weight (the
+    double the tools are given) over the edge clustering coefficient, strengths in the densities. None but on an undirected
+    simple network of at most 60 nodes with weights above 0."""
+    pairs = {(min(u, v), max(u, v)): Fraction(w) for u, v, w in c.ties}
+    if c.directed or not 0 < len(pairs) == len(c.edges) or c.n > 60 or min(pairs.values()) <= 0:
+        return None
+    near, strength, whole = [set() for _ in range(c.n)], [Fraction(0)] * c.n, sum(pairs.values())
+    for (u, v), w in pairs.items():
+        near[u].add(v)
+        near[v].add(u)
+        strength[u] += w
+        strength[v] += w
+    density = []
+    for v in range(c.n):
+        closed = near[v] | {v}
+        ends = [b in closed for a in closed for b in near[a]]
+        inside = sum(ends) // 2                             # each tie among them is met from both of its ends
+        density.append(strength[v] * Fraction(inside, len(ends) - inside) if ends else Fraction(0))
+    length = {(u, v): Fraction(1.0 / float(w)) * Fraction(min(len(near[u]), len(near[v])) - 1, len(near[u] & near[v]) + 1)
+              for (u, v), w in pairs.items()}
+    unit = math.lcm(*(x.denominator for x in length.values()))
+    far = [[None] * c.n for _ in range(c.n)]
+    for s, best in enumerate(far):
+        heap = [(0, s)]
+        while heap:
+            d, u = heapq.heappop(heap)
+            if best[u] is None:
+                best[u] = d
+                for v in near[u]:
+                    if best[v] is None:
+                        heapq.heappush(heap, (d + int(length[min(u, v), max(u, v)] * unit), v))
+    radii, out = sorted({x for row in far for x in row if x}), []
+    for radius in [*radii, (radii or [0])[-1] + 1]:
+        cells, inside, total = _cells_within(density, far, radius), Fraction(0), defaultdict(Fraction)
+        for (u, v), w in pairs.items():
+            inside += w if cells[u] == cells[v] else 0
+        for v, x in enumerate(cells):
+            total[x] += strength[v]
+        out.append((inside / whole - sum((x / (2 * whole)) ** 2 for x in total.values()), cells))
+    return out
+
+
+@both
+def best_radius_passed_over(c) -> bool:
+    """The Voronoi method with weights: the cells of highest modularity are those of one radius or two, the other side's, and the
+    tool's are the best of all the others. A radius is the distance r of two nodes, and nodes nearer than r are left out of the
+    search for generators. The script that asks python-igraph works r out itself and hands it the double below r; where the tool's own
+    distance is another double or more below, the node at r is left out as well and those cells are never seen. python-igraph 1.0.0 asked in
+    that way missed the best cells on 141 of 15,706 random networks of 5 to 15 nodes, one of them at two radii, and gave the second best on each;
+    asked halfway between two distances it missed none."""
+    cells = _voronoi_weighted_cells(c)
+    if cells is None or not len(c.t) == len(c.o) == c.n or not all(map(math.isfinite, (*c.flat(c.t), *c.flat(c.o)))):
+        return False
+    best = max(q for q, _x in cells)
+    top, rest = [x for q, x in cells if q == best], [(q, x) for q, x in cells if q < best]
+    if len(top) > 2 or len(set(top)) != 1 or not rest or _labels(c.flat(c.o)) != top[0]:
+        return False
+    second = max(q for q, _x in rest)
+    return _labels(c.flat(c.t)) in [x for q, x in rest if q == second]
 
 
 # ------------------------------------------------------------ negative weights
@@ -2287,6 +2353,37 @@ def _inverted_tree_digits(pairs: bool):
     return bound
 
 
+TIED_RITZ = 8                 # units of 2^-53 of sigma_1^2 (tied_singular_vector): at most 3.9 in 257,450 vectors
+
+
+@both
+def tied_singular_vector(c) -> bool:
+    """scikit-network's HITS (SciPy's svds, ARPACK) where the largest singular value sigma_1 is there more than once. The small
+    matrix of the solver then has two eigenvalues that are one number in double precision, one of a vector that has converged and one of a copy
+    that has not, and which mixture of the two comes out is the rounding's. The vector y of the tool may lie off the leading
+    space by an angle a with a^2 (sigma_1^2 - sigma_i^2) no more than the rounding of sigma_1^2, sigma_i the singular values that a falls on:
+    sigma_1^2 - |A y|^2, its loss, is at most 8 units of 2^-53 sigma_1^2 (at most 3.9 in 257,450 vectors of 128,833 random networks, scikit-network
+    0.33.5; a is 5.1e-11 on the cycle of 40 nodes that showed it). The other side's vector lies in the leading space to 1e-9, and
+    both are of sum 1 with nothing below 0."""
+    import numpy as np
+    from runner import hits_spectrum
+    t, o = c.flat(c.t), c.flat(c.o)
+    if len(t) != c.n or len(o) != c.n or not all(map(math.isfinite, t + o)) or min(t + o) < 0 or abs(math.fsum(t) - 1) > 1e-9:
+        return False
+    a = hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once")
+    sp = hits_spectrum.classify(a)
+    if len(sp.cluster) < 2:
+        return False
+    y = np.array(t) / np.linalg.norm(t)
+    for which, m in (("hubs", a @ a.T), ("authorities", a.T @ a)):
+        values, q = np.linalg.eigh(m)
+        below = slice(0, c.n - len(sp.cluster))
+        lost = float(((q[:, below].T @ y) ** 2 * (values[-1] - values[below])).sum())
+        if hits_spectrum.subspace_check(sp, o, which, "sum", 0.0, 1e-9)[0] and lost <= TIED_RITZ * 2.0 ** -53 * values[-1]:
+            return True
+    return False
+
+
 def _zero_inverted_in_trees(c, pairs: bool) -> bool:
     """The other side is the right probabilities; the tool's values lie within the rooms of _inverted_tree and are multiples of
     one power of 2, which a rounding elsewhere does not make them: of 1e-9 at least for an edge, of 1e-13 for a pair."""
@@ -3806,7 +3903,14 @@ def _pair_divisions(c, weighted):
     """Newman's division of the graph, and the same with every community of two nodes left whole, igraph's
     (F110): runner/leading_eigen.py, exact values. Where nodes without ties can sit with the pair igraph
     divides the three or more, so both outcomes stand."""
-    from runner.leading_eigen import Divisions
+    from runner.leading_eigen import MAX_WORK, Divisions as Every
+
+    class Divisions(Every):
+        def assignments(self, plus, minus, blocks):
+            """Where the nodes of component zero are too many to put each on either side, all of them go to the one or to the
+            other: two of the method's divisions (27 such nodes in a group of 31, a tree of 106 nodes)."""
+            blocks = list(blocks)
+            return super().assignments(plus, minus, blocks if 2 ** len(blocks) <= MAX_WORK else [set().union(*blocks)])
 
     class PairsWhole(Divisions):
         def _reach(self, g):

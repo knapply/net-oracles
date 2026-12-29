@@ -178,10 +178,21 @@ class Judged(unittest.TestCase):
             self.assertNotRegex(text, r"(?<!proven\.)\bAGAIN\b", file)
         for entry, rule in proven.PROVEN.items():
             self.assertIs(proven.AGAIN[entry], rule)
-            self.assertIsNot(again.AGAIN[entry], rule)
+            self.assertIsNot(again.AGAIN.get(entry), rule)
+        self.assertEqual(set(proven.PROVEN) - set(again.AGAIN), {"walks_ppr_push_weighted"})         # it has no older rule
         g = cycle(LONG)
         self.assertIn("no eigenvector", again.AGAIN["eigenvector_weighted"](g, due(LONG)))      # what the old one says of a right vector
         self.assertEqual(proven.AGAIN["eigenvector_weighted"](g, due(LONG)), "")
+
+    def test_the_weighted_pagerank_that_starts_again(self):
+        """Two nodes, a tie of weight 1 and a loop of weight 1 at the first: from there the walk stays with 2/3, for the loop has two ends;
+        x = 0.2 + 0.7 (2/3 x + 1 - x), so x = 27/37. With the loop once, as NetworkX has it, x = 0.9/1.35 = 2/3."""
+        rule, g = proven.AGAIN["walks_ppr_push_weighted"], objects.Graph(2, False, [(0, 1, 1.0), (0, 0, 1.0)], True)
+        x = 27 / 37
+        self.assertEqual(rule(g, [x, 1 - x]), "")
+        for v in ([2 / 3, 1 / 3], [x + 5e-9, 1 - x], [x, 1 - x - 5e-9], [1 - x, x], [x], [math.nan, 1 - x]):
+            self.assertTrue(rule(g, v), v)
+        self.assertIsNone(rule(objects.Graph(2, False, [(0, 1, -1.0)], True), [0.5, 0.5]))
 
     def test_the_property_of_igraph(self):
         g, right = cycle(LONG), due(LONG)

@@ -1555,6 +1555,87 @@ class ListedPaths(unittest.TestCase):
             self.assertAlmostEqual(x, by_hand[u, v], places=9)
 
 
+class RoundOfSeed20261229000(unittest.TestCase):
+    def test_the_best_radius_passed_over(self):
+        """Every partition that some radius gives, on the tool's side and on the other: the second best and the best alone."""
+        n, edges, _d = saved_case("voronoi_weighted--pyigraph--d5622243")
+        held = lambda t, o: causes.holds("best_radius_passed_over", n, edges, False, [(float(x),) for x in t], [(float(x),) for x in o])     # noqa: E731
+        cells = causes._voronoi_weighted_cells(causes.Case(n, edges, False, [], []))
+        ranks = sorted({q for q, _x in cells}, reverse=True)
+        self.assertEqual([round(float(q), 7) for q in ranks[:2]], [0.1745939, 0.1489896])
+        best, second = ([x for q, x in cells if q == rank][0] for rank in ranks[:2])
+        every = sorted({x for _q, x in cells})
+        self.assertGreater(len(every), 5)
+        self.assertTrue(held(second, best))
+        self.assertEqual([x for x in every if held(x, best)], [second])
+        self.assertEqual([x for x in every if held(second, x)], [best])
+        moved = lambda x: [*x[:3], max(x) + 1, *x[4:]]                      # noqa: E731
+        self.assertFalse(held(moved(second), best) or held(second, moved(best)) or held(second[:-1], best) or held([math.nan] * n, best))
+
+    def test_a_mixture_of_two_singular_vectors(self):
+        """A cycle in two halves. An answer as far off the leading space as 7.9 units of rounding allow, one at 8.1, and the other side off by 1e-8."""
+        import numpy as np
+        from runner import hits_spectrum
+        n, edges, _d = saved_case("hits_authorities_networkx--sknetwork--99f8e84f")
+        a = hits_spectrum.hits_matrix(n, False, [(u, v) for u, v, _w in edges], "once")
+        values, q = np.linalg.eigh(a.T @ a)
+        self.assertLess(abs(values[-1] - values[-2]), 1e-13 * values[-1])
+        self.assertLess(values[-3], values[-1] * (1 - 1e-4))
+        lead = q[:, -2:] @ (q[:, -2:].T @ np.ones(n))
+        lead /= np.linalg.norm(lead)
+
+        def off(units, i=-3):
+            angle = math.sqrt(units * 2.0 ** -53 * values[-1] / (values[-1] - values[i]))
+            y = lead * math.sqrt(1 - angle * angle) + angle * q[:, i]
+            self.assertGreater(y.min(), 0)
+            return [(float(x),) for x in y / y.sum()]
+        held = lambda t, o: causes.holds("tied_singular_vector", n, edges, False, t, o)                      # noqa: E731
+        right = off(0)
+        for i in (-3, -7):
+            self.assertTrue(held(off(7.9, i), right))
+            self.assertFalse(held(off(8.1, i), right))
+        far = [(x + (1e-7 if k == 21 else 0),) for k, (x,) in enumerate(right)]
+        self.assertFalse(held(off(1), far) or held(far, right) or held(off(1), [(2 * x,) for (x,) in right]) or held([(2 * x,) for (x,) in right], right))
+        self.assertFalse(held(off(1), [(1 / n,)] * n) or held(off(1), right[:-1]) or held([(math.nan,)] * n, right))
+        path = edges[1:]                                     # no longer a cycle: whether or not repeated, these are not its vectors
+        self.assertFalse(causes.holds("tied_singular_vector", n, path, False, off(1), right))
+
+    def test_the_nodes_of_component_0_go_together_where_they_are_many(self):
+        """A tree whose community of 31 nodes has 27 such: 2^27 divisions. igraph's value, Newman's, and either one moved by 1e-7."""
+        n, edges, _d = saved_case("leading_eigen_weighted--igraph--ce71a860")
+        held = lambda t, o: causes.holds("pair_left_whole_weighted", n, edges, False, [(t,)], [(o,)])        # noqa: E731
+        igraph, right = 0.77621455816535, 0.7762499852387195
+        self.assertTrue(held(igraph, right))
+        for t, o in ((igraph + 1e-7, right), (igraph - 1e-7, right), (right, igraph), (right, right), (igraph, math.nan), (math.nan, right), (0.0, right)):
+            self.assertFalse(held(t, o), (t, o))
+
+    def test_a_copy_left_out_beside_parallel_ties(self):
+        """NetworKit's three on the merged cycle: with the copy left out alone; the third a little off, or the entry's own three, is another error."""
+        import numpy as np
+        n, edges, _d = saved_case("hits_authorities_networkx--sknetwork--99f8e84f")
+
+        def side(merged, take):
+            a = np.zeros((n, n))
+            for u, v, _w in edges:
+                a[u, v] = a[v, u] = 1 if merged else a[u, v] + 1
+            w, x = np.linalg.eigh(a)
+            w, x = w[::-1], x[:, ::-1]
+            alone = [bool(abs(np.delete(w, i) - w[i]).min() > 1e-8) for i in take]
+            first = lambda y: y[np.nonzero(abs(y) >= abs(y).max() * (1 - 1e-6))[0][0]]                      # noqa: E731
+            vectors = [x[:, i] * np.sign(first(x[:, i])) if one else [math.nan] * n for i, one in zip(take, alone)]
+            return [(float(w[i]),) for i in take], [(float(k),) for k in alone], [(float(y),) for v in vectors for y in v]
+        (t, tf, tv), (o, of, ov) = side(True, (0, 1, 3)), side(False, (0, 1, 2))
+        self.assertEqual([round(x, 3) for (x,) in t + o], [2, 1.975, 1.902, 2.502, 2.498, 1.989])
+        held = lambda t, o: causes.holds("adjacency_eigenvalue_repeated", n, edges, False, t, o)              # noqa: E731
+        self.assertEqual(held([*t, *tf, *tv], [*o, *of, *ov]), True)
+        for i in range(3):
+            moved = [(x + 1e-6 * (k == i),) for k, (x,) in enumerate(t)]
+            self.assertFalse(held([*moved, *tf, *tv], [*o, *of, *ov]), i)
+            moved = [(x + 1e-6 * (k == i),) for k, (x,) in enumerate(o)]
+            self.assertFalse(held([*t, *tf, *tv], [*moved, *of, *ov]), i)
+        self.assertFalse(held([*o, *of, *ov], [*t, *tf, *tv]))
+
+
 class RootOfFarWeights(unittest.TestCase):
     """A cycle whose weights lie so far apart that a solver's largest eigenvalue is off: the causes take the proven one, or do not hold."""
 

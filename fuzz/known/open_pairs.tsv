@@ -372,7 +372,7 @@ vf2pp_iso	networkx	graphtool	unjudged	7	the formula has no one value there: a re
 vf2pp_iso_labels	networkx	graphtool	unjudged	11	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 walks_ppr_exact	graphtool	networkx	unjudged	738	the formula worked out a second time does not reach a network of that size
 walks_ppr_push	graphtool	networkx	unjudged	738	the formula worked out a second time does not reach a network of that size
-walks_ppr_push_weighted	graphtool	networkx	unjudged	136	the third side, python-igraph, has no value there, and the entry has no formula worked out a second time
+walks_ppr_push_weighted	graphtool	networkx	unjudged	1401	the formula worked out a second time (runner/proven.py) does not reach a network of that size, and the third side, python-igraph, may have no value there
 walktrap	definition	igraph	unjudged	1082	the formula worked out a second time does not reach a network of that size
 walktrap	igraph	*	words	50	its words have a rule (runner/in_words.py), which does not decide there: more mergers than are followed where many are equally good, or more than 200 nodes
 walktrap	igraph	definition	unjudged	201	where many pairs of groups may stand at an old place in igraph's queue (F010), the runs are too many to follow, and on more than 200 nodes they are not followed; the value is held to what every run must have (O60)

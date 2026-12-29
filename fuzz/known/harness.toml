@@ -628,3 +628,26 @@ class = "harness"
 group = "H29"
 within = {derived = "centralization_of_an_iteration"}
 what = "graph-tool's eigenvector is a power iteration, asked to stop at a step of 1e-15: what that may leave on the centralization is more than a dense solver leaves. On a directed cycle whose value is 0 it is 1.6e-13 and graph-tool gives 8.2e-14"
+
+# Hosted fuzz of seed 20261229000 (s002_isolates); fuzz.md, H30.
+[[key]]
+entry = "voronoi_weighted"
+tool = "pyigraph"
+against = ["definition"]
+class = "harness"
+group = "H30"
+within = {shape = true}
+cause = "best_radius_passed_over"
+what = "Our script asks python-igraph for the cells at every radius, each the double just below a distance it works out itself. On 12 nodes igraph's own distance between nodes 3 and 11 is a double lower still, so igraph leaves node 11 out of the search at the best radius, 0.70217740919503, too, and the cells of the second best come out: modularity 0.1490 for 0.1746. Two doubles below that distance igraph gives the definition's cells"
+
+# Hosted fuzz of seed 20261229000 (m002_cycle); fuzz.md, H31.
+[[key]]
+entry = "hits_authorities_networkx"
+tool = "sknetwork"
+against = ["definition", "networkx", "graphblas", "rustworkx"]
+class = "harness"
+group = "H31"
+# two vectors of sum 1 without a negative element, of a space of two dimensions or more
+within = {abs = 1.0}
+cause = "tied_singular_vector"
+what = "The largest singular value is there twice (the two sides of a bipartite network), so every mixture of two vectors is an answer; the one ARPACK gives scikit-network lies 6.9e-12 off them at a node, where the check allows 6.0e-12 and speaks of a vector found to the last digits. Its singular value is right to the last digit, which is all that the solver can tell"

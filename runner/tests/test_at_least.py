@@ -2,10 +2,13 @@
 import csv
 import json
 import math
+import random
 import sys
 import unittest
 from unittest import mock
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT)]
@@ -73,6 +76,8 @@ PLANTS = {
     ("infomap_quality", "igraph"): [at(0, 30.0), at(0, -0.1)],
     ("voronoi_radius1", "pyigraph"): [at(0, 0.5), at(-1, -1.0), lambda v: v[1:]],
     ("transitivity", "jgrapht"): [at(0, lambda x: x + 1e-9), at(0, lambda x: x / 2), at(0, math.nan), lambda v: [*v, 1.0]],
+    **{(e, "gephi"): [at(0, lambda x: x + 3e-9), at(-1, lambda x: x - 3e-9), at(0, math.nan), lambda v: [x / 2 for x in v], lambda v: [*v, 1.0]]
+       for e in ("eigenvector", "eigenvector_undirected")},
     ("louvain_quality", "gephi"): [at(0, 1.0), at(0, -1.5), at(0, math.nan)],
     **{k: GROUPS + ([] if k[0].endswith("weighted") else OFF_STEP) for k in words.SAMPLES},
 }
@@ -106,6 +111,55 @@ class AtLeast(unittest.TestCase):
                     if not met[i] and words.told(entry, side, g, plant(list(v)), block, name):
                         met[i] = 1
             self.assertTrue(all(met), (entry, side, met))
+
+
+class GephisIteration(unittest.TestCase):
+    """Finding F014: the iteration followed in blocks of steps, beside the same steps taken one by one."""
+    # 13 of the 106 nodes of m005_gnp_sparse, seed 20261229000: another node takes the largest sum after step 4,000
+    LATE = 13, [(0, 1), (0, 8), (2, 0), (3, 5), (3, 10), (4, 3), (5, 1), (7, 9), (8, 6), (9, 11), (10, 12), (11, 4), (12, 2)]
+
+    def alone(self, g, runs, either=False):
+        b, z, x = np.zeros((g.n, g.n)), np.zeros(g.n), np.ones(g.n)
+        for u, v, _w in g.edges:
+            b[v, u] += 1
+            if not g.directed and u != v:
+                b[u, v] += 1
+        if either:
+            b = np.maximum(b, b.T)
+        for _ in range(runs):
+            z = z + b @ x
+            x = z / z.max()
+        return x
+
+    def test_the_blocks_are_the_steps_taken_alone(self):
+        rng = random.Random(5)
+        for k in range(12):
+            n, directed = rng.randint(4, 14), k % 3 > 0
+            edges = [(rng.randrange(n), rng.randrange(n), 1.0) for _ in range(rng.randint(n, 2 * n))]
+            if k % 3 == 2:                      # without a cycle
+                edges = [(min(a, b), max(a, b), 1.0) for a, b, _w in edges if a != b]
+            g = objects.Graph(n, directed, edges, False)
+            for either in {False, directed}:
+                got, _changes = at_least.gephi_iterate(g, either, 60_000)
+                self.assertLess(abs(self.alone(g, 60_000, either) - got).max(), 1e-11, (k, either))
+
+    def test_past_a_change_of_the_largest(self):
+        g = objects.Graph(self.LATE[0], True, [(a, b, 1.0) for a, b in self.LATE[1]], False)
+        got, changes = at_least.gephi_iterate(g, runs=60_000)
+        self.assertEqual(changes, 1)
+        self.assertLess(abs(self.alone(g, 60_000) - got).max(), 1e-11)
+        due, _ = at_least.gephi_iterate(g)
+        said = lambda v: words.verdict("eigenvector", "gephi", g, v)                    # noqa: E731
+        self.assertEqual(said(due), "")
+        i = max(range(g.n), key=lambda k: due[k] * (due[k] < 0.9))
+        for d in (1.34e-8, -1.34e-8, 2e-9):
+            self.assertTrue(said([x + d * (k == i) for k, x in enumerate(due)]), d)
+        self.assertTrue(said(due[:-1]) and said([0.0] * g.n) and said([1.0] * g.n))
+
+    def test_no_word_above_its_size(self):
+        g = objects.Graph(401, True, [(0, 1, 1.0)], False)
+        self.assertIsNone(words.verdict("eigenvector", "gephi", g, [0.0] * 401))
+        self.assertEqual(words.verdict("eigenvector", "gephi", objects.Graph(3, True, [], False), [0.0] * 3), "")
 
 
 class TriplesWithParallels(unittest.TestCase):
