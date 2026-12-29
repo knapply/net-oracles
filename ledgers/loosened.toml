@@ -5544,9 +5544,9 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "Three places more. Two of seed 20270215999: the sampled betweenness with weights on 400 nodes and 79,800 ties, beside graph-tool as beside NetworkX, and graph-tool beside Gephi where the leading eigenvalue is there three times. One of seed 20261228000: igraph beside python-igraph on a network without a cycle and with weights below 0, where igraph's vector solves the equation to about 0.00001 and not to rounding. Each stands in open_pairs.tsv with its reason."
+why = "Ten places more. Two of seed 20270215999: the sampled betweenness with weights on 400 nodes and 79,800 ties, beside graph-tool as beside NetworkX, and graph-tool beside Gephi where the leading eigenvalue is there three times. One of seed 20261228000: igraph beside python-igraph on a network without a cycle and with weights below 0, where igraph's vector solves the equation to about 0.00001 and not to rounding. Six of seed 20261229100, each worked out by hand on both sides, and NetworkX's betweenness with weights as strengths on 1,449 nodes, whose reading needs about the 20 s it has. Each stands in open_pairs.tsv with its reason."
 items = [
-  "fuzz/known/pins.toml: open_pairs: 368 -> 387",
+  "fuzz/known/pins.toml: open_pairs: 368 -> 378",
 ]
 
 [[loosened]]
@@ -5700,6 +5700,38 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Each entry ends where its own cost does and no longer at 200 nodes, so degrees, density, components, clustering, structural holes and others have a definition on larger networks, and the pairs there are judged that passed unjudged. Up to 200 nodes no limit is new, and old and new scripts gave the same number to the last digit on the 41 networks of the corpus and on random ones of up to 9 nodes (test_definition_limits holds the new forms to the formulas taken literally)."
+items = [
+  "harness/oracles/core_definition_oracle.py: the file: does 7334e0f3b174 -> 6855f136acdc",
+  "harness/oracles/descriptive_definition_oracle.py: the file: does f2e43176ebb0 -> 6e0ca15f37a3",
+  "harness/oracles/distance_measures_definition_oracle.py: the file: does 50ea48bd95b0 -> fb8872b7adea",
+  "harness/oracles/paths_definition_oracle.py: the file: does 5fdfad9781a8 -> 4f17d40d8a2a",
+  "harness/oracles/positions_definition_oracle.py: the file: does 3a40ba182662 -> 5ed159976c81",
+  "harness/oracles/roles_definition_oracle.py: the file: does 143276579e6b -> aac88810bb28",
+  "harness/oracles/spatial_definition_oracle.py: the file: does bed047df2ef5 -> 1c6191aeb6e7",
+  "harness/oracles/topography_definition_oracle.py: the file: does e1bddf4099f4 -> bd09f90728b9",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NetworkX's structural holes, igraph's weighted constraint and BCT's clustering go over the ties and no longer over all triples of nodes: the same number to the last digit in 11,125 cells of small networks and on 180 nodes with 85 % of the arcs, and an answer within the time of a reading on 1,391 nodes, where the tools passed untested."
+items = [
+  "harness/oracles/readings_definition_oracle.py: the file: does c9af2fe85b50 -> 78ad65fa28e0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A node of one tie is worked out as R igraph does it, a quotient by 0 whose sign counts, where the rule gave no value and a key let any infinity beside a loop pass; the key is gone. On 3,000 random networks run through R igraph 1.6.0 the rule gives its value at every node, 594 of them with an infinite one."
+items = [
+  "runner/tool_rules.py: _ratio(): does c0b0dfa85f81 -> 65766748aa5f",
+  "runner/tool_rules.py: barrat_igraph(): does 32f86ce5b018 -> c27a856680f6",
+]
+
+[[loosened]]
 from = "commit"
 why = "Causes of the random networks of seed 20261229100. - R igraph's Barrat clustering is infinite at a node of one tie whose neighbour has a loop; its eigenvector centrality on two nodes with one loop names the other node (F430, in R as in Python). - NetworkX's Goldberg-Radzik search reports a negative cycle outside the source's reach (F004): the rule works out the right distances, so it needs no third side beyond 200 nodes, where the definition ends."
 commits = ["2cd01599b"]
@@ -5720,33 +5752,36 @@ items = [
 from = "beside"
 items = [
   "fuzz/known/loose.tsv: rows of mean_distance_weighted_strength: + mean_distance_weighted_strength / graphtool / H27 / none",
-  "fuzz/known/open_pairs.tsv: rows of betweenness_weighted_strength: + betweenness_weighted_strength / tnet / * / untested / 2979",
+  "fuzz/known/open_pairs.tsv: rows of betweenness_weighted_strength: + betweenness_weighted_strength / networkx / * / untested / 1449, betweenness_weighted_strength / tnet / * / untested / 2979",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled_weighted: + cx_bc_sampled_weighted / pyigraph / graphtool / unjudged / 1297",
   "fuzz/known/open_pairs.tsv: rows of cx_edge_load_cutoff: + cx_edge_load_cutoff / networkx / definition / untested / 180",
   "fuzz/known/open_pairs.tsv: rows of cx_laplacian_weighted: + cx_laplacian_weighted / networkx / networkit / unjudged / 1449",
-  "fuzz/known/open_pairs.tsv: rows of degree_all: + degree_all / sna / * / untested / 201",
-  "fuzz/known/open_pairs.tsv: rows of degree_all_noloops: + degree_all_noloops / bct / * / untested / 201",
-  "fuzz/known/open_pairs.tsv: rows of degree_in: + degree_in / bct / * / untested / 201, degree_in / sna / * / untested / 201",
-  "fuzz/known/open_pairs.tsv: rows of degree_out: + degree_out / bct / * / untested / 201, degree_out / sna / * / untested / 201",
-  "fuzz/known/open_pairs.tsv: rows of density: + density / ergm / * / untested / 201, density / gephi / * / untested / 201, density / igraph / * / untested / 201, density / networkx / * / untested / 201",
   "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 98, eigenvector / networkit / igraph / unjudged / 2979",
   "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted: + eigenvector_weighted / igraph / networkit / untested / 2979, eigenvector_weighted / igraph / pyigraph / untested / 0, eigenvector_weighted / networkit / igraph / untested / 2979",
   "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted_networkx: + eigenvector_weighted_networkx / rustworkx / graphtool / unjudged / 187",
   "fuzz/known/stops.tsv: rows of *: + * / time limit; from 100000 ties / / 0",
   "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: -; from 15500 ties / / 0, communities_definition_oracle.py / time limit: voronoi_membership,voro... (31b0f07eea)",
+  "fuzz/known/stops.tsv: rows of core_definition_oracle.py: + core_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, core_definition_oracle.py / ^declined: more than 4000000 nodes on the ... (78891ac2ef), core_definition_oracle.py / ^declined: more than 4000000 steps along a... (48e10eab41), core_definition_oracle.py / ^declined: more than 4000000 triples with a tied pair$ / / 201",
+  "fuzz/known/stops.tsv: rows of descriptive_definition_oracle.py: + descriptive_definition_oracle.py / ^declined: more than 12000000 pairs... (09e954ea40), descriptive_definition_oracle.py / ^declined: more than 2000000 pairs ... (b4b843581b), descriptive_definition_oracle.py / ^declined: more than 3000 nodes$ / / 3001, descriptive_definition_oracle.py / ^declined: more than 36000000 steps... (78872f7bac)",
+  "fuzz/known/stops.tsv: rows of distance_measures_definition_oracle.py: + distance_measures_definition_oracle.py / ^declined: more than 8000000 ... (f1ccdb8453)",
   "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (8371ee38e3), graph_theory_pyigraph_oracle.py / ^refused: feedback_vertex_set did no... (18cccf2b2c)",
   "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / time limit: max_cliques,max_cliques_min3; from 6100 ties / / 0",
   "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (80ad703658)",
   "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^declined: gt.subgraph_isomorphism does not... (5cfa8afab7), graphtool_more_oracle.py / time limit: vf2pp_iso,vf2pp_iso_labels; from 58 ties / / 0",
+  "fuzz/known/stops.tsv: rows of paths_definition_oracle.py: + paths_definition_oracle.py / ^declined: more than 8000000 steps along ... (8f7d7c9107)",
+  "fuzz/known/stops.tsv: rows of positions_definition_oracle.py: + positions_definition_oracle.py / ^declined: more than 2000000 pairs of... (dbd237a9fe), positions_definition_oracle.py / ^declined: more than 9000000 pairs of... (d166c14280)",
   "fuzz/known/stops.tsv: rows of pyigraph_oracle.py: + pyigraph_oracle.py / time limit: -,kpp_distance_reach_optimum_k2 / / 626, pyigraph_oracle.py / time limit: -,n_clans_2 / / 194",
   "fuzz/known/stops.tsv: rows of r_css.R: + r_css.R / no more error handlers available \\(recursive errors\\?\\); of ... (d4f0c1c153)",
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term .*(time limit|elapsed); from 6100 ties / / 0, r_ergm.R / time limit: -; from 15500 ties / / 0",
   "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea)",
+  "fuzz/known/stops.tsv: rows of readings_definition_oracle.py: + readings_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, readings_definition_oracle.py / ^declined: more than 4000000 nodes on ... (2865ea2941), readings_definition_oracle.py / ^declined: more than 4000000 steps alo... (c51abedfa0)",
+  "fuzz/known/stops.tsv: rows of roles_definition_oracle.py: + roles_definition_oracle.py / ^declined: more than 2000000 pairs of con... (1815d591f2)",
   "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 427",
+  "fuzz/known/stops.tsv: rows of spatial_definition_oracle.py: + spatial_definition_oracle.py / ^declined: more than 25000 edges$ / / 201",
+  "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 5000 nodes$ / / 5001",
   "fuzz/nightly.tsv: rows: + 52299900474, 52318506162, 52377686242",
   "harness/platforms/reasons.tsv: rows of macos: + macos / graphtool / cx_cbc, macos / graphtool / sbm_fit_dc_vs_graphtool, macos / graphtool / sbm_fit_vs_graphtool, macos / graphtool / sbm_posterior, macos / graphtool / sbm_posterior_dc, macos / graphtool / sbm_posterior_tempered and 17 more (c06e7c885e)",
   "harness/platforms/reasons.tsv: rows of windows: + windows / networkit / leiden_seeds, windows / networkit / leiden_seeds_weighted, windows / psych / core_periphery_minres, windows / script:graphtool_centrality_oracle.py / *, windows / script:graphtool_matrices_oracle.py / *, windows / script:graphtool_more_oracle.py / * and 1 more (e1172c7809)",
-  "known key clustering_barrat/igraph/C21: + known",
   "known key core_periphery_correlation/stats/H28 (2): + known",
   "known key dm_periphery_reachable_weighted/graphtool/C63: + known",
   "known key dm_periphery_weighted/graphtool/C63: + known",
