@@ -6,6 +6,8 @@ name: search-spread
 # runner/catalog/search_spread.tsv. graph-tool's draws are made in parts, for one takes minutes.
 on:
   workflow_dispatch:
+  push:
+    branches: [spread-gephi]
 
 permissions:
   contents: read
@@ -29,28 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {tool: infomap, part: 0/1}
           - {tool: gephi, part: 0/1}
-          - {tool: graphtool, part: 0/20}
-          - {tool: graphtool, part: 1/20}
-          - {tool: graphtool, part: 2/20}
-          - {tool: graphtool, part: 3/20}
-          - {tool: graphtool, part: 4/20}
-          - {tool: graphtool, part: 5/20}
-          - {tool: graphtool, part: 6/20}
-          - {tool: graphtool, part: 7/20}
-          - {tool: graphtool, part: 8/20}
-          - {tool: graphtool, part: 9/20}
-          - {tool: graphtool, part: 10/20}
-          - {tool: graphtool, part: 11/20}
-          - {tool: graphtool, part: 12/20}
-          - {tool: graphtool, part: 13/20}
-          - {tool: graphtool, part: 14/20}
-          - {tool: graphtool, part: 15/20}
-          - {tool: graphtool, part: 16/20}
-          - {tool: graphtool, part: 17/20}
-          - {tool: graphtool, part: 18/20}
-          - {tool: graphtool, part: 19/20}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
