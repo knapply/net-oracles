@@ -5742,6 +5742,14 @@ items = [
 
 [[loosened]]
 from = "commit"
+why = "sna's closeness centralization has no reading from 1,671 nodes on, where the script's time ends: on the directed path of 1,671 nodes of seed 20261229000 only the first node reaches all others, so graph-tool's 2 / 1671 is the definition and sna's 2 / 1670 follows its own divisor (n - 1)^2 / n, both worked out by hand."
+commits = ["2d353c704"]
+items = [
+  "fuzz/known/open_pairs.tsv: rows of centralization_closeness_sna: + centralization_closeness_sna / sna / * / untested / 1671",
+]
+
+[[loosened]]
+from = "commit"
 why = "Causes of the random networks of seed 20261229100. - R igraph's Barrat clustering is infinite at a node of one tie whose neighbour has a loop; its eigenvector centrality on two nodes with one loop names the other node (F430, in R as in Python). - NetworkX's Goldberg-Radzik search reports a negative cycle outside the source's reach (F004): the rule works out the right distances, so it needs no third side beyond 200 nodes, where the definition ends."
 commits = ["2cd01599b"]
 items = [
