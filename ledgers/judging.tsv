@@ -401,7 +401,6 @@ fuzz/causes.py	other_is_best_cutoff()	b69f7fe643fe
 fuzz/causes.py	other_is_communicability_betweenness()	871f48612381
 fuzz/causes.py	other_is_current_flow()	e17b40285dad
 fuzz/causes.py	other_is_current_flow_closeness()	451440638e5a
-fuzz/causes.py	other_is_gephi_iteration()	7a6fb3ab2d6c
 fuzz/causes.py	other_is_heaviest()	e8a4aa4b06bf
 fuzz/causes.py	other_is_information_centrality()	9e2f2fc01721
 fuzz/causes.py	other_is_kemeny()	bdc2cfbeea3d
@@ -437,6 +436,7 @@ fuzz/causes.py	other_is_unit_current_flow()	40b05ac733b9
 fuzz/causes.py	other_is_unit_edge_flow()	aef431545814
 fuzz/causes.py	other_is_unit_edge_flow_mean()	8d308c1833c0
 fuzz/causes.py	other_is_unit_information()	74bcab40a227
+fuzz/causes.py	other_is_vector_of_0_weighted()	68f19c65387f
 fuzz/causes.py	own_likelihood()	6e4fb9654cf7
 fuzz/causes.py	p_at_level()	9f4538d1988b
 fuzz/causes.py	pair_at_its_old_place	dda2729e7a4d
@@ -466,7 +466,7 @@ fuzz/causes.py	relabeling_tails_of_ties()	b3bc5f12864e
 fuzz/causes.py	second_order_digits_loops_lost()	fdf418c87e81
 fuzz/causes.py	second_vector_of_a_block()	9340a66cd93c
 fuzz/causes.py	second_vector_of_a_block_weighted()	940854d5be9d
-fuzz/causes.py	second_vector_without_a_cycle_weighted()	47b2125284db
+fuzz/causes.py	second_vector_without_a_cycle_weighted()	a2a73257ccfc
 fuzz/causes.py	seed_laws_near()	2c8b61b1b5c7
 fuzz/causes.py	shifted_weight_digits()	2aaa4e580503
 fuzz/causes.py	small_eigenvalue_left_whole_weighted()	e0e898c4ac4f

@@ -443,11 +443,16 @@ class SeedOfThe27th(Held):
             z = [z[0], z[1] + x[0], z[2] + x[1], z[3] + x[1]]
             x = [y / max(z) for y in z]
         gephi = x
-        self.assertTrue(holds("other_is_gephi_iteration", 4, arcs, gephi, gephi, True))
-        self.assertFalse(holds("other_is_gephi_iteration", 4, arcs, gephi, [y + 1e-5 * (i == 1) for i, y in enumerate(gephi)], True))
+        self.assertFalse(holds("other_is_vector_of_0_weighted", 4, arcs, gephi, [y + 1e-5 * (i == 1) for i, y in enumerate(gephi)], True))
+        other = "other_is_vector_of_0_weighted"
+        for right in ([0.0, 0.0, -0.5, 1.0], [0.0, 0.0, 0.5, -1.0], gephi):
+            self.assertTrue(holds(other, 4, arcs, gephi, right, True), right)
+        for bad in ([0.0, 1.0, 0.0, 0.0], [0.0, 0.0, -0.25, 0.5], [0.0] * 4, [math.nan] * 4, [0.0, 0.01, -0.5, 1.0]):
+            self.assertFalse(holds(other, 4, arcs, gephi, bad, True), bad)
         rule = "second_vector_without_a_cycle_weighted"
         self.assertTrue(holds(rule, 4, arcs, [0.0, 1.0, 0.0, 0.0], gephi, True))
-        for bad in ([0.0, 0.0, -0.5, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0] * 4, [0.0, 2.0, 0.0, 0.0], [0.01, 1.0, 0.0, 0.0]):   # an eigenvector; B B x is not 0; none; another size
+        for bad in ([0.0, 0.0, -0.5, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0] * 4, [0.0, 2.0, 0.0, 0.0], [0.01, 1.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.01]):
+            # an eigenvector; B B x is not 0; none; another size twice; not at right angles
             self.assertFalse(holds(rule, 4, arcs, bad, gephi, True), bad)
         self.assertFalse(holds(rule, 4, [(a, b, abs(w)) for a, b, w in arcs], [0.0, 1.0, 0.0, 0.0], gephi, True))
         self.assertFalse(holds(rule, 4, [*arcs, (2, 1, 1.0)], [0.0, 1.0, 0.0, 0.0], gephi, True))       # with a cycle

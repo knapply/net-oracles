@@ -631,11 +631,11 @@ entry = "eigenvector_weighted"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O67"
-against = ["gephi"]
+against = ["definition", "gephi", "graphtool"]
 when = ["directed", "negative_weights"]
 # two vectors whose largest element is 1 in size
 within = {abs = 2.0}
-cause = ["second_vector_without_a_cycle_weighted", "other_is_gephi_iteration"]
+cause = ["second_vector_without_a_cycle_weighted", "other_is_vector_of_0_weighted"]
 what = "As for the key above (F477), with the eigenvalue 0 of a network that has no cycle and a weight below 0: on a tree of 11 nodes the vector x that python-igraph gives leaves B x, 2.6 long, which is the eigenvector, B the weights into each node"
 
 # Triaged from the push fuzz of leiden-second-source (run 51185355566, seed 20261222202, m008_power_law); fuzz.md, O28.

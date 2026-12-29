@@ -2072,7 +2072,8 @@ def _second_vector(c, weighted) -> bool:
 @cause
 def second_vector_without_a_cycle_weighted(c) -> bool:
     """As second_vector_of_a_block, where a digraph with a weight below 0 has no cycle: every eigenvalue of B, the weights into each node, is 0 and
-    repeated. The tool's vector x, its largest element 1, is no eigenvector, but B x is one: B x is not 0 and B B x is."""
+    repeated. The tool's vector x, its largest element 1, is no eigenvector, but B x is one, and at right angles to x: B x is not 0, and B B x and
+    x' B x are."""
     import numpy as np
     x = np.array(c.flat(c.t), dtype=float)
     if not c.directed or len(x) != c.n or not 2 <= c.n <= 1000 or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9 \
@@ -2086,7 +2087,8 @@ def second_vector_without_a_cycle_weighted(c) -> bool:
         return False
     b = _matrix(c, True).T
     size, once = np.linalg.norm(b, 2), b @ x
-    return bool(np.linalg.norm(once) > 1e-3 * size and np.linalg.norm(b @ once) <= 1e-9 * size ** 2)
+    return bool(np.linalg.norm(once) > 1e-3 * size and np.linalg.norm(b @ once) <= 1e-9 * size ** 2
+                and abs(x @ once) <= 1e-9 * size)
 
 
 @per_graph
@@ -2110,9 +2112,14 @@ def _gephi_iteration(c) -> list[float] | None:
 
 
 @cause
-def other_is_gephi_iteration(c) -> bool:
-    """The other side is Gephi's power iteration on the ties without their weights (_gephi_iteration)."""
-    return _is(c, _gephi_iteration(c) or [math.nan], c.o)
+def other_is_vector_of_0_weighted(c) -> bool:
+    """The other side solves B y = 0, B the weights into each node, with 1 as the largest size in y; or it is Gephi's iteration without the weights."""
+    import numpy as np
+    y = np.array(c.flat(c.o), dtype=float)
+    if len(y) != c.n or c.n > 1000 or not np.isfinite(y).all():
+        return False
+    b = _matrix(c, True).T
+    return bool(abs(np.abs(y).max() - 1) <= 1e-9 and np.abs(b @ y).max() <= 1e-9 * max(1.0, np.abs(b).max())) or _is(c, _gephi_iteration(c) or [math.nan], c.o)
 
 
 @cause
