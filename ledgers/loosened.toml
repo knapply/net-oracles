@@ -5684,14 +5684,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, up to four times afresh, and comes upon all 133 rows of leidenalg and python-igraph and all 116 of leidenalg's alone. Each division found is still checked exactly, so a row passes only where a stable division has it: of NetworkX's 34 rows there, of one iteration, 33 are refused. It gives up where more than a tenth of the rows is missing after the first of these times, which refuses more and never less."
-items = [
-  "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 6a484e39f7d3",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "An overlay row is refused where it is held less strictly than the manifest holds the output it reads in more ways: a one-sided row without the manifest's other side, or with a wider one; a row without the manifest's `scaled`, whose absolute tolerance then keeps its size on light weights; and a row that names an optimum, an object or a uniqueness of its own (`most`, `object`, `uniqueness`), which let an answer pass that the comparison refuses. A row is also refused where it is read otherwise than the manifest reads its source (as groups or sorted, whatever its block says of the comparison), and where it uses a word that is not on the short list of overlay_problem and does not stand in the manifest the same. Nothing that was refused is accepted. Each is a plant of the self-check (OR8, OR9, ORL, ORW, ORS, ORR, ORK)."
 items = [
@@ -5706,6 +5698,14 @@ items = [
   "fuzz/causes.py: Case.__init__(): does 3537161e9bc1 -> ea51818bdec8",
   "fuzz/causes.py: holds(): does 7633192a1cfa -> 6b5a3b10b3b0",
   "fuzz/triage.py: within_fn(): does 7ebc2853277c -> d646a36233ff",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, up to four times afresh, and comes upon all 133 rows of leidenalg and python-igraph and all 116 of leidenalg's alone. Each division found is still checked exactly, so a row passes only where a stable division has it: of NetworkX's 34 rows there, of one iteration, 33 are refused. It gives up where more than a tenth of the rows is missing after the first of these times, which refuses more and never less."
+items = [
+  "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 757232ff9df1",
 ]
 
 [[loosened]]
