@@ -5699,6 +5699,16 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A cause can ask for the name of the tool on the other side. One does: barrat_infinite_beside_a_loop admits 0 at a node without a pair of neighbours from graph-tool alone, as the manifest declares it, and refuses it from every other side. No other cause reads the name, so nothing else moves."
+items = [
+  "fuzz/causes.py: Case.__init__(): does 3537161e9bc1 -> ea51818bdec8",
+  "fuzz/causes.py: holds(): does 7633192a1cfa -> 6b5a3b10b3b0",
+  "fuzz/triage.py: within_fn(): does 7ebc2853277c -> d646a36233ff",
+]
+
+[[loosened]]
 from = "commit"
 why = "Causes of the random networks of seed 20261229100. - R igraph's Barrat clustering is infinite at a node of one tie whose neighbour has a loop; its eigenvector centrality on two nodes with one loop names the other node (F430, in R as in Python). - NetworkX's Goldberg-Radzik search reports a negative cycle outside the source's reach (F004): the rule works out the right distances, so it needs no third side beyond 200 nodes, where the definition ends."
 commits = ["2cd01599b"]
