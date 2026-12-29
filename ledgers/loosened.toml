@@ -5695,14 +5695,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, up to four times afresh, and comes upon all 133 rows of leidenalg and python-igraph and all 116 of leidenalg's alone. Each division found is still checked exactly, so a row passes only where a stable division has it: of NetworkX's 34 rows there, of one iteration, 33 are refused. It gives up where more than a tenth of the rows is missing after the first of these times, which refuses more and never less."
-items = [
-  "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 757232ff9df1",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "igraph's leading eigenvector division with the communities of two nodes left whole (F110) is found on networks where a community has too many nodes of component 0 to follow both choices for each: 27 of 31 on the tree of 136 nodes that showed it. Above 20,000 divisions the cause follows the two in which all those nodes go together, where it gave up before and explained nothing. The value it finds has to be igraph's as before: 1e-7 beside it is refused, on either side (fuzz/tests/test_computed_causes.py)."
 items = [
   "fuzz/causes.py: _pair_divisions(): does 94f8a916f9b1 -> cb366b6474fd",
@@ -5730,6 +5722,14 @@ lets_pass = "fewer"
 why = "Two entries are worked out a second time. The communicability betweenness where the least communicability is a rounding error of the largest, on a path of 12 nodes already, where runner/again.py gives up and nothing judged the value: from sums and products of numbers that are not negative, up to 250 nodes, with the bounds of the rule it stands in for (runner/tests/test_perron.py). And the personalized PageRank with weights, up to 1,400 nodes: the linear system solved whole, within 2e-9, the tolerance of the entry. Beside NetworkX, which counts an undirected loop once, nothing judged graph-tool's value where python-igraph gives none; on the network of 101 nodes that showed it graph-tool has the solution to 2.5e-15 of each number."
 items = [
   "runner/proven.py: PROVEN: does 5c592e012286 -> 3a1e4c6d42c3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, up to four times afresh, and comes upon all 133 rows of leidenalg and python-igraph and all 116 of leidenalg's alone. Each division found is still checked exactly, so a row passes only where a stable division has it: of NetworkX's 34 rows there, of one iteration, 33 are refused. It gives up where more than a tenth of the rows is missing after the first of these times, which refuses more and never less; and sooner where a third is missing and a tenth of the runs from igraph's start brings no row."
+items = [
+  "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 521589c44fff",
 ]
 
 [[loosened]]
