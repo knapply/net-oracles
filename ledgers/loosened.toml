@@ -5656,7 +5656,6 @@ from = "item"
 lets_pass = "more"
 why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, each division found still checked exactly; where more than 100 rows are asked for, up to 1 seed in 50 of a side may have one not come upon (2 rows of 133 there, a seed each), if some division has it. test_rows_the_search_did_not_come_upon holds 5 of 200, and any on 90 rows, to fail."
 items = [
-  "fuzz/causes.py: _stable_rows(): does 67842b0dcb7f -> 91cb1cd3ea6f",
   "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 54bba254a957",
 ]
 
@@ -5693,12 +5692,28 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, each division found still checked exactly; where more than 100 rows are asked for, up to 1 seed in 50 of a side may have one not come upon (2 rows of 133 there, a seed each), if some division has it. test_rows_the_search_did_not_come_upon holds 5 of 200, and any on 90 rows, to fail."
+items = [
+  "fuzz/causes.py: _stable_rows(): does 67842b0dcb7f -> c519996e00d8",
+]
+
+[[loosened]]
 from = "commit"
 why = "Causes of the random networks of seed 20261229100. - R igraph's Barrat clustering is infinite at a node of one tie whose neighbour has a loop; its eigenvector centrality on two nodes with one loop names the other node (F430, in R as in Python). - NetworkX's Goldberg-Radzik search reports a negative cycle outside the source's reach (F004): the rule works out the right distances, so it needs no third side beyond 200 nodes, where the definition ends."
 commits = ["2cd01599b"]
 items = [
   "fuzz/known/open_pairs.tsv: rows of krackhardt_lubness: + krackhardt_lubness / definition / sna / unjudged / 626",
   "fuzz/known/stops.tsv: rows of structure_nx_networkx_oracle.py: + structure_nx_networkx_oracle.py / time limit: -,st_polynomials; from 20 ties / / 0",
+]
+
+[[loosened]]
+from = "commit"
+why = "Seed 20261229100: tnet's betweenness is igraph's (F100), asked to its end; NetworkX's one iteration of Leiden beside a side that is held by itself; Louvain samples compared rank by rank alone."
+commits = ["e142571e1"]
+items = [
+  "known key louvain_seeds_weighted/*/C51: within abs: [0.1, 5] -> none",
 ]
 
 [[loosened]]
@@ -5738,6 +5753,9 @@ items = [
   "known key eigenvector_undirected/igraph/O52: + known",
   "known key eigenvector_weighted/pyigraph/O67 (2): + known",
   "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
+  "known key leiden_seeds_cpm/networkx/O42 (2): against: [\"leidenalg\", \"pyigraph\"] -> [\"leidenalg\"]",
+  "known key leiden_seeds_cpm/networkx/O42 (2): cause: one_iteration_beside_stable -> one_iteration_short_of_stable",
+  "known key leiden_seeds_cpm/networkx/O42 (3): + known",
   "known key mean_distance_weighted_strength/graphtool/H27: + known",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 869609a43728394c",
 ]

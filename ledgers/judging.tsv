@@ -37,6 +37,7 @@ fuzz/causes.py	_chordless_of_networkx()	7ae8b380f0fe
 fuzz/causes.py	_chords_unseen()	cd5061a64489
 fuzz/causes.py	_closed()	8eb2915652b5
 fuzz/causes.py	_closeness_of()	a2a368c1475a
+fuzz/causes.py	_come_upon()	aeb5d6ec86bc
 fuzz/causes.py	_communicability()	98801929f4a7
 fuzz/causes.py	_communicability_betweenness()	c680fca692e7
 fuzz/causes.py	_components()	8c3f54a6c8f5
@@ -198,7 +199,7 @@ fuzz/causes.py	_spectral_in_doubles()	8c11bbacd66c
 fuzz/causes.py	_spectrum()	d0f2d89caeb6
 fuzz/causes.py	_spectrum_in_doubles()	7acfd9180bb2
 fuzz/causes.py	_spectrum_of()	56ed23fb27a4
-fuzz/causes.py	_stable_rows()	91cb1cd3ea6f
+fuzz/causes.py	_stable_rows()	c519996e00d8
 fuzz/causes.py	_steiner()	71191dcc5341
 fuzz/causes.py	_steps_on_a_tree()	9b7fdf00d996
 fuzz/causes.py	_strength_arcs()	e12708653ac8
@@ -395,6 +396,7 @@ fuzz/causes.py	one_iteration_among_stable()	c73ab87d969b
 fuzz/causes.py	one_iteration_beside_stable()	f06e25b25e67
 fuzz/causes.py	one_iteration_of_leiden()	10c05c09ced3
 fuzz/causes.py	one_iteration_of_leiden_modularity()	6f8d4e2808a6
+fuzz/causes.py	one_iteration_short_of_stable()	8638eb673304
 fuzz/causes.py	one_loop_all_cost()	ae612459c836
 fuzz/causes.py	one_loop_all_weight()	86c6963cf5e4
 fuzz/causes.py	only_zero_ties_close_cycles()	9698807a042e
