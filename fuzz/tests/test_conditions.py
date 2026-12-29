@@ -50,6 +50,8 @@ CASES = {
                                      (5, [(4, 0), (4, 1), (4, 3)], None, True), (5, [(0, 1), (2, 1), (2, 3), (4, 3)], None, True), (5, [(0, 4), (1, 4), (3, 4)], None, True),
                                      (5, [(v, 4) for v in range(4)]), (5, [*((v, 4) for v in range(4)), (4, 0)], None, True), (3, [], None, True)]),
     "degeneracy_over_60": ([(62, [(a, b) for a in range(62) for b in range(a)])], [(61, [(a, b) for a in range(61) for b in range(a)])]),
+    "one_path": ([(3, PATH), (2, [(1, 0), (0, 1)]), (4, [(0, 1), (2, 1), (2, 3), (3, 3)], None, True)],
+                 [(3, [*PATH, (2, 0)]), (4, [(0, 1), (0, 2), (0, 3)]), (4, PATH), (1, []), (5, [(0, 1), (2, 3), (3, 4), (4, 2)])]),
     "acyclic_with_an_arc": ([(3, PATH, None, True)], [(3, [], None, True), (3, [*PATH, (2, 0)], None, True), (3, PATH)]),
     "first_without_tie": ([(3, [(1, 2)]), (1, LOOP)], [(3, PATH), (2, [(1, 0)], None, True), (0, [])]),
     "no_arc_from_even": ([(3, [(1, 2), (1, 0)], None, True), (4, [(1, 3)])], [(3, PATH, None, True), (3, [(1, 2)])]),

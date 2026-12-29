@@ -300,6 +300,15 @@ def error_model_without_maximum(g: Network) -> bool:
     return sxx != 0 and y[c] != my + sum((x[v] - mx) * (y[v] - my) for v in rest) / sxx * (x[c] - mx)
 
 
+def one_path(g: Network) -> bool:
+    """Whether the network is one path, whatever the directions: in one piece, two nodes with one neighbour and the others with two."""
+    near = defaultdict(set)
+    for a, b, _w in g.ties:
+        near[a].add(b)
+        near[b].add(a)
+    return g.n > 1 and pieces(g, g.ties) == 1 and sorted(map(len, near.values())) == [1, 1] + [2] * (g.n - 2)
+
+
 def flat_profile(g: Network) -> bool:
     """Whether the ties of some node to all the others but one, there and back, are all there or all not (isolates and parallel
     edges left out): its correlation with that one is 0 / 0."""
@@ -341,6 +350,7 @@ CONDITIONS = {
     "not_from_basal_ties": lambda g: g.directed and not_from_basal(g, False, loops=False),
     "not_from_basal_weighted": lambda g: g.directed and not_from_basal(g, True),
     "returned_arc": lambda g: g.directed and bool({(b, a) for a, b, _w in g.ties} & {(a, b) for a, b, _w in g.ties}),
+    "one_path": one_path,
     "acyclic": lambda g: g.directed and acyclic(g),
     "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,
     "error_model_without_maximum": error_model_without_maximum,
