@@ -141,30 +141,20 @@ cyc_basis_check	networkx	*	untested	1391	the reading has no value on a network o
 cyc_girth	graphtool	pyigraph	unjudged	63	the formula worked out a second time does not reach a network of that size
 cyc_min_basis_weights	definition	networkx	unjudged	97	the formula worked out a second time does not reach a network of that size
 cyc_min_basis_weights	networkx	definition	untested	1082	the reading has no value on a network of that size: the time of the script is up
-degree_all	sna	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
 degree_all	sna	gephi	untested	730	the reading has no value on a network of that size: the time of the script is up
 degree_all	sna	graphtool	untested	730	the reading has no value on a network of that size: the time of the script is up
 degree_all	sna	igraph	untested	730	the reading has no value on a network of that size: the time of the script is up
 degree_all	sna	networkit	untested	730	the reading has no value on a network of that size: the time of the script is up
 degree_all	sna	networkx	untested	730	the reading has no value on a network of that size: the time of the script is up
 degree_all	sna	pyigraph	untested	730	the reading has no value on a network of that size: the time of the script is up
-degree_all_noloops	bct	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
-degree_in	bct	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
-degree_in	sna	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
-degree_out	bct	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
-degree_out	sna	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
-density	ergm	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
 density	ergm	gephi	untested	1082	the reading has no value on a network of that size: the time of the script is up
 density	ergm	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 density	ergm	networkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
 density	ergm	sna	untested	1082	the reading has no value on a network of that size: the time of the script is up
-density	gephi	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
 density	gephi	ergm	untested	730	the reading has no value on a network of that size: the time of the script is up
 density	gephi	sna	untested	730	the reading has no value on a network of that size: the time of the script is up
-density	igraph	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
 density	igraph	ergm	untested	730	the reading has no value on a network of that size: the time of the script is up
 density	igraph	sna	untested	730	the reading has no value on a network of that size: the time of the script is up
-density	networkx	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
 density	networkx	ergm	untested	730	the reading has no value on a network of that size: the time of the script is up
 density	networkx	sna	untested	730	the reading has no value on a network of that size: the time of the script is up
 diameter	bctpy	*	untested	1391	the reading has no value on a network of that size: the time of the script is up

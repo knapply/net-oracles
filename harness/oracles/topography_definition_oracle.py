@@ -595,17 +595,16 @@ def version() -> str:
 ZERO = "distances of 0 (weights of 0 or below): no reciprocal"
 
 
-def most_nodes(e):
-    """The size limit of an entry by what it costs; None: one pass over the edges."""
-    if e["fn"] in ("density", "degree_simple") or e["fn"] == "centralization" and e["measure"] == "degree":
-        return None
-    return MAX_NODES_CLOSURE if e["fn"] in ("components", "fragmentation") else MAX_NODES
+def one_pass(e):
+    """Whether the entry is a count over the edges, which no size of network makes dear."""
+    return e["fn"] in ("density", "degree_simple") or e["fn"] == "centralization" and e["measure"] == "degree"
 
 
 def cell(variant, v, fx):
-    most = most_nodes(v["params"])
-    if most is not None:
-        unit.within(fx.n, most)
+    if v["params"]["fn"] in ("components", "fragmentation"):
+        unit.within(fx.n, MAX_NODES_CLOSURE)
+    elif not one_pass(v["params"]):
+        unit.within(fx.n, MAX_NODES)
     values = compute(fx, v["params"])
     if values is None and not unit.WHY:         # else the function that has none gave its reason
         raise unit.Declined(ZERO)

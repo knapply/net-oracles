@@ -162,13 +162,21 @@ connectivity_definition_oracle.py	^declined: more than 12 nodes$		13	size limit 
 connectivity_definition_oracle.py	^declined: more than 20 nodes$		21	size limit of the script: every subset of the nodes is tried as a cut
 connectivity_definition_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 core_definition_oracle.py	^declined: a negative weight: no shortest paths$		0	the formula divides by the value or takes a shortest path that does not exist
-core_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: exact sums over all pairs of nodes, written for clarity and not for speed
+core_definition_oracle.py	^declined: more than 1000 nodes$		1001	size limit of betweenness: as many tables of all pairs of nodes as there are nodes
+core_definition_oracle.py	^declined: more than 4000000 steps along an arc from the nodes$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: betweenness searches along every arc from every node
+core_definition_oracle.py	^declined: more than 4000000 nodes on the shortest paths of the pairs$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: betweenness adds an exact fraction for each node between each pair
+core_definition_oracle.py	^declined: more than 4000000 triples with a tied pair$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: the triad census classifies each triple that holds a tie
 descriptive_definition_oracle.py	^declined: a cycle of negative length: no shortest distances$		0	the formula divides by the value or takes a shortest path that does not exist
-descriptive_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes, written for clarity and not for speed
+descriptive_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes; reciprocity, clustering, reachability, cut points and bridges go on
+descriptive_definition_oracle.py	^declined: more than 3000 nodes$		3001	size limit of the script: reachability from the transitive closure, and reciprocity as a correlation over all pairs
+descriptive_definition_oracle.py	^declined: more than 12000000 pairs of ties at one node$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: clustering looks at every two ties of a node
+descriptive_definition_oracle.py	^declined: more than 2000000 pairs of ties whose ends are joined$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: clustering with weights adds an exact fraction for each
+descriptive_definition_oracle.py	^declined: more than 36000000 steps to delete each node in turn$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: cut points and bridges are found by taking each node or edge away
 descriptive_more_networkx_oracle.py	^declined: more than 40 nodes$		41	size limit of the script: every set of four nodes is looked at
 descriptive_more_networkx_oracle.py	^declined: no edges: no quality$		0	the measure is of what the graph lacks
 distance_measures_definition_oracle.py	^declined: a cycle of negative length: no shortest distances$		0	the formula divides by the value or takes a shortest path that does not exist
-distance_measures_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes, written for clarity and not for speed
+distance_measures_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes; local efficiency goes on
+distance_measures_definition_oracle.py	^declined: more than 8000000 triples of neighbours of one node$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: local efficiency takes the distances among the neighbours of each node
 distance_measures_definition_oracle.py	^declined: no nodes: no least or largest eccentricity$		0	the measure is of what the graph lacks
 eigenvectors_definition_oracle.py	^declined: more than 400 nodes$		401	size limit of the script: the dense eigenproblem
 flow_definition_oracle.py	^declined: more than 20 nodes$		21	size limit of the script: the tree is checked against a maximum flow for each pair of nodes
@@ -213,10 +221,13 @@ nx_shims_definition_oracle.py	^declined: ties outside the component of node 0, w
 paths_definition_oracle.py	^declined: a cycle of negative length: no shortest distances$		0	the formula divides by the value or takes a shortest path that does not exist
 paths_definition_oracle.py	^declined: edges of length 0 tie more shortest paths than are listed$		0	the paths are counted one by one, up to the limit in the script
 paths_definition_oracle.py	^declined: more than 10 nodes$		11	size limit of the script: every simple path is listed
-paths_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes, written for clarity and not for speed
+paths_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: a search from every node; what is asked from one node goes on
+paths_definition_oracle.py	^declined: more than 8000000 steps along an arc from one node$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: every arc is tried in as many rounds as there are nodes
 paths_definition_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 positions_definition_oracle.py	^declined: a correlation near 0, or rounding alone, decides the blocks of CONCOR$		0	the definition leaves several answers, and the tools choose by their own order
-positions_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: a value for each pair of nodes, each a sum over all the others
+positions_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: structural equivalence and CONCOR compare the profiles of every two nodes; structural holes and brokerage go on
+positions_definition_oracle.py	^declined: more than 2000000 pairs of contacts of one node$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: structural holes add an exact fraction for every two contacts of a node
+positions_definition_oracle.py	^declined: more than 9000000 pairs of ties at one node$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: brokerage looks at every tie into and out of a node
 pyigraph_oracle.py	^declined: a negative weight is no step probability$		0	the formula divides by the value or takes a shortest path that does not exist
 pyigraph_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 r_backbone.R	^declined: a directed network with a symmetric matrix, which backbone reads as undirected$		0	the tool takes the direction from the matrix, so the answer would be the undirected one
@@ -260,7 +271,8 @@ resilience_definition_oracle.py	^declined: more than 200 nodes$		201	size limit 
 roles_definition_oracle.py	^declined: an eigenvalue of the scaling is repeated: the axes are not unique$		0	the definition leaves several answers, and the tools choose by their own order
 roles_definition_oracle.py	^declined: distances of 0 \(weights of 0 or below\): no reciprocal$		0	the formula divides by the value or takes a shortest path that does not exist
 roles_definition_oracle.py	^declined: edges of length 0 or below tie more shortest paths than are listed$		0	the paths are counted one by one, up to the limit in the script
-roles_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: a value for each pair of nodes, each a sum over all the others
+roles_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: a value for each pair of nodes, each a sum over all the others; hierarchy, the bridging coefficient and lengths on the map go on
+roles_definition_oracle.py	^declined: more than 2000000 pairs of contacts of one node$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: hierarchy adds an exact fraction for every two contacts of a node
 roles_definition_oracle.py	^declined: more than 600 nodes$		601	size limit of the script: one dense inverse
 roles_definition_oracle.py	^declined: more than 8 nodes$		9	size limit of the script: every relabeling of the nodes is tried
 roles_definition_oracle.py	^declined: no value by the definition$		0	a quotient 0 / 0
@@ -279,7 +291,8 @@ spectral_definition_oracle.py	^declined: the system I - beta A is singular withi
 steiner_definition_oracle.py	^declined: Kou's construction gives \d+ different trees$		0	ties among shortest paths and spanning trees leave the construction several answers of different weight
 structure_nx_definition_oracle.py	^declined: more than 16 nodes, not bipartite and no short odd hole found$		0	an odd hole or antihole of any length is searched for up to 16 nodes; above, the graph may be perfect or not
 topography_definition_oracle.py	^declined: distances of 0 \(weights of 0 or below\): no reciprocal$		0	the formula divides by the value or takes a shortest path that does not exist
-topography_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes, written for clarity and not for speed
+topography_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes, betweenness pair by pair, an eigenvector proved in exact numbers; degrees, density and components go on
+topography_definition_oracle.py	^declined: more than 5000 nodes$		5001	size limit of the script: components from the transitive closure, whose rows are as long as the network
 topography_networkx_oracle.py	^declined: ARPACK found no eigenvector$		0	the refusal is the tool's own
 topography_networkx_oracle.py	^declined: NetworkX counts a loop once in the adjacency matrix, the entry twice$		0	another convention: the comparison is of graphs without loops
 topography_networkx_oracle.py	^declined: NetworkX refuses a graph that is not \(strongly\) connected, or too small for ARPACK$		0	the refusal is the tool's own
@@ -510,7 +523,8 @@ roles_definition_oracle.py	^declined: the largest eigenvalue is repeated: no one
 roles_definition_oracle.py	^declined: two eigenvalues alike where the dimensions are cut off: no one configuration$		0	the script's own words, which it works out from the network and the entry's settings
 signed_definition_oracle.py	^declined: fewer than two nodes: the index divides by n - 1$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 signed_definition_oracle.py	^declined: the system of the index is singular$		0	the script's own words, which it works out from the network and the entry's settings
-spatial_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script
+spatial_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: proximity measures every pair of nodes in decimals; the lengths of the edges and the groups go on
+spatial_definition_oracle.py	^declined: more than 25000 edges$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: the length of every edge in decimals
 spectral_definition_oracle.py	^declined: the largest singular value is repeated: no one vector$		0	several answers are right, and the script gives none of them as the value
 spectral_definition_oracle.py	^declined: the system is singular in double precision$		0	a limit of the script: of the work or of the digits
 spectral_definition_oracle.py	^declined: the leading singular vector is not determined in double precision$		0	a limit of the script: of the work or of the digits
@@ -700,7 +714,9 @@ r_netrankr.R	^declined: fewer than two nodes$	null_graph	0	netrankr has no value
 r_signed.R	^declined: fewer than two nodes$	null_graph	0	signnet has no value for no node
 graphtool_core_oracle.py	^declined: no edges: there is no neighbour to average over$; of avg_nbr_deg_subset	no_arc_from_even	0	the mean is over the neighbours that the even nodes point at, and no arc leaves one of them
 graphtool_core_oracle.py	^declined: no edges: there is no neighbour to average over$; of avg_deg_conn_subset	no_edge_at_even	0	the mean is over the neighbours of the even nodes, and none has an edge at either end
-readings_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: a value for each pair of nodes, each a sum over all the others
+readings_definition_oracle.py	^declined: more than 1000 nodes$		1001	BCT's betweenness is read from the definition's, which has this size limit
+readings_definition_oracle.py	^declined: more than 4000000 steps along an arc from the nodes$		201	BCT's betweenness is read from the definition's, which has this limit
+readings_definition_oracle.py	^declined: more than 4000000 nodes on the shortest paths of the pairs$		201	BCT's betweenness is read from the definition's, which has this limit
 readings_definition_oracle.py	^declined: the tool's formula divides by 0$; of mixing_expansion_weighted_as_networkx	edgeless	0	the expansion is a share of the smaller volume of the two sides, and without an edge both are 0
 automorphisms_nauty_oracle.py	^refused: pynauty's search did not return within \d+ s of processor time$		88	a limit of the script: pynauty's search has no limit of its own, and on many nodes that look alike (a path of 92, a tree of 88 with 43 leaves) it does not end within the processor time it is given
 nauty_oracle.py	^refused: pynauty's search did not return within \d+ s of processor time$		88	a limit of the script: pynauty's search has no limit of its own, and on many nodes that look alike (a path of 92, a tree of 88 with 43 leaves) it does not end within the processor time it is given

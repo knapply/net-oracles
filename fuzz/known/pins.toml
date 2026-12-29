@@ -94,4 +94,6 @@ loose_keys = 43
 # leading vector to 1e-14; NetworkX's Laplacian centrality on 1,449 nodes is the exact value; an eigenvector where there is no cycle;
 # and tnet's betweenness, whose rule runs out of its 180 s: asked to its end it differs at 1,448 nodes, for tnet computes with igraph and gives its
 # values to the last place, which O46 explains (F100, lengths within 1e-10 taken for equal)
-open_pairs = 387
+# 387 to 377: the ten lines of degree and density from 201 nodes are gone. The definition gives both on a network of any size (each is a count over
+# the edges), so the reading that a tool names is worked out there too and each tool is held to it
+open_pairs = 377
