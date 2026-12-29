@@ -2,7 +2,7 @@
 runner/tests/test_perron.py holds them to it). They took the largest eigenvalue from a solver, which is off on weights that lie far apart
 round a cycle, so that a right vector was called wrong; these take it between proven bounds (runner/perron.py). The old ones still
 stand there because 20 scripts that compute reference values read runner/again.py, and their values would be due anew with any change
-of it."""
+of it. For that reason a rule of an entry that has none there (walks_ppr_push_weighted) stands here too."""
 from runner import again
 from runner.again import MOST, held
 
