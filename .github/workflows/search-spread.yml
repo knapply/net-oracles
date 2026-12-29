@@ -6,6 +6,8 @@ name: search-spread
 # runner/catalog/search_spread.tsv. graph-tool's draws are made in parts, for one takes minutes.
 on:
   workflow_dispatch:
+  push:
+    branches: [spread-run]
 
 permissions:
   contents: read
