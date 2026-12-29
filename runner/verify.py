@@ -1823,7 +1823,7 @@ TOTAL_WITHIN = 1e-9
 def other_total(ours, ref):
     """Why the shares of an entry of load_totals are no estimate, or "": their sum is not the reference's."""
     a, b = math.fsum(ours), math.fsum(ref)
-    if abs(a - b) <= TOTAL_WITHIN * max(1.0, abs(b)):
+    if a == b or abs(a - b) <= TOTAL_WITHIN * max(1.0, abs(b)) < math.inf:
         return ""
     return (f"the {len(ours)} shares sum to {a!r} and the reference's to {b!r}: each value is within the sampling "
             "tolerance, and every estimate from draws has the sum exactly")

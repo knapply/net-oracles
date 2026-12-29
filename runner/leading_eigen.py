@@ -33,6 +33,7 @@ change no gain: they are set aside, and may end in any group that holds a node w
 from __future__ import annotations
 
 import json
+import math
 import os
 from fractions import Fraction
 from itertools import product
@@ -333,7 +334,7 @@ def check(div: Divisions, params: dict, values, rel: float, abs_: float) -> tupl
         return False, f"{len(flat)} values for one modularity"
     q = float(flat[0])
     can = [float(x) for x in div.values()]
-    if any(abs(q - x) <= abs_ + rel * max(abs(q), abs(x)) for x in can):
+    if any(abs(q - x) <= abs_ + rel * max(abs(q), abs(x)) < math.inf for x in can):
         return True, ""
     return False, f"modularity {q!r} is of none of the {len(can)} values the method can end in"
 

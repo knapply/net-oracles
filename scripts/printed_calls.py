@@ -234,7 +234,7 @@ def unfolded(x, n: int, depth: int = 0, ties: list | None = None, pairs: list | 
 
 
 def close(got, want, rel: float, abs_: float) -> bool:
-    return len(got) == len(want) and all(x == y or (x != x and y != y) or abs(x - y) <= abs_ + rel * max(abs(x), abs(y)) for x, y in zip(got, want))
+    return len(got) == len(want) and all(x == y or (x != x and y != y) or abs(x - y) <= abs_ + rel * max(abs(x), abs(y)) < math.inf for x, y in zip(got, want))
 
 
 def edges(fx) -> tuple[list, list]:

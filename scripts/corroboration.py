@@ -919,7 +919,7 @@ def limit_state(rows: list[dict]) -> dict:
     """{networks, both, equal} of the limits of one entry, given per network as {lineage: [the values of its sides]}:
     how many networks have a limit, how many from two lineages, and on how many of those all of them are equal."""
     both = [r for r in rows if len(r) > 1]
-    same = lambda a, b: len(a) == len(b) and all(x == y or abs(x - y) <= LIMIT_REL * max(abs(x), abs(y)) for x, y in zip(a, b))  # noqa: E731
+    same = lambda a, b: len(a) == len(b) and all(x == y or abs(x - y) <= LIMIT_REL * max(abs(x), abs(y)) < math.inf for x, y in zip(a, b))  # noqa: E731
     equal = [r for r in both if all(same(a, b) for a, b in itertools.combinations([v for vs in r.values() for v in vs], 2))]
     return {"networks": len(rows), "both": len(both), "equal": len(equal)}
 

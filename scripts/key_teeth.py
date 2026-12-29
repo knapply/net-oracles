@@ -21,8 +21,8 @@ grossly wrong one, and asks fuzz/triage.py. No plant may be `known` through the 
                        in the measure's range), where that is more than a rounding: a twentieth of the largest value, or of 1
     far, out           the far end of the measure's range; a value outside it (harness/value_ranges.tsv)
     half, tenth_less, percent_less   every number 0.5, 0.9 or 0.99 of itself (small_plants)
-    nan_one, mean, scaled, millionth, percent_one, exchanged   an error easily made (small_plants): one NaN; every number
-                       the mean of all, n / (n - 1) times itself, or 1e-6 of itself more; one number 1% more; two exchanged
+    nan_one, inf_one, neg_inf_one, inf_turned, inf_gone, mean, scaled, millionth, percent_one, exchanged   an error easily
+                       made (small_plants): one NaN; one infinity, or one infinity turned or gone; every number the mean of all, n / (n - 1) times itself, or 1e-6 of itself more; one number 1% more; two exchanged
     one, alone, drop, bogus   a partition into one group or into single nodes; a list one item short, or with a made-up one
 
 each with every side of the entry present and with the pair alone (nobody to ask). Where a key's tag is its
@@ -116,7 +116,7 @@ FALSE_KEYS = (("leading_eigen", "igraph", "O28"), ("tree_minimal_branching", "ne
 LOOSE_KEYS = (("edge_betweenness_weighted_strength", "igraph", "O17"), ("cx_cfb", "networkx", "C6"))
 # what a manifest block declares of a difference
 DECLARED = ("differs_when", "differs_on", "pending_on", "expect", "reason", "witness")
-SMALL = ("nan_one", "mean", "scaled", "millionth", "percent_one", "exchanged", "half", "tenth_less",
+SMALL = ("nan_one", "inf_one", "neg_inf_one", "inf_turned", "inf_gone", "mean", "scaled", "millionth", "percent_one", "exchanged", "half", "tenth_less",
          "percent_less")        # small_plants
 BENEATH = ":beneath"            # ends the name of a small plant that lies below the bound of its key
 # where no network of the packs with values is above the limit of a cause: (nodes of a complete graph that is, the groups at which the
@@ -209,7 +209,7 @@ def small_plants(v: list, mode: str) -> list[tuple[str, list]]:
     """(name, a value wrong by a mistake that is easily made and hard to see) for a side's value `v`: every number
     n / (n - 1) times itself, n its length (another normalization), or 1e-6 of itself larger (single precision, an
     iteration stopped early), or half, 0.9 and 0.99 of itself (a scale that a bound from above lets through); the first number other than 0 1% larger; one NaN; the first two unequal numbers
-    exchanged; every number the mean of all. The numbers of a row that is a tuple count one by one."""
+    exchanged; an infinity for the first number, or a number or the other infinity for the first infinity; every number the mean of all. The numbers of a row that is a tuple count one by one."""
     if mode not in ("values", "sorted", "ge", "le"):
         return []
     x = triage.flat(v)
@@ -223,6 +223,11 @@ def small_plants(v: list, mode: str) -> list[tuple[str, list]]:
         out += [("scaled", {i: x[i] * n / max(n - 1, 1) for i in fine})] * (n > 1) + [
             ("millionth", {i: x[i] * (1 + 1e-6) for i in fine}), *((name, {i: x[i] * f for i in fine}) for name, f in SHRUNK),
             ("percent_one", {at: 1.01 * x[at]})]
+    # an infinity in place of the first number, of either sign; and where the side has one, the other sign or a number: a
+    # tolerance that grows with the number compared is without end there
+    out += [("inf_one", {fine[0]: math.inf}), ("neg_inf_one", {fine[0]: -math.inf})]
+    if (far := next((i for i, y in enumerate(x) if math.isinf(y)), None)) is not None:
+        out += [("inf_turned", {far: -x[far]}), ("inf_gone", {far: 0.75})]
     other = next((i for i in fine if x[i] != x[fine[0]]), None)
     if other is not None:
         out.append(("exchanged", {fine[0]: x[other], other: x[fine[0]]}))

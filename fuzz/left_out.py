@@ -92,7 +92,7 @@ def alike(a, b) -> bool:
     if isinstance(a, list) and isinstance(b, list):
         return len(a) == len(b) and all(map(alike, a, b))
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
-        return a == b or abs(a - b) <= 1e-9 * max(1.0, abs(a), abs(b))
+        return a == b or abs(a - b) <= 1e-9 * max(1.0, abs(a), abs(b)) < math.inf
     return a == b
 
 

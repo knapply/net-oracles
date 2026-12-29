@@ -713,6 +713,8 @@ def _same_cell(a: str, b: str) -> bool:
             fx, fy = float(x.rstrip(")")), float(y.rstrip(")"))
         except ValueError:
             return False
+        if not (math.isfinite(fx) and math.isfinite(fy)):          # an infinity is itself alone
+            return False
         if abs(fx - fy) > 1e-9 * max(abs(fx), abs(fy), 1e-300) and not (abs(fx) < 1e-12 and abs(fy) < 1e-12):
             # ratios printed to 3 digits may round apart: allow one unit in the last printed digit
             if abs(fx - fy) > 1e-2 * max(abs(fx), abs(fy)):

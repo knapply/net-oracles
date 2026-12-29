@@ -261,7 +261,7 @@ def cause_small(path: str, outside: list) -> str:
     within = True
     for _, a, b in outside:
         x, y = as_float(a), as_float(b)
-        if x is None or y is None or not (abs(x - y) <= tol[0] + tol[1] * max(abs(x), abs(y))
+        if x is None or y is None or not (x == y or abs(x - y) <= tol[0] + tol[1] * max(abs(x), abs(y)) < math.inf
                                           or (math.isnan(x) and math.isnan(y))):
             within = False
             break
@@ -353,7 +353,7 @@ def cause_sized(oracle: str, fixture: str, entry: str, outside: list,
     tol = oracle_jobs.rerun_tolerance(e, oracle)[0]
     within = all(
         (x := as_float(a)) is not None and (y := as_float(b)) is not None
-        and (abs(x - y) <= tol[0] + tol[1] * max(abs(x), abs(y)) or (math.isnan(x) and math.isnan(y)))
+        and (x == y or abs(x - y) <= tol[0] + tol[1] * max(abs(x), abs(y)) < math.inf or (math.isnan(x) and math.isnan(y)))
         for _, a, b in outside)
     if within and max(tol) > 1e-9:
         n = len(outside)

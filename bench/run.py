@@ -24,6 +24,7 @@ import argparse
 import csv
 import datetime
 import json
+import math
 import os
 import platform
 import shutil
@@ -416,7 +417,7 @@ def close(x, y, rel=1e-4):
     if isinstance(x, list) and isinstance(y, list):
         return len(x) == len(y) and all(close(a, b, rel) for a, b in zip(x, y))
     try:
-        return abs(x - y) <= rel * max(abs(x), abs(y), 1e-300)
+        return x == y or abs(x - y) <= rel * max(abs(x), abs(y), 1e-300) < math.inf      # an infinity is itself alone
     except TypeError:
         return x == y
 

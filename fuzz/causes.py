@@ -400,7 +400,7 @@ def zero_tie_kemeny(c) -> bool:
         return abs(t[0]) >= 1 / (16 * c.n * 2.0 ** -52)
     r = np.array([1 / math.sqrt(x) if x else 0.0 for x in d])
     want = float((1 / (1 - np.sort(np.linalg.eigvalsh(r[:, None] * a * r))[:-1])).sum())
-    return abs(t[0] - want) <= 1e-9 * abs(want)
+    return abs(t[0] - want) <= 1e-9 * abs(want) < math.inf
 
 
 def zero_length_cycle(c) -> bool:
@@ -1132,6 +1132,8 @@ def _current_of_loops_at(c, subset, nodes) -> bool:
             total = np.sort(r, axis=1) @ (2 * np.arange(c.n) - c.n + 1.0)
         carried[:, v if nodes else i] += total
     t, o = np.array(c.flat(c.t)), np.array(c.flat(c.o))
+    if not np.isfinite(t).all() or not np.isfinite(o).all():
+        return False
     right = _unit_currents(c, m, nodes, even if subset else None, third)
     for scale in (1 / pairs,) if subset else (1.0, 2 / pairs):
         want = o + carried * scale * (1 if nodes else 0.5)
@@ -1305,7 +1307,7 @@ def strengths_cancel(c) -> bool:
         return False
     for number in (Fraction, lambda w: Fraction(repr(w))):
         a, b, d = _newman_terms(_tie_strengths(c.n, c.edges, number))
-        if abs(c.o[0][0] - float((a - b) / (d - b))) <= 1e-8 * abs(c.o[0][0]) + 1e-12:
+        if abs(c.o[0][0] - float((a - b) / (d - b))) <= 1e-8 * abs(c.o[0][0]) + 1e-12 < math.inf:
             return True
     return False
 
@@ -1387,7 +1389,7 @@ def _residue_over_nothing(c, arcs, values, constant=False) -> bool:
             or not _rounding_of_nothing(c, _residue_most(arcs, len(values))) or len(c.t) != 1:
         return False
     want, got = _networkx_mixing(arcs, values), c.t[0][0]
-    return got == want or math.isfinite(want) and abs(got - want) <= 1e-9 * abs(want)
+    return got == want or abs(got - want) <= 1e-9 * abs(want) < math.inf
 
 
 def _cancellation(c, arcs, values, counted=None) -> bool:
@@ -2609,7 +2611,7 @@ def _from_one(c, strength: bool, value) -> bool:
 
 
 def _near_each(a, want) -> bool:
-    return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * abs(y) for x, y in zip(a, want))
+    return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * abs(y) < math.inf for x, y in zip(a, want))
 
 
 def _closeness_of(d) -> float:
@@ -3301,7 +3303,7 @@ def other_is_communicability_betweenness(c) -> bool:
 def _is(c, want, rows=None) -> bool:
     """Whether the tool's value (or the rows given) is `want`, to nine digits."""
     a = c.flat(c.t if rows is None else rows)
-    return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * max(1.0, abs(y)) for x, y in zip(a, want))
+    return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * max(1.0, abs(y)) < math.inf for x, y in zip(a, want))
 
 
 def _simple(c) -> set:
@@ -3997,7 +3999,7 @@ def _profile(c, rows, model, near) -> bool:
         if var <= 0:
             continue
         ll = logdet - c.n / 2 * (math.log(2 * math.pi * var) + 1)
-        if all(abs(p - q) <= near * max(abs(p), abs(q), 0.01)
+        if all(abs(p - q) <= near * max(abs(p), abs(q), 0.01) < math.inf
                for p, q in zip([*beta, sigma, like], [*rows[0], math.sqrt(var), ll])):
             return True
     return False
@@ -4900,7 +4902,7 @@ def _strength_betweenness(c, edges) -> bool:
                                                               for i, (x, a) in enumerate(zip(v, absent[0]))]):
             return "absent"
         like = len(v) == len(steady) and all(
-            abs(x - y) <= 1e-9 * max(1.0, y) if same else 0 <= x < math.inf for x, y, same in zip(v, infinite[0], steady))
+            abs(x - y) <= 1e-9 * max(1.0, y) < math.inf if same else 0 <= x < math.inf for x, y, same in zip(v, infinite[0], steady))
         return "infinite" if like else None
     a, b = reading(c.t), reading(c.o)
     return None not in (a, b) and "absent" in (a, b)
@@ -4965,7 +4967,7 @@ def information_of_part(c) -> bool:
 
 
 def _is_near(a, b) -> bool:
-    return len(a) == len(b) and all(abs(x - y) <= 1e-10 * max(1.0, abs(y)) for x, y in zip(a, b))
+    return len(a) == len(b) and all(x == y or abs(x - y) <= 1e-10 * max(1.0, abs(y)) < math.inf for x, y in zip(a, b))
 
 
 def _digest(groups) -> list[float]:
@@ -5910,7 +5912,7 @@ def bound_for_no_largest_mean(c) -> bool:
 
 def _is_ratio(value: float, due: float) -> bool:
     """Whether the definition's cycle ratio is the one due: it is worked out in whole numbers (the tolerance of cycle_ratio.yaml)."""
-    return abs(value - due) <= 1e-12 * abs(due) + 1e-14
+    return value == due or abs(value - due) <= 1e-12 * abs(due) + 1e-14 < math.inf
 
 
 def _other_is_ratio_of_loop(c, costs, times, least) -> bool:
@@ -6527,7 +6529,7 @@ def communicability_leaks(c) -> bool:
     for i, (part, _w, _v) in enumerate(parts):
         if i == lead:
             t, o = (np.array(x, dtype=float)[np.ix_(part, part)] for x in (c.t, c.o))
-            if not (np.abs(t - o) <= c.abs + c.rel * np.maximum(np.abs(t), np.abs(o))).all():
+            if not (np.isfinite(t) & np.isfinite(o) & (np.abs(t - o) <= c.abs + c.rel * np.maximum(np.abs(t), np.abs(o)))).all():
                 return False
         elif not (_leaks(c, c.t, i) and _leaks(c, c.o, i)):
             return False
