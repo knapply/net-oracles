@@ -537,8 +537,8 @@ hierarchy_weighted:
         strengths z_ij = a_ij + a_ji are non-negative by definition; with a negative weight p is
         no proportion and the index is not defined. A negative weight can make a tie total
         zero or negative: senate_month (836 of its 2,791 edges negative) has 4 of its 130 nodes
-        whose ties sum to exactly zero (a zero denominator; the definition oracle and NetworkX
-        raise ZeroDivisionError) and 33 more with a negative total. The tag negative_weights
+        whose ties sum to exactly zero (a zero denominator; the definition oracle declines and
+        NetworkX raises ZeroDivisionError) and 33 more with a negative total. The tag negative_weights
         declares the same on every input with a negative weight (bea_use71's arc of weight -156
         as well): deep fuzz of seed 20261228707 met s025_gnp_dense (3 nodes, arcs 0 -> 1 of 2
         and 1 -> 0 of -2), where the pair's total is 0, so the definition oracle counts node 1
@@ -563,8 +563,8 @@ hierarchy_weighted:
         strengths z_ij = a_ij + a_ji are non-negative by definition; with a negative weight p is
         no proportion and the index is not defined. A negative weight can make a tie total
         zero or negative: senate_month (836 of its 2,791 edges negative) has 4 of its 130 nodes
-        whose ties sum to exactly zero (a zero denominator; the definition oracle and NetworkX
-        raise ZeroDivisionError) and 33 more with a negative total. The tag negative_weights
+        whose ties sum to exactly zero (a zero denominator; the definition oracle declines and
+        NetworkX raises ZeroDivisionError) and 33 more with a negative total. The tag negative_weights
         declares the same on every input with a negative weight (bea_use71's arc of weight -156
         as well): deep fuzz of seed 20261228707 met s025_gnp_dense (3 nodes, arcs 0 -> 1 of 2
         and 1 -> 0 of -2), where the pair's total is 0, so the definition oracle counts node 1

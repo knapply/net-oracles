@@ -47,12 +47,13 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+from contacts import invested, tie_cells  # noqa: E402
 
 ORACLE = "definition"
 AREA = None
 MAX_NODES = 200                 # structural equivalence and CONCOR, which compare the profiles of every pair of nodes
 MAX_PAIRS_OF_TIES = 9_000_000   # brokerage beyond that many nodes: two ties of one node, 1 s
-MAX_PAIRS_OF_CONTACTS = 2_000_000       # structural holes there: the same pairs in exact fractions, 3 to 10 s
+MAX_PAIRS_OF_CONTACTS = 2_000_000       # structural holes there: the same pairs in whole numbers, 2 s
 NEAR_ZERO = 1e-6
 STALL = 1e-12
 FUNCTIONS = {"constraint", "effective_size", "efficiency", "brokerage",
@@ -90,19 +91,11 @@ def binary(a):
 def holes(fx, weighted: bool, which: str) -> list:
     """Burt (1992): p_ij = z_ij / sum_k z_ik with z_ij = a_ij + a_ji, where
     parallel edges add up (weights as given, or 1 per edge)."""
-    n = fx.n
-    z = [{} for _ in range(n)]          # row i: the cells of the ties of i, every other cell being 0
-    for e, (s, t) in enumerate(zip(fx.src, fx.tgt)):
-        if s == t:
-            continue
-        w = (Fraction(fx.weights[e]) if weighted else Fraction(1)) * (1 if fx.directed else 2)
-        z[s][t] = z[s].get(t, 0) + w
-        z[t][s] = z[t].get(s, 0) + w
+    n, z = fx.n, tie_cells(fx, weighted)
     contacts = [sorted(j for j, x in row.items() if x != 0) for row in z]
     if n > MAX_NODES:
         unit.within(sum(len(c) ** 2 for c in contacts), MAX_PAIRS_OF_CONTACTS, "pairs of contacts of one node")
     total = [sum(row.values()) for row in z]
-    p = [{j: x / total[i] for j, x in z[i].items()} if total[i] else {} for i in range(n)]
     # the largest cell of each row off the diagonal: one of the 0 cells where a node is no contact
     largest = [max([*row.values(), *([0] if len(row) < n - 1 else [])], default=0) for row in z]
     out = []
@@ -110,19 +103,17 @@ def holes(fx, weighted: bool, which: str) -> list:
         c = contacts[i]
         if not c:
             out.append(math.nan)  # undefined: written nan
-            continue
-        if which == "constraint":
-            val = Fraction(0)
-            for j in c:
-                term = p[i].get(j, 0) + sum((p[i].get(q, 0) * p[q].get(j, 0) for q in c if q != j), Fraction(0))
-                val += term * term
-            out.append(float(val))
-            continue
-        es = Fraction(0)
-        for j in c:
-            red = sum((p[i].get(q, 0) * z[j].get(q, 0) / largest[j] for q in c if q != j), Fraction(0))
-            es += 1 - red
-        out.append(float(es) if which == "effective_size" else float(es / len(c)))
+        elif which == "constraint":
+            m, d = invested(z, total, i, c)
+            out.append(sum(x * x for x in m) / d ** 2)          # of whole numbers: rounded once
+        else:
+            if len(c) > 1 and not all(largest[j] for j in c):       # only where every other tie of the contact is below 0
+                raise unit.Declined("a negative weight: the largest tie value of a contact is 0, and nothing is a share of it")
+            es, others = Fraction(len(c)), set(c)
+            for j in c if total[i] else []:         # 1 less the sum over the other contacts q of p_iq z_jq / largest_j
+                shared = [z[i][q] * x for q, x in z[j].items() if q in others]
+                es -= Fraction(sum(shared), total[i] * largest[j]) if shared else 0
+            out.append(float(es) if which == "effective_size" else float(es / len(c)))
     return out
 
 

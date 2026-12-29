@@ -35,6 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
+import exact_lengths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -45,6 +46,8 @@ MAX_RELAXED = 8_000_000                 # nodes times arcs: every arc in as many
 MAX_NODES_ENUMERATION = 10
 ENUM_MAX_PATHS = 100_000    # shortest paths listed for one pair of nodes
 ENUM_MAX_STEPS = 2_000_000  # paths listed one by one (count_paths) before giving up
+ENUM_MAX_LISTED = 3_000_000 # nodes on the shortest paths listed for one pair, all paths together: 200 MB as they are written
+MAX_KEPT = 12
 INFINITE = math.inf      # unreachable: written inf (reference format 2)
 NEGATIVE_CYCLE = NA      # a negative cycle: shortest paths do not exist, no value (written NA)
 
@@ -85,12 +88,28 @@ def arcs(fx, e):
     return out
 
 
+_kept: list = []        # the last results of relax, newest first: a dozen entries ask for the distances of one network
+
+
 def relax(n, arc_list, sources):
     """Exact distances from the sources (all at 0), or None when a
     negative cycle is reachable."""
+    for asked, d in _kept:
+        if asked == (n, sources, arc_list):
+            return None if d is None else list(d)
+    # in whole numbers of one unit: the same comparisons, sooner
+    scale = exact_lengths.scale_of(length for *_, length in arc_list)
+    d = _relaxed(n, [(u, v, exact_lengths.whole(length, scale)) for u, v, length in arc_list], sources)
+    d = None if d is None else [None if x is None else Fraction(x) / scale for x in d]
+    _kept.insert(0, ((n, list(sources), list(arc_list)), d))
+    del _kept[MAX_KEPT:]
+    return None if d is None else list(d)
+
+
+def _relaxed(n, arc_list, sources):
     d = [None] * n
     for s in sources:
-        d[s] = Fraction(0)
+        d[s] = 0
     for _ in range(n + 1):
         changed = False
         for u, v, length in arc_list:
@@ -288,26 +307,24 @@ def compute(spec, fx):
         if d[n - 1] is None:
             return []
         preds = predecessors(n, a, d)
-        paths = []
-
-        steps = 0
-
-        def back(path):
-            nonlocal steps
+        paths, steps, listed = [], 0, 0
+        path, before, on_path = [n - 1], [iter(sorted(preds[n - 1]))], {n - 1}      # from the end, a search that visits no node twice
+        while path:
+            if path[-1] == 0:
+                paths.append(path[::-1])
+                listed += len(path)
+                unit.within(len(paths), ENUM_MAX_PATHS, "shortest paths between two nodes")
+                unit.within(listed, ENUM_MAX_LISTED, "nodes on the shortest paths between two nodes")
+            u = None if path[-1] == 0 else next((x for x in before[-1] if x not in on_path), None)
+            if u is None:
+                before.pop()
+                on_path.discard(path.pop())
+                continue
             steps += 1
-            if steps > ENUM_MAX_STEPS or len(paths) > ENUM_MAX_PATHS:
-                return
-            v = path[-1]
-            if v == 0:
-                paths.append(list(reversed(path)))
-                return
-            for u in sorted(preds[v]):
-                if u not in path:
-                    back(path + [u])
-
-        back([n - 1])
-        if steps > ENUM_MAX_STEPS or len(paths) > ENUM_MAX_PATHS:
-            raise unit.Declined(MANY)
+            unit.within(steps, ENUM_MAX_STEPS, "steps to list the shortest paths between two nodes")
+            path.append(u)
+            before.append(iter(sorted(preds[u])))
+            on_path.add(u)
         return [tuple(i * n + v for i, v in enumerate(p)) for p in paths]
     if fn == "paths_k_shortest":
         k = int(e.get("k", 10))
