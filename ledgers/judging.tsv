@@ -2584,6 +2584,8 @@ runner/references.py	MARKER_CELLS	78c1fbead2c7
 runner/references.py	MODES	ff966d05ccf6
 runner/references.py	ONE_SOURCE_LIST	0873603f9c68
 runner/references.py	OVERLAY_AREA	1f3010d66c94
+runner/references.py	OVERLAY_BLOCK	6725d719cf13
+runner/references.py	OVERLAY_ENTRY	1bb4ec0c8303
 runner/references.py	OWN_FORM	77258a67cb05
 runner/references.py	TRIVIAL_LIST	266b13006149
 runner/references.py	UNCHECKED	9faf5794764a
@@ -2616,7 +2618,7 @@ runner/references.py	mode_values()	1b03deb8958f
 runner/references.py	one_source()	13f73ff4b200
 runner/references.py	open_pack()	56b0cad1935c
 runner/references.py	oracle_version()	360e506070ad
-runner/references.py	overlay_problem()	f4a44eef8737
+runner/references.py	overlay_problem()	ab02b24929f0
 runner/references.py	pack_meta()	bfe17a468c94
 runner/references.py	parse_golden()	d575b4fd216b
 runner/references.py	parse_golden_text()	3e13217b6f8c

@@ -229,6 +229,13 @@ def load_manifest(refs, keys=None, overlay=None, refused=None):
 OVERLAY_AREA = "overlay"
 
 
+# What a row of an overlay may say in its own words, each held to the manifest below or taking the row out of what is
+# judged; any other word (`draws`, `precision`, `randomized`, ...) has to stand in the manifest's entry the same.
+OVERLAY_ENTRY = {"compare", "tolerance", "other_side", "scaled", "params", "oracles", "applies_to", "requires_weights", "most", "object", "uniqueness"}
+OVERLAY_BLOCK = {"compare", "tolerance", "other_side", "partial", "lines", "only_on", "undefined_on", "undefined_when", "undefined_reason",
+                 "differs_on", "differs_when", "pending_on", "reason", "call"}
+
+
 def overlay_problem(refs, spec, block, tool, entry, source):
     """Why an overlay's row may not read `tool`'s output of the manifest entry `source`, or None."""
     from runner import declared
@@ -241,6 +248,13 @@ def overlay_problem(refs, spec, block, tool, entry, source):
     one_sided = theirs in ("ge", "le")
     if mine != theirs:
         return f"compared as {mine!r}, which the manifest compares as {theirs!r}"
+    read = lambda e: "values" if e.get("compare", "values") in ("ge", "le") else e.get("compare", "values")
+    if read(spec) != read(source):
+        return f"read as {read(spec)!r}, which the manifest reads as {read(source)!r}"
+    for own, its, free in ((spec, source, OVERLAY_ENTRY), (block, side, OVERLAY_BLOCK)):
+        for k in sorted(set(own) - free):
+            if k not in its or own[k] != its[k]:
+                return f"`{k}`, which the manifest does not say of it"
     if block.get("partial") and not side.get("partial"):
         return "`partial`, which the manifest does not say of it"
     mine, theirs = kept(spec, block, "tolerance", {}), kept(source, side, "tolerance", {})
@@ -285,7 +299,7 @@ def load_overlay(refs, path, public, refused=None):
     on a fixture of its `only_on`. The candidate chooses which tool's output such a row reads, so
     the row is held to that output as the manifest holds it (overlay_problem): no wider tolerance,
     no open side that the manifest limits, no way past the comparison (`most`, `object`, `uniqueness`)
-    that the manifest does not give, no other comparison, and no fixture where the manifest says that the tool differs or has no
+    that the manifest does not give, no other comparison or reading, and no fixture where the manifest says that the tool differs or has no
     value. `public` maps a manifest's keys to its entries; a set asks for the keys alone. `refused`: a
     list that takes the refusals which a reference directory causes (a fixture or golden it does not
     have, a source its manifest does not hold so), and the entry is left out: how a plan on a

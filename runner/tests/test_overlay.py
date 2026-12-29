@@ -74,6 +74,21 @@ class Refused(World):
     def test_another_comparison_or_a_partial_table(self):
         self.refused("compared as 'ge', which the manifest compares as 'values'", compare="ge")
         self.refused("`partial`, which the manifest does not say", partial=True)
+        for word in ("draws", "precision", "expect", "references"):
+            self.refused(f"`{word}`, which the manifest does not say", **{word: 1})
+
+    def test_a_row_read_otherwise_than_it_is_compared(self):
+        """The entry's `compare` says how the values are read, the tool's block how they are compared: twice every degree is the same partition."""
+        for mode in ("partition", "sorted"):
+            self.overlay(scale=2, compare="values")
+            p = os.path.join(self.cand, "overlay.yaml")
+            with open(p) as f:
+                spec = yaml.safe_load(f)
+            spec["degree_preset"]["compare"] = mode
+            with open(p, "w") as f:
+                yaml.safe_dump(spec, f)
+            with self.assertRaisesRegex(refs.ReferenceError_, f"read as '{mode}', which the manifest reads as 'values'"):
+                refs.load_manifest(self.refs, None, p)
 
 
     def test_an_output_that_the_manifest_compares_with_nothing(self):

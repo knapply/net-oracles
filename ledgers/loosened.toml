@@ -5660,8 +5660,8 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, each division found still checked exactly; where more than 100 rows are asked for, up to 1 seed in 50 of a side may have one not come upon (2 rows of 133 there, a seed each), if some division has it. test_rows_the_search_did_not_come_upon holds 5 of 200, and any on 90 rows, to fail."
+lets_pass = "the same"
+why = "The question whether the search came upon every row is a function of its own now (_come_upon), which one_iteration_short_of_stable asks too; every row of both sides has to be come upon, as before. What the search itself does more is under unseen()."
 items = [
   "fuzz/causes.py: _stable_rows(): does 67842b0dcb7f -> c519996e00d8",
 ]
@@ -5669,7 +5669,7 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "An overlay row is refused where it is held less strictly than the manifest holds the output it reads in four more ways: a one-sided row without the manifest's other side, or with a wider one; a row without the manifest's `scaled`, whose absolute tolerance then keeps its size on light weights; and a row that names an optimum, an object or a uniqueness of its own (`most`, `object`, `uniqueness`), which let an answer pass that the comparison refuses. Nothing that was refused is accepted. Each is a plant of the self-check (OR8, OR9, ORL, ORW, ORS)."
+why = "An overlay row is refused where it is held less strictly than the manifest holds the output it reads in more ways: a one-sided row without the manifest's other side, or with a wider one; a row without the manifest's `scaled`, whose absolute tolerance then keeps its size on light weights; and a row that names an optimum, an object or a uniqueness of its own (`most`, `object`, `uniqueness`), which let an answer pass that the comparison refuses. A row is also refused where it is read otherwise than the manifest reads its source (as groups or sorted, whatever its block says of the comparison), and where it uses a word that is not on the short list of overlay_problem and does not stand in the manifest the same. Nothing that was refused is accepted. Each is a plant of the self-check (OR8, OR9, ORL, ORW, ORS, ORR, ORK)."
 items = [
   "runner/references.py: overlay_problem(): does 1236677292bb -> f4a44eef8737",
 ]
