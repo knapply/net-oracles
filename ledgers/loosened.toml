@@ -5384,6 +5384,36 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two changes. A line of open_pairs.tsv may name a number of ties (see load_open). And a pair whose reading is missing because the definition's script, the only one that writes it, ended at a known time limit on that very network needs no line and is listed by itself; a script that ran there, a stop on no line, a second script or another reason for the missing value leave it a new open pair, each planted (fuzz/tests/test_open_pairs.py)."
+items = [
+  "fuzz/triage.py: open_pairs(): does 9eb3d74ee1f6 -> c9f84329477a",
+  "fuzz/triage.py: triage(): does 5f00444b8d7c -> 15b3b9a45b1e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Seed 20261228000. The sum of reciprocal lengths in one double is asked of digraphs too (2,377 nodes: igraph's value to its last places, the other side the sum without rounding); communicability betweenness is worked out up to 250 nodes in place of 200, as two networks of 201 nodes met the limit and nothing else; and Kemeny's constant from a grounded inverse and sna's information have the measured loss of their documented formulas where no worst case can be computed. Planted on both sides (fuzz/tests/test_hosted_causes.py, test_rounding_causes.py)."
+items = [
+  "fuzz/causes.py: DERIVED: does 9b95b48c2cf4 -> 50fb91884450",
+  "fuzz/causes.py: IN_DOUBLES: does 2a16157e1f5e -> 8dc17a7bb49c",
+  "fuzz/causes.py: _communicability_betweenness(): does fe508c68180a -> c680fca692e7",
+  "fuzz/causes.py: kemeny_grounded_digits(): does 9b3b9ef6cb06 -> 0fe88dcce47a",
+  "fuzz/causes.py: reciprocals_in_one_sum(): does 2fae64fef10f -> 056cff084864",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The search for the best core and periphery takes digraphs and the definition's own starts where a new rule asks for them; the old rule gets the same ends on undirected networks. The summary prints the pairs lost to a time limit as a list of their own."
+items = [
+  "fuzz/causes.py: _ends_of_a_search(): does 36ec75aeab0a -> 8dfd545bef8d",
+  "fuzz/triage.py: open_lines(): does 291027e3000e -> 2e1721cdccab",
+]
+
+[[loosened]]
 from = "commit"
 why = "A self-loop taken once: the entries say so, and where that is NetworkX's reading alone their definition is no second source on a network with a loop."
 commits = ["de375b57d"]
@@ -5436,46 +5466,41 @@ items = [
 ]
 
 [[loosened]]
+from = "commit"
+why = "The fourth fuzz round, seed 20261228000: its twelve open keys by their causes, and a pair whose reading was lost to a time limit. A pair whose reading the definition's script did not reach, because it ended at a known time limit on that very network, is listed by itself and needs no line; where the script ran, or where anything else explains the missing value, the pair is a new open one as before. Keys."
+commits = ["72f298762"]
+items = [
+  "fuzz/known/pins.toml: loose_keys: 42 -> 43",
+  "fuzz/known/silent.tsv: rows of gephi: + gephi / eigenvector_undirected / sometimes / 54",
+  "fuzz/known/stops.tsv: rows of r_resilience.R: + r_resilience.R / time limit: kpp_m_reach_optimum_k3 / / 53",
+  "known key betweenness_weighted_strength/graphtool/C9: cause: [\"lost_ties\", \"other_is_strength_betweenness\"] -> [\"lost_ties\", \"strength_routes_in_doubles\", \"other_is_strength_betweenness\"]",
+  "known key betweenness_weighted_strength/graphtool/C9: same_as: definition/betweenness_weighted_strength_as_graphtool -> none",
+  "known key compactness_weighted/igraph/H27: when: [\"undirected\"] -> none",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[loops_once]]: + given_to=graphtool mixing_degree_subset, given_to=igraph assort_degree_subset, given_to=igraph assort_numeric_subset, lineage=networkx assort_attribute, lineage=networkx assort_attribute_subset, lineage=networkx assort_degree and 21 more (e8366b7a61)",
   "agreement/lineage.toml: [[reviewed]]: + area=inference imports=[\"numpy.linalg.cond\", \"numpy.linalg.eig\", \"nump... (15cd22386d)",
+  "fuzz/known/loose.tsv: rows of mean_distance_weighted_strength: + mean_distance_weighted_strength / graphtool / H27 / none",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled_weighted: + cx_bc_sampled_weighted / pyigraph / graphtool / unjudged / 1297",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
   "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 98",
+  "fuzz/known/stops.tsv: rows of *: + * / time limit; from 100000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: -; from 15500 ties / / 0",
+  "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (8371ee38e3), graph_theory_pyigraph_oracle.py / ^refused: feedback_vertex_set did no... (18cccf2b2c)",
+  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / time limit: max_cliques,max_cliques_min3; from 6100 ties / / 0",
+  "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (80ad703658)",
   "fuzz/known/stops.tsv: rows of inference_definition_oracle.py: + inference_definition_oracle.py / ^declined: no ties, a model that fits... (5c296d47e0), inference_definition_oracle.py / ^declined: the likelihood is the same... (57318ff10e)",
+  "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term .*(time limit|elapsed); from 6100 ties / / 0, r_ergm.R / time limit: -; from 15500 ties / / 0",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea)",
+  "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 427",
+  "known key core_periphery_correlation/stats/H28 (2): + known",
   "known key dm_periphery_reachable_weighted/graphtool/C63: + known",
   "known key dm_periphery_weighted/graphtool/C63: + known",
+  "known key eigenvector_weighted/pyigraph/O67 (2): + known",
   "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
+  "known key mean_distance_weighted_strength/graphtool/H27: + known",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 4cbf537a70b5765b",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Two changes. A line of open_pairs.tsv may name a number of ties (see load_open). And a pair whose reading is missing because the definition's script, the only one that writes it, ended at a known time limit on that very network needs no line and is listed by itself; a script that ran there, a stop on no line, a second script or another reason for the missing value leave it a new open pair, each planted (fuzz/tests/test_open_pairs.py)."
-items = [
-  "fuzz/triage.py: open_pairs(): does 9eb3d74ee1f6 -> c9f84329477a",
-  "fuzz/triage.py: triage(): does 5f00444b8d7c -> 15b3b9a45b1e",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Seed 20261228000. The sum of reciprocal lengths in one double is asked of digraphs too (2,377 nodes: igraph's value to its last places, the other side the sum without rounding); communicability betweenness is worked out up to 250 nodes in place of 200, as two networks of 201 nodes met the limit and nothing else; and Kemeny's constant from a grounded inverse and sna's information have the measured loss of their documented formulas where no worst case can be computed. Planted on both sides (fuzz/tests/test_hosted_causes.py, test_rounding_causes.py)."
-items = [
-  "fuzz/causes.py: DERIVED: does 9b95b48c2cf4 -> 50fb91884450",
-  "fuzz/causes.py: IN_DOUBLES: does 2a16157e1f5e -> 8dc17a7bb49c",
-  "fuzz/causes.py: _communicability_betweenness(): does fe508c68180a -> c680fca692e7",
-  "fuzz/causes.py: kemeny_grounded_digits(): does 9b3b9ef6cb06 -> 0fe88dcce47a",
-  "fuzz/causes.py: reciprocals_in_one_sum(): does 2fae64fef10f -> 056cff084864",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The search for the best core and periphery takes digraphs and the definition's own starts where a new rule asks for them; the old rule gets the same ends on undirected networks. The summary prints the pairs lost to a time limit as a list of their own."
-items = [
-  "fuzz/causes.py: _ends_of_a_search(): does 36ec75aeab0a -> 8dfd545bef8d",
-  "fuzz/triage.py: open_lines(): does 291027e3000e -> 2e1721cdccab",
 ]
