@@ -264,6 +264,8 @@ MUTATIONS = [
     ("share-bound", "estimates.py", "    return third + math.sqrt(", "    return 1.0 + math.sqrt(", ("DSO", "DSI"), "how far a share may lie off"),
     ("share-own", "estimates.py", "        if not 0 <= x <= 1 + SURE or abs(x - y) > most + 1e-12:", "        if not 0 <= x <= 1 + SURE:", ("DSI",),
      "each share has the bound of its own size"),
+    ("share-range", "estimates.py", "        if not 0 <= x <= 1 + SURE or abs(x - y) > most + 1e-12:", "        if abs(x - y) > most + 1e-12:", ("DSR",),
+     "a share lies between 0 and 1"),
     ("exact-beside", "verify.py", "                        elif exact_sides and n_own and behind and raw is not None:",
      "                        elif exact_sides and n_own and raw is not None:", ("DSX",), "the exact side keeps the entry's tolerance"),
     ("draws-named", "verify.py", "                        elif exact_sides and n_own and behind and raw is not None:",
@@ -467,6 +469,7 @@ def by_id():
 SWAP2 = "runner.tests.test_again.SwapOfTwoEdges.test_every_small_graph"
 MERGER = "runner.tests.test_in_words.Fitted.test_a_greedy_merger_that_is_not_the_best"
 SWAPS, WORDS = "runner/again.py", "runner/in_words.py"
+OVERLAY = "runner.tests.test_overlay.Refused."
 TESTED = [
     ("swap2-new-loop", SWAPS, 'any(a != d and c != b and d not in near[a]',
      'any(c != b and d not in near[a]', SWAP2, 'a new edge from an end to itself is no swap'),
@@ -488,6 +491,14 @@ TESTED = [
      'if True:', MERGER, 'and one that a run ends at is not'),
     ("greedy-given-up", WORDS, 'left -= len(pairs) if any_pair else 1 ',
      'left -= 1 ', MERGER, 'the runs of any merger are given up before they fill the memory'),
+    ("overlay-source", 'runner/references.py', 'if source is None or tool not in source["oracles"]:', 'if source is None:',
+     OVERLAY + "test_an_output_that_the_manifest_compares_with_nothing", 'an overlay row reads an output that the manifest holds an answer to'),
+    ("overlay-pending", 'runner/references.py', 'if fx in side.get("pending_on", []):', 'if False:',
+     OVERLAY + "test_a_value_under_review_or_none_at_all", 'an overlay row leans on no value under review'),
+    ("overlay-undefined", 'runner/references.py', 'if fx not in left and (fx in side.get("undefined_on", [])', 'if False and (fx in side.get("undefined_on", [])',
+     OVERLAY + "test_a_value_under_review_or_none_at_all", 'an overlay row leans on no output that the manifest calls no value'),
+    ("mutation-survivor", 'runner/verify.py', '            why = "unexplained"\n        out.append', '            why = "empty"\n        out.append',
+     "runner.tests.test_verdict_states.Survivors.test_a_finite_answer_that_passes_changed_is_a_hole", 'a changed answer that still passes is a hole in the judge'),
     ("swap-definition", 'harness/oracles/rewiring_definition_oracle.py', 'return [(1, 1, m)] if any_double_swap(fx, pairs) else [NA]',
      'return [(1, 1, m)] if fx.n >= 4 and any_double_swap(fx, pairs) else [NA]', SWAP2, 'the definition finds a swap on fewer than four nodes'),
 ]

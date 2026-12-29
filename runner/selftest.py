@@ -176,7 +176,7 @@ PLANTS = (
     "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
     "ZGL", "ZGP", "ZGH", "ZGC", "ZGN", "ZGS", "ZUR",
     "DWH", "DWO", "DWF", "DWS", "DWX", "DWE", "DWR", "DLO", "DLT", "DLI", "DLN", "DMH", "DMO", "DML", "DMN",
-    "DSH", "DSO", "DSI", "DSX", "DSU", "DSE", "DSB", "DEH", "DEO", "DEU", "DEF",
+    "DSH", "DSO", "DSI", "DSR", "DSX", "DSU", "DSE", "DSB", "DEH", "DEO", "DEU", "DEF",
 )
 
 

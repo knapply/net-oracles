@@ -529,6 +529,7 @@ def draws_plants():
     share("DSH", right, 0, 0.04, "a share 0.04 off, 4000 draws beside 4000", "graphtool")
     share("DSO", wrong, 0, 0.08, "a share 0.08 off, 4000 draws beside 4000", "graphtool")
     share("DSI", wrong, 6, 0.04, "a share of 0.01 given as 0.05: its own bound", "graphtool")
+    share("DSR", wrong, 6, -0.0102, "a share of 0.01 given as -0.0002, within its bound", "graphtool")
     share("DSX", wrong, 0, 0.04, "the same 0.04 beside the exact side", "definition")
     share("DSU", wrong, 0, 0.04, "the same 0.04 of an answer that names no draws", "graphtool", silent)
     share("DSE", wrong, 0, 1e-6, "an answer that names no draws, 1e-6 off the exact side", "definition", silent)

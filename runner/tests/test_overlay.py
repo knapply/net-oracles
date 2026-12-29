@@ -76,6 +76,24 @@ class Refused(World):
         self.refused("`partial`, which the manifest does not say", partial=True)
 
 
+    def test_an_output_that_the_manifest_compares_with_nothing(self):
+        """A file of the pack whose entry has no such side: nothing says how near an answer must come."""
+        self.sides_are("clean: {}")
+        self.refused("the manifest has no 'degree' of 'half'", source="half")
+
+    def test_a_value_under_review_or_none_at_all(self):
+        for said, words in (("pending_on: [g6]", "has half's value under review"), ("undefined_on: [g6]", "half gives no value"),
+                            ("undefined_when: [onemode]", "half gives no value"), ("only_on: [g7]", "half gives no value")):
+            self.sides_are("clean: {}\n    half: {" + said + "}")
+            self.refused(words, source="half")
+        self.sides_are("clean: {}\n    half: {}")
+        self.overlay(source="half")
+        self.assertEqual(refs.load_manifest(self.refs, None, os.path.join(self.cand, "overlay.yaml"))[-1][1], "degree_preset")
+
+    def sides_are(self, text):
+        with open(os.path.join(self.refs, "manifest", "core.yaml"), "w") as f:
+            f.write("degree:\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    " + text + "\n")
+
     def bound(self, change=(), **more):
         spec = yaml.safe_load(selftest.OVERLAY_BOUND)
         spec["degree_preset"].update(more)
