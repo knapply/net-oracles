@@ -39,7 +39,9 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "paths"
-MAX_NODES = 200
+MAX_NODES = 200         # a search from every node; up to here every other entry runs, and beyond by its work:
+FROM_ONE = {"paths_multi_source", "paths_predecessors", "paths_negative", "paths_negative_cycle", "paths_count", "paths_all_shortest"}
+MAX_RELAXED = 8_000_000                 # nodes times arcs: every arc in as many rounds as there are nodes, 3 to 14 s
 MAX_NODES_ENUMERATION = 10
 ENUM_MAX_PATHS = 100_000    # shortest paths listed for one pair of nodes
 ENUM_MAX_STEPS = 2_000_000  # paths listed one by one (count_paths) before giving up
@@ -322,7 +324,11 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    unit.within(fx.n, MAX_NODES_ENUMERATION if spec["params"]["fn"] == "paths_k_shortest" else MAX_NODES)
+    fn = spec["params"]["fn"]
+    if fn not in FROM_ONE:
+        unit.within(fx.n, MAX_NODES_ENUMERATION if fn == "paths_k_shortest" else MAX_NODES)
+    elif fx.n > MAX_NODES:
+        unit.within(fx.n * len(fx.src) * (1 if fx.directed else 2), MAX_RELAXED, "steps along an arc from one node")
     return compute(spec, fx)
 
 

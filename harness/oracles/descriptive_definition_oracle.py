@@ -43,8 +43,9 @@ ORACLE = "definition"
 AREA = "descriptive"
 MAX_NODES = 200         # up to here every entry runs; beyond, each by what it costs (affordable):
 MAX_NODES_MATRIX = 3000                 # reachability, n^2 operations on rows of n bits (2 s on 3,000 nodes); reciprocity's correlation, two rows of n^2 numbers
-MAX_PAIRS_OF_TIES = 12_000_000          # clustering and transitivity: two ties of one node, 1 to 8 s
-MAX_DELETIONS = 12_000_000              # cut points and bridges: nodes times nodes and edges, 3 to 6 s
+MAX_PAIRS_OF_TIES = 12_000_000          # clustering and transitivity: two ties of one node, 1 s
+MAX_WEIGHTED_TRIANGLES = 2_000_000      # clustering with weights: those pairs whose ends are joined, exact fractions, 8 s
+MAX_DELETIONS = 36_000_000              # cut points and bridges: nodes times nodes and edges, 8 s
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INFINITE = math.inf      # written inf
 INF = None  # no path
@@ -398,12 +399,16 @@ def version() -> str:
     return DEFINITION_VERSION
 
 
-def affordable(fx, fn):
+def affordable(fx, e):
     """Declines a network of more than MAX_NODES nodes where the entry costs too much on it."""
+    fn = e["fn"]
     if fx.n <= MAX_NODES:
         return
     if fn in ("transitivity", "clustering", "average_clustering"):
-        unit.within(sum(len(x) ** 2 for x in neighbor_sets(fx)), MAX_PAIRS_OF_TIES, "pairs of ties at one node")
+        nb = neighbor_sets(fx)
+        unit.within(sum(len(x) ** 2 for x in nb), MAX_PAIRS_OF_TIES, "pairs of ties at one node")
+        if e.get("weighting", "none") != "none":
+            unit.within(sum(len(x & nb[j]) for x in nb for j in x), MAX_WEIGHTED_TRIANGLES, "pairs of ties whose ends are joined")
     elif fn in ("cut_points", "bridges"):
         unit.within(fx.n * (fx.n + len(fx.src)), MAX_DELETIONS, "steps to delete each node in turn")
     else:
@@ -411,7 +416,7 @@ def affordable(fx, fn):
 
 
 def cell(variant, v, fx):
-    affordable(fx, v["params"]["fn"])
+    affordable(fx, v["params"])
     return compute(fx, v["params"])
 
 

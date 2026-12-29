@@ -30,7 +30,8 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "distance_measures"
-MAX_NODES = 200
+MAX_NODES = 200         # distances over all triples of nodes
+MAX_TRIPLES = 8_000_000                 # local efficiency beyond that many nodes: distances among the neighbours of each node
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INFINITE = math.inf      # written inf
 NEG_INFINITE = -math.inf  # written -inf
@@ -97,6 +98,34 @@ def wiener(n, d, nodes, halve):
     return total / 2 if halve else total
 
 
+def local_efficiency(fx, e):
+    """The mean over the nodes of the efficiency of the network that the neighbours of the node form without it."""
+    n = fx.n
+    if n == 0:
+        return [UNDEFINED]
+    nbrs = [set() for _ in range(n)]
+    for a, b in zip(fx.src, fx.tgt):
+        if a != b:
+            nbrs[a].add(b)
+            nbrs[b].add(a)
+        elif e.get("loop_is_neighbor"):
+            nbrs[a].add(a)
+    if n > MAX_NODES:
+        unit.within(sum(len(x) ** 3 for x in nbrs), MAX_TRIPLES, "triples of neighbours of one node")
+    total = Fraction(0)
+    for v in range(n):
+        members = sorted(nbrs[v])
+        k = len(members)
+        sub = [(a, b, Fraction(1)) for a in members for b in members
+               if a != b and (b in nbrs[a])]
+        idx = {x: i for i, x in enumerate(members)}
+        dd = distances(k, [(idx[a], idx[b], L) for a, b, L in sub])
+        inv = sum((1 / dd[i][j] for i in range(k) for j in range(k)
+                   if i != j and dd[i][j] is not None), Fraction(0))
+        total += inv / (k * (k - 1)) if k > 1 else 0     # fewer than two neighbours: 0/0, the convention's 0
+    return [float(total / n)]
+
+
 _CACHE: dict = {}
 
 
@@ -104,6 +133,8 @@ def compute(spec, fx):
     e = spec["params"]
     fn = e["fn"]
     n = fx.n
+    if fn == "dm_local_efficiency":
+        return local_efficiency(fx, e)
     arcs = arcs_of(fx, e)
     key = (fx.name, e.get("mode", "out"), bool(e.get("weighted")),
            e.get("weights_as", "distance"))
@@ -181,28 +212,6 @@ def compute(spec, fx):
             return [float(sum(d[i][j] + d[i][j] ** 2 for i, j in pairs) / 2)]
         if index == "hyper_wiener_networkx":
             return [float(sum(d[i][j] + d[i][j] ** 2 for i, j in pairs))]
-    if fn == "dm_local_efficiency":
-        if n == 0:
-            return [UNDEFINED]
-        nbrs = [set() for _ in range(n)]
-        for a, b in zip(fx.src, fx.tgt):
-            if a != b:
-                nbrs[a].add(b)
-                nbrs[b].add(a)
-            elif e.get("loop_is_neighbor"):
-                nbrs[a].add(a)
-        total = Fraction(0)
-        for v in range(n):
-            members = sorted(nbrs[v])
-            k = len(members)
-            sub = [(a, b, Fraction(1)) for a in members for b in members
-                   if a != b and (b in nbrs[a])]
-            idx = {x: i for i, x in enumerate(members)}
-            dd = distances(k, [(idx[a], idx[b], L) for a, b, L in sub])
-            inv = sum((1 / dd[i][j] for i in range(k) for j in range(k)
-                       if i != j and dd[i][j] is not None), Fraction(0))
-            total += inv / (k * (k - 1)) if k > 1 else 0     # fewer than two neighbours: 0/0, the convention's 0
-        return [float(total / n)]
     if fn == "dm_closeness_vitality":
         if n <= 1 or negative_cycle:
             return [UNDEFINED] * n
@@ -233,7 +242,8 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     name = fx.name
-    unit.within(fx.n, MAX_NODES)
+    if spec["params"]["fn"] != "dm_local_efficiency":
+        unit.within(fx.n, MAX_NODES)
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     ospec = spec["oracles"].get(ORACLE)
     if ospec is None or not applies(spec, fx):

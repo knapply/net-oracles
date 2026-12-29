@@ -51,7 +51,8 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = None
 MAX_NODES = 200                 # structural equivalence and CONCOR, which compare the profiles of every pair of nodes
-MAX_PAIRS_OF_TIES = 8_000_000   # structural holes and brokerage beyond that many nodes: the densest network of 200 has as many
+MAX_PAIRS_OF_TIES = 9_000_000   # brokerage beyond that many nodes: two ties of one node, 1 s
+MAX_PAIRS_OF_CONTACTS = 2_000_000       # structural holes there: the same pairs in exact fractions, 3 to 10 s
 NEAR_ZERO = 1e-6
 STALL = 1e-12
 FUNCTIONS = {"constraint", "effective_size", "efficiency", "brokerage",
@@ -99,7 +100,7 @@ def holes(fx, weighted: bool, which: str) -> list:
         z[t][s] = z[t].get(s, 0) + w
     contacts = [sorted(j for j, x in row.items() if x != 0) for row in z]
     if n > MAX_NODES:
-        unit.within(sum(len(c) ** 2 for c in contacts), MAX_PAIRS_OF_TIES, "pairs of ties at one node")
+        unit.within(sum(len(c) ** 2 for c in contacts), MAX_PAIRS_OF_CONTACTS, "pairs of contacts of one node")
     total = [sum(row.values()) for row in z]
     p = [{j: x / total[i] for j, x in z[i].items()} if total[i] else {} for i in range(n)]
     # the largest cell of each row off the diagonal: one of the 0 cells where a node is no contact

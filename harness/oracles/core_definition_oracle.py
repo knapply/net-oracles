@@ -32,11 +32,11 @@ import unit  # noqa: E402
 ORACLE = "definition"
 MOST_BITS_IN_ALL = 2 ** 29      # of the whole numbers that hold the distances of all pairs: 64 MB
 AREA = None
-MAX_NODES = 200         # up to here every cell runs; beyond, betweenness and the triad census by their work:
-MAX_NODES_BETWEENNESS = 1000            # n matrices of n x n are compared, 4 s in all at 817 nodes
-MAX_SEARCHED = 8_000_000                # nodes times arcs, that is the densest network of 200 nodes: 8 s
-MAX_BETWEEN = 8_000_000                 # (pair, node on a shortest path of it), exact fractions: 9 s
-MAX_TRIPLES = 4_000_000                 # tied pairs times nodes, again the densest network of 200 nodes: 5 s
+MAX_NODES = 200         # up to here every cell runs; beyond, betweenness and the triad census by their work, degrees always:
+MAX_NODES_BETWEENNESS = 1000            # n matrices of n x n are compared: 3 s
+MAX_SEARCHED = 4_000_000                # nodes times arcs, a search from every node: 5 s
+MAX_BETWEEN = 4_000_000                 # (pair, node on a shortest path of it), each an exact fraction: 5 s
+MAX_TRIPLES = 4_000_000                 # tied pairs times nodes, as many as the densest network of 200 nodes has: 4 to 15 s
 
 
 def arcs(fx, weighted: bool, strength: bool = False):

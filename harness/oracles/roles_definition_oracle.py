@@ -62,7 +62,9 @@ from eigen_check import sharp_leading  # noqa: E402
 
 ORACLE = "definition"
 AREA = "roles"
-MAX_NODES = 200
+MAX_NODES = 200         # every entry that no line below names: distances over all triples of nodes, and dearer ones
+ONE_PASS = {"bridging_coefficient", "edge_lengths", "group_geometry"}   # over the edges, or over the nodes of a group: no limit
+MAX_PAIRS_OF_CONTACTS = 2_000_000       # hierarchy beyond that many nodes: two contacts of one node, exact fractions, 3 to 10 s
 MAX_NODES_ORBITS = 8     # automorphic equivalence: every permutation is tried
 MAX_NODES_INFORMATION = 600     # information centrality alone (exact_inverse_diagonal), seconds at this size
 ENUM_MAX_STEPS = 2_000_000  # path steps listed_edge_betweenness takes before giving up
@@ -490,27 +492,27 @@ def bridging(fx, centrality):
 
 def hierarchy(fx, weighted):
     n = fx.n
-    a = [[Fraction(0)] * n for _ in range(n)]
+    z = [{} for _ in range(n)]          # row i: the cells a_ij + a_ji of the ties of i, every other cell being 0
     for e, (s, t) in enumerate(zip(fx.src, fx.tgt)):
         if s == t:
             continue
-        w = Fraction(fx.weights[e]) if weighted else Fraction(1)
-        a[s][t] += w
-        if not fx.directed:
-            a[t][s] += w
-    z = [[a[i][j] + a[j][i] for j in range(n)] for i in range(n)]
-    tot = [sum(row, Fraction(0)) for row in z]
-    p = [[z[i][j] / tot[i] if tot[i] else Fraction(0) for j in range(n)] for i in range(n)]
+        w = (Fraction(fx.weights[e]) if weighted else Fraction(1)) * (1 if fx.directed else 2)
+        z[s][t] = z[s].get(t, 0) + w
+        z[t][s] = z[t].get(s, 0) + w
+    if n > MAX_NODES:
+        unit.within(sum(len(row) ** 2 for row in z), MAX_PAIRS_OF_CONTACTS, "pairs of contacts of one node")
+    tot = [sum(row.values(), Fraction(0)) for row in z]
+    p = [{j: x / tot[i] for j, x in z[i].items()} if tot[i] else {} for i in range(n)]
     out = []
     for i in range(n):
-        contacts = [j for j in range(n) if j != i and z[i][j] != 0]
+        contacts = sorted(j for j, x in z[i].items() if x != 0)
         if len(contacts) < 2:
             out.append(math.nan)
             continue
         c = []
         for j in contacts:
-            indirect = sum((p[i][q] * p[q][j] for q in contacts if q != j), Fraction(0))
-            c.append((p[i][j] + indirect) ** 2)
+            indirect = sum((p[i].get(q, 0) * p[q].get(j, 0) for q in contacts if q != j), Fraction(0))
+            c.append((p[i].get(j, 0) + indirect) ** 2)
         big_c = sum(c, Fraction(0))
         nn = len(contacts)
         h = 0.0
@@ -880,8 +882,9 @@ NO_VALUE = {"closeness": ZERO,
 
 def cell(variant, spec, fx):
     fn = spec["params"]["fn"]
-    unit.within(fx.n, {"information_centrality": MAX_NODES_INFORMATION,
-                       "automorphic_equivalence": MAX_NODES_ORBITS}.get(fn, MAX_NODES))
+    if fn not in ONE_PASS and fn != "hierarchy":
+        unit.within(fx.n, {"information_centrality": MAX_NODES_INFORMATION,
+                           "automorphic_equivalence": MAX_NODES_ORBITS}.get(fn, MAX_NODES))
     values = evaluate(fx, spec["params"])
     if values is None:
         raise unit.Declined(NO_VALUE.get(fn, "no value by the definition"))

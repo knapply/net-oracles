@@ -53,7 +53,8 @@ from spatial_points import EARTH_RADIUS_M, partition, points  # noqa: E402
 
 ORACLE = "definition"
 AREA = "spatial"
-MAX_NODES = 200
+MAX_NODES = 200         # proximity, which compares every pair of nodes in decimals
+MAX_EDGES = 25_000      # the lengths of the edges beyond that many nodes: 8 s for the dearest metric, a power 3/2 in decimals
 getcontext().prec = 60
 D = Decimal
 
@@ -327,7 +328,10 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    unit.within(fx.n, MAX_NODES)
+    if spec["params"]["fn"] == "spatial_proximity":
+        unit.within(fx.n, MAX_NODES)
+    elif spec["params"]["fn"] == "spatial_edge_lengths" and fx.n > MAX_NODES:
+        unit.within(len(fx.src), MAX_EDGES, "edges")
     return evaluate(fx, spec["params"])
 
 
