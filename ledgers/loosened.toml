@@ -5652,28 +5652,84 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, each division found still checked exactly; where more than 100 rows are asked for, up to 1 seed in 50 of a side may have one not come upon (2 rows of 133 there, a seed each), if some division has it. test_rows_the_search_did_not_come_upon holds 5 of 200, and any on 90 rows, to fail."
+items = [
+  "fuzz/causes.py: _stable_rows(): does 67842b0dcb7f -> 91cb1cd3ea6f",
+  "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 54bba254a957",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The body is as it was. It is marked as a rule that works out the other side's value too, which it always did (exact distances from node 0), so that graph-tool beside NetworkX is explained beyond 200 nodes, where the definition ends."
+items = [
+  "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On more than 400 nodes no search comes upon every stable division (each of 200 seeds has a row of its own on 2,979 nodes). NetworkX's 200 rows are still held to its one iteration seed by seed; the other side's are held to lie above them rank by rank and to be a value some division has. test_one_iteration_on_a_large_network plants a row that no division has, one below the tool's, other seeds and the two sides exchanged."
+items = [
+  "fuzz/causes.py: one_iteration_of_leiden_modularity(): does e130a88a5e7f -> 6f8d4e2808a6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Three groups apart was measured on small networks. Where the modularities at equal ranks are at most 0.0001 apart, 3 groups for 1,000 nodes are let pass: 6 of 703 on 2,979 nodes, the modularities 0.00001 apart. test_laws_of_a_large_network holds 9 groups, a modularity 0.0006 off and a smaller network to fail."
+items = [
+  "fuzz/causes.py: seed_laws_near(): does 2c8b61b1b5c7 -> 858ba2f8d0e2",
+]
+
+[[loosened]]
+from = "commit"
+why = "Causes of the random networks of seed 20261229100. - R igraph's Barrat clustering is infinite at a node of one tie whose neighbour has a loop; its eigenvector centrality on two nodes with one loop names the other node (F430, in R as in Python). - NetworkX's Goldberg-Radzik search reports a negative cycle outside the source's reach (F004): the rule works out the right distances, so it needs no third side beyond 200 nodes, where the definition ends."
+commits = ["2cd01599b"]
+items = [
+  "fuzz/known/open_pairs.tsv: rows of krackhardt_lubness: + krackhardt_lubness / definition / sna / unjudged / 626",
+  "fuzz/known/stops.tsv: rows of structure_nx_networkx_oracle.py: + structure_nx_networkx_oracle.py / time limit: -,st_polynomials; from 20 ties / / 0",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "fuzz/known/loose.tsv: rows of mean_distance_weighted_strength: + mean_distance_weighted_strength / graphtool / H27 / none",
+  "fuzz/known/open_pairs.tsv: rows of betweenness_weighted_strength: + betweenness_weighted_strength / tnet / * / untested / 2979",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled_weighted: + cx_bc_sampled_weighted / pyigraph / graphtool / unjudged / 1297",
-  "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 98",
-  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted: + eigenvector_weighted / igraph / pyigraph / untested / 0",
+  "fuzz/known/open_pairs.tsv: rows of cx_edge_load_cutoff: + cx_edge_load_cutoff / networkx / definition / untested / 180",
+  "fuzz/known/open_pairs.tsv: rows of cx_laplacian_weighted: + cx_laplacian_weighted / networkx / networkit / unjudged / 1449",
+  "fuzz/known/open_pairs.tsv: rows of degree_all: + degree_all / sna / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of degree_all_noloops: + degree_all_noloops / bct / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of degree_in: + degree_in / bct / * / untested / 201, degree_in / sna / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of degree_out: + degree_out / bct / * / untested / 201, degree_out / sna / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of density: + density / ergm / * / untested / 201, density / gephi / * / untested / 201, density / igraph / * / untested / 201, density / networkx / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 98, eigenvector / networkit / igraph / unjudged / 2979",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted: + eigenvector_weighted / igraph / networkit / untested / 2979, eigenvector_weighted / igraph / pyigraph / untested / 0, eigenvector_weighted / networkit / igraph / untested / 2979",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted_networkx: + eigenvector_weighted_networkx / rustworkx / graphtool / unjudged / 187",
   "fuzz/known/stops.tsv: rows of *: + * / time limit; from 100000 ties / / 0",
-  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: -; from 15500 ties / / 0",
+  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: -; from 15500 ties / / 0, communities_definition_oracle.py / time limit: voronoi_membership,voro... (31b0f07eea)",
   "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (8371ee38e3), graph_theory_pyigraph_oracle.py / ^refused: feedback_vertex_set did no... (18cccf2b2c)",
   "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / time limit: max_cliques,max_cliques_min3; from 6100 ties / / 0",
   "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (80ad703658)",
-  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^declined: gt.subgraph_isomorphism does not... (5cfa8afab7)",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^declined: gt.subgraph_isomorphism does not... (5cfa8afab7), graphtool_more_oracle.py / time limit: vf2pp_iso,vf2pp_iso_labels; from 58 ties / / 0",
+  "fuzz/known/stops.tsv: rows of pyigraph_oracle.py: + pyigraph_oracle.py / time limit: -,kpp_distance_reach_optimum_k2 / / 626, pyigraph_oracle.py / time limit: -,n_clans_2 / / 194",
+  "fuzz/known/stops.tsv: rows of r_css.R: + r_css.R / no more error handlers available \\(recursive errors\\?\\); of ... (d4f0c1c153)",
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term .*(time limit|elapsed); from 6100 ties / / 0, r_ergm.R / time limit: -; from 15500 ties / / 0",
   "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea)",
   "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 427",
   "fuzz/nightly.tsv: rows: + 52299900474, 52318506162, 52377686242",
   "harness/platforms/reasons.tsv: rows of macos: + macos / graphtool / cx_cbc, macos / graphtool / sbm_fit_dc_vs_graphtool, macos / graphtool / sbm_fit_vs_graphtool, macos / graphtool / sbm_posterior, macos / graphtool / sbm_posterior_dc, macos / graphtool / sbm_posterior_tempered and 17 more (c06e7c885e)",
   "harness/platforms/reasons.tsv: rows of windows: + windows / networkit / leiden_seeds, windows / networkit / leiden_seeds_weighted, windows / psych / core_periphery_minres, windows / script:graphtool_centrality_oracle.py / *, windows / script:graphtool_matrices_oracle.py / *, windows / script:graphtool_more_oracle.py / * and 1 more (e1172c7809)",
+  "known key clustering_barrat/igraph/C21: + known",
   "known key core_periphery_correlation/stats/H28 (2): + known",
   "known key dm_periphery_reachable_weighted/graphtool/C63: + known",
   "known key dm_periphery_weighted/graphtool/C63: + known",
+  "known key eigenvector_undirected/igraph/O52: + known",
   "known key eigenvector_weighted/pyigraph/O67 (2): + known",
+  "known key girvan_newman/networkx/C24: alone: + igraph",
   "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
   "known key mean_distance_weighted_strength/graphtool/H27: + known",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 869609a43728394c",

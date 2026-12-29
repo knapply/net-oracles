@@ -198,7 +198,7 @@ fuzz/causes.py	_spectral_in_doubles()	8c11bbacd66c
 fuzz/causes.py	_spectrum()	d0f2d89caeb6
 fuzz/causes.py	_spectrum_in_doubles()	7acfd9180bb2
 fuzz/causes.py	_spectrum_of()	56ed23fb27a4
-fuzz/causes.py	_stable_rows()	67842b0dcb7f
+fuzz/causes.py	_stable_rows()	91cb1cd3ea6f
 fuzz/causes.py	_steiner()	71191dcc5341
 fuzz/causes.py	_steps_on_a_tree()	9b7fdf00d996
 fuzz/causes.py	_strength_arcs()	e12708653ac8
@@ -238,6 +238,7 @@ fuzz/causes.py	arcs_both_ways_modularity()	7f2a0f327197
 fuzz/causes.py	arcs_both_ways_searched()	9e617ff19f73
 fuzz/causes.py	authorities_of_node_0()	e8d32af74663
 fuzz/causes.py	authority_of_node_0()	9ecc38255a4b
+fuzz/causes.py	barrat_infinite_beside_a_loop()	4a3c7c1b2958
 fuzz/causes.py	best_division_missed()	b03d1b656421
 fuzz/causes.py	best_level_of_another_run()	cba8b48f7a9e
 fuzz/causes.py	blocks_not_maximal()	c30fdc26fc0b
@@ -378,7 +379,7 @@ fuzz/causes.py	modularity_over_zero()	d2040b96d008
 fuzz/causes.py	move_short_of_the_loops()	38e7edfbd387
 fuzz/causes.py	near_best_partition()	1d11fbbc3966
 fuzz/causes.py	negative_cycle()	7fbe6cc5bf7d
-fuzz/causes.py	negative_loop_unreached()	2c4b2ebc71a0
+fuzz/causes.py	negative_loop_unreached()	847449e78d97
 fuzz/causes.py	new_group_passed_over()	7c793e911f8b
 fuzz/causes.py	newman_strength_digits()	7c83e5aad583
 fuzz/causes.py	no_ties()	6d0518207225
@@ -393,7 +394,7 @@ fuzz/causes.py	one_best_quality()	d5a465d128fb
 fuzz/causes.py	one_iteration_among_stable()	c73ab87d969b
 fuzz/causes.py	one_iteration_beside_stable()	f06e25b25e67
 fuzz/causes.py	one_iteration_of_leiden()	10c05c09ced3
-fuzz/causes.py	one_iteration_of_leiden_modularity()	e130a88a5e7f
+fuzz/causes.py	one_iteration_of_leiden_modularity()	6f8d4e2808a6
 fuzz/causes.py	one_loop_all_cost()	ae612459c836
 fuzz/causes.py	one_loop_all_weight()	86c6963cf5e4
 fuzz/causes.py	only_zero_ties_close_cycles()	9698807a042e
@@ -467,7 +468,7 @@ fuzz/causes.py	second_order_digits_loops_lost()	fdf418c87e81
 fuzz/causes.py	second_vector_of_a_block()	9340a66cd93c
 fuzz/causes.py	second_vector_of_a_block_weighted()	940854d5be9d
 fuzz/causes.py	second_vector_without_a_cycle_weighted()	a2a73257ccfc
-fuzz/causes.py	seed_laws_near()	2c8b61b1b5c7
+fuzz/causes.py	seed_laws_near()	858ba2f8d0e2
 fuzz/causes.py	shifted_weight_digits()	2aaa4e580503
 fuzz/causes.py	small_eigenvalue_left_whole_weighted()	e0e898c4ac4f
 fuzz/causes.py	smallest_tie_digits()	ac90de55b06a
@@ -694,7 +695,7 @@ fuzz/leiden_runs.py	networkx_rows()	f35a855d8b1f
 fuzz/leiden_runs.py	on_a_path()	daede181ef96
 fuzz/leiden_runs.py	quality()	01c4a6055b36
 fuzz/leiden_runs.py	stable_span()	ed18cf17d8eb
-fuzz/leiden_runs.py	unseen()	7755ead11189
+fuzz/leiden_runs.py	unseen()	54bba254a957
 fuzz/not_reached.py	(BEGIN, END)	926cb064ae2b
 fuzz/not_reached.py	DIRECTIONS	83998be92bfc
 fuzz/not_reached.py	HERE	bf4a0309f6d5
