@@ -340,7 +340,8 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     such search misses there are not those that the next one does; and from divisions farther from the missing one too, for the
     nearest ones can be a dead end.
     It gives up where more than a tenth of the rows is missing after the first of these times: a row that no stable division has
-    is looked for in vain, and that takes the longest."""
+    is looked for in vain, and that takes the longest. Where a third is missing it gives up sooner: after a tenth of the runs from
+    igraph's start, if none of them found a row, and else after a tenth of those beside them."""
     from runner import layers
     kind, resolution = objective
     if objective == ("modularity", 1.0) and n > 400 and _is_path(n, edges):       # too many divisions to come upon each
@@ -371,9 +372,12 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
             continue
         idle += 1
         # the rows of a stable method are found early but for the rare ones: with a third left after a tenth, there is no hope from
-        # these starts
-        if not alone and done >= many // 10 and 3 * len(left) > len(rows):
-            continue
+        # these starts, nor from igraph's where such a tenth finds no row, or a tenth of those beside it leaves a third
+        if done >= many // 10 and 3 * len(left) > len(rows):
+            if not alone:
+                continue
+            if beside or done == many // 10 and idle > done:
+                break
         if beside:                          # a division near one that is missing is one move and what follows from it away
             if done % 8 == 0:
                 goal = rng.choice(sorted(left))
