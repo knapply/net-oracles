@@ -35,12 +35,16 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+from closure import closure  # noqa: E402
 import exact_lengths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "descriptive"
-MAX_NODES = 200
+MAX_NODES = 200         # up to here every entry runs; beyond, each by what it costs (affordable):
+MAX_NODES_MATRIX = 3000                 # reachability, n^2 operations on rows of n bits (2 s on 3,000 nodes); reciprocity's correlation, two rows of n^2 numbers
+MAX_PAIRS_OF_TIES = 12_000_000          # clustering and transitivity: two ties of one node, 1 to 8 s
+MAX_DELETIONS = 12_000_000              # cut points and bridges: nodes times nodes and edges, 3 to 6 s
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INFINITE = math.inf      # written inf
 INF = None  # no path
@@ -116,10 +120,11 @@ def path_arcs(fx, mode, weighted, strength):
 def reciprocity(fx, mode):
     n = fx.n
     arcs = arc_set(fx)
-    dyads = [(i, j) for i in range(n) for j in range(i + 1, n)]
-    mutual = sum(1 for i, j in dyads if (i, j) in arcs and (j, i) in arcs)
-    asym = sum(1 for i, j in dyads if ((i, j) in arcs) != ((j, i) in arcs))
-    null = len(dyads) - mutual - asym
+    dyads = math.comb(n, 2)
+    tied = {(min(p), max(p)) for p in arcs}
+    mutual = sum(1 for i, j in tied if (i, j) in arcs and (j, i) in arcs)
+    asym = len(tied) - mutual
+    null = dyads - mutual - asym
     if mode == "default":
         total = 2 * mutual + asym
         return UNDEFINED if total == 0 else float(Fraction(2 * mutual, total))
@@ -127,13 +132,15 @@ def reciprocity(fx, mode):
         total = mutual + asym
         return UNDEFINED if total == 0 else float(Fraction(mutual, total))
     if mode == "dyadic":
-        return UNDEFINED if not dyads else float(Fraction(mutual + null, len(dyads)))
+        return UNDEFINED if not dyads else float(Fraction(mutual + null, dyads))
     if mode == "correlation":
-        pairs = [(i, j) for i in range(n) for j in range(n) if i != j]
-        if not pairs:
+        if not dyads:
             return UNDEFINED
-        x = np.array([float((i, j) in arcs) for i, j in pairs])
-        y = np.array([float((j, i) in arcs) for i, j in pairs])
+        a = np.zeros((n, n))
+        for i, j in arcs:
+            a[i, j] = 1.0
+        other = ~np.eye(n, dtype=bool)
+        x, y = a[other], a.T[other]         # over the ordered pairs (i, j), row by row
         if x.std() == 0 or y.std() == 0:
             return UNDEFINED
         return float(np.corrcoef(x, y)[0, 1])
@@ -175,22 +182,21 @@ def local(fx, weighting):
         if k < 2:
             out.append(None)
             continue
-        ordered = [(j, h) for j in nb[i] for h in nb[i] if j != h]
+        ordered = [(j, h) for j in nb[i] for h in nb[i] if j != h and h in nb[j]]       # the pairs that are joined
         if weighting == "none":
-            adjacent = sum(1 for j, h in ordered if h in nb[j])
-            out.append(Fraction(adjacent, k * (k - 1)))
+            out.append(Fraction(len(ordered), k * (k - 1)))
         elif weighting == "barrat":
             s = sum(wt(i, j) for j in nb[i])
             if s == 0:           # signed weights summing to zero: the ratio has no value
                 out.append(None)
                 continue
-            total = sum((wt(i, j) + wt(i, h)) / 2 for j, h in ordered if h in nb[j])
+            total = sum((wt(i, j) + wt(i, h)) / 2 for j, h in ordered)
             out.append(total / (s * (k - 1)))
         elif weighting == "onnela":
-            if top == 0 and any(h in nb[j] for j, h in ordered):
+            if top == 0 and ordered:
                 return unit.nothing("the largest weight is 0: a weight over the largest is 0 / 0")
             total = sum(math.cbrt(float(wt(i, j) * wt(i, h) * wt(j, h) / top ** 3))
-                        for j, h in ordered if h in nb[j])
+                        for j, h in ordered)
             out.append(total / (k * (k - 1)))
         else:
             raise ValueError(weighting)
@@ -279,28 +285,13 @@ def eccentricity(d):
 
 # ---- Reachability ---------------------------------------------------------------
 
-def closure(n, arcs):
-    reach = [[i == j for j in range(n)] for i in range(n)]
-    for a, b in arcs:
-        reach[a][b] = True
-    for k in range(n):
-        for i in range(n):
-            if reach[i][k]:
-                ri, rk = reach[i], reach[k]
-                for j in range(n):
-                    if rk[j]:
-                        ri[j] = True
-    return reach
-
-
 def reachability(fx, mode):
     arcs = list(zip(fx.src, fx.tgt))
     if not fx.directed or mode == "all":
         arcs += [(b, a) for a, b in arcs]
-    r = closure(fx.n, arcs)
-    if fx.directed and mode == "in":
-        return [float(sum(r[i][v] for i in range(fx.n)) - 1) for v in range(fx.n)]
-    return [float(sum(r[v]) - 1) for v in range(fx.n)]
+    elif mode == "in":
+        arcs = [(b, a) for a, b in arcs]
+    return [float(row.bit_count() - 1) for row in closure(fx.n, arcs)]
 
 
 # ---- Cut points and bridges by deletion ----------------------------------------
@@ -407,8 +398,20 @@ def version() -> str:
     return DEFINITION_VERSION
 
 
+def affordable(fx, fn):
+    """Declines a network of more than MAX_NODES nodes where the entry costs too much on it."""
+    if fx.n <= MAX_NODES:
+        return
+    if fn in ("transitivity", "clustering", "average_clustering"):
+        unit.within(sum(len(x) ** 2 for x in neighbor_sets(fx)), MAX_PAIRS_OF_TIES, "pairs of ties at one node")
+    elif fn in ("cut_points", "bridges"):
+        unit.within(fx.n * (fx.n + len(fx.src)), MAX_DELETIONS, "steps to delete each node in turn")
+    else:
+        unit.within(fx.n, MAX_NODES_MATRIX if fn in ("reciprocity", "reachability") else MAX_NODES)
+
+
 def cell(variant, v, fx):
-    unit.within(fx.n, MAX_NODES)
+    affordable(fx, v["params"]["fn"])
     return compute(fx, v["params"])
 
 

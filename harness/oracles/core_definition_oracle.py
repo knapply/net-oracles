@@ -2,8 +2,9 @@
 """Golden values computed directly from textbook definitions.
 
 This oracle shares no code or algorithmic strategy with the other
-oracles. It is deliberately slow and simple, so it only runs on small
-fixtures. For betweenness it evaluates Freeman's definition (Freeman 1977)
+oracles. It is deliberately slow and simple, so each kind of cell has the limit
+that its own cost asks for (cell): degrees are one pass over the edges and have
+none. For betweenness it evaluates Freeman's definition (Freeman 1977)
 over all ordered pairs, counting shortest paths with exact rational
 arithmetic. Parallel edges count as distinct paths, which arbitrates between
 the igraph and NetworkX conventions on multigraphs. With an edge of length 0
@@ -31,7 +32,11 @@ import unit  # noqa: E402
 ORACLE = "definition"
 MOST_BITS_IN_ALL = 2 ** 29      # of the whole numbers that hold the distances of all pairs: 64 MB
 AREA = None
-MAX_NODES = 200
+MAX_NODES = 200         # up to here every cell runs; beyond, betweenness and the triad census by their work:
+MAX_NODES_BETWEENNESS = 1000            # n matrices of n x n are compared, 4 s in all at 817 nodes
+MAX_SEARCHED = 8_000_000                # nodes times arcs, that is the densest network of 200 nodes: 8 s
+MAX_BETWEEN = 8_000_000                 # (pair, node on a shortest path of it), exact fractions: 9 s
+MAX_TRIPLES = 4_000_000                 # tied pairs times nodes, again the densest network of 200 nodes: 5 s
 
 
 def arcs(fx, weighted: bool, strength: bool = False):
@@ -109,10 +114,14 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
     paths: list = [{} for _ in range(n)]      # by node: {number of paths of a pair: those through the node}, summed
     # A node far from lying between a pair is told in double precision; those near it are compared exactly.
     near = np.array([[math.inf if d is None else float(d / unit_length) for d in row] for row, _ in table]).reshape(n, n)
+    seen = 0
     for s in range(0 if listed else n):
         ds, ss = table[s]
         with np.errstate(invalid="ignore"):
             between = near[s][:, None] + near - near[s] <= 1e-9 * near[s]
+        seen += int(between.sum())
+        if n > MAX_NODES:
+            unit.within(seen, MAX_BETWEEN, "nodes on the shortest paths of the pairs")
         for v, t in np.argwhere(between).tolist():
             if v == s or t in (s, v):
                 continue
@@ -144,7 +153,8 @@ def degree(fx, mode: str, loops: bool) -> list[float]:
 
 def triad_census(fx) -> list[float]:
     """Classifies every triple by its (mutual, asymmetric, null) dyad counts
-    and, where those are ambiguous, by orientation (Holland and Leinhardt 1976)."""
+    and, where those are ambiguous, by orientation (Holland and Leinhardt 1976). A triple without a tie is 003;
+    the others are gone through from each of their tied pairs, and counted at the least of these."""
     arc = set()
     for a, b in zip(fx.src, fx.tgt):
         if a != b:
@@ -155,10 +165,15 @@ def triad_census(fx) -> list[float]:
              "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
     counts = dict.fromkeys(names, 0)
     n = fx.n
-    for i in range(n):
-        for j in range(i + 1, n):
-            for k in range(j + 1, n):
-                counts[classify((i, j, k), arc)] += 1
+    tied = {(min(p), max(p)) for p in arc}
+    if n > MAX_NODES:
+        unit.within(len(tied) * n, MAX_TRIPLES, "triples with a tied pair")
+    for i, j in tied:
+        for k in range(n):
+            if k in (i, j) or any(p in tied and p < (i, j) for p in ((min(i, k), max(i, k)), (min(j, k), max(j, k)))):
+                continue
+            counts[classify((i, j, k), arc)] += 1
+    counts["003"] = math.comb(n, 3) - sum(counts.values())
     return [float(counts[x]) for x in names]
 
 
@@ -209,9 +224,11 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    unit.within(fx.n, MAX_NODES)
     e = spec["params"]
     if e["fn"] == "betweenness":
+        if fx.n > MAX_NODES:
+            unit.within(fx.n, MAX_NODES_BETWEENNESS)
+            unit.within(fx.n * len(fx.src) * (1 if fx.directed else 2), MAX_SEARCHED, "steps along an arc from the nodes")
         values = betweenness(fx, e["weighted"], e["normalized"],
                              e.get("weights_as") == "strength")
         if values is None:
