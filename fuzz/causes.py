@@ -3731,19 +3731,29 @@ def _named_first(c, weighted: bool, hubs: bool) -> bool:
     return _second_leads(c, weighted, hubs) is not None and _is(c, [1.0, 0.0]) and _is(c, [0.0, 1.0], c.o)
 
 
-@cause
+@both
 def barrat_infinite_beside_a_loop(c) -> bool:
     """R igraph divides by s (k - 1) at a node of one tie too: 0 over 0 is no number, and where the neighbour has a loop the sum
     above is positive, so the value is infinite. Every other value is the one the manifest declares for igraph
-    (runner/tool_rules.py barrat_igraph)."""
+    (runner/tool_rules.py barrat_igraph). The other side has Barrat's coefficient without the loops, worked out here, with graph-tool's 0
+    or no number at a node of fewer than two neighbours, or what the manifest declares for python-igraph (barrat_pyigraph)."""
     from runner import tool_rules
     if c.directed or any(w <= 0 for _u, _v, w in c.edges):
         return False
     ends = tool_rules._ends(c)
     beside = {i for i, mine in enumerate(ends) if len(mine) == 1 and any(h == mine[0][0] for h, _w in ends[mine[0][0]])}
     right = [math.inf if i in beside else x for i, x in enumerate(tool_rules.barrat_igraph(c))]
-    t = c.flat(c.t)
-    return bool(beside) and len(t) == c.n and all(c.same(x, y) for x, y in zip(right, t))
+    t, o = c.flat(c.t), c.flat(c.o)
+    if not beside or not len(t) == len(o) == c.n or not all(c.same(x, y) for x, y in zip(right, t)):
+        return False
+    near: list[dict] = [{} for _ in range(c.n)]
+    for u, v, w in c.edges:
+        if u != v:
+            near[u][v] = near[v][u] = near[u].get(v, 0) + Fraction(w)
+    may = [math.nan if len(mine) < 2 else float(sum((a + b) / 2 for j, a in mine.items() for h, b in mine.items() if h in near[j])
+                                                / (sum(mine.values()) * (len(mine) - 1))) for mine in near]
+    return any(all(c.same(x, y) for x, y in zip(want, o))
+               for want in (may, [0.0 if math.isnan(x) else x for x in may], tool_rules.barrat_pyigraph(c)))
 
 
 @cause
