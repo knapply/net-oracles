@@ -352,7 +352,7 @@ graphtool_core_oracle.py	^declined: no edges: there is no neighbour to average o
 graphtool_core_oracle.py	^declined: no node with two neighbours: a mean of nothing$	no_two_paths	0	the formula divides by the value
 graphtool_core_oracle.py	^declined: graph-tool gives no number for the last bin$		0	no node has an edge at the largest degree asked for, and the histogram ends before it
 graphtool_more_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
-graphtool_more_oracle.py	^declined: gt.girth does not return within 240 minutes in the macOS build of graph-tool 4.6 	never	0	finding F487: one committed network on macOS alone, named in the script; no generated graph meets it
+graphtool_more_oracle.py	^declined: gt.subgraph_isomorphism does not return within 240 minutes in the macOS build of graph-tool 4.6 	never	0	finding F487: one committed network on macOS alone, named in the script; no generated graph meets it
 graphtool_matrices_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 graphtool_matrices_oracle.py	^declined: the weights add up to 0: 0/0, which graph-tool fills with zeros$		0	the formula divides by the value
 graphtool_centrality_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks

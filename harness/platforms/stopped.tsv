@@ -1,4 +1,4 @@
 # The cell under way when a script was stopped on a platform: the cells before it have values there, so
 # data/agreement/platforms.csv lists only the entries that have none (scripts/agreement.py platform_rows).
 platform	script	entry	network
-macos	graphtool_more_oracle.py	cyc_girth	les_miserables
+macos	graphtool_more_oracle.py	vf2pp_iso	les_miserables

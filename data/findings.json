@@ -5040,19 +5040,19 @@
   "id": "F487",
   "tool": "graphtool",
   "version": "4.6",
-  "measure": "girth",
+  "measure": "vf2pp",
   "kind": "limitation",
   "status": "observed",
-  "title": "girth does not return within 240 minutes on one network of 77 nodes in the macOS build",
+  "title": "subgraph_isomorphism does not return within 240 minutes on one network of 77 nodes in the macOS build",
   "reproduction": null,
-  "no_program": "Seen once, on macOS only: the programs here run on Linux, where the same call returns at once.",
-  "observed": "In the macOS build (arm64) of graph-tool 4.6 the script that calls gt.girth(g) on the network les_miserables (77 nodes, undirected) was stopped after 240 minutes without a value. The calls on the networks before it had returned.",
-  "expected": "A value: on Linux the same script takes 94 s for every network and entry.",
-  "evidence": "Platforms run 52378332290: every output up to this cell was written, and this is the first that is missing. Not seen a second time. Whether the call never ends or is slow is not known, nor the cause. Run as a black box.",
+  "no_program": "On macOS only: the programs here run on Linux, where the same call returns at once.",
+  "observed": "In the macOS build (arm64) of graph-tool 4.6, gt.subgraph_isomorphism(h, g, max_n=5000, subgraph=False), with g the network les_miserables (77 nodes, undirected) and h its copy with the nodes numbered backwards, gave nothing within 240 minutes, twice. Called alone in a new process it had not returned after 60 s either; a sample of the process shows it in Boost's vf2_graph_iso, trying pairs of nodes.",
+  "expected": "Isomorphisms: the two networks are the same up to the numbers of the nodes, and on Linux the call lists the 5,000 asked for at once.",
+  "evidence": "Platforms runs 52378332290 and 52466453974, each stopped after 240 minutes, and run 52507784384, which names the cell under way and samples the process; with this one cell left out the script came to its end there. The search of VF2 can take a number of steps exponential in the nodes, and the order in which it tries them decides how many: that the macOS build tries them in another order is likely and not shown. Whether the call would end is not known. A first version of this entry named girth, read off the files that were missing; gt.girth answers this network on macOS in 2 s. Run as a black box.",
   "references": [],
   "last_tested": {
    "version": "4.6",
-   "date": "2026-12-28"
+   "date": "2026-12-29"
   }
  }
 ]

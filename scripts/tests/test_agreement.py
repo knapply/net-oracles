@@ -610,7 +610,7 @@ class PlatformRows(unittest.TestCase):
             return ag.platform_rows(set(), {}, {}, data=d, hashes=d)
 
     def test_a_script_stopped_in_one_cell_lists_only_the_entries_without_a_value(self):
-        """The committed data: gt.girth did not return on one network of macOS, and the script had written the ones before."""
+        """The committed data: one search did not return on one network of macOS, and the script had written the ones before."""
         rows, problems = ag.platform_rows(set(), {}, {})
         self.assertEqual(problems, [])
         self.assertEqual([r for r in rows if r["platform"] == "macos" and r["script"] == "graphtool_more_oracle.py"], [])

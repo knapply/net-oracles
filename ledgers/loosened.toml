@@ -5631,14 +5631,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "On macOS the one call that did not return within 240 minutes, gt.girth on les_miserables, is declined with its reason (finding F487), so that the rest of the script runs. On Linux, whose values are the committed ones, nothing changes."
-items = [
-  "harness/oracles/graphtool_more_oracle.py: the file: does 874d0a572ed5 -> a645c4746d81",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
 why = "platforms.csv listed 115 entries of a script as failing on macOS because it was stopped in one cell; every one has values there of the networks before. The cell is recorded in harness/platforms/stopped.tsv, and only entries without any value are listed. No candidate is judged by this list; the script stays recorded as failing in differences.tsv."
 items = [
   "scripts/agreement.py: platform_rows(): does b04e6fc8d40a -> 1da03c46a5ac",
@@ -5649,6 +5641,14 @@ from = "item"
 why = "A mean above another tool's window is no error up to the proven optimum of the network: on twomode_random Gephi's mean is 0.29402 on macOS, where NetworkX reaches 0.27226 and the optimum is higher than both. Below the window, above the optimum, and on networks without a proven optimum nothing changes."
 items = [
   "louvain_quality: most: none -> definition/optimal_modularity",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "On macOS the one call that did not return within 240 minutes, gt.subgraph_isomorphism on les_miserables (vf2pp_iso), is declined with its reason (finding F487), so that the rest of the script runs. On Linux, whose values are the committed ones, nothing changes."
+items = [
+  "harness/oracles/graphtool_more_oracle.py: the file: does 874d0a572ed5 -> 650edaf1f0c0",
 ]
 
 [[loosened]]
@@ -5663,7 +5663,7 @@ items = [
   "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (8371ee38e3), graph_theory_pyigraph_oracle.py / ^refused: feedback_vertex_set did no... (18cccf2b2c)",
   "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / time limit: max_cliques,max_cliques_min3; from 6100 ties / / 0",
   "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (80ad703658)",
-  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^declined: gt.girth does not return within ... (43b029c792)",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^declined: gt.subgraph_isomorphism does not... (5cfa8afab7)",
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term .*(time limit|elapsed); from 6100 ties / / 0, r_ergm.R / time limit: -; from 15500 ties / / 0",
   "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea)",
   "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 427",

@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -135,6 +136,20 @@ run_oracle("planted", "planted 1", function(variant, spec, fx) {
             self.assertEqual(run_oracles.left_behind(line, ["tool"], now + 5, Path(t)), [])
             for line in ("timing tool m on karate: 9.0 s (done)", "  m on path5: no file there"):
                 self.assertEqual(run_oracles.left_behind(line, ["tool"], now + 5, Path(t)), [], line)
+
+    def test_a_script_stopped_at_its_limit_names_the_cell_under_way(self):
+        sys.path.insert(0, str(ROOT / "harness"))
+        import run_oracles
+        with tempfile.TemporaryDirectory() as t:
+            s = Path(t) / "slow_oracle.py"
+            said = "import os, time\nfor c in ('tool a karate', 'tool b karate'):\n    open(os.environ['NETORACLES_PROGRESS'], 'a').write(c + '\\n')\n"
+            for text, ends in ((said + "time.sleep(60)\n", "in the cell tool b karate"), ("import time\ntime.sleep(60)\n", "min")):
+                s.write_text(text)
+                with mock.patch.dict(os.environ, {"NETORACLES_SCRIPT_MAX_MINUTES": "0.05"}), \
+                        mock.patch.multiple(run_oracles, input_hash=lambda *a: "x", inputs_of=lambda *a: {}):
+                    _, status, out = run_oracles.run(s, True, record_oracles=["tool"])
+                self.assertIn("FAILED", status)
+                self.assertTrue(out.endswith(ends), out)
 
     def test_the_hosted_jobs_run_with_no_skips(self):
         wf = (ROOT / ".github" / "workflows" / "oracles.yml").read_text()
