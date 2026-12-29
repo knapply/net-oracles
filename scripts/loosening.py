@@ -102,6 +102,8 @@ LISTS = {
     "fuzz/known/undeclared_in_manifest.tsv": 3, "runner/anchor_accepted.tsv": 2,
     "runner/catalog/bounds_proven.tsv": 2, "runner/catalog/last_place.tsv": 4, "runner/catalog/not_computed.tsv": 3,
     "runner/catalog/rare_failures.tsv": 7,      # with the counts: a higher rate is another line
+    "runner/catalog/search_spread.tsv": 7,      # with the numbers: a worse draw is another line, and a wider bound
+    "harness/platforms/stopped.tsv": 4,
     "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2, "scripts/tests/skipped.tsv": 2,
     # what the row says decides too (the kind, the class, the words), so it is part of the name
     "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/trivial_references.tsv": 3,

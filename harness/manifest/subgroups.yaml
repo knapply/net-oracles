@@ -517,6 +517,8 @@ louvain_quality:
   params: {fn: louvain_quality, resolution: 1.0, weighted: false, seeds: 20}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.02}
+  # a mean above the window of a side is no error while it is not above the highest modularity there is
+  most: definition/optimal_modularity
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(false), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java); an unseeded draw, fixed by the run order (see louvain_quality_weighted)"

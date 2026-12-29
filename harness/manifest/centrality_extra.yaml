@@ -1175,8 +1175,8 @@ cx_cbc:
         value. On activsg200 nodes lie so far apart that the walk counts
         G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix
         exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409):
-        up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another
-        processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no
+        up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; the
+        macOS build is up to 0.0073 off. No closer form: the numerator is made of that rounding error, so no
         rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the
         count, and 324 such terms of the 19,701 that a node averages make 0.0164.
 

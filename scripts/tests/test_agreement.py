@@ -588,6 +588,12 @@ class Rows(unittest.TestCase):
             self.assertEqual(ag.unflatten(v), [(x,) for x in v])
 
 
+def ag_common():
+    sys.path.insert(0, str(ROOT / "harness"))
+    import common
+    return common
+
+
 class PlatformRows(unittest.TestCase):
     """data/agreement/platforms.csv: a script recorded unavailable or failing on a platform leaves
     each entry it computes for its tool without a value there, listed with the recorded reason."""
@@ -602,6 +608,33 @@ class PlatformRows(unittest.TestCase):
             if record:
                 (d / "graphtool_oracle.py.json").write_text('{"inputs": "x", "oracles": ["graphtool"]}\n')
             return ag.platform_rows(set(), {}, {}, data=d, hashes=d)
+
+    def test_a_script_stopped_in_one_cell_lists_only_the_entries_without_a_value(self):
+        """The committed data: gt.girth did not return on one network of macOS, and the script had written the ones before."""
+        rows, problems = ag.platform_rows(set(), {}, {})
+        self.assertEqual(problems, [])
+        self.assertEqual([r for r in rows if r["platform"] == "macos" and r["script"] == "graphtool_more_oracle.py"], [])
+        names = ag_common().fixture_names()
+        with tempfile.TemporaryDirectory() as t:            # stopped in the first cell, or no one knows where: every entry
+            d = Path(t)
+            (d / "differences.tsv").write_text(self.HEAD + "macos\tscript:graphtool_more_oracle.py\t*\t*\tfails\t\t\tstopped\n")
+            (d / "reasons.tsv").write_text("platform\ttool\tmeasure\treason\nmacos\tscript:graphtool_more_oracle.py\t*\twhy\n")
+            (d / "graphtool_more_oracle.py.json").write_text('{"inputs": "x", "oracles": ["graphtool"]}\n')
+            unknown = ag.platform_rows(set(), {}, {}, data=d, hashes=d)[0]
+            stop = "platform\tscript\tentry\tnetwork\nmacos\tgraphtool_more_oracle.py\tcyc_girth\t"
+            (d / "stopped.tsv").write_text(stop + names[0] + "\n")
+            first = {r["entry"] for r in ag.platform_rows(set(), {}, {}, data=d, hashes=d)[0]}
+        self.assertEqual(len(unknown), 115)
+        self.assertIn("cyc_girth", first)
+        self.assertTrue(0 < len(first) < 115, len(first))      # those before cyc_girth in the manifest have the first network
+
+    def test_a_stop_that_no_failure_records_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "differences.tsv").write_text(self.HEAD)
+            (d / "reasons.tsv").write_text("platform\ttool\tmeasure\treason\n")
+            (d / "stopped.tsv").write_text("platform\tscript\tentry\tnetwork\nmacos\tx_oracle.py\tdegree_all\tkarate\n")
+            self.assertEqual(len(ag.platform_rows(set(), {}, {}, data=d, hashes=d)[1]), 1)
 
     def test_every_entry_of_the_tool_is_listed_with_its_reason(self):
         rows, problems = self.rows("windows\tscript:graphtool_oracle.py\t*\tno win-64 build\n")

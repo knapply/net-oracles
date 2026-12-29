@@ -5035,5 +5035,24 @@
    "version": "1.0.0",
    "date": "2026-12-29"
   }
+ },
+ {
+  "id": "F487",
+  "tool": "graphtool",
+  "version": "4.6",
+  "measure": "girth",
+  "kind": "limitation",
+  "status": "observed",
+  "title": "girth does not return within 240 minutes on one network of 77 nodes in the macOS build",
+  "reproduction": null,
+  "no_program": "Seen once, on macOS only: the programs here run on Linux, where the same call returns at once.",
+  "observed": "In the macOS build (arm64) of graph-tool 4.6 the script that calls gt.girth(g) on the network les_miserables (77 nodes, undirected) was stopped after 240 minutes without a value. The calls on the networks before it had returned.",
+  "expected": "A value: on Linux the same script takes 94 s for every network and entry.",
+  "evidence": "Platforms run 52378332290: every output up to this cell was written, and this is the first that is missing. Not seen a second time. Whether the call never ends or is slow is not known, nor the cause. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "4.6",
+   "date": "2026-12-28"
+  }
  }
 ]

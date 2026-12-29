@@ -585,9 +585,16 @@ def distance_measures(e, fx):
 
 # ------------------------------------------------------------------ cycles
 
+# (system, network) on which gt.girth did not return: seen, not explained (data/findings.json F487)
+GIRTH_NO_RETURN = {("darwin", "les_miserables")}
+
+
 def cycles(e, fx):
     fn = e["fn"]
     if fn == "girth":
+        if (sys.platform, fx.name) in GIRTH_NO_RETURN:
+            raise unit.Declined("gt.girth does not return within 240 minutes in the macOS build of graph-tool 4.6 (cause "
+                                "unknown; on Linux the whole script takes 94 s): not run on this system")
         # the multigraph: a self-loop is a cycle of length 1, parallel edges one of length 2
         g = graph_of(fx.n, list(zip(fx.src, fx.tgt)), fx.directed)
         gi = gt.girth(g)

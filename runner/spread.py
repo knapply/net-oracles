@@ -1,0 +1,48 @@
+"""The bound a seeded search sets for another.
+
+A row that compares a candidate with the best result of a tool's seeded search (`compare: le`) used to
+hold it to one draw within 1e-9: the same tool built for another system, which draws other numbers from
+the same seed, failed in 16 of 21 cells that differ. One draw is no bound. What the tool can be said to
+reach is a law, and runner/catalog/search_spread.tsv holds the best, the median and the worst of 200
+independent draws of the entry's own call on each network.
+
+The rule: a result is accepted up to as far beyond the worst draw as the worst lies beyond the median,
+
+    bound = worst + (worst - median).
+
+Why not the worst itself: one more honest draw lies beyond the worst of 200 in one case of 201, whatever
+the law, on each network that has a spread, and a candidate is asked on dozens of them. Drawn again, 3 of
+4,000 fresh results lay beyond the worst (4 networks) and none beyond the bound. Where all draws give one
+result the bound is that result, and nothing is given away.
+
+What it lets pass: a search somewhat worse than the tool's own. It says that a candidate searches no worse
+than the tool can, never that it found the best; where the best is known (the definition's side: every
+partition listed) that side decides, to 1e-9. A side without a line in the table keeps its one draw."""
+import os
+
+TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "search_spread.tsv")
+FIELDS = 7
+
+
+def load(path=TABLE):
+    """{(entry, oracle, network): {"draws", "best", "median", "worst"}}; a line that cannot be one is an error."""
+    out = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip() or line.startswith("#"):
+                continue
+            c = line.rstrip("\n").split("\t")
+            if len(c) != FIELDS:
+                raise ValueError(f"{path}: {len(c)} fields, not {FIELDS}: {line!r}")
+            best, median, worst = map(float, c[4:])
+            if tuple(c[:3]) in out:
+                raise ValueError(f"{path}: {' '.join(c[:3])} is listed twice")
+            if not (best <= median <= worst or best >= median >= worst):
+                raise ValueError(f"{path}: {' '.join(c[:3])}: the median is not between the best and the worst")
+            out[tuple(c[:3])] = {"draws": int(c[3]), "best": best, "median": median, "worst": worst}
+    return out
+
+
+def bound(rec):
+    """The worst result accepted beside the draws of `rec`."""
+    return 2 * rec["worst"] - rec["median"]

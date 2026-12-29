@@ -1433,6 +1433,27 @@ PLATFORM_COLUMNS = ["platform", "tool", "entry", "measure", "outcome", "script",
 PLATFORM_OUTCOMES = {"unavailable": "not-run", "fails": "fails"}
 
 
+def read_stopped(path: Path) -> dict:
+    """{(platform, script): (entry, network)} of harness/platforms/stopped.tsv: the cell under way when a script was
+    stopped. What it had written before is a value of that platform."""
+    if not path.is_file():
+        return {}
+    lines = [ln.split("\t") for ln in path.read_text().splitlines() if ln and not ln.startswith("#")]
+    return {(p, s): (e, n) for p, s, e, n in lines[1:]}
+
+
+def written_before(oracle: str, entry: str, at_entry: str, at_network: str, keys) -> bool:
+    """Whether a script writes a value of the entry before the cell (at_entry, at_network): it goes network by network
+    (common.fixture_names) and there in the order of the manifest, and the committed files say on which it has one."""
+    sys.path.insert(0, str(ROOT / "harness"))
+    import common
+    names, order = common.fixture_names(), list(keys)
+    before = names[:names.index(at_network)]
+    if entry in order and at_entry in order and order.index(entry) < order.index(at_entry):
+        before.append(at_network)
+    return any((common.GOLDEN / oracle / n / f"{entry}.csv").is_file() for n in before)
+
+
 def platform_rows(measures: set, link_map: dict, skip: dict, data: Path = PLATFORM_DATA,
                   hashes: Path = HASHES) -> tuple[list[dict], list[str]]:
     """(rows of data/agreement/platforms.csv, problems): every (platform, tool, entry) that a script
@@ -1443,6 +1464,7 @@ def platform_rows(measures: set, link_map: dict, skip: dict, data: Path = PLATFO
     manifest = oj.entries()
     links = measure_links(manifest, measures, link_map, skip)
     reasons = pf.read_reasons(data)
+    stopped = read_stopped(data / "stopped.tsv")
     rows, problems = [], []
     for x in pf.read_data(data):
         if x["kind"] not in PLATFORM_OUTCOMES or not x["tool"].startswith("script:"):
@@ -1461,12 +1483,17 @@ def platform_rows(measures: set, link_map: dict, skip: dict, data: Path = PLATFO
         keys = oj.unit_entries(path) if path.is_file() else None
         if keys is None:
             keys = tuple(e for e, s in manifest.items() if set(map(base, s.get("oracles") or {})) & set(oracles))
+        at = stopped.pop((x["platform"], script), None) if x["kind"] == "fails" else None
         for e in keys:
             for o in oracles:
                 if not any(base(k) == o for k in manifest.get(e, {}).get("oracles") or {}):
                     continue
+                if at and written_before(o, e, *at, keys):
+                    continue                    # it has values on this platform, of the networks before
                 rows.append({"platform": x["platform"], "tool": o, "entry": e, "measure": links.get((e, o), ""),
                              "outcome": PLATFORM_OUTCOMES[x["kind"]], "script": script, "reason": why})
+    problems += [f"harness/platforms/stopped.tsv: {p} {s} is recorded as stopped, and differences.tsv has no such failure"
+                 for p, s in sorted(stopped)]
     seen, out = set(), []
     for r in sorted(rows, key=lambda r: (r["platform"], r["tool"], r["entry"], r["script"])):
         k = (r["platform"], r["tool"], r["entry"])

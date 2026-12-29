@@ -5602,6 +5602,56 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A side of a one-sided row that is one draw of a seeded search is no bound within 1e-9: Infomap built for macOS, which draws other numbers from the same seed, failed in 16 of 21 cells, all inside the range of 200 draws on Linux. The bound is what 200 independent draws of the same call reach (runner/catalog/search_spread.tsv), and as far beyond the worst as that lies from the median; 3 of 4,000 fresh draws lay beyond the worst and none beyond the bound. It lets pass a search somewhat worse than the tool's own; one group, single nodes and a greedy search cut short still fail (runner/tests/test_spread.py), and an exact side still decides to 1e-9. A stated length is not held to a partition, for these entries return none: as before, one too short is seen only beside an exact side. In the same functions: a mean quality above another tool's window passes up to the proven optimum of the network (louvain_quality); a mean stated too high, up to that optimum, passes with it, and none where no optimum is proven. And where an exact side stands in the cell, a candidate that declares its draws is held beside another finite sample to the noise of both and not to the entry's 0.03: this lets pass a share up to 0.07 from graph-tool's 4,000 draws at 4,000 of its own, and up to 0.09 at 2,000 (sbm_posterior), which the exact side, at 0.03 and by the joint test, still refuses."
+items = [
+  "runner/verify.py: build(): does 84048c6f3975 -> 68ed92330b52",
+  "runner/verify.py: raw_outcome(): does 67320922e4b0 -> 0b90f93cacd5",
+  "runner/verify.py: row_raw(): does 4225547e4c3a -> 43a07a5c0de1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A mean may be declared with the draws of a tool that is itself a side of the entry: ergm's own call draws 4,000 networks where the entry asks for 20,000, and could not say so. Its tolerance is scaled to the draws named, 2.2 times as wide at 4,000 against an exact value, so an error of up to that size passes where a candidate says that it draws so few; the row then counts as an estimate, never as agreed. A share still needs the draws of the entry."
+items = [
+  "runner/estimates.py: declared(): does 5a16188cb6fa -> e3cf0a3654f5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The new key `most` of an entry is known and checked (most_problems): it must name a proven optimum of the same weighting and resolution, on a mean over seeds."
+items = [
+  "harness/check_manifest.py: ENTRY_KEYS: does 5acfefc8b49f -> 263314fccd46",
+  "harness/check_manifest.py: check(): does 3ccfe6d44a5d -> 5b1ddf0d4d08",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "On macOS the one call that did not return within 240 minutes, gt.girth on les_miserables, is declined with its reason (finding F487), so that the rest of the script runs. On Linux, whose values are the committed ones, nothing changes."
+items = [
+  "harness/oracles/graphtool_more_oracle.py: the file: does 874d0a572ed5 -> a645c4746d81",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "platforms.csv listed 115 entries of a script as failing on macOS because it was stopped in one cell; every one has values there of the networks before. The cell is recorded in harness/platforms/stopped.tsv, and only entries without any value are listed. No candidate is judged by this list; the script stays recorded as failing in differences.tsv."
+items = [
+  "scripts/agreement.py: platform_rows(): does b04e6fc8d40a -> 1da03c46a5ac",
+]
+
+[[loosened]]
+from = "item"
+why = "A mean above another tool's window is no error up to the proven optimum of the network: on twomode_random Gephi's mean is 0.29402 on macOS, where NetworkX reaches 0.27226 and the optimum is higher than both. Below the window, above the optimum, and on networks without a proven optimum nothing changes."
+items = [
+  "louvain_quality: most: none -> definition/optimal_modularity",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "fuzz/known/loose.tsv: rows of mean_distance_weighted_strength: + mean_distance_weighted_strength / graphtool / H27 / none",

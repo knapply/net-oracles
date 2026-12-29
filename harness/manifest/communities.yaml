@@ -501,6 +501,8 @@ infomap_codelength_of_partition:
 # differences in directed flow conventions.
 
 infomap_native:
+  # Infomap's side of the four infomap_native and infomap_partition entries is one draw of a seeded search:
+  # the bound is what 200 draws of the same call reach (runner/spread.py, runner/catalog/search_spread.tsv)
   randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: undirected

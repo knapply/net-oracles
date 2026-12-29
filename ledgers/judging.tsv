@@ -946,7 +946,7 @@ harness/check_manifest.py	CANDIDATE_REQUIREMENT	38b1cef16dc2
 harness/check_manifest.py	CANDIDATE_TEXTS	6ea7972df449
 harness/check_manifest.py	CONDITIONED	053bbe0860d4
 harness/check_manifest.py	DOC_PATH	50cb5f5b8df4
-harness/check_manifest.py	ENTRY_KEYS	5acfefc8b49f
+harness/check_manifest.py	ENTRY_KEYS	263314fccd46
 harness/check_manifest.py	FITTED	ada1700ff83d
 harness/check_manifest.py	LEFT_OUT	214b2173eaa8
 harness/check_manifest.py	NAMED_CANDIDATE	5b515f9cec5a
@@ -969,7 +969,7 @@ harness/check_manifest.py	bound_problem()	bc5e7e179fc4
 harness/check_manifest.py	candidate_mentions()	de316f20e5fd
 harness/check_manifest.py	candidate_problems()	07fa1e934feb
 harness/check_manifest.py	catalog_problems()	1c72b6aa89d7
-harness/check_manifest.py	check()	3ccfe6d44a5d
+harness/check_manifest.py	check()	5b1ddf0d4d08
 harness/check_manifest.py	check_sizes()	48a1c63292cd
 harness/check_manifest.py	duplicate_keys()	793cfb860f3e
 harness/check_manifest.py	fixture_tags()	a7e09c4a54e4
@@ -980,6 +980,7 @@ harness/check_manifest.py	load_lineages()	378fbfeb50b4
 harness/check_manifest.py	load_open_sides()	dfc87fe9aa4e
 harness/check_manifest.py	load_unbounded()	35ce141142ba
 harness/check_manifest.py	main()	92b72e71fbc5
+harness/check_manifest.py	most_problems()	59179301e3c2
 harness/check_manifest.py	not_computed_missing()	c55bebcb6dab
 harness/check_manifest.py	object_problems()	a60b865ac4d5
 harness/check_manifest.py	open_sides()	aba8cb018d74
@@ -1098,7 +1099,7 @@ harness/oracles/graphblas_oracle.py	the file	3f6856bf65e0
 harness/oracles/graphtool_centrality_oracle.py	the file	9edcbe9b3a24
 harness/oracles/graphtool_core_oracle.py	the file	85d176d5a420
 harness/oracles/graphtool_matrices_oracle.py	the file	24ccc4104eab
-harness/oracles/graphtool_more_oracle.py	the file	874d0a572ed5
+harness/oracles/graphtool_more_oracle.py	the file	a645c4746d81
 harness/oracles/graphtool_oracle.py	the file	41e4a2b09acc
 harness/oracles/graphtool_search_oracle.py	the file	bbe2287f3c16
 harness/oracles/graspologic_oracle.py	the file	cae549103670
@@ -1687,8 +1688,9 @@ runner/equal_divisions.py	simple()	5aa7610e4a33
 runner/estimates.py	CATALOG	0db9ca625135
 runner/estimates.py	chi_most()	505ef23bf31f
 runner/estimates.py	class EstimateError	fc975b3b6992
-runner/estimates.py	declared()	5a16188cb6fa
+runner/estimates.py	declared()	e3cf0a3654f5
 runner/estimates.py	draws_behind()	5e52265c7957
+runner/estimates.py	fewest()	a3dbe523fdf9
 runner/estimates.py	index_most()	987a43e0994d
 runner/estimates.py	joint()	b345e1b37eff
 runner/estimates.py	load()	3674c7703ebc
@@ -1700,6 +1702,7 @@ runner/estimates.py	solve()	c834a86dc86f
 runner/estimates.py	truth()	0f8b334bb711
 runner/estimates.py	unlike()	a5bb412bf1c8
 runner/estimates.py	values_at()	aa39b61c6e8c
+runner/estimates.py	widest()	02302d549857
 runner/exact_roots.py	_charpoly_mod()	267e68562628
 runner/exact_roots.py	_primes()	998fed152b20
 runner/exact_roots.py	_primitive()	7e284a186bb0
@@ -2816,6 +2819,9 @@ runner/sized.py	summarize()	60d0b2cb1a92
 runner/sized.py	summary_agree()	361b62d5d085
 runner/sized.py	unflatten()	1a35418c83f4
 runner/sized.py	whole()	a1bb10d2dda1
+runner/spread.py	TABLE	e67cb1213266
+runner/spread.py	bound()	a1036e596447
+runner/spread.py	load()	b26db80a4cee
 runner/standing.py	_anneal()	2fee2369b762
 runner/standing.py	_at_least()	c0626197539c
 runner/standing.py	_beats_idle()	9c2ac240a406
@@ -2985,8 +2991,9 @@ runner/verify.py	_whole_number()	f22ed27a3833
 runner/verify.py	_write_jsonl()	8650189f530f
 runner/verify.py	applies()	a432b01abb51
 runner/verify.py	beside()	b7867d93da11
+runner/verify.py	better()	24746d1c2df7
 runner/verify.py	bound_class()	50fe15553154
-runner/verify.py	build()	84048c6f3975
+runner/verify.py	build()	68ed92330b52
 runner/verify.py	build_sized()	054bae439060
 runner/verify.py	by_one_source()	f6725c7b2e53
 runner/verify.py	by_words()	a35dca778211
@@ -3028,6 +3035,7 @@ runner/verify.py	load_promised()	a75a9c447800
 runner/verify.py	load_reasons()	681d2fce2d18
 runner/verify.py	load_relabel()	cf28abb6bc32
 runner/verify.py	load_sampling()	aabf57d4f5f5
+runner/verify.py	load_spread()	07e2245666f0
 runner/verify.py	load_totals()	b18a03eb2a88
 runner/verify.py	main()	c0a3bd333f51
 runner/verify.py	make_plan()	5cfcb94dfa5f
@@ -3053,7 +3061,7 @@ runner/verify.py	plan_ids()	3499fe43c32d
 runner/verify.py	plan_shape()	a91550e1cff7
 runner/verify.py	pool_problems()	e9ba6dbb7bca
 runner/verify.py	raw_or_vector()	393ab7876efe
-runner/verify.py	raw_outcome()	67320922e4b0
+runner/verify.py	raw_outcome()	0b90f93cacd5
 runner/verify.py	read_fixture()	e1d8da93332d
 runner/verify.py	records_agree()	073dcb825a6a
 runner/verify.py	reference_noise()	9ab51d7b56dd
@@ -3062,7 +3070,7 @@ runner/verify.py	relation()	896faab65d93
 runner/verify.py	renamed_edge_groups()	b0fd625f024d
 runner/verify.py	resolve_sized_jobs()	49cde7e3f372
 runner/verify.py	row_group()	c4d230be4759
-runner/verify.py	row_raw()	4225547e4c3a
+runner/verify.py	row_raw()	43a07a5c0de1
 runner/verify.py	run_canaries()	dd9bb3de52a7
 runner/verify.py	run_memory_limit_mb()	34259d0012a7
 runner/verify.py	run_relabel()	6ad8c8751a60
@@ -3191,11 +3199,12 @@ scripts/agreement.py	pack_fixtures_problems()	4636ee92af10
 scripts/agreement.py	pack_versions_problems()	c3a125d91aa9
 scripts/agreement.py	pair_tol()	b52548828e4b
 scripts/agreement.py	planted_as()	67faecdbcbfe
-scripts/agreement.py	platform_rows()	b04e6fc8d40a
+scripts/agreement.py	platform_rows()	1da03c46a5ac
 scripts/agreement.py	precision()	a60a81c10890
 scripts/agreement.py	prover()	89e1207b870c
 scripts/agreement.py	range_of()	329bdcb37590
 scripts/agreement.py	read_rows()	dad32e889750
+scripts/agreement.py	read_stopped()	b47bf77d411e
 scripts/agreement.py	refreshed()	20c4909556d7
 scripts/agreement.py	run_canaries()	2ceb2677f859
 scripts/agreement.py	script_limits()	d705611d200c
@@ -3214,6 +3223,7 @@ scripts/agreement.py	unexplained_lines()	9bf64bab7be0
 scripts/agreement.py	unflatten()	a56401cb4f22
 scripts/agreement.py	units_of()	4ec19609f067
 scripts/agreement.py	unjudged_rows()	c4cc3ec0f54f
+scripts/agreement.py	written_before()	f4b2f55210d1
 scripts/answer_bounds.py	CLOSURES	52981254bfaa
 scripts/answer_bounds.py	EARLY	43160eb5911b
 scripts/answer_bounds.py	KINDS	76922a192383

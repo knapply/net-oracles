@@ -108,7 +108,7 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
-              "between_components", "uniqueness", "conditioned", "scaled"}
+              "between_components", "uniqueness", "conditioned", "scaled", "most"}
 # `between_components: exp`: an undirected node-by-node matrix (row i, element j for the pair i, j)
 # compared by values, whose entries between connected components are exactly 0 (communicability,
 # exp(A)); fuzz/compare.py judges those against 0 at the rounding scale of exp(A).
@@ -179,6 +179,23 @@ def bound_problem(value, keys: set[str], exact: bool) -> str:
         if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v < 0:
             return f"{k} must be a number, at least 0"
     return ""
+
+
+def most_problems(every: dict, spec: dict) -> list[str]:
+    """Problems of an entry's `most: ORACLE/ENTRY`: the output that holds the highest value there is (a proven
+    optimum) of the quality the entry is a mean of; a mean above a side's window and not above it is no error."""
+    oracle, _, entry = str(spec["most"]).partition("/")
+    other = every.get(entry) or {}
+    out = []
+    if oracle not in (other.get("oracles") or {}) or not entry.startswith("optimal_"):
+        out.append(f"{spec['most']!r} names no side of an entry of proven optima")
+    mine, theirs = spec.get("params") or {}, other.get("params") or {}
+    if spec.get("compare", "values") != "values" or "seeds" not in mine:
+        out.append("on an entry that is no mean over seeds")
+    if bool(mine.get("weighted")) != bool(theirs.get("weighted")) \
+            or float(mine.get("resolution", 1)) != float(theirs.get("resolution", 1)):
+        out.append(f"{entry} is the optimum of another weighting or resolution")
+    return out
 
 
 def seed_sample_problems(every: dict, spec: dict, link) -> list[str]:
@@ -910,6 +927,8 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                             problems.append(f"{p}: tolerance.{k} is negative")
                     except (TypeError, ValueError):
                         problems.append(f"{p}: tolerance.{k} is not a number")
+            if "most" in spec:
+                problems += [f"{p}: most: {x}" for x in most_problems(every, spec)]
             if "scaled" in spec:
                 problems += [f"{p}: scaled: {x}" for x in scaled_problems(spec)]
             if "non_numbers" in spec:
