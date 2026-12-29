@@ -75,7 +75,7 @@ bonacich_weighted_negative	definition	igraph	unjudged	7	the third side, sna, has
 bonacich_weighted_rescale	definition	igraph	unjudged	7	the third side, sna, has no value on some networks (one with isolates among them, or weights so far apart that its solver takes the matrix for singular), and the entry has no formula worked out a second time
 centralization_betweenness	sna	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 centralization_betweenness	sna	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
-centralization_closeness_sna	sna	*	untested	2050	the reading has no value on a network of that size: the time of the script is up
+centralization_closeness_sna	sna	*	untested	1671	the reading has no value on a network of that size: the time of the script is up
 clapprox_all	definition	networkx	unjudged	1472	the formula worked out a second time does not reach a network of that size
 closeness	igraph	boost	unjudged	1472	the formula worked out a second time does not reach a network of that size
 closeness	igraph	graphtool	unjudged	1472	the formula worked out a second time does not reach a network of that size
