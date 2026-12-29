@@ -742,15 +742,15 @@ communities_definition_oracle.py	time limit: walktrap,walktrap_membership,walktr
 cycles_definition_oracle.py	time limit: cyc_simple; from 105 ties		0	every cycle is searched for, and a clique of 15 nodes has more than 10^11 of them: the limit of time came before the 200,000 at which the script stops itself
 graph_matrices_definition_oracle.py	time limit: gm_aperiodic		200	up to n^2 powers of the matrix are tried (Wielandt's bound), all of them on a cycle: 47,000 on 218 nodes
 graph_matrices_networkx_oracle.py	time limit: gm_fiedler_value_normalized_weighted	weights_1e7_apart	0	finding F481: the iteration that NetworkX makes with method tracemin_lu has no limit of steps, and with weights so far apart its residue stays above the tolerance
-graphtool_more_oracle.py	time limit: vf2pp_iso,vf2pp_iso_labels; from 130 ties		0	every isomorphism is listed or searched for, exponentially many steps where many nodes look alike
+graphtool_more_oracle.py	time limit: vf2pp_iso,vf2pp_iso_labels; from 58 ties		0	every isomorphism is listed or searched for, exponentially many steps where many nodes look alike
 graphtool_search_oracle.py	time limit: motif_census_4_directed; from 41000 ties		0	every connected set of four nodes, 68 million on a clique of 203
 groups_definition_oracle.py	time limit: core_periphery_correlation		427	the maximum is searched for from many random starts, over one coordinate for each node
 groups_definition_oracle.py	time limit: -,fast_greedy		730	every pair of groups is asked before each merger
 isomorphism_definition_oracle.py	time limit: vf2pp_induced_cycle4,vf2pp_mono_cycle4		730	a star has every pair of leaves tried as the ends of a path through its centre
 pyigraph_oracle.py	time limit: -; from 41000 ties		0	the budget of the whole script on one graph, not one entry of it (fuzz/run.py --timeout, --budget)
-pyigraph_oracle.py	time limit: -,kpp_distance_reach_optimum_k2		730	every pair of nodes is tried, and with the entries before it the budget of the script is spent
+pyigraph_oracle.py	time limit: -,kpp_distance_reach_optimum_k2		626	every pair of nodes is tried, and with the entries before it the budget of the script is spent
 similarity_networkx_oracle.py	time limit: simrank_converged		730	every pair of nodes, in Python, until nothing changes
-structure_nx_networkx_oracle.py	time limit: st_polynomials; from 20 ties		0	the polynomials take twice as long for each edge more
+structure_nx_networkx_oracle.py	time limit: -,st_polynomials; from 20 ties		0	the polynomials take twice as long for each edge more
 structure_nx_networkx_oracle.py	NotDecided: the best set of edges: the integer program did not end$; of st_mwm_pairs_valid; from 3700 ties	sometimes	0	whether a matching is one of the best is settled by an integer program with a limit of time, one variable for each edge
 trees_random_definition_oracle.py	time limit: -,rst_edge_freq_weighted,rst_pair_freq_weighted		730	a determinant in whole numbers for each edge and each pair of edges
 r_inference.R	^refused: lnam reached the limit of 300 s$; of network_error_model	error_model_without_maximum	5	the error of the one node that all others are tied to is a second constant for them: the nearer it is to 0 and the larger rho, the better the fit, so the likelihood has no maximum and the search of sna::lnam does not end; with a node that has no tie, or the centre on the line of the others, it ends
@@ -781,3 +781,6 @@ graphtool_core_oracle.py	time limit: max_cliques,max_cliques_min3; from 6100 tie
 similarity_networkx_oracle.py	time limit: simrank_converged		427	every pair of nodes in Python until nothing changes: a network of 427 nodes with 426 ties
 graph_theory_pyigraph_oracle.py	^refused: feedback_arc_set's integer program did not return within \d+ s of processor time$; from 960 ties		0	an exact search by an integer program, which grows exponentially with the cycles
 r_subgroups.R	^refused: .*Out of memory; of max_cliques,clique_number; from 100000 ties		0	the maximal cliques of a dense graph fill the memory limit (fuzz/run.py MEM_LIMIT_MB)
+pyigraph_oracle.py	time limit: -,n_clans_2		194	every 2-clique is listed before the ones of a larger diameter are left out, and their number doubles with a few nodes: 194 nodes of two kinds, 15 of them with 34 to 59 neighbours
+communities_definition_oracle.py	time limit: voronoi_membership,voronoi_modularity		626	the cells and the modularity of each radius are tried in fractions, one radius for every distance between two nodes
+r_css.R	no more error handlers available \(recursive errors\?\); of css_consensus_las_union,css_consensus_or_row		626	the memory limit of one graph (fuzz/run.py): an array of n x n x n numbers is 1.8 GiB at 626 nodes, two of them reach the limit of 4 GiB, and R then fails while it reports the error

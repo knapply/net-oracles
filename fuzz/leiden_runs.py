@@ -333,7 +333,10 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     stable iteration of the Leiden method, each division found being checked for them exactly; on a path of more than 400
     nodes those that no such division can have (on_a_path). The search makes at most
     20,000 runs from random starts, `work` / (nodes and edges) where that is less, ten times as many
-    from divisions found that are near a missing one, while such runs still find rows, and the same ones every time."""
+    from divisions found that are near a missing one, while such runs still find rows, and the same ones every time.
+    Where some are missing then, and not most, it goes on in the same way from the start igraph has, each node a group of its own,
+    with four times as many runs near a missing one: on 194 nodes, 15 of them hubs, python-igraph stops 145 times of 200 at a
+    division that random starts seldom reach."""
     from runner import layers
     kind, resolution = objective
     if objective == ("modularity", 1.0) and n > 400 and _is_path(n, edges):       # too many divisions to come upon each
@@ -349,13 +352,20 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     most = min(20_000, work // (n + len(edges)))
     pool: dict = {}
     idle = 0                                # runs since a row was found
-    for beside, many, done in ((c, many, i) for c, many in ((False, most), (True, 10 * most)) for i in range(many)):
-        if not left or beside and idle > most:
+    turns = ((False, False, most), (True, False, 10 * most), (False, True, 2 * most), (True, True, 40 * most))
+    for beside, alone, many, done in ((*turn, i) for turn in turns for i in range(turn[2])):
+        if not left:
             break
+        if alone and not beside and not done:
+            idle = 0
+            if 5 * len(left) > 4 * len(rows):       # of a method that is not stable hardly a row is found
+                break
+        if beside and idle > (8 * most if alone else most):
+            continue
         idle += 1
         # the rows of a stable method are found early but for the rare ones: with a third left after a tenth, there is no hope from
         # these starts
-        if done >= many // 10 and 3 * len(left) > len(rows):
+        if not alone and done >= many // 10 and 3 * len(left) > len(rows):
             continue
         if beside:                          # a division near one that is missing is one move and what follows from it away
             if done % 8 == 0:
@@ -363,7 +373,7 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
                 near = sorted(pool, key=lambda r: (abs(r[0] - goal[0]) * two_m + abs(r[1] - goal[1]), r))[:12]
             lab = _settle(n, adj, size, gamma, rng, _beside(n, adj, pool[rng.choice(near)], rng))
         else:
-            lab = _settle(n, adj, size, gamma, rng)
+            lab = _settle(n, adj, size, gamma, rng, list(range(n)) if alone else None)
         q, k = quality(n, edges, lab, objective), len(set(lab))
         pool[round(q, 10), k] = lab
         hit = [r for r in left if r[1] == k and abs(r[0] - q) <= 2e-9]

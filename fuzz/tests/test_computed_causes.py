@@ -179,6 +179,17 @@ class DegreesReadAlike(unittest.TestCase):
         self.assertFalse(holds(name, 28, edges, tool, [right[2], *right[1:]]))
 
 
+class BarratBesideALoop(unittest.TestCase):
+    """igraph 1.6.0 in R on ties 0-1, 1-1 and 2-3: Inf, 7/6, NaN, NaN (fuzz.md, C21)."""
+
+    def test_values_of_igraph(self):
+        name, edges, nan = "barrat_infinite_beside_a_loop", [(0, 1, 1.0), (1, 1, 1.0), (2, 3, 1.0)], math.nan
+        for gave, may in (([math.inf, 7 / 6, nan, nan], True), ([nan, 7 / 6, nan, nan], False), ([math.inf, 1.0, nan, nan], False),
+                          ([math.inf, 7 / 6, math.inf, nan], False), ([-math.inf, 7 / 6, nan, nan], False)):
+            self.assertEqual(holds(name, 4, edges, gave, [nan, nan, nan, nan]), may, gave)
+        self.assertFalse(holds(name, 4, edges[::2], [nan] * 4, [nan] * 4))              # no loop: nothing to explain
+
+
 class LeidenLaws(unittest.TestCase):
     """Two seed samples of the CPM quality at 0.1 (fuzz.md, C34 and O42)."""
 
@@ -194,6 +205,36 @@ class LeidenLaws(unittest.TestCase):
             self.assertFalse(holds(name, 15, edges, [wrong, *tool[1:]], other))
             self.assertFalse(holds(name, 15, edges, tool, [*other[:-1], (0.4375, 1.0)]))
         self.assertFalse(holds(name, 15, edges, tool, tool))
+
+    def test_laws_of_a_large_network(self):
+        near = lambda n, k, q: holds("seed_laws_near", n, [(0, 1, 1.0)], [(0.992594, 703.0)] * 200, [(q, k)] * 200)
+        self.assertTrue(near(2979, 697.0, 0.992582))
+        self.assertFalse(near(2979, 694.0, 0.992582))                       # nine groups apart
+        self.assertFalse(near(2979, 697.0, 0.992))                          # the modularities are apart as well
+        self.assertFalse(near(1500, 697.0, 0.992582))                       # the network is smaller
+
+    def test_one_iteration_on_a_large_network(self):
+        import random
+        rng, name = random.Random(3), "one_iteration_of_leiden_modularity"
+        edges = [(u, v, 1.0) for u, v in sorted({tuple(sorted(rng.sample(range(420), 2))) for _ in range(700)})]
+        tool = [tuple(map(float, r)) for r in leiden_runs.networkx_rows(420, tuple(edges), ("modularity", 1.0), 12)]
+        unit = 1 / (4 * len(edges) ** 2)
+        other = [(q + 20_000 * unit, k) for q, k in tool]
+        self.assertTrue(holds(name, 420, edges, tool, other))
+        self.assertFalse(holds(name, 420, edges, tool[::-1], other))        # the rows of other seeds
+        self.assertFalse(holds(name, 420, edges, other, tool))              # the side that iterates lies lower
+        self.assertFalse(holds(name, 420, edges, tool, [(other[0][0] + unit / 2, other[0][1]), *other[1:]]))    # no division has it
+        low = min(tool)
+        self.assertFalse(holds(name, 420, edges, tool, [(low[0] - 20 * unit, low[1]), *other[1:]]))     # one row below the tool's
+
+    def test_rows_the_search_did_not_come_upon(self):
+        from unittest import mock
+        edges = [(i, i + 1, 1.0) for i in range(300)]
+        for kinds, missed, may in ((120, 4, True), (120, 5, False), (90, 1, False), (90, 0, True)):
+            rows = [(i / 1000, 100.0) for i in range(kinds)]
+            side, out = [rows[i % kinds] for i in range(200)], frozenset(rows[kinds - missed:])
+            with mock.patch.object(causes, "_cpm_of_connected", return_value=True), mock.patch.object(leiden_runs, "unseen", return_value=out):
+                self.assertEqual(holds("stable_divisions_cpm", 301, edges, side, side), may, (kinds, missed))
 
     def test_the_number_of_groups_grows_with_the_network(self):
         # pairs of nodes, each a group of its own or halves: quality (2 e - S / 10) / 2 m

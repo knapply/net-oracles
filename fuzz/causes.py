@@ -2390,7 +2390,7 @@ def adjacency_eigenvalue_zero_missed(c) -> bool:
         and _eigenpairs_stated(one, v, np.delete(v, zero[0])[:3], c.flat(c.t))
 
 
-@cause
+@both
 def negative_loop_unreached(c) -> bool:
     """A loop of negative length at a node that node 0 does not reach, and no negative cycle that it does: the tool
     writes its mark of a negative cycle, the other side the distances from node 0 (lengths w + u % 5 - v % 5, which
@@ -3653,6 +3653,21 @@ def _second_leads(c, weighted: bool, hubs: bool):
 
 def _named_first(c, weighted: bool, hubs: bool) -> bool:
     return _second_leads(c, weighted, hubs) is not None and _is(c, [1.0, 0.0]) and _is(c, [0.0, 1.0], c.o)
+
+
+@cause
+def barrat_infinite_beside_a_loop(c) -> bool:
+    """R igraph divides by s (k - 1) at a node of one tie too: 0 over 0 is no number, and where the neighbour has a loop the sum
+    above is positive, so the value is infinite. Every other value is the one the manifest declares for igraph
+    (runner/tool_rules.py barrat_igraph)."""
+    from runner import tool_rules
+    if c.directed or any(w <= 0 for _u, _v, w in c.edges):
+        return False
+    ends = tool_rules._ends(c)
+    beside = {i for i, mine in enumerate(ends) if len(mine) == 1 and any(h == mine[0][0] for h, _w in ends[mine[0][0]])}
+    right = [math.inf if i in beside else x for i, x in enumerate(tool_rules.barrat_igraph(c))]
+    t = c.flat(c.t)
+    return bool(beside) and len(t) == c.n and all(c.same(x, y) for x, y in zip(right, t))
 
 
 @cause
@@ -5232,11 +5247,12 @@ def two_consensus_fits(c) -> bool:
 def seed_laws_near(c) -> bool:
     """Two libraries' samples of (modularity, number of groups): at equal ranks at most 0.082 of modularity and
     three groups apart, the farthest any two seeds were on 121 samples of random graphs and the corpus; and every
-    number of groups one a partition of the nodes has."""
+    number of groups one a partition of the nodes has. A number of groups grows with the network: up to 3 for 1,000 nodes
+    apart where the modularities are at most 0.0001 (on 2,979 nodes, 703 groups, leidenalg lies 6 groups and 0.00001 from NetworKit)."""
     if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or r[1] != r[1] // 1 or not 1 <= r[1] <= c.n for r in c.t + c.o):
         return False
-    return all(abs(x - y) <= most for k, most in ((0, 0.0821), (1, 3))
-               for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
+    far = [max(abs(x - y) for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o))) for k in (0, 1)]
+    return far[0] <= 0.0821 and far[1] <= 3 or far[0] <= 1e-4 and far[1] <= 0.003 * c.n
 
 
 def _cut_tie_lost(c, sources, sinks, smallest) -> bool:
@@ -5369,7 +5385,9 @@ def one_iteration_beside_stable(c) -> bool:
 
 def _stable_rows(c, objective) -> bool:
     """Every (quality, number of groups) of either side is that of a division found here (fuzz/leiden_runs.py unseen) that
-    has each guarantee of a stable iteration of the Leiden method. Of a method without them hardly a row is."""
+    has each guarantee of a stable iteration of the Leiden method. Of a method without them hardly a row is. Where the two
+    stop at more than 100 rows between them, up to 1 seed in 50 of either may have one that the search did not come upon (on 194
+    nodes and 718 edges 4 of 133 rows, each of one seed of the 400), if some division has it."""
     from fuzz import leiden_runs
     e = _plain_edges(c)
     if e is None or not _samples(c):
@@ -5379,7 +5397,10 @@ def _stable_rows(c, objective) -> bool:
         may = all(_cpm_of_connected(c, *r) for r in rows)
     else:                                   # (4 m e - the sum of the squared degrees of the groups) / 4 m^2
         may = all(abs(x - round(x)) <= 1e-3 + 2e-10 * len(e) ** 2 for x in (4 * len(e) ** 2 * q for q, _k in rows))  # q to 10 digits
-    return may and len(rows) > 1 and not leiden_runs.unseen(c.n, e, objective, frozenset(rows))
+    if not may or len(rows) < 2:
+        return False
+    left = leiden_runs.unseen(c.n, e, objective, frozenset(rows))
+    return not left or len(rows) > 100 and all(50 * sum((round(q, 10), k) in left for q, k in side) <= len(side) for side in (c.t, c.o))
 
 
 @cause
@@ -5393,14 +5414,20 @@ def stable_divisions(c) -> bool:
 def one_iteration_of_leiden_modularity(c) -> bool:
     """As one_iteration_of_leiden, of (modularity, number of groups), the weights not read: the tool's row for every seed is
     that of one iteration as NetworkX makes it. The other side, whose mean is the higher one, stopped at divisions with every
-    guarantee of a stable iteration (_stable_rows)."""
+    guarantee of a stable iteration (_stable_rows); on more than 400 nodes, where these are too many to come upon, every one of its
+    rows is above the tool's row for the same rank, and one that some division has."""
     from fuzz import leiden_runs
     e = _plain_edges(c)
     if e is None or not _samples(c) or not sum(r[0] for r in c.o) - sum(r[0] for r in c.t) > 1e-9 * len(c.t):
         return False
     objective = ("modularity", 1.0)
-    return all(abs(x[0] - y[0]) <= 1e-9 and x[1] == y[1] for x, y in zip(c.t, leiden_runs.networkx_rows(c.n, e, objective, len(c.t)))) \
-        and not leiden_runs.unseen(c.n, e, objective, frozenset((round(q, 10), k) for q, k in c.o))
+    if not all(abs(x[0] - y[0]) <= 1e-9 and x[1] == y[1] for x, y in zip(c.t, leiden_runs.networkx_rows(c.n, e, objective, len(c.t)))):
+        return False
+    if c.n > 400 and not leiden_runs._is_path(c.n, e):
+        whole = 4 * len(e) ** 2
+        return all(x[0] < y[0] for x, y in zip(sorted(c.t), sorted(c.o))) \
+            and all(abs(whole * q - round(whole * q)) <= 1e-3 + 1e-15 * whole for q, _k in c.o)
+    return not leiden_runs.unseen(c.n, e, objective, frozenset((round(q, 10), k) for q, k in c.o))
 
 
 @cause

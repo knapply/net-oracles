@@ -602,6 +602,19 @@ gives = [0, 1]
 cause = "eigenvector_of_node_0_weighted"
 what = "As for eigenvector (F430), node 1 with the heavier loops: (1, 0) for loops of weight 1 at node 0 and 3 at node 1"
 
+# Found by a round of seed 20261229100 (s031_mutual, two nodes and one loop); fuzz.md, O52.
+[[key]]
+entry = "eigenvector_undirected"
+tool = "igraph"
+class = "oracle_bug"
+group = "O52"
+against = ["definition", "gephi", "graphtool"]
+when = ["two_nodes"]
+within = {abs = 1.0}
+gives = [0, 1]
+cause = "eigenvector_of_node_0"
+what = "As for eigenvector (F430), in R igraph's eigen_centrality(directed = FALSE): (1, 0) for the one loop 1-1, as for the one loop 0-0, where the eigenvector is (0, 1)"
+
 # Found by a round of seed 20270207111 (s049_messy); fuzz.md, O67.
 [[key]]
 entry = "eigenvector_weighted"
