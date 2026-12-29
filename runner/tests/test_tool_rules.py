@@ -63,6 +63,25 @@ class Rules(unittest.TestCase):
                         continue
                     self.assertFalse(verdict(name, network(*g), w), (name, g, w))
 
+    def test_plants_an_infinity_is_no_number_and_no_other_infinity(self):
+        infinite = 0
+        for name, cases in GAVE.items():
+            for g, gave in cases:
+                for i, x in enumerate(gave):
+                    infinite += math.isinf(x)
+                    for y in (-x, 0.75, 1e300, nan) if math.isinf(x) else (inf, -inf):
+                        self.assertFalse(verdict(name, network(*g), [*gave[:i], y, *gave[i + 1:]]), (name, g, i, y))
+        g = network(4, "0,1,1 1,1,1 2,3,1")
+        self.assertTrue(verdict("barrat_igraph", g, [inf, 7 / 6, nan, nan]))
+        for wrong in ([-inf, 7 / 6, nan, nan], [0.75, 7 / 6, nan, nan], [inf, inf, nan, nan], [inf, -inf, nan, nan], [inf, 7 / 6, inf, nan]):
+            self.assertFalse(verdict("barrat_igraph", g, wrong), wrong)
+
+    def test_weights_beyond_the_range_are_not_decided(self):
+        for name in ("barrat_igraph", "barrat_pyigraph"):
+            for w in ("1e308", "-1.7e308"):
+                with self.assertRaises(objects.NotDecided):
+                    verdict(name, network(4, f"0,1,{w} 1,2,{w} 2,0,{w} 0,3,{w}"), [1.0] * 4)
+
     def test_a_network_beyond_the_rule_is_not_decided(self):
         n = tool_rules.MOST_WALKS + 1
         with self.assertRaises(objects.NotDecided):

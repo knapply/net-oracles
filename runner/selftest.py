@@ -166,7 +166,7 @@ PLANTS = (
     "P8b", "P9a", "P9b", "P10", "P14", "P11", "P12", "P13", "T2R", "THR", "T2A", "THA", "T2U",
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
     "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VSR", "VSB", "VSD", "VSG", "VWO", "VWH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
-    "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "BO", "BW", "K0", "K2", "KH", "KU",
+    "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BIN", "BII", "BIF", "BT", "BO", "BW", "K0", "K2", "KH", "KU",
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OR8", "OR9", "ORL", "ORW", "ORS", "ORR", "ORK", "OA", "OAN", "SM", "SX", "SA", "SL", "SO", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RWORST", "RNOND",
     "RRARE", "RTEN", "RONE", "RLAW", "RMUT", "NIN", "NRH", "NRL", "NRR", "NRC", "NRW", "NRI", "NRO", "NRT", "NRP", "NRS",
@@ -451,6 +451,7 @@ def object_plants():
     path = objects.Graph(6, False, [(a, c, 1.0) for a, c in EDGES])
     ring = objects.Graph(3, True, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)])
     full = objects.Graph(4, False, [(a, c, 1.0) for c in range(4) for a in range(c)])
+    loop = objects.Graph(4, False, [(0, 1, 1.0), (0, 0, 1.0), (2, 3, 1.0)], True)     # node 1: 1 over 0 by igraph's rule
     one = [1.0]
     return [
         ("BF", "feedback_arc_set", {}, "everything removed", ring, one, {}, "mismatch.value", "every arc removed"),
@@ -468,6 +469,10 @@ def object_plants():
         ("BU", "selftest_undecided", {}, one, path, one, {}, "undecided", "a check that cannot decide"),
         ("BN", "selftest_undecided", {}, one, path, one, {"decl": "undefined"}, "undefined", "and declared undefined"),
         ("BE", "selftest_fails", {}, one, path, one, {}, "check_failed", "a check that breaks on the answer"),
+        ("BIN", "barrat_igraph", {}, [7 / 6, -math.inf, math.nan, math.nan], loop, [1.0] * 4, {}, "mismatch.value", "the other infinity"),
+        ("BII", "barrat_igraph", {}, [7 / 6, 0.75, math.nan, math.nan], loop, [1.0] * 4, {}, "mismatch.value", "a number for an infinity"),
+        ("BIF", "barrat_igraph", {}, [math.inf, math.inf, math.nan, math.nan], loop, [1.0] * 4, {}, "mismatch.value",
+         "an infinity for a number"),
         ("BT", "selftest_spins", {}, one, path, one, {}, "undecided", "a check past its time limit"),
         ("BO", "selftest_prints", {}, one, path, one, {}, "match", "a check that prints: no part of its answer"),
         ("BW", "selftest_spins", {}, one, path, one, {}, "undecided", "and where no process can be forked"),

@@ -77,20 +77,35 @@ class EdgeCases(unittest.TestCase):
             self.assertFalse(holds(name, 3, [(0, 1, 1e7), (1, 2, 1e7)], column([sign * 2e7]), nan, True))   # no rounding
 
     def test_a_strength_of_nothing(self):
-        edges = [(0, 1, 1.0), (0, 2, -1.0), (1, 2, 2.0)]        # node 0 has the strength 0, node 2 the strength 1
-        tool, right = column([math.inf, 0.5, 0.5]), column([math.nan, 0.5, 0.5])
-        self.assertTrue(holds("zero_strength_or_no_pair", 3, edges, tool, right))
+        edges = [(0, 1, 1.0), (0, 2, 2.0), (0, 3, -3.0), (1, 2, 5.0)]       # node 0 has the strength 0, and one triangle: 3 / 0
+        def held(tool, right, edges=edges, n=4):
+            return holds("zero_strength_or_no_pair", n, edges, column(tool), column(right))
+        inf, nan = math.inf, math.nan
+        tool, right = [inf, 0.5, 0.5, nan], [nan, 0.5, 0.5, nan]
+        self.assertTrue(held(tool, right))
         for i in (1, 2):
-            self.assertFalse(holds("zero_strength_or_no_pair", 3, edges, [*tool[:i], (math.inf,), *tool[i + 1:]], right))
-            self.assertFalse(holds("zero_strength_or_no_pair", 3, edges, tool, [*right[:i], (0.7,), *right[i + 1:]]))
-        self.assertFalse(holds("zero_strength_or_no_pair", 3, edges, column([0.25, 0.5, 0.5]), right))
-        # node 3 has one neighbour, node 4 none: 0 by the tool, no value by the other side, and no other number
-        more, inf, nan = [*edges, (1, 3, 1.0)], math.inf, math.nan
-        tool, right = [inf, 0.5, 0.5, 0, 0], [nan, 0.5, 0.5, nan, nan]
-        for t, o, may in ((tool, right, True), (right, tool, True), ([inf, 0.5, 0.5, 1, 0], right, False),
-                          ([inf, 0.5, 0.5, nan, 0], [nan, 0.5, 0.5, 0, nan], False),
-                          ([nan, 0.5, 0.5, 0, 0], [nan, 0.5, 0.5, 1, 1], False), ([inf, 0.5, 0, 0, 0], right, False)):
-            self.assertEqual(holds("zero_strength_or_no_pair", 5, more, column(t), column(o)), may, (t, o))
+            self.assertFalse(held([*tool[:i], inf, *tool[i + 1:]], right))
+            self.assertFalse(held(tool, [*right[:i], 0.7, *right[i + 1:]]))
+        self.assertFalse(held([0.25, 0.5, 0.5, nan], right))
+        # the sign is that of the sum over the triangles; two ties that cancel make that 0 too, and 0 / 0 is no infinity
+        self.assertFalse(held([-inf, *tool[1:]], right))
+        turned = [(u, v, -w if u == 0 else w) for u, v, w in edges]
+        self.assertTrue(held([-inf, *tool[1:]], right, turned))
+        self.assertFalse(held(tool, right, turned))
+        pair = [(0, 1, 1.0), (0, 2, -1.0), (1, 2, 2.0)]
+        for y in (inf, -inf):
+            self.assertFalse(held([y, 0.5, 0.5], [nan, 0.5, 0.5], pair, 3))
+        # weights that are not whole can leave a rounding of either sign, and a loop is counted by each tool in its own way
+        for free in ([(u, v, w / 10) for u, v, w in edges], [*edges, (0, 0, 0.0)]):
+            for y in (inf, -inf):
+                self.assertTrue(held([y, *tool[1:]], right, free))
+        # node 4 has one neighbour, node 5 none: 0 by the tool, no value by the other side, and no other number
+        more = [*edges, (1, 4, 1.0)]
+        tool, right = [inf, 0.5, 0.5, 0, 0, 0], [nan, 0.5, 0.5, nan, nan, nan]
+        for t, o, may in ((tool, right, True), (right, tool, True), ([inf, 0.5, 0.5, 0, 1, 0], right, False),
+                          ([inf, 0.5, 0.5, 0, nan, 0], [nan, 0.5, 0.5, nan, 0, nan], False),
+                          ([nan, 0.5, 0.5, 0, 0, 0], [nan, 0.5, 0.5, 1, 1, 1], False), ([inf, 0.5, 0, 0, 0, 0], right, False)):
+            self.assertEqual(held(t, o, more, 6), may, (t, o))
 
     def test_nobody_away(self):
         edges = [(0, 1, 0.0), (2, 3, 2.0)]

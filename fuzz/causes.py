@@ -968,10 +968,25 @@ def loads_of_sna(c) -> bool:
     return tool is not None and right is not None and _is(c, tool) and _is(c, right, c.o)
 
 
+def _number_over_no_strength(c, i: int, nbrs: list[set]) -> float | None:
+    """What Barrat's quotient over a strength of exactly 0 comes to at node i, the zero being +0 as a sum that cancels is:
+    an infinity with the sign of the sum over the triangles, nan where that is 0 too. None where the network does not
+    say: a loop or parallel ties at the node or a neighbour, which the tools count in ways of their own, or weights that
+    are not whole, whose sum can leave a rounding of either sign."""
+    near = nbrs[i] | {i}
+    pairs = [(min(u, v), max(u, v)) for u, v, _w in c.edges if u in near or v in near]
+    mine = {u + v - i: w for u, v, w in c.ties if i in (u, v)}
+    if any(u == v for u, v in pairs) or len(set(pairs)) < len(pairs) or any(w != int(w) or abs(w) > 2 ** 40 for w in mine.values()):
+        return None
+    top = sum(mine[j] + mine[h] for j in mine for h in nbrs[j] if h in mine)
+    return math.copysign(math.inf, top) if top else math.nan
+
+
 @cause
 def zero_strength_or_no_pair(c) -> bool:
     """Per node: the nodes differ whose tie weights cancel to 0 (a ratio over the strength), neither side having a number
-    there, and beside them those with fewer than two neighbours, where one side writes 0 and the other no number."""
+    there, and an infinity having the sign of the sum it is made of (_number_over_no_strength); beside them those with
+    fewer than two neighbours, where one side writes 0 and the other no number."""
     nbrs = c.nbrs(c.ties, False)
     lone = {x for x in range(c.n) if len(nbrs[x]) < 2}
     s, a = [0.0] * c.n, [0.0] * c.n
@@ -981,6 +996,8 @@ def zero_strength_or_no_pair(c) -> bool:
             a[x] += abs(w)
     odd = {x for x in range(c.n) if a[x] > 0 and abs(s[x]) <= 1e-12 * a[x]} - lone
     if not odd or not c.rows(odd | lone) or any(map(math.isfinite, (y for i in odd for y in c.t[i] + c.o[i]))):
+        return False
+    if any(math.isinf(y) and y != due for i in odd if (due := _number_over_no_strength(c, i, nbrs)) is not None for y in c.t[i] + c.o[i]):
         return False
     differ = [(t, o) for t, o in ((c.t[i][0], c.o[i][0]) for i in lone) if (t == t) != (o == o)]
     return all(math.isnan(t) or math.isnan(o) or t == o for t, o in ((c.t[i][0], c.o[i][0]) for i in lone)) \
@@ -2676,7 +2693,7 @@ def modularity_in_doubles(c) -> bool:
         right = a_uv - k_u * k_v / exact
         may = {float(right)} | {e - q for e in sums(cell) for k in sums(out) for h in sums(into) for m in total
                                 for q in (k * h / m, k * (h / m), k / m * h, k * h * (1 / m), 1 / m * k * h, 1 / m * h * k)}
-        if any(min(abs(z - m) for m in may) > 1e-12 * abs(z) for z in (x, y)):
+        if any(not min(abs(z - m) for m in may) <= 1e-12 * abs(z) < math.inf for z in (x, y)):
             return False
     return True
 
