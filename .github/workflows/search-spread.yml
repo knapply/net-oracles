@@ -72,9 +72,11 @@ jobs:
       - name: Install (native tools)
         if: ${{ matrix.tool == 'gephi' }}
         run: |
+          py=$(command -v python)     # the one the step above installed into: oracle_env.sh puts others first
           source harness/tools/oracle_env.sh
           mkdir -p "$NETORACLES_ORACLE_ENVS/gephi/bin"
-          ln -sf "$(command -v python)" "$NETORACLES_ORACLE_ENVS/gephi/bin/python"
+          printf '#!/bin/sh\nexec "%s" "$@"\n' "$py" > "$NETORACLES_ORACLE_ENVS/gephi/bin/python"
+          chmod +x "$NETORACLES_ORACLE_ENVS/gephi/bin/python"
         env:
           ORACLE_BOOTSTRAP: "1"
       - name: Draw
