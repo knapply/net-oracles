@@ -116,8 +116,8 @@ reading (section 5).
   at a peak have at most 1.3e-7 left (the next 1.6e-8, half of them below 1e-12), and the only others are seven that never leave the start at 0, where
   the slope is 0 and 0 is no peak: four are refused, with 0.07 to 0.6 left to a peak, and three have a side that rises without an end and no peak far above. So a rho near a peak is not refused: of the fits on the fixtures,
   moved by 0.01 with the numbers that belong to it, 30 of 72 are undecided, moved by 0.05 none. The rule does not choose between peaks: a rho past a pole
-  with a lower likelihood than a peak inside (-1, 1) has, as on two triangles and a node apart, passes as the documented difference, on a network of the
-  fuzz as on the fixtures.
+  with a lower likelihood than a peak inside (-1, 1) has, as on two triangles and a node apart (F482), passes as the documented difference, on a network
+  of the fuzz as on the fixtures.
 - **Agreement lane (scripts/agreement.py, as_declared).** A differing pair with a documented side
   is `documented` only if that side's `expect` holds against the other side (both sides
   documented: either's, or element by element one of the two). Refused, the pair is `differs`

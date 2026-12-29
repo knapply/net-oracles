@@ -76,8 +76,8 @@ CHANGES = [
                "times stay, as times of the conversion and the call, and have no ratio to tools that convert once."},
     {"date": "2026-12-24", "flag": "one-core-used",
      "change": "In mode all, these cells used one core (CPU time over wall time not above 1.10, the limit bench/verdict.py derives), whatever "
-               "number of threads they declare. They were published as having used every core, and compared with tools that had. They have no "
-               "ratio in mode all now; their ratios are in mode one."},
+               "number of threads they declare. Until this date such cells were published as having used every core, and compared with tools that had. "
+               "They have no ratio in mode all now; their ratios are in mode one."},
     {"date": "2026-12-24", "flag": "replicate-not-clean",
      "change": "These cells are clean themselves, but another replicate of the same tool, graph and measure is not: it did not finish, or its "
                "answer or clock cannot be trusted. Until this date the page gave a ratio from the replicates that had one, counted every "
@@ -228,8 +228,9 @@ def changes(cells):
 
 
 def carries(cell, flag):
-    if flag == "memory-of-imports":  # the record holds a figure that is not published
-        return cell["status"] == "ok" and (cell.get("memory") or {}).get("above_preload_mb") is not None and not V.memory_of(cell)
+    if flag == "memory-of-imports":  # a figure of a record that does not say whether the tool was primed; later ones that have none say why
+        m = cell.get("memory") or {}
+        return cell["status"] == "ok" and m.get("above_preload_mb") is not None and "primed" not in m
     if flag == "one-core-used":  # not a flag of the cell: it is compared, with its like
         return cell["status"] == "ok" and cell["entry"] != "load" and V.mode_of(cell) == "all" \
             and V.ran_on(cell) == "one"

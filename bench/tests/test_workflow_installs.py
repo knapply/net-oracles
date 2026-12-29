@@ -45,15 +45,40 @@ GRAPHS = yaml.safe_load(read("graphs.yaml"))
 EXCLUDED = yaml.safe_load(read("measures.yaml"))["timing_exclude"]
 
 
+PACKAGE = "runner"  # the one package of the repository that the scripts import by its name
+
+# Starts itself in a process of its own, and only there are its functions' packages (scipy) imported: who imports it needs none of
+# them. That the page build does not start it either is shown below by a build in which each is refused.
+PROGRAM = os.path.join(ROOT, PACKAGE, "program.py")
+REFUSE = """
+import os, sys
+class Refused:
+    def find_spec(self, name, path=None, target=None):
+        if name.split(".")[0] in os.environ["REFUSED"].split():
+            with open(os.environ["ASKED"], "a") as f:
+                f.write(name + "\\n")
+            raise ModuleNotFoundError(name)
+sys.meta_path.insert(0, Refused())
+"""
+
+
 def names_of(node):
     for x in ast.walk(node):
         if isinstance(x, ast.Import):
-            yield from (a.name.split(".")[0] for a in x.names)
+            yield from (a.name if a.name.split(".")[0] == PACKAGE else a.name.split(".")[0] for a in x.names)
+        elif isinstance(x, ast.ImportFrom) and x.level == 1:  # inside the package
+            yield from ([f"{PACKAGE}.{x.module}"] if x.module else [f"{PACKAGE}.{a.name}" for a in x.names])
         elif isinstance(x, ast.ImportFrom) and x.module and not x.level:
-            yield x.module.split(".")[0]
+            if x.module == PACKAGE:
+                yield from (f"{PACKAGE}.{a.name}" for a in x.names)
+            else:
+                yield x.module if x.module.startswith(PACKAGE + ".") else x.module.split(".")[0]
 
 
 def local(module, home):
+    if module.split(".")[0] == PACKAGE:  # a module of it, or a name that the package itself defines
+        p = os.path.join(ROOT, *module.split(".")) + ".py"
+        return p if os.path.isfile(p) else os.path.join(ROOT, PACKAGE, "__init__.py")
     if module == "gapbs":  # the one adapter without a tool of its name on PyPI
         home = os.path.join(BENCH, "adapters")
     return next((p for d in (home, BENCH, os.path.join(BENCH, "example_candidate"), os.path.join(ROOT, "scripts"),
@@ -81,7 +106,10 @@ def python_needs(path, families=()):
             continue
         seen.add(p)
         with open(p) as f:
-            found = set(names_of(ast.parse(f.read())))
+            tree = ast.parse(f.read())
+        if p == PROGRAM and p != path:
+            tree.body = [x for x in tree.body if not isinstance(x, ast.FunctionDef)]
+        found = set(names_of(tree))
         if os.path.basename(p) == "graphs.py":
             found -= set().union(*by_family.values()) - {"numpy"}
             found |= set().union(*(by_family.get(x, set()) for x in families))
@@ -253,6 +281,21 @@ class Installs(unittest.TestCase):
     def setUp(self):
         with open(WORKFLOW) as f:
             self.jobs = yaml.safe_load(f)["jobs"]
+
+    def test_the_pages_are_built_without_the_packages_of_a_program_of_its_own(self):
+        with open(PROGRAM) as f:
+            away = set(names_of(ast.parse(f.read()))) - set(sys.stdlib_module_names) - {"numpy", PACKAGE + ".config"}
+        self.assertEqual(away, {"scipy"})
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "sitecustomize.py"), "w") as f:
+                f.write(REFUSE)
+            asked = os.path.join(d, "asked")
+            env = os.environ | {"PYTHONPATH": d, "REFUSED": " ".join(sorted(away)), "ASKED": asked}
+            r = subprocess.run([sys.executable, "-B", "-c", "import scipy"], env=env, capture_output=True, text=True)
+            self.assertTrue(r.returncode and os.path.exists(asked))     # it is refused, and written down
+            os.remove(asked)
+            r = subprocess.run([sys.executable, "-B", "scripts/build.py", "--check"], cwd=ROOT, env=env, capture_output=True, text=True)
+            self.assertEqual((r.returncode, os.path.exists(asked)), (0, False), r.stdout[-500:] + r.stderr[-500:])
 
     def test_every_job_installs_what_its_steps_import(self):
         for name, job in self.jobs.items():

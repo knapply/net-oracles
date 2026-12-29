@@ -2102,7 +2102,7 @@ louvain_modularity,ucinet,reported-in-docs,,0,0,published documentation
 louvain_quality,gephi,checked-defect,,29,1,
 louvain_quality,igraph,checked-agrees,,31,0,
 louvain_quality,networkx,checked-convention,,32,1,
-lr_qap,sna,checked-convention,netlogit,103,9,
+lr_qap,sna,checked-agrees,netlogit,103,0,
 lr_qap,ucinet,reported-in-docs,"LR-QAP (logistic, 6.763 help file, 6.839 three times faster)",0,0,published documentation
 matching_approx,jgrapht,not-judged,PathGrowingWeightedMatching,0,0,API listing
 matching_approx,networkit,checked-agrees,BMatcher; BSuitorMatcher; DynamicBSuitorMatcher; PathGrowingMatcher; SuitorMatcher,2,0,API listing

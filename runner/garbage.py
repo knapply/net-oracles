@@ -205,11 +205,18 @@ def survey(refs_dir, fixtures=None):
     return {c: s for c, s in states.items() if c not in word}, len(states)
 
 
-def list_text(states):
+def counts_line(states, n):
+    """How many of the `n` cells asked pass whatever is answered, by reason: README.md quotes it."""
+    free = [s for s in states.values() if s not in verify.CELL_HELD]
+    by = sorted(((free.count(s), s.removeprefix("not_judged:")) for s in set(free)), key=lambda x: (-x[0], x[1]))
+    return f"# {len(free)} of {n} cells asked: " + ", ".join(f"{v} {k}" for v, k in by)
+
+
+def list_text(states, n):
     by = {}
     for (fx, key), s in states.items():
         by.setdefault((key, s.removeprefix("not_judged:")), []).append(fx)
-    return HEAD + "".join(f"{key}\t{why}\t{', '.join(sorted(fxs))}\n" for (key, why), fxs in sorted(by.items()))
+    return HEAD.replace("measure\twhy", counts_line(states, n) + "\nmeasure\twhy") + "".join(f"{key}\t{why}\t{', '.join(sorted(fxs))}\n" for (key, why), fxs in sorted(by.items()))
 
 
 def read_list(path=LIST):
@@ -259,9 +266,13 @@ def main(argv=None):
             f.writelines(f"{fx}\t{key}\t{s}\n" for (fx, key), s in sorted(states.items()))
     if a.write and not a.fixtures:
         with open(LIST, "w") as f:
-            f.write(list_text({c: s for c, s in states.items() if s not in verify.CELL_HELD}))
+            f.write(list_text({c: s for c, s in states.items() if s not in verify.CELL_HELD}, n))
     part = set(a.fixtures.split(",")) if a.fixtures else None
     bad = problems(states, {c: s for c, s in read_list().items() if part is None or c[0] in part})
+    if part is None:
+        with open(LIST) as f:
+            said = counts_line(states, n) in f.read().splitlines()
+        bad += [] if said else [f"garbage: the list does not say: {counts_line(states, n)}"]
     for x in bad:
         print("FAIL " + x)
     return 1 if bad else 0

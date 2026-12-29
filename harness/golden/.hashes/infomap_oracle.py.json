@@ -1,14 +1,14 @@
 {
- "inputs": "b21814e5afb1a190f9aa3281564453bafb9371879a0ac07b42fdcdcc51a35de1",
+ "inputs": "4229d456db6b33ffc471fed4829905d75179d845e158c8d4d5d323e6a0fd11c8",
  "oracles": [
   "infomap"
  ],
  "parts": {
   "script": "c09b4d6479dff145dca8b51bebd36b625a71aa06b33a68d3144f4f955cdc99b3",
-  "helpers": "7e3e20d1f1dbd6676e6a168e23ae22f20f793a50b68a8fd4dc8f0d74953da634",
+  "helpers": "5d9c894ef986c34073ca1f9234bfb44d5a6f31835521bb532b061d390cdeb959",
   "lock": "e37d3eea983793db0a7ac11ba584d174e705421908877b93296af7cb95c39643",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "47d33888dd17243d070df67ca43f16a91eda49149109a2b5588969d5967d2a10"
+  "manifest": "fb11b5f4671750f5aa07d23df7ab55609f02ec6c59409dd0fdc3df64db28ac0c"
  },
  "tools": [
   "infomap==2.16.0"

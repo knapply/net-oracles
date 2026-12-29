@@ -458,9 +458,10 @@ def tested_problems(root: Path = ROOT) -> list[str]:
 
 
 def tree(work: Path) -> None:
-    """A copy of the repository under `work` in which any file of code can be changed: the reference values, which no
-    mutation touches, are links."""
-    code = {"runner", "fuzz", "scripts", "harness"}
+    """A copy of the repository under `work` in which the files that TESTED changes can be changed: the runner and the
+    scripts of the harness are copied, and all else, which no mutation touches, are links. (Python reads a file to copy
+    it, and a workflow has to start on every file it reads: .github/workflows/runner.yml.)"""
+    code = {"runner", "harness"}
     work.mkdir(parents=True)
     for p in ROOT.iterdir():
         if p.name in code or p.name.startswith("."):

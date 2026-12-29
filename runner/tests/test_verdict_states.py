@@ -220,7 +220,12 @@ class VerdictLine(unittest.TestCase):
 
     def test_a_failure_is_a_failure(self):
         self.assertEqual(verify.verdict_line("gate", False, self.groups(failed={"mismatch.value": 2})),
-                         "gate fails: 2 rows failed")
+                         "gate fails: 2 rows failed; of the rows that did not fail 0 agreed with the established answer and 0 were not judged")
+
+    def test_a_failure_names_what_nothing_judged(self):
+        line = verify.verdict_line("gate", False, self.groups(failed={"mismatch.value": 2}, agreed={"match": 10}, not_judged={"only_on": 4, "one_sided": 1}))
+        self.assertEqual(line, "gate fails: 2 rows failed; of the rows that did not fail 10 agreed with the established answer and "
+                               "5 were not judged (4 only_on, 1 one_sided)")
 
     def test_held_to_names_digests_and_whose_they_are(self):
         d = tempfile.mkdtemp()

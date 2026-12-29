@@ -98,10 +98,15 @@ class Kept(unittest.TestCase):
         self.assertEqual(said("pyigraph", 1), (True, ["kept-answer"]))
         self.assertEqual([said(*x) for x in (("pyigraph", 2), ("igraph", 1), ("networkit", 1))], [(False, [])] * 3)
         self.assertFalse(said("pyigraph", 1, lone_node=True)[0])
-        got, _ = V.read_all([os.path.join(BENCH, "results", "hosted-cells.jsonl.gz")])[1:]
-        kept = [(c["warmup"][1], V.median(c["samples"])) for c in got if c["status"] == "ok" and V.remembered(c)]
-        self.assertEqual(len(kept), 2 * 13 * 6)  # with the control: 13 connected graphs, 3 machines, 2 modes
-        self.assertGreater(min(a / b for a, b in kept), 3)
+        # from the records of that time, one machine and one thread, 65,536 nodes (dgnm18: 262,144): the first call and the median of the timed ones
+        for tool, graph, parts, first, later in (("pyigraph", "urand16", 1, 0.01992, 0.00285), ("pyigraph", "lfr16", 1, 0.02059, 0.00289),
+                                                 ("pyigraph", "dgnm16", 1, 0.0295, 0.00289), ("pyigraph", "dgnm18", 1, 0.14033, 0.00705),
+                                                 ("pyigraph", "kron16", 18712, 0.0221, 0.01923), ("pyigraph", "road16", 16, 0.00989, 0.00688),
+                                                 ("igraph", "urand16", 1, 0.02451, 0.01631), ("igraph", "dgnm16", 1, 0.03423, 0.03034)):
+            self.assertEqual(said(tool, parts)[0], first / later > 3, (tool, graph))
+        # a record of now was asked about copies it had not seen, and is judged by them
+        new = cell("pyigraph", inner=0.0026, reps=20, unseen=asked(0.0026)) | {"entry": "components", "digest": {"components": 1}}
+        self.assertNotIn("kept-answer", [f.split(" ")[0] for f in V.unseen_flags(new, MEAS)])
 
     def test_the_clock_of_a_program_is_held_to_the_same_requests(self):
         def said(more, own):

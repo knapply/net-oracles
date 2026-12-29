@@ -2,13 +2,13 @@
 # publishes it), written by scripts/pins.py move. CI fetches or rebuilds the pack and refuses it
 # unless its sha256 is this one.
 tag = "2026.12.6"
-commit = "a1fe373767bf903c74e77894cb7de0c542e21bec"
-refpack_sha256 = "b353dad6f15af13118d8b634917984a68511939cb78deefc114d91c7d77bc683"
-harness_sha256 = "06617a086ecef195cf6c69ec5f07c528a0a214f9dfd7c085a700b88dcd8c79eb"
+commit = "84629f8b022ce8d85fbe4c0fe9a4f21ee8318cb9"
+refpack_sha256 = "decea2c9d3935cccbe0d5dd6634a22898173aa6776980812daaaaa044c6cd3a9"
+harness_sha256 = "19c473fbf4c0fbbbc0298eeef17f173a71c40ab5b11f79370c81634268d8bdd0"
 
 # The sized asset of the mid tier (scripts/refpack.py sized): its fixtures, goldens, manifest and
 # admission rule at the same commit, refused unless its sha256 is this one.
 [sized.mid]
 tag = "2026.12.6"
-commit = "a1fe373767bf903c74e77894cb7de0c542e21bec"
-sha256 = "4a34f561aed5798cd014ae3ecd00b1f966b0afd666e508e1c834f6db6c8ddba7"
+commit = "84629f8b022ce8d85fbe4c0fe9a4f21ee8318cb9"
+sha256 = "daf5cfb167ecaa607e0af5e11a31a8f9aba9ab4903998b1e98aae0d13e755434"

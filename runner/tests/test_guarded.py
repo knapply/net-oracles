@@ -215,7 +215,7 @@ class CheckFailed(unittest.TestCase):
         self.assertEqual(verify.cell_states(judgemod.Verdict([row, other], 2, 2), b),
                          {("g", "e"): "check_failed", ("g", "f"): "failed"})
 
-    @unittest.skipUnless(hasattr(os, "fork"), "the worker's own test is Apart.test_no_worker_no_check")
+    @unittest.skipUnless(guarded.FORK, "the worker's own test is Apart.test_no_worker_no_check")
     def test_a_process_that_cannot_be_started(self):
         for name in ("fork", "pipe"):
             with mock.patch.object(os, name, side_effect=BlockingIOError(11, "no processes left")):

@@ -580,7 +580,7 @@ fuzz/conditions.py	CONDITIONS	254ec014025d
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
-fuzz/conditions.py	SAID	e34dbd38530d
+fuzz/conditions.py	SAID	6bd9aa7d47ad
 fuzz/conditions.py	_negative_somewhere()	afc230ba90bd
 fuzz/conditions.py	acyclic()	9f7e188ec247
 fuzz/conditions.py	class Network	f865256c77f3
@@ -1093,7 +1093,7 @@ harness/oracles/groups_definition_oracle.py	the file	5171fd029d02
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
-harness/oracles/inference_definition_oracle.py	the file	5a9cb6451fb5
+harness/oracles/inference_definition_oracle.py	the file	4172a98eb8bb
 harness/oracles/infomap_oracle.py	the file	5914c17ce410
 harness/oracles/io_formats_cases.py	the file	57113fa59828
 harness/oracles/io_formats_common.py	the file	e8f3386d4baf
@@ -1157,7 +1157,7 @@ harness/oracles/r_egor.R	the file	98ad0ee1ae05
 harness/oracles/r_epidemics.R	the file	00bac38743cd
 harness/oracles/r_ergm.R	the file	5cef4e3102fc
 harness/oracles/r_groups.R	the file	5792fa155ff7
-harness/oracles/r_inference.R	the file	6bf2ab05bb5e
+harness/oracles/r_inference.R	the file	d23076993c3b
 harness/oracles/r_influencer.R	the file	efde7f37ae12
 harness/oracles/r_latentnet.R	the file	250b3b75089e
 harness/oracles/r_lib/declared.R	the file	6676c058957a
@@ -1186,11 +1186,12 @@ harness/oracles/rem_definition_oracle.py	the file	bc3925086065
 harness/oracles/resilience_definition_oracle.py	the file	74b19ba18208
 harness/oracles/resilience_networkx_oracle.py	the file	1d649100e2b6
 harness/oracles/rewiring_definition_oracle.py	the file	897281a99719
-harness/oracles/rewiring_networkx_oracle.py	the file	4ca9c8313540
+harness/oracles/rewiring_networkx_oracle.py	the file	6463e717d192
 harness/oracles/roles_definition_oracle.py	the file	143276579e6b
 harness/oracles/roles_networkx_oracle.py	the file	37aaa9920ad8
 harness/oracles/rustworkx_oracle.py	the file	d8fd09435bef
 harness/oracles/sbm_definition_oracle.py	the file	b8d8bff5228d
+harness/oracles/seeded_draw.py	the file	37a737cf021c
 harness/oracles/signed_definition_oracle.py	the file	f58863dbc5c3
 harness/oracles/similarity_definition_oracle.py	the file	3791376c8281
 harness/oracles/similarity_networkx_oracle.py	the file	2b0c2a84b718
@@ -1708,11 +1709,12 @@ runner/garbage.py	_worth()	59e004b26772
 runner/garbage.py	build()	37f5315a28c5
 runner/garbage.py	by_cell()	b0585fb231e0
 runner/garbage.py	class Candidate	f865256c77f3
+runner/garbage.py	counts_line()	953ab80f6cae
 runner/garbage.py	flat_of()	105e72dda364
 runner/garbage.py	garbage_answers()	6a57f86e05af
 runner/garbage.py	judged()	4b87969ee0f3
-runner/garbage.py	list_text()	e713de0077ae
-runner/garbage.py	main()	6c6084a66c40
+runner/garbage.py	list_text()	c74c2afce23a
+runner/garbage.py	main()	5b37c46b4168
 runner/garbage.py	nonsense()	bffec67b7f78
 runner/garbage.py	population()	337d90df42ce
 runner/garbage.py	problems()	fcf7e37d52db
@@ -2050,10 +2052,9 @@ runner/lineage.py	TOOLS	4332af6f3995
 runner/lineage.py	computed_here()	54cc93dcf1cd
 runner/lineage.py	covers()	7e938573406c
 runner/lineage.py	lineage_of()	eab77312360a
-runner/lineage.py	load()	58b6a007b021
+runner/lineage.py	load()	1d0d75d40918
 runner/lineage.py	load_delivers()	164799f217d1
 runner/lineage.py	loop_reading()	c116216d8b46
-runner/lineage.py	looped()	dcc8f3ce3f54
 runner/not_unique.py	BESIDE	bd6108eea3b5
 runner/not_unique.py	KINDS	cd0d9e676875
 runner/not_unique.py	PAIR	d29a887f1c8f
@@ -3077,7 +3078,7 @@ runner/verify.py	undefined_why()	15293447f026
 runner/verify.py	value_class()	e5d67418e85e
 runner/verify.py	value_digest()	dec304f6665d
 runner/verify.py	verdict_groups()	b9eb1e19f067
-runner/verify.py	verdict_line()	84b58dd6619b
+runner/verify.py	verdict_line()	e68fe47a3a3f
 runner/verify.py	waiver_counts()	80bbadfc2f8c
 runner/verify.py	wall_for()	3255efcf1a78
 runner/verify.py	weights_of()	4c45c6257a4b
@@ -3300,11 +3301,12 @@ scripts/corroboration.py	lanes_md()	c181f7631142
 scripts/corroboration.py	limit_plants()	10b0c6107a71
 scripts/corroboration.py	limit_state()	942017cd2584
 scripts/corroboration.py	load_families()	9a3459b1591d
-scripts/corroboration.py	load_lineage()	c8f61f1af952
+scripts/corroboration.py	load_lineage()	4c18c6117f30
 scripts/corroboration.py	load_markers()	a044fbea6919
 scripts/corroboration.py	load_pin()	38ff1181541e
 scripts/corroboration.py	load_raise()	afb691f3c6fc
 scripts/corroboration.py	load_reasons()	276cde9fd734
+scripts/corroboration.py	looped()	14a05629528a
 scripts/corroboration.py	loops_review()	8ed34a2d3dea
 scripts/corroboration.py	lost_problems()	05958c2ebf81
 scripts/corroboration.py	main()	9ef6eadbb0be
@@ -3498,6 +3500,7 @@ scripts/golden_audit.py	LEGACY	59d70c481e35
 scripts/golden_audit.py	MISSING	a5250bb7f195
 scripts/golden_audit.py	MISSING_HEADER	37c9b19a35b2
 scripts/golden_audit.py	OUTCOMES	ad5a9c5981ad
+scripts/golden_audit.py	PART	264b556ba9f6
 scripts/golden_audit.py	PREDICATE	e73ee7be7371
 scripts/golden_audit.py	PROVEN	c066368a4dd0
 scripts/golden_audit.py	RANGES	f3c286a5ef2a
@@ -3516,6 +3519,7 @@ scripts/golden_audit.py	finite_numbers()	05dfc8dc536a
 scripts/golden_audit.py	golden_files()	49507878ae8a
 scripts/golden_audit.py	graph_size()	708ac6639875
 scripts/golden_audit.py	input_independent_problems()	9154beae7c59
+scripts/golden_audit.py	last_runs()	b43e53b21882
 scripts/golden_audit.py	left_out()	d31ace2231fc
 scripts/golden_audit.py	load_allow()	ecd4d67f71c2
 scripts/golden_audit.py	load_carried()	a1151277a692
@@ -3523,7 +3527,7 @@ scripts/golden_audit.py	load_constant()	914487b6bb44
 scripts/golden_audit.py	load_inband()	47b5504479db
 scripts/golden_audit.py	load_missing()	9d4aa3cba235
 scripts/golden_audit.py	load_ranges()	65edcddb8990
-scripts/golden_audit.py	main()	8145c449a48b
+scripts/golden_audit.py	main()	d5be2d8a8219
 scripts/golden_audit.py	marker_refused()	9a01358a2b58
 scripts/golden_audit.py	missing()	b4cc4569c0f9
 scripts/golden_audit.py	nonnumber_problems()	2ca0bea36eec
@@ -3532,10 +3536,11 @@ scripts/golden_audit.py	pinned_lines()	a0edbcc28e79
 scripts/golden_audit.py	planned()	06aa81b65e52
 scripts/golden_audit.py	range_problems()	ab84cb032d27
 scripts/golden_audit.py	read_pairs()	da5dd210f6e0
+scripts/golden_audit.py	run_jobs()	a24c53153d72
 scripts/golden_audit.py	sized_nonnumbers()	e6711defa5a5
 scripts/golden_audit.py	sized_problems()	ea73a5ac5dd5
 scripts/golden_audit.py	small_metas()	b166ba92b3cc
-scripts/golden_audit.py	still_due()	2dac3319fbdf
+scripts/golden_audit.py	still_due()	15a1827ebac8
 scripts/golden_audit.py	the lines outside every function	76ff516174b0
 scripts/golden_audit.py	unanswered()	88ce5e6db092
 scripts/golden_audit.py	unanswered_problems()	38d22668d8f6

@@ -185,7 +185,8 @@ inference_definition_oracle.py	^declined: fewer than two nodes: no dyads$		0	the
 inference_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: the dyads are the rows of a dense regression
 inference_definition_oracle.py	^declined: more than 8 nodes$		9	size limit of the script: every relabeling of the nodes is listed
 inference_definition_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
-inference_definition_oracle.py	^declined: no ties, or a model that fits the data exactly: the likelihood has no maximum$		0	without ties there is nothing to estimate, and an exact fit has variance 0
+inference_definition_oracle.py	^declined: no ties, a model that fits the data exactly, or a likelihood that is the same at every rho: no estimate$		0	without ties there is nothing to estimate, an exact fit has variance 0, and a likelihood that rho does not change has no one place of its maximum
+inference_definition_oracle.py	^declined: the likelihood is the same at every rho: rho is not identified$		0	the script's own words, which it works out from the network and the entry's settings: every value of rho fits as well as any other
 inference_definition_oracle.py	^declined: the logistic likelihood has no maximum: separated or collinear covariates$		0	the estimate is at infinity: every fit ends where its iteration stops
 isomorphism_definition_oracle.py	^declined: more than 1000000 maximal cliques$		0	the maximal cliques are listed, up to the limit in the script
 isomorphism_definition_oracle.py	^declined: more than 8 nodes$		9	size limit of the script: every relabeling of the nodes is tried

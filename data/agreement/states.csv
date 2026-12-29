@@ -637,7 +637,7 @@ louvain_modularity,pyigraph,not-judged,39,0,0,4,5,0,0,0,0,0,0,0,0,13,0,0,0,0,0,0
 louvain_quality,gephi,checked-defect,29,1,0,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 louvain_quality,igraph,checked-agrees,31,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0
 louvain_quality,networkx,checked-convention,32,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-lr_qap,sna,checked-convention,103,9,0,0,0,0,0,0,0,0,0,51,0,42,0,0,0,0,0,0
+lr_qap,sna,checked-agrees,103,0,0,0,0,0,0,0,0,0,0,51,0,51,0,0,0,0,0,0
 matching_approx,jgrapht,not-judged,0,0,0,0,0,0,0,0,0,2,41,39,0,0,0,0,0,0,0,0
 matching_approx,networkit,checked-agrees,2,0,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0
 matching_approx,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,56,0,0,0,0,0,0,0,0

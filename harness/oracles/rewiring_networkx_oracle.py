@@ -21,6 +21,7 @@ import networkx as nx
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402
 import unit  # noqa: E402
+from seeded_draw import draw  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from runner import portable  # noqa: E402
@@ -68,11 +69,6 @@ def contract(fx, procedure, before, after):
         return (int(same), int(nx.is_connected(after)), m)
     keeps = (not nx.is_connected(before)) or nx.is_connected(after)
     return (int(same), int(keeps), m)
-
-
-def draw(job):
-    f, g, niter, nrand, s = job
-    return f(g, niter=niter, nrand=nrand, seed=s)
 
 
 def draws(f, g, niter, nrand, seeds):

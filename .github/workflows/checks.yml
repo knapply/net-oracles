@@ -282,6 +282,9 @@ jobs:
         env:
           LOOSENING_BASE: ${{ github.ref == 'refs/heads/main' && github.event.before || '' }}
         run: python scripts/loosening.py check
+      - name: Every mistake of scripts/mistakes.py still changes what it names (that a check sees each is run weekly; plants in scripts/tests/test_mistakes.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/mistakes.py check
 
   answer-bounds:
     runs-on: ubuntu-24.04
