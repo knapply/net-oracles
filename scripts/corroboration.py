@@ -282,8 +282,14 @@ class Tree(dict):
         return (self.base / k).read_bytes()
 
 
+def looped() -> frozenset:
+    """The undirected networks of harness/fixtures with a self-loop: the ones a [[loops_once]] table is about."""
+    metas = {p.parent.name: json.loads(p.read_text()) for p in (HARNESS / "fixtures").glob("*/meta.json")}
+    return frozenset(g for g, m in metas.items() if not m["directed"] and "loops" in m.get("tags", []))
+
+
 def load_lineage(path: Path = LINEAGE) -> dict:
-    return linmod.load(path)
+    return {**linmod.load(path), "looped": looped()}
 
 
 def takes_work(spec: dict, values, markers_only: bool, graph) -> bool:
@@ -559,6 +565,41 @@ def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = Tr
                    for s in lin["shared"]):
                 problems.append(f"{where}: {e} is [[shared]] already (the definition calls the tool there)")
     return problems
+
+
+def loops_review(lin: dict, manifest: dict, by_tools: dict) -> list[str]:
+    """Problems of the [[loops_once]] tables, which say whose reading it is to take an undirected self-loop once. `by_tools`:
+    {(entry, network): the lineages, the definition left out, that give its value there}, over the undirected networks with a
+    loop. An entry whose parameters say `loops: once` and that one tool alone confirms on such a network is in a table: one
+    that names the tool (`lineage`), so that the definition is no second source there, one that names entries (`shown_by`)
+    where at least two tools give the same reading, or one that names a tool (`given_to`) to which our script hands the pairs
+    of ends, a loop listed once: it confirms the arithmetic and not the reading. A [[restated]] entry has its tool's lineage
+    on every network and needs none. A table's own claim is held to the values, both ways."""
+    problems, listed = [], {}
+    alone = {e for (e, _g), tools in by_tools.items() if len(tools) == 1
+             and (manifest[e].get("params") or {}).get("loops") == "once" and e not in restated_of(lin)}
+    for i, r in enumerate(lin.get("loops_once", [])):
+        where = f"agreement/lineage.toml: [[loops_once]] {i + 1}"
+        if set(r) not in ({"lineage", "entries", "why", "corroborated_by"}, {"shown_by", "entries", "why"}, {"given_to", "entries", "why"}):
+            problems.append(f"{where}: takes entries and why, and lineage and corroborated_by, or shown_by, or given_to")
+            continue
+        problems += [f"{where}: {k} must say it in at least {MIN_RESTATED_WORDS} words" for k in ("why", "corroborated_by")
+                     if k in r and len(r[k].split()) < MIN_RESTATED_WORDS]
+        for e in r["entries"]:
+            if e in listed:
+                problems.append(f"{where}: {e} is listed twice")
+            listed[e] = r
+            if e not in alone:
+                problems.append(f"{where}: {e} is no entry with `loops: once` that one tool alone confirms on an undirected network with a loop")
+            elif (tool := r.get("lineage", r.get("given_to"))) and (
+                    tools := {t for (x, _g), ts in by_tools.items() if x == e and ("lineage" in r or len(ts) == 1) for t in ts}) != {tool}:
+                problems.append(f"{where}: {e} is confirmed there by {', '.join(sorted(tools))}, not by {tool} alone")
+        for e in r.get("shown_by", ()):
+            if (manifest.get(e, {}).get("params") or {}).get("loops") != "once" or max(
+                    (len(ts) for (x, _g), ts in by_tools.items() if x == e), default=0) < 2:
+                problems.append(f"{where}: {e} does not show it: no two tools give its value on an undirected network with a loop")
+    return problems + [f"agreement/lineage.toml: {e} takes an undirected self-loop once and one tool alone confirms it on the "
+                       f"networks with one: name it in a [[loops_once]] table" for e in sorted(alone - set(listed))]
 
 
 # ------------------------------------------------------------------ markers
@@ -1000,6 +1041,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     vec_count = collections.Counter()
     vec_lone = collections.Counter()
     limits = collections.defaultdict(list)
+    confirmed: dict = {}
     at = None
     for (g, e), group in sorted(by.items()):
         if g != at:                 # the parsed files of one fixture at a time (4 GB for all of them)
@@ -1035,10 +1077,16 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
         # a definition that restates a tool stands for it only on a row where that tool has a value:
         # elsewhere it is our own script alone (the sources of a row are the sides with a value on it)
         given = {s["lin"] for o, s in sides.items() if s["own"]}
-        if e in restated:
+        whose = restated[e]["lineage"] if e in restated else linmod.loop_reading(lin, e, g)
+        if whose is not None:
             for s in sides.values():
-                if not s["own"] and s["lin"] == restated[e]["lineage"] and s["lin"] not in given:
+                if not s["own"] and s["lin"] == whose and s["lin"] not in given:
                     s["lin"] = DEFINITION
+        if g in lin["looped"] and DEFINITION in sides and harness == HARNESS:
+            d = sides[DEFINITION]
+            confirmed[e, g] = {s["lin"] for o, s in sides.items() if s["own"] and agr.compare_sides(
+                spec, d["values"], s["values"], d["partial"], s["partial"],
+                agr.pair_tol(d["row"], s["row"], agr.precision(spec, DEFINITION), agr.precision(spec, o)))[0] == "agree"}
         agrees = {o: {s["lin"]} for o, s in sides.items()}
         names = sorted(sides)
         for i, a in enumerate(names):
@@ -1170,6 +1218,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                       "basis": basis or "-",
                       "marker": "+".join(sorted(set(found.values()))) if found and all(found.values()) else "-",
                       "work": int(work), "tool_area": int(basis == "definition_tool" and lin["tool_area"].get(area[e]) == outside)})
+    if harness == HARNESS and plant is None:
+        problems += loops_review(lin, manifest, confirmed)
     for e, gs in sorted(unnamed.items()):
         problems.append(f"{e} writes only -1 on {len(gs)} fixtures ({', '.join(gs[:4])}): say in "
                         f"agreement/no_value.toml whether that is a result or a marker of our scripts")

@@ -39,7 +39,11 @@ its bound, they agree (`within_bounds`), and the detail gives the largest bound.
 Outcomes of a pair: agree, no_value, vacuous, bound, documented, known (as in agreement.py), explained (a
 difference agreement/sized_explained.toml names, with its reason, for the entry and the tools, no larger than
 its `within` and to the side its `direction` says), and
-differs. `check` fails on any `differs`, and on an explanation that explains nothing.
+differs. A documented pair counts in `at_their_word` where a side's block states its difference in words alone and no
+rule of runner/words.py judged them (`words_alone`; a rule reads a full answer), or has a declared form that cannot be asked here: the reading
+it names was not computed on that network (`reading_missing_tested_on_the_small`, `reading_missing_tested_nowhere`: whether a small network has
+both), or a summary shows too little (`summary_shows_too_little`). A pair with two such sides counts under each reason. A form that can be asked is
+(as_the_forms_say), on the whole answer or on the numbers drawn of it. A value that a rule refuses is `differs`. `check` fails on any `differs`, and on an explanation that explains nothing.
 
 Outputs: data/agreement/sized.csv, one row per tier, entry and pair of tools with the count of each outcome;
 data/agreement/sized-summary.json, the assets, the counts per tier, the plants and the sha256 of the full pair table
@@ -59,6 +63,7 @@ from __future__ import annotations
 import argparse
 import collections
 import csv
+import functools
 import gzip
 import hashlib
 import json
@@ -74,9 +79,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import agreement as ag  # noqa: E402
 import refpack  # noqa: E402
 from fuzz import compare as bounds  # noqa: E402
+from runner import declared as dmod  # noqa: E402
+from runner import judge as judgemod  # noqa: E402
+from runner import objects as objmod  # noqa: E402
 from runner import pairs as pmod  # noqa: E402
 from runner import references as refs  # noqa: E402
-from runner import scaled, sized  # noqa: E402
+from runner import places, scaled, sized, words  # noqa: E402
 
 EXPLAINED = ROOT / "agreement" / "sized_explained.toml"
 OUT = ROOT / "data" / "agreement"
@@ -147,6 +155,7 @@ class Asset:
                 self.packs[g][p.parent.name] = json.loads(gzip.decompress(p.read_bytes()))
         self._bounds: dict = {}
         self._weights: dict = {}
+        self._graphs: dict = {}
 
     def weights(self, g: str) -> list[float]:
         """The weights of a network."""
@@ -154,6 +163,14 @@ class Asset:
             with (self.dir / sized.FIXTURES / g / "edges.csv").open(newline="") as f:
                 self._weights[g] = [float(r["weight"]) for r in csv.DictReader(f) if "weight" in r]
         return self._weights[g]
+
+    def graph(self, g: str):
+        """The network, for the rules of runner/words.py."""
+        if g not in self._graphs:
+            with (self.dir / sized.FIXTURES / g / "edges.csv").open(newline="") as f:
+                edges = [(int(r["from"]), int(r["to"]), float(r.get("weight") or 1.0)) for r in csv.DictReader(f)]
+            self._graphs = {g: objmod.Graph(self.nodes[g], "directed" in self.tags[g], edges, True)}         # one at a time
+        return self._graphs[g]
 
     def bounds_of(self, g: str, e: str, a: str, b: str) -> list[float] | None:
         """The computed bound of each element of a pair (fuzz/compare.py conditioned_of); None without one."""
@@ -220,7 +237,14 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
     if oc != "differs":
         return out
     if "documented" in (ra["class"], rb["class"]):
-        return out | {"outcome": "documented"}
+        ok, wrong = as_the_forms_say(asset, g, e, spec, {a: have[a], b: have[b]}, tol)
+        if ok:
+            return out | {"outcome": "documented", "why": f"as declared: {wrong}"}
+        if ok is None:
+            wrong, open_ = in_their_words(asset, g, e, spec, {a: have[a], b: have[b]})
+        if not wrong:
+            return out | {"outcome": "documented", "why": "; ".join(open_)}
+        detail = out["detail"] = f"{detail}{ag.UNDECLARED}{wrong}"
     cond = None if any(partial) else asset.bounds_of(g, e, a, b)
     if cond and not within_bounds(spec, va, vb, tol, cond):
         return out | {"outcome": "agree_" + va[0], "why": "bound", "detail": f"{detail}; within the computed bounds, the largest {max(cond):.3g}"}
@@ -242,6 +266,87 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
             x["used"] = x.get("used", 0) + 1
             return out | {"outcome": "explained", "why": x["class"]}
     return out
+
+
+NOT_ASKED = "declared form not asked here"
+NO_READING = f"{NOT_ASKED}, its reading was not computed on this network"
+SMALL_TOO, NOWHERE = "the small networks ask it", "it is asked nowhere"
+SAMPLED = f"{NOT_ASKED}, a summary shows too little"
+
+
+@functools.cache
+def on_the_small(entry: str, side: str, reading: str) -> bool:
+    """Whether some network of the small corpus has the side's answer and the output that a `same_as` of its block names."""
+    src, _, name = reading.rpartition("/")
+    has = lambda o, e: {p.parent.name for p in (ROOT / "harness" / "golden" / o).glob(f"*/{e}.csv")}  # noqa: E731
+    return bool(has(side, entry) & has(src or name, name if src else entry))
+
+
+def left_open(asset, g: str, e: str, side: str, block: dict) -> str:
+    """Why a documented side of a pair stays at its word."""
+    if "expect" not in block:
+        return pmod.WORDS
+    lacks = [nm for nm in dmod.same_as(dmod.forms_on(block["expect"], g))
+             if sized.lookup(asset.packs[g].get(nm.rpartition("/")[0] or nm), nm.rpartition("/")[2] if "/" in nm else e) is None]
+    if not lacks:
+        return SAMPLED
+    return f"{NO_READING}, {SMALL_TOO if any(on_the_small(e, side, nm) for nm in lacks) else NOWHERE}"
+
+
+def as_the_forms_say(asset, g, e, spec, sides: dict, tol: dict) -> tuple[bool | None, str]:
+    """Whether a pair differs as the `expect` of its documented sides says (runner/declared.py holds_pair). None, not asked: a side
+    of the difference has words alone, the pack lacks the output that a `same_as` names, or a summary shows too little. Of two
+    summaries the numbers drawn at the same places are asked, by a constant due where the other side has no value: it needs
+    nothing but the pair of numbers."""
+    blocks = {n: (spec.get("oracles") or {}).get(n) or {} for n in sides}
+    expect = {n: dmod.forms_on(b["expect"], g) if row["class"] == "documented" and "expect" in b else None
+              for (n, b), (row, _v) in zip(blocks.items(), sides.values())}
+    if any(row["class"] == "documented" and (expect[n] is None or "partial" in row["flags"].split(";") or g in blocks[n].get("pending_on", []))
+           for n, (row, _v) in sides.items()):
+        return None, ""
+    (a, (_ra, va)), (b, (_rb, vb)) = sides.items()
+    mode, clean = spec.get("compare", "values"), lambda v: [math.nan if x in (None, "NA") else float(x) for x in v]
+    if va[0] == vb[0] == "full":
+        x, y = clean(refs.flatten(va[1])), clean(refs.flatten(vb[1]))
+    elif va[0] == vb[0] and mode == "values" and va[1]["kind"] != "tuple" and va[1].get("idx") == vb[1].get("idx"):
+        x, y = clean(va[1]["val"]), clean(vb[1]["val"])
+        if any(set(f) != {"values"} or dmod.constants(f["values"])[1] != places.NO_VALUE for f in [*(expect[a] or []), *(expect[b] or [])]) \
+                or judgemod._same(x, y, dict(judgemod.DEFAULT_TOL, **tol)):
+            return None, ""             # another form, or the difference lies beside the numbers drawn
+    else:
+        return None, ""
+
+    def named(forms):
+        out = {}
+        for nm in dmod.same_as(forms):
+            src, _, other = nm.rpartition("/")
+            v = sized.lookup(asset.packs[g].get(src or nm, {"entries": {}}), other if src else e)
+            out[nm] = clean(refs.flatten(v[1])) if v is not None and v[0] == "full" == va[0] else None
+        return out
+    ok, why = dmod.holds_pair(expect[a], x, expect[b], y, tol, named(expect[a]), named(expect[b]), "values" if mode in ag.BOUNDS else mode,
+                              graph=lambda: asset.graph(g))
+    return ok, why
+
+
+def in_their_words(asset, g, e, spec, sides: dict) -> tuple[str, list[str]]:
+    """(what is wrong with a documented side by the rule of its words, what was not judged of the sides) of a pair that
+    differs. Judged are the sides whose block has no `expect`, by runner/words.py on the full answer; a summary shows
+    too little of one. A declared form (`expect`) is asked by as_the_forms_say; where it cannot be, and where no rule decides,
+    the side stays at its word."""
+    open_ = []
+    for name, (row, v) in sides.items():
+        if row["class"] != "documented":
+            continue
+        block, why = (spec.get("oracles") or {}).get(name) or {}, None
+        if (e, name) in words.OWN and "expect" not in block and v[0] == "full" and "partial" not in row["flags"].split(";") \
+                and g not in block.get("pending_on", []):
+            rows = v[1] if words.OWN[e, name] in words.OF_ROWS else refs.flatten(v[1])
+            why = words.told(e, name, asset.graph(g), rows, block, g)
+        if why:
+            return f"{name} gives {why}", []
+        if why is None:
+            open_.append(f"{left_open(asset, g, e, name, block)}: {name}")
+    return "", open_
 
 
 def numbers(v) -> list[float]:
@@ -415,7 +520,12 @@ def build(assets: dict[str, Asset], pin: dict, kdir: Path) -> tuple[dict, list[s
         rows += [{"tier": tier, "entry": e, "a": a, "b": b, **{o: c[o] for o in OUTCOMES}} for (e, a, b), c in sorted(by.items())]
         count = collections.Counter(p["outcome"] for p in pairs)
         tiers[tier] = {"networks": len(asset.packs), "entries": len({p["entry"] for p in pairs}), "sides": sides,
-                       "pairs": {o: count[o] for o in OUTCOMES if count[o]}}
+                       "pairs": {o: count[o] for o in OUTCOMES if count[o]},
+                       "at_their_word": {k: sum(p["outcome"] == "documented" and x in p["why"] for p in pairs)
+                                         for k, x in (("words_alone", pmod.WORDS), ("reading_missing_tested_on_the_small", f"{NO_READING}, {SMALL_TOO}"),
+                                                      ("reading_missing_tested_nowhere", f"{NO_READING}, {NOWHERE}"),
+                                                      ("summary_shows_too_little", SAMPLED))}
+                       | {"pairs": sum(p["outcome"] == "documented" and (pmod.WORDS in p["why"] or NOT_ASKED in p["why"]) for p in pairs)}}
         table += [dict(p, tier=tier, abs=repr(p["abs"]), rel=repr(p["rel"])) for p in pairs]
         problems += [f"unexplained: {p['fixture']}/{p['entry']}/{p['a']}~{p['b']}: {p['detail']}" for p in pairs if p["outcome"] == "differs"]
     problems += [f"plant {x['plant']} at {x['row']}: {x['outcome']}, planted for {x['expect']}" for x in made if not x["ok"]]
@@ -446,7 +556,7 @@ def main(argv=None) -> int:
         a.tables.mkdir(parents=True, exist_ok=True)
         (a.tables / "sized-rows.csv").write_bytes(table.encode())
     for tier, t in summary["tiers"].items():
-        print(f"{tier}: networks {t['networks']}, entries {t['entries']}, pairs {t['pairs']}, sides {t['sides']}")
+        print(f"{tier}: networks {t['networks']}, entries {t['entries']}, pairs {t['pairs']}, of the documented {t['at_their_word']} at their word, sides {t['sides']}")
     print("plants " + ", ".join(f"{x['plant']}: {x['outcome']}" for x in summary["plants"]))
     if problems:
         print("\n".join(problems[:60]), file=sys.stderr)

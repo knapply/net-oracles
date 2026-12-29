@@ -1,0 +1,3 @@
+directed networks of three and four nodes, three of them joined: 4104 
+a score other than the help page's: 102 
+a score other than that of the upper bound that reaches every other one: 0

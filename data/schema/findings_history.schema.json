@@ -43,6 +43,13 @@
      },
      "evidence": {
       "type": "string"
+     },
+     "affected_if": {
+      "type": "string"
+     },
+     "fixed_in": {
+      "type": "string",
+      "description": "What the evidence of fixed_in said."
      }
     }
    }

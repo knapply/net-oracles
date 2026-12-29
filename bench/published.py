@@ -24,6 +24,9 @@ records do not give cannot be committed unnoticed (the `checks` workflow runs it
 replaces the records of every graph group the new files hold (a group is the part of the job label
 before the slash) and keeps those of the other groups.
 
+Records of two protocols (`schema`) are never published together: a run under a new one is taken in only when it holds every
+group, and one of an older protocol than this code's not at all.
+
 The records must also hold the evidence the protocol promises (`protocol_problems`); `check` and `write`
 refuse records that do not, so numbers measured without it cannot be published:
 
@@ -32,6 +35,8 @@ refuse records that do not, so numbers measured without it cannot be published:
 - load: every timed cell has the load before its graph, and the CPU time everything else used during
   each of its timed requests;
 - memory: every timed cell has the memory of its call;
+- alone (bench-cell/2): every timed cell says that the other subjects were stopped and what was found awake, and has the pages its
+  requests waited for and the memory the machine had left; and what held mode `one` to its CPU is the kernel's filter (hold.py), not a mask that a subject can lift;
 - cores: every faster, slower or within-band verdict is between two tools that were both held to one CPU
   (mode `one`) or both used more than one core (mode `all`), as measured; and no cell held to one CPU shows
   more than the rounding of the CPU clock can make of one core (verdict.py cores_limit), or it was not held;
@@ -71,8 +76,8 @@ CHANGES = [
                "times stay, as times of the conversion and the call, and have no ratio to tools that convert once."},
     {"date": "2026-12-24", "flag": "one-core-used",
      "change": "In mode all, these cells used one core (CPU time over wall time not above 1.10, the limit bench/verdict.py derives), whatever "
-               "number of threads they declare. They were published as having used every core, and compared with tools that had. They have no "
-               "ratio in mode all now; their ratios are in mode one."},
+               "number of threads they declare. Until this date such cells were published as having used every core, and compared with tools that had. "
+               "They have no ratio in mode all now; their ratios are in mode one."},
     {"date": "2026-12-24", "flag": "replicate-not-clean",
      "change": "These cells are clean themselves, but another replicate of the same tool, graph and measure is not: it did not finish, or its "
                "answer or clock cannot be trusted. Until this date the page gave a ratio from the replicates that had one, counted every "
@@ -223,8 +228,9 @@ def changes(cells):
 
 
 def carries(cell, flag):
-    if flag == "memory-of-imports":  # the record holds a figure that is not published
-        return cell["status"] == "ok" and (cell.get("memory") or {}).get("above_preload_mb") is not None and not V.memory_of(cell)
+    if flag == "memory-of-imports":  # a figure of a record that does not say whether the tool was primed; later ones that have none say why
+        m = cell.get("memory") or {}
+        return cell["status"] == "ok" and m.get("above_preload_mb") is not None and "primed" not in m
     if flag == "one-core-used":  # not a flag of the cell: it is compared, with its like
         return cell["status"] == "ok" and cell["entry"] != "load" and V.mode_of(cell) == "all" \
             and V.ran_on(cell) == "one"
@@ -253,6 +259,9 @@ def derive(records=RECORDS):
 def protocol_problems(recs, rows=None):
     """Why the records may not be published (see the module text), [] when they may. `rows`: the ratio
     rows of bench/verdict.py for them (derived here when not given)."""
+    made = sorted({str(r.get("schema")) for r in recs})
+    if len(made) > 1:
+        return [f"records of different protocols together ({', '.join(made)}): a run under a new protocol has to hold every graph group"]
     if rows is None:
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "records.jsonl")
@@ -260,6 +269,7 @@ def protocol_problems(recs, rows=None):
                 f.writelines(json.dumps(r) + "\n" for r in recs)
             rows = V.outputs([path])["_"][4]
     out = []
+    now = made == [V.PROTOCOL]
     jobs = {(r["job"], r.get("mode")): r for r in recs if r.get("kind") == "job"}
     cells = [r for r in recs if r.get("kind") == "cell"]
     timed = [c for c in cells if c["status"] == "ok" and c["entry"] != "load"]
@@ -279,6 +289,8 @@ def protocol_problems(recs, rows=None):
                 out.append(f"{job}: mode {mode} offered {j.get('threads_offered')} threads, not {want}")
             if mode == "one" and len(j.get("pinned_cpus") or []) != 1:
                 out.append(f"{job}: mode one was not held to one CPU")
+            if mode == "one" and now and j.get("hold") != "filter":
+                out.append(f"{job}: mode one was held by {j.get('hold') or 'nothing'}, not by the kernel's filter")
 
     def many(what, bad):
         if bad:
@@ -291,6 +303,10 @@ def protocol_problems(recs, rows=None):
          [c for c in timed if not c.get("foreign") or len(c["foreign"]) != len(c.get("samples") or [])
           or any(x is None for x in c["foreign"])])
     many("have no memory of their call", [c for c in timed if not c.get("memory")])
+    if now:
+        many("do not say that the other subjects were stopped", [c for c in timed if (c.get("alone") or {}).get("awake") is None])
+        many("do not say how many pages their timed requests waited for", [c for c in timed if len(c.get("faults") or []) != len(c.get("samples") or [])])
+        many("do not say how much memory the machine had left", [c for c in timed if not (c.get("machine_mb") or [None])[0]])
     many("were held to one CPU and used more than the limit for one core",
          [c for c in timed if V.mode_of(c) == "one" and c.get("cpus_allowed") == 1 and (V.cpu_cores(c) or 0) > V.cores_limit(c, 1)])
     for g, e, form, says, _ in V.reference_sources(cells, measures()) if rows else []:
@@ -342,10 +358,13 @@ def main():
     ap.add_argument("--root", default=ROOT)
     a = ap.parse_args()
     if a.action == "check":
-        bad = check(a.records, a.root)
+        why = protocol_problems(load(a.records))
+        try:
+            bad = check(a.records, a.root)
+        except ValueError:  # records of two protocols give nothing at all; `why` says so
+            bad = ["every published file"]
         for rel in bad:
             print(f"PUBLISHED FILE DIFFERS from what {os.path.relpath(a.records, a.root)} gives: {rel}")
-        why = protocol_problems(load(a.records))
         for w in why:
             print("RECORDS REFUSED:", w)
         print("published:", "ok" if not bad else f"{len(bad)} files differ (python3 bench/published.py write)")
@@ -354,6 +373,9 @@ def main():
         new = tools_only([r for p in a.merge for r in load(p)])
         if not [r for r in new if r.get("kind") == "cell"]:
             sys.exit("no cell records in " + ", ".join(a.merge))
+        old_way = sorted({str(r.get("schema")) for r in new} - {V.PROTOCOL})
+        if old_way:
+            sys.exit(f"records refused, nothing written: they were made under {', '.join(old_way)}, and the protocol is {V.PROTOCOL}")
         for r in new:
             if r.get("kind") == "job" and not r.get("event"):
                 r["event"] = a.event

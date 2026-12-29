@@ -84,7 +84,10 @@ class Conditions(unittest.TestCase):
         for word, net, wrong in ((apart, (3, PATH, [1, 0]), False), (apart, (3, PATH, [1, 1]), True), (apart, (3, [(0, 1)]), False),
                                  (none, (4, [(3, 1)], None, True), False), (none, (4, [(1, 0)], None, True), False), (none, (4, [(3, 1)]), False),
                                  (none, (4, [(3, 0)]), True), (none, (4, [(0, 2)], None, True), True), (none, (4, []), False),
-                                 ("declined: no edges", (4, [(3, 1)]), True)):
+                                 ("declined: no edges", (4, [(3, 1)]), True), ("declined: no ties", (4, [(3, 1)]), True),
+                                 # the first of several reasons, of which one is enough
+                                 ("declined: no ties, a model that fits, or a flat likelihood: no estimate", (4, [(3, 1)]), False),
+                                 ("declined: no ties or no nodes", (4, [(3, 1)]), False)):
             n, edges, weights, directed = [*net, None, False][:4] if len(net) == 2 else [*net, False][:4]
             self.assertEqual(c.untrue([word], n, directed is True, edges, weights), {word} if wrong else set(), (word, net))
 

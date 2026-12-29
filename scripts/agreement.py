@@ -233,6 +233,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from runner import declared as dmod  # noqa: E402
+from runner import words  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
 from runner import objects as objmod  # noqa: E402
 from runner import pairs as pmod  # noqa: E402
@@ -527,12 +528,15 @@ def graph_size(refs_dir: str, fixture: str, meta: dict) -> tuple:
 
 
 UNDECLARED = "; not the declared difference: "
+WORDS, WINDOW = pmod.WORDS, words.WINDOW
 
 
-def prover(refs_dir: str, g: str, spec: dict, size: tuple, sd: dict):
+def prover(refs_dir: str, g: str, spec: dict, size: tuple, sd: dict, entry: str = ""):
     """prove(side): a function of an object check's name giving (holds, detail) of the check on that side's answer
     (runner/declared.py has_property), each asked once; `prove.graph` gives the network, for a constant whose place is a
-    rule of it (runner/places.py)."""
+    rule of it (runner/places.py); `prove.own(side, values)` what a side's words say of its answer (runner/words.py:
+    what is wrong with it, "" nothing, None not decided or no rule); `prove.within(side, values, forms)` what is known of
+    an answer that passes by a distance alone (words.within)."""
     @functools.cache
     def graph():
         edges, directed = size[2]()
@@ -545,6 +549,13 @@ def prover(refs_dir: str, g: str, spec: dict, size: tuple, sd: dict):
     def prove(name: str):
         return functools.partial(ask, name)
     prove.graph = graph
+
+    @functools.cache
+    def own(side: str, values: tuple) -> str | None:
+        rows = unflatten(list(values)) if values[:1] == (-math.inf,) else list(values)
+        return words.told(entry, side, graph(), rows, (spec.get("oracles") or {}).get(side), g)
+    prove.within = lambda side, values, forms: words.within(entry, side, graph() if (entry, side) in words.WITHIN else None, list(values), forms)
+    prove.own = lambda side, values: own(side, tuple(values)) if (entry, side) in words.OWN else None
     return prove
 
 
@@ -552,21 +563,30 @@ def as_declared(spec: dict, g: str, side_a, side_b, tol: dict, sd: dict, refs_di
                 ) -> tuple[bool | None, str]:
     """Whether a differing pair with a documented side differs as that side's block declares
     (`expect`, runner/declared.py; harness/declared.md). A documented side whose block has no
-    `expect` (every block of a pack cut before the key existed; later the blocks of
-    harness/declared_unchecked.tsv), a pending_on cell, a partial side or a distribution is taken
-    at its word, as before. Else the pair is documented only when the values fit: a declared form
+    `expect` (the blocks of harness/declared_unchecked.tsv) is held to what its words say where a rule tells
+    (runner/words.py), as in the fuzz: the pair is documented only when the rule finds nothing wrong. Where there is
+    no rule, or it does not decide, and for a pending_on cell, a partial side or a distribution, the side is taken at its
+    word, and `why` begins with WORDS, by which the summary counts it (`in_words`). Else the pair is documented only when the values fit: a declared form
     of the other side's value, the output of the oracle `same_as` names on the fixture, or a property of
     the side's own answer. (ok, why not); ok is None where such an output has no golden file, or the
     property is not decided, and no other form holds: the pair is `untested`, and `why` names it."""
     mode = spec.get("compare", "values")
-    docs = {}
-    for name, S, _v in (side_a, side_b):
+    docs, said = {}, {}
+    apart = mode == "distribution" or side_a[1]["partial"] or side_b[1]["partial"]
+    for name, S, v in (side_a, side_b):
         if S["row"]["class"] == "documented":
             block = (spec.get("oracles") or {}).get(name) or {}
-            if "expect" not in block or g in block.get("pending_on", []) or S["partial"]:
-                return True, ""
-            docs[name] = dmod.forms_on(block["expect"], g)
-    if mode == "distribution" or side_a[1]["partial"] or side_b[1]["partial"]:
+            if "expect" not in block or g in block.get("pending_on", []) or apart:
+                asked = prove is not None and "expect" not in block and g not in block.get("pending_on", []) and not S["partial"]
+                said[name] = prove.own(name, v) if asked else None
+            else:
+                docs[name] = dmod.forms_on(block["expect"], g)
+    wrong = [f"{n} gives {why}" for n, why in said.items() if why]
+    if wrong:
+        return False, "; ".join(wrong)
+    if None in said.values():
+        return True, f"{WORDS}: {', '.join(n for n, why in said.items() if why is None)}"
+    if not docs:
         return True, ""
 
     def named(expect):
@@ -588,6 +608,17 @@ def as_declared(spec: dict, g: str, side_a, side_b, tol: dict, sd: dict, refs_di
                                   dmod.one_sided(x) for x in docs.values()) else None,
                               *(prove(n) if prove is not None and n in docs else None for n in (a, b)),
                               graph=getattr(prove, "graph", None))
+    if ok and prove is not None and mode in ("values", "sorted"):
+        # what passed by a wide `within` alone: by a rule of the side's answer where there is one, else said to be a window
+        left = []
+        for name, v in ((a, va), (b, vb)):
+            verdict, say = prove.within(name, v, docs[name]) if name in docs else ("", "")
+            if verdict:
+                return False, f"{name} gives {say}"
+            if verdict is None:
+                left.append(f"{name} ({say})")
+        if left:
+            return True, f"{WINDOW}: " + ", ".join(left)
     return ok, why
 
 
@@ -710,7 +741,7 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                                   "outcome": "value_vs_undefined"})
         have = [o for o in sorted(sd) if sd[o]["state"] == "values"]
         rng = functools.partial(range_of, e, size[g])
-        prove = prover(refs_dir, g, spec, size[g], sd)
+        prove = prover(refs_dir, g, spec, size[g], sd, e)
         first = len(pairs)
         for i, a in enumerate(have):
             for b in have[i + 1:]:
@@ -733,6 +764,7 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                     p["detail"] = more[:500] if ok is None else why     # words alone never let a value pass a limit
                     p["outcome"] = "bound" if not why else "differs" if ok is False else pmod.DOCUMENTED if ok else pmod.UNTESTED
                     if p["outcome"] == "differs":
+                        p["limit"] = True
                         recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]), "values", size[g], tol)
                         if recs:
                             p["outcome"] = "known"
@@ -764,6 +796,8 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                             oc, p["detail"] = pmod.UNTESTED, why[:500]
                         elif p.get("own") or ok and (A["row"]["class"] == "documented" or B["row"]["class"] == "documented"):
                             oc = "documented"
+                            if why.startswith((WORDS, WINDOW)):
+                                p["detail"] = f"{why}; {detail}"[:500]
                         elif recs:
                             oc = "known"
                             p["known"] = ";".join(sorted({f"{r['tool']}:{r['class']}:{r['group']}" for r in recs}))
@@ -772,6 +806,17 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                 pairs.append(p)
         judge_cell(spec, e, g, sd, [p for p in pairs[first:] if not p.get("own")], refs_dir, rng, prove,
                    by_hand(refs_dir, g, e, spec, sd))
+        for o in set(have) - {x for p in pairs[first:] for x in (p["a"], p["b"])}:
+            # published without a side to compare it with: the words of its block are all that can refuse it
+            r = sd[o]["row"]
+            forms = ((spec.get("oracles") or {}).get(o) or {}).get("expect")
+            if r["class"] == "documented" and not sd[o]["partial"]:
+                if forms is None:
+                    said = prove.own(o, sd[o]["values"])
+                    sd[o]["refused"], sd[o]["at_its_word"] = said or "", said is None
+                elif (e, o) in words.WITHIN:
+                    verdict, said = prove.within(o, sd[o]["values"], dmod.forms_on(forms, g))
+                    sd[o]["refused"] = said if verdict else ""
         for p in pairs[first:]:
             del p["va"], p["vb"]
         if plant is None:
@@ -790,6 +835,9 @@ def blamed(p: dict, tool_side: str) -> set[str]:
     return out
 
 
+OWN_WORDS = "its own words: "          # `against` of a unit that no pair refuses
+
+
 def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
     """(outcome, against) of side s of one (fixture, entry) from its pairs `mine`."""
     S = sd[s]
@@ -801,7 +849,7 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
         return S["state"], ""
     mine = [p for p in mine if p["outcome"] != "value_vs_undefined"]
     if not mine:
-        return "alone", ""
+        return ("differs", OWN_WORDS + S["refused"]) if S.get("refused") else ("alone", "")
     other = lambda p: p["b"] if p["a"] == s else p["a"]
     dfn = [p for p in mine if other(p) == DEFINITION]
     pool = dfn if dfn else mine
@@ -822,9 +870,10 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
     for p in vals:
         classes |= blamed(p, s)
     # a documented side whose difference from the side it is settled against is not the one its
-    # block declares (as_declared) is not a convention: it is judged as any other difference
+    # block declares (as_declared), or which breaks a proven bound (`limit`), is not a convention: it is judged as any
+    # other difference
     refused = S["row"]["class"] == "documented" and any(
-        p["outcome"] in ("differs", "known") and UNDECLARED in p["detail"] for p in vals)
+        p["outcome"] in ("differs", "known") and (UNDECLARED in p["detail"] or p.get("limit")) for p in vals)
     if S["row"]["class"] == "documented" and not refused and any(p["outcome"] == pmod.UNTESTED for p in vals):
         return pmod.UNTESTED, against
     if (S["row"]["class"] == "documented" and not refused) or "convention" in classes \
@@ -852,7 +901,7 @@ def units_of(pairs: list[dict], sides: dict, library: dict) -> list[dict]:
                 continue
             oc, against = settle_unit(s, sd, mine.get((g, e, s), []))
             out.append({"fixture": g, "entry": e, "oracle": s, "tool": t, "outcome": oc, "against": against,
-                        "waiver": sd[s]["waiver"]})
+                        "waiver": sd[s]["waiver"], "at_its_word": sd[s].get("at_its_word", False)})
     return out
 
 
@@ -924,6 +973,7 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
     declared = {(r["fixture"], r["entry"], r["oracle"]) for r in rows if r["class"] == "documented"}
     manifest = {k: s for _f, k, s in refs.load_manifest(refs_dir)}
     row = {(r["fixture"], r["entry"], r["oracle"]): r for r in rows}
+    keyed = {e for e, _t in known}
     cache: dict = {}
 
     def movable(p) -> bool:
@@ -933,9 +983,14 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
         return any(isinstance(v, (int, float)) and math.isfinite(v) for v in vals)
 
     def free(p) -> bool:
-        """A declared side without an `expect`: a declaration that has one holds the far value to it."""
-        return not any("expect" in (manifest[p["entry"]]["oracles"][x] or {}) for x in (p["a"], p["b"])
-                       if (p["fixture"], p["entry"], x) in declared)
+        """A declared side without an `expect` and without a rule for its words: either holds the far value."""
+        return not any("expect" in (manifest[p["entry"]]["oracles"][x] or {}) or (p["entry"], x) in words.OWN
+                       for x in (p["a"], p["b"]) if (p["fixture"], p["entry"], x) in declared)
+
+    def ruled(p) -> bool:
+        """The side a plant moves declares its difference in words that have a rule (runner/words.py)."""
+        return (*k, p["b"]) in declared and (p["entry"], p["b"]) in words.OWN \
+            and "expect" not in (manifest[p["entry"]]["oracles"][p["b"]] or {}) and p["entry"] not in keyed
     for p in pairs:
         k = (p["fixture"], p["entry"])
         if p["outcome"] == "bound":
@@ -948,7 +1003,9 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
         elif p["outcome"] == "agree" and declared & {(*k, p["a"]), (*k, p["b"])}:
             if "documented_far" not in pick and free(p) and movable(p):
                 pick["documented_far"] = (p, None, "documented")
-        if {"bound_far", "constant_far", "known_same", "documented_far"} <= set(pick):
+        if p["outcome"] == "agree" and "ruled_far" not in pick and ruled(p) and movable(p):
+            pick["ruled_far"] = (p, None, "differs")                    # words that have a rule excuse no value it refuses
+        if {"bound_far", "constant_far", "known_same", "documented_far", "ruled_far"} <= set(pick):
             break
     for p in agreeing:                                                  # a difference under a known key is known
         sides = (p["a"], p["b"])
@@ -1394,6 +1451,32 @@ def trace(data: Path = DATA) -> list[str]:
     return bad
 
 
+def in_words_alone(pairs: list[dict], units: list[dict]) -> dict:
+    """The documented pairs that no rule judged and the sides that stand alone in their cell and that no rule judged: how
+    many, and for each side that was taken at its word on how many networks (summary.json `in_words`)."""
+    open_ = [p for p in pairs if p["outcome"] in pmod.AS_DECLARED and WORDS in p["detail"]]
+    by = collections.defaultdict(set)
+    for p in open_:
+        for side in p["detail"].split(f"{WORDS}: ", 1)[1].split(";")[0].split(", "):
+            by[f"{p['entry']}/{side}"].add(p["fixture"])
+    alone = [u for u in units if u.get("at_its_word")]
+    for u in alone:
+        by[f"{u['entry']}/{u['oracle']}"].add(u["fixture"])
+    return {"pairs": len(open_), "alone": len(alone), "networks": {k: len(gs) for k, gs in sorted(by.items())}}
+
+
+def in_windows(pairs: list[dict]) -> dict:
+    """The documented pairs of which no more is known than that a side lies within the distance its block states, where that is more
+    than words.WIDE of the value: how many, and for each side on how many networks and the widest share (summary.json `in_windows`)."""
+    open_ = [p for p in pairs if p["outcome"] in pmod.AS_DECLARED and p["detail"].startswith(f"{WINDOW}: ")]
+    by: dict = collections.defaultdict(dict)
+    for p in open_:
+        for side, share in re.findall(r"(\w+) \(" + WINDOW + r"(?: of ([\d.]+)%| around 0)", p["detail"].split(";")[0]):
+            by[f"{p['entry']}/{side}"][p["fixture"]] = float(share) if share else None
+    return {"pairs": len(open_), "sides": {k: {"networks": len(x), "widest_percent": max((s for s in x.values() if s is not None), default=None),
+                                              "around_zero": sum(s is None for s in x.values())} for k, x in sorted(by.items())}}
+
+
 UNJUDGED_COLUMNS = ["entry", "side", "judged_on", "unjudged_on", "networks"]
 
 
@@ -1422,7 +1505,7 @@ def trace_full(states_text: str, units: list[dict], pairs: list[dict]) -> list[s
     cnt = collections.defaultdict(collections.Counter)
     for u in units:
         if u.get("measure"):
-            if u["outcome"] in ("agree", "convention", "differs") and \
+            if u["outcome"] in ("agree", "convention", "differs") and not u.get("against", "").startswith(OWN_WORDS) and \
                     (u["fixture"], u["entry"], u["oracle"]) not in have:
                 bad.append(f"{u['fixture']}/{u['entry']}/{u['oracle']}: {u['outcome']} without its judged pair")
             cnt[(u["measure"], u["tool"])][u["outcome"]] += 1
@@ -1507,7 +1590,7 @@ def assemble(pin: dict, pairs: list[dict], units: list[dict], manifest: dict, ca
                "fixtures": len(pin["fixtures"]),
                "fixtures_not_judged": sorted(set(pins.tree_fixtures(ROOT)) - set(pin["fixtures"])),
                "known_keys_sha256": kdigest, "pairs": dict(sorted(pcount.items())), "units": dict(sorted(ucount.items())),
-               "required": len(pairs), "judged": sum(1 for p in pairs if p.get("outcome")),
+               "in_words": in_words_alone(pairs, units), "in_windows": in_windows(pairs), "required": len(pairs), "judged": sum(1 for p in pairs if p.get("outcome")),
                "stale_waivers": [f"{u['fixture']}/{u['entry']}/{u['oracle']}" for u in stale],
                "canaries": canaries}
     pcols = ["fixture", "entry", "a", "b", "outcome", "abs", "rel", "known", "detail"]
@@ -1561,6 +1644,8 @@ def main(argv=None) -> int:
             (a.tables / n).write_bytes(t.encode())
     print(f"pairs {summary['pairs']}")
     print(f"units {summary['units']}")
+    print(f"inside a window {summary['in_windows']['pairs']} pairs of {len(summary['in_windows']['sides'])} sides")
+    print(f"in words alone {summary['in_words']['pairs']} pairs, {summary['in_words']['alone']} sides without another, {len(summary['in_words']['networks'])} sides")
     print("canaries " + ", ".join(f"{c['canary']} {c['outcome']}" for c in summary["canaries"]))
     for ln in unexplained_lines(tables):
         print(ln)

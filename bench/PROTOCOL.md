@@ -12,8 +12,11 @@ thread variables set by the runner (`OMP_NUM_THREADS`, `OMP_THREAD_LIMIT`, `OPEN
 `RAYON_NUM_THREADS`, `NUMBA_NUM_THREADS`: the threads offered, 0 meaning every CPU offered). A job runs
 in one thread mode: `one` (`--threads 1`) or `all` (`--threads 0`). In mode `one` the runner also holds
 every subject to one CPU (the same CPU for all, set before the command starts and inherited by its
-children), and reads the CPUs the subject's tasks may run on back after the timed rounds: a subject
-that left the CPU is flagged. A candidate
+children). A mask alone would be the subject's to lift, so a filter in the kernel (seccomp, `hold.py`) refuses every later
+change of it, to the subject and to all it starts, whatever its session; it needs no privilege and cannot be taken off (`hold: filter` in the job
+record; on a kernel without it `hold: mask`, which `published.py` refuses). Two checks stand behind it: the CPUs the subject's tasks may run on are read
+back after the timed rounds (`not-pinned`), and its CPU time may not be more than one core gives (`threads-exceed`). In both modes no program that a subject
+starts gains rights by it (no_new_privs, so no `sudo`), and a subject ends when the runner does, however that ends. A candidate
 gets a scrubbed environment (`PATH`, `HOME`, `LANG`, `TMPDIR`, the R library variables and the thread
 variables only) and runs in its own directory. Requests are JSON lines on standard input; each gets
 exactly one JSON line on standard output; standard error is the log. Lines on standard output that do
@@ -58,6 +61,23 @@ graph file whose sha256 is not the one pinned in `bench/graphs.lock`. After ever
 round the runner waits until the subject's processes use no CPU for 20 ms (at most a second; the
 longest wait of a cell is its `settle`), so that threads still spinning after a call do not run into
 the next subject's time.
+
+### One subject at a time
+
+All subjects of a graph stay alive through its rounds, but only the one that has a request may run. Before a request to another the runner stops (SIGSTOP, which no process can catch)
+every process of the one before: its group, its descendants in other groups and sessions, and those whose own parent has ended, which the kernel hands to the runner. It looks until a
+second look finds no process that is new or not stopped. Then it continues the next subject and waits until that one uses no CPU, so that a timer that ran out meanwhile is not in its time. After every timed
+request it looks at the processes it had stopped: `alone` in the record holds the number of the other subjects and the most of their processes found able to run (`awake`). Any
+is `not-alone`, which the page shows in Verdict, and the cell has no ratio. Until 28 December 2026 the others were left running. A subject that worked 10 ms in every 48 between its calls
+then slowed the tool it was compared with by a fifth and was called faster than its own code, with no flag.
+
+Being stopped costs a subject nothing that could be measured: over 150 pairs of requests in random order, on a loaded machine, the time after a stop against the time after the same wait without one was
+1.000 for NetworkX and 1.003 for igraph (medians, a search of kron12 repeated to 33 and 24 ms).
+
+Stopped subjects keep their memory. The least the machine had left after a timed request is in the record beside what it has (`machine_mb`); under a tenth is `short-of-memory`.
+The pages a timed request had to wait for from a disk are counted too (`faults`); `paged` when most requests of a cell waited for one.
+
+A subject that still uses CPU a second after an answer is `not-at-rest`: it has no ratio, because it may be doing its work off the clock.
 
 ## Messages
 
@@ -171,11 +191,18 @@ cells of 0.5 to 190 ms and within 8% in the tenth, on a loaded machine.
 | work ahead after its answer to `load`, while the clock is off | `kept-answer`: on the copy the call follows the load at once |
 | work when the digest is fetched, each time or the first time | `late-work`: held to its own digest of an answer that needed no work; under that limit, counted for `faster` and `slower` |
 | be slow until its batch is sized, then leave most of a short request out of its clock | `time-outside-clock`: at most 10% of a request of fewer than 10,000 calls |
+| lift its CPU mask, for good or inside a call | the kernel refuses; behind that `not-pinned` and `threads-exceed` |
+| do its work in a daemon, so that its own tree shows no CPU time | counted to it, ended or not, and `left-group` |
+| work while another is timed, itself, in a child, in another session or in a daemon | it is stopped; `not-alone` if not |
+| continue the others, which were stopped | `not-alone` in its own cell; they are stopped again before the next request |
+| never rest | `not-at-rest` |
 | hold memory in a child process | counted, with the group |
+| hold it in a child that ends before a sample sees it | no memory figure where what the ended children had touched (their page faults) is over twice the figure and 16 MB more (`unseen_mb`) |
+| set back the kernel's mark of its own peak | no memory figure, when a sample saw more than the mark says (`unmarked`) |
 | hold it in a process that left the group, or a daemon it starts | `left-group` |
 | call itself a wrapper, so that its own memory is left out | not believed outside `kernel_programs` |
 | free its memory before the reading | the kernel's high-water mark holds the peak of the main process |
-| take memory only after the measured call | no memory figure when the timed calls took over twice as much and 16 MB more (`rounds_mb`) |
+| take memory only after the measured call | no memory figure when the timed calls took over twice as much and 16 MB more, in any process of the group, ended ones included (`rounds_mb`) |
 
 What no check here can see:
 
@@ -185,9 +212,19 @@ What no check here can see:
 - work left to the fetch by a subject that takes as long on the blank graph on purpose, up to 5 ms and 4 us per node;
 - up to 3 ms of a request, or 5%, that a subject's own clock leaves out: at most 6% of a request of 50 ms, which most are, and 10% of any, or 0.3 us of a call that takes under 5 us;
 - a subject that works its answers out during `load`, before it answers. That is time the user waits, and it is recorded: `load` is a measure of its own, and `unseen` holds the load of every copy;
-- a daemon that ran before the job started: it cannot answer faster (above), but its memory is in no figure;
+- a process that is no descendant of the subject: a server or daemon that ran before the job started, or one that a service of the machine (a container service, a job scheduler) starts at the subject's
+  request. It is not found, so it is neither stopped nor held to a CPU, and `awake` does not count it: `alone` speaks only of the processes the runner knows. Its CPU time is in `foreign`, so it is
+  `busy-machine` above the limit of 0.25 cores, and below that nothing shows it. Its memory is in no figure. A server that the subject starts itself, in whatever session, is found, stopped with it, and flagged `left-group`;
+- other work of the machine under 0.25 cores in the mean of a cell. It falls on all subjects alike, because none of it can be theirs (but for the line above);
+- what one subject leaves behind in the hardware for the next: caches it filled, a processor it heated or slowed (frequency), and the memory it holds while stopped as far as a tenth of the machine's is left. The subject before is
+  the same in every round, except for the one that opens it; no effect was found (`data/benchmarks/method.md`, limitation 6);
+- a subject that attacks the others or the runner. It runs as the same user, so it can end their processes, change their settings (in mode `all` their CPU masks too), read and write their memory and the files of the cache, the references among them.
+  Run as root it can also move itself between the cpusets of the machine and empty the page cache. A candidate's code has to be read for this too, and a machine that judges a stranger's is best thrown away after;
+- CPU time of children that a subject has the kernel discard (SIGCHLD ignored): it is in `foreign`, not in the subject's cores. In mode `one` they are on its one CPU all the same;
+- memory in children that end between two samples, if it is taken in huge pages (one fault for 2 MB) or if the children are discarded as above; and a peak of the subject's own process between two samples if it then sets back the kernel's mark. To touch 96 MB took one
+  process 22 ms in huge pages and 46 ms in small ones (the shortest of 15, on a loaded machine), and samples are 10 ms apart, so tens of MB can be missed this way, not hundreds;
 - memory in a file system held in memory, or in the page cache and not mapped; a memory-mapped file counts as far as it is resident;
-- a peak of under 10 ms in a child process (the kernel's mark is read for the main process only);
+- a peak of under 10 ms in a child process that lives on: the marks of all processes are added up, and the figure is withheld only where that sum is over twice the figure and 16 MB more;
 - a subject written against this very check: it could keep the first graph, find from the sources how the names were changed, and rename its old answer, or correct an old census by the arcs
   exchanged. The graphs are public and so are their answers: no check here proves that an answer was worked out, and a candidate's code has to be read for it;
 - the number of components kept by a subject that gives nothing else (`the number of weak components`, a work class of its own): names do not change it, and an exchange of arcs seldom does;
@@ -210,7 +247,11 @@ so the publishable half never contains one.
 
 ## Records
 
-`rounds.py` writes one JSON line per (subject, graph, measure) with `schema: bench-cell/1`: job, mode
+`schema` names the way of measuring as well as the fields. It is `bench-cell/2` since 28 December 2026: subjects stopped while they have no request, the CPU mask fixed by the kernel, and the fields `alone`,
+`faults`, `machine_mb`, `hold`, `unseen_mb` and `unmarked`. The messages of the session protocol did not change (version 1), so a candidate needs no change. Records of two schemas are never put together:
+`verdict.py` refuses files that hold both, and `published.py` takes in a run only when it was made under the present one and nothing of an earlier one is left beside it.
+
+`rounds.py` writes one JSON line per (subject, graph, measure) with `schema: bench-cell/2`: job, mode
 (`one`, `all`), run, graph (name, n, m, sha256, whether pinned), `load` (the machine's load when the
 graph was admitted), entry, subject (name, adapter, role, version, outside_clock), status, work
 class, `samples` (the subject's seconds per call in each timed round, in round order), `outer`, `cpu`
@@ -220,10 +261,26 @@ round), threads, `cpus_allowed` (the CPUs the subject's tasks may run on, read b
 clock, thread and load checks have something to measure), the warm-up, the digest, `answers_checked` (how many answers of timed requests had their digest taken) and
 `other_digests` (those that are not the first call's to the last digit), `single` (after the rounds, the time of a
 call alone where the timed ones were batched), `rebuilt` (single calls in turn `with` what the subject names in `keeps` and `without` it), `reference` (what the graph says the digest must be), `first`, `unseen` (the calls on renamed copies: `mask`, `load`, `outer`, `seconds`, the digest and the
-`reference` numbers that differ, `fetch`, `exchanged`: the pairs of arcs exchanged), `blank` (fetches of digests that took no work), `marginal` and `marginal_own` (only for `kernel_programs`), `lone_node`, `fetch` (the shortest wall time of handing over a digest), `left_group`, `memory` and a
-note. A job line (`kind: job`) carries the labels of every replicate job planned for its group (`planned`), the commit of the code that ran (`+changes` when it differed), the environment, the mode, the CPU the subjects were held to
+`reference` numbers that differ, `fetch`, `exchanged`: the pairs of arcs exchanged), `blank` (fetches of digests that took no work), `alone`, `faults` and `machine_mb` (above), `marginal` and `marginal_own` (only for `kernel_programs`), `lone_node`, `fetch` (the shortest wall time of handing over a digest), `left_group`, `memory` and a
+note. A job line (`kind: job`) carries the labels of every replicate job planned for its group (`planned`), the commit of the code that ran (`+changes` when it differed), the environment, the mode, the CPU the subjects were held to, by what (`hold`)
 and the load limit; a `refused` line a graph that was not timed, and why. Records never carry
 verdicts: `verdict.py` derives them, and `published.py` derives every published file from the
 committed records and refuses records that lack a thread mode, load or memory, or give a verdict
 between a tool that used one core and one that used several. A tool is clean on a graph and measure only when
 every planned replicate is (`verdict.py join_replicates`).
+
+### What a full run leaves
+
+The published records are those of run 52308335562 (28 December 2026), the first full run under `bench-cell/2`. The next full run replaces every one of them, and only a full
+run can: a part of the groups would stand beside older ones and is refused. It is one job for each of the six groups (`d8`, `g12`, `g14`, `g16`, `g18`, `statnet`) and three replicates, 18 machines, each in both modes, 36 job records. It leaves in
+`results/hosted-cells.jsonl.gz`, for every tool, graph and measure of a job, one record as described above, and for every graph that was refused a line that says why. From these alone come:
+
+- times: the median of 7 calls per replicate, the ratio to the reference of the work class with its interval, and the ratio of each replicate with its processor, only where every planned replicate is clean;
+- cores used, measured, in both modes;
+- memory: the baseline and the peak above it, each as the median of the replicates with the smallest and the largest in brackets. Each replicate measures one call, on its own machine. A figure that the kernel's counts do not bear out is not given, and
+  its reason stands in its place. No ratio of memory is given;
+- the first call on a graph, beside the timed ones;
+- the A/A pairs of every job, and the band made from them;
+- the flags: a time that is not clean stays on the page with what is wrong with it, and has no ratio.
+
+A tool gets no ratio by being run: what no run can bring is listed in `README.md`.

@@ -173,7 +173,7 @@ simrank_weighted:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "the fixed point of the weighted matrix form S = c W^T S W with columns of W normalized, diagonal 1 (as simrank)"
+      call: "the fixed point of the weighted matrix form S = c W^T S W with columns of W normalized, diagonal 1 (as simrank); W holds an undirected self-loop once"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition

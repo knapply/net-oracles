@@ -237,11 +237,21 @@
   "partial": [
    {
     "entry": "assort_attribute",
-    "one_source": 2,
+    "one_source": 4,
     "of": 41
    },
    {
     "entry": "assort_attribute_subset",
+    "one_source": 4,
+    "of": 41
+   },
+   {
+    "entry": "assort_degree",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "assort_degree_pearson",
     "one_source": 2,
     "of": 41
    },
@@ -249,6 +259,11 @@
     "entry": "assort_degree_weighted",
     "one_source": 1,
     "of": 15
+   },
+   {
+    "entry": "assort_numeric",
+    "one_source": 2,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -260,6 +275,11 @@
   "waits": false,
   "open": [],
   "partial": [
+   {
+    "entry": "assortativity_degree_networkx",
+    "one_source": 2,
+    "of": 41
+   },
    {
     "entry": "assortativity_degree_weighted",
     "one_source": 1,
@@ -274,7 +294,13 @@
   "established_entries": 4,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "assortativity_nominal_networkx",
+    "one_source": 2,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -283,7 +309,13 @@
   "established_entries": 4,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "assortativity_values_networkx",
+    "one_source": 2,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -4615,7 +4647,28 @@
   "established_entries": 12,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "mixing_attribute",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "mixing_attribute_subset",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "mixing_degree",
+    "one_source": 2,
+    "of": 41
+   },
+   {
+    "entry": "mixing_degree_weighted",
+    "one_source": 1,
+    "of": 15
+   }
+  ],
   "unsettled": []
  },
  {

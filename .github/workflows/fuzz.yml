@@ -43,6 +43,10 @@ on:
       - "runner/cells.py"
       - "runner/declared.py"
       - "runner/guarded.py"
+      - "runner/run.py"             # runner/guarded.py reads it, and it the next three
+      - "runner/plan.py"
+      - "runner/portable.py"
+      - "runner/graphio.py"
       - "runner/places.py"
       - "runner/eigen_space.py"
       - "runner/equal_divisions.py"
@@ -57,7 +61,11 @@ on:
       - "runner/tool_rules.py"
       - "runner/scaled.py"
       - "runner/again.py"
+      - "runner/proven.py"
+      - "runner/perron.py"
       - "runner/in_words.py"
+      - "runner/words.py"
+      - "runner/at_least.py"
       - "runner/ranges.py"
       - "runner/references.py"
       - "harness/eigen_terms.py"     # runner/eigen_space.py reads it

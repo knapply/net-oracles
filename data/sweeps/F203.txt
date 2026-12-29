@@ -1,0 +1,3 @@
+random undirected graphs of 2 to 9 nodes: 6000
+the first node has no edge and another has a loop: 770, NaN at the nodes with a loop and nowhere else on 770
+the others: 5230, a NaN on 0

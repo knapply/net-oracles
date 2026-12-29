@@ -94,7 +94,7 @@ class RuleThatBreaks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "edges.csv").write_text("source,target\n0,1\n")
             meta = {"n": 2, "directed": False, "weighted": False}
-            with mock.patch.dict(triage.in_words.OWN, {("e", "x"): broken}), mock.patch.dict(triage.againmod.AGAIN, {"e": broken}):
+            with mock.patch.dict(triage.in_words.OWN, {("e", "x"): broken}), mock.patch.dict(triage.proven.AGAIN, {"e": broken}):
                 prove = triage.prover(Path(d), meta, {}, {}, {"x": [1.0]}, "values", "e")
                 for said in (prove.own("x"), prove.again("e", [1.0])):
                     self.assertIn(f"{triage.BROKE}ZeroDivisionError", said)
@@ -343,11 +343,11 @@ class Causes(unittest.TestCase):
         self.assertFalse(rule(causes.Case(2, [(0, 1, 1), (1, 0, 0)], False, [0, 0], [0, 1])))
 
     def test_a_pair_at_its_old_place(self):
-        from runner import again, objects
+        from runner import objects, proven
         for entry, name in (("walktrap", ""), ("walktrap_steps2", "_two_steps"), ("walktrap_membership", "_groups"), ("walktrap_cut2", "_two_groups")):
             c, rule = gave(entry, "F010"), causes.CAUSES["pair_at_its_old_place" + name]
             g = objects.Graph(c["n"], False, [(*e, 1.0)[:3] for e in c["edges"]])
-            right = next(v for v in candidates(entry, g) if again.AGAIN[entry](g, v) == "")
+            right = next(v for v in candidates(entry, g) if proven.AGAIN[entry](g, v) == "")
             self.assertTrue(rule(case(c, right)), entry)
             self.assertFalse(rule(case({**c, "values": right}, right)), entry)
             wrong = [c["values"][0] + 0.01] if len(right) == 1 else [0] * 5 + [1]

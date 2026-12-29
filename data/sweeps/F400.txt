@@ -1,0 +1,3 @@
+random connected simple graphs without weights, 6 nodes: 200; reported value other than modularity() of the groups: 0
+random connected graphs with weights 1 to 3, 6 nodes: 200; reported value other than modularity() of the groups: 198
+random connected multigraphs, 6 nodes: 200; reported value other than modularity() of the groups: 199

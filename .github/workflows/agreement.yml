@@ -32,6 +32,8 @@ on:
       - "harness/golden/.hashes"
       - "harness/golden/.hashes/*.json"
       - "harness/fixtures/*/edges.csv"    # the causes a declaration names are computed from the networks
+      - "harness/fixtures/*/meta.json"
+      - "harness/golden/*/*/*.csv"        # the tests plant wrong values among the committed ones
       - "answers/**"
       - "packs/requirements.txt"
       - ".github/workflows/agreement.yml"
@@ -54,7 +56,7 @@ defaults:
 jobs:
   agreement:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:

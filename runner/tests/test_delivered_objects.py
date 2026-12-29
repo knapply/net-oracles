@@ -473,7 +473,7 @@ class Page(unittest.TestCase):
     def test_the_examples_are_right(self):
         manifest, seen = _harness().load_manifest(), set()
         with open(os.path.join(config.REPO, "runner", "JUDGE_YOUR_LIBRARY.md")) as f:
-            rows = [ln.split("|")[1:-1] for ln in f.read().split("## 7. ")[1].splitlines() if ln.startswith("| `")]
+            rows = [ln.split("|")[1:-1] for ln in f.read().split("\n## 7. ")[1].split("\n## ")[0].splitlines() if ln.startswith("| `")]
         for names, net, answer in rows:
             edges = [tuple(map(int, e.replace("->", "-").split("-"))) for e in net.strip(" `").split()]
             lines = lines_of_json(json.loads(answer.split("`")[1]))

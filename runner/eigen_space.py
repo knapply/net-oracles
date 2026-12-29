@@ -235,6 +235,10 @@ def _space_of_parts(exact, symmetric: bool) -> Space | None:
     spectra = [np.linalg.eigvals(m[np.ix_(p, p)]) for p in parts]
     roots = [float(z.real.max()) for z in spectra]
     top = max(roots)
+    if not symmetric:
+        from runner import perron
+        if perron.solver_is_off(m) is not False:        # the solver's eigenvalues are no ground for a space here
+            return None
     tied = [i for i, r in enumerate(roots) if top - r <= NEAR * (top or 1.0)]
     if top <= 0 or len(tied) < 2:
         return None

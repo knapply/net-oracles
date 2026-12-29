@@ -328,7 +328,7 @@ class TimedAnswers(unittest.TestCase):
         w = {"reps": 10000, "answers": 0, "digest": {"sum": 1}, "others": []}
         single = rounds.after_rounds(s, w, "g/bfs", "bfs", type("A", (), {"threads": 1, "budget": 60}))["single"]
         self.assertAlmostEqual(single, 5e-5, 9)
-        self.assertIn("batch-short", V.timing_flags(cell(mode="one", inner=1.2e-7, reps=10000, single=single))[0])
+        self.assertIn("batch-short", " ".join(V.timing_flags(cell(mode="one", inner=1.2e-7, reps=10000, single=single))))
 
     def test_one_slow_trial_does_not_leave_the_batch_small(self):
         """A subject of 60 us a call whose first trial the machine held up for 50 ms: a batch of 17 calls, sized for a slow warm-up, would last 1 ms."""
@@ -511,8 +511,8 @@ class Cores(unittest.TestCase):
         c["cpu"] = [0.07 / 17] * 7
         self.assertEqual(len(said(c)), 1)
         c = cell(mode="all", inner=0.0532 / 17, reps=17, threads=1, cpu=0.06 / 17)
-        self.assertNotIn("threads-exceed", V.timing_flags(c))
-        self.assertIn("threads-exceed", V.timing_flags(cell(mode="all", inner=1.0, threads=1, cpu=1.17)))  # ergm's helper, over whole seconds
+        self.assertFalse([f for f in V.timing_flags(c) if f.startswith("threads-exceed")])
+        self.assertIn("threads-exceed (used 1.17 cores, 1 declared)", V.timing_flags(cell(mode="all", inner=1.0, threads=1, cpu=1.17)))  # ergm's helper, over whole seconds
 
         self.assertTrue(any("used more than the limit for one core" in w for w in published.protocol_problems([cell(mode="one", cpu=0.115)])))
 
@@ -528,7 +528,7 @@ class Hosted(unittest.TestCase):
         self.assertEqual(order, sorted(order))
 
     def test_a_clock_of_coarse_steps_does_not_run_fast(self):
-        c = cell("gapbs", mode="one", inner=1.0e-5, outer=0.7e-5, reps=4989)  # prints 10 us for a call of 7
+        c = cell("gapbs", mode="one", inner=1.0e-5, outer=0.7e-5, cpu=0.7e-5, reps=4989)  # prints 10 us for a call of 7
         c["subject"]["clock_resolution"] = 1e-5
         self.assertEqual([f.split(" ")[0] for f in V.timing_flags(c)], ["clock-resolution"])
         c["samples"] = [2.5e-5] * 7  # more than a step ahead

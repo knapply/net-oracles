@@ -87,10 +87,26 @@ class Audit(unittest.TestCase):
                    at("ergm", "norun"): ("x", "-", "-"), at("igraph", "density"): ("x", "7/r", "9/r"),
                    at("gt", "density"): ("x", "9/g", "-"), at("gt", "girth"): ("x", "7/g", "-"),
                    "harness/golden/gt/path5/girth.csv": ("x", "8/g", "-"), "harness/golden/ergm/VERSION": ("x", "9/r", "-")}
-        due, unsure = ga.still_due(listing, owner.__getitem__, {"a.py"})
+        due, unsure = ga.still_due(listing, owner.__getitem__, {"a.py"}, {})
         shared = {at("gt", "density"), "harness/golden/gt/path5/girth.csv"}
         self.assertEqual(due, {at("ergm", "density")} | shared)
         self.assertEqual(unsure, shared)
+
+    def test_a_run_of_some_jobs_is_the_last_one_with_those_before_it(self):
+        """A group's cells are dealt over its jobs: runs 8 (jobs 1 and 2 of 3) and 9 (job 3) are one run of the script,
+        and the planted file of run 7, which had every job, is one that no script writes any more."""
+        at = "harness/golden/igraph/{}/density.csv".format
+        listing = {at("a"): ("x", "5/base-1of3", "8/base-1of3"), at("b"): ("x", "8/base-2of3", "-"), at("c"): ("x", "7/base-3of3", "9/base-3of3"),
+                   at("old"): ("x", "7/base-1of3", "-")}
+        every = {f"base-{k}of3" for k in (1, 2, 3)}
+        some = {7: every, 8: {"base-1of3", "base-2of3", "r-3of3"}, 9: {"base-3of3"}}
+        old = lambda jobs, l=listing: {p.split("/")[3] for p in set(l) - ga.still_due(l, lambda p: ["a.py"], {"a.py"}, jobs)[0]}
+        self.assertEqual(old(some), {"old"})
+        self.assertEqual(old({**some, 9: every}), {"a", "b", "old"})        # the last run had every job
+        self.assertEqual(old({}), {"a", "b", "old"})                        # nothing is known of the runs
+        self.assertEqual(old({**some, 8: {"base-1of3"}}), set())            # job 2 was last asked in run 7
+        whole = {p: (x, *(k.replace("base-", "env-x").split("of")[0] for k in v)) for p, (x, *v) in listing.items()}
+        self.assertEqual(old(some, whole), {"a", "b", "old"})               # a group of one job
 
     def test_every_value_was_written_when_its_script_last_ran(self):
         """With every script left out, no committed value is older than its script's last run, but for the areas whose
@@ -107,7 +123,7 @@ class Audit(unittest.TestCase):
         def owners(path):
             c = path.split("/")
             return value_trail.scripts_of(c[2], c[4].split(".")[0], scripts, areas, across)
-        due, _ = ga.still_due(listing, owners, set(scripts))
+        due, _ = ga.still_due(listing, owners, set(scripts), ga.run_jobs(ga.ROOT))
         old = [p for p in listing if p.startswith("harness/golden/") and p.count("/") == 4 and p not in due
                and (p.split("/")[2], areas.get(p.split("/")[4].split(".")[0])) not in reproduce.KEPT_WITH_CANDIDATES]
         self.assertEqual(old[:5], [])
@@ -340,6 +356,25 @@ NN_ENTRIES = {
 }
 
 
+class ListedRanges(unittest.TestCase):
+    def test_the_committed_list_has_its_lines(self):
+        self.assertEqual(ga.pinned_lines(ga.load_ranges(ROOT / ga.RANGES)), [])
+
+    def test_planted_a_list_emptied_shortened_or_grown(self):
+        ranges = ga.load_ranges(ROOT / ga.RANGES)
+        for cut in ({}, dict(list(ranges.items())[:-1])):
+            self.assertIn("holds nobody", ga.pinned_lines(cut)[0])
+        self.assertIn("raise the pin", ga.pinned_lines({**ranges, "new": (0, 1, "why")})[0])
+
+    def test_a_proven_bound_that_is_gone_is_said(self):
+        from runner import verify
+        ranges, proven = ga.load_ranges(ROOT / ga.RANGES), verify.load_bounds_proven()
+        self.assertEqual(ga.pinned_lines(ranges, proven), [])
+        cut = dict(list(proven.items())[1:])
+        self.assertIn("not judged any more", ga.pinned_lines(ranges, cut)[0])
+        self.assertIn("raise the pin", ga.pinned_lines(ranges, {**proven, ("new", "x"): "why"})[0])
+
+
 class NonNumbers(unittest.TestCase):
     """golden_audit.py nonnumbers: non-numbers are written out of band (reference format 2) and only
     where the entry declares them; an in-band marker of format 1 fails unless listed as not migrated."""
@@ -510,8 +545,8 @@ class ExitStatus(unittest.TestCase):
 
     def test_ranges(self):
         for bad in ([], ["a planted value outside its range"]):
-            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: bad, beneath_problems=lambda *a: []), len(bad))
-            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: [], beneath_problems=lambda *a: bad), len(bad))
+            self.assertEqual(self.status("ranges", load_ranges=lambda p: dict.fromkeys(range(ga.RANGES_PIN)), range_problems=lambda *a: bad, beneath_problems=lambda *a: []), len(bad))
+            self.assertEqual(self.status("ranges", load_ranges=lambda p: dict.fromkeys(range(ga.RANGES_PIN)), range_problems=lambda *a: [], beneath_problems=lambda *a: bad), len(bad))
 
     def test_sized(self):
         n = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}

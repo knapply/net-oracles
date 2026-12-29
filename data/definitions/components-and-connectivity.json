@@ -2195,8 +2195,8 @@
      "definition_gives": "1 if tied (\\(K_2\\)).",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: ap_node_connectivity_any).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2273,7 +2273,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6). It differs as the manifest declares on others (complete5_dir: ap_node_connectivity_any).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }

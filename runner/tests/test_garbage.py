@@ -1,7 +1,10 @@
 """runner/garbage.py: the worst candidate, judged by the lane's own rules."""
+import contextlib
+import io
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from runner import config, garbage
 
@@ -26,7 +29,7 @@ class Garbage(unittest.TestCase):
         states = {("g", "a"): "not_judged:pinned", ("h", "a"): "not_judged:pinned", ("g", "b"): "not_judged:undefined"}
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "l.tsv")
-            for text, good in ((garbage.list_text(states), True), (garbage.list_text(states) + "a\tundefined\tg\n", False), ("a\tb\tc\n", False)):
+            for text, good in ((garbage.list_text(states, 9), True), (garbage.list_text(states, 9) + "a\tundefined\tg\n", False), ("a\tb\tc\n", False)):
                 with open(p, "w") as f:
                     f.write(text)
                 if good:
@@ -34,6 +37,20 @@ class Garbage(unittest.TestCase):
                 else:
                     self.assertRaises(SystemExit, garbage.read_list, p)
         self.assertGreater(len(garbage.read_list()), 0)
+
+    def test_the_list_says_how_many_there_are_of_how_many(self):
+        states = {("g", "a"): "not_judged:pinned", ("h", "a"): "not_judged:pinned", ("g", "b"): "not_judged:undefined"}
+        good = garbage.list_text(states, 9)
+        self.assertIn("\n# 3 of 9 cells asked: 2 pinned, 1 undefined\nmeasure\t", good)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(garbage, "LIST", os.path.join(d, "l.tsv")), \
+                mock.patch.object(garbage, "survey", return_value=(states, 9)), \
+                mock.patch.object(garbage, "read_list", lambda p=None, read=garbage.read_list: read(garbage.LIST)):
+            for text, status in ((good, 0), (good.replace("3 of 9", "3 of 8"), 1), (good.replace("2 pinned", "1 pinned"), 1)):
+                with open(garbage.LIST, "w") as f:
+                    f.write(text)
+                with contextlib.redirect_stdout(io.StringIO()) as said:
+                    self.assertEqual(garbage.main([]), status)
+                self.assertEqual("the list does not say: # 3 of 9" in said.getvalue(), bool(status))
 
     def test_it_is_no_answer(self):
         self.assertEqual(garbage.nonsense([0.0, 2.0], "values"), [7.0, 10.0])

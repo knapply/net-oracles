@@ -1120,5 +1120,630 @@
    "expected": "type 012 (one asymmetric dyad): no arc runs from 2 to 1",
    "evidence": "igraph's triad census is defined for graphs without parallel arcs, and it does not refuse one that has them."
   }
+ },
+ {
+  "id": "F010",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "Found by replaying the merge sequence and evaluating the definition at each step. The pair passed over joins a node to the group made by the merge just before. It happened on 2,559 of 13,802 random graphs of 6 to 30 nodes, and on larger graphs in 1 to 60 percent of the merges. It decides the answer on small known networks as well: on the karate club (four steps) every one of 40 random ways of breaking exact ties by the published rule gives 0.419790, and on the Southern Women network the best level has 0.315301 against 0.320098. The modularity of the best level can come out higher or lower than with the published rule: 0.21138759 against 0.21065583 on a random graph of 2,000 nodes. The cause is not known: the tool was run as a black box."
+  }
+ },
+ {
+  "id": "F012",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "On 595 random weighted networks of 3 to 8 nodes keyplayer's M-reach closeness with binary = FALSE equals the mean of 1/d times the smallest tie value to 1e-9; its weighted fragmentation index is shifted by the same factor. The factor keeps the scores in [0, 1]. It is the division by the largest 1/d of the paper (An and Liu 2016, eq. 7), taken over the whole network and not over the nodes left. The tool was used as a black box."
+  }
+ },
+ {
+  "id": "F016",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "On a triangle one of the ninth to thirteenth runs on the main thread of a fresh JVM does not return within 6 s; from pooled threads 2 of 100 runs did not return within 3 s.",
+   "evidence": "0 of 100 on a single edge, two edges, or two nodes without edges."
+  }
+ },
+ {
+  "id": "F017",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "One rule gives the scores on about 180 random graphs of up to 60 nodes, to 1e-9: a node's rank goes to each distinct neighbour but itself in shares of 1 / its degree, and that degree counts loops and every parallel edge. The iteration also ends at the first step in which no score grows, so where all fall it ends after one step. Run as a black box; the same in version 0.11.4."
+  }
+ },
+ {
+  "id": "F030",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "NetworkX's source was read (BSD): the matrix updates walk the group as a set in one loop and as an intersection of sets in the loop inside it, and the two can iterate in different orders: when labels collide in Python's hash table (3 and 11), and for string labels from one process to the next. On 9,930 of 119,317 random graphs of 4 to 6 nodes labelled by integers below 24 the value of a group of three is wrong; on graphs labelled 0 to n - 1 none of 18,000 was."
+  }
+ },
+ {
+  "id": "F039",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The census classifies a pair of nodes by whether a tie runs each way, so parallel ties are outside its definition; the input is not refused. Only the triads that hold the two ends and a node joined to neither are concerned, so in one network the same doubled arc counts as asymmetric in some triads and as mutual in others; all other counts are those of the network without its parallel ties, and an arc each way is mutual however often each is given. That rule gives the census of 2,000 random networks of 3 to 9 nodes, directed and undirected, without an exception. Of an undirected graph the page says \"An undirected graph results a warning, and undefined results\"; the warning says \"All connections will be treated as mutual\", which holds without parallel ties. simplify() before the call gives the right census. Versions 1.6.0 and 2.1.4 and python-igraph 1.0.0 do the same."
+  }
+ },
+ {
+  "id": "F045",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "exactly half the standard value on 16 undirected fixtures with n >= 3 (raw betweenness agrees)"
+  }
+ },
+ {
+  "id": "F046",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "ratio 2 on 6 directed fixtures with n >= 3 (undirected agrees); 0/0 = NaN below 3 nodes"
+  }
+ },
+ {
+  "id": "F056",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "values differ from the undirected-neighbourhood value on 5 directed fixtures"
+  }
+ },
+ {
+  "id": "F063",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "NetworKit iterates x <- alpha A^T (x + 1) + beta from x = 0, so it ends at the solution of x = alpha A^T x + beta + alpha s with s the in-strengths. That formula equals its scores to 4e-16 on 400 random graphs. The ratio of two scores changes with beta (1.478 for beta 0.1), which Katz's cannot. The documentation names alpha a damping and beta a constant added to each node and gives no equation, so the comparison is with Katz (1953) and the form every other tool computes. The scores were up to 42 percent off on real networks. Regular graphs hide it: there both vectors are constant."
+  }
+ },
+ {
+  "id": "F076",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "Twice the standard betweenness on 112 of 114 random graphs; on the other two the result had another length than the number of nodes. Bridging was exactly half on the four graphs worked out. Effective size agrees with Burt's formula on 300 random simple graphs. The difference in constraint is a defect: F243."
+  }
+ },
+ {
+  "id": "F082",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The value is k - t / k for k out-neighbors with t directed ties among them. With parallel ties, z_j of them to contact j, it is k - sum_j z_j^2 d_j / (sum_q z_q max_q z_q), d_j the contacts that j has a tie to: a contact is weighed by the tie to it twice, where Burt's marginal strength is that of the tie between the two contacts. The formula gives all 1628 recorded values, self-loops and parallel edges included. The efficiency divides the same value by the node's total degree, in and out."
+  }
+ },
+ {
+  "id": "F084",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "7 directed fixtures differ; 20 others agree"
+  }
+ },
+ {
+  "id": "F092",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The definition with only the events of time 1 removed gives the tool's values exactly on all 27 event streams that were compared. Run as a black box."
+  }
+ },
+ {
+  "id": "F093",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "With events in simultaneous pairs, remstimate(method = \"MLE\") on inertia, reciprocity and otp returns coefficients that are a stationary point of the likelihood whose time point m contributes sum over its events of eta_e - log sum over the risk set of exp(eta): largest gradient component 0.014 or less on the 15 fixtures where it converges (hosted run 48789087007; manifest entry rem_fit_ties), for example 1.185, 0.778, 1.616 on complete6 where the definition gives -0.488, -0.892, -0.012."
+  }
+ },
+ {
+  "id": "F094",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The distances are right and only the path counts are wrong. An evaluation in exact arithmetic and NetworkX agree with each other on every weighted network compared. sna 2.7.2 and 2.8 give the same. The tool was run as a black box. One rule gives all its counts and loads on every network tried (11,298 rows of counts and the loads of 1,431 weighted networks, sna 2.7.2): the nodes wait in a list sorted by distance, and a node whose distance falls while it is first in the list, with others behind it, is not taken out, so that its arcs are gone through a second time and every shortest path through it counts twice."
+  }
+ },
+ {
+  "id": "F095",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The function subtracts 1/(n - 2) from every node, the endpoint correction of the measure over all pairs, in which every node ends 2(n - 1) of the ordered pairs. With subsets a node ends only the pairs of its own sources and targets, so the correction is too large and pushes values below 0. The definition with this one change gives NetworkX's values on 15 connected networks."
+  }
+ },
+ {
+  "id": "F097",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "In the default mode each edge is tested by finding shortest paths one after another in a copy of the whole input graph, with no length limit, so k plays no part and edges already removed still carry paths. That reading gives NetworkX's result on all 27 networks compared; the definition differs on 17 of them."
+  }
+ },
+ {
+  "id": "F098",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "On 18 undirected networks the value is exactly half that mean. A coefficient fitted with the term is twice what it would be for the documented statistic; fits and simulations by ergm are consistent with each other. Run as a black box."
+  }
+ },
+ {
+  "id": "F099",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "100 t / (k2 - 2 t) over the ties inside each level (t triangles, k2 two-paths) equals ergm's value exactly on 14 of 19 undirected networks and within 4.5e-8 relative on the other five: the digits of single precision."
+  }
+ },
+ {
+  "id": "F102",
+  "until": "2026-12-28",
+  "was": {
+   "affected_if": "you use resistance_distance: about 1 dense graph in 40 of 12 nodes is off by up to 1 percent, which graph depends on the CPU; with edge resistances and self-loops of small resistance about every second small graph is off, by up to 5 percent",
+   "evidence": "NetworkX calls numpy.linalg.pinv(L, hermitian=True) with the default cutoff of 1e-15 times the largest eigenvalue (1.2e-14 here). The zero eigenvalue comes out as -1.42e-14, outside the cutoff, so it is inverted and adds about -6e12 to every entry; the resistances cancel that only to about 1e-3. The size of the stray eigenvalue follows the BLAS kernel, so on another CPU the same graph may come out right. Of 2,000 random connected graphs 51 were off by more than 1e-6, the worst by 1.8e-3. A self-loop changes no resistance, but its conductance is added to the degree of its node and taken off again, and what that rounds is left in the eigenvalue 0: two nodes joined by one resistance of 2.35864, with three loops at one and one of 0.00577436 at the other, get 2.375. Of 2,000 random connected networks of 2 to 8 nodes with resistances from 0.01 to 100 none was off by more than 1e-6; with three loops of 1e-5 to 1 added 985 were, the worst by 5.4e-2 of its largest distance."
+  }
+ },
+ {
+  "id": "F103",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The documentation says: \"For weighted graphs the edge weights must be greater than zero. Zero edge weights can produce an infinite number of equal length paths between pairs of nodes\". With a zero-length edge each of its ends is recorded as the predecessor of the other at a tied distance, and the accumulation passes the source's own share back over the edge. A self-loop of weight 0 does the same within one node: the search meets it when the node is settled, at that same distance, so the node becomes its own predecessor and its count of paths doubles. The result is not halved on an undirected network of at most two nodes, where NetworkX takes it to be 0 (_rescale in betweenness.py). Followed step by step this gives NetworkX's own numbers on 5,376 random networks of 1 to 4 nodes with weights 0, 1 and 3, for the nodes and for the edges (whose result is halved from two nodes on). betweenness_centrality_subset and group_betweenness_centrality count such a self-loop as well (1 and 4 at node 1 of the two); load_centrality gives 0 there."
+  }
+ },
+ {
+  "id": "F108",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The rule, found from its output: the search never tries the largest degree, nor the second largest where the third largest occurs once. Among the cut-offs left igraph's own distances give its choice on 2,500 of 2,500 random degree lists. Its distance at a fixed cut-off is also not always the definition's: it takes the gap between the two distribution functions just below each observed degree and not the one at it (0.124 for 0.171 on the degrees of the southern women network from 8 on). Run as a black box."
+  }
+ },
+ {
+  "id": "F110",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "It is not the documented stop where all signs agree: the signs of the two nodes differ. The rule is one of size: with every community of two nodes left whole, Newman's method gives igraph's modularity on all 1,491 random networks of 2 to 10 nodes where both have a value, and the method itself on 1,271. Larger graphs meet it rarely (2 of 881 random connected graphs of 8 to 60 nodes), at a loss of 1e-8 to 6e-3 of modularity. python-igraph 1.0.0 gives the same partitions. Run as a black box."
+  }
+ },
+ {
+  "id": "F113",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "Such a matrix has no positive eigenvalue, so eigenvector centrality is not defined there, and igraph warns; the program silences the warning. What remains is that igraph treats two graphs with the same weighted matrix differently: it looks for a cycle among the arcs whatever their weights, and applies its rule for acyclic graphs only where there is none. Over the 4110 loopless directed graphs of two and three nodes with weights 0, 1 and 2, the two answers differ on the 635 where only an arc of weight 0 closes a cycle."
+  }
+ },
+ {
+  "id": "F114",
+  "until": "2026-12-28",
+  "was": {
+   "affected_if": "you use minimum_ or maximum_spanning_arborescence: about 1 small random digraph in 1,000 that has one raises",
+   "evidence": "NetworkX's source was read (BSD): both functions shift the weights (w - 2 min + max + 1 for the maximum, 2 max - min + 1 - w for the minimum), take the heaviest branching, and raise unless it is an arborescence. The shift keeps every weight positive but does not make a spanning branching outweigh every branching with fewer arcs. In the first graph the branching 0 -> 3 -> 1 ties with the arborescence at 9, and the search ends on the branching. Over 16,201 random digraphs of three to five nodes with weights 1 to 3 that have a spanning arborescence (exhaustive search), the minimum raised on 13 and the maximum on 12."
+  }
+ },
+ {
+  "id": "F115",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "NetworkX's source was read (BSD): the branch-and-bound (Puzis, Elovici and Dolev 2007) updates the path-betweenness matrix after each added member with three corrections under one guard; two of them need path counts in the other direction, which are the same only when the graph is undirected. From the second member on, corrections are skipped and the next member's contribution is overstated. With a guard for each term the search returns the exhaustive maximum on 160 random strongly connected digraphs of five to eight nodes; the unchanged code is wrong in 225 of 320 searches there. Undirected graphs are not affected."
+  }
+ },
+ {
+  "id": "F116",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "NetworkX computes exp(A) from the eigendecomposition of the whole matrix, and the eigenvectors of a disconnected graph are mixed between components to rounding, so an entry that is 0 comes out as rounding of the size of eps exp(lambda_max): at most 0.23 times that over 60 random graphs of 20 to 700 nodes. That is what double precision holds of exp(A). scipy's expm of the whole matrix leaves the entry exactly 0. Between two nodes of a small component the rounding enters squared, times exp(lambda_max) = 3e34: 377.1 is what a length of 1.1e-16 of the leading eigenvector on the isolated node gives, and the elements between that node and the large component show the same length."
+  }
+ },
+ {
+  "id": "F119",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "In 3,000 random digraphs of 2 to 6 nodes VF2++ missed isomorphisms on 9 of the 1,556 with a self-loop and on none without; undirected graphs are not affected. It may lose some or all: on 10 nodes with three self-loops it finds one of the two isomorphisms to a renumbered copy, where trying every map and nauty give two, or both, by the order in which the edges are added (one in 222 of 400 random orders), and on a real network with 64 self-loops it finds none. NetworkX's source was read (BSD): when a node with a loop is popped while backtracking (isomorphism/vf2pp.py, _restore_Tinout_Di) it is its own successor and ends up in two sets that should be disjoint, T1_tilde and T1_in, and the look-ahead then rejects a valid pair. Discarding it from the first set finds both automorphisms here and agrees with DiGraphMatcher on 3,000 random digraphs."
+  }
+ },
+ {
+  "id": "F120",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "In 97 of 400 calls with the default solver node 0, the only authority with two links, gets a score near 0, and the largest score is noise of the size 1e-17 brought to unit length. On an ontology graph the default solver is wrong in 85 of 300 calls."
+  }
+ },
+ {
+  "id": "F125",
+  "until": "2026-12-28",
+  "was": {
+   "fixed_in": "the program prints minimized: False, and so did every one of 1,885 random undirected graphs with a negative edge that the source reaches, where 4.1 said True on 183 of 382; graph-tool 4.2 to 4.5 were not run, so the repair may be older"
+  }
+ },
+ {
+  "id": "F126",
+  "until": "2026-12-28",
+  "was": {
+   "fixed_in": "the program counts 2 paths, and all counts from one node were exact on 2,000 random weighted graphs, where 4.1 was wrong on 41 of 400; graph-tool 4.2 to 4.5 were not run, so the repair may be older"
+  }
+ },
+ {
+  "id": "F128",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "On 4,000 random graphs of up to 6 nodes the number of isomorphisms to a renumbered copy is wrong on 605, every one an undirected graph with a self-loop, and graph-tool gives 0 on each. Run as a black box."
+  }
+ },
+ {
+  "id": "F131",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "NetworkX's source was read (BSD): the weight is looked up in the dictionary from edge key to edge data, not in an edge's data, so the default of 1 is used. The rule gives NetworkX's values on all 12 weighted networks with parallel edges it was tried on."
+  }
+ },
+ {
+  "id": "F138",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "On the 37 fixtures, against the exact fixed points (linear solves and eigenvectors with a certified error below 1e-13): pagerank at tol = 1e-6 is up to 1.6e-4 off on one element (bea_use71, 71 nodes); eigenvector_centrality at tol = 1e-6 up to 2.3e-5 (gnp_und_sparse); katz_centrality at tol = 1e-6 up to 1.2e-7 normalized and 1.6e-6 not normalized (weighted_und); hits at tol = 1e-8 up to 1.6e-9 (go_slim). On the barbell graph of two 20-cliques and a 20-node path the PageRank vector is 2.8e-4 from the exact one in the 1-norm, where n tol = 6e-5"
+  }
+ },
+ {
+  "id": "F140",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The sum in double precision is what is cut, not the exact distance: 0.7 + 0.6 + 0.7 is 1.9999999999999998 in doubles, so NetworKit returns 1 where the diameter is 2. A Dijkstra search in doubles from each source, its largest distance cut to a whole number, gives NetworKit's value on 1,501 random weighted graphs of 2 to 7 nodes. The documentation gives float as the type of the result."
+  }
+ },
+ {
+  "id": "F161",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "against the definition of concor (such a correlation taken as 0, nodes with a constant profile set apart): different blocks on multi_loops_dir and real_small_glottolog_chibchan at depth 1 and on those two, real_small_borders_europe and real_small_go_slim at depth 2; the same blocks on the 27 and 24 other fixtures where concorR has an answer",
+   "evidence": "What CONCOR does with a correlation of 0/0 is a choice, and this catalogue makes one for itself. concorR's rule, written out in harness/oracles/positions_definition_oracle.py (concor_missing) from its outputs alone, gives concorR's blocks on every fixture where it has an answer (concor_missing, concor_missing_depth2: 29 and 28 fixtures), so the rule accounts for every difference"
+  }
+ },
+ {
+  "id": "F162",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "out = (I - A A' / (2n - 2)^2)^-1 (I + A / (2n - 2)) 1, the solution of out = 1 + A in / (2n - 2), in = 1 + A' out / (2n - 2); it differs from eq. 3 applied to the directed matrix, (I - A / (2n - 2))^-1 1, on 12 of the 16 directed fixtures of pn_centrality and 11 of 16 of pn_centrality_signed and pn_centrality_signed_in",
+   "evidence": "signnet is MIT licensed and its code was read (R/centrality_indices.R, pn_index: the two matrix expressions for mode in and out). The coupled system written in exact fractions (harness/oracles/signed_definition_oracle.py, system coupled; entries pn_centrality_coupled, pn_centrality_signed_coupled, pn_centrality_signed_in_coupled) gives signnet's values on all 16 directed fixtures of each entry. On an undirected graph A is symmetric and both systems have the same solution. Which system a directed PN centrality should be is a question about Everett and Borgatti (2014), which signnet's documentation cites for it; the harness's pn_centrality keeps eq. 3 on the directed matrix and records signnet's as a convention"
+  }
+ },
+ {
+  "id": "F170",
+  "until": "2026-12-28",
+  "was": {
+   "affected_if": "you use GroupCloseness or TopCloseness: the first node can be one that is not the most central (43 of 9,000 graphs)",
+   "evidence": "The source was read (MIT licence, release 11.2.2; 11.3 behaves so when run). GroupCloseness takes its first node from TopCloseness. There the search from a node stops when a lower bound of its distance sum is greater than or equal to the least sum found so far, and returns the bound; every node whose returned value is at most that sum is then accepted. A node whose bound equals the least sum is so taken for a tie, and of tied nodes the smallest id is returned. A strict comparison would do away with it; TopCloseness with sec_heu = True uses no such cut and returns node 3."
+  }
+ },
+ {
+  "id": "F172",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The documentation gives 3 x triangles / triplets; what else it says of multigraphs is not recorded. Whatever counts as a triangle there, nodes without edges are in none. The tool's values are 3 T over the sum of d (d - 1) / 2; T counts a triangle once per choice of its parallel edges, but where its node of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. That formula gives the tool's value on 13,697 of 14,000 random pseudographs of up to 45 nodes. The same in version 1.5.3. The second part was seen in 1.5.2 alone. A triangle among 9 nodes had 1 in 200 of 200 graphs made with the vertex objects, and 1, 2 or 0 (139, 38 and 23 times) in 200 made with new Integer objects of the same numbers; the first kind gave the same value in every run. Of the other values that the driver asks JGraphT for, none changed on 78 networks with the kind of object but by the last digit of a sum of matched weights. Run as a black box."
+  }
+ },
+ {
+  "id": "F173",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "PowerIterationFailedConvergence at any number of iterations. It fails on 37 of 37 networks with such a node, and on none of the 93 without."
+  }
+ },
+ {
+  "id": "F174",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "Two loops at one node are parallel edges, and the documentation of addEdge says: \"Multi-edges are not supported and will NOT be handled consistently by the graph data structure.\" addEdge(0, 0, checkMultiEdge=True) refuses the second loop. The same sentence covers parallel edges in the Laplacian centrality (F231). One loop at a node is supported, and there the value is Newman's modularity. NetworKit takes a node's volume as its weighted degree, where every loop counts once, plus the weight of its first loop; that gives its value on 600 random graphs of 1 to 7 nodes to 1e-12."
+  }
+ },
+ {
+  "id": "F202",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "A node whose arcs weigh 0 in total divides 0 by 0, where one without arcs is handled, so the heads of its arcs get NaN and every other node the score of the first step. Exactly so on 6,000 random graphs of 2 to 9 nodes with weights 0, 1 and 2. The same in version 1.5.3. Run as a black box."
+  }
+ },
+ {
+  "id": "F203",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "On 6,000 random graphs of 2 to 9 nodes with weights 0, 1 and 2: where the first node of an undirected graph has no edge of positive weight, every node with a loop gets NaN and the others the scores of the first step; on no other graph but those of F202 is there a NaN. Directed graphs are not affected. The same in version 1.5.3. Run as a black box."
+  }
+ },
+ {
+  "id": "F206",
+  "until": "2026-12-28",
+  "was": {
+   "affected_if": "you use simple_cycles on a directed graph: about 1 percent of small graphs lose cycles"
+  }
+ },
+ {
+  "id": "F221",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "IndexError on a food web in which every arc into some node weighs 0; on another, where the arcs of positive weight leave five nodes unreached from the basal node, levels of the order of -1e16 without an error. Of 373 random weighted digraphs with some weights 0, 118 raised IndexError."
+  }
+ },
+ {
+  "id": "F232",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The same on two nodes and one edge, the triangle, the path of three nodes and the star of 8 nodes, in igraph 2.3.4 and 1.6.0; python-igraph 1.0.0 gives one group on each. On 250 random graphs the largest value of $modularity is right on every one but two with tied mergers, and membership() is lower on 24."
+  }
+ },
+ {
+  "id": "F233",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The documented formula divides the squared volume of a group by 4 m^2, which fits undirected graphs, where the volumes add up to 2 m. On a directed graph NetworKit takes out-degrees for the volumes, which add up to m, and does not refuse the graph. The formula with out-degrees gives its value on 400 random directed graphs with loops, parallel edges and weights to 1e-12 (reading modularity_as_networkit)."
+  }
+ },
+ {
+  "id": "F237",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "Of 400 calls on the cycle of 60 nodes 381 give 2, 1.989, 1.989 as the three largest eigenvalues and 19 give 2, 1.989, 1.956. scipy.sparse.linalg.eigsh alone on the same matrix does the same (20 of 400 calls). On the complete network of 40 nodes with loops at two of them, 30 of 30 calls give 39.0512, -0.0512, -1 and leave out the simple eigenvalue 0; eigsh on the same matrix does so too, and finds all three when 2 is added to the diagonal."
+  }
+ },
+ {
+  "id": "F243",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "influenceR takes p_jq, the share of j's ties that go to q, for p_qj. With that exchange the formula gives its value on 114 of 114 random simple graphs of 3 to 9 nodes; Burt's differs on 46 of them, by up to 12 percent. The two agree where q and j have the same degree. Run as a black box."
+  }
+ },
+ {
+  "id": "F245",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The weights are divided by the largest weight off the diagonal, which an empty matrix does not have. On 144 random weighted digraphs of 2 to 7 nodes the 8 errors were the 8 graphs whose arcs are loops alone."
+  }
+ },
+ {
+  "id": "F251",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "On the five-node graph of the program, communities {0}, {1} and {2, 3, 4} at CPM resolution 0.25, though joining 0 to {2, 3, 4} raises the quality by 0.25. 33 of 200 seeds do this.",
+   "evidence": "The source was read (BSD, _merge_node_subset): a node is merged only when its connection to the rest of its community and the gain are above 0, where the paper's refinement takes 0 or more, and the function returns that refined partition rather than the moved one. In the example node 0 has 1 edge to the rest and the bound is 0.25 * 1 * 4 = 1, so it is left alone; with 0 allowed none of the 200 seeds leaves such a pair. Not part of the defect: the function makes one iteration and has no argument for another, where python-igraph can iterate until nothing changes, so its quality is lower on average (by up to 0.03 on 18 networks)."
+  }
+ },
+ {
+  "id": "F260",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "A node counts as an upper bound of itself. The values lubness returns follow the opposite rule, the upper bound that reaches every other one: its counts equal that rule on all 5,660 directed networks that were run, and on 341 they differ from the documented one. On a sparse random digraph sna gives 0.126 where the documented rule gives 0.994. Networks in which every node reaches every other are not affected. Run as a black box."
+  }
+ },
+ {
+  "id": "F261",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "[2, 4, 3, 5] on an undirected graph of 8 nodes and 12 edges: after nodes 2, 4 and 3 every voting ability that still counts is 0, and node 5 is elected on 1.1e-16 votes. On random directed graphs of 4 to 12 nodes with mean out-degree 3 half of the lists hold such nodes."
+  }
+ },
+ {
+  "id": "F290",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "On 3,000 random digraphs of four to eight nodes with k = 2, every one of the 1,087 whose weakly connected components are all strongly connected got an answer, and 1,912 of the other 1,913 raised KeyError, with the exact and with the greedy search."
+  }
+ },
+ {
+  "id": "F340",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "On the digraph with the one arc 4 -> 0, S = {0, 2, 4} and T = {1, 4}, the cut is 2. normalized_cut_size, conductance, edge_expansion and mixing_expansion, which divide the cut, are twice as large too. Of 34 networks of the corpus 13 differ from the count (S the even nodes, T the nodes v with v % 3 = 1; complete5_dir: 10 arcs, NetworkX 13).",
+   "evidence": "NetworkX's source was read (BSD): on a digraph cut_size adds edge_boundary(S, T) and edge_boundary(T, S), and edge_boundary takes the arcs out of the first set that have one end in each set in either order, so an arc out of a node of both sets is in both lists. The documentation opens with a cut as a partition of the nodes, where the two sets share no node and the count is right; the function takes sets that overlap without a word. With an arc from a node of both sets into S or T counted twice the values are NetworkX's on 1,815 random graphs."
+  }
+ },
+ {
+  "id": "F350",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "With four arcs from node 1 to node 0 and one back, it removes the one arc back. With a self-loop at node 1 added it removes the loop and the four arcs, 5 of 6 edges, and keeps the one. On random directed graphs of 2 to 5 nodes and up to 8 edges with a loop it removes more than half of the other arcs on 1139 of 19,063 with parallel arcs and 7 of 46,114 without; on 221,219 without a loop, never."
+  }
+ },
+ {
+  "id": "F351",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "ValueError: min() iterable argument is empty, from the default method (preflow_push), on five nodes and five arcs with capacities 0.2, 0.1, 0.3, 0.2 and 0.1; with the capacities ten times as large, whole numbers, it answers. The order in which the arcs are added matters. On larger networks also IndexError: list index out of range. maximum_flow_value and minimum_cut answer on all of them, and so do the other methods. It showed on 13 of about 27,700 directed ones of 5 to 30 nodes with fractional capacities, on none of 27,800 undirected ones and on none with whole numbers. No smaller case was found: 609,000 random directed networks of 4 nodes and 108,000 of 5 nodes with 3 or 4 arcs, capacities in tenths, all answer.",
+   "evidence": "The cause, in the source (BSD, flow/preflowpush.py): a node's excess is a running sum of the flows pushed in and out. Node 3 takes 0.2 and 0.1 and gives both back in the second phase, which returns to the source what cannot reach the sink; in floating point 1.1e-16 of excess is left, while every residual arc of the node is at its capacity (0 of 0). In exact arithmetic a node with excess has an arc with room. discharge stops only at an excess equal to 0, so it relabels the node to one more than the lowest neighbour with room, and there is none: min() of nothing. Where a neighbour has room the residue wanders and the heights rise past the list of 2n levels: the IndexError. The first phase met no such node, so maximum_flow_value and minimum_cut, which stop after it, answer. On generated networks it ends 32 of about 122,600 calls with real capacities and 20 of 61,600 with capacities over twelve orders of magnitude, and none with others."
+  }
+ },
+ {
+  "id": "F352",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "The cycle through 0, 1, 2 and 3 with the edge 1 - 3 doubled inside it is returned as chordless; with 0 - 2 doubled, the same network under other numbers, it is not. The four nodes carry 6 edges in both. On 15,000 random multigraphs of 4 to 14 nodes, 28 came back with such cycles; nothing else was wrong with the lists.",
+   "evidence": "NetworkX 3.7 is BSD: algorithms/cycles.py chordless_cycles removes the parallel edges from the graph F it walks and keeps them in a copy B, where the search looks for chords. But the search from a node v starts with two neighbours u and w of v, and whether u and w are joined is asked of F (F.has_edge(w, u)), and in a digraph of the whole graph only for the arc from u to w. A pair of parallel edges u - w (from w to u in a digraph) is therefore missed, and every later chord is seen. A search of our own with that one rule left out gives NetworkX's list on all but 5 of the 15,000 graphs, and on those 5, of 12 and 13 nodes, a list by another order of the starting nodes."
+  }
+ },
+ {
+  "id": "F360",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "The coefficient of three arcs out of one node depends on the values at their ends: NaN for 0, 1, 2, inf for 0, 2, 4 and -inf for 0, 2, 3. Over every star of 2 to 5 arcs out of one node with whole values 0 to 4, not all ends equal: NaN on 17,630, inf on 571, -inf on 1,199."
+  }
+ },
+ {
+  "id": "F361",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "The coefficient of three arcs out of one node depends on the value of that node and on those at the ends: NaN, 0, 2.4e-8 or -inf. Over every star of 2 to 5 arcs out of one node of value 0.1 to 0.9, with whole values 0 to 4 at the ends, not all equal: NaN on 1,241, 0 on 481, another number up to 9.4e-8 on 214, inf on 38 and -inf on 60. With the whole value 3 at the node: NaN on all 226.",
+   "evidence": "igraph was run as a black box. Its output is given to the last bit, on 20,000 random lists of end values, by five running sums over the m arcs in double precision and (S_xy - S_x S_y / m) / (sqrt(S_xx - S_x^2 / m) sqrt(S_yy - S_y^2 / m)). With whole values the sums are exact and the quotient is 0 / 0; with others each difference is a rounding error, and so is their quotient. It shows on strengths, which are seldom whole numbers: on 417 of 3,000 random weighted graphs made so that the arcs often start or end at one strength. No correlation is infinite, and a 0 passes for the absence of any."
+  }
+ },
+ {
+  "id": "F362",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "Of 12 calls on one graph 7 gave centralities of both signs, the smallest below -0.01, and 5 the right vector. On a cycle of 180 nodes with two loops and two doubled arcs every one of eight calls gave the vector of the eigenvalue 1.02997 + 0.09470i, the fourth pair, where the leading one is 1.04386."
+  }
+ },
+ {
+  "id": "F363",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "The loops at 0 and at 1, of degree 2 each, become the one edge 0 - 1: nodes 0 and 1 have degree 1 and the graph one edge in place of two. Of 1,200 random graphs of 4 to 8 nodes and at most 10 edges, loops among them, 41 came back from ten swaps with fewer edges."
+  }
+ },
+ {
+  "id": "F370",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The tolerance is documented: the page of these functions prints the default FloatTraits::epsilon() of -0.005 and says that it \"controls the 'tolerance' of the algorithm\", that with a larger one \"there is a risk to skip a global optima\", and that \"the best option is to leave this parameter unchanged\" (documentation of Boost 1.85 to 1.91). So this is a limitation. What a user should know is that the tolerance is absolute: costs should be scaled so that 0.005 is small beside them, or another FloatTraits passed. In boost/graph/howard_cycle_ratio.hpp (Boost Software License) the arc chosen at a node changes only where that improves the node's distance by more than epsilon, so the mean lies at most 0.005 from the right one. On 2,970 random digraphs with whole costs from -3 to 7 and 5 to 64 nodes no value was off. That a graph with a cycle can be reported as one without is F201."
+  }
+ },
+ {
+  "id": "F372",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The documentation defines the center as the nodes of least eccentricity and says that \"eccentricities that differ by a relative amount of at most 10^-12 are considered equal\"; these differ by 1e-9 and more. gt.eccentricity has a documented parameter epsilon, a relative error of 1e-8 unless given, and with the default it returns 1e9 + 8 for node 5; center and periphery take no such parameter and do not mention the error, and the nodes returned are the least and the largest of those values. With epsilon = 0 the eccentricities are exact on 3,000 random weighted networks. Which nodes come out depends on the number of threads: with four the center is given as node 4 and the periphery is right. On an 8-node cycle with weights from 6.5e-5 to 7.4e5 the periphery comes out as node 2, where nodes 1 and 5 lie farthest apart. Run as a black box; the documentation was read."
+  }
+ },
+ {
+  "id": "F380",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The source was read (MIT, networkit/cpp/centrality/EstimateBetweenness.cpp, release 11.3 and the master branch of December 2026): the sources are drawn by `for (count i = 0; i <= nSamples; ++i)`, which is nSamples + 1 draws, and the sum is scaled by 2 n / nSamples. The weighting itself is right. The bias does not go away with more runs, only with a larger k: on a road-like graph of 256 nodes with k = 16 the mean total of 6,000 runs is 1.062 times the exact one."
+  }
+ },
+ {
+  "id": "F391",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The whole partition's modularity is added up anew for every pair and compared with > and no margin, so the order of the terms decides whether an equal value is larger. Followed merge by merge in whole fractions on 4,000 random networks of 5 to 9 nodes, the function made a merge of gain 0 on 93, and never one that lowers the modularity. The gain of a merge needs no such sum: it is a difference of two products of whole numbers."
+  }
+ },
+ {
+  "id": "F400",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "In igraph 1.6.0 the reported value differs from modularity.igraph() on 195 of 196 random graphs of 6 nodes with weights 1 to 3 and on 238 of 244 random multigraphs, and on none of 279 simple graphs without weights. It is no other scaling: on two triangles joined by an edge it is 0.3571 with every weight 1 and 0.0807 with every weight 10. The partition itself is not in question. Run as a black box."
+  }
+ },
+ {
+  "id": "F402",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "On a random directed graph of 2,000 nodes 9 of 300 calls with 4 threads were more than 0.01 off in the sum over the nodes, the worst 0.04, and the same call gives different scores from one time to the next. On the graph of one arc 0 -> 1 a call returned 0.5, 0.5 for 0.350877, 0.649123."
+  }
+ },
+ {
+  "id": "F404",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The capacities 0.25 and 0.5, which are exact in double precision, give the flow. Of 400 random directed networks of 3 to 14 nodes with capacities 0.1 to 0.7, 18 ended the process. Run as a black box.",
+   "fixed_in": "every process of the program returned, and none of 2,000 random networks of the same kind ended the process; graph-tool 4.2 to 4.5 were not run, so the repair may be older"
+  }
+ },
+ {
+  "id": "F405",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The flow stops a rounding short of the largest, so a way from the source to the sink stays open and the search for the side of the source reaches the sink. Seen on 4 of 9,500 random directed networks of 4 to 8 nodes. Run as a black box.",
+   "fixed_in": "the program prints the right side, and the cut was one on each of 9,500 random networks of the same kind; graph-tool 4.2 to 4.5 were not run, so the repair may be older"
+  }
+ },
+ {
+  "id": "F420",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "On 31 directed networks (15 of the committed ones and 16 random graphs of up to 12 nodes) the sums of the change statistics equal those counted in the symmetrized network less every pair tied both ways, and on the 13 of them where that differs from the change of summary() they differ from it. The statistic itself is right on all. simulate() adds up the same changes: in 2000 networks simulated from the network above, the statistic it reports differs from summary() of the network in more than half. Run as a black box."
+  }
+ },
+ {
+  "id": "F433",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "On 26 of 35 small and real networks with contacts at whole times the latest departures read from the backward search differ from the definition (karate: 62 of its pairs), and on random networks of 3 and 4 nodes with 2 to 4 contacts they differ only where two contacts share a time: with all times different none differed. The forward search is right on all of them, and so is the latest departure taken from it with the time read backwards, which is what the harness compares. Run as a black box."
+  }
+ },
+ {
+  "id": "F451",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The documentation asks for weights that are \"non-negative\", so 0 is covered, and defines the value by \"the number of shortest paths\". boost/graph/betweenness_centrality.hpp and dijkstra_shortest_paths.hpp were read (Boost Software License): the search gives an edge to the count only while its far end is not settled. Of two nodes joined by an edge of length 0 the one settled first never hears of the paths that reach it by the other, and which one that is depends on the heap. The count worked out from that rule equals Boost's own to the last digit on 61 networks with lengths of 0, up to 166 nodes."
+  }
+ },
+ {
+  "id": "F453",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "The value of Optimiser().refine_consider_comms is 4, RAND_NEIGH_COMM, and the partitions of 200 seeds are those of that setting.",
+   "evidence": "Run as a black box; the documentation was read in the package. Both settings improve the quality until nothing changes; it is the value or the documentation that is wrong. The setting is why leidenalg and igraph differ in how many groups they return: on a network of 1,266 nodes (CPM, resolution 0.1) leidenalg gives 273.6 in the mean of 60 seeds, 266.2 with ALL_NEIGH_COMMS, igraph 265.5 and, with a beta of 100, 274.3."
+  }
+ },
+ {
+  "id": "F456",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "On a directed ring of 13 nodes with the weights 1e6, 1e5, ..., 1e-6 node 6 has 0.7036; in 1,000 calls it got values from -0.60 to 0.96. The largest error at a node was between 0.0075 and 1.40, half of the calls were off by 0.40 or more, and 57% had a value below 0. On 7 nodes with the weights 1e6, 1e4, ..., 1e-6 nodes 3 and 4 both have 0.7071; node 3 got 0.64 to 0.78, and 45% of the calls were off by more than 0.01. No call gave a warning. NetworkX's other function, eigenvector_centrality, is right on both networks: on 7 nodes within 3e-5 at its default tolerance; on 13 its default of 100 steps is too few, which it says (PowerIterationFailedConvergence), and with max_iter=1000 it is within 9e-5. With a tolerance of 1e-12 both are within 1e-10."
+  }
+ },
+ {
+  "id": "F459",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "For CPM the announced gain is 2 (k - 1) too small for a node with k > 1 self-loops, whatever else it is tied to, and right for k = 0 and 1: so on each of 2,817 moves in 400 random graphs of 2 to 7 nodes. On this network RBER and RBConfiguration are off by the same amount, ModularityVertexPartition by that over 2 m (with the right sign), and Surprise and Significance differ from quality() there too. One self-loop of the summed weight gives the right gain and the right partition. Run as a black box."
+  }
+ },
+ {
+  "id": "F460",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "On three paths of 30 nodes the second and third eigenvalue of the normalized Laplacian (1 less the eigenvalues that Spectral gives for the random walk) come out as 0 and 0 in some calls and 0 and 0.005862 in others. On a random network of 63 nodes in three parts they are 0.12584 and 0.13481 in every call. Of 4,745 random networks of 20 to 60 nodes in three parts 2,263 lost one copy or two; of 2,114 networks below 20 nodes none did."
+  }
+ },
+ {
+  "id": "F461",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "The loops at 0 and 3 become one edge 0 - 3: both nodes go from degree 3 to 2, and the graph has four edges in place of five. In 4,000 random multigraphs of 2 to 15 nodes, read as simple graphs with their loops, half of them given more loops, 20 tries lost an edge or more in 255 of the 2,834 that are connected and have four nodes. On random trees of 4 to 13 nodes with a loop at most nodes, 67 of 6,000 calls stopped with the error that an edge is not in the graph.",
+   "evidence": "NetworkX 3.7 is BSD: algorithms/swap.py connected_double_edge_swap leaves out u = x, v = y, an edge u - x and an edge v - y, but not u - x and v - y being the same pair, which happens where u = v and x = y. add_edge then adds one edge twice. Where the swap is taken back later, remove_edge is called twice for that edge and raises. The same slip as F363 in double_edge_swap, in code of its own. Our own run of the documented steps with the same draws gives the same graph contract on all 10,000 graphs, the errors included."
+  }
+ },
+ {
+  "id": "F470",
+  "until": "2026-12-28",
+  "was": {
+   "observed": "On five nodes and seven arcs, strongly connected, 0 at every node in every call. On eight nodes and ten arcs the right vector in 10 of 400 calls, and in the others a vector with 0 at five nodes and 1 at a node whose score is 0.307, beside the value 0.5856, the real part of a complex eigenvalue. The error is as large as it can be: on the scale from 0 to 1, up to 1 at a node. No call gives a warning or an error, and the ARPACK information returned says that it converged (info 0, nconv 1).",
+   "evidence": "No smaller network without loops and parallel arcs shows it: of the strongly connected ones whose leading eigenvalue no other shares in size, all 1,498 of three and four nodes and all 480 of five nodes with six arcs are right, and 240 of the 5,460 of five nodes with seven arcs get 0 at every node. Among the largest strong components of random networks of 10 to 200 nodes it met 13 of 438 with 1.5 arcs a node, 4 of 676 with two and none of 719 with three (only those whose next eigenvalue is at least 5% smaller were counted). The documentation offers a check for networks without cycles, \"whether the eigenvalue is very close to zero\": it finds the vectors of zeros, whose value is 0, and not the others. The start of the iteration is drawn from R's random numbers, so set.seed makes a call repeat its answer, right or wrong. F104 is the case where all eigenvalues share one size, which an iteration cannot separate; here nothing is shared. Version 2.1.4 gives the same on both networks; 1.6.0 and python-igraph 1.0.0 are right on them, so in R it came in between 1.6.0 and 2.1.4. The cause is not known: the tool was run as a black box."
+  }
+ },
+ {
+  "id": "F471",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "What it writes is (2 e - (sum of k)^2 / 2m) / 2m summed over the groups, with the loops in the number of ties m but neither in the ties e within a group nor in the degrees k; it is that number for every level on all 5,346 networks of up to four nodes with at most two loops a node and no parallel edges. On 4,405 of them the level chosen has a lower modularity than another level of the same run. On Zachary's karate club with a loop at every node it returns 3 groups and writes 0.367; their modularity is 0.459, and 6 groups of the same run have 0.513. Of 500 random networks of 30 nodes, 60 edges and 6 loops, 167 got a level that is not the best, by up to 0.060. The level can be chosen again from the merges with cut_at() and modularity(). Networks without loops are not concerned. Versions 1.6.0 and 2.1.4 and python-igraph 1.0.0 write the same numbers."
+  }
+ },
+ {
+  "id": "F472",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "Every merge on the 997 networks of up to four nodes with at most one loop a node was compared with exact arithmetic: with loops of two ties 996 runs take a pair of smallest delta sigma at every step, with loops of one tie 954; the last one passes over a pair as in F010. The loop that the method itself adds to every node counts once, with the mean weight of the node's ties. Parallel edges add up: on 4,090 networks of up to four nodes with up to three edges a pair all but 21 runs are the published method's, and those 21 pass over a pair that holds the group just made (F010). Whichever way a loop is counted in the walk, the modularity written beside the merges is another matter (F471)."
+  }
+ },
+ {
+  "id": "F473",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The formula of the page, 1 / (c_ii + (T - 2 R) / n) with n the number of all nodes, gives the tool's scores to 2.3e-16 on three networks of 20 to 80 nodes with 1 to 5 isolates; with n the nodes that have a tie the largest difference at a node is 0.019 to 0.087. With more than one component that has ties the matrix is singular (F041). Scores of networks with different numbers of isolates cannot be compared; leaving the isolates out before the call gives the scores of the rest alone."
+  }
+ },
+ {
+  "id": "F476",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "On 400 random digraphs of 3 to 6 nodes with weights from -2 to 2 and one unit to send, 18 of the 254 with a cycle of negative cost gave no answer in 0.1 s, and all of the 146 without one ended. A generated network of 58 nodes and 480 edges did not end in 180 s. Without a capacity an edge takes infinite flow, and the documentation says of whole numbers alone that the method ends."
+  }
+ },
+ {
+  "id": "F477",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The wrong answer is a definite one: with e the eigenvector it is the z at right angles to e that solves (B - 2) z = e, B the matrix of arcs into each node, with its negative values set to 0 and its largest to 1. Of 200 calls on a network of 10 nodes 48 gave that vector, and of 4,000 on one of 4 nodes 286, to 5e-15; the others were right. Weighted or not, the same. The documentation says: \"Eigenvector centrality is meaningful only for connected graphs. Graphs that are not connected should be decomposed into connected components, and the eigenvector centrality calculated for each separately.\" It does not say what connected means for a directed graph; the page of the R interface to the same library does, \"meaningful only for (strongly) connected graphs\" (2.3.4), and the graph of the program is connected but not strongly. So this is a limitation: the input is one that the documentation does not vouch for. Neither page says that the vector returned may solve no equation, and the eigenvalue beside it is right, so nothing in the answer tells the two apart. The call may warn of values near 0, on right answers as well. Run as a black box; the start of the iteration is random."
+  }
+ },
+ {
+  "id": "F478",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "The function goes through the pairs s, t of common neighbours once, in the order of a Python set, and asks whether t is among the neighbours of s and whether the two share one. In a directed graph the arc b -> a is seen from b only, and a self-loop puts a node among its own neighbours, so the answer depends on which of the two comes first. Of 200 random directed graphs of 5 to 10 nodes 141 changed under one renaming. On 200 undirected graphs without self-loops every value was that of the definition. The documentation asks for \"a NetworkX graph\", refers to the paper and does not mention directed graphs, which the paper does not cover: a limitation."
+  }
+ },
+ {
+  "id": "F480",
+  "until": "2026-12-28",
+  "was": {
+   "evidence": "Run as a black box; the gains are whole numbers here (modularity times the square of twice the number of edges), so no tie and no rounding is behind it: 14 is taken where 16 is there. Of 400 random graphs of 70 nodes and 150 edges 149 had such a merger, 602 in all, and of 40,000 of 10 nodes and 14 edges 20 had one. Of 27 on 10 nodes the partition returned had a lower modularity on 5 than 60 runs of the best mergers, ties broken at random. R igraph 2.3.4 returns the same modularity as python-igraph on a graph of 68 nodes and 156 edges where 9 of the 66 mergers are not the best."
+  }
  }
 ]

@@ -1,0 +1,4 @@
+directed, without a self-loop: 688 random graphs of up to 6 nodes, a wrong number on 0, no isomorphism found on 0
+directed, with a self-loop: 1312 random graphs of up to 6 nodes, a wrong number on 0, no isomorphism found on 0
+undirected, without a self-loop: 655 random graphs of up to 6 nodes, a wrong number on 0, no isomorphism found on 0
+undirected, with a self-loop: 1345 random graphs of up to 6 nodes, a wrong number on 1345, no isomorphism found on 1345

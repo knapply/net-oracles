@@ -1,0 +1,4 @@
+3 nodes: 13 networks, a wrong vector on 0, 0 at every node on 0
+4 nodes: 1485 networks, a wrong vector on 0, 0 at every node on 0
+5 nodes, 6 arcs: 480 networks, a wrong vector on 0, 0 at every node on 0
+5 nodes, 7 arcs: 5460 networks, a wrong vector on 240, 0 at every node on 240

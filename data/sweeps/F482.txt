@@ -1,0 +1,6 @@
+error model, 10 nodes: 300 networks; past an end with a lower log-likelihood than one inside: 1; past an end with a higher one: 57; inside, below the highest there: 1; the highest inside: 241; no fit: 0; warnings: 0; another log-likelihood than the formula's: 0
+error model, 20 nodes: 300 networks; past an end with a lower log-likelihood than one inside: 2; past an end with a higher one: 6; inside, below the highest there: 0; the highest inside: 292; no fit: 0; warnings: 0; another log-likelihood than the formula's: 0
+error model, both sizes: 600 networks; past an end with a lower log-likelihood than one inside: 3
+lag model, 10 nodes: 300 networks; past an end with a lower log-likelihood than one inside: 0; past an end with a higher one: 1; inside, below the highest there: 0; the highest inside: 299; no fit: 0; warnings: 0; another log-likelihood than the formula's: 0
+lag model, 20 nodes: 300 networks; past an end with a lower log-likelihood than one inside: 0; past an end with a higher one: 0; inside, below the highest there: 0; the highest inside: 300; no fit: 0; warnings: 0; another log-likelihood than the formula's: 0
+lag model, both sizes: 600 networks; past an end with a lower log-likelihood than one inside: 0

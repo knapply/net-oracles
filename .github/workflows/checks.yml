@@ -127,6 +127,9 @@ jobs:
       - name: Every defect of data/findings.json carries a runnable reproduction, recorded for the locked version
         if: ${{ !cancelled() }}
         run: python scripts/reproductions.py check
+      - name: Every count over many graphs that a finding quotes is printed by a sweep of data/sweeps
+        if: ${{ !cancelled() }}
+        run: python scripts/sweeps.py check
       - name: No form takes every value, a limit is not "undefined", no tool is the reference where the definition gives none, and the table of excused cells is current (plants in scripts/tests/test_excuses.py)
         if: ${{ !cancelled() }}
         run: python scripts/excuses.py check
@@ -279,6 +282,9 @@ jobs:
         env:
           LOOSENING_BASE: ${{ github.ref == 'refs/heads/main' && github.event.before || '' }}
         run: python scripts/loosening.py check
+      - name: Every mistake of scripts/mistakes.py still changes what it names (that a check sees each is run weekly; plants in scripts/tests/test_mistakes.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/mistakes.py check
 
   answer-bounds:
     runs-on: ubuntu-24.04

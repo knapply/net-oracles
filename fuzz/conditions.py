@@ -374,7 +374,7 @@ SAID = [(re.compile(p), so) for p, so in (
     (r"^more than (\d+) edges", lambda g, m: len(g.edges) > int(m[1])),
     (r"^no edges: there is no neighbour to average over$",         # of a subset's entry: the even nodes, whichever end of an edge they are
      lambda g, m: not any(a % 2 == 0 or not g.directed and b % 2 == 0 for a, b in g.edges) or not any(b % 2 == 0 or not g.directed and a % 2 == 0 for a, b in g.edges)),
-    (r"^(?:the graph has )?(?:no edges?\b(?!: there is no neighbour to average over$)|no ties?\b(?!,? or))", lambda g, m: not any(w for *_ab, w in g.ties)),
+    (r"^(?:the graph has )?(?:no edges?\b(?!: there is no neighbour to average over$)|no ties?\b(?!,| or\b))", lambda g, m: not any(w for *_ab, w in g.ties)),
     (r"^a negative (?:weight|length)\b", lambda g, m: _negative_somewhere(g)),
     (r"^a (?:strength|capacity) below 0\b", lambda g, m: _negative_somewhere(g)),
     (r"^a cycle of negative length\b", lambda g, m: negative_closed_walk(g) or negative_closed_walk(g, True)),

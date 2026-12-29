@@ -70,7 +70,13 @@ def reasons(script: Path, call_of: str = "unit.Declined") -> set[str]:
     unit.Refused after `refused: `."""
     text = script.read_text(encoding="utf-8")
     if script.suffix == ".R":
-        return set(re.findall(r'\bdecline\((?:paste\()?\s*"([^"]+)"', text))
+        out = set(re.findall(r'\bdecline\((?:paste\()?\s*"([^"]+)"', text))
+        for name in set(re.findall(r"\bdecline\(([A-Z][A-Z_0-9]*)\)", text)):       # a sentence kept under a name
+            found = re.findall(rf'^{name} <- "([^"]+)"$', text, re.M)
+            if len(found) != 1:
+                raise AssertionError(f"{script.name}: decline({name}): a reason this test cannot read")
+            out |= set(found)
+        return out
     tree, out = ast.parse(text), set()
     names = assigned(tree)
     for call in ast.walk(tree):
@@ -204,6 +210,15 @@ class Reasons(unittest.TestCase):
             self.assertEqual(problems([s], []), [])
             s.write_text(s.read_text() + "r = spectral_radius(2)\n")
             self.assertEqual(len(problems([s], [])), 1)
+
+    def test_a_sentence_that_a_script_of_r_keeps_under_a_name_is_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Path(tmp) / "r_plant.R"
+            s.write_text('NO_FIT <- "no maximum"\nf <- function(x) if (x) decline(NO_FIT) else decline("no nodes")\n')
+            self.assertEqual(reasons(s), {"no maximum", "no nodes"})
+            s.write_text(s.read_text().replace("NO_FIT <- ", "NO_FITS <- "))
+            with self.assertRaises(AssertionError):
+                reasons(s)
 
     def test_every_reason_of_the_lane_has_its_line(self):
         scripts = [s for s in sorted(ORACLES.iterdir()) if s.suffix in (".py", ".R") and run.selected(s)]

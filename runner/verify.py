@@ -91,7 +91,8 @@ its author's word alone, load_declared), and the failing outcomes (drift, unpinn
 unexplained, stale_reason among them).
 
 What a run says of itself (verdict_line): the rows that agreed with the established answer (checked by
-value: AGREED), those that agree in part (IN_PART: partial, match_constant, waived_match, bounded), those
+value: AGREED), those that agree in part (IN_PART: partial, match_constant, bounded), those that repeat the value of
+a tool where the manifest documents that it departs (repeats: waived_match, which is no agreement with anything established), those
 that differ as the manifest documents (documented_fit: held to the established value of the cell), those that differ by the candidate's own tested
 declaration,those unverified by its author's word, and those not judged, each with its number. A run in which no
 row failed is not called a pass, and its gate exits 3, past a limit of not_a_pass, which no file of a
@@ -145,6 +146,8 @@ from runner import candidate as candmod, cells, config, declared as declmod, dec
 from runner import lineage as linmod  # noqa: E402
 from runner import readings as readmod  # noqa: E402
 from runner import renamed  # noqa: E402
+from runner import proven, words  # noqa: E402
+from runner import emit as emitmod  # noqa: E402
 from runner import scaled  # noqa: E402
 from runner.schema import Outcome, Status
 
@@ -2120,10 +2123,41 @@ def own_fit(meta, ours, ref, tol):
                                                      "its reading takes in answers without testing them", None)
 
 
+IN_WINDOW = "differs by no more than declared"       # that of one of which no more is known: the distance is wide (runner/words.py WIDE)
 AS_DECLARED = "differs as declared"                # the detail of a documented row that was tested
 BY_DIRECTION = "within the declared direction"     # a one-sided form alone: every value on its side passes
 HAS_PROPERTY = "has the declared property"         # a necessary condition of a right answer, no more
 NOT_READ = "untested, value held by its pin"       # no form read the candidate's value
+IN_WORDS = "documented in words alone"
+
+
+def words_fit(meta, v):
+    """What the rule of a block that states its difference in words (runner/words.py) says of an answer: "", what
+    is wrong with it, or None: no rule, or not decided."""
+    key = (meta.get("entry"), meta.get("oracle"))
+    if key not in words.OWN or meta.get("graph") is None or meta.get("expect") or meta.get("mode") == "distribution":
+        return None
+    rows = emitmod.unflatten(v) if list(v[:1]) == [-math.inf] else list(v)
+    return words.told(*key, meta["graph"], rows, {"differs_on": [meta.get("fixture")] if meta.get("waiver") == "cell" else []},
+                         meta.get("fixture"))
+
+
+def by_words(meta, ours, ref):
+    """documented_fit of a block that states no form, on a row whose cell has no established value. The rule is of the tool's own
+    answer, and a candidate can be right by the definition instead: it is refused where the rule refuses it, and the
+    second computation of the definition (runner/again.py) does not find it right or stop before it can tell."""
+    why = words_fit(meta, ours)
+    if why is None:
+        return None, f"{IN_WORDS}, and no rule judges this answer; value held by its pin"
+    if not why:
+        return None, f"{AS_DECLARED}: an answer that the words of the block allow"
+    again_ = proven.AGAIN.get(meta["entry"])
+    if again_ is not None:
+        said = again_(meta["graph"], ours)
+        if not said:
+            return None, f"{IN_WORDS}, value held by its pin: not what the words of the block say ({why}), and " + (
+                "right by the definition" if said == "" else "the definition is not decided here")
+    return False, f"fits neither the reference nor the words of its declared difference: {why}"
 
 
 def documented_fit(meta, ours, ref, tol):
@@ -2145,11 +2179,15 @@ def documented_fit(meta, ours, ref, tol):
     test = lambda forms: declmod.holds_for_row(forms, ref, ours, tol, named, mode, meta.get("graph"), meta.get("params"), rng)
     fits, why = test(expect) if expect and plain else (None, "the block states no form" if not expect else "a bound, a "
                                                        "partial table, a summary or a constant within the tolerance")
+    if known is not None and not expect and plain:
+        said = words_fit(meta, ref)                 # the tool's answer: the candidate's is the established one
+        if said is not None:
+            fits, why = said == "", said and f"the tool's own value is not what its words say ({said})"
     if known is not None:
         return (None, f"{AS_DECLARED}: the candidate has the established value ({known[1]})" + (f"; {why}" if why else "")
                 if fits else f"{NOT_READ}: the established value ({known[1]}), and the tool's difference is not shown: {why}")
     if not expect:
-        return None, ""
+        return by_words(meta, ours, ref) if plain else (None, "")
     check = declmod.property_of(expect)
     if check and plain and meta.get("graph") is not None:
         ok, why = declmod.has_property(check, meta["graph"], meta.get("params"), ours)
@@ -2163,7 +2201,11 @@ def documented_fit(meta, ours, ref, tol):
         if mode in declmod.GROUPS:
             tests += [f for f in expect if set(f) & set(declmod.ONE_SIDED)]
         if tests and test(tests)[0]:
-            return None, f"{AS_DECLARED}: {why}"
+            asked = words.width(tests, ref) > words.WIDE and mode in ("values", "sorted")
+            verdict, said = words.within(meta.get("entry"), meta.get("oracle"), meta.get("graph"), list(ours), tests) if asked else ("", "")
+            if verdict:
+                return False, f"lies {words.WINDOW} ({say}) and is no answer of the method: {said}"
+            return None, f"{AS_DECLARED if verdict == '' else IN_WINDOW}: {said or why}"
         tests += declmod.bounding(expect, ref, rng)
         if tests and test(tests)[0]:
             return None, f"{BY_DIRECTION}: {why}"
@@ -2253,7 +2295,7 @@ def settle(meta, ours, ref, tol, pin, reason):
                 if meta["waiver"] == "cell":
                     # a differs_on / pending_on cell of the pinned net-oracles manifest that matched when
                     # it was pinned: reported for the manifest's owner, held by its pin meanwhile
-                    return Outcome.match, "the manifest waives this cell, but it matches (pinned)", "waived_match"
+                    return Outcome.match, "the manifest documents that the tool departs here, and the candidate repeats its value (pinned)", "waived_match"
                 if rel == "vacuous" or special in ("ge", "le", "partial"):
                     return Outcome.match, "", "vacuous" if rel == "vacuous" else (
                         "partial" if special == "partial" else bound_class(meta, ref))
@@ -2419,7 +2461,7 @@ def object_checks(b, meta, ours):
     elif how == "NotDecided":
         out = {"undecided": f"the runner's check cannot decide this answer ({name}): {got}"}
     elif how == guarded.STOPPED:
-        out = {"undecided": f"the runner's check was stopped on this answer ({name}): {got}"}
+        out = {"undecided": f"the runner's check was stopped at its limit on this answer ({name}): {got}"}
     elif how == "TooLarge":
         out = {"refused": f"refused: {got} ({name})"}
     elif how == "ObjectError":
@@ -2451,7 +2493,7 @@ def first_look(meta, ours, ref, tol, reason):
         detail = "published entries match; the unpublished ones have no pin"
     held = (schema.classify(out) != "pass" or (out == Outcome.match and cls != "vacuous") or meta.get("waiver") == "file"
             or (cls == "documented" and (any(
-                x in detail for x in (AS_DECLARED, BY_DIRECTION, HAS_PROPERTY)) or meta.get("established"))))
+                x in detail for x in (AS_DECLARED, IN_WINDOW, BY_DIRECTION, HAS_PROPERTY)) or meta.get("established"))))
     if held:
         return out, detail, cls
     return Outcome.not_judged, "no value to hold this row to, and no pin (python3 -m runner verify --pin)", UNPINNED
@@ -2516,7 +2558,8 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             m["established"] = None if m["waiver"] == "file" or m.get("one_source") else established(
                 sides.get((m["fixture"], m["entry"]), ()), ours, records, blobs)
             m["only_bounds"] = all(s["special"] in ("ge", "le") for s, _j in sides.get((m["fixture"], m["entry"]), ()))
-            if declmod.reads_network(m.get("own_reading") or m.get("expect")):
+            if declmod.reads_network(m.get("own_reading") or m.get("expect")) or not m.get("own_reading") and not m.get("expect") \
+                    and m["waiver"] != "file" and (m["entry"], m["oracle"]) in words.OWN:
                 m["graph"] = graph_of(b, m["fixture"])
         key = (m["fixture"], m["entry"], m["oracle"])
         pin = (overlay or {}).get(m["pin_id"], pins.get(m["pin_id"]))
@@ -2536,6 +2579,8 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             r.detail = estimate_says(m["estimate"])
         elif r.info["class"] == COARSE:
             r.detail = m["coarse"]
+        elif r.info["class"] == OWN_TESTED:
+            r.detail += own_note(b, m)
         if m.get("one_source") and not r.id.startswith("canary-"):
             not_established(r, m)
         if needs_pin(m, ours, ref):
@@ -2548,6 +2593,19 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
     for sides in hits_sides.values():
         if set(sides) == {"hubs", "authorities"}:
             hits_pair(sides["hubs"], sides["authorities"])
+
+
+def own_note(b, m):
+    """What the manifest says of the tools that a tested reading of the candidate names, on this network: why they
+    differ, or how they stop (readings.tool_note)."""
+    if not hasattr(b, "blocks_of"):
+        b.blocks_of = {k: s.get("oracles") or {} for _a, k, s in b.manifest}
+    out = []
+    for name in declmod.same_as(m.get("own_reading")):
+        if name in b.blocks_of.get(m["entry"], {}):
+            said = readmod.tool_note(b.blocks_of[m["entry"]][name], b.meta.get(f"{m['fixture']}/{m['entry']}/{name}"), m["fixture"])
+            out += [f"; the manifest of {name}: {said}"] if said else []
+    return "".join(out)
 
 
 def by_one_source(m) -> bool:
@@ -3162,14 +3220,18 @@ def _row_items(verdict, plan, records, blobs, b):
 #   coarse       it equals a reference that is coarser than the entry asks: rounded, or an iterate stopped early
 #   in_part      it agrees with what the row holds, and the row does not hold the value: the published
 #                entries of a partial table, a reference that is one constant everywhere (match_constant),
-#                an interval proven on both sides (bounded), a waived cell that matches (waived_match)
+#                an interval proven on both sides (bounded)
+#   repeats      it equals the value of a tool in a cell where the manifest documents that the tool departs from the
+#                established answer, by a convention or a defect (waived_match): it agrees with that tool alone
 #   valid_only   the candidate's object has the property asked of it, and that proves nothing: an object that takes no
 #                work has it too, and no optimum or bound tells them apart here (runner/standing.py)
 #   manifest     it differs as the manifest documents for the reference's tool (`tested`: the candidate
 #                has the established value, or stands in the declared relation to the tool's; `direction`:
-#                it lies on the declared side; `property`: it has the property the block names, which a
+#                it lies on the declared side; `window`: it lies within the distance that the block states, which is more than a
+#                thousandth of the value, and no rule tells whether it is an answer of the method; `property`: it has the property the block names, which a
 #                right answer must have and a wrong one can; `untested`: the block's `expect` reads the tool alone, or
-#                names an output that is missing; `pinned`: the block has no `expect`)
+#                names an output that is missing; `pinned`: the block states its difference in words alone, and no rule of
+#                runner/words.py judged the answer)
 #   own_tested   it differs by the candidate's own declaration, whose reading held and is a convention
 #                the manifest knows for the measure (listed_reading)
 #   own_untested it differs, and only the author's word says why; or its reading holds and is no
@@ -3184,9 +3246,10 @@ def _row_items(verdict, plan, records, blobs, b):
 #   overlay      a row of the candidate's own overlay.yaml: its author chose the tool's output it reads, so whatever it
 #                agrees with, it is no agreement with an established answer, holds no cell and is in no share
 AGREED = ("match", OBJECT_CHECKED, SUBSPACE_CHECKED)
-IN_PART = (MATCH_CONSTANT, "partial", "waived_match", BOUNDED)
+IN_PART = (MATCH_CONSTANT, "partial", BOUNDED)
+REPEATS = "waived_match"
 OWN_DRAWS, TOOL_DRAWS, NO_EXACT = "own_draws", "tool_draws", "no_exact_side"
-GROUPS = ("agreed", "estimate", "coarse", "in_part", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined",
+GROUPS = ("agreed", "estimate", "coarse", "in_part", "repeats", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined",
           "overlay")
 
 
@@ -3201,6 +3264,8 @@ def _row_group(cls, meta, detail):
         return "agreed", cls
     if cls in IN_PART:
         return "in_part", cls
+    if cls == REPEATS:
+        return "repeats", cls
     if cls in (VALID_ONLY, UNDECIDED):
         return cls, cls
     if cls == WITHIN_SAMPLING:
@@ -3216,7 +3281,7 @@ def _row_group(cls, meta, detail):
         return "own_untested", cls
     if cls == "documented" and meta.get("decl") == "differs":
         # a direction alone (ge, le) admits every value on its side: no hold on the cell
-        return "manifest", next((w for w, said in (("tested", AS_DECLARED), ("direction", BY_DIRECTION), ("property", HAS_PROPERTY),
+        return "manifest", next((w for w, said in (("tested", AS_DECLARED), ("window", IN_WINDOW), ("direction", BY_DIRECTION), ("property", HAS_PROPERTY),
                                                    ("untested", NOT_READ)) if said in detail), "pinned")
     if cls == "documented":
         return "not_judged", "pending"
@@ -3244,7 +3309,7 @@ def verdict_groups(verdict, b):
 # says. A cell that no row holds to a value is not judged, whatever its rows' outcomes, and the first
 # reason of NOT_JUDGED_ORDER that one of its rows gives is the cell's.
 CELL_HELD = ("value", "reading", "bounded", "no_value")
-NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, ONE_SOURCE_DIFFERS, "pinned", "untested", "property", "direction", "pending", ONE_SOURCE,
+NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, ONE_SOURCE_DIFFERS, "pinned", "untested", "window", "property", "direction", "pending", ONE_SOURCE,
                     CANNOT_TELL, CANNOT_FAIL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
                     "waived_match", "partial", MATCH_CONSTANT, "vacuous", SIZE_LIMITED)
 
@@ -3409,8 +3474,8 @@ def estimate_parts(n):
 
 
 def verdict_line(word, ok, groups, cells=None):
-    """The verdict of a run in one line. A run that fails says so. A run whose every row passes says
-    what the rows are: "passes" stands without a qualification only beside the numbers of the rows
+    """The verdict of a run in one line. A run that fails says so, and how many of its other rows agreed
+    and how many nothing judged. A run whose every row passes says what the rows are: "passes" stands without a qualification only beside the numbers of the rows
     that did not agree with an established answer, and a run that leans on its author (not_a_pass) is
     not called a pass at all."""
     n = {g: sum(groups[g].values()) for g in groups}
@@ -3420,7 +3485,9 @@ def verdict_line(word, ok, groups, cells=None):
         if n.get(CHECK_FAILED):
             why.append(f"the runner's own check broke on {n[CHECK_FAILED]} rows, an error of the runner that says nothing "
                        "of the candidate")
-        return f"{word} fails" + (": " + "; ".join(why) if why else "")
+        return (f"{word} fails" + (": " + "; ".join(why) if why else "") + f"; of the rows that did not fail {n.get('agreed', 0)} agreed "
+                f"with the established answer and {n.get('not_judged', 0)} were not judged"
+                + (f" ({parts('not_judged')})" if n.get("not_judged") else ""))
     leans = not_a_pass(groups)
     head = f"{word} does not pass: no row failed, and " + "; ".join(leans) + ";" if leans else f"{word} passes with"
     tested = groups["manifest"].get("tested", 0)
@@ -3428,9 +3495,11 @@ def verdict_line(word, ok, groups, cells=None):
             f"of an estimate, which holds no value" + (f" ({estimate_parts(groups['estimate'])})" if n.get("estimate") else "")
             + f", {n.get('coarse', 0)} equal a reference that is rounded or coarser than the measure asks, {n['in_part']} agree in "
             f"part" + (f" ({parts('in_part')})" if n["in_part"] else "")
-            + f", {n.get('valid_only', 0)} valid only (an object with the property asked for, which an object that takes "
+            + f", {n.get('repeats', 0)} repeat a tool's value where the manifest documents that it departs, which agrees with nothing "
+            f"established, {n.get('valid_only', 0)} valid only (an object with the property asked for, which an object that takes "
             f"no work has too), {n.get('undecided', 0)} undecided (the runner's own check stopped), {n['manifest']} differ as the manifest "
-            f"documents ({tested} of them tested against its stated form), {n['own_tested']} differ by the "
+            f"documents ({tested} of them tested against its stated form, {groups['manifest'].get('window', 0)} inside a stated window, which "
+            f"is no test of the value), {n['own_tested']} differ by the "
             f"candidate's own tested declaration ({n['own_tested'] / max(1, n['own_tested'] + n['agreed']):.1%} of the "
             f"rows held to a value, at most {OWN_SHARE:.0%} in a pass), {n['own_untested']} unverified by its author's word, "
             f"{n['not_judged']} not judged" + (f" ({parts('not_judged')})" if n["not_judged"] else "")

@@ -1773,12 +1773,22 @@ row	weighted_dir	nxo_prominent_value_options
 # The one raise for the four networks that joined on 24 and 25 December 2026 (harness/inseparable.toml says what each
 # tells apart): 842 rows on them have one agreeing source, or two that differ as declared. Most are entries that no
 # network corroborates or that were partly corroborated before. The pin rises from 7505 to 8010 = 7168 + 842.
+# Twelve rows of cut_node_multi joined when a self-loop taken once in a mixing count or an assortativity coefficient was
+# named as NetworkX's reading ([[loops_once]] of agreement/lineage.toml): the definition is no second source there.
 scope	fixture	cut_node_multi
 scope	fixture	repeated_arc_dir
 scope	fixture	two_cliques
 scope	fixture	twomode_split
+row	cut_node_multi	assort_attribute
+row	cut_node_multi	assort_attribute_subset
+row	cut_node_multi	assort_degree
+row	cut_node_multi	assort_degree_pearson
 row	cut_node_multi	assort_degree_weighted
+row	cut_node_multi	assort_numeric
+row	cut_node_multi	assortativity_degree_networkx
 row	cut_node_multi	assortativity_degree_weighted
+row	cut_node_multi	assortativity_nominal_networkx
+row	cut_node_multi	assortativity_values_networkx
 row	cut_node_multi	avg_deg_conn_weighted
 row	cut_node_multi	avg_nbr_deg_weighted
 row	cut_node_multi	bb_disparity
@@ -1878,6 +1888,10 @@ row	cut_node_multi	map_equation
 row	cut_node_multi	map_equation_weighted
 row	cut_node_multi	matching_check_maximal
 row	cut_node_multi	max_weight_clique_nodes
+row	cut_node_multi	mixing_attribute
+row	cut_node_multi	mixing_attribute_subset
+row	cut_node_multi	mixing_degree
+row	cut_node_multi	mixing_degree_weighted
 row	cut_node_multi	mixing_expansion_weighted
 row	cut_node_multi	network_error_model
 row	cut_node_multi	nxp_eigenvector_weighted_capped

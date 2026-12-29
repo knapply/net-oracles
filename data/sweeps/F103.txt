@@ -1,0 +1,3 @@
+random networks of 1 to 4 nodes with loops and the lengths 0, 1 and 3: 3000
+of at most two nodes with a betweenness above 0: 170
+values of nodes or edges other than those of the search followed step by step: 0

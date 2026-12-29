@@ -65,6 +65,29 @@ class Campaign(unittest.TestCase):
             with mock.patch.object(mc, "run_selftest", lambda cwd, plants, timeout, seen=seen: (seen, "tail")):
                 self.assertEqual(mc.run_mutant(m, self.tmp, 5)[1], state)
 
+    def test_every_rule_held_by_a_test_applies(self):
+        self.assertEqual(mc.tested_problems(), [])
+        self.assertGreaterEqual(len(mc.TESTED), 11)
+        for i, new, said in ((1, "runner/judge.py", "occurs 0 times"), (4, "runner.tests.test_again.Nobody", "is no test"),
+                             (4, mc.SWAP2 + "s", "is no test")):
+            row = list(mc.TESTED[0])
+            row[i] = new
+            with mock.patch.object(mc, "TESTED", [tuple(row)]):
+                self.assertIn(said, " ".join(mc.tested_problems()), new)
+
+    def test_a_test_that_passes_errs_or_runs_nothing_is_no_kill(self):
+        """A mutant is killed by a failed assertion alone: one that breaks the code would be caught by any test."""
+        (self.tmp / "test_x.py").write_text(
+            "import unittest\nclass A(unittest.TestCase):\n    def test_p(self): pass\n    def test_f(self): self.fail()\n"
+            "    def test_e(self): 1 / 0\n    @unittest.skip('x')\n    def test_s(self): pass\n")
+        for test, said in (("p", "passes"), ("f", "fails"), ("e", "broken"), ("s", "broken"), ("none", "broken")):
+            self.assertEqual(mc.run_test(self.tmp, f"test_x.A.test_{test}", 60)[0], said, test)
+        for said, state in (("fails", "KILLED"), ("passes", "SURVIVED"), ("broken", "BROKEN")):
+            with mock.patch.object(mc, "tree", lambda work: (work / "runner").mkdir(parents=True)), \
+                    mock.patch.object(mc, "run_test", lambda *_a, said=said: (said, "")), \
+                    mock.patch.object(Path, "read_text", lambda _p: ""), mock.patch.object(Path, "write_text", lambda *_a: 0):
+                self.assertEqual(mc.run_tested(mc.TESTED[0], self.tmp / said, 5)[1], state)
+
 
 class SuitesThatRunNothing(unittest.TestCase):
     """The hosted checks run `python -m unittest discover`, which passes over a function outside a

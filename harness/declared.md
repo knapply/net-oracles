@@ -99,6 +99,25 @@ reading (section 5).
   established value exists, `property` and `same_as` a reading are tested on the tool's output alone.
   This is the
   check that the tools do what the declarations say.
+- **A rule for what the block leaves open (runner/words.py), in every lane below.** A block without an `expect` says in
+  words how the tool differs. Where a rule can be made of the words it is asked: one that works the answer out finds it right
+  or wrong; one that knows only what every answer has (a range, a shape, a sum) refuses and finds nothing right. What a
+  rule refuses is `differs`; what it does not decide stays at its word and is counted so. The same is asked of a value that
+  passes by a `within` of more than a thousandth of itself: such a distance is a window and no test, and is
+  called one unless a rule finds the value to be an answer of the method. The page "How entries are labelled" lists both kinds,
+  with the blocks that have no rule.
+  One block with an `expect` has a rule too: the reading of JGraphT's transitivity (`definition/transitivity_as_jgrapht`) has no value where two nodes
+  of a triangle have the same least degree, for there the tool's value can change from run to run (F172). The fuzz then holds it to the values that
+  the orders of these nodes give, one order for all triangles, as the tool keeps one (3,000 runs on a network that tells the two apart). In a group of
+  more than 12 such nodes the orders are not followed, each triangle chooses by itself, and more values pass than the tool can give.
+  The rule of sna's autocorrelation models asks how much the logarithm L of the likelihood still gains uphill from the rho given, on either side, over |L| + 1: up to
+  1.5e-8 the answer is right, a peak more than 1e-5 above on one side refuses it, and between them, or where it rises without an end, the side stays
+  at its word. A change of less than 1e-10 is rounding and no way up or down, so that the verdict is the same on every processor. The bounds come from 4,707 fits of sna 2.7.2: those that end
+  at a peak have at most 1.3e-7 left (the next 1.6e-8, half of them below 1e-12), and the only others are seven that never leave the start at 0, where
+  the slope is 0 and 0 is no peak: four are refused, with 0.07 to 0.6 left to a peak, and three have a side that rises without an end and no peak far above. So a rho near a peak is not refused: of the fits on the fixtures,
+  moved by 0.01 with the numbers that belong to it, 30 of 72 are undecided, moved by 0.05 none. The rule does not choose between peaks: a rho past a pole
+  with a lower likelihood than a peak inside (-1, 1) has, as on two triangles and a node apart (F482), passes as the documented difference, on a network
+  of the fuzz as on the fixtures.
 - **Agreement lane (scripts/agreement.py, as_declared).** A differing pair with a documented side
   is `documented` only if that side's `expect` holds against the other side (both sides
   documented: either's, or element by element one of the two). Refused, the pair is `differs`
@@ -158,8 +177,9 @@ network is listed in `differs_on`, with what it does.
 
 ## 4. What is not checkable yet
 
-A declaration without an `expect` is listed in harness/declared_unchecked.tsv (entry, oracle,
-scope), and harness/declared_pin.toml holds the number of lines. `check` fails on a declaration
+A declaration without an `expect` has no form to check. Most have a rule in runner/words.py that the lanes ask
+(section 2); those with none are named there with the reason (`NO_RULE`), and a test refuses a block with neither. Each
+is listed in harness/declared_unchecked.tsv (entry, oracle, scope), and harness/declared_pin.toml holds the number of lines. `check` fails on a declaration
 that is neither checkable nor listed, on a listed one that is checkable by now, and on a count
 above the pin; a count below it asks for the pin to be lowered. A new declaration therefore comes
 with an `expect`.
@@ -196,13 +216,15 @@ Most of them are of three kinds.
   unchecked block and expects "no expect". For every one-sided block on numbers it also plants a value past the
   end of the measure's range that the form leaves open (a `ge` value above the high end, a `le` value
   below the low one). It prints `plants N, flagged N`.
-- scripts/agreement.py: canaries `declared` (a real documented pair, given an `expect` its values
+- scripts/agreement.py: `ruled_far` (a value moved whose block has words alone and a rule for them: differs), and canaries `declared` (a real documented pair, given an `expect` its values
   meet, stays documented), `undeclared` (one wrong value under that `expect`: differs) and `no_reading` (an `expect`
   that names a reading without a value: untested).
 - python3 -m runner selftest: `VE2` (a waived row whose pinned candidate value fits neither the
   reference nor the declared form: mismatch.value) and `VEH` (the declared relation: documented);
   `VSB` and `VSG` the same for a `same_as` row; `VWO` and `VWH` a factor on part of the answer and on all of it.
 - python3 -m runner.garbage: a candidate whose every answer is none, pinned and declared, holds no cell.
+- runner/tests/test_at_least.py, test_words_fit.py and scripts/tests/test_agreement.py: for each rule of runner/words.py an answer that
+  it must refuse, beside others, alone in its cell, and inside a wide `within`.
 - scripts/key_teeth.py: the same for the known keys of the fuzz triage (fuzz.md, "Keys with teeth").
 - fuzz/tests/test_triage.py: a tagged graph with a wrong value under an `expect` is `differs`;
   a witness that does not differ fails its case.

@@ -3,13 +3,13 @@
  "assets": {
   "mid": {
    "tag": "2026.12.6",
-   "commit": "a1fe373767bf903c74e77894cb7de0c542e21bec",
-   "sha256": "4a34f561aed5798cd014ae3ecd00b1f966b0afd666e508e1c834f6db6c8ddba7"
+   "commit": "84629f8b022ce8d85fbe4c0fe9a4f21ee8318cb9",
+   "sha256": "daf5cfb167ecaa607e0af5e11a31a8f9aba9ab4903998b1e98aae0d13e755434"
   },
   "large": {
    "tag": "2026.12.6",
-   "commit": "a1fe373767bf903c74e77894cb7de0c542e21bec",
-   "sha256": "b5d3307ab69814e3e8b855806f2419027ea87f087e728a459c3c9c70e4cbe634"
+   "commit": "84629f8b022ce8d85fbe4c0fe9a4f21ee8318cb9",
+   "sha256": "18609fb7e24a2be760c5a0fa2b714df7c4809de5e51accbf5e7dd0e032cd08b7"
   }
  },
  "tiers": {
@@ -32,6 +32,13 @@
     "bound": 32,
     "documented": 1198,
     "explained": 16
+   },
+   "at_their_word": {
+    "words_alone": 42,
+    "reading_missing_tested_on_the_small": 1049,
+    "reading_missing_tested_nowhere": 0,
+    "summary_shows_too_little": 33,
+    "pairs": 1111
    }
   },
   "large": {
@@ -50,6 +57,13 @@
     "agree_summary": 358,
     "vacuous": 3,
     "documented": 104
+   },
+   "at_their_word": {
+    "words_alone": 4,
+    "reading_missing_tested_on_the_small": 88,
+    "reading_missing_tested_nowhere": 0,
+    "summary_shows_too_little": 11,
+    "pairs": 98
    }
   }
  },
@@ -106,7 +120,7 @@
   }
  ],
  "table": {
-  "sha256": "e7c97296fe3dfd418db158977693474c78c7dfe8fdb2e4be8e5ff6422cb02ab0",
+  "sha256": "0f9e9e75fb7c613071da3107208a1123b5ff7af3fe87f85ea57c1adf4a3077e3",
   "lines": 11398
  }
 }

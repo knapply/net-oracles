@@ -1111,14 +1111,6 @@ def parallel_arcs_merged(c) -> bool:
         and _is(c, [every.get(e, math.nan) for e in c.edges], c.o)
 
 
-def parallel_on_cycle(c) -> bool:
-    """Parallel edges between two nodes that a path without them also joins."""
-    for u, v in _parallel(c):
-        if v in c.reach([e for e in c.ties if {e[0], e[1]} != {u, v}], False)[u]:
-            return True
-    return False
-
-
 # ------------------------------------------------------------ variances that are 0
 
 def _constant_ends(c, value, keep=lambda u: True) -> bool:
@@ -1543,15 +1535,19 @@ def within_unit(c) -> bool:
 
 def _spectrum(a):
     """The eigenvalues of a, kept for the last matrices: those of its strong components, since one that several share is
-    returned for the whole matrix only to the root of the rounding (harness/spectral_radius.py)."""
+    returned for the whole matrix only to the root of the rounding (harness/spectral_radius.py). ValueError, so that no cause holds,
+    where the solver's largest one is not between the proven bounds (runner/perron.py): then none of the others is known either."""
     return _spectrum_of(a.tobytes(), len(a))
 
 
 @lru_cache(maxsize=16)
 def _spectrum_of(raw, n):
     import numpy as np
+    from runner import perron
     from runner.in_words import _parts
     a = np.frombuffer(raw).reshape(n, n)
+    if not np.array_equal(a, a.T) and perron.solver_is_off(a):
+        raise ValueError("the solver's largest eigenvalue is not the largest there is")
     return np.concatenate([np.linalg.eigvals(a[np.ix_(p, p)]) for p in _parts(a)])
 
 
@@ -1580,10 +1576,11 @@ def _chained_root(m):
     then defective. 0 otherwise."""
     import numpy as np
     from harness import perron
+    from runner.perron import enclosure
     n = m.shape[0]
     down = [set(perron.reached(m, [v])) for v in range(n)]
     parts = {frozenset(x for x in down[v] if v in down[x]) for v in range(n)}
-    roots = {p: max(abs(np.linalg.eigvals(m[np.ix_(sorted(p), sorted(p))]))) for p in parts}
+    roots = {p: sum(enclosure(m[np.ix_(sorted(p), sorted(p))])[:2]) / 2 for p in parts}
     rho = max(roots.values(), default=0.0)
     tied = [sorted(p) for p, x in roots.items() if x > 0 and rho - x <= 1e-12 * rho]
     return len(tied) if len(tied) > 1 and len(perron.final_classes(m, tied)) == 1 else 0
@@ -1632,7 +1629,11 @@ def _is_perron(a, rows) -> bool:
     x = np.array([r[0] for r in rows])
     if len(x) != len(a) or not np.isfinite(x).all() or x.min() < -1e-9 or min(abs(x.max() - 1), abs(np.linalg.norm(x) - 1)) > 1e-8:
         return False
-    return _eigen_equation(a, x, max(abs(_spectrum(a))), 1e-8)
+    if (a < 0).any() or np.array_equal(a, a.T):
+        return _eigen_equation(a, x, max(abs(_spectrum(a))), 1e-8)
+    from runner import perron
+    root = perron.root(a)
+    return root is not None and _eigen_equation(a, x, root, 1e-8) and (root == 0 or perron.judged(a.T, x) == "")      # 0: no cycle, and it is exact
 
 
 def _rounded_stop(c, weighted, most) -> bool:
@@ -1697,6 +1698,10 @@ def _signs_of_leading(a, stop=1e-14):
     vals, vecs = np.linalg.eig(m)
     k = int(np.argmax(vals.real))
     lam, rest = vals[k], np.delete(vals, k)
+    if not (a < 0).any() and not np.array_equal(a, a.T):
+        from runner import perron
+        if perron.solver_is_off(a) is not False:
+            return None
     if abs(lam.imag) > 0 or lam.real <= 0 or len(rest) and abs(rest + 1).max() >= (lam.real + 1) * (1 - 1e-9):
         return None
     left, back = np.linalg.eig(a)
@@ -1723,6 +1728,8 @@ def nx_eigenvector_stops_early(c) -> bool:
     the elements change by less than n 1e-6 in all, run here. With a second eigenvalue next to r a step is that small while the
     vector is still a mixture of the two."""
     import numpy as np
+
+    from runner import perron
     if not c.n or len(c.t) != c.n or len(c.o) != c.n:
         return False
     a = np.zeros((c.n, c.n))
@@ -1733,7 +1740,7 @@ def nx_eigenvector_stops_early(c) -> bool:
     o = np.array(c.flat(c.o))
     r = float(o @ a @ o)
     if not np.isfinite(o).all() or (o < 0).any() or abs(o @ o - 1) > 1e-9 or np.abs(a @ o - r * o).max() > 1e-10 \
-            or r < max(np.linalg.eigvals(a).real) - 1e-9:
+            or (root := perron.root(a)) is None or r < root - 1e-9:
         return False
     return _where_networkx_stops(c, a, 100)
 
@@ -1834,7 +1841,11 @@ def plane_of_a_complex_pair(c) -> bool:
     if not c.directed or not 1 < c.n <= 200 or all(w >= 0 for *_e, w in c.edges):
         return False
     a = _matrix(c, True)
-    values = np.linalg.eigvals(a)
+    from runner import perron
+    known = perron.values(a)
+    if known is None or known[1] > 1e-7 * abs(known[0]).max():
+        return False
+    values = known[0]
     z = max(values, key=lambda y: (y.real, y.imag))
     size = abs(values).max()
     if abs(z.imag) <= 1e-6 * size or sum(abs(y.real - z.real) <= 1e-6 * size for y in values) != 2:
@@ -2043,8 +2054,10 @@ def _second_vector(c, weighted) -> bool:
     if not c.directed or len(x) != c.n or not 2 <= c.n <= 1000 or not np.isfinite(x).all():
         return False
     b = _matrix(c, weighted).T
-    from runner import in_words
+    from runner import in_words, perron
     r = max((z.real for p in in_words._parts(b) for z in np.linalg.eigvals(b[np.ix_(p, p)])))
+    if (b >= 0).all() and perron.solver_is_off(b) is not False:
+        return False
     left, sizes, right = np.linalg.svd(b - r * np.eye(c.n))
     if r <= 0 or sizes[-1] > 1e-9 * sizes[0] or sizes[-2] <= 1e-9 * sizes[0]:
         return False                    # no cycle, or two eigenvectors
@@ -3187,44 +3200,90 @@ def _edge_betweenness(n, edges) -> dict:
     return out
 
 
-def _removal_tie(c, stop) -> bool:
-    """Whether two edges are equally central, both the most, at some step of the division (edges of largest
-    exact betweenness removed one by one) before `stop(number of components)`."""
-    edges = _simple(c)
-    while edges and not stop(len(set(_components(c.n, edges)))):
+@per_graph
+def _forced_levels(c, parts):
+    """(the partitions that every run of the division passes, those before the first removal at which edges tie for the
+    largest exact betweenness; whether the run is over there: no edge left, or `parts` groups or more reached)."""
+    edges, levels = _simple(c), []
+    while True:
+        lab = tuple(_components(c.n, sorted(edges)))
+        if not levels or lab != levels[-1]:
+            levels.append(lab)
+        if not edges or parts and len(set(lab)) >= parts:
+            return levels, True
         b = _edge_betweenness(c.n, sorted(edges))
         top = max(b.values())
         best = [e for e in edges if b[e] == top]
         if len(best) > 1:
-            return True
+            return levels, False
         edges -= set(best)
-    return False
 
 
-def division_tie(c) -> bool:
-    """At some removal two edges share the largest exact edge betweenness: the division goes by edge order."""
-    return _removal_tie(c, lambda _k: False)
+@per_graph
+def _seen_by_every_run(c) -> Fraction:
+    """A modularity that every run of the division has reached, whichever of the edges that tie is removed: all runs are followed
+    together, removal by removal, each network that is left with the least that a run brings to it, as far as the budget of
+    _divisions goes; the least over the networks at that depth. Of the levels before the first tie it is the best."""
+    left = {frozenset(_simple(c)): _modularity(c, _components(c.n, sorted(_simple(c))))}
+    budget = max(400, 2_000_000 // max(1, c.n * len(_simple(c))))
+    while next(iter(left)) and budget >= len(left):         # each removal takes one edge, so all end together
+        budget -= len(left)
+        then: dict = {}
+        for edges, best in left.items():
+            b = _edge_betweenness(c.n, sorted(edges))
+            top = max(b.values())
+            for e in edges:
+                if b[e] == top:
+                    rest = edges - {e}
+                    q = max(best, _modularity(c, _components(c.n, sorted(rest))))
+                    then[rest] = min(q, then.get(rest, q))
+        left = then
+    return min(left.values())
 
 
-def _same_group_counts(c) -> bool:
-    """Both sides number as many groups at each level, 0, 1, 2, ... without a gap."""
-    if len(c.t) != len(c.o) or any(len(a) != len(b) for a, b in zip(c.t, c.o)):
-        return False
-    return all(set(x) == set(y) == set(range(len(set(x)))) for x, y in zip(zip(*c.t), zip(*c.o)))
+def _of_no_division(c, labels, parts) -> bool:
+    """A partition that no run of the division gives, whichever of the edges that tie is removed, by what every run has: a group
+    is held together by ties, and the partition is one of the levels before the first tie or divides the last of them
+    further. With `parts`: it is the first of that many groups or more, and each removal makes one group more. Without: its
+    modularity is no lower than what every run reaches (_seen_by_every_run)."""
+    levels, _over = _forced_levels(c, parts)
+    groups = set(labels)
+    if len(labels) != c.n or parts and len(groups) != parts:
+        return True
+    if (parts or labels not in levels) and len(set(zip(levels[-1], labels))) != len(groups):
+        return True
+    reach = c.reach([e for e in c.ties if labels[e[0]] == labels[e[1]]], False)
+    return any(len(reach[labels.index(x)]) != labels.count(x) for x in groups) \
+        or not parts and _modularity(c, labels) < _seen_by_every_run(c)
 
 
-def division_tie_three_groups(c) -> bool:
-    """As division_tie, before the network has three parts; both sides give as many groups."""
-    return _same_group_counts(c) and _removal_tie(c, lambda k: k >= 3)
+def _modularity(c, lab) -> Fraction:
+    """Of a partition of the network with each pair of nodes tied once and no loop."""
+    edges, total = _simple(c), defaultdict(int)
+    for u, v in edges:
+        total[lab[u]] += 1
+        total[lab[v]] += 1
+    m = len(edges)
+    return Fraction(sum(lab[u] == lab[v] for u, v in edges), m) - sum(Fraction(x, 2 * m) ** 2 for x in total.values()) if m else Fraction(0)
+
+
+def _modularity_of_no_division(c, q) -> bool:
+    """A number that is the largest modularity of no run: not a whole number of 1 / 4 m^2, below what every run
+    reaches (_seen_by_every_run), or above 1 - 1 / k for the most groups k with a tie in each."""
+    m = len(_simple(c))
+    x = q * 4 * m * m
+    return not m or not math.isfinite(q) or abs(x - round(x)) > 1e-10 * max(1, 4 * m * m) or q > 1 - 1 / m + 1e-12 \
+        or q < _seen_by_every_run(c) - 1e-12
 
 
 @lru_cache(maxsize=64)
-def _divisions(n, edges, parts, budget=400):
+def _divisions(n, edges, parts, budget=None):
     """The outcomes of Girvan and Newman's division (one edge of the largest exact betweenness removed at a time,
     any of those that tie) on a network without loops and parallel edges, None where more than `budget` networks
-    would have to be judged. With `parts` = k: the sequences of partitions from the first up to the first one of k
+    would have to be judged: 400, and on small ones as many as some four seconds allow, 2,000,000 / (n m). With `parts` = k: the sequences of partitions from the first up to the first one of k
     groups or more; without: (the largest modularity of the run, every partition of the run that has it)."""
     m = len(edges)
+    budget = budget or max(400, 2_000_000 // max(1, n * m))
     deg = [0] * n
     for u, v in edges:
         deg[u] += 1
@@ -3264,6 +3323,17 @@ def _divisions(n, edges, parts, budget=400):
     return out
 
 
+def a_run(n, edges, parts) -> list:
+    """The partitions of one run of the division, the first of the edges that tie removed, up to the first of `parts` groups."""
+    left, out = sorted(edges), [tuple(_components(n, edges))]
+    while left and len(set(out[-1])) < parts:
+        b = _edge_betweenness(n, left)
+        left.remove(max(left, key=b.get))
+        lab = tuple(_components(n, left))
+        out += [lab] * (lab != out[-1])
+    return out
+
+
 def _labels(v) -> tuple:
     """A partition with each group named by its first node."""
     first: dict = {}
@@ -3273,11 +3343,16 @@ def _labels(v) -> tuple:
 @cause
 def division_of_tied_edges(c) -> bool:
     """Both sides' value (a partition, or its modularity) is that of some run of the division, whichever of the edges
-    that tie is removed; where the runs are too many to follow, only that there is such a tie."""
+    that tie is removed. Where the runs are too many to follow, edges tie and each side's value is held to what every run's
+    has: _of_no_division, _modularity_of_no_division."""
     e = tuple(sorted(_simple(c)))
     runs = _divisions(c.n, e, 0)
     if runs is None:
-        return division_tie(c)
+        if _forced_levels(c, 0)[1]:
+            return False
+        if len(c.t) == len(c.o) == 1 and c.n > 1:
+            return not any(_modularity_of_no_division(c, s[0][0]) for s in (c.t, c.o))
+        return not any(_of_no_division(c, _labels(s), 0) for s in (c.t, c.o))
     if len(c.t) == len(c.o) == 1 and c.n > 1:
         return all(any(abs(float(q) - s[0][0]) <= 1e-9 for q, _p in runs) for s in (c.t, c.o))
     return all(_labels(s) in {p for _q, best in runs for p in best} for s in (c.t, c.o))
@@ -3288,8 +3363,16 @@ def division_into_three(c) -> bool:
     """As division_of_tied_edges, the first partition of three groups or more."""
     runs = _divisions(c.n, tuple(sorted(_simple(c))), 3)
     if runs is None:
-        return division_tie_three_groups(c)
+        return not _forced_levels(c, 3)[1] and not any(_of_no_division(c, _labels(s), 3) for s in (c.t, c.o))
     return all(_labels(s) in {r[-1] for r in runs} for s in (c.t, c.o))
+
+
+# the causes that hold a pair to less, what every run must have, once the runs are too many to list: scripts/key_teeth.py plants on
+# networks where that is so as well (the part `beyond` of teeth.json)
+GIVES_UP = {
+    "division_of_tied_edges": lambda c: _divisions(c.n, tuple(sorted(_simple(c))), 0) is None,
+    "division_into_three": lambda c: _divisions(c.n, tuple(sorted(_simple(c))), 3) is None}
+
 
 
 @both
@@ -4696,12 +4779,13 @@ def _chords_unseen(c, bound):
 
 def _chordless_of_networkx(c, bound, digest) -> bool:
     """The other side has the chordless cycles, the tool these and cycles with a chord it missed (_chords_unseen): those
-    of an ascending search; with a node above 7, which a Python set may hand out before a smaller one, some of those it can miss."""
+    of an ascending search; with a node above 7, which a Python set may hand out before a smaller one, some of those it can
+    miss. Not decided, and so no excuse, where the cycles are too many to list."""
     if not _parallel(c):
         return False
     got = _chords_unseen(c, bound)
-    if got is None:                 # too many cycles to list: a digest cannot be held to anything, and is not known
-        return not digest and parallel_on_cycle(c)
+    if got is None:
+        return False
     right, may, does = got
     if not digest:
         def sets(rows):
@@ -6844,7 +6928,10 @@ def _katz_system(n, directed, edges, fraction):
             a[u, v] += w
     if n == 0 or (a < 0).any() or not np.isfinite(a).all():
         return None
-    top = float(max(abs(np.linalg.eigvals(a.T))))
+    from runner import perron
+    top = perron.root(a.T)
+    if top is None:
+        return None
     m = a * (fraction / top if top > 0 else fraction)
     x = term = np.ones(n)
     for _ in range(100_000):

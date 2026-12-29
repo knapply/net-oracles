@@ -185,6 +185,15 @@ class Record(Tree):
         rows = {p: r for p, r in pv.read_listing(self.root).items() if r[1] == "78/up"}
         self.assertEqual([pv.run_problem(r[1], pv.read_runs(self.root)) for r in rows.values()], [None])
 
+    def test_a_failed_job_says_which_script_failed(self):
+        self.put(self.a, "new")
+        art = self.artifacts(changed=[self.a], written=[self.a], outcome="failure")
+        (art / "oracles-up" / "report-up.json").write_text(json.dumps({"results": [
+            {"script": "a.py", "fixtures": ["karate"], "entries": None, "status": "FAILED (3s)"}, {"script": "b.py", "fixtures": None, "status": "ran (1s)"}]}))
+        pv.record(art, ["up"], self.root)
+        self.assertEqual(pv.read_runs(self.root)["78"]["jobs"]["up"]["failed"], [{"script": "a.py", "fixtures": ["karate"]}])
+        self.assertEqual(pv.summary_problems(self.root, pv.read_listing(self.root), pv.read_runs(self.root)), [])
+
     def test_the_first_update_gives_every_value_a_run(self):
         pv.write_listing(self.root, {p: (s, "-", "-") for p, s in pv.tree_values(self.root).items()})
         art = self.artifacts(changed=[self.pack], written=[self.a, self.b, "harness/golden/t/VERSION", self.pack],
@@ -207,6 +216,46 @@ class Record(Tree):
         f = art / "oracles-up" / "outputs-up.json"
         f.write_text(f.read_text().replace(COMMIT, "d" * 40))
         self.assertRaises(SystemExit, pv.record, art, ["up"], self.root)
+
+
+class Outcomes(Tree):
+    """Which value of a failed job counts, and what says so."""
+
+    def job(self, name, outcome, **more):
+        self.jobs[name] = {**self.jobs["base"], "outcome": outcome, **more}
+
+    def rows(self, made, rerun):
+        s = pv.read_listing(self.root)[self.a][0]
+        return {self.a: (s, made, rerun)}
+
+    def bad(self, made, rerun):
+        return pv.failed_problems(self.rows(made, rerun), self.runs, lambda p: ["own.py"])
+
+    def test_a_failed_job_beside_one_that_succeeded(self):
+        self.job("red", "failure")
+        self.assertEqual([self.bad("77/red", "77/base"), self.bad("77/base", "77/red"), self.bad("-", "77/base")], [[], [], []])
+
+    def test_plant_a_value_that_only_a_failed_job_gave(self):
+        self.job("red", "failure")
+        self.assertIn("does not say which script failed", self.bad("77/red", "-")[0])
+        self.assertIn("compute it again", self.bad("-", "77/red")[0])
+        self.job("red", "failure", failed=[{"script": "other.py"}])
+        self.assertEqual(self.bad("77/red", "-"), [])
+        self.job("red", "failure", failed=[{"script": "other.py"}, {"script": "own.py", "fixtures": ["karate"]}])
+        self.assertIn("own.py failed there", self.bad("77/red", "-")[0])
+        self.job("red", "failure", failed=[{"script": "own.py", "fixtures": ["kite"]}])       # on another network
+        self.assertEqual(self.bad("77/red", "-"), [])
+
+    def test_plant_a_summary_that_is_old_or_gone(self):
+        self.job("red", "failure")
+        rows = {**self.rows("77/red", "77/base"), "x": ("s", "-", "77/red"), "y": ("s", "-", "-"), "z": ("s", "77/base", "77/red")}
+        text = pv.summary(rows, self.runs)
+        self.assertEqual([int(x.split("\t")[0]) for x in text.splitlines()[2:]], [4, 2, 0, 1, 1, 1, 1, 2, 1])
+        f = pv.prov(self.root) / "summary.tsv"
+        self.assertEqual(len(pv.summary_problems(self.root, rows, self.runs)), 1)
+        f.write_text(text)
+        self.assertEqual(pv.summary_problems(self.root, rows, self.runs), [])
+        self.assertEqual(len(pv.summary_problems(self.root, {**rows, "w": ("s", "77/base", "-")}, self.runs)), 1)
 
 
 class Pending(unittest.TestCase):
@@ -347,6 +396,18 @@ class Trail(unittest.TestCase):
         self.assertEqual((scripts, f), (["harness/oracles/core_networkx_oracle.py"], "harness/golden/networkx/karate/betweenness.csv"))
         self.assertTrue((ROOT / f).is_file())
         self.assertEqual(t.of("networkx", "no_such_measure", "core"), ([], None))
+
+
+    def test_where_says_the_version_and_how_the_runs_ended(self):
+        text = "\n".join(pv.where(ROOT, "networkx/karate/betweenness"))
+        self.assertIn("version networkx 3.7", text)
+        self.assertEqual(text.count("its run step: "), 2)
+        self.assertIn("version networkx 3.7", "\n".join(pv.where(ROOT, "networkx/mid_dense_und_1000")))
+        rows, runs = pv.read_listing(ROOT), pv.read_runs(ROOT)
+        red = next((p for p, r in sorted(rows.items()) if p.startswith("harness/golden/") and p.endswith(".csv")
+                    and "failure" in (pv.outcome_of(r[1], runs), pv.outcome_of(r[2], runs))), None)
+        if red:                 # none is left once every value is written anew
+            self.assertIn("the value counts because", "\n".join(pv.where(ROOT, red.removeprefix("harness/golden/").removesuffix(".csv"))))
 
 
 class RLock(unittest.TestCase):

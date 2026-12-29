@@ -289,3 +289,108 @@ pattern = '^PIN_MAX_BYTES = (\d+) \* 1024$'
 [[number]]
 says = "-0.0 as {0}), so any change"
 record = "zero, which is one number with either sign"
+
+[[number]]
+says = "Of {1,924} of the 118,692 files the run"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tno run is known to have written these very bytes$'
+
+[[number]]
+says = "Of 1,924 of the {118,692} files the run"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tvalue files$'
+
+[[number]]
+says = "{8,857} files were written in"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\twritten by a job that failed$'
+
+[[number]]
+says = "For {2,480} the last job"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tcomputed again last by a job that failed$'
+
+[[number]]
+says = "{2,429} of them were written by a job that succeeded"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tof those, written by a job that succeeded$'
+
+[[number]]
+says = "and the other {51} are among"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
+
+[[number]]
+says = "are among the {1,924}, so that"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tno run is known to have written these very bytes$'
+
+[[number]]
+says = "so that for these {51} only"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
+
+[[number]]
+says = "are kept for {14} days"
+file = ".github/workflows/oracles.yml"
+pattern = 'name: oracles-\$\{\{ matrix.group \}\}\n +path: out/\n +retention-days: (\d+)$'
+
+[[number]]
+says = "and all {8,857} were computed again"
+file = "harness/provenance/summary.tsv"
+pattern = '^(\d+)\tof those, computed again by a job that succeeded$'
+
+[[number]]
+says = "a network of at most {60} nodes and a measure"
+file = "runner/garbage.py"
+pattern = '^MAX_NODES = (\d+)$'
+
+[[number]]
+says = "They are {1,666} of the"
+file = "runner/garbage.tsv"
+pattern = '^# (\d+) of \d+ cells asked'
+
+[[number]]
+says = "of the {9,758} cells asked"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of (\d+) cells asked'
+
+[[number]]
+says = "{1,055} have values and no two independent sources that agree on one"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) one_source_differs\b'
+
+[[number]]
+says = "{311} are declared undefined"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) undefined\b'
+
+[[number]]
+says = "{95} were not computed by any source"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) not_computed\b'
+
+[[number]]
+says = "{90} belong to a measure that a tool answers on other networks alone"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) only_on\b'
+
+[[number]]
+says = "{71} have sources that each document their answer as their own"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) pinned\b'
+
+[[number]]
+says = "{41} have a declared difference that nothing tests there"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) untested\b'
+
+[[number]]
+says = "{2} have one tool with a value and another that has none"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) one_sided\b'
+
+[[number]]
+says = "{1} is held to a property alone"
+file = "runner/garbage.tsv"
+pattern = '^# \d+ of \d+ cells asked:.* (\d+) property\b'

@@ -10,6 +10,12 @@ second on every failing row: the value is held, at the row's own tolerance, to
                                `same_as`, and the established value of the entries of the same function
                                (params.fn) under other options; also twice and half of each
     the reference reordered    a numbering fault: named, never offered as a convention
+    an answer stopped early    within the wider tolerance that the manifest gives a tool of the entry for its stopping rule:
+                               named with that rule, never offered (iterate further)
+    no answer, as a tool       NaN or nothing where the manifest says why a tool of the entry gives no value: named, never offered
+
+Beside a tool's name stands what the manifest says of it on those very networks: the reason of its difference where it
+declares one, and its stopping rule or rounding where its value is coarser than the measure asks.
 
 A reading found changes no verdict: the row stays a mismatch until the author declares the reading
 (expect/documented.toml, `reading`) or changes the library. It is printed with the number of failing
@@ -27,6 +33,8 @@ FACTORS = (("2", lambda n: 2.0), ("1/2", lambda n: 0.5), ("n", lambda n: float(n
            ("n - 1", lambda n: n - 1.0), ("1/(n - 1)", lambda n: 1.0 / (n - 1)))
 SCREEN_MEASURES = 40
 REORDERED = "the reference's values in another order"
+EARLY = "the reference to the tolerance of "
+NOTHING = "gives no value, as "
 
 
 def _same(a, b, tol):
@@ -108,12 +116,35 @@ def _sentence(text):
     return text if len(text) <= 260 else text[:257] + "..."
 
 
-def why(label, key, specs):
-    """What the manifest says of the reading's source: the tool's reason, or the options in which the
-    other entry differs from this one."""
+def _about(text, fixture):
+    """The first sentence of a manifest reason that names the network, else its first."""
+    parts = " ".join(str(text or "").split()).split(". ")
+    return _sentence(next((p for p in parts if fixture in p), parts[0]).rstrip(".") + ".") if parts[0] else ""
+
+
+def tool_note(block, meta, fixture=""):
+    """What the manifest says of a tool's value on one network (`meta`: its row there, None where it has none): why it
+    differs, where it declares that; how it stops or rounds, where it is coarser than the measure asks; else nothing."""
+    if meta is None or meta.get("decl") == "differs":
+        return _sentence(block.get("reason"))
+    if meta.get("decl") == "undefined":
+        return _about(block.get("undefined_reason"), fixture)
+    return (_sentence(block.get("note")) or meta["coarse"]) if meta.get("coarse") else ""
+
+
+def why(label, key, specs, fit=(), metas=None):
+    """What the manifest says of the reading's source: of a tool, tool_note on the networks of the rows `fit`, each with
+    its number of rows where there are several; of another entry, the options in which it differs from this one."""
+    for head in (EARLY, NOTHING):
+        label = label.removeprefix(head)
     name = label.rsplit(" times ", 1)[-1]
     if "/" not in name:
-        return _sentence(((specs[key].get("oracles") or {}).get(name) or {}).get("reason"))
+        block, said = (specs[key].get("oracles") or {}).get(name) or {}, {}
+        for it in fit:
+            note = tool_note(block, (metas or {}).get(f"{it['fixture']}/{key}/{name}"), it["fixture"])
+            said[note] = said.get(note, 0) + 1
+        said = {k: v for k, v in said.items() if k}
+        return next(iter(said)) if len(said) == 1 else "; ".join(f"{v}: {k}" for k, v in said.items())
     other = name.split("/", 1)[1]
     a, b = specs[key].get("params") or {}, (specs.get(other) or {}).get("params") or {}
     diff = [f"{k} {b.get(k, 'not set')}, here {a.get(k, 'not set')}" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
@@ -142,9 +173,28 @@ def explain(items, b, refs_dir):
             continue
         if (key, fx) not in named:
             named[key, fx] = {x: output(refs_dir, x, key, fx, specs, cache) for x in names_for(key, specs, by_fn)}
-        out[it["id"]] = fits(it["ours_full"], it["ref_full"], tols[it["id"]], b.meta[it["id"]].get("mode", "values"),
-                             b.catalog[fx]["n"], named[key, fx])
+        out[it["id"]] = (fits(it["ours_full"], it["ref_full"], tols[it["id"]], b.meta[it["id"]].get("mode", "values"),
+                              b.catalog[fx]["n"], named[key, fx])
+                         or as_a_tool(it, specs[key], b.meta, tols))
     return out, specs
+
+
+def as_a_tool(it, spec, metas, tols):
+    """[(label, None)] of a value that no reading fits and that a tool of the entry has a documented reason for: it lies
+    within the wider tolerance of a tool that stops early or rounds, or it is none where the tool gives none. A name for
+    the reader, and nothing to declare."""
+    out, ours, ref = [], it["ours_full"], it["ref_full"]
+    none = all(v != v for v in ours) and any(v == v for v in ref)
+    for name in spec.get("oracles") or {}:
+        rid = f"{it['fixture']}/{it['entry']}/{name}"
+        meta = metas.get(rid)
+        if name == it["oracle"] or meta is None:
+            continue
+        if none and meta.get("decl") == "undefined":
+            out.append((NOTHING + name, None))
+        elif meta.get("coarse") and rid in tols and _same(ours, ref, tols[rid]):
+            out.append((EARLY + name, None))
+    return out
 
 
 def choose(rows, found):
@@ -191,6 +241,17 @@ def _place(it):
 
 def _count(n, word):
     return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def declarable(it, label, found, spec):
+    """(label, reading, known) to offer an author for a row that `label` explains: a reading that the manifest knows for the
+    measure where one fits the row, since only such a one is counted as tested (verify.listed_reading), else `label` itself."""
+    from runner import verify               # verify imports this module
+    fit = [(x, r) for x, r in found[it["id"]] if r]
+    for x, r in fit:
+        if all(verify.listed_reading(f, spec) for f in r):
+            return x, r, True
+    return label, dict(fit)[label], False
 
 
 def screen(items, b, refs_dir):
@@ -248,15 +309,29 @@ def screen(items, b, refs_dir):
                 said.append(f"{text} hold {label}: a numbering or a swap, not a convention; the smallest is "
                             + _place(it))
                 continue
-            note = why(label, key, specs)
+            note = why(label, key, specs, fit, b.meta)
+            if label.startswith(NOTHING):
+                said.append(f"{text} {'give' if len(fit) != 1 or text == 'all' else 'gives'} no value where there is one, as "
+                            f"{label.removeprefix(NOTHING)} does" + (f" ({note})" if note else ""))
+                continue
+            if label.startswith(EARLY):
+                said.append(f"{text} within the tolerance that {label.removeprefix(EARLY)} is given and not the measure's: stopped "
+                            f"early or rounded, as it is" + (f" ({note})" if note else "") + "; go on to the measure's own")
+                continue
             said.append(f"{text} equal {label}" + (f" ({note})" if note else "")
                         + ("" if left else "; declare it or change it"))
             if left:
                 continue                    # part of the rows only: nothing an author should declare yet
+            offered = []
             for it in fit:
-                reading = dict(found[it["id"]])[label]
+                shown, reading, known = declarable(it, label, found, specs[key])
+                offered.append(known and shown)
                 declare.append({"fixture": it["fixture"], "measure": key, "oracle": it["oracle"], "reading": reading,
-                                "label": label})
+                                "label": shown, "known": known})
+            for name in dict.fromkeys(x for x in offered if x and x != label):
+                note = why(name, key, specs, [it for it, x in zip(fit, offered) if x == name], b.meta)
+                said.append(f"{offered.count(name)} of them equal {name} too, a reading the manifest knows for this measure"
+                            + (f" ({note})" if note else ""))
         if left:
             said.append((f"{len(left)} fit no reading tried, so no convention explains this measure: a fault, or a "
                          "fault on top of one" if chosen else "No reading tried fits") + "; the smallest is "
@@ -308,10 +383,12 @@ def write_declarations(path, declare):
     with open(path, "w") as f:
         f.write("# Readings that fit the failing rows of this run. Nothing here is declared: copy an entry to\n"
                 "# expect/documented.toml only where your library means this convention, and say why. The runner\n"
-                "# then holds the value to the reading on every run.\n")
+                "# then holds the value to the reading on every run. A row whose reading the manifest knows for the measure\n"
+                "# is then counted as own_tested, and a run passes with at most a tenth of its rows so; any other is\n"
+                "# own_unlisted, rests on your word alone, and no run with such a row passes. Past that, change the library.\n")
         for d in declare:
             (k, v), = d["reading"][0].items()
-            f.write(f'\n[[documented]]                     # {d["label"]}\nfixture = {_toml(d["fixture"])}\n'
+            f.write(f'\n[[documented]]                     # {d["label"]}{"" if d.get("known") else ": the manifest does not know it"}\nfixture = {_toml(d["fixture"])}\n'
                     f'measure = {_toml(d["measure"])}\noracle = {_toml(d["oracle"])}\nreason = ""\n'
                     f"reading = [{{{k} = {_toml(v)}}}]\n")
 

@@ -267,6 +267,12 @@ def has_property(check, graph, params, flat) -> tuple[bool | None, str]:
     not have the property; a check that breaks raises CheckFailed, which ends the caller's run. None: the
     check stopped undecided or at a limit, or the answer has the property and so has one that takes no work, with
     nothing to tell the two apart (runner/standing.py): that is no evidence of the declared difference."""
+    if check == "eigenvector_weighted_igraph" and getattr(graph, "directed", False):
+        from runner import words
+        asked = "no eigenvector, by the solver"             # comes back as it is where the solver's eigenvalue is borne out
+        why = words.on_proven_root(graph, list(flat), asked, True, 2) if flat and flat[0] != -math.inf else asked
+        if why != asked:            # the check takes the largest eigenvalue from a solver, which is off on this network
+            return (True, f"passes {check}") if why == "" else (None if why is None else False, f"{check}: {why or 'undecided'}")
     how, got = guarded.call(objmod.judged, {"check": check}, graph, params, flat,
                             known=(objmod.NotDecided, objmod.TooLarge, objmod.ObjectError))
     if how in ("NotDecided", guarded.STOPPED):

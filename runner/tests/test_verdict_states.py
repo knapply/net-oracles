@@ -211,16 +211,21 @@ class VerdictLine(unittest.TestCase):
         return g
 
     def test_a_pass_names_the_three_numbers(self):
-        line = verify.verdict_line("gate", True, self.groups(agreed={"match": 10}, manifest={"tested": 2, "pinned": 1},
+        line = verify.verdict_line("gate", True, self.groups(agreed={"match": 10}, manifest={"tested": 2, "pinned": 1, "window": 4},
                                                              not_judged={"only_on": 4, "one_sided": 1}))
         self.assertTrue(line.startswith("gate passes with 10 rows agreed with the established answer"), line)
-        for part in ("3 differ as the manifest documents (2 of them tested", "0 differ by the candidate's own tested "
+        for part in ("7 differ as the manifest documents (2 of them tested against its stated form, 4 inside a stated window", "0 differ by the candidate's own tested "
                      "declaration", "0 unverified by its author's word", "5 not judged (4 only_on, 1 one_sided)"):
             self.assertIn(part, line)
 
     def test_a_failure_is_a_failure(self):
         self.assertEqual(verify.verdict_line("gate", False, self.groups(failed={"mismatch.value": 2})),
-                         "gate fails: 2 rows failed")
+                         "gate fails: 2 rows failed; of the rows that did not fail 0 agreed with the established answer and 0 were not judged")
+
+    def test_a_failure_names_what_nothing_judged(self):
+        line = verify.verdict_line("gate", False, self.groups(failed={"mismatch.value": 2}, agreed={"match": 10}, not_judged={"only_on": 4, "one_sided": 1}))
+        self.assertEqual(line, "gate fails: 2 rows failed; of the rows that did not fail 10 agreed with the established answer and "
+                               "5 were not judged (4 only_on, 1 one_sided)")
 
     def test_held_to_names_digests_and_whose_they_are(self):
         d = tempfile.mkdtemp()
@@ -402,9 +407,23 @@ class Cells(unittest.TestCase):
         self.assertEqual(self.state(right, (Outcome.documented, verify.OWN_TESTED, own(), {})), "reading")
 
     def test_rows_that_hold_a_part_hold_no_cell(self):
-        for cls in ("partial", verify.MATCH_CONSTANT, "waived_match"):
-            self.assertEqual(verify.row_group(cls, meta()), ("in_part", cls))
+        for cls, group in (("partial", "in_part"), (verify.MATCH_CONSTANT, "in_part"), ("waived_match", "repeats")):
+            self.assertEqual(verify.row_group(cls, meta()), (group, cls))
             self.assertEqual(self.state((Outcome.match, cls, meta(), {})), "not_judged:" + cls)
+
+    def test_an_answer_that_repeats_a_documented_departure_agrees_with_nothing(self):
+        """karate: igraph's walktrap gives 0.35322 by its defect F010, the definition 0.41979."""
+        m = meta(decl="differs", waiver="cell", entry="walktrap")
+        out, detail, cls = verify.settle(m, [0.35322156476002636], [0.35322156476002636], TOL,
+                                         {"relation": "agrees", "values": [0.35322156476002636]}, None)
+        self.assertEqual((out, cls), (Outcome.match, "waived_match"), detail)
+        self.assertIn("repeats its value", detail)
+        groups = {g: {} for g in verify.GROUPS}
+        groups[verify.row_group(cls, m)[0]][cls] = 1
+        line = verify.verdict_line("run", True, groups)
+        self.assertIn("0 rows agreed", line)
+        self.assertIn(" 0 agree in part", line)
+        self.assertIn("1 repeat a tool's value where the manifest documents that it departs", line)
 
     def test_a_failed_row_fails_the_cell(self):
         self.assertEqual(self.state((Outcome.mismatch_value, "mismatch.value", meta(), {}),

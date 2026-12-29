@@ -131,6 +131,40 @@ class SwapBudget(unittest.TestCase):
             rn.compute(star, e)
 
 
+class DrawsOnEverySystem(unittest.TestCase):
+    """The draws of small_world_sigma and _omega asked for the affinity of the process and for a fork, which macOS or
+    Windows do not have: the script failed there and gave no value (platforms run 52290901680)."""
+
+    def test_the_values_do_not_depend_on_the_processes(self):
+        import networkx as nx
+        import rewiring_networkx_oracle as rn
+        g = nx.connected_watts_strogatz_graph(12, 4, 0.3, seed=1)
+        got = {}
+        for cores in (1, 2):
+            with unittest.mock.patch.object(rn.portable, "usable_cpus", return_value=cores):
+                got[cores] = rn.draws(nx.sigma, g, 1, 2, 50)
+        self.assertEqual(got[1], got[2])
+        self.assertGreater(len(set(got[1])), 1)
+
+    def test_neither_affinity_nor_fork_is_needed(self):
+        import networkx as nx
+        import rewiring_networkx_oracle as rn
+        g = nx.connected_watts_strogatz_graph(12, 4, 0.3, seed=1)
+        ask = rn.multiprocessing.get_context
+
+        def windows(method=None):
+            if method == "fork":
+                raise ValueError("cannot find context for 'fork'")
+            return ask(method)
+        without = {k: v for k, v in vars(os).items() if k != "sched_getaffinity"}
+        two = {k: lambda: 2 for k in ("cpu_count", "process_cpu_count") if k in without}
+        with unittest.mock.patch.object(rn.multiprocessing, "get_context", windows), \
+                unittest.mock.patch.object(rn.portable, "os", SimpleNamespace(**{**without, **two})):
+            self.assertEqual(rn.portable.usable_cpus(), 2)
+            got = rn.draws(nx.sigma, g, 1, 2, 50)
+        self.assertEqual(len(got), 50)
+
+
 class GreedyWithTies(unittest.TestCase):
     """The greedy b-matching was given where edges of equal weight compete, so its weight was the tie-break's: 201
     against NetworKit's 200.5 on a path (seed 20261230626), and on uniform_weights the order of the file."""
@@ -1885,6 +1919,31 @@ class AFailureIsNoValue(unittest.TestCase):
             power.compute(path, {"fn": "nxp_eigenvector", "max_iter": 2})
         with self.assertRaisesRegex(unit.Refused, "within 30 iterations$"):       # alpha rho = 19: it diverges
             power.compute(path, {"fn": "nxp_katz", "alpha": 10, "max_iter": 30})
+
+    def test_the_draws_of_a_script_loaded_by_the_adapter_reach_its_processes(self):
+        """The adapter loads a script under a name that no process started afresh can import; the pool then starts
+        one process after the other without an end, so this runs in a process of its own, with a limit."""
+        import signal
+        code = """if True:
+            import pathlib, sys
+            sys.path.insert(0, sys.argv[1])
+            import networkx as nx, unit
+            script = unit.load_unit(pathlib.Path(sys.argv[1]) / "oracles" / "rewiring_networkx_oracle.py")
+            g = nx.watts_strogatz_graph(12, 4, 0.2, seed=1)
+            got = []
+            for cpus in (1, 2):
+                script.portable.usable_cpus = lambda: cpus
+                got.append(script.draws(nx.sigma, g, 1, 1, 50))
+            assert len(got[0]) == 50 and len(set(got[0])) > 1 and got[0] == got[1], got
+            print("the same")"""
+        p = subprocess.Popen([sys.executable, "-c", code, str(ROOT / "harness")], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             text=True, start_new_session=True)
+        try:
+            out, err = p.communicate(timeout=120)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL) if hasattr(os, "killpg") else p.kill()
+            self.fail("no end: " + p.communicate()[1][-300:])
+        self.assertEqual((p.returncode, out.strip()), (0, "the same"), err[-600:])
 
     def test_out_of_tries_is_no_value_of_a_swap(self):
         """NetworkX's random search that gives up does not say whether a swap exists. "Too small for a swap" does."""

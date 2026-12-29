@@ -1,0 +1,2 @@
+value 0.1 to 0.9 at the start of the arcs, 2034 stars: -inf on 60, 0.0 on 481, another number on 214, inf on 38, nan on 1241
+value 3 at the start of the arcs, 226 stars: nan on 226

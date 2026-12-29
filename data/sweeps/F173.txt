@@ -1,0 +1,2 @@
+random networks of 2 to 8 nodes with a node whose links out all weigh 0: 124, PowerIterationFailedConvergence on 124
+random networks of 2 to 8 nodes without a node whose links out all weigh 0: 76, PowerIterationFailedConvergence on 0

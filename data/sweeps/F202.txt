@@ -1,0 +1,3 @@
+random weighted directed graphs of 2 to 9 nodes: 6000
+some node has arcs that all weigh 0: 3497, a NaN on 3497, at the heads of such arcs and nowhere else on 3497
+no such node: 2503, a NaN on 0

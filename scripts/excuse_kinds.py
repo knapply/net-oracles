@@ -10,8 +10,8 @@ KINDS = [
     ("bound", "only bounded", "the sides give a value no answer may pass, not the value"),
     ("tested", "a stated difference, in a form that is tested", "every side with an answer is declared to differ, "
      "and what it returns instead is held to a rule, a constant, a bound or a property"),
-    ("untested", "a stated difference, in words alone", "as above, but no form can be tested yet "
-     "(harness/declared_unchecked.tsv)"),
+    ("untested", "a stated difference, in words alone", "as above, but no form is stated that could be tested "
+     "(harness/declared_unchecked.tsv); which of them a rule judges is said below the table"),
     ("missing", "waiting for a reference output", "declared, and not yet produced by a run"),
     ("not_computed", "not computed", "an answer exists and no side gives it, for its size or time "
      "(runner/catalog/not_computed.tsv)"),

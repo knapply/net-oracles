@@ -1,0 +1,3 @@
+1000 random digraphs of four to eight nodes, k = 2
+every weakly connected component strongly connected: 289 graphs, an answer on 289 with the exact search and on 289 with the greedy one, KeyError on the others
+every weakly connected component not strongly connected: 711 graphs, an answer on 1 with the exact search and on 0 with the greedy one, KeyError on the others

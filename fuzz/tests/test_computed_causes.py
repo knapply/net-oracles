@@ -683,6 +683,39 @@ class Divisions(unittest.TestCase):
         self.assertTrue(holds("division_of_tied_edges", 8, edges, [(0.0,)], [(1 / 81,)]))
         self.assertFalse(holds("division_of_tied_edges", 8, edges, [(0.006,)], [(1 / 81,)]))
 
+    MANY = [(u, v, 1.0) for u, v in itertools.combinations(range(9), 2)]
+
+    def test_above_the_limit_a_pair_is_held_to_what_every_run_has(self):
+        """On this network of 20 nodes NetworkX, igraph and the definition agree."""
+        fixture = ROOT / "harness" / "fixtures" / "multi_loops_und" / "edges.csv"
+        with fixture.open() as f:
+            edges = [(int(r["from"]), int(r["to"]), 1.0) for r in csv.DictReader(f)]
+        c = causes.Case(20, edges, False, [], [])
+        self.assertTrue(causes.GIVES_UP["division_of_tied_edges"](c))
+        right, m = 0.22802457466918713, len(causes._simple(c))
+        step = 1 / (4 * m * m)
+        self.assertTrue(holds("division_of_tied_edges", 20, edges, [(right + step,)], [(right,)]))   # what another run might give
+        for bad in (0.2382, right + 0.01, right + step / 2, right / 2, -right, 1.0, math.nan, right * (1 + 1e-6)):
+            self.assertFalse(holds("division_of_tied_edges", 20, edges, [(bad,)], [(right,)]), bad)
+            self.assertFalse(holds("division_of_tied_edges", 20, edges, [(right,)], [(bad,)]), bad)
+
+    def test_partitions_above_the_limit(self):
+        parts = [(float(x),) for x in causes.a_run(9, tuple(e[:2] for e in self.MANY), 3)[-1]]
+        self.assertTrue(causes.GIVES_UP["division_into_three"](causes.Case(9, self.MANY, False, [], [])))
+        self.assertTrue(holds("division_into_three", 9, self.MANY, parts, parts))
+        for bad in ([(0.0,)] * 9, [(float(v),) for v in range(9)], [(float(v % 2),) for v in range(9)], parts[:-1]):
+            self.assertFalse(holds("division_into_three", 9, self.MANY, bad, parts))
+        # two squares joined by a path of three ties: the middle ties go first, whichever of a square's goes next
+        squares = [(0, 1), (1, 2), (2, 3), (3, 0), (3, 4), (4, 5), (5, 6), (6, 7), (7, 5)]
+        c = causes.Case(8, [(u, v, 1.0) for u, v in squares], False, [], [])
+        levels, over = causes._forced_levels(c, 0)
+        self.assertFalse(over)
+        for q, best in causes._divisions(8, tuple(sorted(causes._simple(c))), 0):
+            self.assertFalse(causes._modularity_of_no_division(c, float(q)))
+            self.assertFalse(any(causes._of_no_division(c, p, 0) for p in best))
+        apart = causes._labels([0, 1, 0, 1, 2, 3, 3, 3])                    # 0 and 2 are not tied
+        self.assertTrue(causes._of_no_division(c, apart, 0))
+
     def test_every_partition_of_the_highest_modularity_of_a_run(self):
         """s060_gnm of seed 20270110222: three groups and then five at 17/126; between them one at 0.1032."""
         edges = [(u, v, 1.0) for u, v in (
@@ -1405,6 +1438,43 @@ class ListedPaths(unittest.TestCase):
                             by_hand[tuple(sorted(e))] += 0.5 / len(ps)
         for (u, v, _w), x in zip(ladder, listed):
             self.assertAlmostEqual(x, by_hand[u, v], places=9)
+
+
+class RootOfFarWeights(unittest.TestCase):
+    """A cycle whose weights lie so far apart that a solver's largest eigenvalue is off: the causes take the proven one, or do not hold."""
+
+    def setUp(self):
+        from runner.tests.test_perron import LONG, due
+        self.n, self.right = len(LONG), due(LONG)
+        self.edges = [(i, (i + 1) % self.n, w) for i, w in enumerate(LONG)]
+        self.wrong = self.right[1:] + self.right[:1]
+
+    def holds(self, name, t, o):
+        return causes.holds(name, self.n, self.edges, True, [(x,) for x in t], [(x,) for x in o])
+
+    def test_the_leading_vector(self):
+        self.assertTrue(self.holds("other_is_perron_weighted", self.wrong, self.right))
+        self.assertFalse(self.holds("other_is_perron_weighted", self.right, self.wrong))
+
+    def test_a_network_without_a_cycle_has_the_eigenvalue_0(self):
+        """A way there of weight 1 and a way back of weight 0."""
+        held = lambda o: causes.holds("other_is_perron_weighted", 2, [(0, 1, 1.0), (1, 0, 0.0)], True, [(0.0,), (0.0,)], o)  # noqa: E731
+        self.assertTrue(held([(0.0,), (1.0,)]))
+        self.assertFalse(held([(1.0,), (0.0,)]))
+        self.assertFalse(held([(1.0,), (1.0,)]))
+
+    def test_nothing_rests_on_the_other_eigenvalues(self):
+        import numpy as np
+        a = causes._matrix(causes.Case(self.n, self.edges, True, [], []), True)
+        with self.assertRaises(ValueError):
+            causes._spectrum(a)
+        self.assertIsNone(causes._signs_of_leading(a))
+        for name in ("nx_eigenvector_stops_early_weighted", "plane_of_a_complex_pair", "iterate_at_a_rounded_stop"):
+            self.assertFalse(self.holds(name, self.wrong, self.right), name)
+        m, x = causes._katz_system(self.n, True, self.edges, 0.5)
+        rho = float(np.exp(np.mean([np.log(w) for *_e, w in self.edges])))
+        self.assertAlmostEqual(m.max() / (0.5 * max(w for *_e, w in self.edges) / rho), 1, delta=1e-9)
+        self.assertLess(abs(x - m @ x - 1).max(), 1e-9 * x.max())
 
 
 if __name__ == "__main__":
