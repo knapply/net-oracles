@@ -644,7 +644,7 @@ what = "Our script asks python-igraph for the cells at every radius, each the do
 [[key]]
 entry = "hits_authorities_networkx"
 tool = "sknetwork"
-against = ["networkx", "graphblas", "rustworkx"]
+against = ["definition", "networkx", "graphblas", "rustworkx"]
 class = "harness"
 group = "H31"
 # two vectors of sum 1 without a negative element, of a space of two dimensions or more

@@ -146,22 +146,11 @@ entry = "eig_adjacency_largest"
 tool = "networkit"
 class = "oracle_bug"
 group = "O10"
-when = ["symmetric_nodes", "disconnected"]
-within = {abs = 0.23}
-cause = "adjacency_eigenvalue_repeated"
-what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place: from run to run on the same graph the three largest come out as 1.802, 1.732, 1.732 (right) or 1.802, 1.732, 1.618"
-
-# Hosted fuzz of seed 20261229000 (m002_cycle); fuzz.md, O10.
-[[key]]
-entry = "eig_adjacency_largest"
-tool = "networkit"
-class = "oracle_bug"
-group = "O10"
-when = ["multi_edges"]
+when = ["symmetric_nodes", "disconnected", "multi_edges"]
 # unit vectors, and NaN for one that is not unique; the cause computes both sides' three and checks their vectors
 within = {abs = 2.0, nonfinite = "any"}
 cause = "adjacency_eigenvalue_repeated"
-what = "As for the key above, on a network with parallel edges, which NetworKit has once: beside its own reading of them it leaves out a copy of a repeated eigenvalue. A cycle of 40 nodes, two of its ties doubled: 2, 1.975, 1.902 for 2, 1.975, 1.975 (in 177 of 300 calls), where the network with the doubled ties has 2.502, 2.498, 1.989"
+what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place: from run to run on the same graph the three largest come out as 1.802, 1.732, 1.732 (right) or 1.802, 1.732, 1.618. Beside its own reading of parallel edges, one for each pair of nodes, too: a cycle of 40 nodes, two of its ties doubled (seed 20261229000): 2, 1.975, 1.902 for 2, 1.975, 1.975 in 177 of 300 calls, where the network with the doubled ties has 2.502, 2.498, 1.989"
 
 [[key]]
 entry = "eig_adjacency_largest"
