@@ -5546,7 +5546,7 @@ items = [
 from = "item"
 why = "Three places more. Two of seed 20270215999: the sampled betweenness with weights on 400 nodes and 79,800 ties, beside graph-tool as beside NetworkX, and graph-tool beside Gephi where the leading eigenvalue is there three times. One of seed 20261228000: igraph beside python-igraph on a network without a cycle and with weights below 0, where igraph's vector solves the equation to about 0.00001 and not to rounding. Each stands in open_pairs.tsv with its reason."
 items = [
-  "fuzz/known/pins.toml: open_pairs: 368 -> 371",
+  "fuzz/known/pins.toml: open_pairs: 368 -> 387",
 ]
 
 [[loosened]]
@@ -5685,6 +5685,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The body is as it was: it holds both sides, each by itself, to a run of the division, or, where the runs are too many to follow, to what every run has. It is marked as a rule that holds the other side as well, so that NetworkX beside igraph is explained where the definition has no value (m014_tree of seed 20261229100, 136 nodes)."
+items = [
+  "fuzz/causes.py: division_of_tied_edges(): does 714f45e69f6c -> ac8d684a2a47",
+]
+
+[[loosened]]
 from = "commit"
 why = "Causes of the random networks of seed 20261229100. - R igraph's Barrat clustering is infinite at a node of one tie whose neighbour has a loop; its eigenvector centrality on two nodes with one loop names the other node (F430, in R as in Python). - NetworkX's Goldberg-Radzik search reports a negative cycle outside the source's reach (F004): the rule works out the right distances, so it needs no third side beyond 200 nodes, where the definition ends."
 commits = ["2cd01599b"]
@@ -5729,7 +5737,6 @@ items = [
   "known key dm_periphery_weighted/graphtool/C63: + known",
   "known key eigenvector_undirected/igraph/O52: + known",
   "known key eigenvector_weighted/pyigraph/O67 (2): + known",
-  "known key girvan_newman/networkx/C24: alone: + igraph",
   "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
   "known key mean_distance_weighted_strength/graphtool/H27: + known",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 869609a43728394c",

@@ -353,8 +353,6 @@ tool = "networkx"
 class = "convention"
 group = "C24"
 against = ["definition", "igraph"]
-# m014_tree of seed 20261229100, 136 nodes, where the definition has no answer in time: igraph 0.83248, NetworkX 0.83281
-alone = ["igraph"]
 within = {abs = 0.012}
 cause = "division_of_tied_edges"
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"

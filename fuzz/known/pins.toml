@@ -88,4 +88,9 @@ loose_keys = 43
 # and graph-tool beside Gephi where the leading eigenvalue is there three times; five older lines hold from a number of ties on too, one begins at
 # fewer nodes (no cycle, so no leading eigenvector). A tenth place went: runner/proven.py works out the communicability betweenness of a path
 # 370 to 371 (seed 20261228000): igraph beside python-igraph on a network without a cycle and with weights below 0
-open_pairs = 371
+# 371 to 387 (seed 20261229100): networks of 187 to 2,979 nodes. Every pair but tnet's was worked out by hand first, both sides: ten lines are degree and
+# density with loops or parallel arcs on 626 nodes, where the definition ends at 200 and each tool's value is, to the last place, the count
+# its manifest entry names; on 2,979 nodes NetworKit's eigenvector (both, F064) is an iterate of its own procedure to 4e-16 and igraph's the
+# leading vector to 1e-14; NetworkX's Laplacian centrality on 1,449 nodes is the exact value; an eigenvector where there is no cycle;
+# and tnet's betweenness, whose rule runs out of its 180 s (not yet asked to its end)
+open_pairs = 387

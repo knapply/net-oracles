@@ -213,7 +213,7 @@ eigenvector	igraph	networkit	words	0	the vector is not unique there: the reading
 eigenvector	igraph	pyigraph	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 eigenvector	networkit	gephi	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	networkit	graphtool	words	0	its words have a rule (runner/in_words.py), which does not decide there: a directed network, or more than 400 nodes
-eigenvector	networkit	igraph	unjudged	2979	more than 400 nodes, beyond which the vector is not worked out a second time, and the power iteration of this side stops at a tolerance of its own
+eigenvector	networkit	igraph	unjudged	2979	its reading (F064: on a two-mode network it stops at one of two vectors that it alternates between) is out of the time of the script on a network of that size
 eigenvector	networkit	pyigraph	words	0	its words have a rule (runner/in_words.py), which does not decide there: a directed network, or more than 400 nodes
 eigenvector	pyigraph	gephi	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 eigenvector	pyigraph	graphtool	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
@@ -234,13 +234,13 @@ eigenvector_weighted	igraph	pyigraph	unjudged	0	the formula has no one value the
 eigenvector_weighted	igraph	pyigraph	untested	0	no cycle and weights below 0, so that 0 is the only eigenvalue, there many times with fewer vectors: igraph's vector is one to about 0.00001 and not to rounding, which runner/in_words.py leaves undecided, and python-igraph's is judged beside the other sides alone (O67)
 eigenvector_weighted	networkit	gephi	unjudged	0	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
 eigenvector_weighted	networkit	igraph	unjudged	0	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
-eigenvector_weighted	networkit	igraph	untested	2979	whether igraph's vector is one of the leading eigenvalue is not decided within the rounding of a network of that size
+eigenvector_weighted	networkit	igraph	untested	2979	its reading (F064) is out of the time of the script there, and whether igraph's vector is one of the leading eigenvalue is not decided within the rounding of a network of that size
 eigenvector_weighted	networkit	pyigraph	unjudged	0	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
 eigenvector_weighted	pyigraph	*	words	0	its words have a rule (runner/in_words.py), which does not decide there: with weights below 0 a complex pair can lead, which has no real vector; more than 400 nodes
 eigenvector_weighted	pyigraph	gephi	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 eigenvector_weighted	pyigraph	graphtool	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 eigenvector_weighted_networkx	graphtool	*	words	0	its words have a rule (runner/in_words.py), which does not decide there: with weights below 0 a complex pair can lead, which has no real vector; more than 400 nodes
-eigenvector_weighted_networkx	rustworkx	graphtool	unjudged	187	NetworkX's rule is not worked out a second time on a network of that size: the two are 1e-9 apart on a star, where the power iteration converges slowest
+eigenvector_weighted_networkx	rustworkx	graphtool	unjudged	187	no cycle (a star whose arcs all leave the hub), so that 0 is the only eigenvalue and every vector that is 0 at the hub belongs to it: none is the answer; the two are 1e-9 apart
 epi_sir_continuous	definition	igraph	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 epi_sir_continuous	igraph	*	words	0	the block has no form: the manifest gives the reason in words
 ergm_terms_change_sums_bipartite	definition	ergm	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time

@@ -283,7 +283,7 @@ fuzz/causes.py	degree_variance_zero()	5d8d5c5da9d6
 fuzz/causes.py	degrees_joined_without_a_mark()	568fb78e0e83
 fuzz/causes.py	derived()	6588736f0bed
 fuzz/causes.py	division_into_three()	6264e31b0bbf
-fuzz/causes.py	division_of_tied_edges()	714f45e69f6c
+fuzz/causes.py	division_of_tied_edges()	ac8d684a2a47
 fuzz/causes.py	edit_of_nothing()	c124dc72e921
 fuzz/causes.py	eigenvector_of_node_0()	8e43728d2238
 fuzz/causes.py	eigenvector_of_node_0_weighted()	b4d852685c0c

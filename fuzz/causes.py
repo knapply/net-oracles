@@ -3393,7 +3393,7 @@ def _labels(v) -> tuple:
     return tuple(first.setdefault(x, i) for i, x in enumerate(v))
 
 
-@cause
+@both
 def division_of_tied_edges(c) -> bool:
     """Both sides' value (a partition, or its modularity) is that of some run of the division, whichever of the edges
     that tie is removed. Where the runs are too many to follow, edges tie and each side's value is held to what every run's
