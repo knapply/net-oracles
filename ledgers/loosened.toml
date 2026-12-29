@@ -5037,8 +5037,6 @@ lets_pass = "more"
 why = "A line of open_pairs.tsv may end its reason in `; or from N ties`: a network of fewer nodes with that many edges is open too, planted on both sides (fuzz/tests/test_open_pairs.py). Used once, for a script whose time goes with the edges; that line began at 400 nodes and is back at 1,391, so that networks of 400 to 1,390 nodes with few ties are judged again."
 items = [
   "fuzz/triage.py: load_open(): does 251dea7d2ffb -> f0ab7c620d93",
-  "fuzz/triage.py: open_pairs(): does 9eb3d74ee1f6 -> 7a5f92e1a38a",
-  "fuzz/triage.py: triage(): does 5f00444b8d7c -> 464e55c37787",
 ]
 
 [[loosened]]
@@ -5450,4 +5448,34 @@ items = [
   "known key dm_periphery_weighted/graphtool/C63: + known",
   "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 4cbf537a70b5765b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two changes. A line of open_pairs.tsv may name a number of ties (see load_open). And a pair whose reading is missing because the definition's script, the only one that writes it, ended at a known time limit on that very network needs no line and is listed by itself; a script that ran there, a stop on no line, a second script or another reason for the missing value leave it a new open pair, each planted (fuzz/tests/test_open_pairs.py)."
+items = [
+  "fuzz/triage.py: open_pairs(): does 9eb3d74ee1f6 -> c9f84329477a",
+  "fuzz/triage.py: triage(): does 5f00444b8d7c -> 15b3b9a45b1e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Seed 20261228000. The sum of reciprocal lengths in one double is asked of digraphs too (2,377 nodes: igraph's value to its last places, the other side the sum without rounding); communicability betweenness is worked out up to 250 nodes in place of 200, as two networks of 201 nodes met the limit and nothing else; and Kemeny's constant from a grounded inverse and sna's information have the measured loss of their documented formulas where no worst case can be computed. Planted on both sides (fuzz/tests/test_hosted_causes.py, test_rounding_causes.py)."
+items = [
+  "fuzz/causes.py: DERIVED: does 9b95b48c2cf4 -> 50fb91884450",
+  "fuzz/causes.py: IN_DOUBLES: does 2a16157e1f5e -> 8dc17a7bb49c",
+  "fuzz/causes.py: _communicability_betweenness(): does fe508c68180a -> c680fca692e7",
+  "fuzz/causes.py: kemeny_grounded_digits(): does 9b3b9ef6cb06 -> 0fe88dcce47a",
+  "fuzz/causes.py: reciprocals_in_one_sum(): does 2fae64fef10f -> 056cff084864",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The search for the best core and periphery takes digraphs and the definition's own starts where a new rule asks for them; the old rule gets the same ends on undirected networks. The summary prints the pairs lost to a time limit as a list of their own."
+items = [
+  "fuzz/causes.py: _ends_of_a_search(): does 36ec75aeab0a -> 8dfd545bef8d",
+  "fuzz/triage.py: open_lines(): does 291027e3000e -> 2e1721cdccab",
 ]

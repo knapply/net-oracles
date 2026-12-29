@@ -1341,7 +1341,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     subspace: dict[tuple[str, str], int] = defaultdict(int)
     metas: dict[str, dict] = {}
     quiet, wrote, broken = [], defaultdict(set), []
-    words = words_of(ran or {})
+    words, here, stopped = words_of(ran or {}), set(tool_versions(vdir)), {}
     for g in graphs:
         metas[g] = json.loads((gdir / g / "meta.json").read_text())
         with (gdir / g / "edges.csv").open() as f:
@@ -1349,6 +1349,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         if silences and ran is not None:
             metas[g]["met"] = conditions_met(silences, gdir / g, metas[g])
             metas[g]["untrue"] = untrue(words.get(g, set()), gdir / g, metas[g])
+    if silences and ran is not None:
+        stopped = {(r["script"], r["graph"], r["entry"]): (r["output"], r["status"]) for r in stop_rows(ran, metas, silences[0])}
     for g, j in zip(graphs, judge_graphs(graphs, gdir, jobs, vdir, manifest, known, law_alpha, named_laws, asked)):
         tags = tags_of(metas[g])
         for total, part in ((counts, j.counts), (sides, j.sides), (subspace, j.subspace), *([(spent, j.spent)] if spent is not None else [])):
@@ -1364,6 +1366,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         for row in j.rows:
             if without and row.get("open"):
                 row["away"] = judges_away(manifest[row["entry"]], row, g, tags, without)
+            if stopped and row.get("open"):
+                row["ended"] = readings_ended(manifest[row["entry"]], row, vdir, ran, stopped, areas or {}, here, frozenset(too_large))
             if row["outcome"] == "differs":
                 entry, a, b, status, detail = (row[k] for k in ("entry", "a", "b", "status", "detail"))
                 k = keys.setdefault((entry, a, b), {"entry": entry, "a": a, "b": b, "count": 0, "status": {},
@@ -1390,7 +1394,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                                                     w for *_uv, w in graph_of(gdir / g, metas[g], {})[0]]), {}))
             + check_witnesses(graphs, per_graph, manifest, states),
             **silence(quiet, wrote, metas, silences or ([], {}), ran, areas or {}, set(too_large),
-                      set(tool_versions(vdir)), without)}
+                      here, without)}
 
 
 def silence(quiet, wrote, metas, silences, ran, areas, too_large, here, without=frozenset()) -> dict:
@@ -2091,6 +2095,34 @@ def judges_away(spec: dict, row: dict, graph: str, tags, away) -> list[str]:
     return sorted(out)
 
 
+def readings_ended(spec: dict, row: dict, vdir: Path, ran: dict, stopped: dict, areas: dict, here: set, too_large=frozenset()) -> list[str]:
+    """The outputs of the definition that this row waits for, where all of them were lost to a time limit: each reading that the sides
+    left open declare and that has no value on the network is of a script that ended there at its limit, by a line of stops.tsv
+    (`stopped`, as in silence_rows). [] where one of them is not: the script ran to its end, or said why it writes none, or failed
+    otherwise, or a tool's output is missing. So no pair is let pass where the definition ran, nor on a network where no script was
+    expected to meet its limit."""
+    g, lost = row["graph"], set()
+    for kind, sides in row.get("open", ()):
+        if kind not in ("untested", "unjudged"):
+            return []
+        for s in sides:
+            waits = {n.split("*")[-1].strip() for n in dmod.same_as((spec["oracles"].get(s) or {}).get("expect"))}
+            waits = {n for n in waits if not (vdir / n.partition("/")[0] / g / f"{n.partition('/')[2]}.csv").exists()}
+            for n in waits:
+                o, _, e = n.partition("/")
+                by = scripts_of(o, areas.get(e), ran, here) if o == DEFINITION else []
+                if len(by) != 1 or f"{o}/{g}/{e}.csv" in too_large or any((d["graph"], d["entry"], d["oracle"]) == (g, e, o)
+                                                                       for d in ran[by[0]].get("declined", [])):
+                    return []
+                at = [stopped[k] for k in ((by[0], g, "-"), (by[0], g, e)) if k in stopped]
+                if not at or any(out not in (TIME_LIMIT, OVER_BUDGET[-200:]) or status != "known" for out, status in at):
+                    return []
+            if not waits:
+                return []
+            lost |= waits
+    return sorted(lost)
+
+
 # Tools of the manifest that no pack holds: all their scripts are in LEFT_OUT of fuzz/run.py, with the reasons.
 IN_NO_PACK = frozenset({"cpnet", "eon", "published", "rsiena"})
 
@@ -2119,7 +2151,8 @@ def load_open(kdir: Path = KNOWN) -> list[dict]:
 def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int], ties: dict[str, int] | None = None) -> list[dict]:
     """The pairs that passed without a judgement of both values, one record per entry, side at fault, other side and
     kind: how often, some graphs, how often the tool that would judge it is not in the pack (`away`, and `judges`: those tools),
-    and how often else fuzz/known/open_pairs.tsv does not name it (`new`). `sizes`: the nodes of each graph, `ties` its edges."""
+    how often the readings that would test it were lost to a time limit (`ended`, and `readings`: those), and how often else
+    fuzz/known/open_pairs.tsv does not name it (`new`). `sizes`: the nodes of each graph, `ties` its edges."""
     room = {tuple(r[c] for c in OPEN_COLS[:4]): (int((x := r["min_n"].partition("-"))[0]), int(x[2] or sys.maxsize)) for r in listed}
     many = {tuple(r[c] for c in OPEN_COLS[:4]): r["ties"] for r in listed if r.get("ties") is not None}
     by: dict = {}
@@ -2127,7 +2160,7 @@ def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int], ties
         for kind, side in ((k, x) for k, sides in r.get("open", ()) for x in sides):
             other, n = r["b"] if side == r["a"] else r["a"], sizes[r["graph"]]
             x = by.setdefault((r["entry"], side, other, kind), {"entry": r["entry"], "side": side, "against": other, "kind": kind,
-                                                                "count": 0, "graphs": [], "new": 0, "new_graphs": [], "away": 0, "judges": [], "detail": r["detail"][:200]})
+                                                                "count": 0, "graphs": [], "new": 0, "new_graphs": [], "away": 0, "judges": [], "ended": 0, "readings": [], "detail": r["detail"][:200]})
             x["count"] += 1
             if len(x["graphs"]) < 5:
                 x["graphs"].append(r["graph"])
@@ -2136,6 +2169,10 @@ def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int], ties
                 if r.get("away"):
                     x["away"] += 1
                     x["judges"] = sorted({*x["judges"], *r["away"]})
+                    continue
+                if r.get("ended"):
+                    x["ended"] += 1
+                    x["readings"] = sorted({*x["readings"], *r["ended"]})
                     continue
                 x["new"] += 1
                 if len(x["new_graphs"]) < 5:
@@ -2154,6 +2191,9 @@ def open_lines(res: dict) -> list[str]:
     lines += [f"  {e}: {said(c)}" for e, c in sorted(by.items())]
     lines += [f"NEWOPEN {x['entry']} | {x['side']} | {x['against']} x{x['new']} ({x['kind']}; e.g. {x['new_graphs'][0]}): "
               f"{x['detail'][:140]}: not in fuzz/known/open_pairs.tsv" for x in res["open"] if x["new"]]
+    if late := [x for x in res["open"] if x.get("ended")]:
+        lines += [f"judge lost to a time limit (the definition's script ended at its limit on that network): {len(late)} pairs of sides, {sum(x['ended'] for x in late)} times"]
+        lines += [f"  {x['entry']} | {x['side']} | {x['against']} x{x['ended']}: {', '.join(x['readings'])}" for x in late]
     if res.get("without"):
         away = [x for x in res["open"] if x["away"]]
         lines += [f"judge not at hand (the pack is without {', '.join(res['without'])}): {len(away)} pairs of sides, {sum(x['away'] for x in away)} times"]

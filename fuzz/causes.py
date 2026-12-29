@@ -2070,6 +2070,52 @@ def _second_vector(c, weighted) -> bool:
 
 
 @cause
+def second_vector_without_a_cycle_weighted(c) -> bool:
+    """As second_vector_of_a_block, where a digraph with a weight below 0 has no cycle: every eigenvalue of B, the weights into each node, is 0 and
+    repeated. The tool's vector x, its largest element 1, is no eigenvector, but B x is one: B x is not 0 and B B x is."""
+    import numpy as np
+    x = np.array(c.flat(c.t), dtype=float)
+    if not c.directed or len(x) != c.n or not 2 <= c.n <= 1000 or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9 \
+            or all(w >= 0 for *_e, w in c.edges):
+        return False
+    into = {v: {a for a, b, _w in c.edges if b == v} for v in range(c.n)}
+    while ends := [v for v, a in into.items() if not a & into.keys()]:
+        for v in ends:
+            del into[v]
+    if into:
+        return False
+    b = _matrix(c, True).T
+    size, once = np.linalg.norm(b, 2), b @ x
+    return bool(np.linalg.norm(once) > 1e-3 * size and np.linalg.norm(b @ once) <= 1e-9 * size ** 2)
+
+
+@per_graph
+def _gephi_iteration(c) -> list[float] | None:
+    """Gephi's eigenvector centrality of the network without its weights (F014): a million steps z = z + B x, x = z / max z from x = 1, B the
+    ties into each node, one by one. At most 60 nodes, some seconds."""
+    import numpy as np
+    if not 0 < c.n <= 60:
+        return None
+    b, z, x = np.zeros((c.n, c.n)), np.zeros(c.n), np.ones(c.n)
+    for u, v, _w in c.edges:
+        b[v, u] += 1
+        if not c.directed and u != v:
+            b[u, v] += 1
+    if not b.any():
+        return [0.0] * c.n
+    for _ in range(10 ** 6):
+        z += b @ x
+        x = z / z.max()
+    return x.tolist()
+
+
+@cause
+def other_is_gephi_iteration(c) -> bool:
+    """The other side is Gephi's power iteration on the ties without their weights (_gephi_iteration)."""
+    return _is(c, _gephi_iteration(c) or [math.nan], c.o)
+
+
+@cause
 def second_vector_of_a_block(c) -> bool:
     """The tool gives the second vector of the leading eigenvalue's block for the eigenvector (_second_vector)."""
     return _second_vector(c, False)
@@ -3097,13 +3143,13 @@ def other_is_trophic_levels(c) -> bool:
 def _communicability_betweenness(c) -> list[float] | None:
     """The mean over the pairs p, q of 1 - H_pq / G_pq for each node r, G = e^A and H the same without r's edges, a self-loop
     once in A; both exponentials are series of non-negative terms, so each element keeps its digits however small it is.
-    None for more than 200 nodes, or walks too many to count."""
+    None for more than 250 nodes, or walks too many to count."""
     import numpy as np
     n = c.n
     a = np.zeros((n, n))
     for u, v, _w in c.edges:
         a[u, v] = a[v, u] = 1.0
-    if n < 3 or n > 200 or a.sum(axis=1).max() > 300:
+    if n < 3 or n > 250 or a.sum(axis=1).max() > 300:
         return None
 
     apart = np.full((n, n), n)          # the steps between two nodes; n where no walk joins them
@@ -5535,6 +5581,13 @@ def _strength_shares(c, edges) -> list[float]:
 
 
 @cause
+def strength_routes_in_doubles(c) -> bool:
+    """The tool's value is the betweenness of the nodes whose path lengths, sums of 1 / w in doubles from the start of the path on, are equal
+    only when their digits are."""
+    return _is(c, _infinite_lengths(c, False, 0, False, 0, lambda w: 1 / w))
+
+
+@cause
 def other_is_strength_betweenness(c) -> bool:
     """The other side is betweenness on the lengths 1 / w, whose ties are found in rational numbers."""
     return _other_is(c, _strength_shares(c, False))
@@ -6355,11 +6408,29 @@ def _kemeny_in_doubles(a):
     return np.array([(1 / (1 - np.linalg.eigvalsh(s[:, None] * a * s[None, :])[:-1])).sum()])
 
 
+def _kemeny_grounded_in_doubles(a):
+    """The method of graph-tool's documentation: sum_i d_i C_ii - d' C d / sum d, C the inverse of the Laplacian without one node."""
+    import numpy as np
+    d, c = a.sum(axis=1), _grounded_in_doubles(a)[0]
+    return np.array([d @ np.diag(c) - d @ c @ d / d.sum()])
+
+
+def _information_in_doubles(a):
+    """The formula that sna's documentation describes: C the inverse of the matrix with 1 - w_ij off the diagonal and 1 + d_i on it, and the
+    value 1 / (C_ii + (trace C - 2 sum_j C_ij) / n)."""
+    import numpy as np
+    n = len(a)
+    c = np.linalg.inv(np.ones((n, n)) + np.diag(a.sum(axis=1)) - a)
+    return 1 / (np.diag(c) + (np.trace(c) - 2 * c.sum(axis=1)) / n)
+
+
 # the methods of the tools, in double precision: (from the strengths, whether they are 1 / w, the right values)
 IN_DOUBLES = {
     "current_flow": (_flow_in_doubles, False, lambda c: _current_flow(c)),
     "closeness": (lambda a: 1 / _grounded_in_doubles(a)[1].sum(axis=1), False, lambda c: _node_closeness(c)),
     "information": (lambda a: len(a) / _grounded_in_doubles(a)[1].sum(axis=1), False, lambda c: _node_information(c)),
+    "information_inverse": (_information_in_doubles, False, lambda c: _node_information(c)),
+    "kemeny_grounded": (_kemeny_grounded_in_doubles, False, lambda c: _kemeny(c)),
     "second_order": (_return_in_doubles, False, lambda c: _second_order(c)),
     "kemeny": (_kemeny_in_doubles, False, lambda c: _kemeny(c)),
     "resistance": (_spectral_in_doubles, True, lambda c: _all_resistances(c)),
@@ -6433,6 +6504,16 @@ def _digits_lost(kind, fn, method=None):
 
 
 _information_digits = _digits_lost("closeness", "information_centrality")       # sna's, by another method
+
+
+def information_digits(n: int, directed: bool, edges) -> float:
+    """What sna's information centrality may lose: the bound of its condition number, and where that leaves none, what its method loses,
+    measured (lost_in_doubles)."""
+    from fuzz import compare
+    usual = _information_digits(n, directed, edges)
+    if usual or compare.conditioned_bound("closeness", n, edges, directed, {"fn": "information_centrality", "weighted": True}) is not None:
+        return usual
+    return lost_in_doubles("information_inverse", n, directed, edges)
 
 
 def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
@@ -6939,7 +7020,8 @@ def kemeny_grounded_digits(n: int, directed: bool, edges) -> float:
     The factors of the matrix M that is left satisfy M + E with |E| <= g |L| |D| |L'|, at most g (|m_ij| + 2 sqrt(m_ii
     m_jj)) an element, g = 4 n u for the factors, the solves and the sums of weights on the diagonal; C moves by C E C and
     K by the sum over i, j of E_ij times (C diag(d) C - (C d)(C d)' / sum d)_ij, over 1 - ||E C|| for the higher orders; the
-    two sums round by g of their size. 0, no bound, where ||E C|| is not below 1/2."""
+    two sums round by g of their size. Where ||E C|| is not below 1/2, what the method loses, measured (lost_in_doubles), but 0, no
+    bound, on a network with a self-loop."""
     import numpy as np
     if directed or n < 2:
         return 0.0
@@ -6959,7 +7041,7 @@ def kemeny_grounded_digits(n: int, directed: bool, edges) -> float:
     e = g * (np.abs(m) + 2 * np.sqrt(np.outer(np.diag(m), np.diag(m))))
     lost = float(np.linalg.norm(e @ np.abs(c), 2))
     if not lost < 0.5:
-        return 0.0
+        return 0.0 if any(u == v for u, v, _w in edges) else lost_in_doubles("kemeny_grounded", n, directed, edges)
     r = d[1:]
     rows = c @ r
     moved = np.abs(c @ (r[:, None] * c) - np.outer(rows, rows) / d.sum())
@@ -7121,56 +7203,83 @@ def weights_above_2_53(c) -> bool:
     return apart
 
 
+def _summable(c) -> bool:
+    """One number on each side, weights above 0, and a network on which the lengths of all pairs are found in about a minute."""
+    return len(c.flat(c.t)) == len(c.flat(c.o)) == 1 and 1 < c.n <= 2500 and c.n * len(c.edges) <= 60_000_000 \
+        and all(0 < w < math.inf for *_e, w in c.edges)
+
+
+def _lengths_from_each(c, first, length=lambda w: w):
+    """Every length from every node along the ties, the nearest first, `first` added to each while it is built."""
+    near: list = [[] for _ in range(c.n)]
+    for u, v, w in c.ties:
+        near[u].append((v, length(w)))
+        if not c.directed:
+            near[v].append((u, length(w)))
+    for s in range(c.n):
+        done, heap = set(), [(first, s)]
+        while heap:
+            d, x = heapq.heappop(heap)
+            if x in done:
+                continue
+            done.add(x)
+            if x != s:
+                yield d - first
+            for y, w in near[x]:
+                if y not in done:
+                    heapq.heappush(heap, (d + w, y))
+
+
+def _one_sum(c, one, right) -> bool:
+    """The other side is `right` to the rounding of n sums of n terms, the tool `one` to a few units of its last place, and the two are
+    further apart than that rounding."""
+    t, o, u = c.flat(c.t)[0], c.flat(c.o)[0], 2.0 ** -53
+    return abs(o - right) <= 4 * (c.n + 3) * u * right and abs(t - one) <= 4 * u * right and abs(t - o) > 8 * (c.n + 3) * u * right
+
+
 @both
 def reciprocals_in_one_sum(c) -> bool:
-    """The mean of 1/d over all ordered pairs of an undirected network with weights above 0. The other side has it to the
+    """The mean of 1/d over all ordered pairs of a network with weights above 0, 0 where no path leads. The other side has it to the
     rounding of a sum of n lengths and of n sums of n terms. The tool adds the terms into one double, node after node and
     for each the nearest first, and keeps 1 + d for a length d: with many equal terms the rounding of each addition goes
     the same way, and over n (n - 1) of them it adds up. Its value is that sum, run here, over n (n - 1)."""
-    t, o = c.flat(c.t), c.flat(c.o)
-    if c.directed or len(t) != 1 or len(o) != 1 or not 1 < c.n <= 1000 or len(c.edges) > 20_000 or any(w <= 0 for *_e, w in c.edges):
+    if not _summable(c):
         return False
-    near: list = [[] for _ in range(c.n)]
-    for u, v, w in c.ties:
-        near[u].append((v, w))
-        near[v].append((u, w))
-
-    def lengths(first):                 # every length from every node, the nearest first, `first` added to each while it is built
-        for s in range(c.n):
-            done, heap = set(), [(first, s)]
-            while heap:
-                d, x = heapq.heappop(heap)
-                if x in done:
-                    continue
-                done.add(x)
-                if x != s:
-                    yield d - first
-                for y, w in near[x]:
-                    if y not in done:
-                        heapq.heappush(heap, (d + w, y))
     one = 0.0
-    for d in lengths(1.0):
+    for d in _lengths_from_each(c, 1.0):
         if d <= 0:
             return False
         one += 1 / d
-    terms = [1 / d for d in lengths(0.0)]
-    pairs, u = c.n * (c.n - 1), 2.0 ** -53
-    right = math.fsum(terms) / pairs
-    return abs(o[0] - right) <= 4 * (c.n + 3) * u * right and abs(t[0] - one / pairs) <= 4 * u * right and abs(t[0] - o[0]) > 8 * (c.n + 3) * u * right
+    pairs = c.n * (c.n - 1)
+    return _one_sum(c, one / pairs, math.fsum(1 / d for d in _lengths_from_each(c, 0.0)) / pairs)
+
+
+@both
+def lengths_in_one_sum(c) -> bool:
+    """The mean length over the ordered pairs that a path joins, a tie of weight w 1 / w long. As reciprocals_in_one_sum: the tool adds
+    the lengths into one double, node after node, and its value is that sum, run here, over their number."""
+    if not _summable(c):
+        return False
+    one, lengths = 0.0, list(_lengths_from_each(c, 0.0, lambda w: 1 / w))
+    for d in lengths:
+        one += d
+    return bool(lengths) and _one_sum(c, one / len(lengths), math.fsum(lengths) / len(lengths))
 
 
 @per_graph
-def _ends_of_a_search(c) -> list[float]:
+def _ends_of_a_search(c, as_defined=False) -> list[float]:
     """The correlations of the ties with c_i c_j at which a search ends from each of 200 random starts, on a network with a tied and
-    an untied pair."""
+    an untied pair; `as_defined`: from the 31 starts of the definition (continuous_cp of harness/oracles/groups_definition_oracle.py), an
+    arc and its reverse two numbers."""
     import numpy as np
-    ties = _simple(c)
     i, j = np.triu_indices(c.n, 1)
     a = np.zeros((c.n, c.n))
-    for u, v in ties:
-        a[u, v] = a[v, u] = 1
-    y = a[i, j] - len(ties) / (c.n * (c.n - 1) // 2)
-    y /= np.linalg.norm(y)
+    for u, v, _w in c.ties:
+        a[u, v] = 1
+        if not (as_defined and c.directed):
+            a[v, u] = 1
+    off, y = a[~np.eye(c.n, dtype=bool)], (a + a.T)[i, j]           # c_i c_j is one number for both arcs of a pair: their sum counts
+    y = (y - y.mean()) / (math.sqrt(2) * np.linalg.norm(off - off.mean()))
 
     def loss(x):
         z = x * x
@@ -7183,8 +7292,24 @@ def _ends_of_a_search(c) -> list[float]:
         g = np.zeros((c.n, c.n))
         g[i, j] = (y - r * p / size) / size
         return -r, -2 * x * ((g + g.T) @ z)
-    rng = np.random.default_rng(1)
-    return [-_descend(loss, rng.random(c.n)) for _ in range(200)]
+    if not as_defined:
+        rng = np.random.default_rng(1)
+        return [-_descend(loss, rng.random(c.n)) for _ in range(200)]
+    rng, ties = np.random.default_rng(12345), a.sum(axis=0) + a.sum(axis=1) + 1
+    return [-_descend(loss, x) for x in [np.sqrt(ties / np.linalg.norm(ties)), *(rng.uniform(0.05, 1.0, c.n) for _ in range(30))]]
+
+
+@both
+def stopped_at_a_lesser_maximum(c) -> bool:
+    """The largest correlation of the ties, an arc and its reverse two numbers, with c_i c_j, c at least 0. The other side has the largest at
+    which searches from the definition's starts end, and the tool the end of others of them: a maximum of its neighbourhood alone. Both
+    ends are found here again, to 1e-9 and 1e-8. The greater can have a small basin: 5 of 2,650 starts on a network of 54 nodes. At most 60
+    nodes, some pairs tied and some not."""
+    t, o, tied = c.flat(c.t), c.flat(c.o), {(u, v) if c.directed else (min(u, v), max(u, v)) for u, v, _w in c.ties}
+    if len(t) != 1 or len(o) != 1 or not 2 < c.n <= 60 or not 0 < t[0] < o[0] <= 1 or not 0 < len(tied) < c.n * (c.n - 1) // (2 - c.directed):
+        return False
+    ends = _ends_of_a_search(c, True)
+    return abs(max(ends) - o[0]) <= 1e-9 and any(abs(x - t[0]) <= 1e-8 for x in ends)
 
 
 @both
@@ -7235,7 +7360,7 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "loop_current_gap": loop_current_gap,
            "current_flow_digits": _digits_lost("current_flow", "cx_current_flow", "current_flow"),
            "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness", "closeness"),
-           "information_digits": _information_digits,
+           "information_digits": information_digits,
            "information_digits_of_a_tree": information_digits_of_a_tree,
            "resistance_digits": _digits_lost("resistance", "cx_resistance", "resistance"),
            "resistance_digits_grounded": _digits_lost("resistance", "cx_resistance", "resistance_grounded"),

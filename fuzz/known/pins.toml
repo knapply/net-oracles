@@ -60,7 +60,9 @@ toothless_keys = 3
 # record; the cause gives igraph's value to its last places
 # 40 to 42 (seed 20270214888): the means of 20 Leiden seeds, whose rates have no known law, and the groups of a run of Walktrap on 252 nodes,
 # which the search does not find
-loose_keys = 42
+# 42 to 43 (seed 20261228000): the rounding of graph-tool's sum of the lengths of all pairs passes its bound on 500 nodes with 102,686 ties,
+# 1.2 MB, too large to record; the cause gives graph-tool's value to its last places
+loose_keys = 43
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division

@@ -5014,5 +5014,26 @@
    "version": "2.8",
    "date": "2026-12-28"
   }
+ },
+ {
+  "id": "F486",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "power_law_fit",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "power_law_fit stops short of the largest likelihood where the data are large numbers in a narrow range",
+  "affected_if": "you fit whole numbers that all lie close together and far from 0, such as the degrees of a dense network, by the discrete method",
+  "reproduction": "import math\nimport igraph as ig\n\ndef loglik(a, data):                        # the discrete power law from min(data) on, p(x) = x^-a / (sum of k^-a over k >= min(data))\n    q, tail, k = min(data), 0.0, 0\n    while k == 0 or term > 1e-18 * tail:\n        term = math.exp(-a * math.log1p(k / q))\n        tail, k = tail + term, k + 1\n    return -a * math.fsum(math.log(x / q) for x in data) - len(data) * math.log(tail)\n\nfor q in (100, 500, 2000, 10000):\n    data = [q] * 20 + [q + 1] * 20 + [q + 2] * 20\n    a = ig.power_law_fit(data, xmin=q, method=\"discrete\").alpha\n    lo, hi = 0.5 * q, q                     # the log-likelihood is concave in a: its highest point by thirds\n    for _ in range(100):\n        x, y = lo + (hi - lo) / 3, hi - (hi - lo) / 3\n        lo, hi = (x, hi) if loglik(x, data) < loglik(y, data) else (lo, y)\n    print(f\"{q}: igraph {a:.2f} ({loglik(a, data):.4f}), highest at {lo:.2f} ({loglik(lo, data):.4f})\")",
+  "reproduction_env": "pyigraph",
+  "reproduction_output": "100: igraph 70.70 (-83.4531), highest at 70.71 (-83.4531)\n500: igraph 344.04 (-83.2368), highest at 347.97 (-83.2330)\n2000: igraph 1164.24 (-84.0353), highest at 1387.69 (-83.1915)\n10000: igraph 2146.77 (-111.5471), highest at 6932.87 (-83.1804)",
+  "observed": "Twenty each of 10,000, 10,001 and 10,002: exponent 2146.77, with a log-likelihood of -111.55. From 500 on: 344.04.",
+  "expected": "6932.87, with a log-likelihood of -83.18, and 347.97 from 500 on: the docstring calls the discrete method exact maximum likelihood estimation.",
+  "evidence": "The log-likelihood is written out in the reproduction, igraph's own number for its answer is the same, and it is concave, so it has one highest point. The answers fit one rule, found from the output alone: the search ends once the slope of the log-likelihood is no more than 0.00001 of the exponent, and the log-likelihood gets flatter as the numbers grow. In the sweep, on 100 random lists of 60 numbers, no slope left is larger than that, and the exponent is off by up to 0.0033% for numbers from 100 on and by up to 0.63% from 1,000 on. For small degrees nothing is seen. The distance of the fit moves with the exponent, so the cut-off can change: on a network of 500 nodes with degrees 327 to 383 igraph chooses 375, where its exponent is 136.23 and the best is 137.80, and with the best exponents 364 has the smallest distance. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "1.0.0",
+   "date": "2026-12-29"
+  }
  }
 ]

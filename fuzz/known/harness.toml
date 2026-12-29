@@ -548,12 +548,23 @@ tool = "igraph"
 against = ["definition", "bctpy", "networkx"]
 class = "harness"
 group = "H27"
-when = ["undirected"]
 # the bound: (N - 1) u of N terms added one after another, N = 10^6 pairs; the cause gives igraph's
-# value to a few units of its last place
+# value to a few units of its last place, also on 2,377 nodes of a digraph (seed 20261228000, l000_gnp_sparse: 3.7e-12 apart)
 within = {rel = 1.2e-10}
 cause = "reciprocals_in_one_sum"
 what = "igraph adds the reciprocal lengths of all pairs into one double: on a star of 730 nodes with ties of 0.5, 1.5 and 2.5 (532,170 pairs) the mean is 0.416107509505108 and igraph gives 0.4161075095065984"
+
+# Hosted fuzz of seed 20261228000 (l001_gnp_dense); fuzz.md, H27.
+[[key]]
+entry = "mean_distance_weighted_strength"
+tool = "graphtool"
+against = ["definition", "networkx"]
+class = "harness"
+group = "H27"
+# as for the key above: (N - 1) u of N lengths, N = 10^6 pairs; the cause gives graph-tool's value to a few units of its last place
+within = {rel = 1.2e-10}
+cause = "lengths_in_one_sum"
+what = "graph-tool adds the lengths of all pairs into one double: on 500 nodes and 102,686 ties (249,500 pairs) the mean is 0.18896897922829786 and graph-tool gives 0.18896897922770084"
 
 [[key]]
 entry = "core_periphery_correlation"
@@ -566,6 +577,17 @@ when = ["undirected"]
 within = {abs = 1.0}
 cause = "missed_one_dominating_node"
 what = "The largest correlation is a limit in which one node outgrows the others, and a search from random starts ends at a lesser maximum: on a path of 43 nodes 0.2126073 where the limit is 0.2133190"
+
+# Hosted fuzz of seed 20261228000 (m012_mutual); fuzz.md, H28.
+[[key]]
+entry = "core_periphery_correlation"
+tool = "stats"
+against = ["definition"]
+class = "harness"
+group = "H28"
+within = {abs = 1.0}
+cause = "stopped_at_a_lesser_maximum"
+what = "Two searches from some 30 random starts each, and a largest correlation that few of them reach: on a digraph of 54 nodes and 966 arcs 5 of 2,650 starts end at 0.1817135, which the definition has, and nearly all others at 0.1815748, which stats gives"
 
 [[key]]
 entry = "dm_periphery_reachable_weighted"

@@ -86,8 +86,9 @@ against = ["definition", "igraph", "pyigraph", "tnet", "networkx"]
 # twice the largest of 1500 random graphs (4 to 40 nodes) in NetworkX, whose floating path lengths lose the same ties
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
-cause = ["lost_ties", "other_is_strength_betweenness"]
-same_as = "definition/betweenness_weighted_strength_as_graphtool"
+# the tool's own value, worked out here and not looked up: the reading of the definition does not reach every large network in its
+# time (seed 20261228000, l000_gnp_sparse, 2,377 nodes: 1,083 values apart, and igraph's are those of the exact lengths)
+cause = ["lost_ties", "strength_routes_in_doubles", "other_is_strength_betweenness"]
 within = {peak = 0.17}
 what = "Ties broken by the tool's own order"
 
