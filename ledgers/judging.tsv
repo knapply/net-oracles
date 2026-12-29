@@ -850,7 +850,7 @@ fuzz/triage.py	beside_others()	2f50d3d9d853
 fuzz/triage.py	blame()	3e811b96fc86
 fuzz/triage.py	bounds_fn()	1a3ab26fce62
 fuzz/triage.py	cause_names()	ad536eaef2a1
-fuzz/triage.py	check_cases()	5b3b4051e7c3
+fuzz/triage.py	check_cases()	a0fe1c5c8b9a
 fuzz/triage.py	check_pins()	da674bfc1743
 fuzz/triage.py	check_witnesses()	9b170f7b8907
 fuzz/triage.py	class Judged	f865256c77f3
@@ -912,7 +912,7 @@ fuzz/triage.py	resolve()	35cabcf72554
 fuzz/triage.py	run_info()	91490d83d89c
 fuzz/triage.py	saved_laws()	ab41d4408da1
 fuzz/triage.py	scripts_of()	5ab053bb3538
-fuzz/triage.py	settled()	5af2ec3eca5e
+fuzz/triage.py	settled()	83de7751d4d0
 fuzz/triage.py	shown()	449a251711c3
 fuzz/triage.py	side_states()	0129522bd5ff
 fuzz/triage.py	silence()	edf8a7e0b5f3
@@ -931,7 +931,7 @@ fuzz/triage.py	told_of()	bfc30b9300db
 fuzz/triage.py	tool_versions()	c32b89d0e5fc
 fuzz/triage.py	top_weight()	a626279214c8
 fuzz/triage.py	torn()	9d74685d1699
-fuzz/triage.py	triage()	15b3b9a45b1e
+fuzz/triage.py	triage()	05b458837f29
 fuzz/triage.py	unbroken()	112e2a5847d2
 fuzz/triage.py	unread()	13c6e9ff1877
 fuzz/triage.py	untrue()	a730abb1d4d4
@@ -1047,7 +1047,7 @@ harness/oracles/communities_leidenalg_oracle.py	the file	2ac0b23df047
 harness/oracles/communities_networkit_oracle.py	the file	413574e0c714
 harness/oracles/communities_networkx_oracle.py	the file	dff6facdd1b4
 harness/oracles/communities_pyigraph_oracle.py	the file	0716092b6ba2
-harness/oracles/community_nx_definition_oracle.py	the file	4efa3cc5b76b
+harness/oracles/community_nx_definition_oracle.py	the file	c6eb2830a446
 harness/oracles/community_nx_networkx_oracle.py	the file	824f3b041bc8
 harness/oracles/connectivity_definition_oracle.py	the file	af27ebd31025
 harness/oracles/connectivity_networkx_oracle.py	the file	29c3054eac65

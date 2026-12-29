@@ -2,5 +2,6 @@
  "class": "convention",
  "entry": "closeness_weighted_strength",
  "group": "C28",
+ "settled": "since 26 December 2026 the igraph scripts leave out ties of strength 0, whose length would be infinite, as the definition does; igraph is no longer given the length Inf that it counted as reached",
  "tool": "igraph"
 }

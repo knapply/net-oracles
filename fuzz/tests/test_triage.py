@@ -1746,6 +1746,15 @@ class CaseOfADeclaredKey(unittest.TestCase):
         res = self.case({}, {"definition": off, "x": off}, **how)
         self.assertEqual(res, ["settled (no value on any side): the cause was removed"])
 
+    def test_a_settled_case_whose_scripts_decline_for_its_reason(self):
+        case = {"settled": "how", "declined": "no maximum"}
+        both, why = {"definition": "notrun", "x": "notrun"}, "declined: no maximum: separated"
+        self.assertEqual(triage.settled(case, [], both, dict.fromkeys(both, why)), "settled (no value on any side): how")
+        for said in ({}, {"x": why}, {"x": why, "definition": "declined: more than 200 nodes"}, {"x": why, "definition": "refused: no maximum"}):
+            self.assertTrue(triage.settled(case, [], both, said).startswith("not reproduced"), said)
+        self.assertTrue(triage.settled({"settled": "how"}, [], both, dict.fromkeys(both, why)).startswith("not reproduced"))
+        self.assertTrue(triage.settled(case, [], dict(both, x=[1.0]), dict.fromkeys(both, why)).startswith("not reproduced"))
+
     def test_documented_by_the_tool(self):
         self.assertEqual(self.case({"definition": [1.0], "x": [2.0]},
                                    {"definition": {}, "x": {"differs_when": ["zero_weights"]}}), ["reproduced"])

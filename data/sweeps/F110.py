@@ -43,6 +43,17 @@ def newman(n, edges, pairs_whole):
     return label
 
 
+def answer(g):
+    """igraph's groups. Its solver starts at random and gives up in about one call of a hundred, on another graph in every run: it is asked again
+    then, so that every run counts the same graphs."""
+    for _ in range(100):
+        try:
+            return g.community_leading_eigenvector().membership
+        except igraph.InternalError:
+            pass
+    raise RuntimeError("igraph gave up 100 times on one graph")
+
+
 rng = random.Random(110)
 graphs = method = rule = 0
 while graphs < 3000:
@@ -55,13 +66,10 @@ while graphs < 3000:
     one, two = newman(n, edges, False), newman(n, edges, True)
     if one is None or two is None:
         continue
-    try:
-        got = g.modularity(g.community_leading_eigenvector().membership)
-    except igraph.InternalError:       # the solver of igraph gives up
-        continue
+    got = g.modularity(answer(g))
     graphs += 1
     method += abs(got - g.modularity(one)) > 1e-9
     rule += abs(got - g.modularity(two)) > 1e-9
-print(f"random trees of 12 to 20 nodes with three more edges, on which the method has one answer and igraph gives one: {graphs}")
+print(f"random trees of 12 to 20 nodes with three more edges, on which the method has one answer and igraph is asked until it gives one: {graphs}")
 print(f"modularity other than the method's: {method}")
 print(f"modularity other than the method's with every community of two nodes left whole: {rule}")

@@ -3898,13 +3898,13 @@ leading eigenvalue 0.111111
 modularity after dividing them 0.111111
 ```
 
-**Notes:** It is not the documented stop where all signs agree: the signs of the two nodes differ. The rule is one of size: in the sweep, with python-igraph 1.0.0, Newman's method with every community of two nodes left whole gives igraph's modularity on all 3000 random sparse graphs of 12 to 20 nodes, and the method itself gives another on 25 of them. The loss of modularity is small, 6e-3 at most where it was looked at. python-igraph gives the same partitions. Run as a black box.
+**Notes:** It is not the documented stop where all signs agree: the signs of the two nodes differ. The rule is one of size: in the sweep, with python-igraph 1.0.0, Newman's method with every community of two nodes left whole gives igraph's modularity on all 3000 random sparse graphs of 12 to 20 nodes, and the method itself gives another on 24 of them. igraph's solver starts at random and gives up in about one call of a hundred; the sweep asks again then. The loss of modularity is small, 6e-3 at most where it was looked at. python-igraph gives the same partitions. Run as a black box.
 
 **Sweep:** the counts over many graphs come from [`F110.py`](data/sweeps/F110.py) (environment `pyigraph`), which prints:
 
 ```
-random trees of 12 to 20 nodes with three more edges, on which the method has one answer and igraph gives one: 3000
-modularity other than the method's: 25
+random trees of 12 to 20 nodes with three more edges, on which the method has one answer and igraph is asked until it gives one: 3000
+modularity other than the method's: 24
 modularity other than the method's with every community of two nodes left whole: 0
 ```
 

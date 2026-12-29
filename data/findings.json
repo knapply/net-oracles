@@ -2103,7 +2103,7 @@
   "reproduction_output": "nodes 4 6 stay together; modularity 0.104938 \nleading eigenvalue 0.111111 \nmodularity after dividing them 0.111111",
   "observed": "On the 8-node graph of the program nodes 4 and 6, two pendant nodes that share no edge, stay together: the generalized modularity matrix of the pair has the leading eigenvalue 1/9, and dividing them raises the modularity from 0.104938 to 0.111111.",
   "expected": "Newman's (2006) method divides a community while the leading eigenvalue of its generalized modularity matrix is positive.",
-  "evidence": "It is not the documented stop where all signs agree: the signs of the two nodes differ. The rule is one of size: in the sweep, with python-igraph 1.0.0, Newman's method with every community of two nodes left whole gives igraph's modularity on all 3000 random sparse graphs of 12 to 20 nodes, and the method itself gives another on 25 of them. The loss of modularity is small, 6e-3 at most where it was looked at. python-igraph gives the same partitions. Run as a black box.",
+  "evidence": "It is not the documented stop where all signs agree: the signs of the two nodes differ. The rule is one of size: in the sweep, with python-igraph 1.0.0, Newman's method with every community of two nodes left whole gives igraph's modularity on all 3000 random sparse graphs of 12 to 20 nodes, and the method itself gives another on 24 of them. igraph's solver starts at random and gives up in about one call of a hundred; the sweep asks again then. The loss of modularity is small, 6e-3 at most where it was looked at. python-igraph gives the same partitions. Run as a black box.",
   "references": [],
   "last_tested": {
    "version": "2.3.4",

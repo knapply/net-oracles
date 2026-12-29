@@ -3,7 +3,8 @@
 # fails; when one falls, its pin is lowered with it, never raised.
 # 8 to 7 (corroborate-9): the case of classical scaling, a coordinate that is rounding, left with its key (H10)
 unstable_cases = 7
-not_runnable_cases = 3
+# 3 to 0: neither side of the three cases of lr_qap gives a value any more, each for a reason its script decides
+not_runnable_cases = 0
 # 22 and 17 on the two branches that met on 24 December 2026; the two louvain_quality_weighted keys (C33, C37) come
 # to the second with one key less for compare_adjusted_rand (C5): 18
 # 18 to 19 (silence-trace): igraph's cohesive blocks where the definition declines (O32: too many edges, or its time is up).
@@ -86,4 +87,5 @@ loose_keys = 43
 # 368 to 370 (seed 20270215999, 311 networks): the sampled betweenness with weights on 400 nodes and 79,800 ties, beside graph-tool as beside NetworkX,
 # and graph-tool beside Gephi where the leading eigenvalue is there three times; five older lines hold from a number of ties on too, one begins at
 # fewer nodes (no cycle, so no leading eigenvector). A tenth place went: runner/proven.py works out the communicability betweenness of a path
-open_pairs = 370
+# 370 to 371 (seed 20261228000): igraph beside python-igraph on a network without a cycle and with weights below 0
+open_pairs = 371

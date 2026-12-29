@@ -159,7 +159,7 @@ value is not unique, or the tool's answer is not reproducible, so the tools may 
 `not_unique` when the entry declares `uniqueness` and every pair of sides on the
 graph is `subspace` (below). `settled` says how the cause of the case's disagreement was removed, on our side or in
 the comparison: the case passes when no two sides differ any more, two of them having values or every one being
-declared undefined there. An unstable or not runnable case holds for the tool versions it was
+declared undefined there, or the script of every one declining for the reason in `declined`. An unstable or not runnable case holds for the tool versions it was
 measured with (`versions`: {tool: the VERSION it wrote}): a new release may have fixed the bug or learned
 to run the input, and only a measurement tells, so the case fails until it is measured again. fuzz/known/pins.toml
 holds how many cases, keys and silences are of these kinds that excuse without a comparison: more than
@@ -1385,16 +1385,20 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         # the graphs, tags and detail of a line are those of the rows that give the key its status, not of rows
         # a known key explains
         k.update(k.pop("_seen")[k["key_status"]])
+    quiet_ones = silence(quiet, wrote, metas, silences or ([], {}), ran, areas or {}, set(too_large), here, without)
+    said_so: dict = {}
+    for r in quiet_ones["silent_rows"]:
+        if r["how"] == "declined" and r["status"] == "known":
+            said_so.setdefault((r["graph"], r["entry"]), {})[r["tool"]] = r["why"]
     return {"graphs": len(graphs), "without": sorted(without), "missing": sorted(gone - said), "not_missing": sorted(said - gone), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
             "broken": [dict(zip(("graph", "entry", "side", "cause", "error"), x)) for x in broken],
             "rows": rows, "open": open_pairs(rows, may_open or [], {g: m["n"] for g, m in metas.items()},
                                                {g: m.get("ties", 0) for g, m in metas.items()}), "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
                                                 lambda e, g, want: tolerance(scaled.settled(manifest[e], {"definition": want}, lambda: [
-                                                    w for *_uv, w in graph_of(gdir / g, metas[g], {})[0]]), {}))
+                                                    w for *_uv, w in graph_of(gdir / g, metas[g], {})[0]]), {}), said_so)
             + check_witnesses(graphs, per_graph, manifest, states),
-            **silence(quiet, wrote, metas, silences or ([], {}), ran, areas or {}, set(too_large),
-                      here, without)}
+            **quiet_ones}
 
 
 def silence(quiet, wrote, metas, silences, ran, areas, too_large, here, without=frozenset()) -> dict:
@@ -1878,15 +1882,18 @@ def load_case(path: Path) -> dict:
     return case
 
 
-def settled(case: dict, rows: list[dict], sides: dict) -> str:
+def settled(case: dict, rows: list[dict], sides: dict, said: dict | None = None) -> str:
     """The result of a case whose disagreement was removed at its cause (`settled` says how): the graph stays to
-    hold that no two sides differ on it, two of them having values or every one of them being declared undefined."""
+    hold that no two sides differ on it, two of them having values or every one of them being declared undefined, or the script of every one saying
+    that it has no value for the reason that the case names (`declined`)."""
     if rows:
         return "not reproduced: settled, and the sides differ again: " + "; ".join(
             f"{r['a']}/{r['b']} {r['outcome']} {r.get('detail', '')}" for r in rows)[:300]
     if sum(isinstance(s, list) for s in sides.values()) >= 2:
         return "settled: " + case["settled"]
     if sides and all(s == "undefined" for s in sides.values()):
+        return "settled (no value on any side): " + case["settled"]
+    if case.get("declined") and sides and all(s == "notrun" and (said or {}).get(o, "").startswith("declined: " + case["declined"]) for o, s in sides.items()):
         return "settled (no value on any side): " + case["settled"]
     return "not reproduced: settled, and fewer than two sides ran"
 
@@ -1897,8 +1904,8 @@ def theirs(r: dict, tool: str) -> bool:
     return r["outcome"] in pmod.AS_DECLARED and tool != ANY and bool(r.get("documented_by")) and tool not in r["documented_by"]
 
 
-def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=None, bound=None) -> list[dict]:
-    """`bound(entry, graph, values)`: the entry's (rel, abs) beside these values of the case (0 without it)."""
+def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=None, bound=None, said=None) -> list[dict]:
+    """`said`: {(graph, entry): {side: why its script says it gave nothing}}, of known reasons only. `bound(entry, graph, values)`: the entry's (rel, abs) beside these values of the case (0 without it)."""
     out = []
     for g in graphs:
         if not g.startswith("case-"):
@@ -1920,7 +1927,7 @@ def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=N
                 hit += [r for r in rows if r["outcome"] in pmod.AS_DECLARED
                         and case["tool"] in r.get("documented_by", [])]
             sides = (states or {}).get((g, case["entry"]), {})
-            reason = settled(case, [r for r in per_graph.get(g, []) if r["entry"] == entry], sides) \
+            reason = settled(case, [r for r in per_graph.get(g, []) if r["entry"] == entry], sides, (said or {}).get((g, entry), {})) \
                 if case.get("settled") else None if hit else excused(case, entry, sides, [r for r in per_graph.get(g, []) if r["entry"] == entry],
                                               versions or {}, lambda want, e=entry, g=g: bound(e, g, want) if bound else (0.0, 0.0))
             if reason is not None:

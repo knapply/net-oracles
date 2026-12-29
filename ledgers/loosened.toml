@@ -5389,7 +5389,7 @@ lets_pass = "more"
 why = "Two changes. A line of open_pairs.tsv may name a number of ties (see load_open). And a pair whose reading is missing because the definition's script, the only one that writes it, ended at a known time limit on that very network needs no line and is listed by itself; a script that ran there, a stop on no line, a second script or another reason for the missing value leave it a new open pair, each planted (fuzz/tests/test_open_pairs.py)."
 items = [
   "fuzz/triage.py: open_pairs(): does 9eb3d74ee1f6 -> c9f84329477a",
-  "fuzz/triage.py: triage(): does 5f00444b8d7c -> 15b3b9a45b1e",
+  "fuzz/triage.py: triage(): does 5f00444b8d7c -> 05b458837f29",
 ]
 
 [[loosened]]
@@ -5462,7 +5462,6 @@ why = "The rest of the fuzz round of seed 20270215999: three keys by their cause
 commits = ["4e00b6d90"]
 items = [
   "fuzz/known/open_pairs.tsv: rows of eigenvector_networkx: + eigenvector_networkx / rustworkx / graphtool / unjudged / 41",
-  "fuzz/known/pins.toml: open_pairs: 368 -> 370",
 ]
 
 [[loosened]]
@@ -5503,4 +5502,21 @@ items = [
   "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
   "known key mean_distance_weighted_strength/graphtool/H27: + known",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 4cbf537a70b5765b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A settled case may name the reason (`declined`) for which its measure has no value on the network. It passes only if the script of every side gives nothing for that reason, a known one; a side that is silent, that gives another reason, that refuses or that has a value fails it, each planted (fuzz/tests/test_triage.py). Used by the three cases of lr_qap without a tie, which no longer excuse themselves as not runnable."
+items = [
+  "fuzz/triage.py: check_cases(): does 5b3b4051e7c3 -> a0fe1c5c8b9a",
+  "fuzz/triage.py: settled(): does 5af2ec3eca5e -> 83de7751d4d0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The current-flow partition of a graph with every pair joined is declined before it is searched, as any renumbering moves a partition into three sets to another one, and numpy is loaded before an entry can fill the memory. The old and the new script answer alike on the 295 fixtures and case graphs of up to 200 nodes."
+items = [
+  "harness/oracles/community_nx_definition_oracle.py: the file: does 4efa3cc5b76b -> c6eb2830a446",
 ]
