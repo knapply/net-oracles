@@ -44,7 +44,7 @@ jobs:
           git add research watch/state.json
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git -c user.name=knapply -c user.email=knapply@users.noreply.github.com commit -qm "Research watch $(date -u +%F)"
-          git pull --rebase -q origin main
+          git -c user.name=knapply -c user.email=knapply@users.noreply.github.com pull --rebase -q origin main
           git push origin HEAD:main
           gh label create research-watch --color 0e8a16 --description "Weekly research watch" 2>/dev/null || true
           gh issue create --title "Research watch $(date -u +%F)" --label research-watch --body-file /tmp/issue.md
