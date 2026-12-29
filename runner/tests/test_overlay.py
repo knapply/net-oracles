@@ -76,6 +76,30 @@ class Refused(World):
         self.refused("`partial`, which the manifest does not say", partial=True)
 
 
+    def bound(self, change=(), **more):
+        spec = yaml.safe_load(selftest.OVERLAY_BOUND)
+        spec["degree_preset"].update(more)
+        for k in change:
+            del spec["degree_preset"][k]
+        with open(os.path.join(self.cand, "overlay.yaml"), "w") as f:
+            yaml.safe_dump(spec, f)
+        return refs.load_manifest(self.refs, None, os.path.join(self.cand, "overlay.yaml"))
+
+    def test_every_way_past_the_comparison_is_the_manifests(self):
+        """What a row may lean on beside its reference: the manifest's own word passes, another or a wider one is refused."""
+        with open(os.path.join(self.refs, "manifest", "core.yaml"), "w") as f:
+            f.write(self.sides + "length:\n  compare: le\n  scaled: 1\n  other_side: {abs: 0, rel: 0.5}\n  most: clean/degree\n"
+                    "  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n")
+        for more in ({}, {"most": "clean/degree"}, {"other_side": {"abs": 0, "rel": 0.1}}):
+            self.assertEqual(self.bound(**more)[-1][1], "degree_preset", more)
+        for words, change, more in (("no `other_side`", ["other_side"], {}), ("other_side abs 1, wider", (), {"other_side": {"abs": 1, "rel": 0}}),
+                                    ("without `scaled: 1`", ["scaled"], {}), ("without `scaled: 1`", (), {"scaled": -1}),
+                                    ("`most`, which", (), {"most": "clean/length"}), ("`object`, which", (), {"object": {"check": "mis_check"}}),
+                                    ("`uniqueness`, which", (), {"uniqueness": "hits"})):
+            with self.assertRaisesRegex(refs.ReferenceError_, words):
+                self.bound(change, **more)
+
+
 class Counted(World):
     sides = "".join(SOURCE.splitlines(True)[:4])
 

@@ -167,7 +167,7 @@ PLANTS = (
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
     "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VSR", "VSB", "VSD", "VSG", "VWO", "VWH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
     "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "BO", "BW", "K0", "K2", "KH", "KU",
-    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OA", "OAN", "SM", "SX", "SA", "SL", "SO", "SG",
+    "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OR8", "OR9", "ORL", "ORW", "ORS", "OA", "OAN", "SM", "SX", "SA", "SL", "SO", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RWORST", "RNOND",
     "RRARE", "RTEN", "RONE", "RLAW", "RMUT", "NIN", "NRH", "NRL", "NRR", "NRC", "NRW", "NRI", "NRO", "NRT", "NRP", "NRS",
     "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JCN", "JCF", "JCZ",
@@ -622,6 +622,18 @@ degree_preset:
       only_on: [g6]
 """
 
+# an overlay row that holds the source `length` as the manifest does
+OVERLAY_BOUND = """
+degree_preset:
+  compare: le
+  scaled: 1
+  other_side: {abs: 0, rel: 0.5}
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    clean/length:
+      only_on: [g6]
+"""
+
 # id, overlay.yaml text, the words the refusal must hold, note
 OVERLAY_REFUSALS = [
     ("OR1", "degree:\n  oracles:\n    clean/degree: {only_on: [g6]}\n", "'degree' is already in the public manifest",
@@ -638,6 +650,15 @@ OVERLAY_REFUSALS = [
      "an overlay row with a tolerance of its own"),
     ("OR7", OVERLAY_GOOD + "      compare: ge\n", "compared as 'ge', which the manifest compares as 'values'",
      "an overlay row held to a direction alone"),
+    ("OR8", OVERLAY_GOOD + "  most: clean/degree\n", "`most`, which the manifest does not say of it",
+     "an overlay row that a better value passes"),
+    ("OR9", OVERLAY_GOOD + "  object: {check: mis_check, lines: a node}\n", "`object`, which the manifest does not say of it",
+     "an overlay row that a check of an object passes"),
+    ("ORL", OVERLAY_BOUND.replace("  other_side: {abs: 0, rel: 0.5}\n", ""), "no `other_side`, where the manifest limits the open side",
+     "an overlay row without the bound's other side"),
+    ("ORW", OVERLAY_BOUND.replace("rel: 0.5", "rel: 9"), "other_side rel 9, wider than the manifest's 0.5",
+     "an overlay row with a wider other side"),
+    ("ORS", OVERLAY_BOUND.replace("  scaled: 1\n", ""), "without `scaled: 1`", "an overlay row whose tolerance keeps its size"),
 ]
 
 
@@ -656,9 +677,11 @@ def _overlay_world(tmp):
     with open(os.path.join(fx, "edges.csv"), "w") as f:
         f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in EDGES))
     with open(os.path.join(refs_dir, "manifest", "core.yaml"), "w") as f:
-        f.write("degree:\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n")
-    with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree.csv"), "w") as f:
-        f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
+        f.write("degree:\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
+                "length:\n  compare: le\n  scaled: 1\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {other_side: {abs: 0, rel: 0.5}}\n")
+    for entry in ("degree", "length"):
+        with open(os.path.join(refs_dir, "golden", "clean", "g6", entry + ".csv"), "w") as f:
+            f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
     cand = os.path.join(tmp, "overlay-cand")
     os.makedirs(cand)
     with open(os.path.join(cand, "adapter.py"), "w") as f:

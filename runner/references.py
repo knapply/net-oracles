@@ -238,6 +238,7 @@ def overlay_problem(refs, spec, block, tool, entry, source):
     side = side or {}
     kept = lambda s, b, key, none: b.get(key, s.get(key, none))
     mine, theirs = kept(spec, block, "compare", "values"), kept(source, side, "compare", "values")
+    one_sided = theirs in ("ge", "le")
     if mine != theirs:
         return f"compared as {mine!r}, which the manifest compares as {theirs!r}"
     if block.get("partial") and not side.get("partial"):
@@ -246,6 +247,21 @@ def overlay_problem(refs, spec, block, tool, entry, source):
     for k in ("rel", "abs"):
         if not float(mine.get(k, 0)) <= float(theirs.get(k, 0)):
             return f"tolerance {k} {float(mine.get(k, 0)):g}, wider than the manifest's {float(theirs.get(k, 0)):g}"
+    ends = kept(source, side, "other_side", None)
+    if one_sided and ends is not None:
+        own = kept(spec, block, "other_side", None)
+        if own is None:
+            return "no `other_side`, where the manifest limits the open side of the bound"
+        for k in ("rel", "abs"):
+            if not float(own.get(k, 0)) <= float(ends.get(k, 0)):
+                return f"other_side {k} {float(own.get(k, 0)):g}, wider than the manifest's {float(ends.get(k, 0)):g}"
+    if "scaled" in source and spec.get("scaled") != source["scaled"]:
+        return f"without `scaled: {source['scaled']}`, by which the manifest's absolute tolerance goes with the weights"
+    for k in ("most", "object", "uniqueness"):
+        if k in spec and spec[k] != source.get(k):
+            return f"`{k}`, which the manifest does not say of it"
+    if ("object" in spec or "uniqueness" in spec) and spec.get("params") != source.get("params"):
+        return "`params` other than the manifest's, by which the runner checks the answer"
     left = set(block.get("undefined_on", []))
     for fx in block["only_on"]:
         with open(os.path.join(refs, "fixtures", str(fx), "meta.json")) as f:
@@ -268,7 +284,8 @@ def load_overlay(refs, path, public, refused=None):
     `<tool>/<entry>`, an oracle without `only_on`, and an `<entry>` with no golden in the pack
     on a fixture of its `only_on`. The candidate chooses which tool's output such a row reads, so
     the row is held to that output as the manifest holds it (overlay_problem): no wider tolerance,
-    no other comparison, and no fixture where the manifest says that the tool differs or has no
+    no open side that the manifest limits, no way past the comparison (`most`, `object`, `uniqueness`)
+    that the manifest does not give, no other comparison, and no fixture where the manifest says that the tool differs or has no
     value. `public` maps a manifest's keys to its entries; a set asks for the keys alone. `refused`: a
     list that takes the refusals which a reference directory causes (a fixture or golden it does not
     have, a source its manifest does not hold so), and the entry is left out: how a plan on a
