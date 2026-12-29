@@ -96,4 +96,6 @@ loose_keys = 43
 # values to the last place, which O46 explains (F100, lengths within 1e-10 taken for equal)
 # 387 to 377: the ten lines of degree and density from 201 nodes are gone. The definition gives both on a network of any size (each is a count over
 # the edges), so the reading that a tool names is worked out there too and each tool is held to it
-open_pairs = 377
+# 377 to 378: NetworkX's betweenness with weights as strengths on 1,449 nodes. Its reading was lost there with the whole script, at 600 s, which the
+# triage counts apart; now that the script comes to its end, the reading's own 20 s are what it runs out of
+open_pairs = 378

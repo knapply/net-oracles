@@ -68,6 +68,7 @@ betweenness_weighted	igraph	networkx	unjudged	1391	the formula has no one value 
 betweenness_weighted	networkit	*	words	122	its words have a rule (runner/in_words.py), which does not decide there: more than 3,000,000 nodes times arcs
 betweenness_weighted	networkx	*	words	122	its words have a rule (runner/in_words.py), which does not decide there: more than 3,000,000 nodes times arcs
 betweenness_weighted	pyigraph	networkx	unjudged	1391	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
+betweenness_weighted_strength	networkx	*	untested	1449	the reading searches from every node in double precision, 18 s on 1,449 nodes, and has 20 s: whether it ends there depends on the machine
 betweenness_weighted_strength	tnet	*	untested	2979	tnet's rule (runner/tool_rules.py) takes more than its 180 s of processor time there; tnet's values are igraph's to the last place, which O46 explains beside graph-tool and NetworkX (F100)
 bipartite_modularity	networkx	definition	untested	0-0	the reading is not worked out for a network without nodes, where NetworkX gives 0 and the definition no value
 bonacich_weighted	definition	igraph	unjudged	7	the third side, sna, has no value on some networks (one with isolates among them, or weights so far apart that its solver takes the matrix for singular), and the entry has no formula worked out a second time
