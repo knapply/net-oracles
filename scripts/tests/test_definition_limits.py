@@ -58,7 +58,7 @@ def cells(fx, weighted=False):
 
 
 def reached(fx, both=False):
-    """Warshall's recurrence cell by cell."""
+    """The recurrence of harness/closure.py cell by cell."""
     n = range(fx.n)
     r = [[i == j for j in n] for i in n]
     for a, b in zip(fx.src, fx.tgt):

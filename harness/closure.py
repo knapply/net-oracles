@@ -1,8 +1,8 @@
-"""The transitive closure of a network (Warshall 1962), shared by the definition oracles.
+"""The transitive closure of a network, shared by the definition oracles.
 
-The rows of the boolean matrix are whole numbers, bit j of row i saying that a walk leads from i to j, so that "row i or
-row k" of the recurrence is one operation on n bits. It is the recurrence on n x n cells and nothing else; on 3,000
-nodes it takes two seconds, cell by cell the better part of an hour."""
+The rows of the boolean matrix are whole numbers, bit j of row i saying that a walk leads from i to j, so that, for each
+node k in turn, "row i, and row k where i reaches k" is one operation on n bits. test_definition_limits holds it to the
+same recurrence cell by cell."""
 
 from __future__ import annotations
 
