@@ -136,7 +136,29 @@ def communicability_betweenness(g):
     return out
 
 
+def personal_rank_weighted(g):
+    """The personalized PageRank of walks_ppr_push_weighted, solved whole: damping 0.7, a tie followed in proportion to its weight, an
+    undirected loop at both its ends, and a start again at the first node (2 of 3 times) or the last, as from a node without a weight out.
+    A negative weight is no transition probability."""
+    import numpy as np
+    if not 0 < g.n <= 2 * MOST or any(w < 0 for *_e, w in g.edges):
+        raise again.TooLarge
+    a, back = np.zeros((g.n, g.n)), np.zeros(g.n)
+    back[0] += 2 / 3
+    back[-1] += 1 / 3
+    if g.n == 1:
+        return [1.0]
+    for s, t, w in g.edges:
+        a[t, s] += w
+        if not g.directed:
+            a[s, t] += w
+    d = a.sum(axis=0)
+    p = np.where(d > 0, a / np.where(d > 0, d, 1), back[:, None])
+    return list(np.linalg.solve(np.eye(g.n) - 0.7 * p, 0.3 * back))
+
+
 PROVEN = {
+    "walks_ppr_push_weighted": held(personal_rank_weighted, 2e-9),
     "cx_cbc": held(communicability_betweenness, 1e-7, 1e-9),
     "eigenvector": leading_vector(False, 2, True),
     "eigenvector_weighted": leading_vector(True, 2, True),
