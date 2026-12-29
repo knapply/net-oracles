@@ -3,13 +3,13 @@
  "assets": {
   "mid": {
    "tag": "2026.12.6",
-   "commit": "84629f8b022ce8d85fbe4c0fe9a4f21ee8318cb9",
-   "sha256": "daf5cfb167ecaa607e0af5e11a31a8f9aba9ab4903998b1e98aae0d13e755434"
+   "commit": "55b70de210e107f388fa55789bfc8e0f68e6d20e",
+   "sha256": "40d51ec4431d55ec6830477181f47ec745dc962ebeb669b618f8218e9fae891c"
   },
   "large": {
    "tag": "2026.12.6",
-   "commit": "84629f8b022ce8d85fbe4c0fe9a4f21ee8318cb9",
-   "sha256": "18609fb7e24a2be760c5a0fa2b714df7c4809de5e51accbf5e7dd0e032cd08b7"
+   "commit": "55b70de210e107f388fa55789bfc8e0f68e6d20e",
+   "sha256": "4e75d987edba7bd6fd30419435236bac15fb64fbecc06ffd97cb1caa7815c903"
   }
  },
  "tiers": {
@@ -69,7 +69,7 @@
    }
   }
  },
- "known_keys_sha256": "d44fef6cc24aab3e2b152332d57590a20b8ce3f576c434454715d56fca58e32b",
+ "known_keys_sha256": "5efa8a5aa4ae6aa39101fffe54e7dd2b20a7a745f0efce9b1c2fcc3a8b5c1e40",
  "plants": [
   {
    "plant": "full far",
