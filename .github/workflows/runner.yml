@@ -52,6 +52,7 @@ on:
       - ".github/workflows/runner-base.sh"
       # read by the unit tests and what they import (the last step of each job holds this list to the reads)
       - "README.md"
+      - "data/findings.json"
       - "data/tools.json"
       - "agreement/delivers.tsv"
       - "agreement/lineage.toml"
