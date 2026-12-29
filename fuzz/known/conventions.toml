@@ -347,6 +347,17 @@ within = {peak = 8.0, nonfinite = "any"}
 cause = "zero_ties_in_effective_size"
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
+# Found by a round of seed 20261229100 (m014_tree, 136 nodes), where the definition has no value.
+[[key]]
+entry = "girvan_newman"
+tool = "networkx"
+class = "convention"
+group = "C24"
+against = ["definition", "igraph"]
+within = {abs = 0.012}
+cause = "runs_of_the_division_on_a_forest"
+what = "As below, on a tree of 136 nodes: 300 runs with the tied edges drawn end at two modularities, 0.832812 (154) and 0.832483 (146); the one is NetworkX's and the other igraph's"
+
 [[key]]
 entry = "girvan_newman"
 tool = "networkx"
@@ -697,8 +708,8 @@ class = "convention"
 group = "C34"
 # as for leiden_seeds, measured together; on the case 0.0008 of modularity and the same 126 communities
 within = {abs = [0.164, 6.0]}
-cause = "seed_laws_near"
-what = "The two laws differ and no side is the established one. As for leiden_seeds, with the edge weights: on a weighted graph of 126 components (140 nodes, 18 edges) leidenalg and NetworKit reach the same two modularities, 0.665338 in 123 and 181 of 200 seeds and 0.664541 in 77 and 19 (Kolmogorov-Smirnov 0.29, p 6.4e-8); all 400 partitions are connected, node optimal, gamma-separated and dense"
+cause = "seed_laws_near_of_many_groups"
+what = "The two laws differ and no side is the established one. As for leiden_seeds, with the edge weights: on a weighted graph of 126 components (140 nodes, 18 edges) leidenalg and NetworKit reach the same two modularities, 0.665338 in 123 and 181 of 200 seeds and 0.664541 in 77 and 19 (Kolmogorov-Smirnov 0.29, p 6.4e-8); all 400 partitions are connected, node optimal, gamma-separated and dense; on 2,979 nodes (seed 20261229100) the mean modularities agree to 0.000001 and leidenalg's lowest seeds have 697 groups where NetworKit's all have 703"
 
 # Triaged from the deep fuzz of seed 20261230626 repeated with python-igraph (case information_centrality--sna--44b25893).
 [[key]]

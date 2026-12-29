@@ -336,7 +336,9 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     from divisions found that are near a missing one, while such runs still find rows, and the same ones every time.
     Where some are missing then, and not most, it goes on in the same way from the start igraph has, each node a group of its own,
     with four times as many runs near a missing one: on 194 nodes, 15 of them hubs, python-igraph stops 145 times of 200 at a
-    division that random starts seldom reach."""
+    division that random starts seldom reach. It does so up to four times, each time afresh: the 2 to 6 rare rows of 133 that one
+    such search misses there are not those that the next one does;
+    and from divisions farther from the missing one too, for the nearest ones can be a dead end."""
     from runner import layers
     kind, resolution = objective
     if objective == ("modularity", 1.0) and n > 400 and _is_path(n, edges):       # too many divisions to come upon each
@@ -352,12 +354,12 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     most = min(20_000, work // (n + len(edges)))
     pool: dict = {}
     idle = 0                                # runs since a row was found
-    turns = ((False, False, most), (True, False, 10 * most), (False, True, 2 * most), (True, True, 40 * most))
+    turns = ((False, False, most), (True, False, 10 * most), *((False, True, 2 * most), (True, True, 40 * most)) * 4)
     for beside, alone, many, done in ((*turn, i) for turn in turns for i in range(turn[2])):
         if not left:
             break
         if alone and not beside and not done:
-            idle = 0
+            idle, pool = 0, {}
             if 5 * len(left) > 4 * len(rows):       # of a method that is not stable hardly a row is found
                 break
         if beside and idle > (8 * most if alone else most):
@@ -370,7 +372,7 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
         if beside:                          # a division near one that is missing is one move and what follows from it away
             if done % 8 == 0:
                 goal = rng.choice(sorted(left))
-                near = sorted(pool, key=lambda r: (abs(r[0] - goal[0]) * two_m + abs(r[1] - goal[1]), r))[:12]
+                near = sorted(pool, key=lambda r: (abs(r[0] - goal[0]) * two_m + abs(r[1] - goal[1]), r))[:rng.choice((12, 50, 200)) if alone else 12]
             lab = _settle(n, adj, size, gamma, rng, _beside(n, adj, pool[rng.choice(near)], rng))
         else:
             lab = _settle(n, adj, size, gamma, rng, list(range(n)) if alone else None)
