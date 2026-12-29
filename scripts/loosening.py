@@ -161,6 +161,7 @@ KEYS = {
     ("entry", "between_components"): Key("any change", "change", "no room at the scale of the matrix"),
     ("entry", "uniqueness"): Key("any change", "change", "one answer is right"),
     ("entry", "randomized"): Key("any change", "change", "no seeds, no laws"),
+    ("entry", "most"): Key("any change", "change", "a mean above a side's window is wrong, whatever the optimum"),
     ("entry", "note"): Key("prose", "-", ""),
     ("oracle", "tolerance"): Key("greater", "inherits", "the entry's tolerance"),
     ("oracle", "precision"): Key("greater", "inherits", "the side's tolerance, which has room for draws"),

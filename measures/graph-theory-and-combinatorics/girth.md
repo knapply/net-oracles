@@ -72,5 +72,9 @@ Measure id: `girth`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>cyc_girth</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/cycles_networkx_oracle.py">cycles_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cyc_girth.csv">karate</a></td></tr><tr><td><code>cyc_girth</code></td><td>igraph (Python)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/cycles_pyigraph_oracle.py">cycles_pyigraph_oracle.py</a> or <a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/pyigraph_oracle.py">pyigraph_oracle.py</a> or <a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/relations_pyigraph_oracle.py">relations_pyigraph_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/pyigraph/karate/cyc_girth.csv">karate</a></td></tr></tbody></table></div>
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f487">F487</a></td><td>graph-tool</td><td>limitation</td><td>girth does not return within 240 minutes on one network of 77 nodes in the macOS build</td></tr></tbody></table></div>
+
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 {% endraw %}

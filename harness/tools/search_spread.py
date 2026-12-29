@@ -29,7 +29,6 @@ from pathlib import Path
 
 HARNESS = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(HARNESS), str(HARNESS / "oracles")]
-import common  # noqa: E402
 
 DRAWS = 200
 ENTRIES = {
@@ -66,6 +65,7 @@ def graphtool_draws(entry, spec, fx, wanted):
 
 
 def gephi_draws(entry, spec, fx, wanted):
+    import common
     import gephi_oracle as unit_
     import system_run as sr
     java, javac = unit_._java()
@@ -96,6 +96,7 @@ DRAWN = {"infomap": infomap_draws, "graphtool": graphtool_draws, "gephi": gephi_
 
 
 def draw(tool, part, only):
+    import common                # `table` runs without the tools and their packages
     i, k = part
     if tool == "gephi" and k > 1:
         sys.exit("gephi: one run hangs on those before it, so its draws are made on one machine")
