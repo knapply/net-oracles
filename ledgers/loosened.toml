@@ -5414,6 +5414,23 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A settled case may name the reason (`declined`) for which its measure has no value on the network. It passes only if the script of every side gives nothing for that reason, a known one; a side that is silent, that gives another reason, that refuses or that has a value fails it, each planted (fuzz/tests/test_triage.py). Used by the three cases of lr_qap without a tie, which no longer excuse themselves as not runnable."
+items = [
+  "fuzz/triage.py: check_cases(): does 5b3b4051e7c3 -> a0fe1c5c8b9a",
+  "fuzz/triage.py: settled(): does 5af2ec3eca5e -> 83de7751d4d0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The current-flow partition of a graph with every pair joined is declined before it is searched, as any renumbering moves a partition into three sets to another one, and numpy is loaded before an entry can fill the memory. The old and the new script answer alike on the 295 fixtures and case graphs of up to 200 nodes."
+items = [
+  "harness/oracles/community_nx_definition_oracle.py: the file: does 4efa3cc5b76b -> c6eb2830a446",
+]
+
+[[loosened]]
 from = "commit"
 why = "A self-loop taken once: the entries say so, and where that is NetworkX's reading alone their definition is no second source on a network with a loop."
 commits = ["de375b57d"]
@@ -5458,6 +5475,21 @@ items = [
 
 [[loosened]]
 from = "commit"
+why = "Six cases that no longer reproduced, each with why; F110's sweep the same in every run; and a clique that is declined and not searched. lr_qap (three cases without a tie): both scripts decide since 28 December that the likelihood has no maximum, so neither has a value; the cases are settled and no longer excused as not runnable, and that pin falls from 3 to 0."
+commits = ["845c4c5cf"]
+items = [
+  "eigenvector/igraph: witness: - eigenvector--igraph--11156c9e",
+  "fuzz/cases/lr_qap--sna--5d715c1f: not_runnable: the definition oracle has no estimate on an edgeless graph (every dyad... (e0f9c9ff57) -> none",
+  "fuzz/cases/lr_qap--sna--5d715c1f: value: {\"lr_qap\": [[-23.566068523450728, -9.453843121216915e-15, 8.8975989477... (6aec4d9bdb) -> none",
+  "fuzz/cases/lr_qap--sna--b9086284: not_runnable: the definition oracle has no estimate on an edgeless graph (every dyad... (e0f9c9ff57) -> none",
+  "fuzz/cases/lr_qap--sna--b9086284: value: {\"lr_qap\": [[-23.566068523450728, -9.453843121216915e-15, 8.8975989477... (6aec4d9bdb) -> none",
+  "fuzz/cases/lr_qap--sna--bf1344ce: not_runnable: the definition oracle has no estimate on an edgeless graph (every dyad... (e0f9c9ff57) -> none",
+  "fuzz/cases/lr_qap--sna--bf1344ce: value: {\"lr_qap\": [[-24.566068523509042, 4.0014230289448225e-15, 3.5466105603... (d9e56aefe8) -> none",
+  "fuzz/known/pins.toml: open_pairs: 368 -> 371",
+]
+
+[[loosened]]
+from = "commit"
 why = "The rest of the fuzz round of seed 20270215999: three keys by their causes, a second formula, and the pairs left open. igraph's cut-off 375 on 500 dense nodes comes from exponents that stop short of the best one (O40, a second key), and graph-tool's periphery of 18 nodes from the share of 1e-12 within which its documentation calls eccentricities equal (C63, two keys). Each cause is planted on both sides."
 commits = ["4e00b6d90"]
 items = [
@@ -5486,6 +5518,7 @@ items = [
   "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled_weighted: + cx_bc_sampled_weighted / pyigraph / graphtool / unjudged / 1297",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_subset_nx_weighted: + cx_bc_subset_nx_weighted / networkx / * / untested / 1391",
   "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 98",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted: + eigenvector_weighted / igraph / pyigraph / untested / 0",
   "fuzz/known/stops.tsv: rows of *: + * / time limit; from 100000 ties / / 0",
   "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: -; from 15500 ties / / 0",
   "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (8371ee38e3), graph_theory_pyigraph_oracle.py / ^refused: feedback_vertex_set did no... (18cccf2b2c)",
@@ -5495,6 +5528,7 @@ items = [
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term .*(time limit|elapsed); from 6100 ties / / 0, r_ergm.R / time limit: -; from 15500 ties / / 0",
   "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea)",
   "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 427",
+  "fuzz/nightly.tsv: rows: + 52299900474, 52318506162",
   "known key core_periphery_correlation/stats/H28 (2): + known",
   "known key dm_periphery_reachable_weighted/graphtool/C63: + known",
   "known key dm_periphery_weighted/graphtool/C63: + known",
@@ -5502,21 +5536,4 @@ items = [
   "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
   "known key mean_distance_weighted_strength/graphtool/H27: + known",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 4cbf537a70b5765b",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A settled case may name the reason (`declined`) for which its measure has no value on the network. It passes only if the script of every side gives nothing for that reason, a known one; a side that is silent, that gives another reason, that refuses or that has a value fails it, each planted (fuzz/tests/test_triage.py). Used by the three cases of lr_qap without a tie, which no longer excuse themselves as not runnable."
-items = [
-  "fuzz/triage.py: check_cases(): does 5b3b4051e7c3 -> a0fe1c5c8b9a",
-  "fuzz/triage.py: settled(): does 5af2ec3eca5e -> 83de7751d4d0",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The current-flow partition of a graph with every pair joined is declined before it is searched, as any renumbering moves a partition into three sets to another one, and numpy is loaded before an entry can fill the memory. The old and the new script answer alike on the 295 fixtures and case graphs of up to 200 nodes."
-items = [
-  "harness/oracles/community_nx_definition_oracle.py: the file: does 4efa3cc5b76b -> c6eb2830a446",
 ]
