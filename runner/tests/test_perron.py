@@ -110,7 +110,7 @@ class SmallShares(unittest.TestCase):
                 for x, y in zip(old, proven.communicability_betweenness(g), strict=True):
                     self.assertTrue(math.isnan(x) and math.isnan(y) or abs(x - y) < 1e-8, (n, p, x, y))
         with self.assertRaises(again.TooLarge):
-            proven.communicability_betweenness(objects.Graph(201, False, [], False))
+            proven.communicability_betweenness(objects.Graph(251, False, [], False))
         far = objects.Graph(190, False, [(a, a + 1, 1.0) for a in range(189)], False)        # its ends are below the doubles
         self.assertIsNone(proven.AGAIN["cx_cbc"](far, [0.0] * 190))
 
