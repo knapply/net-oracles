@@ -628,3 +628,37 @@ class = "harness"
 group = "H29"
 within = {derived = "centralization_of_an_iteration"}
 what = "graph-tool's eigenvector is a power iteration, asked to stop at a step of 1e-15: what that may leave on the centralization is more than a dense solver leaves. On a directed cycle whose value is 0 it is 1.6e-13 and graph-tool gives 8.2e-14"
+
+# Hosted fuzz of seed 20261229000 (s002_isolates); fuzz.md, H30.
+[[key]]
+entry = "voronoi_weighted"
+tool = "pyigraph"
+against = ["definition"]
+class = "harness"
+group = "H30"
+within = {shape = true}
+cause = "best_radius_passed_over"
+what = "Our script asks python-igraph for the cells at every radius, each the double just below a distance it works out itself. On 12 nodes igraph's own distance between nodes 3 and 11 is a double lower still, so igraph leaves node 11 out of the search at the best radius, 0.70217740919503, too, and the cells of the second best come out: modularity 0.1490 for 0.1746. Two doubles below that distance igraph gives the definition's cells"
+
+# Hosted fuzz of seed 20261229000 (m005_gnp_sparse); fuzz.md, H31.
+[[key]]
+entry = "eigenvector"
+tool = "gephi"
+against = ["pyigraph"]
+class = "harness"
+group = "H31"
+within = {abs = 1.0}
+cause = "gephi_past_a_change_of_the_largest"
+what = "Gephi's value is its iteration after a million steps (F014), and our reading of it, which takes many steps at once, is up to 1.3e-8 off where another node takes the largest sum on the way: on 106 nodes and 87 arcs without a cycle node 56 passes node 35 at step 42,614. Every step taken alone gives Gephi's values to 3e-16. python-igraph's 1 at the nodes without a tie out is a rule of its own for a network without a cycle, where the measure has no value"
+
+# Hosted fuzz of seed 20261229000 (m002_cycle); fuzz.md, H32.
+[[key]]
+entry = "hits_authorities_networkx"
+tool = "sknetwork"
+against = ["networkx", "graphblas", "rustworkx"]
+class = "harness"
+group = "H32"
+# two vectors of sum 1 without a negative element, of a space of two dimensions or more
+within = {abs = 1.0}
+cause = "tied_singular_vector"
+what = "The largest singular value is there twice (the two sides of a bipartite network), so every mixture of two vectors is an answer; the one ARPACK gives scikit-network lies 6.9e-12 off them at a node, where the check allows 6.0e-12 and speaks of a vector found to the last digits. Its singular value is right to the last digit, which is all that the solver can tell"
