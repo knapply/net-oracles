@@ -337,8 +337,10 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     Where some are missing then, and not most, it goes on in the same way from the start igraph has, each node a group of its own,
     with four times as many runs near a missing one: on 194 nodes, 15 of them hubs, python-igraph stops 145 times of 200 at a
     division that random starts seldom reach. It does so up to four times, each time afresh: the 2 to 6 rare rows of 133 that one
-    such search misses there are not those that the next one does;
-    and from divisions farther from the missing one too, for the nearest ones can be a dead end."""
+    such search misses there are not those that the next one does; and from divisions farther from the missing one too, for the
+    nearest ones can be a dead end.
+    It gives up where more than a tenth of the rows is missing after the first of these times: a row that no stable division has
+    is looked for in vain, and that takes the longest."""
     from runner import layers
     kind, resolution = objective
     if objective == ("modularity", 1.0) and n > 400 and _is_path(n, edges):       # too many divisions to come upon each
@@ -354,14 +356,17 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     most = min(20_000, work // (n + len(edges)))
     pool: dict = {}
     idle = 0                                # runs since a row was found
+    rounds = 0                              # begun from igraph's start
     turns = ((False, False, most), (True, False, 10 * most), *((False, True, 2 * most), (True, True, 40 * most)) * 4)
     for beside, alone, many, done in ((*turn, i) for turn in turns for i in range(turn[2])):
         if not left:
             break
         if alone and not beside and not done:
             idle, pool = 0, {}
-            if 5 * len(left) > 4 * len(rows):       # of a method that is not stable hardly a row is found
+            # of a method that is not stable hardly a row is found; and of a stable one the first round leaves the rare rows alone
+            if 5 * len(left) > 4 * len(rows) or rounds and 10 * len(left) > len(rows):
                 break
+            rounds += 1
         if beside and idle > (8 * most if alone else most):
             continue
         idle += 1
