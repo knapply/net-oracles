@@ -26,7 +26,8 @@ canaries (CANARIES) plant faults in real candidate cells of each kind the judge 
 differently (through runner.adapters.fault_proxy): each must come out at the outcome it was
 planted for, or the run fails as harness_hole. With overlay rows in the plan one more canary
 (OVERLAY_CANARY) lands on the first overlay row the run passed, so every run proves the overlay
-path live; with rows whose value is not unique, one more (SUBSPACE_CANARY) does the same there. The
+path live; with rows whose value is not unique, one more (SUBSPACE_CANARY) does the same there, and with checked objects one more
+(OBJECT_CANARY) changes one number of such an object so that it is a wrong one; a check that refuses none of the changes tried is a hole. The
 verdict line of a gate names how many rows were compared by value and how many were not, and why:
 a candidate's own declarations (expect/documented.toml, expect/budget.toml) are among the latter.
 
@@ -126,8 +127,9 @@ whole run, after the drift it reports has been looked at.
 
 `--mutate` runs the candidate behind a fault that changes every finite value v to v * 1.5 + 7 and
 NaN to 1 (`all`), or one value per vector (`one`), with no canaries, and lists the rows that
-still pass (survivors.jsonl): what the judge cannot see. Only one-sided bound rows and rows whose
-vector is empty (or all infinite) should survive, and every row must have been judged on a value
+still pass (survivors.jsonl): what the judge cannot see. Only one-sided bound rows, rows whose
+vector is empty (or all infinite) and objects that are still valid after the change (by a check that refuses another change of
+them, valid_changed) should survive, and every row must have been judged on a value
 (a blocked or missing row fails the mutation run).
 """
 import argparse
@@ -196,6 +198,10 @@ SUBSPACE_CANARY = "SUB"
 # plain row judged as if the candidate had declined it: the value it gives must fail, so every run
 # proves that a declared refusal is held to.
 DECLINED_CANARY = "DEC"
+# With object rows in the plan, one more canary lands on a checked object the run passed: one number of it changed so that the
+# runner's check has to refuse it (refused_change). Where the check lets every change that was tried pass, that is a harness
+# hole: a check that refuses nothing shows nothing.
+OBJECT_CANARY = "OBJ"
 # The mutation faults (runner.adapters.fault_proxy): every value of every vector, or one per vector.
 MUTATIONS = {"all": "MUT", "one": "MUT1"}
 GROUP_STATUSES = (Status.missing_tool, Status.input_unavailable, Status.wrong_input)
@@ -1502,7 +1508,7 @@ def fresh_asked(verdict, b, refs_dir):
             if cls in ("match", OBJECT_CHECKED, VALID_ONLY):
                 elsewhere.add(key)
             continue
-        if m["special"] or m.get("constant") or m.get("estimate"):
+        if m["special"] or m.get("constant") and not object_ or m.get("estimate"):
             continue
         seen.add(key)
         if cls in ("match", OBJECT_CHECKED, VALID_ONLY):
@@ -3036,7 +3042,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                             "refused_in_assets": list(b.sized_stale), "pins_unchecked": len(unchecked_pins),
                             "sized_jobs": getattr(ex, "sized_jobs_chosen", None)}
         if mutate:
-            surv = survivors(items)
+            surv = survivors(items, valid_changed(verdict, plan, records, blobs, b))
             _write_jsonl(os.path.join(out_dir, "survivors.jsonl"), surv)
             summary["survivors"] = survivor_counts(surv)
             summary["mutated"] = {"rows": sum(1 for it in items if not it["canary"] and it["class"] != SIZE_LIMITED),
@@ -3081,11 +3087,86 @@ def waiver_counts(verdict, b, reasons):
     return c
 
 
-def survivors(items):
+CHANGES_TRIED = 48          # single changes of an object before a check is said to refuse none
+
+
+def changes_of(vals):
+    """Single changes (index, value) of an object of whole numbers or labels: at up to 16 places spread over it, another number that the
+    object holds, and the next one up and down. No NaN or fraction: that only shows that the answer is read."""
+    n, held = len(vals), sorted({v for v in vals if math.isfinite(v)})
+    out = []
+    for i in sorted({(2 * k + 1) * n // 32 for k in range(16)}):
+        v = vals[i]
+        if i < n and math.isfinite(v):
+            at = held.index(v)
+            out += [(i, w) for w in dict.fromkeys((held[at - 1], held[(at + 1) % len(held)], v + 1, v - 1)) if w != v]
+    return out[::max(1, math.ceil(len(out) / CHANGES_TRIED))]
+
+
+def refused_change(b, m, ours, ref, tol):
+    """(index, value, outcome) of a single change that turns the valid object `ours` into one that the runner's check refuses, a
+    wrong object before one that cannot be read; None where every change tried passes."""
+    unread = None
+    for i, v in changes_of(ours):
+        bad = [*ours[:i], v, *ours[i + 1:]]
+        outcome = object_on(b, m, m["fixture"], graph_of(b, m["fixture"]), bad, ref, tol)[0]
+        if outcome == Outcome.mismatch_value:
+            return i, v, outcome
+        if outcome == Outcome.mismatch_shape and unread is None:
+            unread = i, v, outcome
+    return unread
+
+
+def _pick_object(rows, jmap, records, blobs, b):
+    """(row, fault options, outcome due) for OBJ: a checked object of the run and a change that its check refuses. The rows with a
+    property proven first, small networks first, one of each entry, up to eight; (row, None, None) where no change of any was refused."""
+    have, entries = [], set()
+    for r in sorted((r for r in rows if r.info.get("class") in (OBJECT_CHECKED, VALID_ONLY) and b.meta[r.id].get("object")
+                     and b.meta[r.id]["special"] is None and b.meta[r.id]["decl"] is None and not b.meta[r.id].get("sized")),
+                    key=lambda r: (r.info["class"] != OBJECT_CHECKED, abs(b.spec["graphs"][b.meta[r.id]["fixture"]]["n"] - 8), r.id)):
+        if b.meta[r.id]["entry"] not in entries:
+            entries.add(b.meta[r.id]["entry"])
+            have.append(r)
+    for r in have[:8]:
+        j, ours, ref = _vectors(r, jmap, records, blobs)
+        if ours and ref is not None and objmod.to_check(b.meta[r.id]["object"], ours):
+            got = refused_change(b, b.meta[r.id], ours, ref, _tol(j.tol))
+            if got:
+                return r, {"fault": "SET", "index": got[0], "value": repr(float(got[1]))}, got[2]
+    return (have[0], None, None) if have else (None, None, None)
+
+
+def valid_changed(verdict, plan, records, blobs, b):
+    """The object rows of a mutation run that pass because the changed answer is another valid object: the runner's check passed it, and
+    the same check refuses some other change of it (refused_change), on this row or another one of the entry. Where it refuses none
+    the row stays unexplained."""
+    jmap = {j.id: j for j in plan.judgements}
+    rows, bites = {}, {}
+    for r in verdict.rows:
+        m = b.meta.get(r.id) or {}
+        if m.get("object") and not r.canary and r.id in jmap:
+            if r.info.get("class") in (OBJECT_CHECKED, VALID_ONLY):
+                rows.setdefault(m["entry"], []).append(r)
+            elif r.outcome == Outcome.mismatch_value:
+                bites[m["entry"]] = True            # the mutation itself was refused on another network
+    out = set()
+    for key, rs in rows.items():
+        for r in rs if key not in bites else ():
+            j, ours, ref = _vectors(r, jmap, records, blobs)
+            if ours and ref is not None and refused_change(b, b.meta[r.id], ours, ref, _tol(j.tol)):
+                bites[key] = True
+                break
+        if key in bites:
+            out |= {r.id for r in rs}
+    return out
+
+
+def survivors(items, valid=()):
     """Rows of a mutation run that still pass, each with the reason it could: `one_sided` (a ge/le
     row within its bound), `empty` (the candidate's vector is empty) or `infinite` (only
-    infinities, which the mutation keeps); anything else is `unexplained`, a hole in the judge. A
-    size_limited sized row ran no candidate cell, and a declined row has no value, so nothing was
+    infinities, which the mutation keeps), `valid_object` (the rows `valid`: the changed answer is another valid object, by a check that
+    refuses other changes, valid_changed) or `undecided` (an object on which the runner says that it cannot decide); anything else is
+    `unexplained`, a hole in the judge. A size_limited sized row ran no candidate cell, and a declined row has no value, so nothing was
     mutated: neither is a survivor (the summary counts them as not run and as declined). Nor is a row whose
     cell rests on one source: it is not judged, and counted so."""
     out = []
@@ -3101,6 +3182,10 @@ def survivors(items):
             why = "empty"
         elif it.get("ours_inf"):
             why = "infinite"
+        elif it["id"] in valid:
+            why = "valid_object"
+        elif it["class"] == UNDECIDED:
+            why = UNDECIDED
         else:
             why = "unexplained"
         out.append({"id": it["id"], "class": it["class"], "outcome": it["outcome"], "why": why,
@@ -3328,9 +3413,11 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
     has_sized = any(m.get("sized") for rid, m in b.meta.items() if rid in jmap)
     has_subspace = any(m.get("decl") == "subspace" for rid, m in b.meta.items() if rid in jmap)
     has_declined = any(m.get("declined") for rid, m in b.meta.items() if rid in jmap)
+    has_object = any(r.info.get("class") in (OBJECT_CHECKED, VALID_ONLY) for r in verdict.rows)
     required = [p for p, _, _ in CANARIES] + ([OVERLAY_CANARY] if has_overlay else []) + \
         ([SIZED_CANARY] if has_sized else []) + ([SUBSPACE_CANARY] if has_subspace else []) + \
-        ([DECLINED_CANARY] if has_declined else [])
+        ([DECLINED_CANARY] if has_declined else []) + ([OBJECT_CANARY] if has_object else [])
+    holes = []
     for pid in required:
         if pid == OVERLAY_CANARY:
             pick, want = _pick_overlay(verdict.rows, jmap, records, blobs, b)
@@ -3341,6 +3428,13 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
         elif pid == SUBSPACE_CANARY:
             pick, opts = _pick_subspace(verdict.rows, jmap, records, blobs, b)
             want, synth = Outcome.mismatch_value, None
+        elif pid == OBJECT_CANARY:
+            (pick, opts, want), synth = _pick_object(verdict.rows, jmap, records, blobs, b), None
+            if pick is not None and opts is None:
+                picks[pid] = pick.id
+                holes.append(judgemod.Row(f"canary-{pid}/{pick.id}", "verify", Outcome.harness_hole, "the runner's object checks let every "
+                                          "single change of the objects tried pass", canary=True, expect=str(Outcome.mismatch_value)))
+                continue
         elif pid == DECLINED_CANARY:
             pick = next((r for r in verdict.rows if _plain(r, b.meta[r.id]) and _finite_row(r, jmap, records, blobs)), None)
             opts = None if pick is None else {"fault": "SET", "index": 0,
@@ -3394,7 +3488,7 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
     plan.judgements.extend(cplan.judgements)                         # the canary rows in the same plan view
     plan.cells.extend(cplan.cells)
     missing = [p for p in required if p not in picks]
-    rows = list(cv.rows)
+    rows = list(cv.rows) + holes
     if gate:
         for p in missing:
             rows.append(judgemod.Row(f"canary-{p}", "verify", Outcome.harness_hole,

@@ -450,7 +450,8 @@ python3 -m runner verify --candidate mylib --gate --base mylib-base --pack dist/
 ```
 
 `gate-out` has to be new or empty, and takes about 1 GB, most of it the pack unpacked (`gate-out/pack`, which can be deleted afterwards). `--fixtures`, `--entries`, `--no-canaries`, `--pin` and `--write-expect` are refused here. Wrong answers planted by
-the runner itself have to come out as planted ("canaries at their planted outcome 13 of 13"). The exit codes are those of step 4; the gate passes on 0 alone, as it does
+the runner itself have to come out as planted ("canaries at their planted outcome 13 of 13", and more where the run has large networks, rows of your own, declined inputs or measures that ask
+for an object: each of these kinds has a wrong answer of its own). The exit codes are those of step 4; the gate passes on 0 alone, as it does
 for the library above once these four things are there.
 
 ## 9. A program in another language
