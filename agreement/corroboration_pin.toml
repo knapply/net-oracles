@@ -461,7 +461,12 @@ no_reference_entries = 32
 # ([[loops_once]] of agreement/lineage.toml): 23 rows. What would end it: a second tool that takes the pair once.
 # 6599 to 6421 (second-sources): the rows of the same answers worked by hand.
 # 6421 to 6417: the same three, and automorphic_equivalence on real_small_glottolog_chibchan, where nauty's search ends now.
-uncorroborated_rows = 6417
+# 6417 to 6567, a raise; no value changed. A definition that takes the arcs of a directed network as one tool does, where no
+# publication and no second tool says so, had counted as a second source there. It no longer does ([[arcs_read]] of
+# agreement/lineage.toml): the cut measures, the four projections, node_redundancy, st_regular and the two algebraic
+# connectivities follow NetworkX; the two bridging entries take a reading of ours. What would end it: a second tool, or a
+# publication, with the same reading. One row more is cyc_girth on go_slim, until graph-tool writes "no cycle" as an infinity.
+uncorroborated_rows = 6567
 # 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
 # (agreement/no_second_source.toml), so they are counted here.

@@ -345,7 +345,7 @@
   "partial": [
    {
     "entry": "automorphic_equivalence",
-    "one_source": 5,
+    "one_source": 4,
     "of": 41
    }
   ],
@@ -608,19 +608,10 @@
  },
  {
   "measure": "blockmodel_search",
-  "state": "limit_established",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 4,
   "waits": false,
   "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "blockmodel_least_generalized_k3",
-     "blockmodel_least_regular",
-     "blockmodel_least_structural",
-     "blockmodel_least_structural_k3"
-    ]
-   },
    {
     "why": "only a limit is compared, and two independent sources give the same one",
     "entries": [
@@ -681,11 +672,17 @@
   "partial": [
    {
     "entry": "bridging_centrality",
-    "one_source": 28,
+    "one_source": 33,
     "of": 41
    }
   ],
-  "unsettled": []
+  "unsettled": [
+   {
+    "on": "directed",
+    "why": "the coefficient is a ratio of degrees of an undirected network; on a directed one we take every node joined by an arc in either direction as a neighbour, once, while the betweenness beside it follows the arcs, and no tool here has a coefficient of its own to hold that to",
+    "settled_by": "a published definition of the bridging coefficient for directed networks that says which degree and which neighbours count, or a second tool that computes it there"
+   }
+  ]
  },
  {
   "measure": "bridging_coefficient",
@@ -696,11 +693,17 @@
   "partial": [
    {
     "entry": "bridging_coefficient",
-    "one_source": 28,
+    "one_source": 33,
     "of": 41
    }
   ],
-  "unsettled": []
+  "unsettled": [
+   {
+    "on": "directed",
+    "why": "the coefficient is a ratio of degrees of an undirected network; on a directed one we take every node joined by an arc in either direction as a neighbour, once, while the betweenness beside it follows the arcs, and no tool here has a coefficient of its own to hold that to",
+    "settled_by": "a published definition of the bridging coefficient for directed networks that says which degree and which neighbours count, or a second tool that computes it there"
+   }
+  ]
  },
  {
   "measure": "brokerage",
@@ -1661,9 +1664,19 @@
   "open": [],
   "partial": [
    {
-    "entry": "cut_measures_overlap",
-    "one_source": 14,
+    "entry": "cut_measures",
+    "one_source": 16,
     "of": 41
+   },
+   {
+    "entry": "cut_measures_overlap",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "cut_measures_weighted",
+    "one_source": 6,
+    "of": 15
    },
    {
     "entry": "mixing_expansion_weighted",
@@ -2911,16 +2924,10 @@
  },
  {
   "measure": "gb_d_separated",
-  "state": "no_reference",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 1,
   "waits": false,
   "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "gb_d_separated_sets"
-    ]
-   },
    {
     "why": "the reference is the same on every network, so a match says nothing about the tool",
     "entries": [
@@ -3258,7 +3265,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "cyc_girth",
+    "one_source": 1,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -3350,6 +3363,16 @@
   "waits": false,
   "open": [],
   "partial": [
+   {
+    "entry": "gm_fiedler_value",
+    "one_source": 16,
+    "of": 40
+   },
+   {
+    "entry": "gm_fiedler_value_normalized_weighted",
+    "one_source": 6,
+    "of": 15
+   },
    {
     "entry": "gm_fiedler_vector",
     "one_source": 1,
@@ -3623,18 +3646,9 @@
  {
   "measure": "implicit_family",
   "state": "established",
-  "established_entries": 9,
+  "established_entries": 12,
   "waits": false,
-  "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "implicit_complete_bipartite_dir",
-     "implicit_de_bruijn",
-     "implicit_kautz"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [],
   "unsettled": []
  },
@@ -4820,7 +4834,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "node_redundancy",
+    "one_source": 13,
+    "of": 36
+   }
+  ],
   "unsettled": []
  },
  {
@@ -5806,7 +5826,28 @@
   "established_entries": 4,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "projection_count",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "projection_jaccard",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "projection_min",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "projection_newman",
+    "one_source": 16,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -6558,16 +6599,10 @@
  },
  {
   "measure": "st_fill",
-  "state": "no_reference",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 1,
   "waits": false,
   "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "st_fill_valid"
-    ]
-   },
    {
     "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
     "entries": [
@@ -6727,7 +6762,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "st_regular",
+    "one_source": 16,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {

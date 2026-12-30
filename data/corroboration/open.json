@@ -81,42 +81,6 @@
   "detail": "The values are [1, 1]: the candidate's sampled betweenness is equal on 1 and 4 threads for one seed and differs for another seed. The property is of the candidate's own seeding and threading, which no other tool shares; a tool's sampled values on its own seeds say nothing about it. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object."
  },
  {
-  "entry": "blockmodel_least_generalized_k3",
-  "measures": [
-   "blockmodel_search"
-  ],
-  "state": "no_reference",
-  "why": "a value of it is still to be written by the next run of the tools",
-  "detail": ""
- },
- {
-  "entry": "blockmodel_least_regular",
-  "measures": [
-   "blockmodel_search"
-  ],
-  "state": "no_reference",
-  "why": "a value of it is still to be written by the next run of the tools",
-  "detail": ""
- },
- {
-  "entry": "blockmodel_least_structural",
-  "measures": [
-   "blockmodel_search"
-  ],
-  "state": "no_reference",
-  "why": "a value of it is still to be written by the next run of the tools",
-  "detail": ""
- },
- {
-  "entry": "blockmodel_least_structural_k3",
-  "measures": [
-   "blockmodel_search"
-  ],
-  "state": "no_reference",
-  "why": "a value of it is still to be written by the next run of the tools",
-  "detail": ""
- },
- {
   "entry": "blockmodel_search_generalized_k3",
   "measures": [
    "blockmodel_search"
@@ -483,15 +447,6 @@
   "detail": "three acyclic networks of the fixtures have a value and on each node 1 separates the first and the last node: a fixture where it does not would take it off this list"
  },
  {
-  "entry": "gb_d_separated_sets",
-  "measures": [
-   "gb_d_separated"
-  ],
-  "state": "no_reference",
-  "why": "a value of it is still to be written by the next run of the tools",
-  "detail": ""
- },
- {
   "entry": "gb_dedensify",
   "measures": [
    "gb_dedensify"
@@ -608,38 +563,11 @@
   "detail": "NetworkX's greedy_tsp restated: the nearest-neighbour tour from node 0 with ties to the first node in NetworkX's order What would corroborate it: the tour checked as a Hamiltonian cycle with its length compared where no tie occurs, or a second tool with a documented nearest-neighbour rule"
  },
  {
-  "entry": "implicit_complete_bipartite_dir",
-  "measures": [
-   "implicit_family"
-  ],
-  "state": "one_source",
-  "why": "a value of it is still to be written by the next run of the tools",
-  "detail": ""
- },
- {
-  "entry": "implicit_de_bruijn",
-  "measures": [
-   "implicit_family"
-  ],
-  "state": "one_source",
-  "why": "a value of it is still to be written by the next run of the tools",
-  "detail": ""
- },
- {
   "entry": "implicit_invalid",
   "measures": [],
   "state": "one_source",
   "why": "the entry holds no value: it tests which inputs a tool refuses",
   "detail": "One line per parameter set a family given by a rule must refuse, each outside its definition for the reason beside it (derived/implicit.py). A refusal is a requirement and not a value that a second tool computes."
- },
- {
-  "entry": "implicit_kautz",
-  "measures": [
-   "implicit_family"
-  ],
-  "state": "one_source",
-  "why": "a value of it is still to be written by the next run of the tools",
-  "detail": ""
  },
  {
   "entry": "infomap_codelength",
