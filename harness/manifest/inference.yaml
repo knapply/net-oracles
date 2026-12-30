@@ -22,7 +22,10 @@
 # tool's from its own, so the Monte Carlo p-values
 # are compared within a binomial band: with 1000 draws on each side the
 # standard deviation of a difference of two estimates of one p is at most
-# sqrt(2 * 0.25 / 1000) = 0.022, and abs 0.1 is about 4.5 of them. The
+# sqrt(2 * 0.25 / 1000) = 0.022, and abs 0.112 is 5 of them, as
+# runner/catalog/sampling.toml derives it (the 0.1 that stood here was 4.5:
+# over the 2,077 p-values of the four entries a right program failed one in up
+# to 4 runs of 1,000, the sum over them, and now in up to 3 of 10,000). The
 # exhaustive entry enumerates all n! relabelings on both sides and is
 # compared exactly.
 #
@@ -105,9 +108,9 @@ lr_qap_null:
 lr_qap_p:
   params: {fn: lr_qap, method: dsp, reps: 1000, seed: 1, part: p}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.1}
+  tolerance: {rel: 0, abs: 0.112}
   note: >-
-    Monte Carlo on both sides with 1000 draws each: abs 0.1 is about 4.5
+    Monte Carlo on both sides with 1000 draws each: abs 0.112 is 5
     standard deviations of the difference (manifest header).
   oracles:
     sna:
@@ -137,10 +140,10 @@ lr_qap_p:
 lr_qap_p_netlogit:
   params: {fn: lr_qap, method: dsp, reps: 1000, seed: 1, part: p_reported}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.1}
+  tolerance: {rel: 0, abs: 0.112}
   note: >-
     What netlogit prints, beside lr_qap_p, where the script counts the tails of the same draws with ties
-    settled. Monte Carlo on both sides with 1000 draws each: abs 0.1 is about 4.5 standard deviations of
+    settled. Monte Carlo on both sides with 1000 draws each: abs 0.112 is 5 standard deviations of
     the difference (manifest header).
   oracles:
     sna:
@@ -169,9 +172,9 @@ lr_qap_p_netlogit:
 lr_qap_y_p:
   params: {fn: lr_qap, method: y, reps: 1000, seed: 1, part: p}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.1}
+  tolerance: {rel: 0, abs: 0.112}
   note: >-
-    Monte Carlo on both sides with 1000 draws each: abs 0.1 is about 4.5
+    Monte Carlo on both sides with 1000 draws each: abs 0.112 is 5
     standard deviations of the difference (manifest header).
   oracles:
     sna:
@@ -198,10 +201,10 @@ lr_qap_y_p:
 lr_qap_y_p_netlogit:
   params: {fn: lr_qap, method: y, reps: 1000, seed: 1, part: p_reported}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.1}
+  tolerance: {rel: 0, abs: 0.112}
   note: >-
     What netlogit prints, beside lr_qap_y_p, where the script counts the tails of the same draws with ties
-    settled. Monte Carlo on both sides with 1000 draws each: abs 0.1 is about 4.5 standard deviations of
+    settled. Monte Carlo on both sides with 1000 draws each: abs 0.112 is 5 standard deviations of
     the difference (manifest header).
   oracles:
     sna:

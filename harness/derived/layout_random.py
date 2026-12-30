@@ -16,11 +16,16 @@ import numpy as np
 
 SAMPLE = 20000
 BOX = (-1.0, 1.0)
+# The Kolmogorov-Smirnov statistic of n uniform draws is above c / sqrt(n) with a probability of about 2 exp(-2 c^2):
+# 9.3e-7 at 2.70. The 1.95 that stood here was the level 0.001 for each coordinate, so a right generator failed the
+# entry with one seed in 500; with the three other tests at 5 standard errors it is now below 4e-6. At n = 20000 the
+# bound is 0.019: a generator that leaves out 2 % of the box, or draws 2 % too often in one half, is beyond it.
+KS = 2.70
 
 
 def unit_uniform_flags(x, y):
     """Five flags for two coordinate samples in [0, 1): Kolmogorov-Smirnov
-    against uniform for each (statistic below 1.95 / sqrt(n), level 0.001),
+    against uniform for each (statistic below KS / sqrt(n), level 1e-6),
     both means within 5 standard errors, |correlation| below 5 / sqrt(n), and
     the coordinates are distinct (more than 99% different values)."""
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
@@ -30,7 +35,7 @@ def unit_uniform_flags(x, y):
         v = np.sort(v)
         i = np.arange(1, n + 1)
         d = max(float((i / n - v).max()), float((v - (i - 1) / n).max()))
-        flags.append(int(d < 1.95 / math.sqrt(n)))
+        flags.append(int(d < KS / math.sqrt(n)))
     se = math.sqrt(1.0 / 12.0 / n)
     flags.append(int(abs(float(x.mean()) - 0.5) < 5 * se and abs(float(y.mean()) - 0.5) < 5 * se))
     flags.append(int(abs(float(np.corrcoef(x, y)[0, 1])) < 5 / math.sqrt(n)))

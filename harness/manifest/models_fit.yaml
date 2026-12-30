@@ -141,7 +141,10 @@ sbm_fit_dc_vs_graphtool:
 sbm_posterior:
   params: {fn: sbm_sample_posterior, degree_corrected: false, beta: 1.0, sweeps: 300, merge_split: 1, chains: 2000}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.03}
+  # 5 standard errors of a share from the 2000 chains the entry asks for, at a share of 1/2 (runner/catalog/sampling.toml).
+  # The 0.03 that stood here was 2.7 of them: a right sampler of 2000 chains failed one share near 1/2 in 7 runs of 1000.
+  # A candidate that says its draws is held closer than this, share by share (runner/estimates.py).
+  tolerance: {rel: 0, abs: 0.056}
   note: >-
     Counting convention: the posterior is over the set partitions of the nodes, each with one
     weight exp(-beta Sigma). Sigma's partition term (ln C(N-1, B-1) + ln N! - sum ln n_r! + ln N)
@@ -162,6 +165,7 @@ sbm_posterior:
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
     graphtool:
+      tolerance: {rel: 0, abs: 0.04}       # 5 standard errors of its own 4000 draws, beside an exact answer
       call: "graph-tool's own sampler, nothing enumerated: 4000 independent chains, chain c seeded gt.seed_rng(20261223 + c) and started from singletons, 100 sweeps of BlockState(g, deg_corr = False).multiflip_mcmc_sweep(beta = 1, entropy_args = dict(degree_dl_kind = \"uniform\")), the partition then held one draw; the share of the draws in which i and j share a block, then with b blocks (graphtool_oracle.py posterior)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: as for the definition
@@ -170,7 +174,10 @@ sbm_posterior:
 sbm_posterior_dc:
   params: {fn: sbm_sample_posterior, degree_corrected: true, beta: 1.0, sweeps: 300, merge_split: 1, chains: 2000}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.03}
+  # 5 standard errors of a share from the 2000 chains the entry asks for, at a share of 1/2 (runner/catalog/sampling.toml).
+  # The 0.03 that stood here was 2.7 of them: a right sampler of 2000 chains failed one share near 1/2 in 7 runs of 1000.
+  # A candidate that says its draws is held closer than this, share by share (runner/estimates.py).
+  tolerance: {rel: 0, abs: 0.056}
   note: >-
     Counting convention: the posterior is over the set partitions of the nodes, each with one
     weight exp(-beta Sigma). Sigma's partition term (ln C(N-1, B-1) + ln N! - sum ln n_r! + ln N)
@@ -191,6 +198,7 @@ sbm_posterior_dc:
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
     graphtool:
+      tolerance: {rel: 0, abs: 0.04}       # 5 standard errors of its own 4000 draws, beside an exact answer
       call: "graph-tool's own sampler, nothing enumerated: 4000 independent chains, chain c seeded gt.seed_rng(20261223 + c) and started from singletons, 100 sweeps of BlockState(g, deg_corr = True).multiflip_mcmc_sweep(beta = 1, entropy_args = dict(degree_dl_kind = \"uniform\")), the partition then held one draw; the share of the draws in which i and j share a block, then with b blocks (graphtool_oracle.py posterior)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: as for the definition
@@ -199,7 +207,10 @@ sbm_posterior_dc:
 sbm_posterior_tempered:
   params: {fn: sbm_sample_posterior, degree_corrected: false, beta: 0.5, sweeps: 300, merge_split: 1, chains: 2000}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.03}
+  # 5 standard errors of a share from the 2000 chains the entry asks for, at a share of 1/2 (runner/catalog/sampling.toml).
+  # The 0.03 that stood here was 2.7 of them: a right sampler of 2000 chains failed one share near 1/2 in 7 runs of 1000.
+  # A candidate that says its draws is held closer than this, share by share (runner/estimates.py).
+  tolerance: {rel: 0, abs: 0.056}
   note: >-
     Counting convention: the posterior is over the set partitions of the nodes, each with one
     weight exp(-beta Sigma). Sigma's partition term (ln C(N-1, B-1) + ln N! - sum ln n_r! + ln N)
@@ -220,6 +231,7 @@ sbm_posterior_tempered:
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
     graphtool:
+      tolerance: {rel: 0, abs: 0.04}       # 5 standard errors of its own 4000 draws, beside an exact answer
       call: "graph-tool's own sampler, nothing enumerated: 4000 independent chains, chain c seeded gt.seed_rng(20261223 + c) and started from singletons, 100 sweeps of BlockState(g, deg_corr = False).multiflip_mcmc_sweep(beta = 0.5, entropy_args = dict(degree_dl_kind = \"uniform\")), the partition then held one draw; the share of the draws in which i and j share a block, then with b blocks (graphtool_oracle.py posterior)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: as for the definition
