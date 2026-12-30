@@ -48,11 +48,12 @@ entries and checked objects are asked again, a value of the whole graph is the s
 table kept by the counts of nodes and edges, or by the degrees, still holds there, and so does one that matches the
 graph to a public one by its structure.
 
-Those fail on the networks the run makes itself (run_fresh, runner/fresh.py): up to four small plain ones drawn from the same seed,
-unlike every fixture in their degrees, on which the candidate is asked each measure of the same list, and each object, that it had
+Those fail on the networks the run makes itself (run_fresh, runner/fresh.py): up to four small plain ones drawn from a seed of
+their own, which the system gives after the renamed inputs were asked, which no option sets and which is told only once the
+candidate has answered, unlike every fixture in their degrees, on which the candidate is asked each measure of the same list, and each object, that it had
 right against the definition on a corpus network of the same kind (directed or not, weighted or not). The definition scripts of
 harness/oracles compute what is due there only after the candidate has answered. A wrong answer or none is a
-problem of the run; the rows are written to fresh.jsonl, and the measures not asked so are counted by reason (no definition was
+problem of the run; the rows are written to fresh.jsonl, the networks to fresh/ (to ask them again), and the measures not asked so are counted by reason (no definition was
 compared, the candidate or the definition itself has no one answer on ordinary networks, no definition scripts beside this runner,
 as in the runner asset). Together the two show that the candidate has code that computes the measures asked. They do not show that
 every answer came from it: a candidate that looks up the public networks and computes on any other passes, and no network here has
@@ -78,7 +79,8 @@ started, held in memory; a blob read from disk is checked against its digest.
 
 Classes reported beside the outcomes: match (value-checked: equal within tolerance at every
 index), match_summary (a sized row whose long reference is kept as a summary: equal in every number of it, and not held at
-every index; the detail and `reach` in rows.jsonl say how large an error of one value can pass), match_constant (a match on an entry whose every reference output is one constant, on every
+every index; the detail and `reach` in rows.jsonl say how large an error of one value can pass; several errors
+made to cancel in the sums pass with far larger ones), match_constant (a match on an entry whose every reference output is one constant, on every
 fixture and from every oracle, refs.constant_references: a candidate that returns the constant
 without computing anything matches it, so it is not value-checked), object_checked (an entry that
 declares an `object` check: the candidate answers with its object, the runner computes the entry's
@@ -1254,25 +1256,29 @@ def load_relabel(path=RELABEL_CATALOG, renaming=RENAMING):
             "excluded_tags": frozenset(t["rules"]["excluded_tags"])}
 
 
+def asks_again(rules, r, m):
+    """Whether the measure of a row can be asked on a network with other nodes, as far as the row itself says: a planned row of the
+    small corpus, no parameter that names nodes, and an entry of runner/catalog/renaming.tsv or an object whose check does not
+    read the numbering. The one rule of both probes: the renamed inputs (relabel_kind) and the networks made in the run (fresh_asked)."""
+    return not (m.get("overlay") or r.canary or m.get("sized") or set(m.get("params") or {}) & rules["excluded_params"]
+                or (m["object"]["check"] in rules["excluded_checks"] if m.get("object") else m["entry"] not in rules["kinds"]))
+
+
 def relabel_kind(rules, r, m, g, ours, ref, tol):
     """"object" or a kind of runner/renamed.py when the row can be asked again on a renamed input, else None. "object":
     the runner checked the candidate's object and passed it (agreed or valid only), and the check is none of
-    those that read the numbering. Else a plain value-checked row (no declaration, no special rule, not
-    sized, not an overlay row, not a constant reference) whose entry is in runner/catalog/renaming.tsv, with no
-    parameter that names nodes, whose vectors have the shape of its kind, and whose tolerance can absorb another
+    those that read the numbering. Else a plain value-checked row (no declaration, no special rule, not a constant
+    reference). Both can be asked again at all (asks_again), and the vectors have the shape of its kind, and whose tolerance can absorb another
     summation order (a zero tolerance is kept only for whole numbers)."""
-    p = m.get("params") or {}
-    if (m.get("overlay") or r.canary or set(p) & rules["excluded_params"]
-            or set(g.get("tags") or ()) & rules["excluded_tags"]):
+    if not asks_again(rules, r, m) or set(g.get("tags") or ()) & rules["excluded_tags"]:
         return None
     if m.get("object"):
         passed = r.info.get("class") in (OBJECT_CHECKED, VALID_ONLY) and m["special"] is None and m["decl"] is None
-        return "object" if (passed and not m.get("sized") and ours and ref is not None and g["n"] >= 3
-                            and m["object"]["check"] not in rules["excluded_checks"]) else None
+        return "object" if passed and ours and ref is not None and g["n"] >= 3 else None
     if not _plain(r, m) or m.get("constant"):
         return None
-    kind = rules["kinds"].get(m["entry"])
-    if kind is None or ours is None or ref is None or len(ours) != len(ref):
+    kind = rules["kinds"][m["entry"]]
+    if ours is None or ref is None or len(ours) != len(ref):
         return None
     if g["n"] < 3 or not ref or len(ref) == 1 and ref[0] != ref[0]:
         return None
@@ -1487,14 +1493,14 @@ def fresh_text(fr):
     """The line of a run about the networks it made itself."""
     left = "; not asked so: " + ", ".join(f"{len(ks)} where {w}" for w, ks in sorted(fr["not_asked"].items())) if fr["not_asked"] else ""
     return (f"networks made in this run (seed {fr['seed']}): {fr['entries']} measures asked on {len(fr['networks'])} networks that "
-            f"stand in no file ({fr['rows']} answers, held to definitions computed after the candidate had answered), "
+            f"stood in no file before ({fr['rows']} answers, held to definitions computed after the candidate had answered), "
             f"{len(fr['failed'])} failed" + left)
 
 
 def fresh_asked(verdict, b, refs_dir):
     """({(entry, directed, weighted): the row it is taken from}, {why: entries not asked}): what a run asks on the networks it
-    makes itself (runner/fresh.py). An entry counts when the renamed-input probe could ask it (relabel_kind) of a row held to
-    its definition on a network of the same kind, unless the candidate's answers are a documented difference from that
+    makes itself (runner/fresh.py). An entry counts when it can be asked on other nodes at all (asks_again, the rule of the renamed inputs too) and a row holds
+    it to its definition on a network of the same kind, unless the candidate's answers are a documented difference from that
     definition on a network without any of PLAIN_NOT (there its answer is another one on the new networks too), or the manifest names
     such a network as one where the measure has no value or more than one: whether a new network is another is not known."""
     from runner import fresh
@@ -1504,13 +1510,10 @@ def fresh_asked(verdict, b, refs_dir):
     other, seen, elsewhere, loose = set(), set(), set(), set()
     for r in verdict.rows:
         m = b.meta.get(r.id)
-        if m is None or r.canary or m.get("sized") or m.get("overlay"):
+        if m is None or not asks_again(rules, r, m):
             continue
         key, g = m["entry"], b.spec["graphs"][m["fixture"]]
         object_, cls = bool(m.get("object")), r.info.get("class")
-        if (object_ and m["object"]["check"] in rules["excluded_checks"] or not object_ and key not in rules["kinds"]
-                or set(m.get("params") or {}) & rules["excluded_params"]):
-            continue
         if m["oracle"] != "definition":
             if cls in ("match", OBJECT_CHECKED, VALID_ONLY):
                 elsewhere.add(key)
@@ -1540,12 +1543,15 @@ def fresh_asked(verdict, b, refs_dir):
     return asked, why
 
 
-def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, seed, gate=False, build_id=None):
-    """Ask the candidate on networks made now from `seed` (runner/fresh.py), and only then have the definitions answer there:
-    nothing with those answers exists while the candidate runs. Returns (items, info, problems) as run_relabel does. A measure
+def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, build_id=None):
+    """Ask the candidate on networks made now (runner/fresh.py), and only then have the definitions answer there: nothing with
+    those answers exists while the candidate runs. The seed is drawn here and nowhere else, whatever seed the renamed inputs have:
+    one that could be given would let a table be made for it beforehand. It is in no file, line or call before the candidate has
+    answered. Returns (items, info, problems) as run_relabel does. A measure
     that a definition declines there, or is not done with in time, is counted and named, and no failure of the candidate."""
     from runner import fresh, known, scaled
     asked, why = fresh_asked(verdict, b, refs_dir)
+    seed = secrets.token_hex(16)
     rng = random.Random("fresh:" + seed)
     taken = {(g["n"], g.get("degree_digest")) for g in b.spec["graphs"].values()}
     areas, specs = {k: a for a, k, _x in b.manifest}, {k: x for _a, k, x in b.manifest}
@@ -1616,7 +1622,7 @@ def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, seed, gate=F
                       "outcome": str(outcome), "detail": detail[:300]})
         if outcome not in RELABEL_PASSED:
             problems.append(f"fresh: {key}: {detail}" if outcome == Outcome.check_failed else
-                            f"fresh: {key}: {outcome} on a network made in this run ({name}, seed {seed}), where its definition "
+                            f"fresh: {key}: {outcome} on a network made in this run (fresh/{name}.csv), where its definition "
                             f"was computed after the candidate had answered" + (f" ({detail[:160]})" if detail else ""))
     done = {it["entry"] for it in items}
     why = {w: left for w, ks in why.items() if (left := sorted(set(ks) - done))}
@@ -2685,6 +2691,22 @@ def object_checks(b, meta, ours):
     return out
 
 
+# A check of a sample too small to tell a wrong law that is near the right one, and the entry whose sample tells it:
+# (check, weighted) -> entry (harness/manifest/trees_random.yaml says which laws pass the one and fail the other).
+MORE_DRAWS = {("spanning_trees_valid", False): "rst_edge_freq", ("spanning_trees_valid", True): "rst_edge_freq_weighted"}
+
+
+def with_more_draws(b, meta, told):
+    """`told` of a passed sample with the name of the entry that asks more draws of the same law, and whether this run asks it."""
+    params = meta.get("params") or {}
+    more = MORE_DRAWS.get((meta["object"].get("check"), bool(params.get("weighted"))))
+    if not told or more is None:
+        return told
+    draws = next(((x.get("params") or {}).get("draws") for _a, k, x in b.manifest if k == more), None)
+    here = any(m.get("entry") == more for m in b.meta.values())
+    return f"{told}; {more} ({draws:,} draws{'' if here else ', not asked here'}) refuses laws that pass here" if draws else told
+
+
 def judge_all(plan, records, blobs, cfg, b, pins=None, reasons=None):
     """judge.judge for the statuses (blocked, missing, garbage), then every row with two vectors
     is settled here by its own rule (settle)."""
@@ -2795,7 +2817,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         if only and r.info["class"] == OBJECT_CHECKED:
             r.outcome, r.detail, r.info["class"] = Outcome.valid_only, "valid only: " + only, VALID_ONLY
         elif r.info["class"] == OBJECT_CHECKED:
-            r.detail = "; ".join(x for x in (m["object"].get("proves") and "shows " + m["object"]["proves"], told) if x)
+            r.detail = "; ".join(x for x in (m["object"].get("proves") and "shows " + m["object"]["proves"], with_more_draws(b, m, told)) if x)
         elif told and r.klass != "pass":
             r.detail = f"{told} ({r.detail})"
         elif r.info["class"] == WITHIN_SAMPLING:
@@ -2923,7 +2945,8 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
     the planned rows (size_limited sized rows included); the canaries are rows of the verdict but
     are counted apart (summary). `sized`: the sized directories (build_sized). The candidate loads
     opaque copies of the inputs (stage_inputs); with canaries it is also asked again on renamed
-    inputs (run_relabel; `relabel_seed` repeats a run's permutations)."""
+    inputs (run_relabel; `relabel_seed` repeats a run's permutations, and nothing of the networks run_fresh makes)."""
+    from runner import fresh
     t_start = time.time()
     bad = refs.check_dir(refs_dir)
     if bad:
@@ -2998,8 +3021,12 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                  f"{len(relabel_info['fixtures'])} fixtures, {relabel_info['moved']} of them rows whose first answer "
                  f"the renaming makes wrong; {len(relabel_info['failed'])} failed")
             fresh_items, fresh_info, fresh_problems = run_fresh(cfg, ex, records, blobs, run_rows, b, stage, refs_dir,
-                                                                relabel_info["seed"], gate, build_id)
+                                                                build_id)
             _write_jsonl(os.path.join(out_dir, "fresh.jsonl"), fresh_items)
+            shutil.rmtree(os.path.join(out_dir, "fresh"), ignore_errors=True)       # of a run before into the same directory
+            for name, net in fresh_info["networks"].items():
+                os.makedirs(os.path.join(out_dir, "fresh"), exist_ok=True)
+                fresh.write_edges(os.path.join(out_dir, "fresh", name + ".csv"), net)
             relabel_problems = relabel_problems + fresh_problems
         final = judgemod.Verdict(rows, verdict.required, verdict.judged)
         items = _row_items(final, plan, records, blobs, b)
@@ -3554,7 +3581,8 @@ def _row_items(verdict, plan, records, blobs, b):
 #                (match), or passes the runner's own check of it (object_checked: a valid answer with the property the entry
 #                states, not that a method ran; subspace_checked)
 #   summary      it agrees with every number that is kept of a long reference of the sized tier (match_summary), and these do
-#                not hold every index: the row says how large an error of one value can pass
+#                not hold every index: the row says how large an error of one value can pass, and that several made to cancel
+#                in the sums pass with far larger ones
 #   estimate     it lies within the sampling error of an estimate from random draws (within_sampling), and no value is
 #                held: `own_draws`, the candidate says its answer is one, beside an exact side; `tool_draws`, the
 #                reference is one, and another side of the cell is exact; `no_exact_side`, every side is one
@@ -3949,7 +3977,8 @@ def main(argv=None):
                     help="sessions on sized fixtures at once (default: config pool.sized_jobs); within --jobs")
     ap.add_argument("--no-canaries", action="store_true")
     ap.add_argument("--relabel-seed", default=None, metavar="SEED",
-                    help="the seed of the renamed-input probe (default: fresh each run; a run prints its own)")
+                    help="the seed of the renamed-input probe (default: fresh each run; a run prints its own); the networks made "
+                         "in the run have a seed that no option sets, and are left in OUT/fresh")
     ap.add_argument("--write-expect", action="store_true",
                     help="regenerate the candidate's expect/rows.toml from the plan (no run) and stop")
     ap.add_argument("--tree-plan", default=None, metavar="DIR",
@@ -4144,7 +4173,7 @@ def main(argv=None):
     nv = {c: n for c, n in summary["classes"].items() if c in NOT_VALUE_CHECKED or c == UNPINNED}
     print(f"value-checked {summary['classes'].get('match', 0)} rows (equal within tolerance at every index); "
           + (f"held by a summary {summary['classes'][BY_SUMMARY]} (equal in every number kept of a long reference, not at every index: "
-             "how large an error of one value can pass stands with each row); " if summary["classes"].get(BY_SUMMARY) else "") +
+             "how large an error of one value can pass stands with each row, and several made to cancel in the sums can be far larger); " if summary["classes"].get(BY_SUMMARY) else "") +
           f"object-checked {summary['classes'].get(OBJECT_CHECKED, 0)} (the candidate's object is a valid "
           f"answer with the property its entry states, whatever method made it); valid only {summary['classes'].get(VALID_ONLY, 0)}; undecided "
           f"{summary['classes'].get(UNDECIDED, 0)}; subspace-checked {summary['classes'].get(SUBSPACE_CHECKED, 0)} (a value that is not "

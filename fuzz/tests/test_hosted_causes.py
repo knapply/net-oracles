@@ -606,11 +606,13 @@ class SeedOfThe27th(Held):
 
     def test_causes_that_work_out_both_sides(self):
         for name in ("equal_votes", "votes_of_rounding", "weights_above_2_53", "reciprocals_in_one_sum", "missed_one_dominating_node",
-                     "farthest_in_doubles", "farthest_in_doubles_beside_none", "one_iteration_beside_stable", "other_is_perron",
+                     "farthest_in_doubles", "farthest_in_doubles_beside_none", "other_is_perron",
                      "plane_of_another_pair", "other_is_vector_of_0_weighted"):
             self.assertTrue(causes.computes_other([name]), name)
-        for name in ("iterate_at_a_rounded_stop_unweighted", "plane_of_a_complex_pair", "communicability_leaks", "means_of_stable_divisions_cpm"):
+        for name in ("iterate_at_a_rounded_stop_unweighted", "plane_of_a_complex_pair", "communicability_leaks", *causes.ROWS):
             self.assertFalse(causes.computes_other([name]), name)
+        self.assertEqual(causes.ROWS, {"one_iteration_beside_stable", "one_iteration_short_of_stable", "one_iteration_of_leiden_modularity",
+                                       "one_iteration_among_stable", "stable_divisions", "stable_divisions_cpm", "means_of_stable_divisions_cpm"})
         self.assertFalse(causes.BOTH & causes.DEFINED or (causes.BOTH | causes.DEFINED) & causes.PART)
         self.assertLessEqual(causes.BOTH | causes.DEFINED | causes.PART, set(causes.CAUSES))
 
@@ -710,7 +712,7 @@ class SeedOfThe28th(Held):
         got = leiden_runs.stable_span(n, edges, cpm)
         every = frozenset((round(got[1], 10), k) for k in range(1, n + 1))
         planted = (round(got[0] + 1 / (400 * len(edges)), 10), 3)
-        leiden_runs.unseen.cache_clear()
+        leiden_runs._unseen.cache_clear()
         true = every - leiden_runs.unseen(n, edges, cpm, every)
         self.assertTrue(true)
         self.assertEqual(leiden_runs.unseen(n, edges, cpm, frozenset({*true, planted})), {planted})
@@ -720,7 +722,7 @@ class SeedOfThe28th(Held):
             for rows in (true, frozenset({planted}), frozenset({planted, *every})):
                 with self.assertRaises(InterruptedError):
                     leiden_runs.unseen(n, edges, cpm, rows)
-        self.assertIsNotNone(leiden_runs.unseen.cache_info().maxsize)
+        self.assertIsNotNone(leiden_runs._unseen.cache_info().maxsize)
 
     def test_the_search_finds_the_rows_of_the_whole_method(self):
         """Two samples of the method itself, by other seeds than the search has, on a network of a few hubs: none of their rows is missed,
@@ -739,8 +741,73 @@ class SeedOfThe28th(Held):
         a, b = sample(range(1000, 1200)), sample(range(2000, 2200))
         self.assertGreater(len(a ^ b), 1)
         for order in ((a, b), (b, a)):
-            leiden_runs.unseen.cache_clear()
+            leiden_runs._unseen.cache_clear()
             self.assertEqual([leiden_runs.unseen(n, edges, cpm, rows) for rows in order], [frozenset()] * 2)
+
+    def test_the_search_answers_from_the_network_whatever_the_order_of_its_edges(self):
+        """Of 1,956 rows between the lowest and the highest quality a short search comes upon about 90; were its draws led by the order
+        of the edges, 72 rows would be found in one order and not in the other."""
+        import random
+        from fuzz import leiden_runs
+        rng, n, cpm = random.Random(5), 60, ("cpm", 0.1)
+        for _ in range(120):
+            rng.randrange(4), rng.randrange(4, 40)
+        edges = [(u, v, 1) for u, v in sorted({(rng.randrange(8), rng.randrange(8, n)) for _ in range(180)})]
+        other = [(v, u, w) for u, v, w in edges]
+        random.Random(1).shuffle(other)
+        low, high = leiden_runs.stable_span(n, tuple(edges), cpm)
+        self.assertEqual(leiden_runs.stable_span(n, tuple(other), cpm), (low, high))
+        unit = 1 / (10 * len(edges))
+        rows = frozenset((round(low + i * unit, 10), k) for k in range(2, 14) for i in range(int((high - low) / unit) + 1))
+        found = [leiden_runs.unseen(n, tuple(e), cpm, rows, 50_000) for e in (edges, other)]
+        self.assertTrue(0 < len(found[0]) < len(rows) - 50)
+        self.assertEqual(*found)
+        self.assertNotEqual(*(leiden_runs._unseen(n, tuple(e), cpm, rows, 50_000) for e in (edges, other)))
+
+    def test_a_sample_of_one_iteration_that_passes_by_its_rows_is_left_open(self):
+        """The planted fault: a library that ends after one iteration, on a network where each of its rows is also one that some stable
+        division has. The rule of rows lets it pass, so the pair is known only where a third library has the law of each side."""
+        from fuzz import leiden_runs
+        n, e = 8, tuple((*x, 1) for x in ((2, 0), (1, 2), (3, 2), (4, 2), (7, 4), (6, 7), (5, 3)))
+        short, _rows = leiden_runs.networkx_unstable(n, e, ("cpm", 0.1), 200)
+        self.assertTrue(short)                                          # divisions that a node's move improves
+        wrong = [tuple(map(float, r)) for r in leiden_runs.networkx_rows(n, e, ("cpm", 0.1), 200)]
+        right = [max(wrong)] * 188 + [min(wrong)] * 12
+        edges = [(u, v, 1.0) for u, v, _w in e]
+        self.assertTrue(holds("stable_divisions_cpm", n, edges, wrong, right))      # as if both were right
+        key = {"entry": "leiden_seeds_cpm", "tool": "*", "class": "convention", "group": "C34", "cause": "stable_divisions_cpm",
+               "against": ["leidenalg", "networkit", "networkx", "pyigraph"]}
+        known, fits = {("leiden_seeds_cpm", "*"): [key]}, lambda r: True
+
+        def status(outcomes, *sides):
+            sides = ("leidenalg", "networkit", *sides)
+            pairs = {(a, b): (outcomes.get((a, b), "differs"), "") for i, a in enumerate(sides) for b in sides[i + 1:]}
+            return triage.resolve(known, "leiden_seeds_cpm", "leidenalg", "networkit", pairs, dict.fromkeys(sides, right), frozenset(),
+                                  fits, lambda x, y: fits)[0]
+        self.assertEqual(status({}), "in part")
+        self.assertEqual(status({("networkit", "pyigraph"): "agree"}, "pyigraph"), "in part")                    # leidenalg stands alone
+        self.assertEqual(status({("networkit", "pyigraph"): "agree", ("leidenalg", "networkx"): "agree"}, "networkx", "pyigraph"),
+                         "in part")                                     # NetworkX ends after one iteration as well
+        self.assertEqual(status({("networkit", "pyigraph"): "agree", ("leidenalg", "pyigraph"): "agree"}, "pyigraph"), "known")
+        self.assertEqual(triage.by_rows_alone(key, "leidenalg", "networkit", {("networkit", "pyigraph"): ("agree", "")},
+                                              ["leidenalg", "networkit", "pyigraph"]), ["leidenalg"])
+        for cause in ("stable_cpm_laws", "one_best_quality"):           # rules that do not rest on the rows of stable divisions
+            known["leiden_seeds_cpm", "*"] = [{**key, "cause": cause}]
+            self.assertEqual(status({}), "known")
+
+    def test_a_blamed_library_beside_rows_needs_a_third(self):
+        key = {"entry": "leiden_seeds_cpm", "tool": "networkx", "class": "oracle_bug", "group": "O42", "cause": "one_iteration_beside_stable"}
+        rows = {"entry": "leiden_seeds_cpm", "tool": "*", "class": "convention", "group": "C34", "cause": "stable_divisions_cpm",
+                "against": ["leidenalg", "networkx", "pyigraph"]}
+        known, st = {("leiden_seeds_cpm", "networkx"): [key], ("leiden_seeds_cpm", "*"): [rows]}, dict.fromkeys(("leidenalg", "networkx", "pyigraph"), [1.0])
+
+        def status(third, sides=st):
+            out = {("leidenalg", "networkx"): ("differs", ""), ("leidenalg", "pyigraph"): (third, ""), ("networkx", "pyigraph"): ("differs", "")}
+            return triage.resolve({**known, ("leiden_seeds_cpm", "*"): []} if sides is st else known, "leiden_seeds_cpm", "leidenalg", "networkx",
+                                  out, sides, frozenset(), lambda r: r["tool"] != "*", lambda x, y: lambda r: True)[0]
+        self.assertEqual(status("agree"), "known")
+        self.assertEqual(status("differs"), "in part")
+        self.assertEqual(status("differs", dict(st)), "in part")        # another key of rows does not make the third agree
 
     def test_each_side_of_a_pair_is_searched_for_by_itself(self):
         """The rows that a search is asked for are those of one sample, whichever sample stands beside it."""

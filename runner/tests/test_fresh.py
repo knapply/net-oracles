@@ -1,11 +1,13 @@
 """The networks that a run makes itself (runner/fresh.py, runner/verify.py run_fresh): the planted fault is a candidate that
 computes nothing and finds each public network again by its structure, renamed or not. Every row and every renamed question agrees
 with it, and only a network that stands in no file shows it."""
+import json
 import os
 import random
 import tempfile
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 from runner import candidate, config, fresh, references as refs, verify
 
@@ -92,6 +94,55 @@ class Found(unittest.TestCase):
                 self.assertEqual((len(fr["failed"]), fr["not_asked"]), (fr["rows"], {}))
                 self.assertFalse(summary["passed"])
                 self.assertIn(f"{fr['rows']} failed", verify.fresh_text(fr))
+
+
+    def test_a_table_made_for_a_seed_that_is_given_fails(self):
+        """The planted fault: the answers on the networks of a seed, computed beforehand, and that seed given to the run. The candidate
+        also keeps what it can read of the run's output while it is asked: neither the seed nor a network stands there."""
+        rng = random.Random("fresh:chosen")
+        nets = {name: fresh.network(rng, directed, weighted) for name, directed, weighted in fresh.KINDS}
+        areas = {k: a for a, k, _x in refs.load_manifest(REFS) if k in ENTRIES}
+        due, notes = fresh.definitions(tempfile.mkdtemp(), nets, {a: sorted(k for k in areas if areas[k] == a) for a in set(areas.values())})
+        self.assertEqual((len(due), notes), (len(nets) * len(ENTRIES), {"broken": [], "late": []}))
+        d, out, lines = tempfile.mkdtemp(), tempfile.mkdtemp(), []
+        table, read = os.path.join(d, "table.json"), os.path.join(d, "read.txt")
+        with open(table, "w") as f:
+            json.dump([[sorted(e[:2] for e in nets[name]["edges"]), key, [x[0] if isinstance(x, tuple) else x for x in vals]]
+                       for (name, key), vals in due.items()], f)
+        lookup(d, f"""
+        with open({read!r}, "a") as f:
+            for at, _dirs, names in os.walk({out!r}):
+                for x in names:
+                    f.write(x + "\\n" + open(os.path.join(at, x), errors="replace").read())
+        mine = sorted(list(e) if graph[0].is_directed() else sorted(e) for e in graph[0].edges)
+        for edges, key, vals in json.load(open({table!r})):
+            if (edges, key) == (mine, call["entry"]):
+                return vals
+        raise Unsupported("unknown network")""".strip())
+        _v, _items, summary = verify.run_verify(config.load(), candidate.load(d), REFS, out, fixtures=FIXTURES,
+                                                emit=lines.append, relabel_seed="chosen")
+        fr = summary["fresh"]
+        self.assertEqual(summary["relabel"]["seed"], "chosen")
+        self.assertEqual((len(fr["failed"]), summary["passed"]), (fr["rows"], False))
+        with open(read, errors="replace") as f:
+            seen = f.read()
+        self.assertIn("relabel.jsonl", seen)            # it did read the output of the run so far
+        for text in (seen, *lines):
+            self.assertNotIn(fr["seed"], text)
+            self.assertNotIn("fresh", text)
+        for name, net in fr["networks"].items():        # what is left to ask the same again: the networks themselves
+            g = verify.objmod.Graph.from_csv(os.path.join(out, "fresh", name + ".csv"), net["n"], net["directed"], net["weighted"])
+            self.assertEqual([tuple(e[:2 + net["weighted"]]) for e in g.edges], [tuple(e) for e in net["edges"]])
+
+    def test_an_end_or_no_end_there_is_a_failure(self):
+        """A candidate that ends, or never answers, on a network it does not know: named so, and the run comes to its end."""
+        for unknown, outcome in (("os._exit(3)", "blocked:crash"), ("import time; time.sleep(600)", "blocked:timeout")):
+            with self.subTest(outcome), mock.patch.dict(verify.WALL_S, small=5.0):
+                items, summary = self.run_it(unknown)
+                self.assertEqual([it for it in items if not it["canary"] and it["klass"] == "FAIL"], [])
+                fr = summary["fresh"]
+                self.assertEqual((len(fr["failed"]), fr["not_asked"], summary["passed"]), (fr["rows"], {}, False))
+                self.assertEqual(sum(f": {outcome} on a network made in this run" in p for p in summary["problems"]), fr["rows"])
 
 
 class Asked(unittest.TestCase):

@@ -23,12 +23,10 @@ twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	null_graph	
 approx_centrality_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 approximation_definition_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 approximation_networkx_oracle.py	time limit		213	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-assortativity_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 automorphisms_definition_oracle.py	time limit		34	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 automorphisms_networkx_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 automorphisms_networkx_oracle.py	time limit	complete	12	canonical_pairs goes through every automorphism NetworkX lists, 479,001,600 on 12 nodes joined to each other
 backbone_definition_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-bipartite_nx_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 bipartite_nx_definition_oracle.py	time limit		127	butterflies, node redundancy and maximal extendability from their definitions on a dense graph (127 nodes and 6,277 edges, 500 and 76,232): each entry alone is past the limit
 bipartite_nx_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 bmatching_definition_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -44,52 +42,38 @@ community_nx_networkx_oracle.py	time limit		35	the time limit of one graph or th
 connectivity_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 construct_definition_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 construct_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-core_networkx_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-cores_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-cores_networkx_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-cycle_ratio_definition_oracle.py	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 cycles_definition_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 cycles_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 descriptive_definition_oracle.py	time limit		79	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 descriptive_more_definition_oracle.py	time limit		102	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-descriptive_more_networkx_oracle.py	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 distance_measures_definition_oracle.py	time limit		58	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 distance_measures_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 epidemics_definition_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 flow_networkx_oracle.py	time limit		65	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-graph_matrices_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 graph_theory_definition_oracle.py	time limit		12	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 groups_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 isomorphism_definition_oracle.py	time limit		832	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 isomorphism_networkx_oracle.py	time limit		21	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 layout_definition_oracle.py	time limit		579	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 linkpred_definition_oracle.py	time limit		258	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-linkpred_networkx_oracle.py	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 motifs_directed4_definition_oracle.py	time limit		92	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 nx_order_definition_oracle.py	time limit		58	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 nx_order_networkx_oracle.py	time limit		30	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-nx_power_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 nx_shims_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 nx_shims_networkx_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 nx_shims_networkx_oracle.py	time limit	directed	12	every simple cycle of a dense digraph, which NetworkX lists (12 nodes with 116 arcs)
 paths_definition_oracle.py	time limit		79	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 paths_networkx_oracle.py	time limit		12	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-planarity_definition_oracle.py	time limit		1464	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 planarity_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 positions_definition_oracle.py	time limit		77	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 positions_networkx_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_automorphisms.R	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-r_backbone.R	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_blockmodeling.R	time limit		72	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_centiserve.R	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_communities.R	time limit		12	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-r_core.R	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_css.R	time limit		70	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-r_descriptive_more.R	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_groups.R	time limit		11	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_inference.R	time limit		93	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-r_motifs_directed4.R	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-r_positions.R	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_roles.R	time limit		579	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_subgroups.R	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 resilience_definition_oracle.py	time limit		55	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -97,7 +81,6 @@ roles_definition_oracle.py	time limit		38	the time limit of one graph or the bud
 roles_networkx_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 signed_definition_oracle.py	time limit		94	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 similarity_definition_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-spectral_matrices_definition_oracle.py	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 spectral_matrices_networkx_oracle.py	time limit		65	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 steiner_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 structure_nx_definition_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -105,7 +88,6 @@ structure_nx_networkx_oracle.py	time limit		38	the time limit of one graph or th
 subgroups_definition_oracle.py	time limit		94	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 subgroups_definition_oracle.py	^declined: more than 2000000 steps of the search for the maximal cliques$		0	a dense network can have exponentially many maximal cliques: the search has a limit, so that it does not take the time of the entries after it
 topography_definition_oracle.py	time limit		93	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
-topography_networkx_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 traversal_b_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 trees_definition_oracle.py	time limit		79	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 trees_random_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -506,7 +488,6 @@ nx_power_definition_oracle.py	^declined: a negative weight: no nonnegative matri
 nx_power_definition_oracle.py	^declined: alpha times the largest eigenvalue is 1 within rounding: whether the sum converges is not decided$		0	a limit of the script: of the work or of the digits
 nx_power_definition_oracle.py	^declined: more than 400 nodes$		401	size limit of the script
 nx_power_definition_oracle.py	^declined: no cycle: every eigenvalue is 0, no leading eigenvector$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
-nx_power_definition_oracle.py	^declined: no nodes$	null_graph	0	the measure is of what the graph lacks
 nx_power_definition_oracle.py	^declined: one node: the weights of the restart add up to 0$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 nx_power_definition_oracle.py	^declined: the largest eigenvalue is repeated: not unique$		0	several answers are right, and the script gives none of them as the value
 nx_power_definition_oracle.py	^declined: the largest singular value is repeated: hubs and authorities are not unique$		0	several answers are right, and the script gives none of them as the value
@@ -553,7 +534,6 @@ topography_definition_oracle.py	^declined: the largest element is reached with b
 topography_definition_oracle.py	^declined: the leading eigenvector is not determined in double precision$		0	a limit of the script: of the work or of the digits
 topography_definition_oracle.py	^declined: two nodes at distance 0: no reciprocal$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 traversal_definition_oracle.py	^declined: a cycle of negative length: no shortest distances$	negative_weights	0	the measure is not defined with a negative weight or length there
-traversal_networkx_oracle.py	^declined: no nodes$	null_graph	0	the measure is of what the graph lacks
 trees_definition_oracle.py	^declined: more than 300000 choices of an entering arc per node$		0	a limit of the script: of the work or of the digits
 twomode_definition_oracle.py	^declined: no ties: every vector is a singular vector$		0	the script's own words, held to the network by the triage (fuzz/conditions.py, SAID)
 twomode_definition_oracle.py	^declined: the largest singular value is repeated: no one vector$		0	several answers are right, and the script gives none of them as the value
@@ -781,7 +761,6 @@ groups_definition_oracle.py	time limit: -,fast_greedy		730	every pair of groups 
 isomorphism_definition_oracle.py	time limit: vf2pp_induced_cycle4,vf2pp_mono_cycle4		730	a star has every pair of leaves tried as the ends of a path through its centre
 pyigraph_oracle.py	time limit: -; from 41000 ties		0	the budget of the whole script on one graph, not one entry of it (fuzz/run.py --timeout, --budget)
 pyigraph_oracle.py	time limit: -,kpp_distance_reach_optimum_k2		626	every pair of nodes is tried, and with the entries before it the budget of the script is spent
-similarity_networkx_oracle.py	time limit: simrank_converged		730	every pair of nodes, in Python, until nothing changes
 structure_nx_networkx_oracle.py	time limit: -,st_polynomials; from 20 ties		0	the polynomials take twice as long for each edge more
 structure_nx_networkx_oracle.py	NotDecided: the best set of edges: the integer program did not end$; of st_mwm_pairs_valid; from 3700 ties	sometimes	0	whether a matching is one of the best is settled by an integer program with a limit of time, one variable for each edge
 trees_random_definition_oracle.py	time limit: -,rst_edge_freq_weighted,rst_pair_freq_weighted		730	a determinant in whole numbers for each edge and each pair of edges

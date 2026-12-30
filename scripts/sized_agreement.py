@@ -27,7 +27,8 @@ where the tolerance is zero, and the 128 seeded block projections. The bound of 
 size of the values in its block, which a summary does not hold; the sum of the magnitudes, or the
 largest one times the block's weight, stands in for it. That can only widen the bound: two vectors that
 agree everywhere always pass, and one wrong value at an unsampled position passes when it moves the
-sum and its projections by less than their bounds. What an agreement here says is therefore
+sum and its projections by less than their bounds, and so do several wrong values, however large, whose errors cancel in
+those sums. What an agreement here says is therefore
 "no difference in anything the summary holds", weaker than the element-by-element agreement of the
 small corpus; the table counts the two kinds apart (`agree_full`, `agree_summary`).
 
@@ -46,7 +47,8 @@ both), or a summary shows too little (`summary_shows_too_little`), or the docume
 no third tool stands by the other side (`other_side_held_to_nothing`). A pair with two such sides counts under each reason. A form that can be asked is
 (as_the_forms_say): on whole answers element by element, both sides at once. On two summaries only one constant where the other side has no
 value is asked, by everything that a summary holds and the constant decides: the length, the counts of NaN and infinities, the 256 numbers drawn, the sum,
-the extremes, the 16 largest values and, where the constant is 0 or infinite, the projections; not the deciles. The `why` of the pair says so. A value that a rule refuses is `differs`. `check` fails on any `differs`, and on an explanation that explains nothing.
+the extremes, the 16 largest values and, where the constant is 0 or infinite, the projections; not the deciles. Where the constant stands in only some
+of those places, the pair stays open: which places they are, no summary says. The `why` of the pair says so. A value that a rule refuses is `differs`. `check` fails on any `differs`, and on an explanation that explains nothing.
 
 Outputs: data/agreement/sized.csv, one row per tier, entry and pair of tools with the count of each outcome;
 data/agreement/sized-summary.json, the assets, the counts per tier, the plants and the sha256 of the full pair table
@@ -100,6 +102,16 @@ OUTCOMES = ("agree_full", "agree_summary", "no_value", "vacuous", "bound", "docu
 close, summaries_agree = sized.near, sized.summaries_agree
 
 
+KEPT_APART = "one answer is kept whole and the other as a summary, both of one length, which this lane does not compare"
+
+
+def lengths(a, b) -> str:
+    """"length N against M" of two lookups of different lengths, "" where the lengths are equal: how an answer is kept follows from its
+    length in every asset cut so far (runner/sized.py FULL_MAX), and is asked here and not taken for granted."""
+    n, m = (len(x[1]) if x[0] == "full" else x[1]["n"] for x in (a, b))
+    return f"length {n} against {m}" if n != m else ""
+
+
 def compare(spec: dict, a, b, tol: dict, partial=(False, False)) -> tuple[str, str]:
     """(agree_full | agree_summary | no_value | vacuous | differs, detail) of two lookups (runner.sized.lookup)."""
     if a[0] == b[0] == "full":
@@ -108,8 +120,7 @@ def compare(spec: dict, a, b, tol: dict, partial=(False, False)) -> tuple[str, s
             return pmod.NO_VALUE, detail
         return ("agree_full" if oc == "agree" else oc), detail
     if a[0] != b[0]:
-        n = [len(x[1]) if x[0] == "full" else x[1]["n"] for x in (a, b)]
-        return "differs", f"length {n[0]} against {n[1]}"
+        return "differs", lengths(a, b) or KEPT_APART
     ok, detail = summaries_agree(a[1], b[1], tol, spec.get("compare", "values"))
     if ok and a[1]["kind"] != "tuple" and 0 < a[1]["nan"] == a[1]["n"]:
         return pmod.NO_VALUE, detail
@@ -337,10 +348,12 @@ def as_the_forms_say(asset, g, e, spec, sides: dict, tol: dict) -> tuple[bool | 
         plain, own = (vb, va) if side == a else (va, vb)
         c = float(put[0][0][0])
         why = sized.filled_apart(plain[1], own[1], tol, c)
+        if not why and own[1]["nan"]:
+            return None, ""             # some places filled and some not: which ones, no summary says
         return not why, why or f"{c!r} where the other side has no value, {IN_SUMMARY}" + (
             ", and the projections" if c == 0 or math.isinf(c) else "")
     elif va[0] != vb[0] and all("values" in f for x in expect.values() for f in x or []):
-        return False, "answers of different lengths, which no constant explains"
+        return (False, f"{lengths(va, vb)}, which no constant explains") if lengths(va, vb) else (None, "")
     else:
         return None, ""
 

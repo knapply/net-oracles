@@ -39,8 +39,8 @@ timed out or rejected the input: the row is size_limited, not compared). summary
 a candidate's vector with a summary within the row's tolerance, and exactly (the hash) where
 the tolerance is zero or the mode is partition or sets. A floating-point or whole-number vector longer than
 FULL_MAX is also held element by element at the row's tolerance by `proj` (seeded block
-projections: positions pinned in 64 blocks, so values at the wrong nodes or an error at an unsampled
-position beyond the tolerance fail) and `nonfin` (the positions of NaN and infinities). A vector of
+projections: positions pinned in 64 blocks, so values at the wrong nodes, or one error at an unsampled
+position that is large beside the tolerances of its block, fail) and `nonfin` (the positions of NaN and infinities). A vector of
 groups (kind "tuple": a distance matrix by rows, cliques, link-prediction rows) is bound row by row
 too: the sizes of all groups by `lens`, the counts of NaN and infinite members, and every member by
 the hash where the comparison is exact (NaN and infinities are spelled out in the hashed text) and by
@@ -49,7 +49,11 @@ before `proj` existed (for groups: before `lens`) has none and is judged by the 
 sample alone; what the projections cannot show: they add up some n / 64 values each, so one unsampled value
 that is off by little is lost in the tolerance of its sum. Of 200 values tried one at a time (n = 5,000), an
 error of 10 times the tolerance passed 200 times, of 100 times 126 times, of 1,000 times 3 times and of
-10,000 times never. `reach` computes this for each row, and the row says it (class match_summary). A reference of whole
+10,000 times never. `reach` computes this for each row, and the row says it (class match_summary). It is said of one wrong value.
+The weights are public and a block has two sums, so that errors in three or four values of one block can be made to cancel in both and
+in the sum of the vector: such an answer passes with errors of any size that the extremes, the deciles and the 16 largest leave.
+Errors that know nothing of the weights cancel by chance alone. No run can ask more: the full vector is in no asset, and
+the definitions do not run on networks of this size. A reference of whole
 numbers is held at every index even where the row has a tolerance (`by_hash`). A one-sided row is not held to a summary at all (verify.UNREAD); `binds` tells the two apart, and runner/tests/test_sized.py holds every committed pack
 to the binding form.
 """
@@ -316,9 +320,16 @@ SURE = 4.0
 SURE_CHANCE = 2.0 * math.exp(-1.5 * SURE ** 2)
 
 
-def allowance(tol_sum, tol_squares, size):
-    """What a projection may be apart: `tol_sum` sum |r| t, `tol_squares` sum t^2, `size` sum |r||x| for the rounding."""
-    return min(tol_sum, SURE * math.sqrt(tol_squares)) + PROJ_ROUND * size
+def allowance(tol_sum, tol_root, size):
+    """What a projection may be apart: `tol_sum` sum |r| t, `tol_root` the root of sum t^2 (math.hypot, which squares nothing past the
+    range of a number), `size` sum |r||x| for the rounding."""
+    return min(tol_sum, SURE * tol_root) + PROJ_ROUND * size
+
+
+def _room(rel, abs_, sumabs):
+    """What the rounding of two sums adds to the distance they may have: nothing where the comparison is exact, since math.fsum
+    gives equal vectors equal sums."""
+    return PROJ_ROUND * sumabs if rel or abs_ else 0.0
 
 
 def nonfinite_sha(vals):
@@ -343,10 +354,10 @@ def proj_agree(ours, theirs, rel, abs_, what="positions"):
     if len(blocks) * PROJ_K != len(p["dot"]):
         return False, f"projections {len(blocks) * PROJ_K} against {len(p['dot'])} (summary)"
     dots, sums, wsums = projections(ours, bounds=True)
-    squares = [math.fsum(_tolerances(v if math.isfinite(v) else 0.0, rel, abs_) ** 2 for v in ours[lo:hi]) for lo, hi in blocks]
+    roots = [math.hypot(*(_tolerances(v if math.isfinite(v) else 0.0, rel, abs_) for v in ours[lo:hi])) for lo, hi in blocks]
     for k, (d, s, w, t) in enumerate(zip(dots, sums, wsums, p["dot"])):
         blk = k // PROJ_K
-        allow = allowance((abs_ * w + rel * s) / (1 - rel), squares[blk], s)
+        allow = allowance((abs_ * w + rel * s) / (1 - rel), roots[blk], s)
         if abs(d - t) > allow:
             lo, hi = blocks[blk]
             return False, (f"{what} {lo} to {hi - 1}: projection "
@@ -356,7 +367,8 @@ def proj_agree(ours, theirs, rel, abs_, what="positions"):
 
 
 def reach(ours, theirs, rel, abs_):
-    """How large an error of one value the projections let pass in a vector that is right everywhere else: {"n", "sampled",
+    """How large an error of one value the projections let pass in a vector that is right everywhere else (of several errors that
+    cancel in the sums it says nothing): {"n", "sampled",
     "half", "most" (in tolerances of the value itself: at half of the positions, and at 99 of 100, no larger error passes),
     "most_abs" (the same as a number)}. None where the summary has no projections or the tolerance bounds nothing: there the
     statistics and the sample are all. A value that is sampled is held to its tolerance, and is not counted here."""
@@ -368,8 +380,8 @@ def reach(ours, theirs, rel, abs_):
     np, many, plain = _numpy(), [], []
     for blk, (lo, hi) in enumerate(_blocks(len(flat))):
         ts = [_tolerances(v if math.isfinite(v) else 0.0, rel, abs_) for v in flat[lo:hi]]
-        sq = math.fsum(t * t for t in ts)
-        allow = [allowance((abs_ * wsums[k] + rel * sums[k]) / (1 - rel), sq, sums[k]) for k in range(blk * PROJ_K, (blk + 1) * PROJ_K)]
+        root = math.hypot(*ts)
+        allow = [allowance((abs_ * wsums[k] + rel * sums[k]) / (1 - rel), root, sums[k]) for k in range(blk * PROJ_K, (blk + 1) * PROJ_K)]
         rs = [(_weights_np(np, lo, hi, j).tolist() if np is not None else [_mix_py(i, j) for i in range(lo, hi)]) for j in range(PROJ_K)]
         for i, t in enumerate(ts):
             if lo + i in taken:
@@ -452,7 +464,8 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
             return False, "groups of whole numbers on one side only (exact)", False
         told = None if exact else by_hash(ours, theirs, rel, abs_, exact)
         nm = mine["members"]
-        if abs(mine["sum"] - theirs["sum"]) > abs_ * nm + rel * max(mine["sumabs"], theirs["sumabs"]):
+        size = max(mine["sumabs"], theirs["sumabs"])
+        if abs(mine["sum"] - theirs["sum"]) > abs_ * nm + rel * size + _room(rel, abs_, size):
             return False, f"sum {mine['sum']!r} against {theirs['sum']!r} (summary)", False
         for i, a, b, la, lb in sample:
             if la != lb or len(a) != len(b) or not all(
@@ -486,7 +499,8 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
     if exact and mine["kind"] != theirs["kind"]:
         return False, f"a {mine['kind']} vector against a {theirs['kind']} one (exact)", False
     nfin = mine["n"] - mine["nan"] - mine["pinf"] - mine["ninf"]
-    if abs(mine["sum"] - theirs["sum"]) > abs_ * nfin + rel * max(mine["sumabs"], theirs["sumabs"]):
+    size = max(mine["sumabs"], theirs["sumabs"])
+    if abs(mine["sum"] - theirs["sum"]) > abs_ * nfin + rel * size + _room(rel, abs_, size):
         return False, f"sum {mine['sum']!r} against {theirs['sum']!r} (summary)", False
     for name in ("min", "max"):
         if not _close(mine[name], theirs[name], rel, abs_):
@@ -526,9 +540,9 @@ def reach_text(r):
     if r is None:
         return "held by statistics and a sample of the reference alone: an error of any size at a position not sampled can pass"
     num = lambda x: "any number of" if math.isinf(x) else f"{x:,.0f}" if x >= 10 else f"{x:.1f}"
-    return (f"equal in the summary that is kept of the reference ({r['sampled']} of its {r['n']:,} values, {PROJ_BLOCKS * PROJ_K} weighted sums), "
-            f"not at every index: one wrong value that is not sampled can pass with an error of up to {num(r['half'])} tolerances at half of the "
-            f"positions, {num(r['most'])} at 99 of 100 (there up to {r['most_abs']:.2g})")
+    return (f"equal in the summary of the reference ({r['sampled']} of its {r['n']:,} values, {PROJ_BLOCKS * PROJ_K} weighted sums), not at "
+            f"every index: one wrong value can pass if off by up to {num(r['half'])} tolerances at half of the places not sampled, "
+            f"{num(r['most'])} at 99 of 100 (up to {r['most_abs']:.2g}); several made to cancel in the sums, if off by far more")
 
 
 def binds(summary, exact=False):
@@ -598,7 +612,7 @@ def summaries_agree(a: dict, b: dict, tol: dict, mode: str = "values") -> tuple[
         if a["kind"] != b["kind"] or ("sha" in a) != ("sha" in b):
             return False, f"a {a['kind']} vector against a {b['kind']} one (exact)"
     count = a["members"] if a["kind"] == "tuple" else a["n"] - a["nan"] - a["pinf"] - a["ninf"]
-    if abs(a["sum"] - b["sum"]) > tol["abs"] * count + max(tol["rel"], PROJ_ROUND) * max(a["sumabs"], b["sumabs"]):
+    if abs(a["sum"] - b["sum"]) > tol["abs"] * count + (tol["rel"] + PROJ_ROUND) * max(a["sumabs"], b["sumabs"]):
         return False, f"sum {a['sum']!r} against {b['sum']!r}"
     if a["kind"] != "tuple":
         for name in ("min", "max"):
@@ -634,7 +648,8 @@ def filled_apart(a: dict, b: dict, tol: dict, c: float) -> str:
     """What two summaries of numbers show against `b` being `a` with the constant `c` in places where `a` has no value, "" where
     nothing: the length, the counts of NaN and infinities, the numbers drawn, the sum, the extremes, the largest values and, where c
     is 0 or infinite (which a projection counts as 0), the projections. The deciles move with the constant and are not asked,
-    nor are the projections with another c: the places are not in a summary."""
+    nor are the projections with another c: the places are not in a summary. So where `b` has no value somewhere too, nothing here says that
+    `a` has none there: the caller calls that open (scripts/sized_agreement.py as_the_forms_say)."""
     if a["kind"] == "tuple" or b["kind"] == "tuple":
         return "groups, and no vector of numbers"
     if a["n"] != b["n"]:
@@ -650,7 +665,7 @@ def filled_apart(a: dict, b: dict, tol: dict, c: float) -> str:
             return f"index {i}: {x!r} against {y!r} (sample)"
     put = [c] * k if math.isfinite(c) else []
     m = a["n"] - a["nan"] - a["pinf"] - a["ninf"] + len(put)
-    if not abs(a["sum"] + math.fsum(put) - b["sum"]) <= tol["abs"] * m + max(tol["rel"], PROJ_ROUND) * max(
+    if not abs(a["sum"] + math.fsum(put) - b["sum"]) <= tol["abs"] * m + (tol["rel"] + PROJ_ROUND) * max(
             a["sumabs"] + abs(math.fsum(put)), b["sumabs"]) < math.inf:
         return f"sum {b['sum']!r} against {a['sum']!r}" + (f" and {k} times {c!r}" if put else "")
     top = sorted(a["top"] + put[:TOP], reverse=True)[:TOP]

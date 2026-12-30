@@ -156,6 +156,30 @@ class Pair(unittest.TestCase):
             for s in bad:
                 self.assertEqual(judge(x, s), "differs", c)
 
+    def test_a_constant_in_only_some_of_the_places_leaves_the_pair_open(self):
+        """0 at every second place without a value and nothing at the others: no summary says that what is left without a value has
+        none on the other side too, so the pair is not called as declared."""
+        nan = float("nan")
+        spec = {"compare": "values", "oracles": {"q": {"expect": [{"values": [0]}]}}}
+        row = {"class": "value", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
+        long = [nan if i % 3 == 0 else x for i, x in enumerate(vector())]
+        some = [0.0 if i % 6 == 0 else x for i, x in enumerate(long)]
+        have = {"p": (row, ("summary", sized.summarize(long))), "q": (dict(row, **{"class": "documented"}), ("summary", sized.summarize(some)))}
+        got = sa.judge_pair(self.asset, "g", "e", spec, "p", "q", have, {}, [])
+        self.assertEqual(got["outcome"], "not_judged")
+        self.assertIn(sa.SAMPLED, got["why"])
+
+    def test_an_answer_kept_whole_beside_a_summary_is_of_another_length_only_where_it_is(self):
+        spec = {"compare": "values", "oracles": {"q": {"expect": [{"values": [0]}]}}}
+        row = {"class": "value", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
+        x = vector()
+        for y, outcome, words in ((x, "not_judged", ""), (x[:900], "differs", f"length {N} against 900, which no constant explains")):
+            have = {"p": (row, ("summary", sized.summarize(x))), "q": (dict(row, **{"class": "documented"}), ("full", y))}
+            got = sa.judge_pair(self.asset, "g", "e", spec, "p", "q", have, {}, [])
+            self.assertEqual(got["outcome"], outcome)
+            self.assertIn(words, got["detail"])
+        self.assertEqual(sa.compare({}, ("summary", sized.summarize(x)), ("full", x), TOL), ("differs", sa.KEPT_APART))
+
     def test_two_constants_or_two_declared_sides_are_not_asked_of_summaries(self):
         nan = float("nan")
         row = {"class": "documented", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
