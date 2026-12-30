@@ -2691,6 +2691,22 @@ def object_checks(b, meta, ours):
     return out
 
 
+# A check of a sample too small to tell a wrong law that is near the right one, and the entry whose sample tells it:
+# (check, weighted) -> entry (harness/manifest/trees_random.yaml says which laws pass the one and fail the other).
+MORE_DRAWS = {("spanning_trees_valid", False): "rst_edge_freq", ("spanning_trees_valid", True): "rst_edge_freq_weighted"}
+
+
+def with_more_draws(b, meta, told):
+    """`told` of a passed sample with the name of the entry that asks more draws of the same law, and whether this run asks it."""
+    params = meta.get("params") or {}
+    more = MORE_DRAWS.get((meta["object"].get("check"), bool(params.get("weighted"))))
+    if not told or more is None:
+        return told
+    draws = next(((x.get("params") or {}).get("draws") for _a, k, x in b.manifest if k == more), None)
+    here = any(m.get("entry") == more for m in b.meta.values())
+    return f"{told}; {more} ({draws:,} draws{'' if here else ', not asked here'}) refuses laws that pass here" if draws else told
+
+
 def judge_all(plan, records, blobs, cfg, b, pins=None, reasons=None):
     """judge.judge for the statuses (blocked, missing, garbage), then every row with two vectors
     is settled here by its own rule (settle)."""
@@ -2801,7 +2817,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         if only and r.info["class"] == OBJECT_CHECKED:
             r.outcome, r.detail, r.info["class"] = Outcome.valid_only, "valid only: " + only, VALID_ONLY
         elif r.info["class"] == OBJECT_CHECKED:
-            r.detail = "; ".join(x for x in (m["object"].get("proves") and "shows " + m["object"]["proves"], told) if x)
+            r.detail = "; ".join(x for x in (m["object"].get("proves") and "shows " + m["object"]["proves"], with_more_draws(b, m, told)) if x)
         elif told and r.klass != "pass":
             r.detail = f"{told} ({r.detail})"
         elif r.info["class"] == WITHIN_SAMPLING:
