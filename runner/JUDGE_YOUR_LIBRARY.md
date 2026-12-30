@@ -779,6 +779,11 @@ What is asked of the answers: each is a partition with the properties the method
 partition beside it; over 200 seeds the qualities and the numbers of groups follow the law of the established tools; and the same seeds give the same
 answers at one thread and at several. `harness/randomized.md` says how, and how small a fault a pass can miss.
 
+A law is tested, so a right library fails by chance now and then: if a `dist` or `pooled` row fails and nothing else
+does, ask that entry once more with other seeds (`--entries ENTRY --first-seed 20001`; a law that differs fails again
+on the same rows, a right one passes, and both runs are reported), and do the same for a single failed coefficient of a
+Monte Carlo ERGM fit in `verify`, with another seed of your own chains (`harness/randomized.md`, "A law that fails once").
+
 Then the runner plants faults in your answers, and each has to be found. A fault that has no place in your measures is reported as
 `not planted` and fails nothing: where no quality is reported none can be falsified. In a run of all networks and seeds one that a row
 of yours could carry and that found no place fails the run; a run narrowed by `--entries`, `--fixtures` or `--seeds` only names it.

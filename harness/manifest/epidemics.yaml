@@ -25,9 +25,14 @@
 # 0.5 / sqrt(runs): 0.0079 for 4000 runs (an answer's `runs`), 0.0025 for
 # 40000
 # simulated by the definition oracle, 0.0050 for igraph's, graph-tool's and
-# EoN's 10000. Tolerances are abs 0.04, about 4.5 standard errors of the
-# difference in the worst case (shares near 1/2); typical shares are far
-# tighter.
+# EoN's 10000. Tolerances are 5 standard errors of the difference in the
+# worst case (shares near 1/2), as runner/catalog/sampling.toml derives
+# them: abs 0.042 beside the definition's 40000 runs or its exact
+# expectation, 0.047 beside the 10000 of igraph, graph-tool and EoN. The
+# abs 0.04 for all that stood here was 4.3 standard errors beside those
+# 10000, where a right answer of 39 shares could fail in up to 4 runs of
+# 10,000 (the sum over its shares, each with the largest variance a share
+# of its size can have); typical shares are far tighter.
 #
 # Conventions. Infection travels along arcs (both ways on an undirected
 # edge); parallel edges are separate arcs, each counting once in the
@@ -52,71 +57,78 @@
 epi_sir_discrete:
   params: {fn: epidemic_simulate, model: sir, beta: 0.3, gamma: 0.2, source: 0, steps: 12, runs: 4000, seed: 1, stat: curve, compartments: SIR}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.04}
+  tolerance: {rel: 0, abs: 0.042}
   oracles:
     definition:
       call: "exact expectation of the Markov chain (n <= 6), else the mean of 40000 runs of a plain simulation"
     graphtool:
+      tolerance: {rel: 0, abs: 0.047}
       call: "gt.SIRState(g, beta = 0.3, gamma = 0.2, s = source 0), iterate_sync() 12 times, mean shares over 10000 runs"
 
 epi_sis_discrete:
   params: {fn: epidemic_simulate, model: sis, beta: 0.3, gamma: 0.3, source: 0, steps: 12, runs: 4000, seed: 2, stat: curve, compartments: SI}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.04}
+  tolerance: {rel: 0, abs: 0.042}
   oracles:
     definition:
       call: "exact expectation (n <= 6), else 40000 simulated runs"
     graphtool:
+      tolerance: {rel: 0, abs: 0.047}
       call: "gt.SISState(g, beta = 0.3, gamma = 0.3, s = source 0), iterate_sync(), mean shares over 10000 runs"
 
 epi_si_discrete:
   params: {fn: epidemic_simulate, model: si, beta: 0.2, source: 0, steps: 12, runs: 4000, seed: 3, stat: curve, compartments: I}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.04}
+  tolerance: {rel: 0, abs: 0.042}
   oracles:
     definition:
       call: "exact expectation (n <= 6), else 40000 simulated runs"
     graphtool:
+      tolerance: {rel: 0, abs: 0.047}
       call: "gt.SIState(g, beta = 0.2, s = source 0), iterate_sync(), mean shares over 10000 runs"
 
 epi_sirs_discrete:
   params: {fn: epidemic_simulate, model: sirs, beta: 0.4, gamma: 0.3, mu: 0.2, source: 0, steps: 12, runs: 4000, seed: 4, stat: curve, compartments: SIR}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.04}
+  tolerance: {rel: 0, abs: 0.042}
   oracles:
     definition:
       call: "exact expectation (n <= 6), else 40000 simulated runs"
     graphtool:
+      tolerance: {rel: 0, abs: 0.047}
       call: "gt.SIRSState(g, beta = 0.4, gamma = 0.3, mu = 0.2, s = source 0), iterate_sync(), mean shares over 10000 runs"
 
 epi_sis_spontaneous:
   params: {fn: epidemic_simulate, model: sis, beta: 0.2, gamma: 0.4, spontaneous: 0.05, source: 0, steps: 12, runs: 4000, seed: 5, stat: curve, compartments: SI}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.04}
+  tolerance: {rel: 0, abs: 0.042}
   oracles:
     definition:
       call: "exact expectation (n <= 6), else 40000 simulated runs, with spontaneous infection r = 0.05"
     graphtool:
+      tolerance: {rel: 0, abs: 0.047}
       call: "gt.SISState(g, beta = 0.2, gamma = 0.4, r = 0.05, s = source 0), iterate_sync(), mean shares over 10000 runs"
 
 epi_seir_discrete:
   params: {fn: epidemic_simulate, model: seir, beta: 0.4, sigma: 0.5, gamma: 0.2, source: 0, steps: 12, runs: 4000, seed: 6, stat: curve, compartments: SEIR}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.04}
+  tolerance: {rel: 0, abs: 0.042}
   oracles:
     definition:
       call: "exact expectation (n <= 6), else 40000 simulated runs"
     graphtool:
+      tolerance: {rel: 0, abs: 0.047}
       call: "gt.SIRState(g, beta = 0.4, gamma = 0.2, exposed = True, epsilon = 0.5, s = source 0), iterate_sync() 12 times, mean shares over 10000 runs (E: the nodes in none of S, I, R)"
 
 epi_sir_continuous:
   params: {fn: epidemic_simulate, model: sir, time: continuous, beta: 0.5, gamma: 1.0, source: -1, runs: 4000, seed: 7, stat: times, at: [0.25, 0.5, 1.0, 2.0, 4.0]}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.04}
+  tolerance: {rel: 0, abs: 0.042}
   oracles:
     definition:
       call: "the mean of 40000 runs of a plain Gillespie simulation from a uniformly random node"
     eon:
+      tolerance: {rel: 0, abs: 0.047}
       call: >-
         EoN.Gillespie_simple_contagion(G, H, J, IC, ('I', 'R'), tmax = 100):
         I -> R at rate 1, (I, S) -> (I, I) at rate 0.5 times the arcs from
@@ -127,6 +139,7 @@ epi_sir_continuous:
         on numpy's own generator with TypeError at its first weighted
         transmission (finding F300)
     igraph:
+      tolerance: {rel: 0, abs: 0.047}
       call: "igraph::sir(g, beta = 0.5, gamma = 1, no.sim = 10000), states at the times and at the end"
       undefined_when: [directed, null_graph]
       undefined_reason: >-
@@ -141,11 +154,12 @@ epi_sir_continuous:
 epi_sis_continuous:
   params: {fn: epidemic_simulate, model: sis, time: continuous, beta: 0.5, gamma: 1.0, source: 0, t_max: 4.0, runs: 4000, seed: 8, stat: times, at: [0.25, 0.5, 1.0, 2.0, 3.9]}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.04}
+  tolerance: {rel: 0, abs: 0.042}
   oracles:
     definition:
       call: "the mean of 40000 Gillespie runs from node 0 up to time 4"
     eon:
+      tolerance: {rel: 0, abs: 0.047}
       call: >-
         EoN.Gillespie_simple_contagion(G, H, J, IC, ('I', 'R'), tmax = 4): I
         -> S at rate 1, (I, S) -> (I, I) at rate 0.5 times the arcs from the

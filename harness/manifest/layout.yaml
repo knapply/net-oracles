@@ -16,7 +16,8 @@
 # layout_random_properties: (inside the box, the same call twice identical, the
 #   same coordinates on the edgeless graph of the same size, another seed
 #   different). layout_random_distribution: on 20000 nodes, x and y pass a
-#   Kolmogorov-Smirnov test against uniform, the means are within 5 standard
+#   Kolmogorov-Smirnov test against uniform at the level 1e-6 each (0.001
+#   failed a right generator once in 500 seeds), the means are within 5 standard
 #   errors, the correlation is small, the values are distinct (all 1;
 #   derived/layout_random.py states the tests for every tool). Each tool draws
 #   with its own generator, so coordinates are never compared: rustworkx,

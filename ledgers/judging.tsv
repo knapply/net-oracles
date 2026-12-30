@@ -1053,7 +1053,7 @@ harness/derived/flow_check.py	the file	c61b8de3ee39
 harness/derived/generators_ext.py	the file	5b3a34c46a2d
 harness/derived/implicit.py	the file	ed85affec1e8
 harness/derived/io_formats.py	the file	4760c86e4344
-harness/derived/layout_random.py	the file	8e0c1c3eedc8
+harness/derived/layout_random.py	the file	3316028cff10
 harness/derived/models.py	the file	32542cc55193
 harness/derived/nx_shims.py	the file	297ac43a6691
 harness/derived/rem.py	the file	be60697c3569
@@ -1209,7 +1209,7 @@ harness/oracles/planarity_networkx_oracle.py	the file	ae10137a4d67
 harness/oracles/positions_definition_oracle.py	the file	6eff36afe6c8
 harness/oracles/positions_networkx_oracle.py	the file	0286e8974787
 harness/oracles/published_oracle.py	the file	e1b022fcfdc2
-harness/oracles/pyigraph_oracle.py	the file	09602f2c478f
+harness/oracles/pyigraph_oracle.py	the file	e28e01850f13
 harness/oracles/r_automorphisms.R	the file	6c4d1a42b3b9
 harness/oracles/r_backbone.R	the file	2aec2a2f7a4b
 harness/oracles/r_blockmodeling.R	the file	fd7ea37d3b0b
@@ -1697,6 +1697,15 @@ runner/declined.py	problems()	c8497b0cd697
 runner/declined.py	reason_for()	cb4a863e3d80
 runner/declined.py	settle()	85755775f7d1
 runner/declined.py	unused()	f9eaaf522aea
+runner/drawn.py	RULES	84018fe6582b
+runner/drawn.py	SCALES	c3e658838fea
+runner/drawn.py	TABLE	bd2f5c43a781
+runner/drawn.py	load()	b0b843b45264
+runner/drawn.py	on_scale()	53d1505f27a9
+runner/drawn.py	reach()	5136a8825fac
+runner/drawn.py	room()	bf4f70800361
+runner/drawn.py	undrawn()	825d403cb3c8
+runner/drawn.py	unlike()	ae244ce21c2d
 runner/eigen_space.py	(KIND, PAIRS)	b6d5aba2ec6e
 runner/eigen_space.py	FUNCTIONS	edbe1d9b799c
 runner/eigen_space.py	Slots.summary()	80f7644c00d6
@@ -2639,7 +2648,7 @@ runner/randomized.py	_graph()	68904bc168c6
 runner/randomized.py	_level_z()	50e433192168
 runner/randomized.py	_report()	ce64b05cb138
 runner/randomized.py	block_size()	d225e998301e
-runner/randomized.py	build_spec()	3be8e32c092d
+runner/randomized.py	build_spec()	7107bdaf9a00
 runner/randomized.py	declared_away()	76fc81f6459f
 runner/randomized.py	entries()	4d59f3ce3f90
 runner/randomized.py	execute()	6cd85c3548f3
@@ -2655,7 +2664,7 @@ runner/randomized.py	least_mixture_pooled()	7ce2f212e31a
 runner/randomized.py	libraries()	612daadc8e2f
 runner/randomized.py	load_pins()	6e3333dede48
 runner/randomized.py	longest_cycle()	9270869d77ee
-runner/randomized.py	main()	1b360f5b3b84
+runner/randomized.py	main()	018f20bfafca
 runner/randomized.py	mutation_survivors()	a94cae65c1bd
 runner/randomized.py	not_here_of()	4d1e89b05644
 runner/randomized.py	not_multiple()	be603baf36a9
@@ -2668,7 +2677,7 @@ runner/randomized.py	rare()	4a1f6a9c01f1
 runner/randomized.py	reference_blocks()	1c6f70e5369c
 runner/randomized.py	reference_rows()	f354fc44965c
 runner/randomized.py	reference_sample()	f66529b23828
-runner/randomized.py	run_lane()	4911ec36eae6
+runner/randomized.py	run_lane()	15c5be568712
 runner/randomized.py	seed_pair()	9c81a834b44b
 runner/randomized.py	seeds_entry()	6e8c3a8afb70
 runner/randomized.py	seeds_side()	55c8dc227328
@@ -3225,7 +3234,7 @@ runner/verify.py	beside()	b7867d93da11
 runner/verify.py	better()	24746d1c2df7
 runner/verify.py	bound_class()	50fe15553154
 runner/verify.py	broke_text()	ebe9bac7c239
-runner/verify.py	build()	f33cadb69dec
+runner/verify.py	build()	078bf6298105
 runner/verify.py	build_sized()	11450d1b04ac
 runner/verify.py	by_one_source()	f6725c7b2e53
 runner/verify.py	by_summary()	be54ab3a417e
@@ -3249,7 +3258,7 @@ runner/verify.py	derived_tolerance()	14f05d0f5b3a
 runner/verify.py	documented_fit()	b917a6ad431d
 runner/verify.py	established()	7af78753d4ec
 runner/verify.py	estimate_parts()	b3a7b2b86019
-runner/verify.py	estimate_says()	980f656eb781
+runner/verify.py	estimate_says()	c822ee0a6223
 runner/verify.py	exact_digest()	62f91c8a4fc6
 runner/verify.py	exact_side()	d2e81d6c26c0
 runner/verify.py	exit_code()	b175eac7c329
@@ -3271,6 +3280,7 @@ runner/verify.py	left_by_cancelling()	e61b6d4df3d5
 runner/verify.py	listed_reading()	51d5a094674e
 runner/verify.py	load_bounds_proven()	2453c6ef21db
 runner/verify.py	load_declared()	3f2623e7925d
+runner/verify.py	load_drawn()	0d3cc552c35d
 runner/verify.py	load_not_computed()	cc2fe4b29e55
 runner/verify.py	load_one_source()	a767d4863926
 runner/verify.py	load_outside_domain()	8d6a9c70817a
@@ -3320,7 +3330,7 @@ runner/verify.py	relation()	896faab65d93
 runner/verify.py	renamed_edge_groups()	b0fd625f024d
 runner/verify.py	resolve_sized_jobs()	49cde7e3f372
 runner/verify.py	row_group()	2333a69d7f2f
-runner/verify.py	row_raw()	43a07a5c0de1
+runner/verify.py	row_raw()	46f3abee6ef8
 runner/verify.py	rows_text()	91b239895832
 runner/verify.py	run_canaries()	3ee7012c42c6
 runner/verify.py	run_fresh()	f5a2fba2205c
@@ -3330,7 +3340,7 @@ runner/verify.py	run_verify()	ffec0359ff27
 runner/verify.py	same_as_pin()	2c5b3d24d7e7
 runner/verify.py	sampling_of()	012ffd9ade79
 runner/verify.py	settle()	248be6dffb59
-runner/verify.py	settle_rows()	7c3a4375aef3
+runner/verify.py	settle_rows()	1937b13d51dd
 runner/verify.py	settle_wide()	d836acf1a4b2
 runner/verify.py	shape_problems()	0181642918f5
 runner/verify.py	shape_text()	e7492bbdd4a6
@@ -3426,13 +3436,14 @@ scripts/agreement.py	by_rounding()	08808ad34276
 scripts/agreement.py	capabilities()	c1ccd9e01ca8
 scripts/agreement.py	compare_distribution()	b5305ea69ca7
 scripts/agreement.py	compare_sides()	3fb8f2d8f10e
-scripts/agreement.py	compare_values()	437558c49765
+scripts/agreement.py	compare_values()	3e2e9d25cdd7
 scripts/agreement.py	convention_reason()	514c09c1ba79
 scripts/agreement.py	csv_text()	6d27a75107a9
 scripts/agreement.py	current_manifest()	0b352d0ed55f
 scripts/agreement.py	decided_by_rounding()	63a74f2d29bc
 scripts/agreement.py	declared_canaries()	d0043120d9e2
 scripts/agreement.py	documented_unjudged()	1205d205ccaf
+scripts/agreement.py	drawn_lines()	1dd00025a856
 scripts/agreement.py	followups()	5250374de41e
 scripts/agreement.py	fuzz_triage()	704fb0325980
 scripts/agreement.py	graph_size()	19becb3d178a
@@ -3455,7 +3466,7 @@ scripts/agreement.py	outside_rows()	da57b3831e37
 scripts/agreement.py	outside_units()	8f48dd001fd6
 scripts/agreement.py	pack_fixtures_problems()	4636ee92af10
 scripts/agreement.py	pack_versions_problems()	c3a125d91aa9
-scripts/agreement.py	pair_tol()	b52548828e4b
+scripts/agreement.py	pair_tol()	3afff6e34e57
 scripts/agreement.py	planted_as()	67faecdbcbfe
 scripts/agreement.py	platform_rows()	1da03c46a5ac
 scripts/agreement.py	precision()	a60a81c10890
@@ -3774,6 +3785,9 @@ scripts/fuzzpack.py	write_dir()	aef23cdf1c5c
 scripts/fuzzpack.py	write_tar_zst()	0a94c2dbcbdf
 scripts/golden_audit.py	ALLOW	1f58cb0a132c
 scripts/golden_audit.py	BARE	c5d110b4996b
+scripts/golden_audit.py	BESIDE	11ef5764d20a
+scripts/golden_audit.py	BESIDE_HEAD	92d028f3b759
+scripts/golden_audit.py	BESIDE_HEADER	148e2d336649
 scripts/golden_audit.py	CARRIED	1876131e24ce
 scripts/golden_audit.py	CONSTANT	4c24621c4e23
 scripts/golden_audit.py	CONSTANT_HEADER	c47416122e70
@@ -3793,8 +3807,11 @@ scripts/golden_audit.py	ROOT	105d73ed2ade
 scripts/golden_audit.py	UNANSWERED	85722438a100
 scripts/golden_audit.py	UNANSWERED_HEADER	4a8c39c3e726
 scripts/golden_audit.py	_live()	db7fbd858570
+scripts/golden_audit.py	_named()	75fe5b3ee17e
 scripts/golden_audit.py	_within()	cdb141e50ff1
 scripts/golden_audit.py	beneath_problems()	a5b13dba2af8
+scripts/golden_audit.py	beside()	97134e7fdf41
+scripts/golden_audit.py	beside_text()	96126514f489
 scripts/golden_audit.py	check()	dda11dd83b2f
 scripts/golden_audit.py	check_constant()	c6605b97bcdd
 scripts/golden_audit.py	check_missing()	bd572494b7f9
@@ -3812,10 +3829,11 @@ scripts/golden_audit.py	load_constant()	914487b6bb44
 scripts/golden_audit.py	load_inband()	47b5504479db
 scripts/golden_audit.py	load_missing()	9d4aa3cba235
 scripts/golden_audit.py	load_ranges()	65edcddb8990
-scripts/golden_audit.py	main()	c2782a229500
+scripts/golden_audit.py	main()	fe4db836c35a
 scripts/golden_audit.py	marker_refused()	9a01358a2b58
 scripts/golden_audit.py	missing()	b4cc4569c0f9
 scripts/golden_audit.py	nonnumber_problems()	2ca0bea36eec
+scripts/golden_audit.py	not_planned()	a09090dc3a02
 scripts/golden_audit.py	orphans()	bf33a9f2c6b0
 scripts/golden_audit.py	pinned_lines()	a0edbcc28e79
 scripts/golden_audit.py	planned()	06aa81b65e52
