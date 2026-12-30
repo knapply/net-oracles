@@ -687,10 +687,11 @@ leiden_modularity:
         The value is that of one run of a search, and no run has the right one. This side holds
         it from below only: it may not be worse than what the method reaches. The committed value
         is the outcome most seeds reach; a run that ends worse is accepted down to the bound of
-        runner/catalog/search_spread.tsv (runner/spread.py), which is drawn from 200 runs of this
-        tool and 200 of the program written from the statement alone
-        (harness/oracles/search_definition.py): the worst of them, and as far beyond it as it lies
-        from their median. Where every run of both ends at one value the bound is that value. A
+        runner/catalog/search_spread.tsv (runner/spread.py), which is drawn from 200 runs of each
+        tool that has a side here and 200 of the program written from the statement alone
+        (harness/oracles/search_definition.py): for each of them the worst, and as far beyond it
+        as it lies from the median, and the loosest of these. Where every run of all ends at one
+        value the bound is that value. A
         run that ends better is never refused on this side: the definition's side refuses what
         passes the proven optimum, and where none is proven nothing is held there. That the
         groups themselves are what the method promises (connected, no joining of two that gains)

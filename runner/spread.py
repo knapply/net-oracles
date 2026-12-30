@@ -24,10 +24,12 @@ another network or another release of the tool, and widens nothing.
 A search for the most (`compare: ge`: a quality no smaller than the tool's) reads the same lines the other way
 round: there the worst draw is the smallest, and the bound lies below it.
 
-Several programs can stand behind one bound. A line whose oracle is `definition` holds the draws of a program
-written from the entry's statement alone (harness/oracles/search_definition.py), and it joins the bound of
-every tool's row of that entry on that network: what a right program reaches is what any of them reaches, so
-the row accepts up to the loosest of the two bounds (`loosest`). The definition's own row is a proven optimum
+Several programs can stand behind one bound. Where several tools are drawn for one entry on one network, and
+where a line's oracle is `definition`, the draws of a program written from the entry's statement alone
+(harness/oracles/search_definition.py), each row of a tool takes the loosest of all their bounds (`loosest`): what
+one right program reaches is reached, so a candidate that searches like one of them is not refused beside
+another that happens to end better. A row whose tool has no line of its own keeps its one committed draw: the
+other lines are held to nothing that says they are draws of its call. The definition's own row is a proven optimum
 and takes no draws."""
 import math
 import os
@@ -75,12 +77,13 @@ PROGRAM = "definition"   # the oracle of a line drawn by the program written fro
 
 
 def lines_for(table, entry, oracle, network):
-    """The lines behind the bound of one row: the tool's own and, beside it, the definition program's. None without
-    the tool's own line, and for the definition's row, which is a proven bound."""
+    """The lines behind the bound of one row: the tool's own first and, beside it, those of every other program drawn
+    for the entry on the network, the other tools and the one written from the statement. None without the tool's own
+    line, and for the definition's row, which is a proven bound."""
     own = table.get((entry, oracle, network)) if oracle != PROGRAM else None
     if own is None:
         return None
-    return [own] + [r for r in (table.get((entry, PROGRAM, network)),) if r is not None]
+    return [own] + [r for (e, o, n), r in sorted(table.items()) if (e, n) == (entry, network) and o != oracle]
 
 
 def loosest(mode, recs):
