@@ -857,7 +857,7 @@ nxo_directed_clustering_weighted_as_graphblas:
 square_clustering_as_graphblas:
   non_numbers: [inf]
   params: {fn: reading, of: square_clustering, tool: graphblas, rule: graphblas_square_clustering}
-  applies_to: any
+  applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
