@@ -88,6 +88,31 @@ class Rows(unittest.TestCase):
         self.assertEqual(set(seen), {"moved", "swapped", "top", "scaled", "slightly"})
         self.assertGreater(min(seen.values()), 5)
 
+    def test_a_row_says_the_largest_error_that_passes(self):
+        """An error of one value a little above what the row names is refused wherever it lies; for a mean one a little below it
+        passes at the largest value."""
+        keys = ("rw_end", "epi_sir_discrete", "ergm_sim_dyadind_undirected", "ergm_mcmle_dyadind", "lr_qap_p", "saom_sim_density")
+        catalog, seen, exact = estimates.load(), {}, []
+        for rid, m, ref, tol, _b in rows(keys, {k: {"draws": estimates.fewest(catalog[k])} for k in keys}):
+            est = m["estimate"]
+            if not est or judged(m, list(ref), ref, tol)[2] != verify.WITHIN_SAMPLING:
+                continue
+            most = estimates.reach(ref, est, tol)
+            self.assertIn(f"off by {most:.2g} can pass", verify.estimate_says(est, ref, tol))
+            idx = [i for i in estimates.values_at(ref) if math.isfinite(ref[i])]
+            for i in idx[:12]:
+                ours = list(ref)
+                ours[i] += 1.02 * most + 1e-9
+                self.assertNotEqual(judged(m, ours, ref, tol)[0], Outcome.match, f"{rid} {i}")
+            if est["kind"] == "mean":
+                i = max(idx, key=lambda q: abs(ref[q]))
+                ours = list(ref)
+                ours[i] += 0.98 * most * (1 if ref[i] >= 0 else -1)
+                exact.append(judged(m, ours, ref, tol)[0] == Outcome.match)
+            seen[m["entry"]] = seen.get(m["entry"], 0) + 1
+        self.assertEqual(set(seen), set(keys))
+        self.assertGreater(sum(exact), 0.9 * len(exact))
+
     def test_beside_an_estimate_nothing_agrees(self):
         why = set()
         for own in ({}, {"rw_end": {"draws": 20000}, "epi_sir_discrete": {"draws": 4000}}):

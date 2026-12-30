@@ -2633,10 +2633,11 @@ def value_class(meta, cls, ref=()):
     return MATCH_CONSTANT if meta.get("constant") and not (ref and refs.marker_row(ref)) else cls
 
 
-def estimate_says(est):
-    """What a match beside an estimate says."""
+def estimate_says(est, ref=None, tol=None):
+    """What a match beside an estimate says, with the error of one value that can pass."""
     whose = estmod.said(est) or "a mean over random runs on each side"
     return (f"within the sampling error of an estimate ({whose}): no value is held"
+            + (f", and one that is off by {estmod.reach(ref, est, tol):.2g} can pass" if ref and tol is not None else "")
             + ("" if est["exact_side"] else "; no side of the measure is exact here"))
 
 
@@ -2791,7 +2792,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         elif told and r.klass != "pass":
             r.detail = f"{told} ({r.detail})"
         elif r.info["class"] == WITHIN_SAMPLING:
-            r.detail = estimate_says(m["estimate"])
+            r.detail = estimate_says(m["estimate"], ref, _tol(j.tol))
         elif r.info["class"] == COARSE:
             r.detail = m["coarse"]
         elif r.info["class"] == OWN_TESTED:
