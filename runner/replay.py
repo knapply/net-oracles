@@ -386,6 +386,7 @@ def fault_options(fault, meta, row, ours, ref, raw_lines, pinned):
     mode, special = meta["mode"], meta["special"]
     base = ours if pinned else ref
     pos = [i for i in value_positions(ours) if i < len(base)] if len(base) == len(ours) else []
+    pos = [i for i in pos if verify.judgemod.at(tol, i) is tol]         # with more room beside it, 1.25 tolerances are no fault
     if special == "partial" and not pinned:
         pos = [i for i in pos if ref[i] == ref[i]]
     where, expected = FAULTS[fault]

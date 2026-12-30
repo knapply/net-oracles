@@ -1319,6 +1319,7 @@ coreness_all_as_networkit:
         the definition of coreness_all on the network as networkit is given it: without loops
 
 cyc_girth_as_pyigraph:
+  non_numbers: [inf]
   params: {fn: reading, of: cyc_girth, tool: pyigraph, graph: [union, no_loops]}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -2335,6 +2336,7 @@ cyc_min_basis_check_as_networkx:
       undefined_reason: As for networkx's side of cyc_min_basis_check, whose undefined_reason says why.
 
 cyc_girth_as_networkx:
+  non_numbers: [inf]
   params: {fn: reading, of: cyc_girth, tool: networkx, graph: [one_edge]}
   applies_to: any
   tolerance: {rel: 0, abs: 0}

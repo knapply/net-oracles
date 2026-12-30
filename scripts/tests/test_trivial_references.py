@@ -18,6 +18,20 @@ GRAPHS = {"path": (4, [(0, 1), (1, 2), (2, 3)], False), "two": (4, [(0, 1), (2, 
           "arcs": (3, [(0, 1), (1, 2)], True), "dot": (1, [], False)}
 
 
+def dag_arcs(fx):
+    """The arcs the entries of trees.yaml take for an acyclic network: those from a smaller number to a larger."""
+    return {(a, b) for a, b in zip(fx.src, fx.tgt) if a < b}
+
+
+def free_first(n, above, pick):
+    """An order of the nodes in which each step takes, of those with nothing left above them, the one `pick` names."""
+    out, left = [], set(range(n))
+    while left:
+        out.append(pick(v for v in left if not above[v] & left))
+        left.remove(out[-1])
+    return out
+
+
 class Scan(unittest.TestCase):
     def scan(self, answers, partition=True):
         rows = [{"entry": "e", "fixture": g} for g in answers]
@@ -40,6 +54,37 @@ class Scan(unittest.TestCase):
         self.assertEqual(self.scan({"dot": [3.0]}, False), "one node")
         self.assertIsNone(self.scan({"path": [nan] * 4, "two": [0.0, 0.0, 0.0, 1.0]}, False))
         self.assertIsNone(self.scan({"path": [nan, 1.0, 1.0, nan]}, False))
+
+    def test_counting_answers_no_question(self):
+        """The nodes in their own order from 0 or 1, the number of nodes, the number of edges."""
+        flat = lambda answers: self.scan(answers, False)  # noqa: E731
+        self.assertEqual(flat({"path": [0, 1, 2, 3], "arcs": [0, 1, 2]}), "own order")
+        self.assertEqual(flat({"path": [1, 2, 3, 4], "arcs": [0, 1, 2]}), "own order")
+        self.assertEqual(flat({"path": [0, 1, 2], "two": [1, 2]}), "own order")          # an order of the edges
+        self.assertEqual(flat({"path": [4], "arcs": [3]}), "nodes")
+        self.assertEqual(flat({"path": [3], "two": [2]}), "edges")
+        self.assertEqual(flat({"path": [0], "two": [0]}), "zero")
+        for answers in ({"path": [0, 1, 2, 3], "arcs": [2, 1, 0]}, {"path": [4], "two": [2]}, {"path": [3], "two": [0]},
+                        {"path": [0, 1, 2, 3, 4]}, {"path": [2, 3, 4, 5]}):
+            self.assertIsNone(flat(answers), answers)
+
+    def test_an_order_of_an_acyclic_network_takes_its_arcs(self):
+        """dag_lexicographic: every arc it keeps goes up, so with the smallest number first the answer was the numbers
+        themselves. With the largest first, each method that is not the definition fails."""
+        import trees_definition_oracle as trees
+        ways = {"own order": lambda n, above, arcs: list(range(n)), "largest numbers": lambda n, above, arcs: list(range(n))[::-1],
+                "smallest first": lambda n, above, arcs: free_first(n, above, min)}
+        refused = dict.fromkeys(ways, 0)
+        for d in sorted((ROOT / "harness" / "golden" / "definition").glob("*/dag_lexicographic.csv")):
+            fx = common.load_fixture(d.parent.name)
+            want = [int(float(x)) for x in d.read_text().split()[1:]]
+            arcs = dag_arcs(fx)
+            above = [{a for a, b in arcs if b == v} for v in range(fx.n)]
+            self.assertEqual(free_first(fx.n, above, max), want, d.parent.name)
+            self.assertEqual([int(v) for v in trees.largest_first(fx)], want, d.parent.name)
+            for name, way in ways.items():
+                refused[name] += way(fx.n, above, arcs) != want
+        self.assertTrue(all(k >= 30 for k in refused.values()), refused)
 
     def test_a_network_of_two_nodes_hides_nothing(self):
         inf, nan = float("inf"), float("nan")

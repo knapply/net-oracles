@@ -92,7 +92,7 @@ cx_voterank	0	n	numbers of nodes
 cyc_basis_check	0	m+1	the number of independent cycles
 cyc_chordless	0	n	numbers of nodes
 cyc_chordless_bound5	0	n	numbers of nodes
-cyc_girth	-2	n	a cycle has at most every node; -2 is written where there is none
+cyc_girth	1	inf	a cycle has at least one arc; infinite where there is none
 cyc_min_basis_check	0	m+1	the number of independent cycles
 density_simple	0	1	simple ties over the possible ones
 diameter_weighted	-neg	s	the length of a path that repeats no edge
@@ -144,7 +144,7 @@ group_shares	0	2*m+2	numbers of edge ends, or shares of them; a share without a 
 grpcl_greedy	0	n	numbers of nodes
 gt_diversity	0	1	the Shannon entropy of k shares is at most ln k
 gt_diversity_weighted	0	1	the Shannon entropy of k shares is at most ln k
-gt_plfit_alpha_continuous	-1	inf	the exponent of a law with a finite total is over 1; -1 is written where no value lies in the tail
+gt_plfit_alpha_continuous	1	inf	the exponent of a law with a finite total is over 1
 harmonic_normalized	0	1	normalized by its largest possible value
 hierarchy	0	1	a share of the arcs (of their weight) or of the reachable pairs
 hits_authorities	0	1	a nonnegative vector scaled to a largest entry or a length of 1
@@ -180,12 +180,16 @@ motif_census_3	0	n*n*n	sets of three nodes
 motif_census_3_directed	0	n*n*n	sets of three nodes
 network_autocorrelation_geary_exact	0	1	p-values: shares of the relabelings
 network_autocorrelation_moran_exact	0	1	p-values: shares of the relabelings
-nx_edge_betweenness_partition	-1	n	numbers of groups; -1 is written where the network has too few nodes
+nx_edge_betweenness_partition	0	n	numbers of groups
 nx_girvan_newman	0	n	numbers of groups
 nxo_directed_clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
 nxo_directed_clustering_weighted	0/0**neg	1/0**neg	triangles over the possible ones, or their mean, with weights scaled to at most 1; a negative weight leaves no end (0**neg is then 0)
 nxo_flow_hierarchy	0	1	a share of the arcs (of their weight) or of the reachable pairs
 nxo_flow_hierarchy_weighted	0	1	a share of the arcs (of their weight) or of the reachable pairs
+nxo_harmonic_function	0	2	one of three classes, numbered from 0
+nxo_harmonic_function_30_steps	0	2	one of three classes, numbered from 0
+nxo_local_global_weighted	0	2	one of three classes, numbered from 0
+nxo_local_global_weighted_12_steps	0	2	one of three classes, numbered from 0
 nxo_node_reciprocity	0	1	a share of the arcs or of the dyads
 nxo_prominent_greedy	0	n	a share of the node pairs, then the numbers of the nodes
 nxo_prominent_group_members	0	n	a share of the node pairs, then the numbers of the nodes
@@ -217,7 +221,7 @@ spectral_bipartivity	0	1	the share of even closed walks among all closed walks
 spinglass_energy	-m	m	at most every edge within groups, or every expected one
 spinglass_energy_simple	-m	m	at most every edge within groups, or every expected one
 square_clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
-st_intersection	-1	n*n	a number of the intersection array; -1 is written where the network is not distance-regular
+st_intersection	0	n*n	a number of the intersection array
 st_kl	0	1	a cell of a 0/1 matrix
 steiner_mehlhorn	0	m	numbers of edges
 steiner_mehlhorn_weighted	0	m	numbers of edges
@@ -230,8 +234,8 @@ symmetrize_weak	0	n	numbers of nodes
 temporal_reachability_ratio	0	1	a share of the node pairs, or their mean reciprocal hop distance
 transitivity	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
 transitivity_networkx	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
-tree_max_arborescence	-neg-1	s	the weight of a set of edges; -1 is written where no arborescence spans
-tree_min_arborescence	-neg-1	s	the weight of a set of edges; -1 is written where no arborescence spans
+tree_max_arborescence	-neg	s	the weight of a set of edges
+tree_min_arborescence	-neg	s	the weight of a set of edges
 tree_minimal_branching	-neg	s	the weight of a set of edges
 twomode_density	0	1	simple ties over the possible ones
 vf2pp_iso	0	inf	a count

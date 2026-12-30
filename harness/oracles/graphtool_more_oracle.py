@@ -597,8 +597,7 @@ def cycles(e, fx):
     if fn == "girth":
         # the multigraph: a self-loop is a cycle of length 1, parallel edges one of length 2
         g = graph_of(fx.n, list(zip(fx.src, fx.tgt)), fx.directed)
-        gi = gt.girth(g)
-        return [-2.0 if math.isinf(gi) else float(gi)]
+        return [float(gt.girth(g))]
     return None
 
 

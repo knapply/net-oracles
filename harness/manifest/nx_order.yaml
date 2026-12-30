@@ -146,11 +146,12 @@ nxo_flow_hierarchy_weighted:
 # Label spreading: NetworkX takes argmax of float scores that NumPy and SciPy
 # evaluate with platform-dependent rounding (fused multiply-add, vendor
 # BLAS), so where the best two class scores agree to a relative 1e-9 its
-# label differs between Linux and macOS. Both sides write -1 for such nodes
+# label differs between Linux and macOS. Both sides give such nodes no class (NA)
 # (the oracle decides from the published iteration in floating point), so
 # those nodes compare as equal and every other node
 # is compared exactly.
 nxo_harmonic_function:
+  non_numbers: [NA]
   params: {fn: nxo_label_spreading, method: harmonic}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -163,7 +164,7 @@ nxo_harmonic_function:
         NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each
         node; a node that no seed has reached by then has every score 0 and is given the first
         class (finding F135). The harmonic function (the definition) has no value on a component
-        without a seed, and the node has no class there (-1): node 6 of two_triangles_isolate,
+        without a seed, and the node has no class there: node 6 of two_triangles_isolate,
         node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is
         within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit
         itself, which no number bounds over all graphs (P_uu the walk among the unlabelled
@@ -171,11 +172,12 @@ nxo_harmonic_function:
         0), so the difference is declared on every graph; on the other 18 fixtures the class
         after 30 steps is the class of the limit at every node.
     definition:
-      call: "the harmonic function of Zhu, Ghahramani and Lafferty (2003): (D_uu - W_uu) f_u = W_ul f_l solved in exact integer arithmetic (seeds v % 4 == 0, class (v // 4) % 3, W the unweighted adjacency); the class of each node's largest score, -1 where another class is within 1e-9 of it or no seed reaches the node; no iteration count enters (nx_order_definition_oracle.py)"
+      call: "the harmonic function of Zhu, Ghahramani and Lafferty (2003): (D_uu - W_uu) f_u = W_ul f_l solved in exact integer arithmetic (seeds v % 4 == 0, class (v // 4) % 3, W the unweighted adjacency); the class of each node's largest score, none where another class is within 1e-9 of it or no seed reaches the node; no iteration count enters (nx_order_definition_oracle.py)"
 
 # NetworkX's own label spreading: its answer after a fixed number of steps, which the declared
 # differences of nxo_harmonic_function and nxo_local_global_weighted are held to on every graph.
 nxo_harmonic_function_30_steps:
+  non_numbers: [NA]
   params: {fn: nxo_label_spreading, method: harmonic, steps: 30}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -183,9 +185,10 @@ nxo_harmonic_function_30_steps:
     networkx:
       call: "nx.node_classification.harmonic_function(G, max_iter = 30), labels (v // 4) % 3 on nodes v % 4 == 0 (graph without weights; 30 is the default)"
     definition:
-      call: "NetworkX's procedure restated: 30 steps of F <- P F + B from F = 0, the class of each node's largest score, the first class where every score is still 0, -1 where another class is within 1e-9 of a positive largest score (label_spreading_steps, nx_order_definition_oracle.py, NetworkX not called)"
+      call: "NetworkX's procedure restated: 30 steps of F <- P F + B from F = 0, the class of each node's largest score, the first class where every score is still 0, none where another class is within 1e-9 of a positive largest score (label_spreading_steps, nx_order_definition_oracle.py, NetworkX not called)"
 
 nxo_local_global_weighted_12_steps:
+  non_numbers: [NA]
   params: {fn: nxo_label_spreading, method: consistency, alpha: 0.9, steps: 12, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -197,12 +200,13 @@ nxo_local_global_weighted_12_steps:
       undefined_when: [negative_weights]
       undefined_reason: as for nxo_local_global_weighted (a negative strength has no real D^-1/2)
     definition:
-      call: "NetworkX's procedure restated: 12 steps of F <- 0.9 S F + 0.1 Y from F = 0, the class of each node's largest score, the first class where every score is still 0, -1 where another class is within 1e-9 of a positive largest score (label_spreading_steps, nx_order_definition_oracle.py, NetworkX not called)"
+      call: "NetworkX's procedure restated: 12 steps of F <- 0.9 S F + 0.1 Y from F = 0, the class of each node's largest score, the first class where every score is still 0, none where another class is within 1e-9 of a positive largest score (label_spreading_steps, nx_order_definition_oracle.py, NetworkX not called)"
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: as for nxo_local_global_weighted (a negative strength has no real D^-1/2)
 
 nxo_local_global_weighted:
+  non_numbers: [NA]
   params: {fn: nxo_label_spreading, method: consistency, alpha: 0.9, max_iter: 12, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -228,7 +232,7 @@ nxo_local_global_weighted:
         weight), so D^-1/2 is not real and the measure is not defined; NetworkX's normalisation
         yields values that are no label spreading.
     definition:
-      call: "local and global consistency of Zhou et al. (2004): F* = (I - 0.9 S)^-1 Y, S = D^-1/2 W D^-1/2 (W the summed edge weights, W_ii = 0), Y the seeds' indicator rows, in 50 digits by an elimination without a subtraction; the class of each node's largest score, however small, -1 where another class is within 1e-9 of it, relative to it, or no path of ties of a weight above 0 joins the node to a seed; max_iter is not read (nx_order_definition_oracle.py)"
+      call: "local and global consistency of Zhou et al. (2004): F* = (I - 0.9 S)^-1 Y, S = D^-1/2 W D^-1/2 (W the summed edge weights, W_ii = 0), Y the seeds' indicator rows, in 50 digits by an elimination without a subtraction; the class of each node's largest score, however small, none where another class is within 1e-9 of it, relative to it, or no path of ties of a weight above 0 joins the node to a seed; max_iter is not read (nx_order_definition_oracle.py)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 33 of its 130 nodes have a negative strength (836 of its edges have negative

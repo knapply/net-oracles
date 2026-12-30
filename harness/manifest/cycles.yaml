@@ -255,23 +255,24 @@ cyc_chordless_bound5_digest:
       call: "the sets digest of nx.chordless_cycles(M, length_bound = 5)"
 
 cyc_girth:
+  non_numbers: [inf]
   params: {fn: girth}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "least over edges u-v of 1 + the distance from v to u without that edge (1 for a loop)"
+      call: "least over edges u-v of 1 + the distance from v to u without that edge (1 for a loop); infinite where there is no cycle"
     networkx:
-      call: "nx.girth(G); -2 for infinity"
+      call: nx.girth(G)
       undefined_when: [directed]
       undefined_reason: NetworkX's girth is not implemented for directed graphs.
       expect: [{same_as: definition/cyc_girth_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges
-        them. The shortest cycle left is never shorter; -2 when none is left.
+        them. The shortest cycle left is never shorter; infinite when none is left.
     pyigraph:
-      call: "g.girth() on the multigraph; -2 for an acyclic graph (cycles_pyigraph_oracle.py)"
+      call: "g.girth() on the multigraph; infinity where it returns 0 for no cycle"
       expect: [{same_as: definition/cyc_girth_as_pyigraph}]
       differs_when: [directed, loops, multi_edges]
       reason: >-
@@ -281,8 +282,7 @@ cyc_girth:
         and a parallel pair as one of length 2.
     graphtool:
       call: >-
-        gt.girth(g) on the multigraph (a loop is a cycle of 1, a parallel pair of 2); -2 for
-        infinity (graphtool_more_oracle.py)
+        gt.girth(g) on the multigraph (a loop is a cycle of 1, a parallel pair of 2)
 
 cyc_find_cycle:
   non_numbers: [NA]

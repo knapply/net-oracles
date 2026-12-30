@@ -55,9 +55,11 @@ right against the definition on a corpus network of the same kind (directed or n
 harness/oracles compute what is due there only after the candidate has answered. A wrong answer or none is a
 problem of the run; the rows are written to fresh.jsonl, the networks to fresh/ (to ask them again), and the measures not asked so are counted by reason (no definition was
 compared, the candidate or the definition itself has no one answer on ordinary networks, no definition scripts beside this runner,
-as in the runner asset). Together the two show that the candidate has code that computes the measures asked. They do not show that
-every answer came from it: a candidate that looks up the public networks and computes on any other passes, and no network here has
-loops, parallel edges, isolates or more than 12 nodes.
+as in the runner asset). Up to eleven more are drawn for the few entries on which a cheaper method is right on the whole corpus
+(fresh.PARTING, parting_asked): there colour refinement does not give the orbits, a loop alone parts two nodes, the degrees of two networks that are
+not isomorphic agree, and an undirected network has a closed walk over every edge. Together the two show that the candidate has code that computes the measures asked. They do not show that
+every answer came from it: a candidate that looks up the public networks and computes on any other passes, and but for those few entries no network here has
+loops, isolates or more than 12 nodes; none has parallel edges.
 
 `--gate` is the form a release gate runs: it reads a pack only, held to the candidate's pin.toml
 (the archive's sha256, PACK.json's tag and harness commit; a pack without PACK.json and
@@ -163,7 +165,7 @@ from runner import readings as readmod  # noqa: E402
 from runner import renamed  # noqa: E402
 from runner import proven, words  # noqa: E402
 from runner import emit as emitmod  # noqa: E402
-from runner import scaled  # noqa: E402
+from runner import cancels, scaled  # noqa: E402
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -634,6 +636,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 if spec.get("scaled"):
                     whole_raw = raw if raw is None or "lines" not in os_ else refs.lines_of(raw, os_["lines"])
                     abs_ *= scaled.size(spec, whole_raw, functools.partial(weights_of, g["path"]))
+                more = left_by_cancelling(spec, g, len(refs.mode_values(raw, mode))) if raw is not None and decl is None else {}
                 est, room = None, None
                 if key in estimated:
                     n_own, behind = own_draws.get(key, 0), estmod.draws_behind(estimated[key], src, g["n"], g["directed"])
@@ -712,7 +715,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                     "id": rid, "tool": SUBJECT, "graph": gid, "entry": key,
                     "settings": {"call": call, "mode": mode, "fixture": gid, "fixture_meta": g["meta_sha256"]},
                     "lane": "verify", "judge": "verify", "overlay": area == refs.OVERLAY_AREA,
-                    "tol": {"abs": abs_, "rel": rel}, "documented": documented, "undefined": decl == "undefined",
+                    "tol": {"abs": abs_, "rel": rel, **more}, "documented": documented, "undefined": decl == "undefined",
                     "limits": {"wall_s": wall_for("small")}})
                 other = os_.get("other_side", spec.get("other_side")) if special in ("ge", "le") else None
                 named_here = functools.partial(named_at, refs_dir, key, gid, manifest_entries, golden_cache, mode)
@@ -1572,7 +1575,7 @@ def fresh_asked(verdict, b, refs_dir):
     rules, asked, why = load_relabel(), {}, {}
     specs = {k: (a, x) for a, k, x in b.manifest}
     here = {k: x for _a, k, x in refs.load_manifest(fresh.HARNESS)} if os.path.isdir(fresh.ORACLES) else {}
-    other, seen, elsewhere, loose = set(), set(), set(), set()
+    other, seen, elsewhere, loose, single = set(), set(), set(), set(), set()
     for r in verdict.rows:
         m = b.meta.get(r.id)
         if m is None or not asks_again(rules, r, m):
@@ -1590,7 +1593,9 @@ def fresh_asked(verdict, b, refs_dir):
             asked.setdefault((key, bool(g["directed"]), bool(g["weighted"])), r)
         elif not set(g.get("tags") or ()) & PLAIN_NOT:
             by_tag = set(g.get("tags") or ()) & set((specs[key][1]["oracles"]["definition"] or {}).get("undefined_when") or ())
-            if m["decl"] not in ("undefined", "subspace"):
+            if cls == ONE_SOURCE:
+                single.add(key)
+            elif m["decl"] not in ("undefined", "subspace"):
                 other.add(key)
             elif not by_tag and m.get("why") in (None, "undefined"):
                 loose.add(key)
@@ -1599,6 +1604,7 @@ def fresh_asked(verdict, b, refs_dir):
         reason = ("no definition was compared" if key not in seen else
                   "the candidate differs from the definition" if key in other else
                   "the measure has no value, or more than one, on some ordinary network" if key in loose else
+                  "the value rests on one source on some ordinary network" if key in single else
                   "no script of the definition stands beside this runner" if area is None or not fresh.script(area) else
                   "the measure stands otherwise in this tree than in the references" if any(
                       (here.get(key) or {}).get(x) != spec.get(x) for x in ("params", "compare", "object")) else None)
@@ -1606,6 +1612,45 @@ def fresh_asked(verdict, b, refs_dir):
             why.setdefault(reason or "no row was held to the definition", []).append(key)
             asked = {k: r for k, r in asked.items() if k[0] != key}
     return asked, why
+
+
+def parting_asked(verdict, b):
+    """({kind: {entry: the row it is taken from}}, {why: entries not asked}) for the networks of fresh.PARTING: an entry a kind names,
+    held to its definition with success on a network of the same direction. Not where the candidate's answer is a documented difference
+    from that definition on a corpus network without any of PLAIN_NOT, or on one that shares one of them with the new network
+    (`disconnected`, `loops`): there its answer may be another one here too. A row whose value rests on one source is neither. These entries may ask of node numbers (the first and the last), so the
+    rule of the renamed inputs says nothing of them."""
+    from runner import fresh
+    named = {k for *_x, keys in fresh.PARTING for k in keys}
+    held, apart = {}, {}
+    for r in verdict.rows:
+        m = b.meta.get(r.id)
+        if (m is None or m["entry"] not in named or m["oracle"] != "definition" or m.get("overlay") or r.canary or m.get("sized")
+                or m["special"]):
+            continue
+        g = b.spec["graphs"][m["fixture"]]
+        if r.info.get("class") in ("match", OBJECT_CHECKED, VALID_ONLY):
+            held.setdefault((m["entry"], bool(g["directed"])), r)
+        elif r.info.get("class") != ONE_SOURCE and m["decl"] not in ("undefined", "subspace"):
+            apart.setdefault(m["entry"], []).append(set(g.get("tags") or ()) & PLAIN_NOT)
+    got, why = {}, {}
+    here = {k: x for _a, k, x in refs.load_manifest(fresh.HARNESS)} if os.path.isdir(fresh.ORACLES) else {}
+    areas = {k: (a, x) for a, k, x in b.manifest}
+    for name, directed, _how, keys in fresh.PARTING:
+        for key in keys:
+            row = held.get((key, directed))
+            if row is None:
+                continue
+            area, spec = areas[key]
+            reason = ("no script of the definition stands beside this runner" if not fresh.script(area) or key not in here else
+                      "the measure stands otherwise in this tree than in the references" if any(
+                          here[key].get(x) != spec.get(x) for x in ("params", "compare", "object")) else
+                      "the candidate differs from the definition" if any(not t or t & fresh.MARKS[name] for t in apart.get(key, ())) else None)
+            if reason:
+                why.setdefault(reason, []).append(key)
+            else:
+                got.setdefault(name, {})[key] = row
+    return got, why
 
 
 def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, build_id=None):
@@ -1616,18 +1661,24 @@ def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, build_id=Non
     that a definition declines there, or is not done with in time, is counted and named, and no failure of the candidate."""
     from runner import fresh, known, scaled
     asked, why = fresh_asked(verdict, b, refs_dir)
+    parted, not_parted = parting_asked(verdict, b)
+    for w, ks in not_parted.items():
+        why.setdefault(w, []).extend(ks)
     seed = secrets.token_hex(16)
     rng = random.Random("fresh:" + seed)
     taken = {(g["n"], g.get("degree_digest")) for g in b.spec["graphs"].values()}
     areas, specs = {k: a for a, k, _x in b.manifest}, {k: x for _a, k, x in b.manifest}
     nets, graphs, rows_spec, expect = {}, {}, [], {}
     spec_rows = {x["id"]: x for x in b.spec["rows"]}
-    for name, directed, weighted in fresh.KINDS:
-        mine = {k: r for (k, d, w), r in asked.items() if d == directed and w == weighted}
+    kinds = [(name, directed, weighted, {k: r for (k, d, w), r in asked.items() if d == directed and w == weighted},
+              functools.partial(fresh.network, rng, directed, weighted)) for name, directed, weighted in fresh.KINDS]
+    kinds += [(name, directed, False, parted.get(name), functools.partial(fresh.parting, rng, directed, how))
+              for name, directed, how, _keys in fresh.PARTING]
+    for name, directed, weighted, mine, draw in kinds:
         if not mine:
             continue
         while True:
-            net = fresh.network(rng, directed, weighted)
+            net = draw()
             degrees = known.degree_digest(net["n"], [e[:2] for e in net["edges"]])
             if (net["n"], degrees) not in taken:        # no network of the corpus, whatever its nodes are called
                 break
@@ -1654,9 +1705,16 @@ def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, build_id=Non
         records.update(crecs)
         answers = {j.id: crecs.get(j.subject) for j in cplan.judgements}
         with tempfile.TemporaryDirectory(prefix="verify-fresh-") as tmp:
-            due, notes = fresh.definitions(tmp, nets, {a: sorted({k for k, _d, _w in asked if areas[k] == a})
-                                                       for a in {areas[k] for k, _d, _w in asked}},
-                                           jobs=int(cfg["pool"]["jobs"]))
+            due, notes = {}, {"broken": [], "late": []}
+            for sub, names, keys in (("plain", nets.keys() - parted.keys(), {k for k, _d, _w in asked}),
+                                     ("parting", nets.keys() & parted.keys(), {k for ks in parted.values() for k in ks})):
+                if names and keys:
+                    got, more = fresh.definitions(os.path.join(tmp, sub), {x: nets[x] for x in nets if x in names},
+                                                  {a: sorted(k for k in keys if areas[k] == a) for a in {areas[k] for k in keys}},
+                                                  jobs=int(cfg["pool"]["jobs"]))
+                    due.update(got)
+                    for x in notes:
+                        notes[x] += more[x]
         problems += [f"fresh: {x}, an error of the harness and not of the candidate" for x in notes["broken"]]
     late = {k for a in (notes["late"] if rows_spec else ()) for k, x in areas.items() if x == a}
     for pid, (name, key, orig, gid, on) in expect.items():
@@ -1672,7 +1730,8 @@ def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, build_id=Non
         tol = {x: float(side.get(x, 0)) for x in ("abs", "rel")}
         if spec.get("scaled"):
             tol["abs"] *= scaled.size(spec, raw, lambda on=on: [e[2] for e in on.edges])
-        tol = dict(judgemod.DEFAULT_TOL, **tol)
+        more = cancels.room(spec, on.n, lambda on=on: on.edges, on.directed, len(ref))
+        tol = dict(judgemod.DEFAULT_TOL, **tol, **({"more": more} if more else {}))
         rec = answers.get(pid)
         if rec is None or rec["status"] != Status.ok:
             outcome = Outcome.missing if rec is None else schema.blocked(rec["status"])
@@ -2009,6 +2068,18 @@ def exact_side(rec, oracle, os_, g):
 
 # A side's own tolerance above the entry's from which a match says less than the entry asks
 COARSE_FROM = 1e-6
+
+
+def left_by_cancelling(spec, g, count):
+    """{"more": the room beside the tolerance of each number} of an entry that is a difference of two large numbers, else {}."""
+    if spec.get("conditioned") not in cancels.KINDS:
+        return {}
+
+    def edges():
+        with open(g["path"], newline="") as f:
+            return [(int(r["from"]), int(r["to"]), float(r.get("weight") or 1)) for r in csv.DictReader(f)]
+    more = cancels.room(spec, g["n"], edges, bool(g["directed"]), count)
+    return {"more": more} if more else {}
 
 
 def weights_of(path: str) -> list[float]:
@@ -3404,7 +3475,7 @@ def _tol_pick(pid, rows, jmap, records, blobs, b):
             continue
         tol = _tol(j.tol)
         for i, x in enumerate(ref):
-            if not math.isfinite(x) or judgemod.planted(x, tol, 2) is None:
+            if not math.isfinite(x) or judgemod.at(tol, i) is not tol or judgemod.planted(x, tol, 2) is None:
                 continue
             a, rr = tol["abs"], tol["rel"] * abs(x)
             score = rr / (a + rr) if pid.startswith("P1") and not pid.startswith("P1A") else a / (a + rr)

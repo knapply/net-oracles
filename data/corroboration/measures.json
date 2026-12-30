@@ -672,11 +672,17 @@
   "partial": [
    {
     "entry": "bridging_centrality",
-    "one_source": 28,
+    "one_source": 33,
     "of": 41
    }
   ],
-  "unsettled": []
+  "unsettled": [
+   {
+    "on": "directed",
+    "why": "the coefficient is a ratio of degrees of an undirected network; on a directed one we take every node joined by an arc in either direction as a neighbour, once, while the betweenness beside it follows the arcs, and no tool here has a coefficient of its own to hold that to",
+    "settled_by": "a published definition of the bridging coefficient for directed networks that says which degree and which neighbours count, or a second tool that computes it there"
+   }
+  ]
  },
  {
   "measure": "bridging_coefficient",
@@ -687,11 +693,17 @@
   "partial": [
    {
     "entry": "bridging_coefficient",
-    "one_source": 28,
+    "one_source": 33,
     "of": 41
    }
   ],
-  "unsettled": []
+  "unsettled": [
+   {
+    "on": "directed",
+    "why": "the coefficient is a ratio of degrees of an undirected network; on a directed one we take every node joined by an arc in either direction as a neighbour, once, while the betweenness beside it follows the arcs, and no tool here has a coefficient of its own to hold that to",
+    "settled_by": "a published definition of the bridging coefficient for directed networks that says which degree and which neighbours count, or a second tool that computes it there"
+   }
+  ]
  },
  {
   "measure": "brokerage",
@@ -1652,9 +1664,19 @@
   "open": [],
   "partial": [
    {
-    "entry": "cut_measures_overlap",
-    "one_source": 14,
+    "entry": "cut_measures",
+    "one_source": 16,
     "of": 41
+   },
+   {
+    "entry": "cut_measures_overlap",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "cut_measures_weighted",
+    "one_source": 6,
+    "of": 15
    },
    {
     "entry": "mixing_expansion_weighted",
@@ -3243,7 +3265,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "cyc_girth",
+    "one_source": 1,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -3335,6 +3363,16 @@
   "waits": false,
   "open": [],
   "partial": [
+   {
+    "entry": "gm_fiedler_value",
+    "one_source": 16,
+    "of": 40
+   },
+   {
+    "entry": "gm_fiedler_value_normalized_weighted",
+    "one_source": 6,
+    "of": 15
+   },
    {
     "entry": "gm_fiedler_vector",
     "one_source": 1,
@@ -4796,7 +4834,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "node_redundancy",
+    "one_source": 13,
+    "of": 36
+   }
+  ],
   "unsettled": []
  },
  {
@@ -5782,7 +5826,28 @@
   "established_entries": 4,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "projection_count",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "projection_jaccard",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "projection_min",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "projection_newman",
+    "one_source": 16,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -6697,7 +6762,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "st_regular",
+    "one_source": 16,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {

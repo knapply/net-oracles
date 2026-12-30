@@ -71,6 +71,8 @@ ergm_change_sums_undirected:
             "nodecov:num7"]
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # the difference of two counts keeps their rounding, however small it is itself (runner/cancels.py)
+  conditioned: change_sums
   oracles:
     definition:
       call: "sum over dyads of g(x with the tie) - g(x without it), each counted directly (ergm_definition_oracle.py)"
@@ -91,6 +93,8 @@ ergm_change_sums_directed:
             "nodefactor:mod3:1", "nodefactor:mod3:2", "nodecov:num7"]
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # the difference of two counts keeps their rounding, however small it is itself (runner/cancels.py)
+  conditioned: change_sums
   oracles:
     definition:
       call: "sum over dyads of g(x with the tie) - g(x without it), each counted directly (ergm_definition_oracle.py)"

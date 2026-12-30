@@ -182,7 +182,11 @@ def compute(spec, fx):
     if fn == "gb_chain_count":
         return answered(lambda: [float(sum(1 for _ in nx.chain_decomposition(nx.Graph(M))))])
     if fn == "gb_broadcast_time":
-        return answered(lambda: [float(nx.tree_broadcast_time(nx.Graph(M)))])
+        if n == 0:
+            return NONE
+        tree = nx.empty_graph(1)
+        tree.add_edges_from(nx.bfs_edges(nx.Graph(M), 0, sort_neighbors=sorted))
+        return [float(nx.tree_broadcast_time(tree))]
     if fn == "gb_moral_edges":
         H = nx.moral_graph(M)
         return [float(len({frozenset((u, v)) for u, v in H.edges()}))]

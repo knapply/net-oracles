@@ -25,7 +25,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, closes_negative_cycle  # noqa: E402
+from common import DEFINITION_VERSION, NA, closes_negative_cycle  # noqa: E402
 import exact_lengths  # noqa: E402
 import listed_paths  # noqa: E402
 import unit  # noqa: E402
@@ -436,7 +436,7 @@ def label_spreading(fx, e, rel=1e-9):
     alpha S)^-1 Y, S = D^-1/2 W D^-1/2 with W_ii = 0 as the paper sets it and Y the seeds'
     indicator rows (consistent_scores). No value with a negative weight (D^-1/2 is not real).
 
-    Each node takes the class of its largest score, and -1 where no class is singled out:
+    Each node takes the class of its largest score, and none where no class is singled out:
     another class within rel of the largest, or every score 0 (no seed reaches the node). An
     iteration count (`max_iter`) is a tool's own cap and no part of the value."""
     from fractions import Fraction
@@ -502,7 +502,7 @@ def label_spreading(fx, e, rel=1e-9):
     for v in range(n):
         top = max(F[v])
         shared = not top or sum(1 for x in F[v] if top - x <= rel * top) > 1
-        out.append(-1.0 if shared else float(classes[F[v].index(top)]))
+        out.append(NA if shared else float(classes[F[v].index(top)]))
     return out
 
 
@@ -551,7 +551,7 @@ def label_spreading_steps(fx, e, rel=1e-9):
     times F <- P F + B from F = 0 (harmonic: P = D^-1 W with the seeds' rows 0 and B their
     indicators; consistency: P = alpha S and B = (1 - alpha) Y; W the summed adjacency as an edge
     list gives it, a loop once, S scaled by its column sums), then the class of the largest score,
-    the first class where every score is still 0, and -1 where another class is within rel of a
+    the first class where every score is still 0, and no class (NA) where another class is within rel of a
     positive largest score."""
     n = fx.n
     seeds = {v: (v // 4) % 3 for v in range(0, n, 4)}
@@ -582,7 +582,7 @@ def label_spreading_steps(fx, e, rel=1e-9):
     for row in F:
         top = max(row)
         shared = top > 0 and sum(1 for x in row if abs(x - top) <= rel * top) > 1
-        out.append(-1.0 if shared else float(classes[row.index(top)]))
+        out.append(NA if shared else float(classes[row.index(top)]))
     return out
 
 

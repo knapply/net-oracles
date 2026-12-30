@@ -52,7 +52,7 @@ m_none:
   oracles:
     definition: {call: d, undefined_on: [g]}
 """
-GOLDEN = {("definition", "m_two"): [1, 2, 3], ("networkx", "m_two"): [1, 2, 3],
+GOLDEN = {("definition", "m_two"): [1, 4, 3], ("networkx", "m_two"): [1, 4, 3],
           ("definition", "m_lone"): ["0.5"], ("igraph", "m_one_lineage"): [4], ("pyigraph", "m_one_lineage"): [4],
           ("definition", "m_split"): [1], ("networkx", "m_split"): [2]}
 EDGES = "from,to\n0,1\n1,2\n"
@@ -194,7 +194,7 @@ class Rows(unittest.TestCase):
         self.assertTrue(any("plant named1 of fam" in p for p in problems))
 
     def test_zero_tolerance_plant_is_one_ulp(self):
-        self.h.family(family(value=[1, 2, 3], plant=[1, 2, 4], entry="m_two"))
+        self.h.family(family(value=[1, 4, 3], plant=[1, 4, 4], entry="m_two"))
         res = self.h.build()
         self.assertEqual(res["problems"], [])
         self.assertEqual({p["plant"] for p in res["plants"]}, {"ulp", "named1"})
@@ -212,7 +212,7 @@ class Rows(unittest.TestCase):
         self.assertIsNone(co.moved([math.nan], rel, 2.0))
 
     def test_partial_case_does_not_corroborate(self):
-        self.h.family(family(value=[1, 2], plant=[1, 5], entry="m_two", extra="first = 2"))
+        self.h.family(family(value=[1, 4], plant=[1, 5], entry="m_two", extra="first = 2"))
         res = self.h.build()
         self.assertEqual(res["problems"], [])
         self.assertEqual([c["outcome"] for c in res["checks"]], ["agree_in_part", "agree_in_part"])
@@ -269,9 +269,9 @@ class Disagreement(unittest.TestCase):
         m.write_text(m.read_text().replace("m_two:\n  params: {fn: x}\n  applies_to: any\n  tolerance: {rel: 0, abs: 0}",
                                            "m_two:\n  params: {fn: x}\n  applies_to: any\n  tolerance: {rel: 0, abs: 1.0e-3}"))
         g = self.h.harness / "golden" / "networkx" / "g" / "m_two.csv"
-        g.write_text("value\n1\n2.0015\n3\n")          # within the sum of the two sides' 1e-3
+        g.write_text("value\n1\n4.0015\n3\n")          # within the sum of the two sides' 1e-3
         self.assertEqual(self.h.build()["disagreements"], [])
-        g.write_text("value\n1\n2.0025\n3\n")          # past it
+        g.write_text("value\n1\n4.0025\n3\n")          # past it
         self.assertEqual(len(self.h.build()["disagreements"]), 1)
 
     def test_pair_plants_fire(self):
@@ -426,6 +426,41 @@ class Delivers(unittest.TestCase):
         self.assertIn("not by igraph alone", review([self.LOOPS, self.SHOWN, given], {**self.SEEN, ("new", "g"): {"networkx"}}))
         self.assertEqual(co.loops_review({"loops_once": [self.SHOWN], "restated": [{"entries": ["pair"]}]}, self.ONCE, self.SEEN), [])
         self.assertIn("takes entries and why", review([dict(self.LOOPS, on="loops"), self.SHOWN]))
+
+    ARCS = {"lineage": "networkx", "entries": ["cut"], "why": "it counts the arcs of a cut both ways and those of a volume one way, which nobody published",
+            "corroborated_by": "a second tool that computes a cut and a volume of a directed network by itself"}
+    ALSO = {"shown_by": ["two"], "entries": ["one"], "why": "another tool pairs the same degrees at the two ends of an arc, which the entry named shows"}
+    GIVEN = {"given_to": "networkx", "entries": ["made"], "why": "it is handed the undirected network that our script makes of the arcs in both directions"}
+    ANY = {e: {"applies_to": "any"} for e in ("cut", "one", "two", "made")} | {"und": {"applies_to": "undirected"}}
+    THERE = {("cut", "d"): {"networkx"}, ("one", "d"): {"networkx"}, ("two", "d"): {"igraph"}, ("made", "d"): {"networkx"}}
+
+    def test_the_directions_as_one_tool_reads_them(self):
+        lin = {**self.LIN, "arcs": {"d"}, "arcs_read": [self.ARCS, self.ALSO, self.GIVEN]}
+        self.assertEqual(co.lineage_of(lin, "definition", "cut", "area", "d"), "networkx")
+        for e, g in (("cut", "u"), ("cut", None), ("one", "d"), ("made", "d")):
+            self.assertEqual(co.lineage_of(lin, "definition", e, "area", g), "definition", (e, g))
+
+    def test_the_tables_of_the_directions_are_held_to_the_values(self):
+        def review(tables, seen=self.THERE):
+            return " | ".join(co.arcs_review({"arcs_read": tables}, self.ANY, seen))
+        good = [self.ARCS, self.ALSO, self.GIVEN]
+        self.assertEqual(review(good), "")
+        self.assertIn("by igraph, networkx, not by networkx alone", review(good, {**self.THERE, ("cut", "e"): {"igraph"}}))
+        self.assertIn("not by networkx alone", review(good, {**self.THERE, ("made", "d"): {"sna"}}))
+        self.assertIn("two shows nothing for one", review(good, {**self.THERE, ("two", "d"): {"networkx"}}))
+        self.assertIn("there is no reading to name", review(good, {k: v for k, v in self.THERE.items() if k[0] != "cut"}))
+        self.assertIn("und is no entry that is asked", review([dict(self.ARCS, entries=["und"])]))
+        self.assertIn("listed twice", review([self.ARCS, *good]))
+        self.assertIn("at least 12 words", review([dict(self.ARCS, why="short"), self.ALSO]))
+        self.assertIn("takes entries and why", review([dict(self.ARCS, on="directed")]))
+        self.assertIn("is [[restated]]", " ".join(co.arcs_review({"arcs_read": good, "restated": [{"entries": ["cut"]}]}, self.ANY, self.THERE)))
+
+    def test_the_directed_rows_that_follow_one_tool_alone(self):
+        lin, areas = co.load_lineage(), {"cut_measures_weighted": "cut_measures", "node_redundancy": "bipartite_nx", "avg_nbr_deg_weighted": "assortativity"}
+        for e, g, want in (("cut_measures_weighted", "real_small_bea_use71", "networkx"), ("cut_measures_weighted", "real_weights_und", "definition"),
+                           ("node_redundancy", "gnp_dir_dense", "networkx"), ("node_redundancy", "empty", "definition"),
+                           ("avg_nbr_deg_weighted", "weighted_dir", "definition")):
+            self.assertEqual(co.lineage_of(lin, "definition", e, areas[e], g), want, (e, g))
 
     def test_lineage_of_what_the_script_computes(self):
         lin = {**self.LIN, "delivers": {("sna", "a"): ("steps", "x"), ("sna", "b"): ("input", "x"),
@@ -803,22 +838,22 @@ class NoWork(unittest.TestCase):
     def test_an_answer_without_work_establishes_nothing(self):
         for value, n in (([0, 0, 0], 3), ([4, 4, 4], 3), (["nan"] * 3, 3), (["2", "0 1 2"], 3), ([1, 2], 2), ([5], 1)):
             self.assertEqual(self.entry(value, n=n)[0], ("corroborated", "trivial", True), value)
-        for value in ([1, 2, 3], [7], ["2", "0 1"], [1, "nan", 1]):
+        for value in ([1, 4, 3], [7], ["2", "0 1"], [1, "nan", 1]):
             self.assertEqual(self.entry(value)[0], ("corroborated", "corroborated", False), value)
         # listed as the right answer on every network: a reference like any other
         self.assertEqual(self.entry([0, 0, 0], listed={"m_two": ("zero", "right", "w")})[0][1], "corroborated")
 
     def test_a_check_or_a_case_of_its_own_is_work(self):
-        fits = lambda spec, values, n: co.takes_work(spec, values, False, lambda: (n, None))  # noqa: E731
+        fits = lambda spec, values, n: co.takes_work(spec, values, False, lambda: (n, None, 0))  # noqa: E731
         self.assertFalse(fits({}, [1.0, 1.0, 1.0], 3))
         self.assertTrue(fits({"object": {"check": "mis_check"}}, [1.0, 1.0, 1.0], 3))
         own = {"oracles": {"definition": {"undefined_reason": "the cases are fixed and do not use the\n fixture graph"}}}
         self.assertTrue(fits(own, [3.0, 1.0], 2))
         self.assertFalse(fits({}, [3.0, 1.0], 2))
-        self.assertFalse(co.takes_work({"object": {"check": "mis_check"}}, [-1.0], True, lambda: (9, None)))
+        self.assertFalse(co.takes_work({"object": {"check": "mis_check"}}, [-1.0], True, lambda: (9, None, 0)))
         parts = co.trivial_references.parts(4, [(0, 1), (2, 3)], False)
         for labels, want in (([5.0, 5.0, 7.0, 7.0], False), ([0.0, 0.0, 0.0, 1.0], True)):
-            self.assertIs(co.takes_work({"compare": "partition"}, labels, False, lambda: (4, parts)), want)
+            self.assertIs(co.takes_work({"compare": "partition"}, labels, False, lambda: (4, parts, 0)), want)
 
     def test_it_is_no_established_measure_and_the_page_names_it(self):
         ent = {"none": {"status": "trivial", "rows": 9, "corroborated_rows": 2}, "bag": {"status": "constant", "rows": 0}}

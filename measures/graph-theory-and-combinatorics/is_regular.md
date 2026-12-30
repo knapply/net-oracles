@@ -77,6 +77,8 @@ Measure id: `cat_is_regular_strongly`. Original family: Graph theory and combina
 
 ## Regular {#st_regular}
 
+**One source on some networks:** `st_regular` on 16 of 41.
+
 Measure id: `st_regular`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The pair: regular (yes/no) and the s-metric.</p>
