@@ -826,17 +826,11 @@ paths_k_shortest_unweighted:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "lengths of the 10 shortest of all simple paths from 0 to n - 1, by exhaustive enumeration (networks with at most 10 nodes)"
-      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                     gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
-                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
-                     real_small_borders_europe, real_small_glottolog_chibchan,
-                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
-                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: >-
-        Exhaustive enumeration of simple paths is limited to networks with
-        at most 10 nodes; larger ones have too many simple paths.
+      call: >-
+        lengths of the 10 shortest of all simple paths from 0 to n - 1: the simple paths in the order of
+        their length so far plus the exact distance from their end to n - 1, below which none can end,
+        until 10 have arrived; with at most 10 nodes every simple path is listed as well, and the two
+        must give the same (paths_definition_oracle.py shortest_first)
     networkx:
       call: "lengths of the first 10 paths of nx.shortest_simple_paths(H, 0, n - 1), H the simple graph"
     pyigraph:
@@ -855,17 +849,20 @@ paths_k_shortest_weighted:
   scaled: 1
   oracles:
     definition:
-      call: "lengths of the 10 shortest simple paths by exhaustive enumeration (networks with at most 10 nodes)"
-      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                     gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
-                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
-                     real_small_borders_europe, real_small_glottolog_chibchan,
-                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
-                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      call: >-
+        lengths of the 10 shortest simple paths: the simple paths in the order of their length so far
+        plus the exact distance from their end to n - 1, below which none can end, until 10 have
+        arrived; with at most 10 nodes every simple path is listed as well, and the two must give the
+        same (paths_definition_oracle.py shortest_first)
+      note: >-
+        bea_use71 has one arc of weight -156 and no negative cycle: the paths visit no node twice, their
+        lengths are sums like any other, and the bound holds. Both tools refuse the negative weight, so the
+        value there has this one source.
+      undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        Exhaustive enumeration of simple paths is limited to networks with
-        at most 10 nodes; larger ones have too many simple paths.
+        senate_month: 836 of its 2,791 edges have negative weight, each a negative cycle walked to and fro, so
+        no distance to n - 1 exists to order the simple paths by, and with 130 nodes they cannot all be listed.
+        The 10 shortest simple paths exist there all the same; nothing here computes them.
     networkx:
       call: "nx.path_weight of the first 10 paths of nx.shortest_simple_paths(H, 0, n - 1, weight = 'weight'), H the simple graph keeping the lightest parallel edge"
       undefined_on: [real_small_bea_use71, real_small_senate_month]

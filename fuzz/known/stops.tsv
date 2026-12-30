@@ -205,7 +205,8 @@ nx_shims_definition_oracle.py	^declined: more than 5000 topological orders$		0	t
 nx_shims_definition_oracle.py	^declined: ties outside the component of node 0, which no walk from it reaches$		0	the walk covers one component: the entry asks for every tie
 paths_definition_oracle.py	^declined: a cycle of negative length: no shortest distances$		0	the formula divides by the value or takes a shortest path that does not exist
 paths_definition_oracle.py	^declined: edges of length 0 tie more shortest paths than are listed$		0	the paths are counted one by one, up to the limit in the script
-paths_definition_oracle.py	^declined: more than 10 nodes$		11	size limit of the script: every simple path is listed
+paths_definition_oracle.py	^declined: more than 2000000 simple paths begun to find the shortest$		11	a limit of the script, by the work and not by the nodes: beyond 10 nodes the simple paths are taken in the order of a bound until 10 have arrived, and many can be begun before that
+paths_definition_oracle.py	^declined: a cycle of negative length reaches the target: no bound to list the simple paths by$	negative_weights	11	beyond 10 nodes the simple paths are taken in the order of their length plus the distance to the target, which does not exist there; up to 10 nodes every simple path is listed
 paths_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: a search from every node; what is asked from one node goes on
 paths_definition_oracle.py	^declined: more than 8000000 steps along an arc from one node$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: every arc is tried in as many rounds as there are nodes
 paths_definition_oracle.py	^declined: more than 100000 shortest paths between two nodes$		0	a limit of the script: every shortest path between two nodes is listed, and there can be exponentially many

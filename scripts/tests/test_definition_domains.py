@@ -17,6 +17,7 @@ statement can be checked by exhaustive search or by hand.
 - The directed three-arc swap: found by search, the reversal of a triangle included.
 - The weighted normalized Laplacian: no value with a negative weight.
 - Maximum flow, edge-disjoint paths and the global minimum cut on parallel edges.
+- The k shortest simple paths taken in the order of a bound, against every simple path listed.
 """
 import itertools
 import math
@@ -249,6 +250,53 @@ class Domains(unittest.TestCase):
         # a path: no node has more than 2 neighbours, nothing to compress
         path = Graph(4, [(0, 1), (1, 2), (2, 3)], False)
         self.assertEqual(traversal_b.compute(spec, path), [0.0])
+
+
+class ShortestSimplePaths(unittest.TestCase):
+    """The simple paths taken in the order of their bound give the lengths that listing every simple path gives."""
+
+    def test_as_every_path_listed(self):
+        from fractions import Fraction
+        rng = random.Random(5)
+        seen = negative = cycles = 0
+        for _ in range(600):
+            n = rng.randint(2, 7)
+            directed = rng.random() < 0.6
+            pairs = [(a, b) for a in range(n) for b in range(n) if (a != b if directed else a < b)]
+            arcs = []
+            for a, b in rng.sample(pairs, rng.randint(0, len(pairs))):
+                length = Fraction(rng.randint(-2 if directed else 0, 6), rng.choice((1, 2)))
+                arcs.append((a, b, length))
+                if not directed:
+                    arcs.append((b, a, length))
+            ordered = paths.shortest_first(n, arcs, 0, n - 1, 10)
+            if ordered is None:                       # a negative cycle reaches the target: no bound
+                self.assertIsNone(paths.relax(n, [(v, u, x) for u, v, x in arcs], [n - 1]))
+                cycles += 1
+                continue
+            self.assertEqual(ordered, paths.simple_paths(n, arcs, 0, n - 1)[:10])
+            seen += 1
+            negative += any(x < 0 for *_, x in arcs)
+        self.assertGreater(negative, 80)
+        self.assertGreater(cycles, 20)
+        self.assertGreater(seen, 300)
+
+    def test_one_negative_arc(self):
+        from fractions import Fraction
+        # 0 -> 1 -> 3 costs 2, 0 -> 2 -> 1 -> 3 costs 5 - 4 + 1 = 2 as well, 0 -> 2 -> 3 costs 9
+        arcs = [(0, 1, Fraction(1)), (1, 3, Fraction(1)), (0, 2, Fraction(5)), (2, 1, Fraction(-4)), (2, 3, Fraction(4))]
+        self.assertEqual(paths.shortest_first(4, arcs, 0, 3, 10), [2, 2, 9])
+
+    def test_too_many_beginnings_are_declined(self):
+        from fractions import Fraction
+        n = 9
+        arcs = [(a, b, Fraction(1)) for a in range(n) for b in range(n) if a != b]
+        limit, paths.ENUM_MAX_STEPS = paths.ENUM_MAX_STEPS, 5
+        try:
+            with self.assertRaises(unit.Declined):
+                paths.shortest_first(n, arcs, 0, n - 1, 10)
+        finally:
+            paths.ENUM_MAX_STEPS = limit
 
 
 if __name__ == "__main__":
