@@ -1,0 +1,84 @@
+[bipartite_color]
+computes = "Color every node so that the two ends of every edge have different colors, with at most two colors. Directions, weights and repeated edges do not matter. Asked only on networks that have such a coloring (no loop, no cycle of odd length). In each connected part the two colors can be swapped, and any such coloring is right."
+returns = "One number per node, in the order of the node numbers: its color, for example 0 or 1."
+
+[projection_count]
+computes = "A projection onto one side of the network. Weights, loops and repeated edges are dropped. The nodes projected are those of the first mode (type 0) on a network with two modes, and the even node numbers on any other. S(u) is the set of nodes that u has an edge to and P(v) the set of nodes that have an edge to v; on an undirected network both are the neighbors. For each projected node u, each other node v that is two steps away (u -> x -> v for some x) gives a row; v may be any node, projected or not, and may also be adjacent to u. The value is the number of nodes in both S(u) and P(v)."
+returns = "One row [u, v, value] per pair, in increasing order of u, then of v. On an undirected network a pair of two projected nodes is listed from both. No rows where there is no such pair."
+
+[projection_newman]
+computes = "A projection onto one side of the network. Weights, loops and repeated edges are dropped. The nodes projected are those of the first mode (type 0) on a network with two modes, and the even node numbers on any other. S(u) is the set of nodes that u has an edge to and P(v) the set of nodes that have an edge to v; on an undirected network both are the neighbors. For each projected node u, each other node v that is two steps away (u -> x -> v for some x) gives a row; v may be any node, projected or not, and may also be adjacent to u. The value is the sum of 1 / (|S(x)| - 1) over the nodes x in both S(u) and P(v), a node x with |S(x)| = 1 left out."
+returns = "One row [u, v, value] per pair, in increasing order of u, then of v. On an undirected network a pair of two projected nodes is listed from both. No rows where there is no such pair."
+
+[projection_jaccard]
+computes = "A projection onto one side of the network. Weights, loops and repeated edges are dropped. The nodes projected are those of the first mode (type 0) on a network with two modes, and the even node numbers on any other. S(u) is the set of nodes that u has an edge to and P(v) the set of nodes that have an edge to v; on an undirected network both are the neighbors. For each projected node u, each other node v that is two steps away (u -> x -> v for some x) gives a row; v may be any node, projected or not, and may also be adjacent to u. The value is the number of nodes in both S(u) and P(v) divided by the number of nodes in at least one of them."
+returns = "One row [u, v, value] per pair, in increasing order of u, then of v. On an undirected network a pair of two projected nodes is listed from both. No rows where there is no such pair."
+
+[projection_min]
+computes = "A projection onto one side of the network. Weights, loops and repeated edges are dropped. The nodes projected are those of the first mode (type 0) on a network with two modes, and the even node numbers on any other. S(u) is the set of nodes that u has an edge to and P(v) the set of nodes that have an edge to v; on an undirected network both are the neighbors. For each projected node u, each other node v that is two steps away (u -> x -> v for some x) gives a row; v may be any node, projected or not, and may also be adjacent to u. The value is the number of nodes in both S(u) and P(v) divided by the smaller of |S(u)| and |P(v)|."
+returns = "One row [u, v, value] per pair, in increasing order of u, then of v. On an undirected network a pair of two projected nodes is listed from both. No rows where there is no such pair."
+
+[latapy_clustering_dot]
+computes = "Bipartite clustering coefficient of each node (Latapy). Weights and repeated edges are dropped. The network is asked only where it has no loop and no odd cycle, directions aside. N(v) is the set of neighbors of v. For each node u other than v that shares a neighbor with v, take c(u, v) = the number of nodes in both N(u) and N(v) divided by the number of nodes in N(u) or N(v) or both. The value of v is the mean of c(u, v) over all such u."
+returns = "One number per node, in the order of the node numbers, for the nodes of both sides; nan for a node that shares a neighbor with no other node."
+
+[latapy_clustering_min]
+computes = "Bipartite clustering coefficient of each node (Latapy). Weights and repeated edges are dropped. The network is asked only where it has no loop and no odd cycle, directions aside. N(v) is the set of neighbors of v. For each node u other than v that shares a neighbor with v, take c(u, v) = the number of nodes in both N(u) and N(v) divided by the smaller of |N(u)| and |N(v)|. The value of v is the mean of c(u, v) over all such u."
+returns = "One number per node, in the order of the node numbers, for the nodes of both sides; nan for a node that shares a neighbor with no other node."
+
+[latapy_clustering_max]
+computes = "Bipartite clustering coefficient of each node (Latapy). Weights and repeated edges are dropped. The network is asked only where it has no loop and no odd cycle, directions aside. N(v) is the set of neighbors of v. For each node u other than v that shares a neighbor with v, take c(u, v) = the number of nodes in both N(u) and N(v) divided by the larger of |N(u)| and |N(v)|. The value of v is the mean of c(u, v) over all such u."
+returns = "One number per node, in the order of the node numbers, for the nodes of both sides; nan for a node that shares a neighbor with no other node."
+
+[butterflies]
+computes = "Weights, loops and repeated edges are dropped; the network is undirected. For each node, the number of cycles of four edges through it, each cycle counted once. The four nodes are different; edges between opposite nodes do not matter. The network need not be bipartite."
+returns = "One whole number per node, in the order of the node numbers."
+
+[robins_alexander]
+computes = "Weights, loops and repeated edges are dropped; the network is undirected. The Robins-Alexander clustering coefficient 4 C / L. C is the number of cycles of four edges, each counted once. L is the number of paths of three edges over four different nodes, a path and its reverse counted once. The network need not be bipartite."
+returns = "One number; nan where there is no path of three edges (0 / 0)."
+
+[node_redundancy]
+computes = "Weights, loops and repeated edges are dropped. On a directed network the neighbors of a node are the nodes it has an arc to, and only these. For a node v with k neighbors, the value is the share of the k (k - 1) / 2 pairs of its neighbors that have a common neighbor other than v."
+returns = "One number per node, in the order of the node numbers; NA (no value) for a node with fewer than two neighbors."
+
+[spectral_bipartivity]
+computes = "Weights, loops and repeated edges are dropped. A is the 0/1 matrix with a 1 in row u, column v for each edge from u to v; it is not symmetric on a directed network. exp(A) = I + A + A^2/2! + A^3/3! + ... and cosh(A) is the sum of the even powers alone, I + A^2/2! + A^4/4! + .... The value of node i is cosh(A)_ii / exp(A)_ii, and the value of the network is trace cosh(A) / trace exp(A)."
+returns = "n + 1 numbers: one per node in the order of the node numbers, then that of the network."
+
+[birank]
+computes = "Weights, loops and repeated edges are dropped; the network is undirected. The nodes are split into P and U: P holds the nodes of the first mode (type 0) on a network with two modes, and the even node numbers on any other; U holds the rest. Edges inside one side are dropped. d counts the edges left at a node. S is the matrix with a row per node u of U and a column per node p of P, S_up = 1 / sqrt(d_u d_p) where u and p are joined and 0 elsewhere. Start from the vector with 1 / |P| at every node of P and repeat p <- S^T S p to its limit, without damping and without a query vector. Then u = S p. The limit, on which the start matters when the network has several parts, is the projection of the start onto the eigenvectors of S^T S with the largest eigenvalue. Last, divide p by its sum and u by its sum."
+returns = "One number per node, in the order of the node numbers: the entry of p or of u. The entries of each side add up to 1, and a node without an edge to the other side has 0. nan for every node where no edge joins the two sides. Asked only where both sides have a node."
+
+[bipartite_modularity]
+computes = "Weights, loops and repeated edges are dropped; the network is undirected. Barber's modularity of a given partition: node v is in block floor(3 v / n), in whole numbers. The first mode is the nodes of type 0 on a network with two modes, and the even node numbers on any other. deg is the number of neighbors, whatever side they are on. m is the sum of deg over the first mode. For a block c, L_c is the number of edges with both ends in c, each once, k_c the sum of deg over its nodes of the first mode and d_c the sum of deg over its other nodes. The value is the sum over the blocks of L_c / m - k_c d_c / m^2. The same formula holds where edges lie inside a mode, although m is then not the number of edges."
+returns = "One number; nan where m is 0."
+
+[vertex_cover]
+computes = "The least number of nodes that touch every edge. Directions, weights and repeated edges do not matter. The network is asked only where it has no loop and no odd cycle, directions aside."
+returns = "One row [s, 1]: s the least number of nodes, and 1 to say that a set of s nodes covers every edge. [0, 1] without edges."
+
+[maximal_extendability]
+computes = "The largest k for which every matching of k edges (k edges no two of which share a node) lies in a perfect matching of the network described under input. A perfect matching covers every node. k = 0 says that some edge is in no perfect matching; where every matching can be extended, k is the number of edges of a perfect matching. Asked only where that network is connected and has a perfect matching."
+returns = "One whole number, k."
+input = "The bipartite double cover of the network, taken as simple (weights, loops and repeated edges dropped): 2 n nodes, node v becoming 2 v and 2 v + 1. Each edge a - b becomes the two edges 2 a - (2 b + 1) and 2 b - (2 a + 1). The even nodes are one side, the odd ones the other."
+
+[hopcroft_karp]
+computes = "The size of a maximum matching: the largest number of edges no two of which share a node. Directions, weights and repeated edges do not matter. The network is asked only where it has no loop and no odd cycle, directions aside."
+returns = "One row [s, 1]: s the number of edges, and 1 to say that they form a matching. [0, 1] without edges."
+
+[min_weight_full_matching]
+computes = "The least total cost of a matching that covers every node of the smaller side. The weights of the network are ignored and repeated edges count once: the edge between u and v with u < v costs (u + 2 v) mod 7 + 1. The network is asked only where it has no loop and no odd cycle, directions aside. The sides are the two modes on a network with two modes; otherwise the even and the odd node numbers where every edge joins the two, else, in each connected part, the nodes at an even distance from its lowest node against the rest. Where the sides are equally large, all nodes are covered. Asked only where such a matching exists."
+returns = "One row [c, 1]: c the total cost, and 1 to say that the matching covers the smaller side. [0, 1] without edges."
+
+[nx_hk_mates]
+computes = "A maximum matching: as many edges as possible no two of which share a node. Directions, weights and repeated edges do not matter. The network is asked only where it has no loop and no odd cycle, directions aside. Where there are several maximum matchings the choice is open and no answer is held to a value; a value is established only where there is one maximum matching, as on a path with an even number of nodes."
+returns = "One number per node, in the order of the node numbers: the node it is matched with, NA (no value) for an unmatched node."
+
+[nx_eppstein]
+computes = "A maximum matching: as many edges as possible no two of which share a node. Directions, weights and repeated edges do not matter. The network is asked only where it has no loop and no odd cycle, directions aside. Where there are several maximum matchings the choice is open and no answer is held to a value; a value is established only where there is one maximum matching, as on a path with an even number of nodes."
+returns = "One row [v, m] for every matched node v, m the node it is matched with, so each matched edge gives two rows; the order of the rows does not matter. The one row [-2, -2] where no node is matched."
+
+[nx_eppstein_size]
+computes = "The size of a maximum matching: the largest number of edges no two of which share a node. Directions, weights and repeated edges do not matter. The network is asked only where it has no loop and no odd cycle, directions aside."
+returns = "One row [s, 1]: s the number of edges, and 1 to say that they form a matching of edges of the network. [0, 1] without edges."
