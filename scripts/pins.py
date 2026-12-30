@@ -21,7 +21,9 @@ candidate in examples/ (tag, commit, sha256 of the pack, and the sized assets of
 - the published list of the small networks (data/fixtures.json) is not the tree's;
 - a listed network is in the pack as it is in the tree (the listing is stale: drop it);
 - the pinned commit is not in the history of HEAD. A branch may pin a commit of its own, which reaches main with
-  the branch if it is merged and not squashed or rebased; on main this alarm says when it did not.
+  the branch if it is merged and not squashed or rebased; on main this alarm says when it did not;
+- README.md says that the pinned pack is not published and its tag exists, or does not say so and the tag does not exist
+  (asked only in a clone that has the tags of the packs before it).
 
 A network joins the tree before any pack can hold it; the list is what keeps that interval visible. With `--lock` the list must be empty, and no file of harness/ may
 differ between the pinned commit and HEAD: what is judged is then exactly what is committed.
@@ -95,11 +97,25 @@ def history_problem(root: Path, commit: str) -> str | None:
         "(a branch that pins its own commit is merged, never squashed or rebased)" + (f": {r.stderr.strip()}" if r.stderr.strip() else ""))
 
 
+def published_problem(tags: set[str], tag: str, readme: str) -> str | None:
+    """Whether README.md says of the pinned pack's release what the tags of the clone show; None without tags of packs."""
+    if not any(re.fullmatch(FORMS["tag"], t) for t in tags):
+        return None
+    said = f"Pack {tag}, which the example candidate is pinned to, is not published" in " ".join(readme.split())
+    return None if said != (tag in tags) else (
+        f"README.md says that pack {tag} is not published, and its tag exists" if said else
+        f"README.md does not say that pack {tag} is not published, and no tag of it exists")
+
+
 def check(root: Path = ROOT, lock: bool = False) -> list[str]:
     main = read(root / "agreement" / "pin.toml")
     out = []
     if (root / ".git").exists() and (why := history_problem(root, str(main.get("commit")))):
         out.append(why)
+    if (root / ".git").exists() and (root / "README.md").exists():
+        tags = subprocess.run(["git", "-C", str(root), "tag"], capture_output=True, text=True).stdout.split()
+        if why := published_problem(set(tags), str(main.get("tag")), (root / "README.md").read_text()):
+            out.append(why)
     for k, form in FORMS.items():
         if not re.fullmatch(form, str(main.get(k, ""))):
             out.append(f"agreement/pin.toml: {k} {main.get(k)!r} is not of the form {form}")
@@ -227,6 +243,8 @@ def main(argv=None) -> int:
     if a.cmd == "move":
         for p in move(a.dir):
             print("wrote", p)
+        import prose_numbers            # the command of README.md that builds the pack names the pinned commit
+        print("\n".join(prose_numbers.write()))
         return 0
     bad = check(lock=a.lock)
     print("\n".join(bad), file=sys.stderr) if bad else None

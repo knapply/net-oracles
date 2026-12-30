@@ -1,4 +1,4 @@
-# Where every number of README.md comes from (scripts/prose_numbers.py says what a line holds).
+# Where every number of README.md, bench/README.md and runner/JUDGE_YOUR_LIBRARY.md comes from (scripts/prose_numbers.py says what a line holds).
 
 # The row of badges, as it stands in README.md: its numbers (the ORCID, the codes of the addresses) are no prose,
 # and a wrong one breaks an image or names another person.
@@ -154,6 +154,23 @@ file = "scripts/refpack.py"
 pattern = 'runner-TAG\.tar\.zst\s+from ([\d.]+) on'
 
 [[number]]
+says = "refpack.py build 2026.12.6 --commit {89da8a5a4c0d5dfdc96c9cdd18ea3d37d365d1a8} --out dist"
+file = "examples/candidate-networkx/pin.toml"
+pattern = '^commit = "([0-9a-f]{40})"'
+
+[[number]]
+says = "about {120,000} small files"
+record = "the 119,137 value files of the summary of harness/provenance/ and some hundred others, rounded"
+
+[[number]]
+says = "small files, {1} GB on"
+record = "du of harness/golden on 30 December 2026: 965 MB, of 542 MB in the files"
+
+[[number]]
+says = "with blocks of {4} KiB"
+record = "the block size of the disk on which that was measured"
+
+[[number]]
 says = "scripts/refpack.py build {2026.12.6} --commit"
 file = "examples/candidate-networkx/pin.toml"
 pattern = '^tag = "([\d.]+)"'
@@ -258,9 +275,23 @@ file = "runner/sized.py"
 pattern = '^FULL_MAX = (\d+)$'
 
 [[number]]
-says = "top values and {256} values at seeded positions"
+says = "top values, {256} values at seeded positions"
 file = "runner/sized.py"
 pattern = '^SAMPLE = (\d+)$'
+
+[[number]]
+says = "positions and {128} weighted sums"
+record = "the product of the two numbers after it"
+
+[[number]]
+says = "weighted sums, {2} over each"
+file = "runner/sized.py"
+pattern = '^PROJ_K = (\d+)'
+
+[[number]]
+says = "over each of {64} blocks of all values"
+file = "runner/sized.py"
+pattern = '^PROJ_BLOCKS = (\d+)'
 
 [[number]]
 says = "covers n + m up to {40,000})"
@@ -291,12 +322,12 @@ says = "-0.0 as {0}), so any change"
 record = "zero, which is one number with either sign"
 
 [[number]]
-says = "Of {1,924} of the 118,692 files the run"
+says = "Of {1,919} of the 119,137 files the run"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
 [[number]]
-says = "Of 1,924 of the {118,692} files the run"
+says = "Of 1,919 of the {119,137} files the run"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tvalue files$'
 
@@ -306,27 +337,27 @@ file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\twritten by a job that failed$'
 
 [[number]]
-says = "For {2,480} the last job"
+says = "For {2,101} the last job"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tcomputed again last by a job that failed$'
 
 [[number]]
-says = "{2,429} of them were written by a job that succeeded"
+says = "{2,059} of them were written by a job that succeeded"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, written by a job that succeeded$'
 
 [[number]]
-says = "and the other {51} are among"
+says = "and the other {42} are among"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
 
 [[number]]
-says = "are among the {1,924}, so that"
+says = "are among the {1,919}, so that"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
 [[number]]
-says = "so that for these {51} only"
+says = "so that for these {42} only"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
 
@@ -336,7 +367,7 @@ file = ".github/workflows/oracles.yml"
 pattern = 'name: oracles-\$\{\{ matrix.group \}\}\n +path: out/\n +retention-days: (\d+)$'
 
 [[number]]
-says = "and all {8,857} were computed again"
+says = "and {8,857} of these were computed again"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again by a job that succeeded$'
 
@@ -394,3 +425,541 @@ pattern = '^# \d+ of \d+ cells asked:.* (\d+) one_sided\b'
 says = "{1} is held to a property alone"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) property\b'
+
+# bench/README.md
+
+[[passage]]
+page = "bench/README.md"
+starts = "- Directed graphs: `dgnm<S>`"
+numbers = "8 2 8 22 0 600"
+record = "the sizes the names stand for (bench/graphs.py makes them), the tools' own 0, and the size limit of sna's census, triad_census_max_nodes of bench/measures.yaml"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- `triad_census` (directed graphs only)"
+numbers = "16 003"
+record = "the sixteen kinds of triad of Holland and Leinhardt, of which 003 is the empty one"
+
+[[number]]
+page = "bench/README.md"
+says = "(more than {0.25} cores of other work"
+file = "bench/rounds.py"
+pattern = '^LOAD_LIMIT = ([\d.]+)'
+
+[[number]]
+page = "bench/README.md"
+says = "lists the {16} seeded search sources"
+file = "bench/common.py"
+pattern = '^def pick_sources\(edges, n, seed, k=(\d+)'
+
+[[number]]
+page = "bench/README.md"
+says = "`--load-limit` cores ({0.25}); otherwise"
+file = "bench/rounds.py"
+pattern = '^LOAD_LIMIT = ([\d.]+)'
+
+[[number]]
+page = "bench/README.md"
+says = "refuses the graph (exit code {3})"
+file = "bench/rounds.py"
+pattern = 'exit code (\d)\b'
+
+[[number]]
+page = "bench/README.md"
+says = "at most {3} ms or 5% of a request"
+file = "bench/verdict.py"
+pattern = '^CLOCK_ABS = ([\d.]+)'
+times = 1000
+
+[[number]]
+page = "bench/README.md"
+says = "at most 3 ms or {5}% of a request"
+file = "bench/verdict.py"
+pattern = '^CLOCK_REL = ([\d.]+)'
+times = 100
+
+[[number]]
+page = "bench/README.md"
+says = "never more than {10}% of a short one"
+file = "bench/verdict.py"
+pattern = '^CLOCK_SHORT = ([\d.]+)'
+times = 100
+
+[[number]]
+page = "bench/README.md"
+says = "of fewer than {10,000} calls"
+file = "bench/verdict.py"
+pattern = '^BATCH_MAX = (\d+)'
+
+[[number]]
+page = "bench/README.md"
+says = "with {95}% bootstrap intervals"
+record = "the level of the interval, fixed in bench/verdict.py by its two percentiles"
+
+[[number]]
+page = "bench/README.md"
+says = "the largest of {10}%, the median"
+file = "bench/verdict.py"
+pattern = '^BAND = ([\d.]+)'
+times = 100
+
+[[number]]
+page = "bench/README.md"
+says = "and the {95}th percentile of how far"
+file = "bench/verdict.py"
+pattern = 'ceil\(([\d.]+) \* len\(dev\)\)'
+times = 100
+
+[[number]]
+page = "bench/README.md"
+says = "the A/A ratios are from {1} (the largest"
+record = "the ratio of a tool to itself"
+
+[[number]]
+page = "bench/README.md"
+says = "with fewer than {20} pairs)"
+file = "bench/verdict.py"
+pattern = 'if len\(dev\) < (\d+) else'
+
+[[number]]
+page = "bench/README.md"
+says = "A/A intervals hold {1} and how"
+record = "the ratio of a tool to itself"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- `selftest.py` runs the plants"
+numbers = "15 5 96 96"
+record = "what the plants of bench/plants/ do, each written in its own file"
+
+[[number]]
+page = "bench/README.md"
+says = "`example_candidate/` (protocol {1} on its own"
+file = "bench/example_candidate/candidate.toml"
+pattern = '^protocol = (\d)'
+
+[[number]]
+page = "bench/README.md"
+says = "`threads(requested)` ({0} means every CPU"
+record = "the number that stands for all, bench/PROTOCOL.md"
+
+[[number]]
+page = "bench/README.md"
+says = "(damping {0.85}, tolerance"
+file = "bench/measures.yaml"
+pattern = 'what: PageRank, damping ([\d.]+),'
+
+[[number]]
+page = "bench/README.md"
+says = "at most {100} iterations; BFS"
+file = "bench/measures.yaml"
+pattern = 'what: PageRank, .* at most (\d+) iterations'
+
+[[number]]
+page = "bench/README.md"
+says = "average degree {6}) with an edges"
+file = "bench/graphs.yaml"
+pattern = 'family: gnm, .*degree: (\d+), model: ladder'
+
+[[number]]
+page = "bench/README.md"
+says = "gwesp({0.25}) model"
+file = "bench/graphs.yaml"
+pattern = '^  # Size ladder .* gwesp\(([\d.]+)\)'
+
+[[passage]]
+page = "bench/README.md"
+starts = "A measure has ratios when"
+numbers = "52308335562 50"
+record = "the run whose records are published, and the least CPU time of a request that is kept, bench/PROTOCOL.md"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- sna's closeness: it is 0"
+numbers = "0"
+record = "the value sna gives such a node"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- Triangles on graphs that have none"
+numbers = "0"
+record = "the number of triangles of a network without one"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- gapbs on small graphs"
+numbers = "10 0.2"
+record = "the steps of the timer as its own program declares them, and the shortest call that bench/verdict.py compares under them"
+
+[[passage]]
+page = "bench/README.md"
+starts = "## GitHub-hosted limits"
+numbers = "2026"
+record = "the month in which the notes below were taken"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- `ubuntu-latest` was Ubuntu"
+numbers = "26.04 4 15.7 88 14 7763"
+record = "noted from the runs it names or from the hosted machines in December 2026, and no fact of the tree"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- Job times with 7 rounds"
+numbers = "7 47657431804 47660415391 9 13 19 31 22 27 8 10 12 15 5 3 26 31 6 1.3 60 300"
+record = "noted from the runs it names or from the hosted machines in December 2026, and no fact of the tree"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- Since 22 December 2026"
+numbers = "22 2026 50 50 4 20 50986781834"
+record = "noted from the runs it names or from the hosted machines in December 2026, and no fact of the tree"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- Run 51388136035"
+numbers = "51388136035 23 2026 9 10 41 43 103 113 68 72 45 59 25 26 340 40 2.2 5 45 4 9 8 60"
+record = "noted from the runs it names or from the hosted machines in December 2026, and no fact of the tree"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- Run 51677195660"
+numbers = "51677195660 24 2026 13 46"
+record = "noted from the runs it names or from the hosted machines in December 2026, and no fact of the tree"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- Run 52308335562"
+numbers = "52308335562 28 2026 16 21 49 57 134 142 81 88 77 89 27 32 340 3 20 2 38"
+record = "noted from the runs it names or from the hosted machines in December 2026, and no fact of the tree"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- The converter of the GAP suite"
+numbers = "24 2026 3,866 3,867 52308335562 16,383 16,384"
+record = "noted from the runs it names or from the hosted machines in December 2026, and no fact of the tree"
+
+[[passage]]
+page = "bench/README.md"
+starts = "- Free accounts run at most"
+numbers = "20 15 14"
+record = "noted from the runs it names or from the hosted machines in December 2026, and no fact of the tree"
+
+[[passage]]
+page = "bench/README.md"
+starts = "    python3 bench/rounds.py --group g12"
+numbers = "7"
+record = "an example of the option, seven rounds"
+
+# runner/JUDGE_YOUR_LIBRARY.md
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "gives it {41} graphs"
+file = "data/fixtures.json"
+count = '"tier": "small"'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "Python {3.12} or later"
+file = ".github/workflows/runner.yml"
+pattern = 'python-version: "([\d.]+)"'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "a list with {0} or 1 for each node"
+record = "the two marks of the two modes"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "a list with 0 or {1} for each node"
+record = "the two marks of the two modes"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "that the run makes ({9} to 12 nodes"
+file = "runner/fresh.py"
+pattern = '^NODES = \((\d+), \d+\)'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "that the run makes (9 to {12} nodes"
+file = "runner/fresh.py"
+pattern = '^NODES = \(\d+, (\d+)\)'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "The references of more than {1,000} values"
+file = "runner/sized.py"
+pattern = '^FULL_MAX = (\d+)$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "kept as summaries: {256} of the values"
+file = "runner/sized.py"
+pattern = '^SAMPLE = (\d+)$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "and {128} weighted sums"
+record = "two sums (PROJ_K) over each of 64 blocks (PROJ_BLOCKS), runner/sized.py"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "not among the {256} can"
+file = "runner/sized.py"
+pattern = '^SAMPLE = (\d+)$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "on {5,000} nodes with values"
+file = "runner/sized.py"
+pattern = 'one at a time \(n = ([\d,]*\d)\)'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "such value passed {200} times of"
+file = "runner/tests/test_sized.py"
+pattern = '\[len\(rest\)\] \+ \[passed\(e\) for e in \(1e-8, 1e-7, 1e-6, 1e-5\)\], \[\d+, (\d+), \d+, \d+, 0\]'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "passed 200 times of {200}, one"
+file = "runner/tests/test_sized.py"
+pattern = '\[len\(rest\)\] \+ \[passed\(e\) for e in \(1e-8, 1e-7, 1e-6, 1e-5\)\], \[(\d+), \d+, \d+, \d+, 0\]'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "one of 1e-7 {126} times"
+file = "runner/tests/test_sized.py"
+pattern = '\[len\(rest\)\] \+ \[passed\(e\) for e in \(1e-8, 1e-7, 1e-6, 1e-5\)\], \[\d+, \d+, (\d+), \d+, 0\]'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "one of 1e-6 {3} times"
+file = "runner/tests/test_sized.py"
+pattern = '\[len\(rest\)\] \+ \[passed\(e\) for e in \(1e-8, 1e-7, 1e-6, 1e-5\)\], \[\d+, \d+, \d+, (\d+), 0\]'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "at most {1} in 10,000 runs"
+record = "the numerator of the chance 1e-4, runner/sized.py"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "at most 1 in {10,000} runs of 10,000 such"
+record = "the chance 1e-4 that the bound of runner/sized.py leaves"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "runs of {10,000} such rows"
+file = "runner/sized.py"
+pattern = 'and 1e-4 for a run of ([\d,]+) rows'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "A check has {180} seconds"
+file = "runner/guarded.py"
+pattern = '^CPU_SECONDS = (\d+)'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "processor time, {30} minutes by the clock"
+record = "WALL_SECONDS of runner/guarded.py, 1800, in minutes"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "by the clock and {4} GB of memory"
+file = "runner/guarded.py"
+pattern = '^EXTRA_BYTES = (\d+) << 30'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "the check holds every {50} ms"
+file = "runner/guarded.py"
+pattern = '^POLL_SECONDS = ([\d.]+)'
+times = 1000
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "fails with exit code {2}, and the line"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, (\d), 3$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "All equal {2} times gephi"
+record = "the factor by which the printed library is off: it counts each pair from both ends"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "exit code {0}. Its rows"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = (\d), 1, 2, 3$'
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "loops or parallel edges, are `own_unlisted`"
+numbers = "2"
+record = "the factor by which the printed library is off: it counts each pair from both ends"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "| {0} | the run passes"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = (\d), 1, 2, 3$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "| {1} | a row or a check failed"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, (\d), 2, 3$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "| {2} | the run could not be made"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, (\d), 3$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "| {3} | with `--gate` only"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, (\d)$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "Nothing but {0} is a pass"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = (\d), 1, 2, 3$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "the code stays {0} in the last case"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = (\d), 1, 2, 3$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "is refused (exit code {3}), not timed"
+file = "bench/rounds.py"
+pattern = 'exit code (\d)\b'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "are counted from {0}, an edge's"
+record = "the number of the first node and of the first edge"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "| `pl_layout_valid`"
+numbers = "0 4 0 2"
+record = "the form of the object as runner/objects.py checks it; a test runs the answer printed"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "| `pl_kuratowski_valid`"
+numbers = "3 5"
+record = "the form of the object as runner/objects.py checks it; a test runs the answer printed"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "| `pl_outerplanar_valid`"
+numbers = "3"
+record = "the form of the object as runner/objects.py checks it; a test runs the answer printed"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "| `gb_spanner_ok`"
+numbers = "3"
+record = "the form of the object as runner/objects.py checks it; a test runs the answer printed"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "| `ap_nx_random_valid`"
+numbers = "200"
+record = "the form of the object as runner/objects.py checks it; a test runs the answer printed"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "packs up to {2026.12.5} are in an older"
+file = "runner/cells.py"
+pattern = 'the packs up to ([\d.]+\d)\)'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "takes about {1} GB, most of it"
+record = "du of harness/golden on 30 December 2026: 965 MB on blocks of 4 KiB"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "planted outcome {13} of 13"
+record = "the number of CANARIES of runner/verify.py, counted by a test"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "planted outcome 13 of {13}"
+record = "the number of CANARIES of runner/verify.py, counted by a test"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "the gate passes on {0} alone"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = (\d), 1, 2, 3$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "one per node {0} .. n - 1, for a partition"
+record = "the number of the first node"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "0 .. n - {1}, for a partition"
+record = "the last node, one less than their number"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "numbers of {8} bytes, little-endian IEEE"
+file = "runner/run.py"
+pattern = 'its (\d+)-byte doubles, as held'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "An answer has {600} seconds"
+file = "runner/config.toml"
+pattern = '^wall_s = (\d+)\.0 +# hard wall'
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "- `degree_digest`: the degrees"
+numbers = "4 2"
+record = "the bytes that runner/graphio.py hashes; a test holds the digests printed below"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "  first node, second node and weight"
+numbers = "4"
+record = "the bytes that runner/graphio.py hashes; a test holds the digests printed below"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "  the weight as an 8-byte"
+numbers = "8 0"
+record = "the bytes that runner/graphio.py hashes; a test holds the digests printed below"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "For the undirected graph of the three nodes"
+numbers = "0 1 2 0"
+record = "the example whose digests stand below, held by a test"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "| `loaded_n`, `loaded_m` |"
+numbers = "3 1"
+record = "the example whose digests stand below, held by a test"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "with Node.js {18} or later"
+record = "the oldest version whose modules the printed adapter imports; tested with the one of the test machine alone"

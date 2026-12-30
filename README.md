@@ -59,10 +59,11 @@ by_family = [m["id"] for m in measures if concepts[m["concept"]]["family"] == "C
 
 ## Run the oracles
 
-`harness/` holds everything needed to reproduce the reference values: the
+`harness/` holds what the reference values are computed with, but for the tools
+themselves, which are installed from locks ("If an index drops a package", below): the
 test graphs (`fixtures/`, `fixtures-extra/`, `derived/`), one manifest per
 measure area (`manifest/`, each entry naming its parameters, the inputs it
-applies to and the tools that compute it), the oracle scripts (`oracles/`,
+applies to and the tools that compute it; the format is in `harness/README.md`), the oracle scripts (`oracles/`,
 Python and R, each tool treated as a black box), the reference outputs they
 produced (`golden/<tool>/`, plus `golden-sized/` for the larger graphs), the
 sized tier's generators and driver (`sizes/`), the tool locks
@@ -70,7 +71,7 @@ sized tier's generators and driver (`sizes/`), the tool locks
 edited: a new measure starts here with its manifest entry and oracle, its
 reference outputs come from a hosted run, and the next pack publishes them.
 
-Every tool is installed from a lock: `tools/locks/main.txt` (the main
+Every tool is installed from a lock (the Ubuntu packages that the R job adds are the exception, below): `tools/locks/main.txt` (the main
 Python interpreter), `oracles/envs/NAME.txt` (one isolated environment per
 tool), `tools/locks/graph-tool.conda.lock` (an explicit conda lock), and
 `tools/locks/r.txt` with `r-packages.txt` (R, every R package and all they
@@ -168,12 +169,12 @@ python3 scripts/provenance.py where networkx/karate/betweenness
 
 Two exceptions, counted in `harness/provenance/summary.tsv`:
 
-- Of 1,924 of the 118,692 files the run that wrote the bytes is not known: they are older than these records
+- Of 1,919 of the 119,137 files the run that wrote the bytes is not known: they are older than these records
   (`made` is `-`). A recorded run has computed each of them again and found the same value within the tolerance of a rerun.
 - Some jobs named here failed. A job runs many scripts, goes on after one that fails, and the
   update takes what the others wrote; a sized job also fails when one of its values moved. 8,857 files were written in
-  such a job, and all 8,857 were computed again by a job that succeeded. For 2,480 the last job to compute them again failed:
-  2,429 of them were written by a job that succeeded, and the other 51 are among the 1,924, so that for these 51
+  such a job, and 8,857 of these were computed again by a job that succeeded. For 2,101 the last job to compute them again failed:
+  2,059 of them were written by a job that succeeded, and the other 42 are among the 1,919, so that for these 42
   only their own script is known to have ended well. The check refuses a value of a failed job where neither holds.
 
 The artifacts of a run, with the files as its jobs wrote them, are kept for 14 days, and GitHub drops the log some time
@@ -189,9 +190,8 @@ then names a run, and rerunning the script is what shows the difference.
 
 ### If an index drops a package
 
-Every install is held to a sha256 (R's to be filled in by the next update run), so a file that an index
-withdraws or replaces stops a rebuild with an error; it never gives another value quietly. But it does
-stop it: this repository keeps copies of the source networks (the release `sized-sources`) and of its
+Every install from a lock is held to a sha256, so a file that an index withdraws or replaces stops a rebuild
+with an error. But it does stop it: this repository keeps copies of the source networks (the release `sized-sources`) and of its
 own values and scripts (the packs), not of the tools. Who meets such an error in two years can look for
 the same file elsewhere, and its sha256 in the lock proves it is the same; can move that one lock to the
 nearest version still served and rerun the scripts it touches, which gives a comparison across versions
@@ -234,15 +234,25 @@ example from the extracted runner asset and publishes the release.
 
 ```sh
 pip install --require-hashes -r packs/requirements.txt
-python3 scripts/refpack.py build 2026.12.6 --commit 20b7ae94690e96cd9afddb73a3d583256459abf1 --out dist
+python3 scripts/refpack.py build 2026.12.6 --commit 89da8a5a4c0d5dfdc96c9cdd18ea3d37d365d1a8 --out dist
 python3 scripts/refpack.py verify dist/refpack-2026.12.6.tar.zst
 ```
 
-Pack 2026.12.6, which the example candidate is pinned to, is not published as
-a release yet: the command above builds it from its commit (many minutes on
-one core). The published packs up to 2026.12.5 are in reference format 1, and
-this runner refuses them. No pack is needed to judge a candidate outside the
-gate: without `--pack`, `verify` judges by the `harness/` of the checkout.
+Pack 2026.12.6, which the example candidate is pinned to, is not published:
+there is no release of that tag to download. Until there is, two ways are open.
+
+- Without a pack: `python3 -m runner verify --candidate DIR` judges by the
+  `harness/` of the checkout, with the packages of `runner/requirements.txt`
+  installed. That is no gate.
+- With a pack built here: the command above builds it from the commit that
+  `examples/candidate-networkx/pin.toml` names (many minutes on one core, and
+  the checkout must hold that commit: a shallow clone does not). The gate
+  refuses an archive whose sha256 is not the one in that file.
+
+The published packs up to 2026.12.5 are in reference format 1, and this runner
+refuses them. A run with `--pack` unpacks the whole archive into `pack/` of its
+output directory, whatever the candidate implements: about 120,000 small files, 1 GB on a
+disk with blocks of 4 KiB. It can be deleted after the run.
 
 What waits for the next corpus release, entry by entry: `packs/NEXT_CORPUS.md`.
 
@@ -273,9 +283,11 @@ complete example. Python 3.12 or later; dependencies in `runner/requirements.txt
 python3 -m runner selftest                                   # every planted fault at its exact outcome
 python3 -m runner known --candidate examples/candidate-networkx --base BASE
 python3 -m runner verify --candidate examples/candidate-networkx --gate --build example-1 \
-    --base BASE --pack dist/refpack-2026.12.6.tar.zst --pack-sha256 <sha256> \
+    --base BASE --pack dist/refpack-2026.12.6.tar.zst \
     --sized dist/sized-mid-2026.12.6.tar.zst --out EMPTY_DIR
-python3 scripts/refpack.py sized TAG --tier mid --commit SHA  # a sized asset, rebuilt from its commit
+python3 scripts/refpack.py sized TAG --tier mid --commit SHA --sources SOURCES
+                                                              # a sized asset, rebuilt from its commit; SOURCES holds
+                                                              # the files of the release sized-sources
 python3 -m runner verify --candidate DIR --pin                # write expect/pins.tsv after looking at drift
 python3 -m runner verify --candidate DIR --pack PACK --pack-sha256 SHA --sized ASSET --write-expect
                                                               # write expect/rows.toml: the pinned pack's plan
@@ -284,8 +296,8 @@ python3 -m runner verify --candidate DIR --pack PACK --pack-sha256 SHA --tree-pl
 python3 -m runner verify --candidate DIR --mutate [all|one]   # what the judge cannot see
 ```
 
-Gate mode reads references only from a pack checked against its sha256 and
-judges them from memory, refuses filters, `--pin`, `--write-expect` and a
+Gate mode reads references only from a pack checked against its sha256 (the one of `pin.toml`), holds
+in memory what it judges by from before the candidate starts, refuses filters, `--pin`, `--write-expect` and a
 non-empty `--out`, plants thirteen canaries (each must come out at the exact
 outcome it was planted for: values at twice and at half their row's
 tolerance, a dropped value, a load report that loses a node, an edge or its
@@ -414,8 +426,8 @@ where the admission rule of limits.yaml admits the (entry, oracle) pair at the
 fixture's size (a golden recorded for a pair it does not admit is refused and
 listed). A golden of at most 1,000 values is compared in full; a longer one is
 a summary (length, counts of NaN and infinities, sum, extremes, order
-statistics, top values, 256 values at seeded positions and 128 weighted sums of
-all values, within the row's tolerance; the sha256 of the canonical text where
+statistics, top values, 256 values at seeded positions and 128 weighted sums, 2 over each of 64
+blocks of all values, within the row's tolerance; the sha256 of the canonical text where
 the values are whole numbers). A row held by the numbers and not by the sha256 is
 `match_summary`, counted apart from `match`: it says how large an error of one value can pass (several
 made to cancel in the weighted sums pass with far larger ones). No definition runs at
@@ -482,7 +494,7 @@ Cite the individual tools and papers with the keys in `data/references.bib`.
 
 ## Analytics
 
-Page views on the website are counted with GoatCounter, which sets no cookies.
+Page views on the website are counted with GoatCounter.
 
 ## License
 
