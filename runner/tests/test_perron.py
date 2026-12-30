@@ -179,7 +179,8 @@ class Judged(unittest.TestCase):
         for entry, rule in proven.PROVEN.items():
             self.assertIs(proven.AGAIN[entry], rule)
             self.assertIsNot(again.AGAIN.get(entry), rule)
-        self.assertEqual(set(proven.PROVEN) - set(again.AGAIN), {"walks_ppr_push_weighted"})         # it has no older rule
+        self.assertEqual(set(proven.PROVEN) - set(again.AGAIN), {"walks_ppr_push_weighted", "cx_kemeny_weighted", "bonacich_weighted",
+                                                                 "bonacich_weighted_negative", "bonacich_weighted_rescale"})         # they have no older rule
         g = cycle(LONG)
         self.assertIn("no eigenvector", again.AGAIN["eigenvector_weighted"](g, due(LONG)))      # what the old one says of a right vector
         self.assertEqual(proven.AGAIN["eigenvector_weighted"](g, due(LONG)), "")
