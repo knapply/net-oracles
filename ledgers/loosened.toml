@@ -6008,16 +6008,16 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = ""
+lets_pass = "fewer"
+why = "Eight rules were added. Kemeny's constant and Bonacich's power with weights (four entries) are worked out a second time from the network, where nothing judged the definition; they agree with the committed values and with those of a night, 208 networks for Bonacich's. The likelihood filter adds the tail of the binomial up until its terms are below 1e-20 of the sum, so that dense networks are judged too, and the greedy division is followed on up to 6 million nodes times ties in place of 4 million. What they decide passed unjudged before."
 items = [
   "runner/proven.py: PROVEN: does 3a1e4c6d42c3 -> 8fb3864d9a77",
-  "runner/proven.py: communicability_betweenness(): does 205e04f770e7 -> 88ee99b9c98c",
 ]
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: Eight conditions were added, each for lines that name what it asks. one_arc: for sna's load, which ends R on a single arc. one_ring: for the exact compactness and Voronoi search on a directed ring. arcs_in_tell_more and over_1500_isolates: for nauty's search, in place of a line that let it be silent on every network of 88 nodes and more. attenuated_walks_grow: for graph-tool's Katz scores, refused where they are finite (F488). pair_sums_below_0: for signnet's index on two nodes, in place of a condition that also held where it answers. cliques_of_120_million_members: for the lists of maximal cliques that fill the memory limit, counted here without listing them. isolates_change_parity: for graph-tool's search for a mapping that cannot exist, on networks where nodes without an edge can be tried in a thousand million ways or more.)"
+lets_pass = "more"
+why = "Nine conditions were added, each for lines that name what it asks. one_arc: for sna's load, which ends R on a single arc. one_ring: for the exact compactness and Voronoi search on a directed ring. arcs_in_tell_more and over_1500_isolates: for nauty's search, in place of a line that let it be silent on every network of 88 nodes and more. attenuated_walks_grow: for graph-tool's Katz scores, refused where they are finite (F488). pair_sums_below_0: for signnet's index on two nodes, in place of a condition that also held where it answers. cliques_of_120_million_members: for the lists of maximal cliques that fill the memory limit, counted here without listing them. isolates_change_parity: for graph-tool's search for a mapping that cannot exist, where nodes without an edge can be tried in a thousand million ways or more. strong_part_of_600_arcs: for the exact search for a feedback set, in place of every network of 735 ties, one without a cycle among them."
 items = [
   "fuzz/conditions.py: CONDITIONS: does a4308d7cc1d6 -> b48400059841",
 ]
