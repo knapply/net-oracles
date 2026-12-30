@@ -98,7 +98,6 @@ row	real_small_activsg200	small_world_omega
 row	real_small_activsg200	small_world_sigma
 row	real_small_activsg200	spinglass_quality
 row	real_small_activsg200	st_kl
-row	real_small_activsg200	steiner_mehlhorn
 row	real_small_activsg200	walktrap_merges
 row	real_small_bea_use71	diameter_weighted
 row	real_small_bea_use71	diameter_weighted_strength
@@ -307,7 +306,6 @@ row	real_small_senate_month	rich_club_normalized
 row	real_small_senate_month	rst_edge_freq_nx
 row	real_small_senate_month	small_world_omega
 row	real_small_senate_month	small_world_sigma
-row	real_small_senate_month	spinglass_energy_simple
 row	real_small_senate_month	spinglass_quality
 row	real_small_senate_month	st_kl
 row	real_small_senate_month	temporal_closeness_max_wait
@@ -392,32 +390,22 @@ row	real_small_state_migration	cut_measures_overlap
 # diversity of senate_month's negative weights has no value.
 scope	entry	infomap_codelength
 entry	-	infomap_codelength
-scope	entry	spinglass_energy
-entry	-	spinglass_energy
-scope	entry	spinglass_energy_simple
-entry	-	spinglass_energy_simple
 row	complete5_dir	infomap_codelength
 row	complete6	infomap_codelength
 row	cycle7_dir	infomap_codelength
 row	davis_twomode	infomap_codelength
-row	davis_twomode	spinglass_energy_simple
 row	empty	infomap_codelength
 row	florentine	infomap_codelength
 row	gnp_dir_dense	infomap_codelength
 row	gnp_und_dense	infomap_codelength
 row	karate	infomap_codelength
 row	kite	infomap_codelength
-row	kite	spinglass_energy
-row	kite	spinglass_energy_simple
 row	les_miserables	infomap_codelength
 row	multi_loops_dir	infomap_codelength
 row	pair	infomap_codelength
 row	path10	infomap_codelength
 row	real_weights_dir	infomap_codelength
-row	single_node	spinglass_energy
-row	single_node	spinglass_energy_simple
 row	southern_women	infomap_codelength
-row	southern_women	spinglass_energy_simple
 row	star8	infomap_codelength
 row	two_triangles_isolate	infomap_codelength
 row	twomode_random	infomap_codelength
@@ -1737,8 +1725,6 @@ row	real_small_glottolog_chibchan	nxo_prominent_group_members
 row	real_small_glottolog_chibchan	nxo_prominent_value
 row	real_small_go_slim	clapprox_all
 row	real_small_go_slim	efficiency
-row	real_small_go_slim	lp_jaccard_all
-row	real_small_go_slim	lp_jaccard_non_edges
 row	real_small_go_slim	network_autocorrelation_covariance
 row	real_small_go_slim	network_autocorrelation_geary
 row	real_small_go_slim	network_autocorrelation_moran
@@ -1870,20 +1856,15 @@ row	cut_node_multi	gt_match_greedy
 row	cut_node_multi	gt_plfit_alpha_continuous_small
 row	cut_node_multi	gt_plfit_alpha_small
 row	cut_node_multi	gt_plfit_loglik_small
-row	cut_node_multi	gt_tsp_christofides_tour
 row	cut_node_multi	gt_tsp_nn_tour
 row	cut_node_multi	infomap_codelength
 row	cut_node_multi	krackhardt_dimensions
 row	cut_node_multi	layout_stress_value
 row	cut_node_multi	layout_stress_value_weighted
-row	cut_node_multi	leiden_cpm
 row	cut_node_multi	leiden_cpm_quality
-row	cut_node_multi	leiden_modularity
-row	cut_node_multi	leiden_modularity_weighted
 row	cut_node_multi	map_equation
 row	cut_node_multi	map_equation_weighted
 row	cut_node_multi	matching_check_maximal
-row	cut_node_multi	max_weight_clique_nodes
 row	cut_node_multi	mixing_attribute
 row	cut_node_multi	mixing_attribute_subset
 row	cut_node_multi	mixing_degree
@@ -1918,7 +1899,6 @@ row	cut_node_multi	rem_shared_in_product
 row	cut_node_multi	rem_shared_out_product
 row	cut_node_multi	rem_transitive_product
 row	cut_node_multi	rem_transitive_product_decay
-row	cut_node_multi	rich_club_normalized
 row	cut_node_multi	rst_edge_freq_nx
 row	cut_node_multi	rst_edge_freq_nx_weighted
 row	cut_node_multi	rst_pair_freq_nx
@@ -1934,8 +1914,6 @@ row	cut_node_multi	spatial_group_geometry_ll3_surface
 row	cut_node_multi	spatial_knn_ll2_chord
 row	cut_node_multi	spatial_knn_ll3_chord
 row	cut_node_multi	spatial_knn_ll3_surface
-row	cut_node_multi	spinglass_energy
-row	cut_node_multi	spinglass_energy_simple
 row	cut_node_multi	spinglass_quality
 row	cut_node_multi	st_cds
 row	cut_node_multi	st_counterexample
@@ -2136,11 +2114,8 @@ row	two_cliques	gt_tsp_nn_tour
 row	two_cliques	infomap_codelength
 row	two_cliques	krackhardt_dimensions
 row	two_cliques	layout_stress_value
-row	two_cliques	leiden_cpm
 row	two_cliques	leiden_cpm_quality
-row	two_cliques	leiden_modularity
 row	two_cliques	matching_check_maximal
-row	two_cliques	max_weight_clique_nodes
 row	two_cliques	network_autocorrelation_covariance
 row	two_cliques	network_autocorrelation_geary
 row	two_cliques	network_autocorrelation_moran
@@ -2187,13 +2162,10 @@ row	two_cliques	spatial_within_ll2_chord
 row	two_cliques	spatial_within_ll3_chord
 row	two_cliques	spatial_within_ll3_surface
 row	two_cliques	spatial_within_ll3_surface_tie
-row	two_cliques	spinglass_energy
-row	two_cliques	spinglass_energy_simple
 row	two_cliques	spinglass_quality
 row	two_cliques	st_cds
 row	two_cliques	st_counterexample
 row	two_cliques	st_fill
-row	two_cliques	steiner_mehlhorn
 row	two_cliques	swap_connected
 row	two_cliques	temporal_fastest
 row	two_cliques	temporal_fastest_in
@@ -2306,12 +2278,8 @@ row	twomode_split	information_centrality_weighted
 row	twomode_split	krackhardt_dimensions
 row	twomode_split	layout_stress_value
 row	twomode_split	layout_stress_value_weighted
-row	twomode_split	leiden_cpm
 row	twomode_split	leiden_cpm_quality
-row	twomode_split	leiden_modularity
-row	twomode_split	leiden_modularity_weighted
 row	twomode_split	matching_check_maximal
-row	twomode_split	max_weight_clique_nodes
 row	twomode_split	mixing_expansion_weighted
 row	twomode_split	nxp_eigenvector_weighted_capped
 row	twomode_split	nxs_contracted_loops_order
@@ -2452,7 +2420,6 @@ row	real_small_glottolog_chibchan	projection_min
 row	real_small_glottolog_chibchan	projection_newman
 row	real_small_glottolog_chibchan	st_regular
 row	real_small_go_slim	cut_measures
-row	real_small_go_slim	cyc_girth
 row	real_small_go_slim	gm_fiedler_value
 row	real_small_go_slim	node_redundancy
 row	real_small_go_slim	projection_count
@@ -2492,3 +2459,32 @@ row	repeated_arc_dir	projection_jaccard
 row	repeated_arc_dir	projection_min
 row	repeated_arc_dir	projection_newman
 row	repeated_arc_dir	st_regular
+# Added with the references of the networks that had been left out (batch3): rows that had no value from any side before, so none
+# lost a source. ergm_* and lr_qap*_exact: the definition now answers on every network where the fit exists, and ergm was run on the
+# selection its block names; lm.fit and glm.fit under every relabeling are steps of the definition. paths_k_shortest_weighted on
+# bea_use71: one arc has a negative weight, which NetworkX, igraph and graph-tool do not take. st_kfactor on bea_use71: NetworkX's
+# exhaustive search did not end within 90 s.
+row	cut_node_multi	ergm_fit_dyadind_loglik
+row	cut_node_multi	ergm_fit_mple
+row	cut_node_multi	ergm_mple_undirected
+row	cut_node_multi	lr_qap_exact
+row	cut_node_multi	lr_qap_y_exact
+row	real_small_bea_use71	ergm_fit_mple_directed
+row	real_small_bea_use71	ergm_mple_directed
+row	real_small_bea_use71	paths_k_shortest_weighted
+row	real_small_bea_use71	st_kfactor
+row	real_small_borders_africa	ergm_fit_dyadind_loglik_directed
+row	real_small_borders_africa	ergm_fit_mple_directed
+row	real_small_borders_africa	ergm_mple_directed
+row	real_small_borders_europe	ergm_fit_dyadind_loglik_directed
+row	real_small_borders_europe	ergm_fit_mple_directed
+row	real_small_borders_europe	ergm_mple_directed
+row	repeated_arc_dir	ergm_fit_dyadind_loglik_directed
+row	repeated_arc_dir	ergm_fit_mple_directed
+row	repeated_arc_dir	ergm_mple_directed
+row	repeated_arc_dir	lr_qap_exact
+row	repeated_arc_dir	lr_qap_y_exact
+row	two_cliques	ergm_fit_dyadind_loglik
+row	two_cliques	lr_qap_exact
+row	two_cliques	lr_qap_y_exact
+row	twomode_split	ergm_fit_dyadind_loglik

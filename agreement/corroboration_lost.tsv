@@ -3,7 +3,7 @@
 # leaves this list). kind, entry, network, cause. lost: it had a second source, and what that source writes there is no
 # agreeing value; never: it never had one (a new entry, or a row that was not checked before); ours: the second value was
 # computed by our own script from what the tool gives.
-# lost: 93
+# lost: 91
 # never: 67
 # ours: 40
 lost	avg_deg_conn	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
@@ -20,8 +20,6 @@ lost	avg_nbr_deg_subset	empty	0 / 0 has no value without an edge: graph-tool is 
 lost	avg_nbr_deg_subset	single_node	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
 lost	avg_nbr_deg_total	empty	0 / 0 has no value without an edge: graph-tool is not asked for a histogram of no edge, and NetworkX writes 0
 lost	balanced_triads	pair	two nodes: ergm writes no statistic for a triad
-lost	compare_ami	pair	0 / 0 has no value; scikit-learn writes 1
-lost	compare_ami	single_node	0 / 0 has no value; scikit-learn writes 1
 lost	core_periphery_minres	real_small_senate_month	psych's factor analysis stops with a LAPACK error at some scalings there, so its best value is not known
 lost	core_periphery_minres_coreness	real_small_senate_month	psych's factor analysis stops with a LAPACK error at some scalings there, so its best value is not known
 lost	cx_bc_subset_nx_normalized	pair	0 / 0 has no value; NetworkX writes 0, and python-igraph and the definition agree only that there is none

@@ -89,6 +89,9 @@ mid,betweenness_weighted_strength,graphtool,networkx,0,6,0,0,0,0,1,0,0,0
 mid,betweenness_weighted_strength,graphtool,pyigraph,0,3,0,0,0,0,0,0,4,0
 mid,betweenness_weighted_strength,igraph,networkx,0,3,0,0,0,0,4,0,0,0
 mid,betweenness_weighted_strength,networkx,pyigraph,0,3,0,0,0,0,4,0,0,0
+mid,bicomponents,graphtool,igraph,20,5,0,0,0,0,0,0,0,0
+mid,bicomponents,graphtool,networkit,20,5,0,0,0,0,0,0,0,0
+mid,bicomponents,graphtool,networkx,20,5,0,0,0,0,0,0,0,0
 mid,bicomponents,igraph,networkit,22,7,0,0,0,0,0,0,0,0
 mid,bicomponents,igraph,networkx,20,5,0,0,0,0,0,0,0,0
 mid,bicomponents,networkit,networkx,20,5,0,0,0,0,0,0,0,0
@@ -98,6 +101,8 @@ mid,bridges,graphtool,rustworkx,8,0,0,5,0,0,3,0,0,0
 mid,bridges,igraph,networkx,16,1,0,8,0,0,0,0,0,0
 mid,bridges,igraph,rustworkx,10,0,0,5,0,0,3,0,0,0
 mid,bridges,networkx,rustworkx,8,0,0,5,0,0,3,0,0,0
+mid,centralization_betweenness,graphtool,igraph,19,0,0,0,0,0,0,0,0,0
+mid,centralization_betweenness,graphtool,sna,8,0,0,0,0,0,5,0,0,0
 mid,centralization_betweenness,igraph,sna,8,0,0,0,0,0,5,0,0,0
 mid,centralization_closeness,graphtool,igraph,5,0,10,0,0,0,4,0,0,0
 mid,centralization_closeness_sna,graphtool,sna,13,0,0,0,0,0,0,0,0,0
@@ -467,7 +472,15 @@ mid,harmonic_weighted,networkit,networkx,0,7,0,0,0,0,0,0,0,0
 mid,harmonic_weighted,networkit,pyigraph,0,10,0,0,0,0,0,0,0,0
 mid,harmonic_weighted,networkx,pyigraph,0,7,0,0,0,0,0,0,0,0
 mid,harmonic_weighted_strength,graphtool,networkx,0,7,0,0,0,0,0,0,0,0
+mid,hits_authorities,graphtool,igraph,2,22,0,0,0,0,0,0,0,0
+mid,hits_authorities,graphtool,pyigraph,2,22,0,0,0,0,0,0,0,0
+mid,hits_authorities_networkx,graphtool,networkx,2,22,0,0,0,0,0,0,0,0
+mid,hits_authorities_networkx,graphtool,rustworkx,2,22,0,0,0,0,0,0,0,0
 mid,hits_authorities_networkx,networkx,rustworkx,2,22,0,0,0,0,0,0,0,0
+mid,hits_hubs,graphtool,igraph,2,22,0,0,0,0,0,0,0,0
+mid,hits_hubs,graphtool,pyigraph,2,22,0,0,0,0,0,0,0,0
+mid,hits_hubs_networkx,graphtool,networkx,2,22,0,0,0,0,0,0,0,0
+mid,hits_hubs_networkx,graphtool,rustworkx,2,22,0,0,0,0,0,0,0,0
 mid,hits_hubs_networkx,networkx,rustworkx,2,22,0,0,0,0,0,0,0,0
 mid,k_truss_3_edges,graphtool,networkx,10,14,0,1,0,0,0,0,0,0
 mid,k_truss_3_nodes,graphtool,networkx,12,12,0,1,0,0,0,0,0,0
@@ -493,6 +506,12 @@ mid,leiden_cpm_quality,igraph,networkx,0,0,0,0,16,0,0,0,0,0
 mid,leiden_quality,igraph,networkx,0,0,0,0,16,0,0,0,0,0
 mid,louvain_quality,igraph,networkx,16,0,0,0,0,0,0,0,0,0
 mid,louvain_quality_weighted,igraph,networkx,4,0,0,0,0,0,0,0,0,0
+mid,lp_adamic_adar_all,graphtool,networkx,0,3,0,0,0,0,0,0,0,0
+mid,lp_adamic_adar_non_edges,graphtool,networkx,0,3,0,0,0,0,0,0,0,0
+mid,lp_jaccard_all,graphtool,networkx,0,2,0,0,0,0,1,0,0,0
+mid,lp_jaccard_non_edges,graphtool,networkx,0,2,0,0,0,0,1,0,0,0
+mid,lp_resource_allocation_all,graphtool,networkx,0,3,0,0,0,0,0,0,0,0
+mid,lp_resource_allocation_non_edges,graphtool,networkx,0,3,0,0,0,0,0,0,0,0
 mid,max_cliques,graphtool,igraph,0,18,0,0,0,0,7,0,0,0
 mid,max_cliques,graphtool,networkit,0,18,0,0,0,0,7,0,0,0
 mid,max_cliques,graphtool,networkx,0,18,0,0,0,0,7,0,0,0

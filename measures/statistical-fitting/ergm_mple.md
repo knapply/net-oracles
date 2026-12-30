@@ -47,6 +47,8 @@ Maximum pseudo-likelihood estimate of an exponential-random-graph model by Newto
 
 ## Ergm mple {#ergm_mple}
 
+**One source on some networks:** `ergm_fit_mple` on 4 of 11, `ergm_fit_mple_directed` on 4 of 9, `ergm_mple_directed` on 4 of 9, `ergm_mple_undirected` on 1 of 11.
+
 Measure id: `ergm_mple`. Original family: Statistical fitting.
 
 **Definition.** Maximum pseudo-likelihood estimate of an exponential-random-graph model by Newton iterations on the pooled change statistics; returns the coefficients, their standard errors, the iterations, the convergence and the log pseudo-likelihood. The terms are named from the ERGM vocabulary; the node attributes are the columns of the call.

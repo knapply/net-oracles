@@ -9,7 +9,7 @@ permalink: /start.html
 
 # Start here
 
-Tools for network analysis, such as igraph and NetworkX, often print different numbers for the same measure on the same network. This site runs 39 tools on the same networks, works out what the published definition gives wherever that can be done directly, and says of each difference whether it is a choice the definition leaves open, a bug, or a value that nothing settles yet. It is unfinished: of 1648 measures listed, 402 have a tool that was run and checked.
+Tools for network analysis, such as igraph and NetworkX, often print different numbers for the same measure on the same network. This site runs 39 tools on the same networks, works out what the published definition gives wherever that can be done directly, and says of each difference whether it is a choice the definition leaves open, a bug, or a value that nothing settles yet. It is unfinished: of 1648 measures listed, 404 have a tool that was run and checked.
 
 It is for three kinds of reader: someone whose two tools disagree, the author of a library who wants it tested, and someone who doubts a number and wants to see where it comes from. Each has [a short path below](#paths).
 
@@ -60,7 +60,7 @@ No tool is taken as right. Four things stand behind the middle columns:
 3. **A printed table.** The paper that introduced the kite ([krackhardt1990assessing](references.html#krackhardt1990assessing)) prints betweenness divided by the number of pairs, to three decimals. The reference value, divided the same way and rounded to three decimals, is the printed number at every node ([`harness/golden/published/kite/betweenness_normalized.csv`](https://github.com/knapply/net-oracles/blob/main/harness/golden/published/kite/betweenness_normalized.csv)).
 4. **The check is tested.** Before any label is written, 13 cases whose outcome is known are planted in the comparison, wrong values among them, and each must come out as planted. In the last judgement all 13 did ([`data/agreement/summary.json`](https://github.com/knapply/net-oracles/blob/main/data/agreement/summary.json)).
 
-Not every measure stands this well. A value that only one source gives is not called established: [Not established](not-established.html) lists 180 such entries, and 1146 of the 1648 listed measures were never run at all ([the counts](./#coverage)).
+Not every measure stands this well. A value that only one source gives is not called established: [Not established](not-established.html) lists 189 such entries, and 1146 of the 1648 listed measures were never run at all ([the counts](./#coverage)).
 
 ### 6. What a wrong answer looks like {#example-wrong}
 

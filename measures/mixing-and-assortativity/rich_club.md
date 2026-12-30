@@ -46,7 +46,7 @@ How densely the nodes of degree above k are tied to each other, for every k; oft
 
 ## Rich club {#rich_club}
 
-**One source on some networks:** `rich_club_normalized` on 3 of 11.
+**One source on some networks:** `rich_club_normalized` on 2 of 10.
 
 Measure id: `rich_club`. Original family: Generators and rewiring.
 
@@ -67,7 +67,7 @@ Measure id: `rich_club`. Original family: Generators and rewiring.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-rich_club-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on davis\_twomode, gnp\_und\_dense, gnp\_und\_sparse, les\_miserables, multi\_loops\_und, real\_weights\_und and 6 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut\_node\_multi and real\_small\_senate\_month. Of 8 comparisons with the reference value 8 agree and 0 differ.
+- <a id="why-rich_club-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on davis\_twomode, gnp\_und\_dense, gnp\_und\_sparse, les\_miserables, real\_weights\_und, southern\_women and 5 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6 and real\_small\_senate\_month. Of 8 comparisons with the reference value 8 agree and 0 differ.
 - <a id="why-rich_club-bct"></a>**[BCT (Octave)](../../tools/bct.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. BCT (Octave) 2019-03-03 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: bctpy public functions (the Python port of the Brain Connectivity Toolbox function set).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).

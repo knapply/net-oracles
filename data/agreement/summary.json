@@ -2,43 +2,43 @@
  "schema": 1,
  "pack": {
   "tag": "2026.12.6",
-  "commit": "89da8a5a4c0d5dfdc96c9cdd18ea3d37d365d1a8",
-  "refpack_sha256": "87adadde6e342fde5592ff1e73e98f3a6371c1139395c3880af07916650b5698"
+  "commit": "612653eb54c5a1fd5e55d8d49b294cee087fed03",
+  "refpack_sha256": "4344853a3165be5796a76ab02dbd1511e2bcbce8d1ec8373314cf032c71b0151"
  },
  "fixtures": 41,
  "fixtures_not_judged": [],
- "known_keys_sha256": "07cd9cc955472c5438aa2921438b25b79beabeedaa3e1be16fd66ca231823cd1",
+ "known_keys_sha256": "780d10996111434eb958bf2f64db638d8614e26be1e975c236b773b8fd24f764",
  "pairs": {
-  "agree": 111049,
-  "agree_no_value": 2313,
-  "bound": 315,
-  "constant": 2899,
-  "documented": 8087,
+  "agree": 115911,
+  "agree_no_value": 2307,
+  "bound": 381,
+  "constant": 3119,
+  "documented": 8201,
   "no_value": 34,
   "not_judged": 224,
-  "other_unjudged": 744,
-  "vacuous": 2145,
-  "value_vs_undefined": 238
+  "other_unjudged": 722,
+  "vacuous": 2278,
+  "value_vs_undefined": 369
  },
  "units": {
-  "agree": 52308,
-  "agree_no_value": 1646,
-  "alone": 1562,
-  "bound": 389,
-  "constant": 2288,
-  "convention": 3109,
+  "agree": 53931,
+  "agree_no_value": 1635,
+  "alone": 1526,
+  "bound": 433,
+  "constant": 2395,
+  "convention": 3362,
   "no_value": 51,
   "not_judged": 128,
-  "one_source": 4925,
+  "one_source": 5055,
   "outside": 25,
-  "unconfirmed": 23,
-  "undefined": 9247,
-  "undefined_valued": 36,
-  "vacuous": 1290
+  "unconfirmed": 8,
+  "undefined": 9578,
+  "undefined_valued": 38,
+  "vacuous": 1345
  },
  "in_words": {
   "pairs": 193,
-  "alone": 82,
+  "alone": 81,
   "networks": {
    "ap_clique_removal/networkx": 41,
    "ap_large_clique_size/networkx": 2,
@@ -54,7 +54,6 @@
    "ergm_terms_change_sums_undirected_contested/ergm": 24,
    "fast_greedy/igraph": 1,
    "infomap_codelength/infomap": 1,
-   "infomap_quality/igraph": 1,
    "label_prop_fast_seeds/pyigraph": 3,
    "leiden_seeds/leidenalg": 7,
    "leiden_seeds/networkit": 8,
@@ -144,14 +143,16 @@
    }
   }
  },
- "required": 128048,
- "judged": 128048,
+ "required": 133546,
+ "judged": 133546,
  "stale_waivers": [
+  "cut_node_multi/st_mwm/networkx",
   "davis_twomode/fast_greedy/networkx",
   "gnp_und_dense/fast_greedy/networkx",
   "path10/fast_greedy/networkx",
   "path10/fast_greedy_resolution/networkx",
   "real_small_activsg200/louvain_quality_weighted/gephi",
+  "real_small_osm_village/st_mwm/networkx",
   "real_small_senate_month/cx_cfb_approx/networkx",
   "real_small_senate_month/cx_cfb_raw/networkx",
   "real_small_senate_month/cx_cfb_subset/networkx",
@@ -174,7 +175,7 @@
   },
   {
    "canary": "both_none_alone",
-   "row": "complete5_dir/bicomponents/igraph~networkit",
+   "row": "complete5_dir/bicomponents/graphtool~igraph",
    "expect": "no_value",
    "outcome": "no_value",
    "ok": true
@@ -259,12 +260,12 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "8a1626afa018c9d8c2802553e902483f9f01bdaef644b643d8cf2d1853e916de",
-   "lines": 128048
+   "sha256": "603de6258e620d597e7b710d4db28c9fd767698fe9560ba3a76d64ee05973ebb",
+   "lines": 133546
   },
   "units.csv": {
-   "sha256": "6c49d218aca78cda1e2c8025edd75681a8db2a8bf5ce133493e116f251d7534e",
-   "lines": 77027
+   "sha256": "24bbcade2e2fb307f759ffd5fee3049f93bb299a995001c59b1dda5867a26215",
+   "lines": 79510
   }
  }
 }

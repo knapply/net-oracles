@@ -96,7 +96,7 @@
 # laplacian_and_ihara_closed_forms.toml) are the second source of 33 entries whose tool gave only parts of the value.
 # 88 to 85: implicit_complete_bipartite_dir, implicit_de_bruijn and implicit_kautz have the values of a second tool.
 # 85 to 84: nxo_prominent_group_options is held to a property of the answer (three nodes, their value, none better).
-uncorroborated_entries = 84
+uncorroborated_entries = 79
 # 37 to 42 (single-fix with batch-5), a raise: bcapprox_spread is a bound; gen_havel_hakimi, gen_kleitman_wang,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted have no value until the hosted update writes them.
 # 42 to 41 (the same): the two generators and the two frequencies of node pairs have values; ap_nx_anneal, ap_nx_random,
@@ -113,7 +113,10 @@ uncorroborated_entries = 84
 # 32 to 33, a raise by that entry: NetworkX's order of the members was never a reference, and nxo_prominent_value_options holds the value.
 # 33 to 35, a raise by two entries of which any of several answers is right: flow_gomory_hu_tree and conn_st_edge_cut are held to what
 # every Gomory-Hu tree and every smallest cut has. The two tools had agreed because they take the nodes in one order, or read one side.
-no_reference_entries = 35
+# 35 to 40 (batch3), a rise by entries whose answers are held to a property or a limit now, no value changed: leiden_modularity and
+# spinglass_energy_simple hold limits alone, max_weight_clique_nodes, gt_tsp_christofides_tour, steiner_mehlhorn and its weighted
+# form are checked by what every right answer has; infomap_quality left for limit_entries.
+no_reference_entries = 40
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -471,7 +474,7 @@ no_reference_entries = 35
 # connectivities follow NetworkX; the two bridging entries take a reading of ours. What would end it: a second tool, or a
 # publication, with the same reading. One row more is cyc_girth on go_slim, until graph-tool writes "no cycle" as an infinity.
 # 6567 to 6561: the six rows of nxo_prominent_group_options, judged by the property.
-uncorroborated_rows = 6561
+uncorroborated_rows = 6530
 # 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
 # (agreement/no_second_source.toml), so they are counted here.
@@ -512,13 +515,16 @@ unexplained_entries = 0
 # (harness/trivial_references.tsv, which says for each why the other networks have none).
 # 102 to 103, a rise: st_fill_valid is an object check, computed by the runner from the answered set of edges
 # (harness/constant_references.tsv outcome b). No entry lost a source.
-constant_entries = 103
+# 103 to 106 (batch3): gen_invalid, implicit_invalid and io_invalid, a list of ones where each input must be refused, counted as such.
+constant_entries = 106
 # Entries that hold only a limit, which two independent sources give alike (limit-established). Never counted with the
 # corroborated entries. The pin is the count in both directions: a limit that loses its second source leaves it.
 # 0 to 8: blockmodel_search (4), gt_match_*_bound (2), gt_tsp_christofides_ratio and gt_tsp_heuristics_bound.
 # 8 to 10: infomap_native and infomap_native_weighted: the least codelength over every partition of a small network, worked out
 # here, is the length at which Infomap's own search ends.
-limit_entries = 10
+# 10 to 14 (batch3): infomap_quality, spinglass_energy, leiden_cpm and leiden_modularity_weighted: the best over every partition of a small
+# network, worked out here, is where the tools' own searches end.
+limit_entries = 14
 # trivial_entries: entries with sources that agree on some networks, none of which takes work (scripts/corroboration.py
 # takes_work: 0 or one number at every node, the components, one bag of all nodes, one or two nodes). In neither count of
 # the established entries. 14 at the start (no-free-credit): all had been counted as partial.

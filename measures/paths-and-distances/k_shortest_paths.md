@@ -40,6 +40,8 @@ Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id
 
 ## Paths k shortest {#paths_k_shortest}
 
+**One source on some networks:** `paths_k_shortest_weighted` on 1 of 14.
+
 Measure id: `paths_k_shortest`. Original family: Paths and distances.
 
 <p><strong>Definition.</strong> The \(k\) shortest simple paths between two nodes in order of length (the lengths are determined; ties among equal-length paths are broken by the procedure).</p>

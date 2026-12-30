@@ -3,55 +3,55 @@
  "assets": {
   "mid": {
    "tag": "2026.12.6",
-   "commit": "89da8a5a4c0d5dfdc96c9cdd18ea3d37d365d1a8",
-   "sha256": "be268e19840ac92ac24435ddab321e59616fa57e5111f4ed06644b12d9c49acc"
+   "commit": "612653eb54c5a1fd5e55d8d49b294cee087fed03",
+   "sha256": "22a25b902a833a6d122713fc18481556989e066add4c2925aba6c82deb081afb"
   },
   "large": {
    "tag": "2026.12.6",
-   "commit": "89da8a5a4c0d5dfdc96c9cdd18ea3d37d365d1a8",
-   "sha256": "571fa7a6dfed86fc1a80074f204f769b5607cac2afd92fe07ba464d76efc00f1"
+   "commit": "612653eb54c5a1fd5e55d8d49b294cee087fed03",
+   "sha256": "3a0f82e6cff26f30e94bdb67be89a0366ad82f60c28d7c300c68e5e42fab96e8"
   }
  },
  "tiers": {
   "mid": {
    "networks": 29,
-   "entries": 184,
+   "entries": 192,
    "sides": {
-    "alone": 2429,
-    "bound": 50,
-    "compared": 9371,
+    "alone": 2389,
+    "bound": 46,
+    "compared": 9649,
     "documented": 1002,
-    "skipped": 80,
-    "value": 10748
+    "skipped": 84,
+    "value": 10990
    },
    "pairs": {
-    "agree_full": 3458,
-    "agree_summary": 5920,
+    "agree_full": 3561,
+    "agree_summary": 6127,
     "no_value": 10,
     "vacuous": 201,
     "bound": 32,
     "documented": 113,
-    "not_judged": 1085,
+    "not_judged": 1092,
     "explained": 16
    },
    "at_their_word": {
     "words_alone": 42,
-    "reading_missing_tested_on_the_small": 1049,
+    "reading_missing_tested_on_the_small": 1054,
     "reading_missing_tested_nowhere": 0,
-    "summary_shows_too_little": 5,
+    "summary_shows_too_little": 7,
     "other_side_held_to_nothing": 2,
-    "pairs": 1085
+    "pairs": 1092
    }
   },
   "large": {
    "networks": 10,
    "entries": 30,
    "sides": {
-    "alone": 572,
-    "bound": 2,
+    "alone": 571,
+    "bound": 1,
     "compared": 703,
     "documented": 102,
-    "skipped": 23,
+    "skipped": 24,
     "value": 1171
    },
    "pairs": {
@@ -71,7 +71,7 @@
    }
   }
  },
- "known_keys_sha256": "0ad28912fe9d3f06b6637c48101d33844ece752d8e43689685c780b2d6127645",
+ "known_keys_sha256": "780d10996111434eb958bf2f64db638d8614e26be1e975c236b773b8fd24f764",
  "plants": [
   {
    "plant": "full far",
@@ -117,14 +117,14 @@
   },
   {
    "plant": "past the computed bound",
-   "row": "real_mid_activsg2000/hits_authorities_networkx/networkx~rustworkx",
+   "row": "real_mid_activsg2000/hits_authorities_networkx/graphtool~networkx",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   }
  ],
  "table": {
-  "sha256": "a2f58ed43f2f9f7ee0b7870aa33ecc693a8444b6648420e02dc7d2585f994a77",
-  "lines": 11398
+  "sha256": "b72517b4494329df952f33549571aadf1577053cce19aad11d39e6b7bb347027",
+  "lines": 11715
  }
 }

@@ -40,8 +40,6 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Girth {#girth}
 
-**One source on some networks:** `cyc_girth` on 1 of 41.
-
 Measure id: `girth`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The shortest cycle length; an acyclic graph has no finite girth.</p>
@@ -60,7 +58,7 @@ Measure id: `girth`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-girth-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges them. The shortest cycle left is never shorter; -2 when none is left. NetworkX 3.7 was run. Of 24 comparisons with the reference value 23 agree and 1 differs, on twomode\_split. **Reason incomplete:** the convention is not named, and the reason is still in the words of the comparison set-up.
+- <a id="why-girth-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges them. The shortest cycle left is never shorter; infinite when none is left. NetworkX 3.7 was run. Of 24 comparisons with the reference value 23 agree and 1 differs, on twomode\_split. **Reason incomplete:** the convention is not named, and the reason is still in the words of the comparison set-up.
 - <a id="why-girth-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
 - <a id="why-girth-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> igraph's girth leaves self-loops and parallel edges out, as its documentation says, so it is the length of a shortest cycle of at least three nodes; the reference value counts a self-loop as a cycle of length 1 and two parallel edges as one of length 2. igraph (Python) 1.0.0 was run. Of 41 comparisons with the reference value 25 agree and 16 differ, on complete5\_dir, cut\_node\_multi, gnp\_dir\_dense, gnp\_dir\_sparse, multi\_loops\_dir, multi\_loops\_und and 10 more.
 

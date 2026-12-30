@@ -104,7 +104,7 @@ Measure id: `project`. Original family: Two-mode and bipartite.
 
 ## Projection {#projection}
 
-**One source on some networks:** `projection_count` on 16 of 41, `projection_jaccard` on 16 of 41, `projection_min` on 16 of 41, `projection_newman` on 16 of 41.
+**One source on some networks:** `projection_count` on 15 of 41, `projection_jaccard` on 16 of 41, `projection_min` on 16 of 41, `projection_newman` on 16 of 41.
 
 Measure id: `projection`. Original family: Two-mode and bipartite.
 

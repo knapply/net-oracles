@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Maximum-weight clique {#concept-top}
 
+**Not established: no reference value.** [Max weight clique nodes](#max_weight_clique_nodes): see the first lines there.
+
 Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `max_weight_clique`. 3 measures.
 
 ## Notation {#concept-notation}
@@ -88,7 +90,7 @@ Measure id: `cat_clique_largest_weighted`. Original family: Cohesion and subgrou
 
 ## Max weight clique nodes {#max_weight_clique_nodes}
 
-**One source on some networks:** `max_weight_clique_nodes` on 16 of 18.
+**Not established: no reference value.** Several answers are right and the tool returns one of them, so only the properties of an answer can be checked (`max_weight_clique_nodes`).
 
 Measure id: `max_weight_clique_nodes`. Original family: Cohesion and subgroups.
 
@@ -106,11 +108,11 @@ Measure id: `max_weight_clique_nodes`. Original family: Cohesion and subgroups.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-max_weight_clique_nodes-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on gnp\_und\_sparse, kite, path10, real\_small\_activsg200, real\_small\_senate\_month and star8, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse and 18 more.
+- <a id="why-max_weight_clique_nodes-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse and 18 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse and 18 more.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>max_weight_clique_nodes</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.max_weight_clique(G)[0] (members in the order NetworkX's branch and bound adds them)</code></td><td>Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the clique itself (another clique of the same weight). max_weight_clique checks the weight of a candidate's clique and that it is a clique. The renamings keep every node's weight ((7 v) mod 5 - 1).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>max_weight_clique_nodes</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>undirected</td><td></td><td>abs 0, rel 0</td><td><code>nx.max_weight_clique(G)[0] (members in the order NetworkX's branch and bound adds them)</code></td><td>Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the clique itself (another clique of the same weight). max_weight_clique checks the weight of a candidate's clique and that it is a clique. The renamings keep every node's weight ((7 v) mod 5 - 1).</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/combinatorial.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/combinatorial.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

@@ -1672,74 +1672,6 @@
   "why": "A shortest path visits no node twice, so the paths are finitely many, but listing them did not finish within 60 s, and counting simple paths is #P-complete in general (Valiant 1979)."
  },
  {
-  "entry": "paths_k_shortest_unweighted",
-  "tool": "definition",
-  "networks": [
-   "davis_twomode",
-   "florentine",
-   "gnp_dir_dense",
-   "gnp_dir_sparse",
-   "gnp_und_dense",
-   "gnp_und_sparse",
-   "karate",
-   "les_miserables",
-   "multi_loops_dir",
-   "multi_loops_und",
-   "real_small_activsg200",
-   "real_small_bea_use71",
-   "real_small_borders_africa",
-   "real_small_borders_europe",
-   "real_small_glottolog_chibchan",
-   "real_small_go_slim",
-   "real_small_osm_village",
-   "real_small_senate_month",
-   "real_small_state_migration",
-   "real_weights_dir",
-   "real_weights_und",
-   "southern_women",
-   "twomode_random",
-   "twomode_weighted",
-   "uniform_weights",
-   "weighted_dir",
-   "weighted_und"
-  ],
-  "why": "Exhaustive enumeration of simple paths is limited to networks with at most 10 nodes;"
- },
- {
-  "entry": "paths_k_shortest_weighted",
-  "tool": "definition",
-  "networks": [
-   "davis_twomode",
-   "florentine",
-   "gnp_dir_dense",
-   "gnp_dir_sparse",
-   "gnp_und_dense",
-   "gnp_und_sparse",
-   "karate",
-   "les_miserables",
-   "multi_loops_dir",
-   "multi_loops_und",
-   "real_small_activsg200",
-   "real_small_bea_use71",
-   "real_small_borders_africa",
-   "real_small_borders_europe",
-   "real_small_glottolog_chibchan",
-   "real_small_go_slim",
-   "real_small_osm_village",
-   "real_small_senate_month",
-   "real_small_state_migration",
-   "real_weights_dir",
-   "real_weights_und",
-   "southern_women",
-   "twomode_random",
-   "twomode_weighted",
-   "uniform_weights",
-   "weighted_dir",
-   "weighted_und"
-  ],
-  "why": "Exhaustive enumeration of simple paths is limited to networks with at most 10 nodes;"
- },
- {
   "entry": "rem_fit_activity",
   "tool": "remstats",
   "networks": [
@@ -1978,14 +1910,6 @@
    "single_node"
   ],
   "why": "The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node)."
- },
- {
-  "entry": "st_kfactor",
-  "tool": "definition",
-  "networks": [
-   "real_small_bea_use71"
-  ],
-  "why": "bea_use71 (71 nodes, 3881 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here."
  },
  {
   "entry": "st_kfactor",

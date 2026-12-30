@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Minimum edge cut {#concept-top}
 
+**Not established: no reference value.** [Minimum edge cut between two nodes](#st_edge_cut): see the first lines there.
+
 Family: [Components and connectivity](index.html). Subfamily: Cuts and separators. Concept id: `minimum_edge_cut`. 2 measures.
 
 ## Notation {#concept-notation}
@@ -81,13 +83,15 @@ Measure id: `edge_cut`. Original family: Components and connectivity.
 
 ## Minimum edge cut between two nodes {#st_edge_cut}
 
+**Not established: no reference value.** Several answers are right and the tool returns one of them, so only the properties of an answer can be checked (`conn_st_edge_cut`).
+
 Measure id: `st_edge_cut`. Original family: Components and connectivity.
 
 <p><strong>Definition.</strong> A minimum \(s\)-\(t\) edge cut between node 0 and node \(n-1\) as pairs of ends.</p>
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only</td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>other tools only</td><td>Different convention (not named): Several sets of ties can be a smallest cut. <em>(reason incomplete)</em> <a href="#why-st_edge_cut-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>other tools only</td><td>Different convention (not named): as for networkx; our script reads the same one of igraph's flow. <em>(reason incomplete)</em> <a href="#why-st_edge_cut-pyigraph">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 <details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
 <ul>
@@ -96,15 +100,20 @@ Measure id: `st_edge_cut`. Original family: Components and connectivity.
 </ul>
 </details>
 
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-st_edge_cut-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Several sets of ties can be a smallest cut. NetworkX's documentation asks for one of the fewest ties without which no path is left and does not say which; it returns the one nearest to node n - 1, where a search from node 0 through what the flow leaves over finds the one nearest to node 0. So the answer is not compared with this one; it is judged by the property: ties of the network, as many as the fewest that separate the two nodes, and without them no path is left. conn\_local\_edge holds their number. NetworkX 3.7 was run. Of 34 comparisons with the reference value 0 agree and 34 differ, on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, florentine and 28 more. **Reason incomplete:** the convention is not named, and the reason is still in the words of the comparison set-up.
+- <a id="why-st_edge_cut-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> as for networkx; our script reads the same one of igraph's flow. igraph (Python) 1.0.0 was run. Of 34 comparisons with the reference value 0 agree and 34 differ, on complete5\_dir, complete6, cut\_node\_multi, cycle7\_dir, davis\_twomode, florentine and 28 more. **Reason incomplete:** the convention is not named, and the reason is still in the words of the comparison set-up.
+
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>conn_st_edge_cut</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.connectivity.minimum_st_edge_cut(G, 0, n - 1), as pairs (u, v)</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>conn_st_edge_cut</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>directed, undirected</td><td></td><td>abs 0, rel 0</td><td><code>nx.connectivity.minimum_st_edge_cut(G, 0, n - 1), as pairs (u, v)</code></td><td>Several sets of ties can be a smallest cut. NetworkX's documentation asks for one of the fewest ties without which no path is left and does not say which; it returns the one nearest to node n - 1, where a search from node 0 through what the flow leaves over finds the one nearest to node 0. So the answer is not compared with this one; it is judged by the property: ties of the network, as many as the fewest that separate the two nodes, and without them no path is left. conn_local_edge holds their number.</td></tr><tr><td><code>conn_st_edge_cut</code></td><td>igraph (Python)</td><td>any</td><td>differs</td><td>directed, undirected</td><td></td><td>abs 0, rel 0</td><td><code>igraph gives the maximum flow, our script the cut (it is no second search for the cut igraph itself would return): g.maxflow(0, n - 1) with unit capacities on the simple graph (each edge an arc both ways when undirected); the edges (u, v) from the largest source side of a minimum cut (the nodes that cannot reach n - 1 in the residual network, a set every maximum flow gives alike) to the rest, the cut NetworkX's minimum_cut reads</code></td><td>as for networkx; our script reads the same one of igraph's flow</td></tr></tbody></table></div>
 
-**Harness files:** [harness/manifest/connectivity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/connectivity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+**Harness files:** [harness/manifest/connectivity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/connectivity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/); [harness/golden/pyigraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/pyigraph/)
 
 **Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>conn_st_edge_cut</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/connectivity_networkx_oracle.py">connectivity_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/conn_st_edge_cut.csv">karate</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>conn_st_edge_cut</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/connectivity_networkx_oracle.py">connectivity_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/conn_st_edge_cut.csv">karate</a></td></tr><tr><td><code>conn_st_edge_cut</code></td><td>igraph (Python)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/connectivity_pyigraph_oracle.py">connectivity_pyigraph_oracle.py</a> or <a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/pyigraph_oracle.py">pyigraph_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/pyigraph/karate/conn_st_edge_cut.csv">karate</a></td></tr></tbody></table></div>
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

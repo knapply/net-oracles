@@ -46,11 +46,11 @@ attracting,networkx,checked-agrees,attracting_components,17,0,
 attracting_flags,graphtool,checked-agrees,,17,0,
 attracting_flags,networkx,checked-agrees,,17,0,
 attribute_matrix,ucinet,reported-in-docs,"Node attribute editor, attribute to matrix (att2mat: same, difference, etc.)",0,0,published documentation
-automorphic_equivalence,nauty,checked-agrees,,34,0,
-automorphic_equivalence,pyigraph,checked-agrees,,36,0,
+automorphic_equivalence,nauty,checked-agrees,,35,0,
+automorphic_equivalence,pyigraph,checked-agrees,,37,0,
 automorphic_equivalence,ucinet,reported-in-docs,orbits,0,0,published documentation
 automorphisms,igraph,checked-agrees,automorphism_group; automorphisms; canonical_permutation; count_automorphisms,533,0,API listing
-automorphisms,nauty,checked-agrees,,451,0,
+automorphisms,nauty,checked-agrees,,533,0,
 automorphisms,networkx,checked-agrees,,497,0,
 automorphisms,pyigraph,reported-in-docs,automorphism_group; canonical_permutation; count_automorphisms,0,0,API listing
 average_clustering,bct,checked-convention,,30,11,
@@ -122,7 +122,7 @@ block_density,blockmodeling,checked-agrees,,135,0,
 block_density,sna,checked-agrees,blockmodel,95,0,
 block_density,ucinet,reported-in-docs,,0,0,published documentation
 block_fit,sna,checked-agrees,blockmodel; gden,40,0,
-blockmodel_search,blockmodeling,not-judged,optParC; optRandomParC,0,0,
+blockmodel_search,blockmodeling,checked-convention,optParC; optRandomParC,50,108,
 blockmodel_search,ucinet,reported-in-docs,,0,0,published documentation
 bonacich,igraph,checked-convention,bonpow; power_centrality,183,39,
 bonacich,sna,checked-agrees,bonpow,105,0,
@@ -1358,7 +1358,7 @@ css_accuracy,sna,checked-convention,consensus,232,1,
 css_accuracy,ucinet,reported-in-docs,"Zegers CLI, cultural consonance model, CSS (cognitive social structures) with accuracy measures",0,0,published documentation
 cug_null_models,sna,reported-in-docs,cug.test; cugtest,0,0,documentation
 cug_null_models,ucinet,reported-in-docs,"Conditional uniform graph tests, TERGM/ERGM are not UCINET",0,0,API listing
-cut_measures,networkx,checked-convention,,77,29,
+cut_measures,networkx,checked-convention,,55,29,
 cut_points,boost,checked-agrees,articulation_points,14,0,
 cut_points,graphtool,checked-agrees,,22,0,
 cut_points,igraph,checked-agrees,articulation_points,22,0,
@@ -1631,12 +1631,12 @@ gb_antichain_width,networkx,checked-agrees,,4,0,
 gb_antichain_width,pyigraph,checked-agrees,,4,0,
 gb_aperiodic,networkx,checked-agrees,is_aperiodic,6,0,
 gb_branching_weight,networkx,checked-agrees,branching_weight,17,0,
-gb_broadcast_time,networkx,checked-agrees,tree_broadcast_time,3,0,
+gb_broadcast_time,networkx,checked-agrees,tree_broadcast_time,24,0,
 gb_chain_count,networkx,checked-agrees,chain_decomposition,24,0,
 gb_cycle_count,ergm,checked-convention,cycle; sum,12,2,
 gb_cycle_count,graphtool,not-judged,,0,0,
 gb_cycle_count,networkx,checked-agrees,,14,0,
-gb_d_separated,networkx,not-judged,is_d_separator,0,0,
+gb_d_separated,networkx,checked-agrees,is_d_separator,39,0,
 gb_dedensify,networkx,checked-defect,dedensify,0,0,
 gb_disjoint_paths,networkx,not-judged,,80,0,
 gb_disjoint_paths,pyigraph,checked-agrees,,80,0,
@@ -1807,7 +1807,7 @@ gm_bethe_hessian,networkx,checked-agrees,bethe_hessian_matrix,31,0,
 gm_class_matrix,graphtool,checked-agrees,,56,0,
 gm_class_matrix,networkx,checked-agrees,attr_matrix,56,0,
 gm_fiedler,networkit,checked-agrees,,27,0,
-gm_fiedler,networkx,checked-defect,algebraic_connectivity; fiedler_vector; spectral_bisection,109,2,
+gm_fiedler,networkx,checked-defect,algebraic_connectivity; fiedler_vector; spectral_bisection,87,2,
 gm_fiedler,sknetwork,checked-agrees,,27,0,
 gm_incidence,graphtool,checked-convention,incidence,34,5,API listing
 gm_incidence,igraph,reported-in-docs,as_biadjacency_matrix; as_incidence_matrix,0,0,API listing
@@ -1827,8 +1827,8 @@ gm_modularity,igraph,reported-in-docs,modularity_matrix,0,0,API listing
 gm_modularity,networkx,checked-agrees,directed_modularity_matrix; modularity_matrix,51,0,
 gm_modularity,pyigraph,checked-convention,modularity_matrix,51,3,API listing
 gomory_hu,jgrapht,reported-in-docs,GusfieldGomoryHuCutTree,0,0,API listing
-gomory_hu,networkx,checked-agrees,gomory_hu_tree,22,0,
-gomory_hu,pyigraph,checked-agrees,gomory_hu_tree,22,0,
+gomory_hu,networkx,checked-convention,gomory_hu_tree,0,22,
+gomory_hu,pyigraph,checked-convention,gomory_hu_tree,0,22,
 gomory_hu_values,networkx,checked-agrees,,22,0,
 gomory_hu_values,pyigraph,checked-agrees,,22,0,
 graph_complement,jgrapht,reported-in-docs,ComplementGraphGenerator,0,0,API listing
@@ -1890,8 +1890,8 @@ idom,graphtool,checked-agrees,dominator_tree,17,0,API listing
 idom,igraph,reported-in-docs,dominator_tree,0,0,API listing
 idom,networkx,checked-agrees,dominance_frontiers; immediate_dominators,17,0,
 idom,rustworkx,reported-in-docs,dominance_frontiers; immediate_dominators,0,0,API listing
-implicit_family,networkx,checked-agrees,,8,0,
-implicit_family,pyigraph,not-judged,,1,0,
+implicit_family,networkx,checked-agrees,,11,0,
+implicit_family,pyigraph,checked-agrees,,4,0,
 induced_centrality,ucinet,reported-in-docs,,0,0,published documentation
 infomap,igraph,checked-defect,cluster_infomap,0,0,
 infomap,infomap,checked-convention,,50,8,
@@ -2066,10 +2066,10 @@ leading_eigen,igraph,checked-defect,cluster_leading_eigen,47,2,
 leading_eigen,pyigraph,checked-defect,community_leading_eigenvector,0,0,API listing
 leading_eigen,ucinet,reported-in-docs,NCD,0,0,API listing
 leiden,igraph,checked-agrees,cluster_leiden,23,0,
-leiden,leidenalg,checked-defect,,53,21,
-leiden,networkit,checked-convention,ParallelLeiden,14,13,API listing
+leiden,leidenalg,checked-defect,,49,10,
+leiden,networkit,checked-convention,ParallelLeiden,12,9,API listing
 leiden,networkx,checked-defect,leiden_communities; leiden_partitions,16,24,
-leiden,pyigraph,checked-convention,community_leiden,30,24,
+leiden,pyigraph,checked-convention,community_leiden,26,11,
 leiden,sknetwork,reported-in-docs,Leiden,0,0,API listing
 leiden,ucinet,reported-in-docs,localgreedy,0,0,API listing
 lexicographic,graphtool,not-judged,,0,0,
@@ -2102,7 +2102,7 @@ longest_path,rustworkx,checked-agrees,,27,0,
 louvain_modularity,bct,reported-in-docs,community_louvain; modularity_finetune_dir; modularity_finetune_und; modularity_finetune_und_sign; modularity_louvain_dir; modularity_louvain_und; modularity_louvain_und_sign; modularity_probtune_und_sign,0,0,API listing
 louvain_modularity,igraph,reported-in-docs,cluster_louvain,0,0,API listing
 louvain_modularity,networkit,reported-in-docs,LouvainMapEquation; PLM,0,0,API listing
-louvain_modularity,networkx,checked-convention,louvain_communities; louvain_partitions,55,32,
+louvain_modularity,networkx,checked-convention,louvain_communities; louvain_partitions,51,36,
 louvain_modularity,pyigraph,not-judged,community_multilevel,39,0,
 louvain_modularity,sknetwork,reported-in-docs,Louvain,0,0,API listing
 louvain_modularity,ucinet,reported-in-docs,,0,0,published documentation
@@ -2210,7 +2210,7 @@ n_cliques,networkx,checked-agrees,,78,0,
 n_cliques,pyigraph,checked-agrees,,78,0,
 n_cliques,ucinet,reported-in-docs,ncliques,0,0,published documentation
 neighborhood_function,networkit,reported-in-docs,EffectiveDiameterApproximation; HopPlotApproximation; NeighborhoodFunction; NeighborhoodFunctionApproximation; NeighborhoodFunctionHeuristic; hopPlot,0,0,API listing
-network_autocorrelation,sna,checked-defect,lnam; nacf,193,60,
+network_autocorrelation,sna,checked-defect,lnam; nacf,199,60,
 network_autocorrelation,ucinet,reported-in-docs,"Geary; Network autocorrelation (continuous, 6.753): Moran, Geary; lautocorr",0,0,published documentation
 node_clique_number,networkx,checked-agrees,,24,0,
 node_cut,graphtool,checked-convention,,69,6,
@@ -2218,7 +2218,7 @@ node_cut,igraph,reported-in-docs,is_min_separator; is_separator; min_separators;
 node_cut,networkx,checked-agrees,minimum_edge_cut; minimum_node_cut; minimum_st_edge_cut; minimum_st_node_cut,64,0,
 node_cut,pyigraph,checked-convention,all_minimal_st_separators; all_st_cuts; all_st_mincuts; is_minimal_separator; is_separator; minimum_size_separators,69,6,
 node_permutation_tests,ucinet,reported-in-docs,"Network-level hypothesis tests: t-test on densities, bootstrap, permutation of node labels",0,0,published documentation
-node_redundancy,networkx,checked-agrees,node_redundancy,36,0,
+node_redundancy,networkx,checked-agrees,node_redundancy,23,0,
 normalize_ties,ucinet,reported-in-docs,"Recode, Diagonal (set/ignore), Normalize (row, column, matrix; sum, mean, max, z, Euclidean, IPF)",0,0,published documentation
 nx_cliques_order,networkx,checked-agrees,,24,0,
 nx_eppstein,networkx,not-judged,,2,0,
@@ -2385,7 +2385,7 @@ paths_multi_source,graphtool,checked-agrees,,55,0,
 paths_multi_source,networkx,checked-agrees,,54,0,
 paths_negative,graphtool,checked-defect,,54,0,
 paths_negative,networkx,not-judged,goldberg_radzik,52,0,
-paths_negative_cycle,graphtool,checked-agrees,,40,0,
+paths_negative_cycle,graphtool,checked-agrees,,41,0,
 paths_negative_cycle,networkx,checked-agrees,find_negative_cycle; negative_edge_cycle,39,0,
 paths_negative_cycle,rustworkx,reported-in-docs,find_negative_cycle; negative_edge_cycle,0,0,API listing
 paths_predecessors,graphtool,checked-convention,,80,3,
@@ -2422,7 +2422,7 @@ project,pyigraph,reported-in-docs,bipartite_projection; bipartite_projection_siz
 project,tnet,checked-agrees,projecting_tm,20,0,
 project,ucinet,reported-in-docs,"Affiliations (2-mode to 1-mode): co-membership values 0-4; cosine similarity (6.833); old routine ""to avoid""; bprod; bxtx; bxxt; xtx; xxt",0,0,published documentation
 projection,graphtool,not-judged,graph_projection,0,0,API listing
-projection,networkx,checked-agrees,,152,0,
+projection,networkx,checked-agrees,,92,0,
 projection_weights,tnet,reported-in-docs,,0,0,documentation
 projection_weights,ucinet,reported-in-docs,,0,0,published documentation
 proximity,s2,checked-agrees,,72,0,
@@ -2532,7 +2532,7 @@ spanning_tree,networkx,checked-agrees,maximum_spanning_edges; maximum_spanning_t
 spanning_tree,pyigraph,checked-agrees,spanning_tree,46,0,API listing
 spanning_tree,rustworkx,reported-in-docs,minimum_spanning_edges; minimum_spanning_tree,0,0,API listing
 spanning_weight,boost,checked-agrees,,33,0,
-spanning_weight,graphtool,checked-agrees,,42,0,
+spanning_weight,graphtool,checked-agrees,,66,0,
 spanning_weight,jgrapht,checked-agrees,,33,0,
 spanning_weight,networkit,checked-agrees,,33,0,
 spanning_weight,networkx,checked-agrees,,66,0,
@@ -2553,13 +2553,13 @@ st_coloring,networkx,not-judged,,0,0,
 st_counterexample,networkx,not-judged,,0,0,
 st_dominating,networkx,checked-agrees,,41,0,
 st_edge_cover,networkx,checked-agrees,,34,0,
-st_edge_cut,networkx,checked-agrees,,34,0,
-st_edge_cut,pyigraph,checked-agrees,,34,0,
+st_edge_cut,networkx,checked-convention,,0,34,
+st_edge_cut,pyigraph,checked-convention,,0,34,
 st_embedding,boost,not-judged,,0,0,
 st_embedding,networkx,not-judged,,6,0,
 st_embedding_euler,networkx,not-judged,,0,0,
 st_fill,networkx,not-judged,,0,0,
-st_hampath,networkx,not-judged,hamiltonian_path,0,0,
+st_hampath,networkx,checked-convention,hamiltonian_path,0,16,
 st_intersection,networkx,checked-defect,intersection_array,1,0,
 st_junction,networkx,not-judged,junction_tree,0,0,
 st_kfactor,networkx,checked-agrees,k_factor,17,0,
@@ -2567,7 +2567,7 @@ st_kfactor_edges,networkx,not-judged,,3,0,
 st_kl,networkx,checked-defect,kl_connected_subgraph,10,25,
 st_kuratowski,boost,not-judged,,0,0,
 st_kuratowski,networkx,not-judged,,0,0,
-st_mwm,networkx,checked-agrees,,41,0,
+st_mwm,networkx,not-judged,,41,0,
 st_mwm_pairs,networkx,not-judged,,6,0,
 st_node_cut,graphtool,checked-agrees,,31,0,
 st_node_cut,networkx,checked-agrees,,56,0,
@@ -2578,13 +2578,13 @@ st_planar,graphtool,not-judged,is_planar,0,0,API listing
 st_planar,networkx,checked-agrees,PlanarEmbedding; check_planarity; is_planar,82,0,
 st_planar,rustworkx,reported-in-docs,is_planar,0,0,API listing
 st_polynomials,networkx,checked-agrees,tutte_polynomial,10,0,
-st_regular,networkx,checked-agrees,is_regular,41,0,
-st_tournament,networkx,checked-agrees,is_tournament,41,0,
+st_regular,networkx,checked-agrees,is_regular,25,0,
+st_tournament,networkx,checked-agrees,is_tournament,17,0,
 st_triads,networkx,checked-convention,,15,2,
 st_tsp,networkx,not-judged,traveling_salesman_problem,0,0,
 steiner_tree,jgrapht,reported-in-docs,KouMarkowskyBermanAlgorithm,0,0,API listing
-steiner_tree,networkx,not-judged,steiner_tree,22,0,
-steiner_tree,rustworkx,checked-convention,steiner_tree,9,15,
+steiner_tree,networkx,checked-convention,steiner_tree,13,24,
+steiner_tree,rustworkx,checked-convention,steiner_tree,0,24,
 strength,gephi,checked-agrees,WeightedDegree,15,0,
 strength,graphtool,checked-agrees,,15,0,
 strength,igraph,checked-agrees,strength,15,0,
@@ -2711,7 +2711,7 @@ vf2pp,boost,reported-in-docs,isomorphism; vf2_sub_graph_iso,0,0,API listing
 vf2pp,graphtool,checked-defect,isomorphism; subgraph_isomorphism,523,2,API listing
 vf2pp,igraph,reported-in-docs,count_isomorphisms; count_subgraph_isomorphisms; is_isomorphic_to; is_subgraph_isomorphic_to; isomorphism_class; isomorphisms; subgraph_isomorphisms,0,0,API listing
 vf2pp,jgrapht,reported-in-docs,AHUForestIsomorphismInspector; AHURootedTreeIsomorphismInspector; AHUUnrootedTreeIsomorphismInspector; ColorRefinementIsomorphismInspector; IsomorphicGraphMapping; IsomorphismInspector; VF2GraphIsomorphismInspector; VF2SubgraphIsomorphismInspector,0,0,API listing
-vf2pp,nauty,checked-agrees,,69,0,
+vf2pp,nauty,checked-agrees,,70,0,
 vf2pp,networkx,checked-defect,could_be_isomorphic; fast_could_be_isomorphic; faster_could_be_isomorphic; is_isomorphic; rooted_tree_isomorphism; tree_isomorphism; vf2pp_all_isomorphisms; vf2pp_all_monomorphisms; vf2pp_all_subgraph_isomorphisms; vf2pp_is_isomorphic; vf2pp_is_monomorphic; vf2pp_isomorphism,521,2,
 vf2pp,pyigraph,reported-in-docs,count_automorphisms_vf2; count_isomorphisms_vf2; count_subisomorphisms_vf2; get_automorphisms_vf2; get_isomorphisms_vf2; get_subisomorphisms_lad; get_subisomorphisms_vf2; isomorphic; isomorphic_bliss; isomorphic_vf2; subisomorphic_lad; subisomorphic_vf2,0,0,API listing
 vf2pp,rustworkx,reported-in-docs,digraph_is_isomorphic; digraph_is_subgraph_isomorphic; digraph_vf2_mapping; graph_is_isomorphic; graph_is_subgraph_isomorphic; graph_vf2_mapping; is_isomorphic; is_isomorphic_node_match; is_subgraph_isomorphic; vf2_mapping,0,0,API listing

@@ -274,7 +274,7 @@ example from the extracted runner asset and publishes the release.
 
 ```sh
 pip install --require-hashes -r packs/requirements.txt
-python3 scripts/refpack.py build 2026.12.6 --commit 89da8a5a4c0d5dfdc96c9cdd18ea3d37d365d1a8 --out dist
+python3 scripts/refpack.py build 2026.12.6 --commit 612653eb54c5a1fd5e55d8d49b294cee087fed03 --out dist
 python3 scripts/refpack.py verify dist/refpack-2026.12.6.tar.zst
 ```
 

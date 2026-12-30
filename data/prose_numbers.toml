@@ -154,7 +154,7 @@ file = "scripts/refpack.py"
 pattern = 'runner-TAG\.tar\.zst\s+from ([\d.]+) on'
 
 [[number]]
-says = "refpack.py build 2026.12.6 --commit {89da8a5a4c0d5dfdc96c9cdd18ea3d37d365d1a8} --out dist"
+says = "refpack.py build 2026.12.6 --commit {612653eb54c5a1fd5e55d8d49b294cee087fed03da8a5a4c0d5dfdc96c9cdd18ea3d37d365d1a8} --out dist"
 file = "examples/candidate-networkx/pin.toml"
 pattern = '^commit = "([0-9a-f]{40})"'
 

@@ -43,14 +43,6 @@ gb_edge_disjoint	networkx	agrees	yes
 ged	networkx	agrees	yes
 ged_node_labels	networkx	agrees	yes
 infomap_codelength	infomap	nowhere	no
-leiden_cpm	leidenalg	nowhere	no
-leiden_cpm	pyigraph	nowhere	no
-leiden_modularity	leidenalg	nowhere	no
-leiden_modularity	networkit	nowhere	no
-leiden_modularity	pyigraph	nowhere	no
-leiden_modularity_weighted	leidenalg	nowhere	no
-leiden_modularity_weighted	networkit	nowhere	no
-leiden_modularity_weighted	pyigraph	nowhere	no
 leiden_seeds	leidenalg	nowhere	no
 leiden_seeds	networkit	nowhere	no
 leiden_seeds	pyigraph	nowhere	no
@@ -68,9 +60,8 @@ nxo_prominent_greedy	networkx	nowhere	no
 nxo_prominent_group_members	networkx	agrees	yes
 nxo_prominent_value	networkx	agrees	yes
 paths_goldberg_radzik_shift	networkx	agrees	yes
-spinglass_energy	pyigraph	nowhere	no
-spinglass_energy_simple	pyigraph	nowhere	no
 st_intersection	networkx	agrees	yes
+st_mwm	networkx	agrees	no
 st_mwm_pairs	networkx	nowhere	no
 swap_connected	networkx	agrees	yes
 swap_double	networkx	agrees	yes

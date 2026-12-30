@@ -485,9 +485,9 @@
  {
   "entry": "gen_invalid",
   "measures": [],
-  "state": "one_source",
-  "why": "the entry holds no value: it tests which inputs a tool refuses",
-  "detail": "One line per parameter set a generator must refuse, each outside the family's definition for the reason beside it (derived/generators_ext.py). Tools differ in what they do there (some raise, some clamp, some build another graph), so a refusal is a requirement and not a value that a second tool computes."
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "every parameter set listed is one to refuse, so a program that answers 1 without reading its request passes; sets inside a family's definition among them, with the answer 0, would show that it looks. A match shows only that nothing listed was accepted by a program that does look"
  },
  {
   "entry": "group_geometry_lonlat",
@@ -565,6 +565,15 @@
   "detail": "The length of the shortest closed tour over shortest-path distances: three halves of it, which Christofides' tour never exceeds. First source: the recurrence over node subsets written here from the published definition. Second source: JGraphT's HeldKarpTSP, its own implementation of the same published recurrence, on distances it works out itself. Two programs, one method: an error in the method would show in neither. Run up to 18 nodes. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 8 networks where both state the limit, of 8 with one."
  },
  {
+  "entry": "gt_tsp_christofides_tour",
+  "measures": [
+   "tsp"
+  ],
+  "state": "no_reference",
+  "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+  "detail": "Christofides' method leaves its spanning tree, its matching and its walk open among equal lengths, so several tours are right, and only NetworkX returns one of them in this form. The answer is checked by what every such tour has (property christofides_tour_valid): it meets every node once, has the length stated, and is no longer than three halves of the shortest."
+ },
+ {
   "entry": "gt_tsp_heuristics_bound",
   "measures": [],
   "state": "limit_established",
@@ -583,9 +592,9 @@
  {
   "entry": "implicit_invalid",
   "measures": [],
-  "state": "one_source",
-  "why": "the entry holds no value: it tests which inputs a tool refuses",
-  "detail": "One line per parameter set a family given by a rule must refuse, each outside its definition for the reason beside it (derived/implicit.py). A refusal is a requirement and not a value that a second tool computes."
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "every parameter set listed is one to refuse, so a program that answers 1 without reading its request passes; sets inside a family's definition among them, with the answer 0, would show that it looks. A match shows only that nothing listed was accepted by a program that does look"
  },
  {
   "entry": "infomap_codelength",
@@ -637,16 +646,16 @@
   "measures": [
    "infomap"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), igraph (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on. The definition's is the least codelength of any partition, on seven networks of at most ten nodes; igraph's is its mean over five runs, on the networks without parallel links, where the length that it states is that of its partition (finding F489)."
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The least codelength of any partition of the network's flow, which no answer goes below. First source: the script written here takes the best of every partition, on networks of at most ten nodes without parallel links. Second source: igraph's cluster_infomap, whose own search with its own length ends at the same number on five of them (its stated length is wrong with parallel links, finding F489). On larger networks the search's best result stands alone, a limit nobody has confirmed. That an answer meets the limit does not show it to be the best one. Two sources agree on all 5 networks where both state the limit, of 21 with one."
  },
  {
   "entry": "io_invalid",
   "measures": [],
-  "state": "one_source",
-  "why": "the entry holds no value: it tests which inputs a tool refuses",
-  "detail": "One line per text that breaks a rule of its format (derived/io_formats.py, oracles/io_formats_cases.py) and must be refused. Readers differ in what they accept (some repair, some skip lines), so a refusal is a requirement and not a value that a second tool computes."
+  "state": "no_work",
+  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+  "detail": "every text listed is one to refuse, so a program that answers 1 without reading the text passes; well-formed texts among them, with the answer 0, would show that it reads. A match shows only that nothing listed was accepted by a program that does read"
  },
  {
   "entry": "krackhardt_dimensions",
@@ -780,6 +789,15 @@
   "detail": "Every side is a bound on an answer's value, not an answer: networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
+  "entry": "leiden_cpm",
+  "measures": [
+   "leiden"
+  ],
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The largest CPM quality of any partition, which no answer passes. First source: the script written here takes the best of every partition, on networks of at most ten nodes. Second source: the searches of igraph and of leidenalg, each with its own quality, end at the same number. On larger networks the search's best result stands alone, a limit nobody has confirmed. That an answer meets the limit does not show it to be the best one. Two sources agree on all 16 networks where both state the limit, of 20 with one."
+ },
+ {
   "entry": "leiden_cpm_quality",
   "measures": [
    "leiden"
@@ -787,6 +805,24 @@
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "igraph gives the partition; its CPM quality is the script's formula; networkx gives the partition; its CPM quality is the script's formula; leidenalg gives the partition; its CPM quality is the script's formula"
+ },
+ {
+  "entry": "leiden_modularity",
+  "measures": [
+   "leiden"
+  ],
+  "state": "no_reference",
+  "why": "only a limit is compared, not a value",
+  "detail": "Every side is a limit on an answer's modularity and no answer: the definition's is the largest of any partition, on networks of at most 36 nodes; the tools' are where most runs of their searches stop. They are equal on eleven networks, and on florentine the searches of igraph, leidenalg and NetworKit stop at 0.3975, under the largest, 0.39875, so the two are not one limit. The largest modularity has an entry of its own, optimal_modularity."
+ },
+ {
+  "entry": "leiden_modularity_weighted",
+  "measures": [
+   "leiden"
+  ],
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The largest weighted modularity of any partition, which no answer passes. First source: the integer programme of Brandes and others (2008), solved here with no gap, on twomode_weighted. Second source: the searches of igraph, leidenalg and NetworKit, each with its own modularity, end at the same number. On larger networks the search's best result stands alone, a limit nobody has confirmed. That an answer meets the limit does not show it to be the best one. Two sources agree on all 5 networks where both state the limit, of 7 with one."
  },
  {
   "entry": "lr_qap_exact",
@@ -814,6 +850,15 @@
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
   "detail": "greedy procedures whose result is fixed by the order used: the tests on the maximal matching NetworkX's edge order gives (whether it is perfect depends on it), the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (matching_maximal: a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
+ },
+ {
+  "entry": "max_weight_clique_nodes",
+  "measures": [
+   "max_weight_clique_nodes"
+  ],
+  "state": "no_reference",
+  "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+  "detail": "Several cliques can have the largest weight, and each is right in any order of its nodes. NetworkX's branch and bound returns the first it meets, and no rule of the measure singles one out. The answer is checked by what every such clique has (property max_weight_clique_valid): its nodes are tied to each other and their weight is the largest there is. max_weight_clique has that weight."
  },
  {
   "entry": "nx_label_propagation",
@@ -1338,18 +1383,18 @@
   "measures": [
    "spinglass"
   ],
-  "state": "one_source",
-  "why": "the value is one random run of a single tool, which no other run repeats",
-  "detail": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. On all four of these graphs igraph's energy is that minimum. That the energy stated is the energy of the partition stated is a check of its own, by the published formula: spinglass_energy_of_partition."
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The least energy of any partition, which no answer goes below. First source: the script written here takes the best of every partition, on simple networks of at most ten nodes. Second source: igraph's spinglass, whose annealing ends at the same energy on the four of them that are connected. On larger networks the search's best result stands alone, a limit nobody has confirmed. That an answer meets the limit does not show it to be the best one. That the energy stated is the energy of the partition stated is a check of its own: spinglass_energy_of_partition. Two sources agree on all 4 networks where both state the limit, of 21 with one."
  },
  {
   "entry": "spinglass_energy_simple",
   "measures": [
    "spinglass"
   ],
-  "state": "one_source",
-  "why": "the value is one random run of a single tool, which no other run repeats",
-  "detail": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass with the simple null model, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. igraph's energy is that minimum on three of the four; on path10 most of its runs stop at -5.8 where -6 is possible. igraph states no energy for this null model (the script counts it on igraph's partition), so there is no stated value to hold to its partition."
+  "state": "no_reference",
+  "why": "only a limit is compared, not a value",
+  "detail": "Every side is a limit on an answer's energy and no answer: the definition's is the least of any partition, on simple networks of at most ten nodes; igraph's is where most runs of its annealing stop. They are equal on three networks, and on path10 igraph's most frequent end, -5.8, lies above the least, -6, so the two are not one limit."
  },
  {
   "entry": "spinglass_quality",
@@ -1458,6 +1503,24 @@
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
   "detail": "A bound on an answer, not a value: a tree of this method weighs at most a stated multiple of the least tree. That least weight is found twice, by a dynamic programme in whole numbers and by an integer programme that HiGHS solves, and the script stops where they differ; both are written here, so they count as one source, and no tool of the list finds a least tree."
+ },
+ {
+  "entry": "steiner_mehlhorn",
+  "measures": [
+   "steiner_tree"
+  ],
+  "state": "no_reference",
+  "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+  "detail": "Mehlhorn's construction leaves its nearest terminals, its shortest paths and its spanning trees open among equal lengths, so several trees are right; NetworkX and rustworkx break the ties each its own way. The answer is checked by what every such tree has (property steiner_mehlhorn_valid): it spans the terminals, ends only in terminals and is no longer than a least spanning tree of the terminals under their distances."
+ },
+ {
+  "entry": "steiner_mehlhorn_weighted",
+  "measures": [
+   "steiner_tree"
+  ],
+  "state": "no_reference",
+  "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+  "detail": "Mehlhorn's construction leaves its nearest terminals, its shortest paths and its spanning trees open among equal lengths, so several trees are right; NetworkX and rustworkx break the ties each its own way. The answer is checked by what every such tree has (property steiner_mehlhorn_valid): it spans the terminals, ends only in terminals and is no longer than a least spanning tree of the terminals under their distances."
  },
  {
   "entry": "swap_connected",

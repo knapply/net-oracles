@@ -2,26 +2,26 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 85,
-  "no_reference_entries": 32,
-  "uncorroborated_rows": 6417,
+  "uncorroborated_entries": 79,
+  "no_reference_entries": 40,
+  "uncorroborated_rows": 6530,
   "unexplained_entries": 0,
-  "constant_entries": 103,
-  "limit_entries": 10,
+  "constant_entries": 106,
+  "limit_entries": 14,
   "trivial_entries": 9
  },
  "pin": {
-  "uncorroborated_entries": 85,
-  "no_reference_entries": 32,
-  "uncorroborated_rows": 6417,
+  "uncorroborated_entries": 79,
+  "no_reference_entries": 40,
+  "uncorroborated_rows": 6530,
   "unexplained_entries": 0,
-  "constant_entries": 103,
-  "limit_entries": 10,
+  "constant_entries": 106,
+  "limit_entries": 14,
   "trivial_entries": 9
  },
  "raise": {
-  "rows": 2281,
-  "entries": 3,
+  "rows": 2350,
+  "entries": 1,
   "scope": [
    "cut_node_multi",
    "eigenvector_networkx",
@@ -30,40 +30,38 @@
    "nxo_prominent_value_options",
    "real_small_",
    "repeated_arc_dir",
-   "spinglass_energy",
-   "spinglass_energy_simple",
    "two_cliques",
    "twomode_split"
   ]
  },
  "entries": {
-  "constant": 103,
-  "corroborated": 881,
-  "limit-established": 10,
-  "no-reference": 32,
-  "partial": 415,
+  "constant": 106,
+  "corroborated": 866,
+  "limit-established": 14,
+  "no-reference": 40,
+  "partial": 421,
   "reading": 250,
   "trivial": 9,
-  "uncorroborated": 85
+  "uncorroborated": 79
  },
  "constant_entries_checked_on_the_object": 58,
  "rows": {
-  "constant": 2966,
-  "corroborated": 31969,
-  "no_value": 358,
-  "reading": 6785,
-  "single": 5658,
-  "split": 759,
-  "unchecked": 8904
+  "constant": 2969,
+  "corroborated": 31722,
+  "no_value": 353,
+  "reading": 6787,
+  "single": 5809,
+  "split": 721,
+  "unchecked": 8997
  },
  "corroborated_by": {
-  "value_checked_rows": 38386,
-  "corroborated_rows": 31969,
-  "two_tools": 12283,
-  "definition_tool": 18588,
-  "tool_answer": 285,
-  "definition_answer": 813,
-  "definition_tool_in_tool_area": 2195,
+  "value_checked_rows": 38252,
+  "corroborated_rows": 31722,
+  "two_tools": 13322,
+  "definition_tool": 17318,
+  "tool_answer": 282,
+  "definition_answer": 800,
+  "definition_tool_in_tool_area": 2009,
   "tool_areas": {
    "approximation": {
     "lineage": "networkx",
@@ -71,7 +69,7 @@
    },
    "bipartite_nx": {
     "lineage": "networkx",
-    "rows": 397
+    "rows": 292
    },
    "community_nx": {
     "lineage": "networkx",
@@ -87,7 +85,7 @@
    },
    "structure_nx": {
     "lineage": "networkx",
-    "rows": 455
+    "rows": 374
    }
   },
   "meaning": {
@@ -101,21 +99,21 @@
  "delivers": {
   "sides": {
    "input": 25,
-   "object": 113,
-   "steps": 182,
-   "value": 2213
+   "object": 118,
+   "steps": 187,
+   "value": 2260
   },
-  "corroborated_rows_of_objects_alone": 1580
+  "corroborated_rows_of_objects_alone": 1567
  },
  "corroborated_rows_of_markers": {
-  "answer": 361,
-  "nan_or_empty": 947,
+  "answer": 365,
+  "nan_or_empty": 931,
   "number": 48,
-  "refused": 157
+  "refused": 136
  },
  "told_apart": {
-  "corroborated_entries": 881,
-  "counted_once": 805
+  "corroborated_entries": 866,
+  "counted_once": 792
  },
  "repeats": [
   [
@@ -955,7 +953,7 @@
    "fixture": "complete5_dir",
    "entry": "construct_complete",
    "a": "definition",
-   "b": "networkx",
+   "b": "graphtool",
    "plant": "ulp",
    "expect": "differs",
    "outcome": "differs",
@@ -1009,26 +1007,6 @@
    "plant": "ulp",
    "expect": "differs",
    "outcome": "differs",
-   "ok": true
-  },
-  {
-   "fixture": "complete5_dir",
-   "entry": "cut_measures",
-   "a": "definition",
-   "b": "networkx",
-   "plant": "x2",
-   "expect": "differs",
-   "outcome": "differs",
-   "ok": true
-  },
-  {
-   "fixture": "complete5_dir",
-   "entry": "cut_measures",
-   "a": "definition",
-   "b": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
    "ok": true
   },
   {
@@ -1255,7 +1233,7 @@
    "fixture": "complete5_dir",
    "entry": "lp_adamic_adar_all",
    "a": "definition",
-   "b": "networkx",
+   "b": "graphtool",
    "plant": "x2",
    "expect": "differs",
    "outcome": "differs",
@@ -1265,7 +1243,7 @@
    "fixture": "complete5_dir",
    "entry": "lp_adamic_adar_all",
    "a": "definition",
-   "b": "networkx",
+   "b": "graphtool",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -1296,26 +1274,6 @@
    "entry": "network_autocorrelation_geary_exact",
    "a": "definition",
    "b": "sna",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "fixture": "complete5_dir",
-   "entry": "node_redundancy",
-   "a": "definition",
-   "b": "networkx",
-   "plant": "x2",
-   "expect": "differs",
-   "outcome": "differs",
-   "ok": true
-  },
-  {
-   "fixture": "complete5_dir",
-   "entry": "node_redundancy",
-   "a": "definition",
-   "b": "networkx",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -1543,6 +1501,26 @@
   },
   {
    "fixture": "complete5_dir",
+   "entry": "spectral_bipartivity",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "spectral_bipartivity",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
    "entry": "st_coloring_valid",
    "a": "definition",
    "b": "networkx",
@@ -1609,6 +1587,26 @@
    "plant": "ulp",
    "expect": "differs",
    "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete6",
+   "entry": "cut_measures",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete6",
+   "entry": "cut_measures",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
    "ok": true
   },
   {
@@ -1803,6 +1801,26 @@
     "networks": 7,
     "both": 1,
     "equal": 1
+   },
+   "infomap_quality": {
+    "networks": 21,
+    "both": 5,
+    "equal": 5
+   },
+   "leiden_cpm": {
+    "networks": 20,
+    "both": 16,
+    "equal": 16
+   },
+   "leiden_modularity_weighted": {
+    "networks": 7,
+    "both": 5,
+    "equal": 5
+   },
+   "spinglass_energy": {
+    "networks": 21,
+    "both": 4,
+    "equal": 4
    }
   },
   "plants": [
@@ -1867,6 +1885,46 @@
     "ok": true
    },
    {
+    "entry": "infomap_quality",
+    "plant": "copied",
+    "ok": true
+   },
+   {
+    "entry": "infomap_quality",
+    "plant": "off by a unit",
+    "ok": true
+   },
+   {
+    "entry": "leiden_modularity_weighted",
+    "plant": "copied",
+    "ok": true
+   },
+   {
+    "entry": "leiden_modularity_weighted",
+    "plant": "off by a unit",
+    "ok": true
+   },
+   {
+    "entry": "leiden_cpm",
+    "plant": "copied",
+    "ok": true
+   },
+   {
+    "entry": "leiden_cpm",
+    "plant": "off by a unit",
+    "ok": true
+   },
+   {
+    "entry": "spinglass_energy",
+    "plant": "copied",
+    "ok": true
+   },
+   {
+    "entry": "spinglass_energy",
+    "plant": "off by a unit",
+    "ok": true
+   },
+   {
     "entry": "gt_match_half_bound",
     "plant": "copied",
     "ok": true
@@ -1909,17 +1967,17 @@
   ]
  },
  "vectors": {
-  "value": 98623,
-  "uncorroborated": 11762,
+  "value": 100232,
+  "uncorroborated": 12026,
   "uncorroborated_by_oracle": {
-   "definition": 6241,
-   "networkx": 2646,
+   "definition": 6414,
+   "networkx": 2752,
    "scipy": 736,
-   "pyigraph": 526,
+   "pyigraph": 505,
    "tsna": 308,
    "sna": 219,
    "remstats": 185,
-   "stats": 157,
+   "stats": 163,
    "homophily": 143,
    "reticula": 122,
    "graphtool": 108,
@@ -1960,8 +2018,8 @@
   },
   "bipartite_nx": {
    "constant": 1,
-   "corroborated": 14,
-   "partial": 6
+   "corroborated": 9,
+   "partial": 11
   },
   "blockmodels": {
    "corroborated": 7,
@@ -1982,16 +2040,16 @@
   },
   "combinatorial": {
    "corroborated": 4,
-   "partial": 1
+   "no-reference": 1
   },
   "communities": {
    "constant": 11,
-   "corroborated": 19,
-   "limit-established": 2,
-   "no-reference": 4,
-   "partial": 18,
+   "corroborated": 21,
+   "limit-established": 6,
+   "no-reference": 5,
+   "partial": 13,
    "trivial": 1,
-   "uncorroborated": 4
+   "uncorroborated": 2
   },
   "community_nx": {
    "constant": 9,
@@ -1999,7 +2057,8 @@
    "partial": 4
   },
   "connectivity": {
-   "corroborated": 24
+   "corroborated": 23,
+   "no-reference": 1
   },
   "construct": {
    "corroborated": 22
@@ -2015,8 +2074,7 @@
    "partial": 8
   },
   "cut_measures": {
-   "corroborated": 2,
-   "partial": 2
+   "partial": 4
   },
   "cycle_ratio": {
    "constant": 2,
@@ -2049,28 +2107,31 @@
    "corroborated": 8
   },
   "ergm": {
-   "corroborated": 19,
+   "corroborated": 13,
    "no-reference": 3,
-   "partial": 12,
+   "partial": 18,
    "uncorroborated": 8
   },
   "flow": {
-   "corroborated": 10,
+   "corroborated": 9,
+   "no-reference": 1,
    "partial": 2
   },
   "generators_ext": {
+   "constant": 1,
    "corroborated": 26,
-   "uncorroborated": 2
+   "uncorroborated": 1
   },
   "graph_matrices": {
-   "corroborated": 13,
-   "partial": 6
+   "corroborated": 11,
+   "partial": 8
   },
   "graph_theory": {
    "constant": 8,
    "corroborated": 14,
    "limit-established": 4,
-   "partial": 8,
+   "no-reference": 1,
+   "partial": 7,
    "uncorroborated": 5
   },
   "groups": {
@@ -2080,8 +2141,8 @@
    "uncorroborated": 1
   },
   "implicit": {
-   "corroborated": 12,
-   "uncorroborated": 1
+   "constant": 1,
+   "corroborated": 12
   },
   "inference": {
    "corroborated": 3,
@@ -2090,8 +2151,8 @@
    "uncorroborated": 2
   },
   "io_formats": {
-   "corroborated": 26,
-   "uncorroborated": 1
+   "constant": 1,
+   "corroborated": 26
   },
   "isomorphism": {
    "constant": 3,
@@ -2107,8 +2168,7 @@
    "partial": 2
   },
   "linkpred": {
-   "corroborated": 20,
-   "partial": 2
+   "corroborated": 22
   },
   "matching": {
    "constant": 7,
@@ -2127,10 +2187,10 @@
   },
   "nx_order": {
    "corroborated": 8,
-   "no-reference": 1,
+   "no-reference": 2,
    "partial": 7,
    "reading": 2,
-   "uncorroborated": 4
+   "uncorroborated": 3
   },
   "nx_power": {
    "corroborated": 5,
@@ -2149,8 +2209,8 @@
   },
   "paths": {
    "constant": 1,
-   "corroborated": 24,
-   "partial": 4
+   "corroborated": 23,
+   "partial": 5
   },
   "planarity": {
    "constant": 6,
@@ -2223,14 +2283,13 @@
   },
   "steiner": {
    "corroborated": 2,
-   "no-reference": 4,
-   "partial": 2
+   "no-reference": 6
   },
   "structure_nx": {
    "constant": 15,
-   "corroborated": 14,
+   "corroborated": 13,
    "no-reference": 1,
-   "partial": 5,
+   "partial": 6,
    "trivial": 1
   },
   "subgroups": {
@@ -2280,8 +2339,8 @@
  "lanes": {
   "N11a": 37,
   "N11b": 74,
-  "N11c": 123,
-  "N11d": 307
+  "N11c": 136,
+  "N11d": 302
  },
  "no_second_source": {
   "kinds": {
@@ -2374,6 +2433,10 @@
     "kind": "restated",
     "reason": "greedy procedures whose result is fixed by the order used: the tests on the maximal matching NetworkX's edge order gives (whether it is perfect depends on it), the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (matching_maximal: a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
    },
+   "conn_st_edge_cut": {
+    "kind": "one_of_many",
+    "reason": "Several sets of ties can be a smallest cut between two nodes, and every one of them is right. NetworkX and the script on python-igraph's flow both give the cut nearest to the second node, which no rule of the measure singles out; a search from the first node finds another. The answer is checked by what every smallest cut has (property st_edge_cut_valid): ties of the network, as many as the largest flow, and no path without them. conn_local_edge has their number, from several sources."
+   },
    "core_periphery_minres_vs_cpnet": {
     "kind": "covered",
     "reason": "The smallest residual that cpnet's continuous searches find: a limit that an answer must stay under. The smallest residual itself is what the measure asks for and has an entry of its own.",
@@ -2458,6 +2521,10 @@
     "kind": "restated",
     "reason": "the scalings are options of sna's flowbet and are not in Freeman, Borgatti and White (1991); the flows under them are maximum flows, computed here from the definition What would corroborate it: the same scalings applied to igraph's maximum flows, which corroborate the rows they answer; the unscaled flow_betweenness"
    },
+   "flow_gomory_hu_tree": {
+    "kind": "one_of_many",
+    "reason": "A network has several Gomory-Hu trees. NetworkX and python-igraph give the same one because both take the nodes in the order of their numbers; the same tool gives another on the same network numbered otherwise. The answer is checked by what every such tree has (property cut_tree_valid): the smallest weight on the path between two nodes is the least capacity of a cut between them. flow_gomory_hu_values has those capacities, from several sources."
+   },
    "gb_dedensify": {
     "kind": "restated",
     "reason": "no published count is known here to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where the paper's count says it saves edges; on an undirected network it can add edges (F432), and the number is then that of NetworkX's function alone What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
@@ -2465,10 +2532,6 @@
    "gen_gale_ryser": {
     "kind": "restated",
     "reason": "the theorems of Gale and Ryser prove that a realization exists; which one is built rests on the row order and the choice among equal columns, and the one written is the one igraph documents for its largest-first method What would corroborate it: a property entry (a simple bipartite graph with the asked degrees), which any realization passes, or a second tool with the same documented order"
-   },
-   "gen_invalid": {
-    "kind": "refusal",
-    "reason": "One line per parameter set a generator must refuse, each outside the family's definition for the reason beside it (derived/generators_ext.py). Tools differ in what they do there (some raise, some clamp, some build another graph), so a refusal is a requirement and not a value that a second tool computes."
    },
    "group_geometry_lonlat": {
     "kind": "steps",
@@ -2506,6 +2569,10 @@
     "kind": "limit",
     "reason": "The length of the shortest closed tour over shortest-path distances: three halves of it, which Christofides' tour never exceeds. First source: the recurrence over node subsets written here from the published definition. Second source: JGraphT's HeldKarpTSP, its own implementation of the same published recurrence, on distances it works out itself. Two programs, one method: an error in the method would show in neither. Run up to 18 nodes. The limit is right on these networks; that an answer meets it does not show the answer to be the best one."
    },
+   "gt_tsp_christofides_tour": {
+    "kind": "one_of_many",
+    "reason": "Christofides' method leaves its spanning tree, its matching and its walk open among equal lengths, so several tours are right, and only NetworkX returns one of them in this form. The answer is checked by what every such tour has (property christofides_tour_valid): it meets every node once, has the length stated, and is no longer than three halves of the shortest."
+   },
    "gt_tsp_heuristics_bound": {
     "kind": "limit",
     "reason": "The length of the shortest closed tour over shortest-path distances: no tour is shorter. First source: the recurrence over node subsets written here from the published definition. Second source: JGraphT's HeldKarpTSP, its own implementation of the same published recurrence, on distances it works out itself. Two programs, one method: an error in the method would show in neither. Run up to 18 nodes. The limit is right on these networks; that an answer meets it does not show the answer to be the best one."
@@ -2513,10 +2580,6 @@
    "gt_tsp_nn_tour": {
     "kind": "restated",
     "reason": "NetworkX's greedy_tsp restated: the nearest-neighbour tour from node 0 with ties to the first node in NetworkX's order What would corroborate it: the tour checked as a Hamiltonian cycle with its length compared where no tie occurs, or a second tool with a documented nearest-neighbour rule"
-   },
-   "implicit_invalid": {
-    "kind": "refusal",
-    "reason": "One line per parameter set a family given by a rule must refuse, each outside its definition for the reason beside it (derived/implicit.py). A refusal is a requirement and not a value that a second tool computes."
    },
    "infomap_codelength": {
     "kind": "seeded",
@@ -2539,12 +2602,8 @@
     "reason": "A bound on an answer, not a value: no codelength may be above that of Infomap's partition, which the script works out (map_equation.py), nor below the least one of all partitions (codelength_exact.py). Both numbers are worked out here, so they are one source; Infomap's own length is held in infomap_native_weighted."
    },
    "infomap_quality": {
-    "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: igraph (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
-   },
-   "io_invalid": {
-    "kind": "refusal",
-    "reason": "One line per text that breaks a rule of its format (derived/io_formats.py, oracles/io_formats_cases.py) and must be refused. Readers differ in what they accept (some repair, some skip lines), so a refusal is a requirement and not a value that a second tool computes."
+    "kind": "limit",
+    "reason": "The least codelength of any partition of the network's flow, which no answer goes below. First source: the script written here takes the best of every partition, on networks of at most ten nodes without parallel links. Second source: igraph's cluster_infomap, whose own search with its own length ends at the same number on five of them (its stated length is wrong with parallel links, finding F489). On larger networks the search's best result stands alone, a limit nobody has confirmed. That an answer meets the limit does not show it to be the best one."
    },
    "krackhardt_dimensions": {
     "kind": "restated",
@@ -2584,9 +2643,21 @@
     "kind": "bound",
     "reason": "Every side is a bound on an answer's value, not an answer: networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
+   "leiden_cpm": {
+    "kind": "limit",
+    "reason": "The largest CPM quality of any partition, which no answer passes. First source: the script written here takes the best of every partition, on networks of at most ten nodes. Second source: the searches of igraph and of leidenalg, each with its own quality, end at the same number. On larger networks the search's best result stands alone, a limit nobody has confirmed. That an answer meets the limit does not show it to be the best one."
+   },
    "leiden_cpm_quality": {
     "kind": "steps",
     "reason": "igraph gives the partition; its CPM quality is the script's formula; networkx gives the partition; its CPM quality is the script's formula; leidenalg gives the partition; its CPM quality is the script's formula"
+   },
+   "leiden_modularity": {
+    "kind": "bound",
+    "reason": "Every side is a limit on an answer's modularity and no answer: the definition's is the largest of any partition, on networks of at most 36 nodes; the tools' are where most runs of their searches stop. They are equal on eleven networks, and on florentine the searches of igraph, leidenalg and NetworKit stop at 0.3975, under the largest, 0.39875, so the two are not one limit. The largest modularity has an entry of its own, optimal_modularity."
+   },
+   "leiden_modularity_weighted": {
+    "kind": "limit",
+    "reason": "The largest weighted modularity of any partition, which no answer passes. First source: the integer programme of Brandes and others (2008), solved here with no gap, on twomode_weighted. Second source: the searches of igraph, leidenalg and NetworKit, each with its own modularity, end at the same number. On larger networks the search's best result stands alone, a limit nobody has confirmed. That an answer meets the limit does not show it to be the best one."
    },
    "lr_qap_exact": {
     "kind": "in_house",
@@ -2599,6 +2670,10 @@
    "matching_check_maximal": {
     "kind": "restated",
     "reason": "greedy procedures whose result is fixed by the order used: the tests on the maximal matching NetworkX's edge order gives (whether it is perfect depends on it), the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (matching_maximal: a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
+   },
+   "max_weight_clique_nodes": {
+    "kind": "one_of_many",
+    "reason": "Several cliques can have the largest weight, and each is right in any order of its nodes. NetworkX's branch and bound returns the first it meets, and no rule of the measure singles one out. The answer is checked by what every such clique has (property max_weight_clique_valid): its nodes are tied to each other and their weight is the largest there is. max_weight_clique has that weight."
    },
    "nx_label_propagation": {
     "kind": "no_one_value",
@@ -2626,7 +2701,7 @@
    },
    "nxo_prominent_group_options": {
     "kind": "tool_order",
-    "reason": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers and the graph is undirected; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate).",
+    "reason": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them; an answer is checked by the property (prominent_three_valid) and not by that order. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers and the graph is undirected; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate).",
     "values_in": "nxo_prominent_value_options"
    },
    "nxs_colliders_order": {
@@ -2776,12 +2851,12 @@
     "reason": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
    },
    "spinglass_energy": {
-    "kind": "seeded",
-    "reason": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. On all four of these graphs igraph's energy is that minimum. That the energy stated is the energy of the partition stated is a check of its own, by the published formula: spinglass_energy_of_partition."
+    "kind": "limit",
+    "reason": "The least energy of any partition, which no answer goes below. First source: the script written here takes the best of every partition, on simple networks of at most ten nodes. Second source: igraph's spinglass, whose annealing ends at the same energy on the four of them that are connected. On larger networks the search's best result stands alone, a limit nobody has confirmed. That an answer meets the limit does not show it to be the best one. That the energy stated is the energy of the partition stated is a check of its own: spinglass_energy_of_partition."
    },
    "spinglass_energy_simple": {
-    "kind": "seeded",
-    "reason": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass with the simple null model, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. igraph's energy is that minimum on three of the four; on path10 most of its runs stop at -5.8 where -6 is possible. igraph states no energy for this null model (the script counts it on igraph's partition), so there is no stated value to hold to its partition."
+    "kind": "bound",
+    "reason": "Every side is a limit on an answer's energy and no answer: the definition's is the least of any partition, on simple networks of at most ten nodes; igraph's is where most runs of its annealing stop. They are equal on three networks, and on path10 igraph's most frequent end, -5.8, lies above the least, -6, so the two are not one limit."
    },
    "st_tsp": {
     "kind": "one_of_many",
@@ -2805,6 +2880,14 @@
    "steiner_bounds_mehlhorn_weighted": {
     "kind": "bound",
     "reason": "A bound on an answer, not a value: a tree of this method weighs at most a stated multiple of the least tree. That least weight is found twice, by a dynamic programme in whole numbers and by an integer programme that HiGHS solves, and the script stops where they differ; both are written here, so they count as one source, and no tool of the list finds a least tree."
+   },
+   "steiner_mehlhorn": {
+    "kind": "one_of_many",
+    "reason": "Mehlhorn's construction leaves its nearest terminals, its shortest paths and its spanning trees open among equal lengths, so several trees are right; NetworkX and rustworkx break the ties each its own way. The answer is checked by what every such tree has (property steiner_mehlhorn_valid): it spans the terminals, ends only in terminals and is no longer than a least spanning tree of the terminals under their distances."
+   },
+   "steiner_mehlhorn_weighted": {
+    "kind": "one_of_many",
+    "reason": "Mehlhorn's construction leaves its nearest terminals, its shortest paths and its spanning trees open among equal lengths, so several trees are right; NetworkX and rustworkx break the ties each its own way. The answer is checked by what every such tree has (property steiner_mehlhorn_valid): it spans the terminals, ends only in terminals and is no longer than a least spanning tree of the terminals under their distances."
    },
    "swap_connected": {
     "kind": "restated",
@@ -2870,7 +2953,7 @@
  },
  "readings": {
   "entries": 250,
-  "rows": 6785,
+  "rows": 6787,
   "by_lineage": {
    "backbone": 7,
    "bct": 23,
@@ -3053,8 +3136,8 @@
   },
   {
    "id": "community_quality_forced",
-   "measure": "leiden_quality (mean modularity over seeds), label_prop_semisync (partition), leiden_modularity, leiden_cpm (resolution 0.1), leiden_connected, leiden_connected_cpm (resolution 0.05; the share of connected groups of the answered partition) (communities.yaml)",
-   "cases": 18,
+   "measure": "leiden_quality (mean modularity over seeds), label_prop_semisync (partition), leiden_connected, leiden_connected_cpm (resolution 0.05; the share of connected groups of the answered partition) (communities.yaml)",
+   "cases": 12,
    "path": "answers/families/community_quality_forced.toml",
    "graphs": [
     "complete6",
@@ -3326,7 +3409,7 @@
   },
   {
    "id": "directed_girth",
-   "measure": "girth: the length of a shortest directed cycle (a loop counts 1; -2 when there is none)",
+   "measure": "girth: the length of a shortest directed cycle (a loop counts 1; infinite when there is none)",
    "cases": 12,
    "path": "answers/families/directed_girth.toml",
    "graphs": [
@@ -5233,6 +5316,15 @@
    "family": "compactness_small_graphs",
    "fixture": "complete5_dir",
    "entry": "compactness",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "compactness",
    "against": "igraph",
    "outcome": "agree",
    "positions": 1,
@@ -5584,6 +5676,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "complete5_dir",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 14,
+   "of": 14
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 14,
@@ -5612,6 +5713,15 @@
    "fixture": "complete5_dir",
    "entry": "degree_distribution_in",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "degree_distribution_in",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 10,
    "of": 10
@@ -5648,6 +5758,15 @@
    "fixture": "complete5_dir",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 14,
+   "of": 14
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 14,
    "of": 14
@@ -5684,6 +5803,15 @@
    "fixture": "complete5_dir",
    "entry": "degree_distribution_out",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "degree_distribution_out",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 10,
    "of": 10
@@ -7053,8 +7181,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "definition",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -7062,8 +7190,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "networkx",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -7232,6 +7360,15 @@
    "fixture": "complete6",
    "entry": "compactness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "complete6",
+   "entry": "compactness",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -7609,6 +7746,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "complete6",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "complete6",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 11,
@@ -7637,6 +7783,15 @@
    "fixture": "complete6",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "complete6",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 11,
    "of": 11
@@ -8276,51 +8431,6 @@
    "fixture": "complete6",
    "entry": "leiden_connected_cpm",
    "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_cpm",
-   "against": "pyigraph",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_modularity",
-   "against": "networkit",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_modularity",
-   "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -9481,6 +9591,15 @@
    "family": "compactness_small_graphs",
    "fixture": "cut_node_multi",
    "entry": "compactness",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "cut_node_multi",
+   "entry": "compactness",
    "against": "igraph",
    "outcome": "agree",
    "positions": 1,
@@ -9634,6 +9753,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "cut_node_multi",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "cut_node_multi",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 12,
@@ -9662,6 +9790,15 @@
    "fixture": "cut_node_multi",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 11,
+   "of": 11
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "cut_node_multi",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 11,
    "of": 11
@@ -10824,8 +10961,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "definition",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -10833,8 +10970,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "networkx",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -11048,6 +11185,15 @@
    "fixture": "cycle7_dir",
    "entry": "compactness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "compactness",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -11326,6 +11472,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 8,
@@ -11354,6 +11509,15 @@
    "fixture": "cycle7_dir",
    "entry": "degree_distribution_in",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "degree_distribution_in",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -11390,6 +11554,15 @@
    "fixture": "cycle7_dir",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 8,
    "of": 8
@@ -11426,6 +11599,15 @@
    "fixture": "cycle7_dir",
    "entry": "degree_distribution_out",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "degree_distribution_out",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -13801,6 +13983,15 @@
    "family": "compactness_small_graphs",
    "fixture": "empty",
    "entry": "compactness",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "empty",
+   "entry": "compactness",
    "against": "igraph",
    "outcome": "agree",
    "positions": 1,
@@ -14107,6 +14298,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "empty",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "empty",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 6,
@@ -14135,6 +14335,15 @@
    "fixture": "empty",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "empty",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 6,
    "of": 6
@@ -17826,8 +18035,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "definition",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -17835,8 +18044,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "networkx",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "edgeless_and_pair_forced",
@@ -18059,6 +18268,15 @@
    "fixture": "pair",
    "entry": "compactness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "pair",
+   "entry": "compactness",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -18382,6 +18600,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "pair",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "pair",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 7,
@@ -18410,6 +18637,15 @@
    "fixture": "pair",
    "entry": "degree_distribution_in",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "pair",
+   "entry": "degree_distribution_in",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -18446,6 +18682,15 @@
    "fixture": "pair",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "pair",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -18482,6 +18727,15 @@
    "fixture": "pair",
    "entry": "degree_distribution_out",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "pair",
+   "entry": "degree_distribution_out",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 7,
    "of": 7
@@ -20868,8 +21122,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "definition",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -20877,8 +21131,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "networkx",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -21047,6 +21301,15 @@
    "fixture": "path10",
    "entry": "compactness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "path10",
+   "entry": "compactness",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -21316,6 +21579,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "path10",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "path10",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 8,
@@ -21344,6 +21616,15 @@
    "fixture": "path10",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "path10",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 8,
    "of": 8
@@ -24412,6 +24693,15 @@
    "family": "compactness_small_graphs",
    "fixture": "repeated_arc_dir",
    "entry": "compactness",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "repeated_arc_dir",
+   "entry": "compactness",
    "against": "igraph",
    "outcome": "agree",
    "positions": 1,
@@ -24619,6 +24909,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "repeated_arc_dir",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "repeated_arc_dir",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 12,
@@ -24647,6 +24946,15 @@
    "fixture": "repeated_arc_dir",
    "entry": "degree_distribution_in",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "repeated_arc_dir",
+   "entry": "degree_distribution_in",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 10,
    "of": 10
@@ -24683,6 +24991,15 @@
    "fixture": "repeated_arc_dir",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 12,
+   "of": 12
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "repeated_arc_dir",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 12,
    "of": 12
@@ -24719,6 +25036,15 @@
    "fixture": "repeated_arc_dir",
    "entry": "degree_distribution_out",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "repeated_arc_dir",
+   "entry": "degree_distribution_out",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 8,
    "of": 8
@@ -26221,6 +26547,15 @@
    "family": "compactness_small_graphs",
    "fixture": "single_node",
    "entry": "compactness",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "single_node",
+   "entry": "compactness",
    "against": "igraph",
    "outcome": "agree",
    "positions": 1,
@@ -26527,6 +26862,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "single_node",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "single_node",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 6,
@@ -26555,6 +26899,15 @@
    "fixture": "single_node",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "single_node",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 6,
    "of": 6
@@ -27725,6 +28078,15 @@
    "fixture": "single_node",
    "entry": "projection_count",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "projection_count",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 0,
    "of": 0
@@ -28923,8 +29285,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "definition",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -28932,8 +29294,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "networkx",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -29111,6 +29473,15 @@
    "fixture": "star8",
    "entry": "compactness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "star8",
+   "entry": "compactness",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -29443,6 +29814,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "star8",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 13,
+   "of": 13
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "star8",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 13,
@@ -29471,6 +29851,15 @@
    "fixture": "star8",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 13,
+   "of": 13
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "star8",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 13,
    "of": 13
@@ -30128,51 +30517,6 @@
    "fixture": "star8",
    "entry": "leiden_connected_cpm",
    "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_cpm",
-   "against": "pyigraph",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_modularity",
-   "against": "networkit",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_modularity",
-   "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -31468,6 +31812,15 @@
    "family": "compactness_small_graphs",
    "fixture": "two_cliques",
    "entry": "compactness",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "two_cliques",
+   "entry": "compactness",
    "against": "igraph",
    "outcome": "agree",
    "positions": 1,
@@ -31621,6 +31974,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "two_cliques",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 13,
+   "of": 13
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "two_cliques",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 13,
@@ -31649,6 +32011,15 @@
    "fixture": "two_cliques",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 13,
+   "of": 13
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "two_cliques",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 13,
    "of": 13
@@ -32649,8 +33020,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "definition",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -32658,8 +33029,8 @@
    "entry": "ap_tw_min_degree_valid",
    "against": "networkx",
    "outcome": "agree",
-   "positions": 3,
-   "of": 3
+   "positions": 4,
+   "of": 4
   },
   {
    "family": "approximation_small_graphs",
@@ -32819,6 +33190,15 @@
    "fixture": "two_triangles_isolate",
    "entry": "compactness",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "compactness",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -33106,6 +33486,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 8,
@@ -33134,6 +33523,15 @@
    "fixture": "two_triangles_isolate",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 8,
    "of": 8
@@ -33701,51 +34099,6 @@
    "fixture": "two_triangles_isolate",
    "entry": "leiden_connected_cpm",
    "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_cpm",
-   "against": "pyigraph",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_modularity",
-   "against": "networkit",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_modularity",
-   "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -35446,6 +35799,15 @@
    "family": "compactness_small_graphs",
    "fixture": "twomode_split",
    "entry": "compactness",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "compactness_small_graphs",
+   "fixture": "twomode_split",
+   "entry": "compactness",
    "against": "igraph",
    "outcome": "agree",
    "positions": 1,
@@ -35572,6 +35934,15 @@
    "family": "ties_degrees_and_alters_small_graphs",
    "fixture": "twomode_split",
    "entry": "degree_distribution",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 9,
+   "of": 9
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "twomode_split",
+   "entry": "degree_distribution",
    "against": "igraph",
    "outcome": "agree",
    "positions": 9,
@@ -35600,6 +35971,15 @@
    "fixture": "twomode_split",
    "entry": "degree_distribution_noloops",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 9,
+   "of": 9
+  },
+  {
+   "family": "ties_degrees_and_alters_small_graphs",
+   "fixture": "twomode_split",
+   "entry": "degree_distribution_noloops",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 9,
    "of": 9
@@ -40123,6 +40503,17 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "complete6",
+   "entry": "ap_tw_min_degree_valid",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one bag of all nodes, which joins every network and says nothing"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "complete6",
    "entry": "ap_vertex_cover",
    "against": "definition",
    "plant": "ulp",
@@ -41871,68 +42262,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "no group connected"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "pairs i = i left out"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the singletons: -6 (5/30)^2"
   },
   {
    "family": "community_quality_forced",
@@ -45805,6 +46134,17 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "cycle7_dir",
+   "entry": "ap_tw_min_degree_valid",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one bag of all nodes, which joins every network and says nothing"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "cycle7_dir",
    "entry": "ap_vertex_cover",
    "against": "definition",
    "plant": "ulp",
@@ -46384,7 +46724,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "no cycle found (-2)"
+   "why": "no cycle found (infinity)"
   },
   {
    "family": "tree_ancestors_and_orders_small_graphs",
@@ -50290,21 +50630,22 @@
    "fixture": "empty",
    "entry": "cyc_girth",
    "against": "definition",
-   "plant": "ulp",
+   "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
-   "ok": true
+   "ok": true,
+   "why": "0 for no cycle"
   },
   {
    "family": "no_ties_trivial",
    "fixture": "empty",
    "entry": "cyc_girth",
    "against": "definition",
-   "plant": "named1",
+   "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "0 for no cycle"
+   "why": "-2 for no cycle"
   },
   {
    "family": "tree_ancestors_and_orders_small_graphs",
@@ -50504,17 +50845,6 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "recovery drawn in the step of infection too (the source already recovers at step 0: I_t = (4/5)^(t+1))"
-  },
-  {
-   "family": "epidemic_isolated_nodes",
-   "fixture": "empty",
-   "entry": "epi_seir_discrete",
-   "against": "definition",
-   "plant": "named2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
    "why": "the shares of the source's component only (n = 1), as if the isolated nodes were dropped"
   },
   {
@@ -50627,17 +50957,6 @@
    "entry": "epi_sir_discrete",
    "against": "definition",
    "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "recovery drawn in the step of infection too (the source already recovers at step 0: I_t = (4/5)^(t+1))"
-  },
-  {
-   "family": "epidemic_isolated_nodes",
-   "fixture": "empty",
-   "entry": "epi_sir_discrete",
-   "against": "definition",
-   "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
@@ -55222,6 +55541,17 @@
    "why": "the width check failed"
   },
   {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_tw_min_degree_valid",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one bag of all nodes, which joins every network and says nothing"
+  },
+  {
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "ap_vertex_cover",
@@ -55858,16 +56188,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a cycle"
-  },
-  {
-   "family": "no_ties_trivial",
-   "fixture": "pair",
-   "entry": "cyc_girth",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "no_ties_trivial",
@@ -60492,6 +60812,17 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the width check failed"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "path10",
+   "entry": "ap_tw_min_degree_valid",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one bag of all nodes, which joins every network and says nothing"
   },
   {
    "family": "approximation_small_graphs",
@@ -71438,6 +71769,17 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "star8",
+   "entry": "ap_tw_min_degree_valid",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one bag of all nodes, which joins every network and says nothing"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "star8",
    "entry": "ap_vertex_cover",
    "against": "definition",
    "plant": "ulp",
@@ -73165,68 +73507,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "no group connected"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "pairs i = i left out"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the singletons: -sum (k/2m)^2 = -(49 + 7)/196"
   },
   {
    "family": "community_quality_forced",
@@ -76649,6 +76929,17 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "two_triangles_isolate",
+   "entry": "ap_tw_min_degree_valid",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one bag of all nodes, which joins every network and says nothing"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
    "entry": "ap_vertex_cover",
    "against": "definition",
    "plant": "ulp",
@@ -78049,68 +78340,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "no group connected"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_cpm",
-   "against": "leidenalg",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "pairs i = i left out"
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_modularity",
-   "against": "leidenalg",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the two triangles as one community: 0"
   },
   {
    "family": "community_quality_forced",
@@ -82990,8 +83219,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e26a66c3971b88162d5a57a104ea8a662a0d9cb63d2ac27fd337e58edc984fee",
-   "lines": 57399
+   "sha256": "455512b5b898d8ceac1f696e2053f2db71b7e3da07d2084dd48ffd19efe14c37",
+   "lines": 57358
   }
  }
 }
