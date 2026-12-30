@@ -305,7 +305,8 @@ class GirthOfAnArcAndItsReturn(unittest.TestCase):
 
     def test_two_arcs_the_same_way_are_no_cycle(self):
         g = objects.Graph(3, True, [(0, 1, 1.0), (0, 1, 1.0), (1, 2, 1.0)])
-        self.assertEqual(proven.AGAIN["cyc_girth"](g, [-2.0]), "")
+        self.assertEqual(proven.AGAIN["cyc_girth"](g, [float("inf")]), "")
+        self.assertNotEqual(proven.AGAIN["cyc_girth"](g, [-2.0]), "")
         self.assertTrue(proven.AGAIN["cyc_girth"](g, [2.0]))
         g = objects.Graph(3, False, [(0, 1, 1.0), (0, 1, 1.0), (1, 2, 1.0)])
         self.assertEqual(proven.AGAIN["cyc_girth"](g, [2.0]), "")
