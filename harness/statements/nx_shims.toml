@@ -1,0 +1,299 @@
+[nxs_forest_counts]
+computes = "Four counts of the network: its nodes; its edges, loops and parallel edges each counted; its connected parts, directions ignored; and the largest in-degree, parallel arcs each counted and a loop once, which is written 0 on every undirected network."
+returns = "A list of 4 numbers in this order."
+input = "The network itself, with its loops and parallel edges; weights are not used."
+
+[nxs_forest_flags]
+computes = "Four questions about the network. Is it a tree: in one part and without a cycle? Is it a forest: without a cycle? Is it an arborescence: a tree in which no node has more than one arc coming in? Is it a branching: a forest in which no node has more than one arc coming in? Directions are ignored in looking for parts and cycles; a loop, two parallel edges, and arcs both ways between two nodes are cycles."
+returns = "A list of 4 numbers in this order, 1 for yes and 0 for no; the last two are None on an undirected network."
+input = "The network itself, with its loops and parallel edges; weights are not used."
+
+[nxs_tree_centroid]
+computes = "The centroid of a tree: the nodes whose removal leaves the smallest largest part. For each node take the size of the largest part left when it is removed (0 when nothing is left); the centroid is the node, or the two nodes, for which this is smallest."
+returns = "A list of numbers, one or two node numbers of the tree, in increasing order."
+input = "The tree of the network is made so. Ignore directions and weights. Search breadth-first from node 0: take the nodes from a queue, and go through the neighbors of each in the order in which the network's list of edges first names them with it. Every node found for the first time gets the next number (node 0 keeps 0, then 1, 2, ...) and is tied to the node it was found from. Nodes that cannot be reached from node 0 are left out. The tree has k nodes, 0 to k - 1."
+
+[nxs_prufer]
+computes = "The Pruefer sequence of a labeled tree. Take away the leaf with the lowest number, k - 2 times, and each time write down the node it was tied to."
+returns = "A list of numbers, k - 2 node numbers in the order written; an empty list for a tree of two nodes. None alone for a tree of one node, which has no such sequence."
+input = "The tree of the network is made so. Ignore directions and weights. Search breadth-first from node 0: take the nodes from a queue, and go through the neighbors of each in the order in which the network's list of edges first names them with it. Every node found for the first time gets the next number (node 0 keeps 0, then 1, 2, ...) and is tied to the node it was found from. Nodes that cannot be reached from node 0 are left out. The tree has k nodes, 0 to k - 1."
+
+[nxs_from_prufer]
+computes = "Rebuilds the tree of k nodes, 0 to k - 1, from its Pruefer sequence. The degree of a node starts as 1 plus the number of times it stands in the sequence. For each number s of the sequence in turn, tie the lowest node of degree 1 to s and lower the degrees of both by 1. At the end tie the two nodes left with degree 1. Asked are the neighbors of every node in the order in which these steps add the ties."
+returns = "A list of lists, one per node 0, 1, ..., k - 1: its neighbors in the order in which they were added. None alone for k = 1."
+input = "The sequence s_i = (7 i + 3) mod k for i = 0, 1, ..., k - 3 (empty for k = 2), with k the number of nodes in the part of the network that holds node 0, directions ignored."
+
+[nxs_from_prufer_edges]
+computes = "Rebuilds the tree of k nodes, 0 to k - 1, from its Pruefer sequence. The degree of a node starts as 1 plus the number of times it stands in the sequence. For each number s of the sequence in turn, tie the lowest node of degree 1 to s and lower the degrees of both by 1. At the end tie the two nodes left with degree 1. Asked are the ties."
+returns = "A list of lists of 2 numbers, one list [a, b] with a < b per tie, in increasing order of a, then of b. None alone for k = 1."
+input = "The sequence s_i = (7 i + 3) mod k for i = 0, 1, ..., k - 3 (empty for k = 2), with k the number of nodes in the part of the network that holds node 0, directions ignored."
+
+[nxs_tree_lca]
+computes = "The lowest common ancestor of every pair of nodes of a rooted tree, in the order of Tarjan's method. The ancestors of a node are the node itself and all nodes on its path to the root; the lowest common one is the one farthest from the root. Walk the tree depth-first from the root, children in increasing order of number, and finish a node after all its children. When a node v is finished, go through the nodes u finished so far, v among them, in increasing order of number, and write the pair (u, v)."
+returns = "A list of lists of 3 numbers, one list [u, v, a] per pair in the order written, v the node just finished and a the ancestor. A node is paired with itself too."
+input = "The tree of the network is made so. Ignore directions and weights. Search breadth-first from node 0: take the nodes from a queue, and go through the neighbors of each in the order in which the network's list of edges first names them with it. Every node found for the first time gets the next number (node 0 keeps 0, then 1, 2, ...) and is tied to the node it was found from. Nodes that cannot be reached from node 0 are left out. The tree has k nodes, 0 to k - 1. It is rooted at node 0."
+
+[nxs_tree_lca_set]
+computes = "The lowest common ancestor of every pair of nodes of a rooted tree. The ancestors of a node are the node itself and all nodes on its path to the root; the lowest common one is the one farthest from the root."
+returns = "A list of lists of 3 numbers, one list [u, v, a] for every pair u <= v, u = v among them, with a the ancestor, in increasing order of u, then of v."
+input = "The tree of the network is made so. Ignore directions and weights. Search breadth-first from node 0: take the nodes from a queue, and go through the neighbors of each in the order in which the network's list of edges first names them with it. Every node found for the first time gets the next number (node 0 keeps 0, then 1, 2, ...) and is tied to the node it was found from. Nodes that cannot be reached from node 0 are left out. The tree has k nodes, 0 to k - 1. It is rooted at node 0."
+
+[nxs_greedy_branching_max]
+computes = "A greedy branching: a set of arcs without a cycle, directions ignored, in which no node has more than one arc coming in. Go through the arcs from the heaviest to the lightest; among equal weights in decreasing order of the source, then in decreasing order of the target. Keep an arc when its target has no kept arc coming in yet and its ends are not yet joined by kept arcs, directions ignored. Arcs of negative weight are treated like the others."
+returns = "A list of lists of 2 numbers, one list [source, target] per kept arc, in increasing order of source, then of target; an empty list without arcs."
+input = "The simple directed graph of the network: every pair (a, b) of different nodes with an arc from a to b, once; an undirected edge gives an arc each way; loops are dropped. Of parallel arcs the largest weight is kept; every arc weighs 1 on a network without weights."
+
+[nxs_greedy_branching_min]
+computes = "A greedy branching: a set of arcs without a cycle, directions ignored, in which no node has more than one arc coming in. Go through the arcs from the lightest to the heaviest; among equal weights in increasing order of the source, then in increasing order of the target. Keep an arc when its target has no kept arc coming in yet and its ends are not yet joined by kept arcs, directions ignored. Arcs of negative weight are treated like the others."
+returns = "A list of lists of 2 numbers, one list [source, target] per kept arc, in increasing order of source, then of target; an empty list without arcs."
+input = "The simple directed graph of the network: every pair (a, b) of different nodes with an arc from a to b, once; an undirected edge gives an arc each way; loops are dropped. Of parallel arcs the smallest weight is kept; every arc weighs 1 on a network without weights."
+
+[nxs_is_simple_path]
+computes = "Whether each of eleven sequences of nodes is a simple path of the network. It is one when it is not empty, no node stands in it twice, and there is an edge from each node to the next, on a directed network in this direction. A sequence of one node is a simple path."
+returns = "A list of 11 numbers, one per sequence in the order given under input: 1 for a simple path, else 0."
+input = "The network, and eleven sequences. Search breadth-first from node 0 along the arcs (undirected: the edges), the neighbors of a node in the order in which the list of edges first names them with it; let p be the path in the search tree from node 0 to the node found last (p = [0] when none is found). The sequences are: p; p reversed; p followed by node 0; [0, n - 1]; [0]; the empty one; [0, 0]; p without its second node; [n - 1]; the first two nodes of p; the first three nodes [0, 1, 2], or as many as exist."
+
+[nxs_recursive_cycles]
+computes = "All simple directed cycles, that is closed walks along the arcs that visit no node twice, in the order of a depth-first search. First come the loops, each a cycle of one node, in increasing order of the node. Then, for each node s from 0 up, all cycles whose lowest node is s: walk from s over nodes greater than s that are not yet on the walk, always taking the arcs out of a node in their order, and write the walk down each time its last node's arc back to s comes up in that order. Networks of more than twelve nodes are not asked."
+returns = "A list of lists, one per cycle in the order found: its nodes in the order visited, from s on, without s again at the end; an empty list where there is no cycle."
+input = "The network without weights and with every arc once: repeated arcs are dropped, loops stay. The arcs out of a node stand in the order in which the network first lists them."
+
+[nxs_recursive_cycles_set]
+computes = "All simple directed cycles, that is closed walks along the arcs that visit no node twice. A loop is a cycle of one node, and arcs both ways between two nodes are a cycle of two. Networks of more than twelve nodes are not asked."
+returns = "A list of lists, one per cycle: its nodes in the order visited, from the lowest node on, without that node again at the end. The order of the lists does not matter; an empty list where there is no cycle."
+input = "The network without weights and with every arc once: repeated arcs are dropped, loops stay. The arcs out of a node stand in the order in which the network first lists them."
+
+[nxs_cycle_basis]
+computes = "A cycle basis of an undirected network: a set of cycles from which every cycle can be made by adding edge sets modulo 2, none of them superfluous. It has m - n + c cycles, with m the edges, n the nodes and c the connected parts. Any basis is right whose every member is a cycle of three nodes or more that repeats no node."
+returns = "A list of lists, one per cycle: its nodes in the order in which the cycle passes them, without the first again at the end; an empty list where there is no cycle."
+input = "The network as a simple graph: loops and repeated edges are dropped, weights are not used."
+
+[nxs_cycle_basis_check]
+computes = "Three facts about a cycle basis of an undirected network that the candidate makes: the number of its cycles; whether each of them is a cycle of the network that repeats no node; and the rank of their edge sets modulo 2. For a right basis the first and the third are m - n + c, with m the edges, n the nodes and c the connected parts, and the second is 1."
+returns = "A list of 3 numbers: [m - n + c, 1, m - n + c]."
+input = "The network as a simple graph: loops and repeated edges are dropped, weights are not used."
+
+[nxs_find_cycle_none]
+computes = "The first cycle that a depth-first search finds. On a directed network a walk follows the arcs; on an undirected one it may take an edge from either end, but every edge only once. The edges at a node stand in the order in which the network first lists them. Start at node 0; when a search ends without a cycle, start again at the lowest node not reached so far. From the node at the end of the walk take the first edge not yet taken. When it leads to a node on the present walk, stop: the cycle is the part of the walk from that node on, closed by this edge. When it leads to a node already left for good, pass over it. Else the walk goes on from the new node. A node without edges left is left for good, and the search goes back to the node before it. A loop is a cycle of one edge."
+returns = "A list of lists of 2 numbers, one list [a, b] per edge of the cycle in the order walked, from a to b. None alone where no cycle is found."
+input = "The network without weights and with repeated edges dropped; loops stay. On an undirected network the pairs (a, b) and (b, a) are one edge."
+
+[nxs_find_cycle_none_source]
+computes = "The first cycle that a depth-first search finds. On a directed network a walk follows the arcs; on an undirected one it may take an edge from either end, but every edge only once. The edges at a node stand in the order in which the network first lists them. Start at node floor(n / 2) and at no other node. From the node at the end of the walk take the first edge not yet taken. When it leads to a node on the present walk, stop: the cycle is the part of the walk from that node on, closed by this edge. When it leads to a node already left for good, pass over it. Else the walk goes on from the new node. A node without edges left is left for good, and the search goes back to the node before it. A loop is a cycle of one edge."
+returns = "A list of lists of 2 numbers, one list [a, b] per edge of the cycle in the order walked, from a to b. None alone where no cycle is found."
+input = "The network without weights and with repeated edges dropped; loops stay. On an undirected network the pairs (a, b) and (b, a) are one edge."
+
+[nxs_find_cycle_original]
+computes = "The first cycle that a depth-first search finds. A walk follows the arcs in their direction. The arcs out of a node stand in the order in which the network first lists them. Start at node 0; when a search ends without a cycle, start again at the lowest node not reached so far. From the node at the end of the walk take the first edge not yet taken. When it leads to a node on the present walk, stop: the cycle is the part of the walk from that node on, closed by this edge. When it leads to a node already left for good, pass over it. Else the walk goes on from the new node. A node without edges left is left for good, and the search goes back to the node before it. A loop is a cycle of one edge."
+returns = "A list of lists of 2 numbers, one list [a, b] per edge of the cycle in the order walked, from a to b. None alone where no cycle is found."
+input = "The network without weights and with repeated edges dropped; loops stay."
+
+[nxs_find_cycle_reverse]
+computes = "The first cycle that a depth-first search finds. A walk takes every arc against its direction, from its target to its source. The arcs into a node stand in the order in which the network first lists them. Start at node 0; when a search ends without a cycle, start again at the lowest node not reached so far. From the node at the end of the walk take the first edge not yet taken. When it leads to a node on the present walk, stop: the cycle is the part of the walk from that node on, closed by this edge. When it leads to a node already left for good, pass over it. Else the walk goes on from the new node. A node without edges left is left for good, and the search goes back to the node before it. A loop is a cycle of one edge."
+returns = "A list of lists of 3 numbers, one list [a, b, r] per edge of the cycle in the order walked: a and b are the source and the target of the arc as the network has it, and r is 1 when it was walked from b to a, else 0. None alone where no cycle is found."
+input = "The network without weights and with repeated edges dropped; loops stay."
+
+[nxs_find_cycle_reverse_source]
+computes = "The first cycle that a depth-first search finds. A walk takes every arc against its direction, from its target to its source. The arcs into a node stand in the order in which the network first lists them. Start at node floor(n / 2) and at no other node. From the node at the end of the walk take the first edge not yet taken. When it leads to a node on the present walk, stop: the cycle is the part of the walk from that node on, closed by this edge. When it leads to a node already left for good, pass over it. Else the walk goes on from the new node. A node without edges left is left for good, and the search goes back to the node before it. A loop is a cycle of one edge."
+returns = "A list of lists of 3 numbers, one list [a, b, r] per edge of the cycle in the order walked: a and b are the source and the target of the arc as the network has it, and r is 1 when it was walked from b to a, else 0. None alone where no cycle is found."
+input = "The network without weights and with repeated edges dropped; loops stay."
+
+[nxs_find_cycle_ignore]
+computes = "The first cycle that a depth-first search finds. A walk may take an arc in its direction or against it, but every arc only once. At a node come first the arcs out of it, then the arcs into it. Either kind stands in the order in which the network first lists them. Start at node 0; when a search ends without a cycle, start again at the lowest node not reached so far. From the node at the end of the walk take the first edge not yet taken. When it leads to a node on the present walk, stop: the cycle is the part of the walk from that node on, closed by this edge. When it leads to a node already left for good, pass over it. Else the walk goes on from the new node. A node without edges left is left for good, and the search goes back to the node before it. A loop is a cycle of one edge."
+returns = "A list of lists of 3 numbers, one list [a, b, r] per edge of the cycle in the order walked: a and b are the source and the target of the arc as the network has it, and r is 1 when it was walked from b to a, else 0. None alone where no cycle is found."
+input = "The network without weights and with repeated edges dropped; loops stay."
+
+[nxs_find_cycle_ignore_source]
+computes = "The first cycle that a depth-first search finds. A walk may take an arc in its direction or against it, but every arc only once. At a node come first the arcs out of it, then the arcs into it. Either kind stands in the order in which the network first lists them. Start at node floor(n / 2) and at no other node. From the node at the end of the walk take the first edge not yet taken. When it leads to a node on the present walk, stop: the cycle is the part of the walk from that node on, closed by this edge. When it leads to a node already left for good, pass over it. Else the walk goes on from the new node. A node without edges left is left for good, and the search goes back to the node before it. A loop is a cycle of one edge."
+returns = "A list of lists of 3 numbers, one list [a, b, r] per edge of the cycle in the order walked: a and b are the source and the target of the arc as the network has it, and r is 1 when it was walked from b to a, else 0. None alone where no cycle is found."
+input = "The network without weights and with repeated edges dropped; loops stay."
+
+[nxs_find_cycle_check_none]
+computes = "Whether there is a cycle, and checks of the cycle that the candidate finds. On a directed network a cycle follows the arcs, and arcs both ways between two nodes are one. On an undirected network it takes no edge twice. A loop is a cycle. The whole network is searched. The cycle itself is not compared. The three checks: the walk returned is closed, takes no edge twice, and follows the arcs in their direction (undirected: takes edges from either end)."
+returns = "A list of 4 numbers: 1 when there is a cycle, else 0; then 1 for each of the three checks in this order, which all hold for a right answer (and count as held where there is no cycle)."
+input = "The network without weights and with repeated edges dropped; loops stay. On an undirected network the pairs (a, b) and (b, a) are one edge."
+
+[nxs_find_cycle_check_none_source]
+computes = "Whether there is a cycle, and checks of the cycle that the candidate finds. On a directed network a cycle follows the arcs, and arcs both ways between two nodes are one. On an undirected network it takes no edge twice. A loop is a cycle. Only the nodes that a walk from node floor(n / 2) can reach count, where a walk follows the arcs in their direction (undirected: takes edges from either end). The cycle itself is not compared. The three checks: the walk returned is closed, takes no edge twice, and follows the arcs in their direction (undirected: takes edges from either end)."
+returns = "A list of 4 numbers: 1 when there is a cycle, else 0; then 1 for each of the three checks in this order, which all hold for a right answer (and count as held where there is no cycle)."
+input = "The network without weights and with repeated edges dropped; loops stay. On an undirected network the pairs (a, b) and (b, a) are one edge."
+
+[nxs_find_cycle_check_original]
+computes = "Whether there is a cycle, and checks of the cycle that the candidate finds. A cycle follows the arcs; arcs both ways between two nodes are one. A loop is a cycle. The whole network is searched. The cycle itself is not compared. The three checks: the walk returned is closed, takes no edge twice, and follows the arcs in their direction."
+returns = "A list of 4 numbers: 1 when there is a cycle, else 0; then 1 for each of the three checks in this order, which all hold for a right answer (and count as held where there is no cycle)."
+input = "The network without weights and with repeated edges dropped; loops stay."
+
+[nxs_find_cycle_check_reverse]
+computes = "Whether there is a cycle, and checks of the cycle that the candidate finds. A cycle goes against the arcs all the way, so there is one exactly where the arcs have a directed cycle; arcs both ways between two nodes are one. A loop is a cycle. The whole network is searched. The cycle itself is not compared. The three checks: the walk returned is closed, takes no edge twice, and takes every arc against its direction."
+returns = "A list of 4 numbers: 1 when there is a cycle, else 0; then 1 for each of the three checks in this order, which all hold for a right answer (and count as held where there is no cycle)."
+input = "The network without weights and with repeated edges dropped; loops stay."
+
+[nxs_find_cycle_check_reverse_source]
+computes = "Whether there is a cycle, and checks of the cycle that the candidate finds. A cycle goes against the arcs all the way, so there is one exactly where the arcs have a directed cycle; arcs both ways between two nodes are one. A loop is a cycle. Only the nodes that a walk from node floor(n / 2) can reach count, where a walk takes every arc against its direction. The cycle itself is not compared. The three checks: the walk returned is closed, takes no edge twice, and takes every arc against its direction."
+returns = "A list of 4 numbers: 1 when there is a cycle, else 0; then 1 for each of the three checks in this order, which all hold for a right answer (and count as held where there is no cycle)."
+input = "The network without weights and with repeated edges dropped; loops stay."
+
+[nxs_find_cycle_check_ignore]
+computes = "Whether there is a cycle, and checks of the cycle that the candidate finds. A cycle takes no arc twice; arcs both ways between two nodes are a cycle. A loop is a cycle. The whole network is searched. The cycle itself is not compared. The three checks: the walk returned is closed, takes no edge twice, and takes the arcs in either direction."
+returns = "A list of 4 numbers: 1 when there is a cycle, else 0; then 1 for each of the three checks in this order, which all hold for a right answer (and count as held where there is no cycle)."
+input = "The network without weights and with repeated edges dropped; loops stay."
+
+[nxs_find_cycle_check_ignore_source]
+computes = "Whether there is a cycle, and checks of the cycle that the candidate finds. A cycle takes no arc twice; arcs both ways between two nodes are a cycle. A loop is a cycle. Only the nodes that a walk from node floor(n / 2) can reach count, where a walk takes the arcs in either direction. The cycle itself is not compared. The three checks: the walk returned is closed, takes no edge twice, and takes the arcs in either direction."
+returns = "A list of 4 numbers: 1 when there is a cycle, else 0; then 1 for each of the three checks in this order, which all hold for a right answer (and count as held where there is no cycle)."
+input = "The network without weights and with repeated edges dropped; loops stay."
+
+[nxs_contracted_loops_set]
+computes = "Merges the last node, n - 1, into node 0: in every edge n - 1 is renamed to 0. An edge between 0 and n - 1 becomes a loop at 0. A loop at n - 1 becomes a loop at 0, and other loops stay. Of edges that become the same pair one is kept."
+returns = "A list of lists of 2 numbers, one list per edge left, in increasing order of the first number, then of the second: [source, target] on a directed network, [a, b] with a <= b on an undirected one. An empty list where no edge is left."
+input = "The network without weights and with repeated edges dropped (undirected: (a, b) and (b, a) are the same edge); loops stay. One node alone is not asked."
+
+[nxs_contracted_noloops_set]
+computes = "Merges the last node, n - 1, into node 0: in every edge n - 1 is renamed to 0. The edges between 0 and n - 1 are dropped. A loop at n - 1 becomes a loop at 0, and other loops stay. Of edges that become the same pair one is kept."
+returns = "A list of lists of 2 numbers, one list per edge left, in increasing order of the first number, then of the second: [source, target] on a directed network, [a, b] with a <= b on an undirected one. An empty list where no edge is left."
+input = "The network without weights and with repeated edges dropped (undirected: (a, b) and (b, a) are the same edge); loops stay. One node alone is not asked."
+
+[nxs_contracted_loops_input]
+computes = "Merges the last node, n - 1, into node 0: in every edge n - 1 is renamed to 0. An edge between 0 and n - 1 becomes a loop at 0. A loop at n - 1 becomes a loop at 0, and other loops stay. Of edges that become the same pair one is kept. The edges come in this order: first those that do not touch n - 1, in the order in which the network lists them; then those that do, renamed, in the same order, on a directed network first the arcs into n - 1 and then the arcs out of it. Of edges that become the same pair the first stays."
+returns = "A list of lists of 2 numbers, one list [a, b] per edge left in this order, the two ends in the order in which the network lists them. An empty list where no edge is left."
+input = "The network without weights and with repeated edges dropped (undirected: (a, b) and (b, a) are the same edge); loops stay. One node alone is not asked."
+
+[nxs_contracted_noloops_input]
+computes = "Merges the last node, n - 1, into node 0: in every edge n - 1 is renamed to 0. The edges between 0 and n - 1 are dropped. A loop at n - 1 becomes a loop at 0, and other loops stay. Of edges that become the same pair one is kept. The edges come in this order: first those that do not touch n - 1, in the order in which the network lists them; then those that do, renamed, in the same order, on a directed network first the arcs into n - 1 and then the arcs out of it. Of edges that become the same pair the first stays."
+returns = "A list of lists of 2 numbers, one list [a, b] per edge left in this order, the two ends in the order in which the network lists them. An empty list where no edge is left."
+input = "The network without weights and with repeated edges dropped (undirected: (a, b) and (b, a) are the same edge); loops stay. One node alone is not asked."
+
+[nxs_contracted_loops_order]
+computes = "Merges the last node, n - 1, into node 0: in every edge n - 1 is renamed to 0. An edge between 0 and n - 1 becomes a loop at 0. A loop at n - 1 becomes a loop at 0, and other loops stay. Of edges that become the same pair one is kept. The order is that of adjacency lists. Give every node the list of its neighbors (directed: the targets of its arcs) in the order in which the network lists the edges, on an undirected network an edge entering the lists of both its ends. Strike out n - 1 everywhere. Then take the edges of n - 1 in the same order, on a directed network first the arcs into it and then those out of it; rename each, and append it to the list (undirected: the lists of both ends) when it is not there yet. Go through the nodes from 0 to n - 2 and through the list of each."
+returns = "A list of lists of 2 numbers, one list [a, b] for each node a in turn and each b in its list; on an undirected network b is passed over when it had its own turn as a before. An empty list where no edge is left."
+input = "The network without weights and with repeated edges dropped (undirected: (a, b) and (b, a) are the same edge); loops stay. One node alone is not asked."
+
+[nxs_contracted_noloops_order]
+computes = "Merges the last node, n - 1, into node 0: in every edge n - 1 is renamed to 0. The edges between 0 and n - 1 are dropped. A loop at n - 1 becomes a loop at 0, and other loops stay. Of edges that become the same pair one is kept. The order is that of adjacency lists. Give every node the list of its neighbors (directed: the targets of its arcs) in the order in which the network lists the edges, on an undirected network an edge entering the lists of both its ends. Strike out n - 1 everywhere. Then take the edges of n - 1 in the same order, on a directed network first the arcs into it and then those out of it; rename each, and append it to the list (undirected: the lists of both ends) when it is not there yet. Go through the nodes from 0 to n - 2 and through the list of each."
+returns = "A list of lists of 2 numbers, one list [a, b] for each node a in turn and each b in its list; on an undirected network b is passed over when it had its own turn as a before. An empty list where no edge is left."
+input = "The network without weights and with repeated edges dropped (undirected: (a, b) and (b, a) are the same edge); loops stay. One node alone is not asked."
+
+[nxs_cd_index_delta1]
+computes = "The disruption index (CD index) of every paper of a citation network. An arc from j to i says that j cites i. For a paper i published at time T take every paper j that cites i or a paper cited by i and is published after T and not after T + 1. Such a j counts 1 when it cites i and none of the papers cited by i, -1 when it cites i and at least one of them, and 0 when it does not cite i. The value is the sum of these counts divided by the number of such papers j."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without such papers (0 / 0)."
+input = "The directed network without its weights, loops and repeated arcs. Node v is published at time (7 v) mod 11."
+
+[nxs_cd_index_delta3_weighted]
+computes = "The disruption index (CD index) of every paper of a citation network. An arc from j to i says that j cites i. For a paper i published at time T take every paper j that cites i or a paper cited by i and is published after T and not after T + 3. Such a j counts 1 when it cites i and none of the papers cited by i, -1 when it cites i and at least one of them, and 0 when it does not cite i; the count is divided by the weight of j. The value is the sum of these counts divided by the number of such papers j, not by their weights."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without such papers (0 / 0)."
+input = "The directed network without its weights, loops and repeated arcs. Node v is published at time (7 v) mod 11 and has the weight 1 + ((3 v) mod 5)."
+
+[nxs_cd_index_delta0]
+computes = "The disruption index (CD index) of every paper of a citation network. An arc from j to i says that j cites i. For a paper i published at time T take every paper j that cites i or a paper cited by i and is published after T and not after T + 0, so that there is never such a paper. Such a j counts 1 when it cites i and none of the papers cited by i, -1 when it cites i and at least one of them, and 0 when it does not cite i. The value is the sum of these counts divided by the number of such papers j."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without such papers (0 / 0), which here is every node."
+input = "The directed network without its weights, loops and repeated arcs. Node v is published at time (7 v) mod 11."
+
+[nxs_triangle_list]
+computes = "All triangles: the sets of three nodes any two of which are adjacent."
+returns = "A list of lists of 3 numbers, one list [a, b, c] with a < b < c per triangle. The order of the lists does not matter; an empty list where there is none."
+input = "The network as a simple graph: loops and repeated edges are dropped, weights are not used."
+
+[nxs_graphical_eg]
+computes = "Whether each of seven sequences is the degree sequence of a simple undirected graph (no loops, no repeated edges), by the test of Erdos and Gallai: no number is negative, the sum is even, and with the numbers sorted from the largest down, for every k from 1 to n the sum of the first k is at most k (k - 1) plus the sum of min(d, k) over the others."
+returns = "A list of 7 numbers, one per sequence in the order given under input: 1 when it is one, else 0."
+input = "Seven sequences of n numbers. Let d_v be the degree of node v in the network without loops and repeated edges, directions ignored but arcs both ways between two nodes counted as two edges. The sequences are: (1) d_0, d_1, ..., d_(n-1); (2) the same with 1 added to d_0; (3) the same with n in place of d_0; (4) the d_v sorted; (5) n zeros; (6) the number n - 1, n times; (7) n + 2, 2 and n - 2 zeros, for n = 1 the one number 3."
+
+[nxs_graphical_hh]
+computes = "Whether each of seven sequences is the degree sequence of a simple undirected graph (no loops, no repeated edges), by the method of Havel and Hakimi: again and again take away the largest number d and lower the d next largest by 1; the sequence is one when this ends in zeros without a number below 0 or too few numbers."
+returns = "A list of 7 numbers, one per sequence in the order given under input: 1 when it is one, else 0."
+input = "Seven sequences of n numbers. Let d_v be the degree of node v in the network without loops and repeated edges, directions ignored but arcs both ways between two nodes counted as two edges. The sequences are: (1) d_0, d_1, ..., d_(n-1); (2) the same with 1 added to d_0; (3) the same with n in place of d_0; (4) the d_v sorted; (5) n zeros; (6) the number n - 1, n times; (7) n + 2, 2 and n - 2 zeros, for n = 1 the one number 3."
+
+[nxs_multigraphical]
+computes = "Whether each of seven sequences is the degree sequence of an undirected graph in which edges may be repeated but loops may not occur: no number is negative, the sum is even, and the largest number is at most the sum of the others."
+returns = "A list of 7 numbers, one per sequence in the order given under input: 1 when it is one, else 0."
+input = "Seven sequences of n numbers. Let d_v be the degree of node v in the network without loops and repeated edges, directions ignored but arcs both ways between two nodes counted as two edges. The sequences are: (1) d_0, d_1, ..., d_(n-1); (2) the same with 1 added to d_0; (3) the same with n in place of d_0; (4) the d_v sorted; (5) n zeros; (6) the number n - 1, n times; (7) n + 2, 2 and n - 2 zeros, for n = 1 the one number 3."
+
+[nxs_pseudographical]
+computes = "Whether each of seven sequences is the degree sequence of an undirected graph in which edges may be repeated and loops, each counting 2, may occur: no number is negative and the sum is even."
+returns = "A list of 7 numbers, one per sequence in the order given under input: 1 when it is one, else 0."
+input = "Seven sequences of n numbers. Let d_v be the degree of node v in the network without loops and repeated edges, directions ignored but arcs both ways between two nodes counted as two edges. The sequences are: (1) d_0, d_1, ..., d_(n-1); (2) the same with 1 added to d_0; (3) the same with n in place of d_0; (4) the d_v sorted; (5) n zeros; (6) the number n - 1, n times; (7) n + 2, 2 and n - 2 zeros, for n = 1 the one number 3."
+
+[nxs_digraphical]
+computes = "Whether each of seven pairs of sequences are the in-degrees and the out-degrees of a simple directed graph (no loops, no repeated arcs; arcs both ways are allowed). It is so when no number is negative, both sums are equal, and, with the nodes sorted by (out, in) from the largest down, for every k from 1 to n the sum of the first k out-degrees is at most the sum of min(in, k - 1) over the first k nodes plus the sum of min(in, k) over the others."
+returns = "A list of 7 numbers, one per pair in the order given under input: 1 when it is so, else 0."
+input = "Seven pairs (in, out) of sequences of n numbers. Let i_v and o_v be the in-degree and the out-degree of node v in the network without loops and repeated arcs, an undirected edge taken as one arc from the end listed first to the end listed second. The pairs are: (1) the i_v and the o_v; (2) the o_v as in-degrees and the i_v as out-degrees; (3) as (1) with 1 added to i_0; (4) as (1) with n in place of both i_0 and o_0; (5) zeros; (6) ones; (7) n - 1 everywhere."
+
+[nxs_fw_tree_dist]
+computes = "The shortest distances between all pairs of nodes. The length of a path is the sum of the lengths of its arcs. The distance of a node from itself is 0."
+returns = "A list of lists of 3 numbers, one list [u, v, d] for every ordered pair of nodes with a path from u to v, u = v among them, with d the distance, in increasing order of u, then of v. Pairs without a path are not listed."
+input = "The simple directed graph of the network: every pair (a, b) of different nodes with an arc from a to b, once; an undirected edge gives an arc each way; loops are dropped. Of parallel arcs the smallest weight is kept; every arc weighs 1 on a network without weights. The weights are the lengths. A network on which these arcs have a cycle of negative length is not asked."
+
+[nxs_fw_tree_pred]
+computes = "The node before the last on a shortest path, for all pairs of nodes, with ties decided as in the method of Floyd and Warshall. The length of a path is the sum of the lengths of its arcs. Start with D(u, v) = the length of the arc from u to v and P(u, v) = u, D = infinity without an arc, and D(u, u) = 0. For k = 0, 1, ..., n - 1 in turn, and for all u and v: when D(u, k) + D(k, v) is smaller than D(u, v), and not only equal, set D(u, v) to it and P(u, v) to P(k, v). Asked is P at the end."
+returns = "A list of lists of 3 numbers, one list [u, v, P(u, v)] for every ordered pair of different nodes with a path from u to v, in increasing order of u, then of v; an empty list where there is no arc."
+input = "The simple directed graph of the network: every pair (a, b) of different nodes with an arc from a to b, once; an undirected edge gives an arc each way; loops are dropped. Of parallel arcs the smallest weight is kept; every arc weighs 1 on a network without weights. The weights are the lengths. A network on which these arcs have a cycle of negative length is not asked."
+
+[nxs_fw_tree_valid]
+computes = "Checks, for all pairs of nodes, of the shortest paths that the candidate's table of predecessors gives. The length of a path is the sum of the lengths of its arcs. For every ordered pair of different nodes u and v with a path from u to v, go back from v over the predecessors that the table holds for u: the check holds when this leads to u along arcs whose lengths add up to the shortest distance. Any table of this kind is right."
+returns = "A list of numbers, one per ordered pair of different nodes with a path, in increasing order of u, then of v: 1 for a check that holds, else 0; all are 1 in a right answer. An empty list where there is no arc."
+input = "The simple directed graph of the network: every pair (a, b) of different nodes with an arc from a to b, once; an undirected edge gives an arc each way; loops are dropped. Of parallel arcs the smallest weight is kept; every arc weighs 1 on a network without weights. The weights are the lengths. A network on which these arcs have a cycle of negative length is not asked."
+
+[nxs_fw_tree_dist_negative]
+computes = "The shortest distances between all pairs of nodes. The length of a path is the sum of the lengths of its arcs. The distance of a node from itself is 0."
+returns = "A list of lists of 3 numbers, one list [u, v, d] for every ordered pair of nodes with a path from u to v, u = v among them, with d the distance, in increasing order of u, then of v. Pairs without a path are not listed."
+input = "A directed graph without cycles made from the network: every edge between different nodes a and b, whatever its direction, becomes an arc from the lower to the higher number; repeated arcs are dropped, and the arcs stand in the order in which the network first lists them. The arc from a to b has the length 1.5 - ((a + 2 b) mod 4), so some lengths are negative."
+
+[nxs_fw_tree_pred_negative]
+computes = "The node before the last on a shortest path, for all pairs of nodes, with ties decided as in the method of Floyd and Warshall. The length of a path is the sum of the lengths of its arcs. Start with D(u, v) = the length of the arc from u to v and P(u, v) = u, D = infinity without an arc, and D(u, u) = 0. For k = 0, 1, ..., n - 1 in turn, and for all u and v: when D(u, k) + D(k, v) is smaller than D(u, v), and not only equal, set D(u, v) to it and P(u, v) to P(k, v). Asked is P at the end."
+returns = "A list of lists of 3 numbers, one list [u, v, P(u, v)] for every ordered pair of different nodes with a path from u to v, in increasing order of u, then of v; an empty list where there is no arc."
+input = "A directed graph without cycles made from the network: every edge between different nodes a and b, whatever its direction, becomes an arc from the lower to the higher number; repeated arcs are dropped, and the arcs stand in the order in which the network first lists them. The arc from a to b has the length 1.5 - ((a + 2 b) mod 4), so some lengths are negative."
+
+[nxs_fw_tree_valid_negative]
+computes = "Checks, for all pairs of nodes, of the shortest paths that the candidate's table of predecessors gives. The length of a path is the sum of the lengths of its arcs. For every ordered pair of different nodes u and v with a path from u to v, go back from v over the predecessors that the table holds for u: the check holds when this leads to u along arcs whose lengths add up to the shortest distance. Any table of this kind is right."
+returns = "A list of numbers, one per ordered pair of different nodes with a path, in increasing order of u, then of v: 1 for a check that holds, else 0; all are 1 in a right answer. An empty list where there is no arc."
+input = "A directed graph without cycles made from the network: every edge between different nodes a and b, whatever its direction, becomes an arc from the lower to the higher number; repeated arcs are dropped, and the arcs stand in the order in which the network first lists them. The arc from a to b has the length 1.5 - ((a + 2 b) mod 4), so some lengths are negative."
+
+[nxs_johnson_lengths]
+computes = "The arc lengths after Johnson's change, which makes them all 0 or more. Let h(v) be the least length of any path that ends at v, the path of no arc, of length 0, among them. The new length of the arc from u to v is l(u, v) + h(u) - h(v)."
+returns = "A list of numbers, one per arc, in increasing order of the source u, and for one source in the order in which its arcs stand; an empty list without arcs."
+input = "A directed graph without cycles made from the network: every edge between different nodes a and b, whatever its direction, becomes an arc from the lower to the higher number; repeated arcs are dropped, and the arcs stand in the order in which the network first lists them. The arc from a to b has the length 1.5 - ((a + 2 b) mod 4), so some lengths are negative."
+
+[nxs_dag_reachability]
+computes = "All pairs of different nodes u and v with a path from u to v along the arcs."
+returns = "A list of lists of 2 numbers, one list [u, v] per pair. The order of the lists does not matter; an empty list without arcs."
+input = "A directed graph without cycles made from the network: every edge between different nodes a and b, whatever its direction, becomes an arc from the lower to the higher number; repeated arcs are dropped, and the arcs stand in the order in which the network first lists them."
+
+[nxs_topological_sorts]
+computes = "The first 2000 topological orders in the sequence of the method of Knuth and Szwarcfiter; all of them where there are fewer. A topological order lists all nodes so that every arc goes from an earlier to a later one. Keep a list of the free nodes, those whose arcs come only from nodes already placed; at the start it holds the nodes without an arc coming in, in increasing order. One round does this for as many turns as the list has nodes when the round begins: take the last node q off the list and place it next; append the nodes that this makes free, in the order of the arcs out of q; run a new round for the next place, or write the order down when all nodes are placed; then take the nodes made free off the list again and put q at its front. Networks of more than twelve nodes are not asked."
+returns = "A list of lists of n numbers, one per order in the sequence found: the nodes in their order."
+input = "A directed graph without cycles made from the network: every edge between different nodes a and b, whatever its direction, becomes an arc from the lower to the higher number; repeated arcs are dropped, and the arcs stand in the order in which the network first lists them."
+
+[nxs_topological_sorts_set]
+computes = "All topological orders. A topological order lists all nodes so that every arc goes from an earlier to a later one. Networks of more than twelve nodes, or with more than 5000 orders, are not asked."
+returns = "A list of lists of n numbers, one per order: the nodes in their order. The order of the lists does not matter."
+input = "A directed graph without cycles made from the network: every edge between different nodes a and b, whatever its direction, becomes an arc from the lower to the higher number; repeated arcs are dropped, and the arcs stand in the order in which the network first lists them."
+
+[nxs_colliders_order]
+computes = "All colliders: two arcs a -> c and b -> c into one node from two different nodes, whether or not these are joined themselves. The nodes c are taken in increasing order. For each c go through its sources in the order in which the network first lists their arcs, and pair each with every later one: first the first source with the second, the third and so on, then the second with the third."
+returns = "A list of lists of 3 numbers, one list [a, c, b] per pair of arcs, a the source that comes earlier, in the order found. An empty list where there is none."
+input = "The directed network without weights, loops and repeated arcs."
+
+[nxs_colliders_set]
+computes = "All colliders: two arcs a -> c and b -> c into one node from two different nodes, whether or not these are joined themselves."
+returns = "A list of lists of 3 numbers, one list [a, c, b] per pair of arcs, with a < b. The order of the lists does not matter. An empty list where there is none."
+input = "The directed network without weights, loops and repeated arcs."
+
+[nxs_v_structures_order]
+computes = "All v-structures: two arcs a -> c and b -> c into one node from two different nodes that are not joined by an arc in either direction. The nodes c are taken in increasing order. For each c go through its sources in the order in which the network first lists their arcs, and pair each with every later one: first the first source with the second, the third and so on, then the second with the third."
+returns = "A list of lists of 3 numbers, one list [a, c, b] per pair of arcs, a the source that comes earlier, in the order found. An empty list where there is none."
+input = "The directed network without weights, loops and repeated arcs."
+
+[nxs_v_structures_set]
+computes = "All v-structures: two arcs a -> c and b -> c into one node from two different nodes that are not joined by an arc in either direction."
+returns = "A list of lists of 3 numbers, one list [a, c, b] per pair of arcs, with a < b. The order of the lists does not matter. An empty list where there is none."
+input = "The directed network without weights, loops and repeated arcs."
+
+[nxs_euler_circuit]
+computes = "An Euler circuit from node 0: a closed walk that starts and ends at node 0 and takes every edge exactly once, every arc in its direction. Any such walk is right. Asked only on networks in one part, directions ignored."
+returns = "A list of lists, one per step in the order walked: [a, b] for a step from a to b, or [a, b, k] with a number k that is different for each of the parallel edges between a and b. An empty list where there is no edge."
+input = "The network without weights, made so that such a walk exists: on an undirected network every edge is there twice, loops too; on a directed network every arc a -> b comes with one more arc b -> a, a loop with one more loop. Parallel edges are kept, each doubled in this way."
+
+[nxs_euler_valid]
+computes = "An Euler circuit from node 0: a closed walk that starts and ends at node 0 and takes every edge exactly once, every arc in its direction. Any such walk is right. Asked only where every edge lies in the part of the network that holds node 0."
+returns = "A list of lists, one per step in the order walked: [a, b] for a step from a to b, or [a, b, k] with a number k that is different for each of the parallel edges between a and b. An empty list where there is no edge."
+input = "The network without weights, made so that such a walk exists: on an undirected network every edge is there twice, loops too; on a directed network every arc a -> b comes with one more arc b -> a, a loop with one more loop. Parallel edges are kept, each doubled in this way."

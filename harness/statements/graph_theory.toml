@@ -1,0 +1,156 @@
+[gt_is_complete]
+computes = "Whether every node is joined to every other. Weights, loops and repeated edges do not matter. On a directed network every ordered pair of different nodes must have its arc, so both directions are needed. A network of one node is complete."
+returns = "One number: 1 when it is so, else 0."
+
+[gt_is_clique_all]
+computes = "Whether all nodes form a clique: any two of them are adjacent. The network is read as simple and undirected: directions, weights, loops and repeated edges are dropped. One arc in either direction makes two nodes adjacent. A single node is a clique."
+returns = "One number: 1 when it is so, else 0."
+
+[gt_is_clique_even]
+computes = "Whether the nodes with even numbers form a clique: any two of them are adjacent. The network is read as simple and undirected: directions, weights, loops and repeated edges are dropped. One arc in either direction makes two nodes adjacent. A single node is a clique."
+returns = "One number: 1 when it is so, else 0."
+
+[gt_is_clique_first3]
+computes = "Whether the nodes 0, 1 and 2, or as many of them as exist form a clique: any two of them are adjacent. The network is read as simple and undirected: directions, weights, loops and repeated edges are dropped. One arc in either direction makes two nodes adjacent. A single node is a clique."
+returns = "One number: 1 when it is so, else 0."
+
+[gt_is_clique_even_mutual]
+computes = "Whether the nodes with even numbers form a clique: any two of them are adjacent, on a directed network by an arc in each direction. Weights, loops and repeated edges do not matter. A single node is a clique."
+returns = "One number: 1 when it is so, else 0."
+
+[gt_threshold_is]
+computes = "Whether the network is a threshold graph. The network is read as simple and undirected: directions, weights, loops and repeated edges are dropped. A threshold graph can be built by adding the nodes one at a time, each joined either to none or to all of the nodes already there; equally, no four of its nodes have among them just two edges without a common node, just a path of three edges, or just a cycle of four edges."
+returns = "One number: 1 when it is so, else 0."
+
+[gt_threshold_types]
+computes = "The order of types in which a threshold graph is built. The network is read as simple and undirected: directions, weights, loops and repeated edges are dropped. A threshold graph can be built by adding the nodes one at a time, each joined either to none or to all of the nodes already there; equally, no four of its nodes have among them just two edges without a common node, just a path of three edges, or just a cycle of four edges. To find the types, start from the whole network and remove one node after another: a node without neighbors among those left (type 0) if there is one, else a node joined to all others left (type 1). The types in the reverse order of removal are the answer; they do not depend on which of several such nodes is removed. The first type is always written 1."
+returns = "A list of n numbers, one per node, in the order of building and not of the node numbers: 1 for a node joined to all before it, 0 for one joined to none. None alone where the network is no threshold graph."
+
+[gt_threshold_valid]
+computes = "An order in which a threshold graph is built. The network is read as simple and undirected: directions, weights, loops and repeated edges are dropped. A threshold graph can be built by adding the nodes one at a time, each joined either to none or to all of the nodes already there; equally, no four of its nodes have among them just two edges without a common node, just a path of three edges, or just a cycle of four edges. Any order and types that give exactly the edges of the network are right."
+returns = "A list of lists of 2 numbers, one list [node, type] per position of the order: type 1 for a node joined to every node before it, 0 for one joined to none; the type of the first node may be either. None alone where the network is no threshold graph."
+
+[gt_fas_size]
+computes = "The size of a smallest feedback arc set: the least number of edges whose removal leaves no cycle. A cycle on a directed network follows the arcs; a loop is a cycle of one arc, and arcs both ways between two nodes are a cycle. On an undirected network a loop and two parallel edges are cycles too. Weights are ignored. Parallel edges are counted one by one. On an undirected network the value is m - n + c, with c the number of connected parts. The exact minimum is asked, not that of a heuristic."
+returns = "One number, a whole one."
+
+[gt_fas_valid]
+computes = "A smallest feedback arc set: a set of edges, as few as possible, whose removal leaves no cycle. A cycle on a directed network follows the arcs; a loop is a cycle of one arc, and arcs both ways between two nodes are a cycle. On an undirected network a loop and two parallel edges are cycles too. Weights are ignored. Any such set is right. On an undirected network its size is m - n + c, with c the number of connected parts."
+returns = "A list of numbers, the numbers of the edges, counted from 0 in the order in which the network lists them; an empty list where nothing need be removed. The order of the numbers does not matter."
+
+[gt_fas_eades_valid]
+computes = "A feedback arc set by the heuristic of Eades, Lin and Smyth: a set of edges whose removal leaves no cycle. A cycle on a directed network follows the arcs; a loop is a cycle of one arc, and arcs both ways between two nodes are a cycle. On an undirected network a loop and two parallel edges are cycles too. Weights are ignored. On a directed network the heuristic orders the nodes (repeatedly take sinks to the end, sources to the front, and then the node with the largest out-degree less in-degree to the front) and removes the arcs that point backward, and every loop. Any set is right that leaves no cycle and holds the loops and at most half of the other arcs. On an undirected network the set must have m - n + c edges, with c the number of connected parts."
+returns = "A list of numbers, the numbers of the edges, counted from 0 in the order in which the network lists them; an empty list where nothing need be removed. The order of the numbers does not matter."
+
+[gt_fas_eades_bound]
+computes = "A feedback arc set by the heuristic of Eades, Lin and Smyth: a set of arcs whose removal leaves no directed cycle. The heuristic repeatedly takes sinks to the end of an order, sources to its front, and then the node with the largest out-degree less in-degree to the front, and removes the arcs that point backward. Any set is right that leaves no cycle and has at most m / 2 - n / 6 arcs, with m the arcs and n the nodes with at least one arc of the network described under input."
+returns = "A list of lists of 2 numbers, one list [source, target] per removed arc, each an arc of that network; an empty list where nothing need be removed. The order of the lists does not matter."
+input = "The network without weights, loops and repeated arcs; where two nodes have an arc each way, only the arc from the lower to the higher node number is kept."
+
+[gt_fvs_size]
+computes = "The size of a smallest feedback vertex set: the least number of nodes whose removal, with all their edges, leaves no cycle. A cycle on a directed network follows the arcs; a loop is a cycle of one arc, and arcs both ways between two nodes are a cycle. On an undirected network a loop and two parallel edges are cycles too. Weights are ignored. A node with a loop is therefore always removed. The exact minimum is asked."
+returns = "One number, a whole one."
+
+[gt_fvs_valid]
+computes = "A smallest feedback vertex set: a set of nodes, as few as possible, whose removal, with all their edges, leaves no cycle. A cycle on a directed network follows the arcs; a loop is a cycle of one arc, and arcs both ways between two nodes are a cycle. On an undirected network a loop and two parallel edges are cycles too. Weights are ignored. A node with a loop is therefore always in it. Any such set is right."
+returns = "A list of numbers, the numbers of the nodes; an empty list where nothing need be removed. The order does not matter."
+
+[gt_match_greedy]
+computes = "The greedy matching. Directions are ignored. The weights are used where the network has them, else every edge weighs 1. Loops and edges of weight 0 or less are left out. Go through the edges from the heaviest to the lightest, among equal weights in the order in which the network lists them, and take an edge when neither of its ends is an end of an edge taken before."
+returns = "A list of numbers, the numbers of the edges taken, the edges counted from 0 in the order in which the network lists them; the order of the lists does not matter. An empty list where none is taken."
+
+[gt_match_path_growing]
+computes = "The matching found by growing paths (Drake and Hougardy). Directions are ignored. The weights are used where the network has them, else every edge weighs 1. Loops and edges of weight 0 or less are left out. Path growing: go through the nodes in the order of their numbers; from each node not yet used up grow a path. At the present node take the heaviest edge to a node not used up, among equal weights the one that the network lists first, use the present node up, and go on from the other end; the path ends at a node without such an edge, which is used up too. The edges of a path go by turns into two sets, the first edge of every path into the first set. The answer is the set with the larger total weight, the first set when they are equal."
+returns = "A list of numbers, the numbers of the edges of the answer, the edges counted from 0 in the order in which the network lists them; the order of the lists does not matter. An empty list where there is none."
+
+[gt_match_valid]
+computes = "Two matchings (sets of edges no two of which share a node). Directions are ignored. The weights are used where the network has them, else every edge weighs 1. Loops and edges of weight 0 or less are left out. The first is a greedy one: take the edges from the heaviest to the lightest, each when neither end is taken. The second is found by growing paths. Path growing: go through the nodes in the order of their numbers; from each node not yet used up grow a path. At the present node take the heaviest edge to a node not used up, use the present node up, and go on from the other end; the path ends at a node without such an edge, which is used up too. The edges of a path go by turns into two sets, the first edge of every path into the first set. The answer is the set with the larger total weight. Any answer with these properties is right: both are matchings without loops; every edge of positive weight has an end on an edge of the first matching that weighs at least as much; and the second weighs at least half as much as the first."
+returns = "A list of numbers: the number of edges of the greedy matching and their numbers, then the number of edges of the path-growing matching and their numbers, the edges counted from 0 in the order in which the network lists them."
+
+[gt_match_half_bound]
+computes = "Two matchings (sets of edges no two of which share a node) are made, one greedy (take the edges from the heaviest to the lightest, each when neither end is taken), one by growing paths (from a node take the heaviest edge to an unused node, go on from there, put the edges by turns into two sets, and keep the heavier set). Directions are ignored. The weights are used where the network has them, else every edge weighs 1. Loops and edges of weight 0 or less are left out. Each weighs at least half as much as a heaviest matching M. Asked is twice the total weight of each; an answer is right when neither number is below the weight of M nor above twice that."
+returns = "A list of 2 numbers: twice the weight of the greedy matching, twice the weight of the path-growing matching."
+
+[gt_match_upper_bound]
+computes = "Two matchings (sets of edges no two of which share a node) are made, one greedy (take the edges from the heaviest to the lightest, each when neither end is taken), one by growing paths (from a node take the heaviest edge to an unused node, go on from there, put the edges by turns into two sets, and keep the heavier set). Directions are ignored. The weights are used where the network has them, else every edge weighs 1. Loops and edges of weight 0 or less are left out. Asked is the total weight of each; an answer is right when neither number is above the weight of a heaviest matching M nor below half of it."
+returns = "A list of 2 numbers: the weight of the greedy matching, the weight of the path-growing matching."
+
+[gt_diversity]
+computes = "The diversity of each node's ties: the entropy of their shares, divided by its largest value. Loops are left out; parallel edges are ties of their own. Weights are ignored, so p_e = 1 / k for each of the k edges at the node and the value is 1 where k is 2 or more. The value is - (the sum of p_e ln p_e) / ln k."
+returns = "A list of n numbers, one per node, in the order of the node numbers; NaN for a node with fewer than two edges."
+
+[gt_diversity_weighted]
+computes = "The diversity of each node's ties: the entropy of their shares, divided by its largest value. Loops are left out; parallel edges are ties of their own. p_e is the weight of edge e divided by the sum of the weights of all k edges at the node. A weight is never negative; an edge of weight 0 adds nothing to the sum but counts in k. The value is - (the sum of p_e ln p_e) / ln k."
+returns = "A list of n numbers, one per node, in the order of the node numbers; NaN for a node with fewer than two edges or whose weights add up to 0."
+
+[gt_voronoi_distance]
+computes = "The distance of each node from the nearest of two centers. The centers are node 0 and node floor(n / 2); a network of one node has the center 0 alone. The distance from a center to a node is the length of a shortest path from the center to the node, along the arcs on a directed network. An edge is as long as its weight where the network has weights, 0 and negative ones included, else 1. Of parallel edges the shortest counts. A network on which a cycle of negative total length can be reached from a center has no such distances and is not asked."
+returns = "A list of n numbers, one per node, in the order of the node numbers; infinity for a node that no center reaches."
+
+[gt_voronoi_cells]
+computes = "The center nearest to each node, out of two. The centers are node 0 and node floor(n / 2); a network of one node has the center 0 alone. The distance from a center to a node is the length of a shortest path from the center to the node, along the arcs on a directed network. An edge is as long as its weight where the network has weights, 0 and negative ones included, else 1. Of parallel edges the shortest counts. A network on which a cycle of negative total length can be reached from a center has no such distances and is not asked. Where both centers are equally near, the first one, node 0, is taken."
+returns = "A list of n numbers, one per node, in the order of the node numbers: 0 when node 0 is the nearest center, 1 when node floor(n / 2) is; None for a node that no center reaches."
+
+[gt_tsp_exact_length]
+computes = "The length of a shortest closed tour through all nodes. The distance of two nodes is the length of a shortest path between them. An edge is as long as its weight where the network has weights, else 1; of parallel edges the shortest counts, and loops are left out. A closed tour starts at node 0, visits every other node once and returns to node 0; its length is the sum of the distances between nodes next to each other in the tour. The exact minimum is asked."
+returns = "One number; None where the network has several parts or fewer than three nodes."
+
+[gt_tsp_exact_valid]
+computes = "A shortest closed tour through all nodes. The distance of two nodes is the length of a shortest path between them. An edge is as long as its weight where the network has weights, else 1; of parallel edges the shortest counts, and loops are left out. A closed tour starts at node 0, visits every other node once and returns to node 0; its length is the sum of the distances between nodes next to each other in the tour. Any tour of the least length is right."
+returns = "A list of numbers: the length of the tour, then its n + 1 nodes in the order visited, from node 0 back to node 0. None alone where the network has several parts or fewer than three nodes."
+
+[gt_tsp_nn_tour]
+computes = "The nearest-neighbor tour from node 0. The distance of two nodes is the length of a shortest path between them. An edge is as long as its weight where the network has weights, else 1; of parallel edges the shortest counts, and loops are left out. A closed tour starts at node 0, visits every other node once and returns to node 0; its length is the sum of the distances between nodes next to each other in the tour. From node 0 go again and again to the nearest node not yet visited, the lowest number among equally near ones, and at the end back to node 0."
+returns = "A list of numbers: the length of the tour, then its n + 1 nodes in the order visited, from node 0 back to node 0. None alone where the network has several parts or fewer than three nodes."
+
+[gt_tsp_christofides_tour]
+computes = "A closed tour by Christofides' procedure. The distance of two nodes is the length of a shortest path between them. An edge is as long as its weight where the network has weights, else 1; of parallel edges the shortest counts, and loops are left out. A closed tour starts at node 0, visits every other node once and returns to node 0; its length is the sum of the distances between nodes next to each other in the tour. Christofides' procedure: take a minimum spanning tree of the distances, add a matching of least total distance on the nodes that have an odd degree in it, walk along every edge of the result once, and skip the nodes already visited. Which of several least trees, matchings and walks is taken is left open and changes the tour, so where there is such a choice the answer is not held to one tour: a tour is right that has its stated length and is no longer than 3/2 of the shortest."
+returns = "A list of numbers: the length of the tour, then its n + 1 nodes in the order visited, turned so that it starts and ends at node 0. None alone where the network has several parts or fewer than three nodes."
+
+[gt_tsp_heuristics_valid]
+computes = "Five closed tours through all nodes. The distance of two nodes is the length of a shortest path between them. An edge is as long as its weight where the network has weights, else 1; of parallel edges the shortest counts, and loops are left out. A closed tour starts at node 0, visits every other node once and returns to node 0; its length is the sum of the distances between nodes next to each other in the tour. Five heuristics each give a tour: (1) greedy edge: go through the pairs of nodes by rising distance and take a pair when both nodes have fewer than two pairs so far and no shorter cycle closes; (2) 2-opt: exchange two steps of a tour as long as that shortens it; (3) simulated annealing; (4) nearest neighbor: go on to a nearest node not yet visited; (5) Christofides' procedure. Any tours with these properties are right: each is closed, visits every node once and has its stated length; (1) is what taking the pairs by rising distance leaves, for some order of equal distances; (2) no exchange of two steps shortens it; (4) from some node of the tour on, each step goes to a nearest node not yet visited; (5) is no longer than twice a minimum spanning tree of the distances nor than 3/2 of the shortest tour."
+returns = "A list of numbers: the five tours in this order, each as its length and then its n + 1 nodes from node 0 back to node 0. None alone where the network has several parts or fewer than three nodes."
+
+[gt_tsp_heuristics_bound]
+computes = "The lengths of five closed tours through all nodes. The distance of two nodes is the length of a shortest path between them. An edge is as long as its weight where the network has weights, else 1; of parallel edges the shortest counts, and loops are left out. A closed tour starts at node 0, visits every other node once and returns to node 0; its length is the sum of the distances between nodes next to each other in the tour. Five heuristics each give a tour: (1) greedy edge: go through the pairs of nodes by rising distance and take a pair when both nodes have fewer than two pairs so far and no shorter cycle closes; (2) 2-opt: exchange two steps of a tour as long as that shortens it; (3) simulated annealing; (4) nearest neighbor: go on to a nearest node not yet visited; (5) Christofides' procedure. An answer is right when no length is below that of a shortest tour (nor more than 9 times it)."
+returns = "A list of 5 numbers, the lengths of the tours (1) to (5) in this order. None alone where the network has several parts or fewer than three nodes."
+
+[gt_tsp_christofides_ratio]
+computes = "The length of a closed tour through all nodes by Christofides' procedure. The distance of two nodes is the length of a shortest path between them. An edge is as long as its weight where the network has weights, else 1; of parallel edges the shortest counts, and loops are left out. A closed tour starts at node 0, visits every other node once and returns to node 0; its length is the sum of the distances between nodes next to each other in the tour. Christofides' procedure: take a minimum spanning tree of the distances, add a matching of least total distance on the nodes that have an odd degree in it, walk along every edge of the result once, and skip the nodes already visited. An answer is right when it is at most 3/2 of the length of a shortest tour (and not below that length)."
+returns = "One number, the length of the tour. None alone where the network has several parts or fewer than three nodes."
+
+[gt_plfit_alpha]
+computes = "The exponent of a discrete power law fitted to the degrees. The data are the degrees of the nodes: the number of edge ends at a node, parallel edges each, a loop 2, on a directed network arcs in and out together; weights are ignored. Only the degrees of 2 or more are used; there are t of them. The model gives a degree x of 2 or more the probability x^(-a) / zeta(a, 2), with zeta(a, q) = the sum over k = 0, 1, 2, ... of (q + k)^(-a). The value is the exponent a > 1 with the largest likelihood, the true maximum and not the closed approximation. Asked only where some degree is above 2; without one the likelihood has no maximum."
+returns = "One number, a."
+
+[gt_plfit_alpha_small]
+computes = "The exponent of a discrete power law fitted to the degrees, corrected for small samples. The data are the degrees of the nodes: the number of edge ends at a node, parallel edges each, a loop 2, on a directed network arcs in and out together; weights are ignored. Only the degrees of 2 or more are used; there are t of them. The model gives a degree x of 2 or more the probability x^(-a) / zeta(a, 2), with zeta(a, q) = the sum over k = 0, 1, 2, ... of (q + k)^(-a). a is the exponent above 1 with the largest likelihood, the true maximum and not the closed approximation. If fewer than 50 nodes have a degree of 1 or more, a is then replaced by a (t - 1) / t + 1 / t. Asked only where some degree is above 2; without one the likelihood has no maximum."
+returns = "One number, a."
+
+[gt_plfit_loglik]
+computes = "The log-likelihood of a discrete power law fitted to the degrees. The data are the degrees of the nodes: the number of edge ends at a node, parallel edges each, a loop 2, on a directed network arcs in and out together; weights are ignored. Only the degrees of 2 or more are used; there are t of them. The model gives a degree x of 2 or more the probability x^(-a) / zeta(a, 2), with zeta(a, q) = the sum over k = 0, 1, 2, ... of (q + k)^(-a). a is the exponent above 1 with the largest likelihood. The value is -a times the sum of ln x over the degrees used, less t ln zeta(a, 2), natural logarithms. Asked only where some degree is above 2; without one the likelihood has no maximum."
+returns = "One number, the log-likelihood at a."
+
+[gt_plfit_loglik_small]
+computes = "The log-likelihood of a discrete power law fitted to the degrees, at the exponent corrected for small samples. The data are the degrees of the nodes: the number of edge ends at a node, parallel edges each, a loop 2, on a directed network arcs in and out together; weights are ignored. Only the degrees of 2 or more are used; there are t of them. The model gives a degree x of 2 or more the probability x^(-a) / zeta(a, 2), with zeta(a, q) = the sum over k = 0, 1, 2, ... of (q + k)^(-a). a is the exponent above 1 with the largest likelihood. If fewer than 50 nodes have a degree of 1 or more, a is then replaced by a (t - 1) / t + 1 / t. The value is -a times the sum of ln x over the degrees used, less t ln zeta(a, 2), at the a so corrected, natural logarithms. Asked only where some degree is above 2; without one the likelihood has no maximum."
+returns = "One number, the log-likelihood at the corrected a."
+
+[gt_plfit_distance]
+computes = "The distance between the degrees and the discrete power law fitted to them (Kolmogorov and Smirnov). The data are the degrees of the nodes: the number of edge ends at a node, parallel edges each, a loop 2, on a directed network arcs in and out together; weights are ignored. Only the degrees of 2 or more are used; there are t of them. The model gives a degree x of 2 or more the probability x^(-a) / zeta(a, 2), with zeta(a, q) = the sum over k = 0, 1, 2, ... of (q + k)^(-a). a is the exponent above 1 with the largest likelihood, without a correction for small samples. The value is the largest absolute difference, over all whole numbers x of 2 or more, between the share of the used degrees that are at most x and the model's probability of at most x, 1 - zeta(a, x + 1) / zeta(a, 2); whole numbers that no node has as its degree count too. Asked only where some degree is above 2; without one the likelihood has no maximum."
+returns = "One number, the distance."
+
+[gt_plfit_xmin]
+computes = "The cut-off from which a discrete power law fits the degrees best. The data are the degrees of the nodes: the number of edge ends at a node, parallel edges each, a loop 2, on a directed network arcs in and out together; weights are ignored. Try as cut-off xmin every degree of 1 or more that some node has, except the largest one. The model gives a degree x of xmin or more the probability x^(-a) / zeta(a, xmin), with zeta(a, q) = the sum over k = 0, 1, 2, ... of (q + k)^(-a). For each xmin fit the exponent a > 1 with the largest likelihood to the degrees of xmin or more. Its distance is the largest absolute difference, over all whole numbers x of xmin or more, between the share of the used degrees that are at most x and the model's probability of at most x, 1 - zeta(a, x + 1) / zeta(a, xmin); whole numbers that no node has as its degree count too. The value is the xmin with the smallest distance, the smaller one on ties. Asked only where such a cut-off exists."
+returns = "One number, the cut-off."
+
+[gt_plfit_xmin_bounded]
+computes = "The cut-off from which a discrete power law fits the degrees best. The data are the degrees of the nodes: the number of edge ends at a node, parallel edges each, a loop 2, on a directed network arcs in and out together; weights are ignored. Try as cut-off xmin every degree of 1 or more that some node has, except the largest one. The model gives a degree x of xmin or more the probability x^(-a) / zeta(a, xmin), with zeta(a, q) = the sum over k = 0, 1, 2, ... of (q + k)^(-a). For each xmin fit the exponent a > 1 with the largest likelihood to the degrees of xmin or more, and drop the cut-offs whose a is above 3. Its distance is the largest absolute difference, over all whole numbers x of xmin or more, between the share of the used degrees that are at most x and the model's probability of at most x, 1 - zeta(a, x + 1) / zeta(a, xmin); whole numbers that no node has as its degree count too. The value is the xmin with the smallest distance, the smaller one on ties. Asked only where such a cut-off exists."
+returns = "One number, the cut-off."
+
+[gt_plfit_alpha_continuous]
+computes = "The exponent of a continuous power law fitted to the degrees. The data are the degrees of the nodes: the number of edge ends at a node, parallel edges each, a loop 2, on a directed network arcs in and out together; weights are ignored. Only the degrees x of 2 or more are used; there are t of them. The exponent is a = 1 + t / (the sum of ln(x / 2) over them), natural logarithm; nothing is subtracted from 2 for whole numbers. Asked only where some degree is above 2."
+returns = "One number, a."
+
+[gt_plfit_alpha_continuous_small]
+computes = "The exponent of a continuous power law fitted to the degrees, corrected for small samples. The data are the degrees of the nodes: the number of edge ends at a node, parallel edges each, a loop 2, on a directed network arcs in and out together; weights are ignored. Only the degrees x of 2 or more are used; there are t of them. The exponent is a = 1 + t / (the sum of ln(x / 2) over them), natural logarithm; nothing is subtracted from 2 for whole numbers. If fewer than 50 nodes have a degree of 1 or more, a is then replaced by a (t - 1) / t + 1 / t. Asked only where some degree is above 2."
+returns = "One number, a."

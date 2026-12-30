@@ -1,0 +1,211 @@
+[pagerank]
+computes = "PageRank with the damping 0.85. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and an undirected loop counts 2 in a_ii, a directed one 1. The values add up to 1 and solve x_i = 0.85 (sum over j of x_j a_ji / d_j + s / n) + (1 - 0.85) / n. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[pagerank_networkx]
+computes = "PageRank with the damping 0.85. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and a loop counts 1 in a_ii. The values add up to 1 and solve x_i = 0.85 (sum over j of x_j a_ji / d_j + s / n) + (1 - 0.85) / n. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[pagerank_weighted]
+computes = "PageRank with the damping 0.85. a_ij is the sum of the weights of all edges from i to j; weights are not negative; an undirected edge counts both ways, and an undirected loop counts 2 in a_ii, a directed one 1. The values add up to 1 and solve x_i = 0.85 (sum over j of x_j a_ji / d_j + s / n) + (1 - 0.85) / n. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[pagerank_personalized]
+computes = "PageRank with the damping 0.85. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and an undirected loop counts 2 in a_ii, a directed one 1. Let p_i be proportional to (i mod 3) + 1 and add up to 1. The values add up to 1 and solve x_i = 0.85 (sum over j of x_j a_ji / d_j + s p_i) + (1 - 0.85) p_i. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[pagerank_personalized_networkx]
+computes = "PageRank with the damping 0.85. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and a loop counts 1 in a_ii. Let p_i be proportional to (i mod 3) + 1 and add up to 1. The values add up to 1 and solve x_i = 0.85 (sum over j of x_j a_ji / d_j + s p_i) + (1 - 0.85) p_i. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[pagerank_uniform_dangling]
+computes = "PageRank with the damping 0.85. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and a loop counts 1 in a_ii. Let p_i be proportional to (i mod 3) + 1 and add up to 1. The values add up to 1 and solve x_i = 0.85 (sum over j of x_j a_ji / d_j + s / n) + (1 - 0.85) p_i. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[pagerank_undirected]
+computes = "PageRank with the damping 0.85, with directions ignored. a_ij is the number of edges from i to j; weights are ignored; every edge counts both ways, and a loop counts 2 in a_ii. The values add up to 1 and solve x_i = 0.85 (sum over j of x_j a_ji / d_j + s / n) + (1 - 0.85) / n. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[katz]
+computes = "Katz centrality. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and a loop counts 1 in a_ii. The values solve x_i = 1 + alpha (sum over j of a_ji x_j), so on a directed network a node gains from the arcs that end at it. alpha is 0.5 divided by the largest absolute value of an eigenvalue of the matrix a, and 0.5 itself where that is 0. The values are then divided by the square root of the sum of their squares."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[katz_weighted]
+computes = "Katz centrality. a_ij is the sum of the weights of all edges from i to j; weights are not negative; an undirected edge counts both ways, and a loop counts 1 in a_ii. The values solve x_i = 1 + alpha (sum over j of a_ji x_j), so on a directed network a node gains from the arcs that end at it. alpha is 0.5 divided by the largest absolute value of an eigenvalue of the matrix a, and 0.5 itself where that is 0. The values are then divided by the square root of the sum of their squares."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[katz_igraph]
+computes = "Katz centrality. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and loops are left out. The values solve x_i = 1 + alpha (sum over j of a_ji x_j), so on a directed network a node gains from the arcs that end at it. alpha is 0.5 divided by the largest absolute value of an eigenvalue of the matrix a, and 0.5 itself where that is 0. The values are not scaled."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[katz_exogenous]
+computes = "Katz centrality. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and loops are left out. The values solve x_i = (i mod 3) + 1 + alpha (sum over j of a_ji x_j), so on a directed network a node gains from the arcs that end at it. alpha is 0.9 divided by the largest absolute value of an eigenvalue of the matrix a, and 0.9 itself where that is 0. The values are not scaled."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[bonacich]
+computes = "Bonacich's power centrality. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways and loops are left out. The values are c = (I - beta A)^-1 A 1, with A the matrix a and 1 the vector of ones; on a directed network a node gains from the arcs that leave it. beta is 0.5 divided by the largest absolute value of an eigenvalue of A, and 0.5 itself where that is 0. The values are then multiplied by the positive number that makes the sum of their squares n."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for every node on a network without an edge between two nodes."
+
+[bonacich_negative]
+computes = "Bonacich's power centrality. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways and loops are left out. The values are c = (I - beta A)^-1 A 1, with A the matrix a and 1 the vector of ones; on a directed network a node gains from the arcs that leave it. beta is -0.5 divided by the largest absolute value of an eigenvalue of A, and -0.5 itself where that is 0. The values are then multiplied by the positive number that makes the sum of their squares n."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for every node on a network without an edge between two nodes."
+
+[bonacich_unit]
+computes = "Bonacich's power centrality. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways and loops are left out. The values are c = (I - A)^-1 A 1, with A the matrix a and 1 the vector of ones: the exponent beta is 1. On a directed network a node gains from the arcs that leave it. The formula is used as it stands, also where 1 is not below 1 / (the largest eigenvalue) and values become negative. Not asked where I - A has no inverse. The values are then multiplied by the positive number that makes the sum of their squares n."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for every node on a network without an edge between two nodes."
+
+[bonacich_sna]
+computes = "Bonacich's power centrality. a_ij is 1 with an edge from i to j and 0 without; weights and repeated edges do not matter; an undirected edge counts both ways and loops are left out. The values are c = (I - A)^-1 A 1, with A the matrix a and 1 the vector of ones: the exponent beta is 1. On a directed network a node gains from the arcs that leave it. The formula is used as it stands, also where 1 is not below 1 / (the largest eigenvalue) and values become negative. Not asked where I - A has no inverse. The values are then multiplied by the positive number that makes the sum of their squares n."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for every node on a network without an edge between two nodes."
+
+[bonacich_rescale]
+computes = "Bonacich's power centrality. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways and loops are left out. The values are c = (I - beta A)^-1 A 1, with A the matrix a and 1 the vector of ones; on a directed network a node gains from the arcs that leave it. beta is 0.5 divided by the largest absolute value of an eigenvalue of A, and 0.5 itself where that is 0. The values are then divided by their sum, so that they add up to 1."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for every node on a network without an edge between two nodes."
+
+[bonacich_weighted]
+computes = "Bonacich's power centrality. a_ij is the sum of the weights of all edges from i to j; weights are not negative; an undirected edge counts both ways and loops are left out. The values are c = (I - beta A)^-1 A 1, with A the matrix a and 1 the vector of ones; on a directed network a node gains from the arcs that leave it. beta is 0.5 divided by the largest absolute value of an eigenvalue of A, and 0.5 itself where that is 0. The values are then multiplied by the positive number that makes the sum of their squares n."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[bonacich_weighted_negative]
+computes = "Bonacich's power centrality. a_ij is the sum of the weights of all edges from i to j; weights are not negative; an undirected edge counts both ways and loops are left out. The values are c = (I - beta A)^-1 A 1, with A the matrix a and 1 the vector of ones; on a directed network a node gains from the arcs that leave it. beta is -0.5 divided by the largest absolute value of an eigenvalue of A, and -0.5 itself where that is 0. The values are then multiplied by the positive number that makes the sum of their squares n."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[bonacich_weighted_rescale]
+computes = "Bonacich's power centrality. a_ij is the sum of the weights of all edges from i to j; weights are not negative; an undirected edge counts both ways and loops are left out. The values are c = (I - beta A)^-1 A 1, with A the matrix a and 1 the vector of ones; on a directed network a node gains from the arcs that leave it. beta is 0.5 divided by the largest absolute value of an eigenvalue of A, and 0.5 itself where that is 0. The values are then divided by their sum, so that they add up to 1."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[hits_authorities]
+computes = "Authority scores (Kleinberg). a_ij is the number of edges from i to j; an undirected edge counts both ways, an undirected loop counts 2 in a_ii and a directed one 1. Weights are ignored. The scores are the eigenvector of the largest eigenvalue of A' A, A being the matrix a and A' its transpose, with no negative value, scaled so that the largest is 1. Where several eigenvectors belong to this eigenvalue, as on two equal parts or on an undirected network without odd cycles, any of their combinations without a negative value will do, scaled in the same way; hubs h and authorities b must then belong together, h being a multiple of A b."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for every node on a network without edges."
+
+[hits_hubs]
+computes = "Hub scores (Kleinberg). a_ij is the number of edges from i to j; an undirected edge counts both ways, an undirected loop counts 2 in a_ii and a directed one 1. Weights are ignored. The scores are the eigenvector of the largest eigenvalue of A A', A being the matrix a and A' its transpose, with no negative value, scaled so that the largest is 1. Where several eigenvectors belong to this eigenvalue, as on two equal parts or on an undirected network without odd cycles, any of their combinations without a negative value will do, scaled in the same way; hubs h and authorities b must then belong together, h being a multiple of A b."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for every node on a network without edges."
+
+[hits_authorities_networkx]
+computes = "Authority scores (Kleinberg). a_ij is the number of edges from i to j; an undirected edge counts both ways, and a loop counts 1 in a_ii. Weights are ignored. The scores are the eigenvector of the largest eigenvalue of A' A, A being the matrix a and A' its transpose, with no negative value, scaled so that they add up to 1. Where several eigenvectors belong to this eigenvalue, as on two equal parts or on an undirected network without odd cycles, any of their combinations without a negative value will do, scaled in the same way; hubs h and authorities b must then belong together, h being a multiple of A b."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for every node on a network without edges."
+
+[hits_hubs_networkx]
+computes = "Hub scores (Kleinberg). a_ij is the number of edges from i to j; an undirected edge counts both ways, and a loop counts 1 in a_ii. Weights are ignored. The scores are the eigenvector of the largest eigenvalue of A A', A being the matrix a and A' its transpose, with no negative value, scaled so that they add up to 1. Where several eigenvectors belong to this eigenvalue, as on two equal parts or on an undirected network without odd cycles, any of their combinations without a negative value will do, scaled in the same way; hubs h and authorities b must then belong together, h being a multiple of A b."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for every node on a network without edges."
+
+[assortativity_degree]
+computes = "Degree assortativity: the Pearson correlation, over all arcs s -> t, of the out-degree of s with the in-degree of t; on an undirected network both are the degree. The degree is the number of edges at the node, an undirected loop counting 2. Every edge of an undirected network gives two arcs, one each way; an undirected loop gives two arcs from the node to itself. Parallel edges all count. Weights are ignored."
+returns = "One number; NaN where one of the two does not vary, and without edges."
+
+[assortativity_degree_networkx]
+computes = "Degree assortativity: the Pearson correlation, over all arcs s -> t, of the out-degree of s with the in-degree of t; on an undirected network both are the degree. The degree is the number of edges at the node, an undirected loop counting 2. Every edge of an undirected network gives two arcs, one each way; an undirected loop gives one arc from the node to itself. Parallel edges all count. Weights are ignored."
+returns = "One number; NaN where one of the two does not vary, and without edges."
+
+[assortativity_degree_undirected]
+computes = "Degree assortativity: the Pearson correlation, over all arcs s -> t, of the degree of s with the degree of t. The degree is the number of all edges at a node, a loop counting 2. Directions are ignored. Every edge gives two arcs, one each way, and a loop two arcs from the node to itself. Parallel edges all count. Weights are ignored."
+returns = "One number; NaN where one of the two does not vary, and without edges."
+
+[assortativity_degree_weighted]
+computes = "Degree assortativity: the Pearson correlation, over all arcs s -> t, of the out-strength of s with the in-strength of t; on an undirected network both are the strength. The strength is the sum of the weights of the edges at the node, out-strength and in-strength those of the arcs that leave it and end at it, an undirected loop counting twice. Every arc counts once in the correlation, whatever its weight. Every edge of an undirected network gives two arcs, one each way; an undirected loop gives one arc from the node to itself. Parallel edges all count."
+returns = "One number; NaN where one of the two does not vary, and without edges."
+
+[assortativity_nominal]
+computes = "Assortativity by groups (Newman), with node v in group v mod 3. e_gh is the share of all arcs that go from group g to group h, a_g the share that begin in g and b_g the share that end in g. The value is (sum of e_gg - sum of a_g b_g) / (1 - sum of a_g b_g). Every edge of an undirected network gives two arcs, one each way; an undirected loop gives two arcs from the node to itself. Parallel edges all count. Weights are ignored."
+returns = "One number; NaN without edges and where every arc begins and ends in one and the same group."
+
+[assortativity_nominal_undirected]
+computes = "Assortativity by groups (Newman), with node v in group v mod 3. e_gh is the share of all arcs that go from group g to group h, a_g the share that begin in g and b_g the share that end in g. The value is (sum of e_gg - sum of a_g b_g) / (1 - sum of a_g b_g). Directions are ignored. Every edge gives two arcs, one each way, and a loop two arcs from the node to itself. Parallel edges all count. Weights are ignored."
+returns = "One number; NaN without edges and where every arc begins and ends in one and the same group."
+
+[assortativity_nominal_networkx]
+computes = "Assortativity by groups (Newman), with node v in group v mod 3. e_gh is the share of all arcs that go from group g to group h, a_g the share that begin in g and b_g the share that end in g. The value is (sum of e_gg - sum of a_g b_g) / (1 - sum of a_g b_g). Every edge of an undirected network gives two arcs, one each way; an undirected loop gives one arc from the node to itself. Parallel edges all count. Weights are ignored."
+returns = "One number; NaN without edges and where every arc begins and ends in one and the same group."
+
+[assortativity_modularity]
+computes = "Assortativity by groups (Newman), with node v in group v mod 3. e_gh is the share of all arcs that go from group g to group h, a_g the share that begin in g and b_g the share that end in g. The value is the sum of the e_gg minus the sum of the a_g b_g, not divided by its largest possible value. Every edge of an undirected network gives two arcs, one each way; an undirected loop gives two arcs from the node to itself. Parallel edges all count. Weights are ignored."
+returns = "One number; NaN without edges."
+
+[assortativity_values]
+computes = "Assortativity by numbers: the Pearson correlation, over all arcs s -> t, of the value of s with the value of t, node v having the value 7v mod 11. Every edge of an undirected network gives two arcs, one each way; an undirected loop gives two arcs from the node to itself. Parallel edges all count. Weights are ignored."
+returns = "One number; NaN where one of the two does not vary, and without edges."
+
+[assortativity_values_in]
+computes = "Assortativity by numbers: the Pearson correlation, over all arcs s -> t of a directed network, of 7s mod 11 with 3t mod 5, s and t being the node numbers. Repeated arcs and loops all count; weights are ignored."
+returns = "One number; NaN where one of the two does not vary, and without edges."
+
+[assortativity_values_networkx]
+computes = "Assortativity by numbers: the Pearson correlation, over all arcs s -> t, of the value of s with the value of t, node v having the value 7v mod 11. Every edge of an undirected network gives two arcs, one each way; an undirected loop gives one arc from the node to itself. Parallel edges all count. Weights are ignored."
+returns = "One number; NaN where one of the two does not vary, and without edges."
+
+[assortativity_covariance]
+computes = "The covariance, over all arcs s -> t, of the value of s with the value of t, node v having the value 7v mod 11: the mean of (x_s - m)(x_t - k) over the arcs, with m the mean of the x_s and k the mean of the x_t over the arcs. Every edge of an undirected network gives two arcs, one each way; an undirected loop gives two arcs from the node to itself. Parallel edges all count. Weights are ignored."
+returns = "One number; NaN without edges."
+
+[mixing_matrix]
+computes = "Node v is in group v mod 3. Counted are the edges by the groups of their ends. On a directed network the number for the groups g and h is the number of arcs from g to h. On an undirected network every edge counts 2: the number is twice the number of edges between g and h for g <= h, loops included, and 0 for g > h. Weights are ignored; repeated edges all count."
+returns = "A list of lists of numbers, one list per group g = 0, 1, 2 that has nodes: its numbers with the groups h = 0, 1, 2 that have nodes."
+
+[mixing_matrix_in]
+computes = "Node v is in group v mod 3. Counted are the arcs of a directed network by the groups of their ends. The number for the groups g and h is the number of arcs that go from h to g, so the group in which an arc ends comes first. Weights are ignored; repeated edges all count, a loop once."
+returns = "A list of lists of numbers, one list per group g = 0, 1, 2 that has nodes: its numbers with the groups h = 0, 1, 2 that have nodes."
+
+[mixing_matrix_nodes]
+computes = "Node v is in group v mod 3. For every node v and every group h, the number of ends of edges at v whose other end is in h. Directions are ignored. Weights are ignored; repeated edges all count, and a loop counts 2 for the group of v."
+returns = "A list of n lists of numbers, one per node in the order of the node numbers: its numbers with the groups 0, 1, 2 that have nodes."
+
+[mixing_matrix_nodes_out]
+computes = "Node v is in group v mod 3. For every node v and every group h, the number of arcs of a directed network from v to nodes of h. Weights are ignored; repeated edges all count, a loop once."
+returns = "A list of n lists of numbers, one per node in the order of the node numbers: its numbers with the groups 0, 1, 2 that have nodes."
+
+[mixing_matrix_nodes_in]
+computes = "Node v is in group v mod 3. For every group g and every node v, the number of arcs of a directed network from nodes of g to v. Weights are ignored; repeated edges all count, a loop once."
+returns = "A list of lists of n numbers, one list per group g = 0, 1, 2 that has nodes: its numbers with the nodes 0, 1, ..., n - 1."
+
+[ei_index]
+computes = "The E-I index (Krackhardt and Stern) of the network: (E - I) / (E + I), with I the number of edges within a group and E the number between two groups. Node v is in group v mod 3. Directions do not matter. Weights are ignored; repeated edges all count, and a loop is one edge within a group."
+returns = "One number; NaN without edges."
+
+[ei_index_group]
+computes = "The E-I index (Krackhardt and Stern) of every group: (E - I) / (E + I), with I the number of edges between members and E the number of edges between a member and another group. On a directed network the arcs sent and the arcs received both count. Node v is in group v mod 3. Weights are ignored; repeated edges all count, and a loop is one edge within its group."
+returns = "A list of numbers, one per group 0, 1, 2 that has nodes; NaN for a group with E + I = 0."
+
+[ei_index_group_out]
+computes = "The E-I index of every group by the arcs that its members send. The value is (E - I) / (E + I), with I the number of arcs from members to members and E the number of arcs from members to other groups. Node v is in group v mod 3. Weights are ignored; repeated edges all count, and a loop is one arc within its group."
+returns = "A list of numbers, one per group 0, 1, 2 that has nodes; NaN for a group with E + I = 0."
+
+[ei_index_group_homophily]
+computes = "An E-I index of every group in which each pair of groups counts for the lower group only. The value of group g is (E - I) / (E + I), with I the number of edges between members of g and E the number of edges between g and the groups with a higher number: on an undirected network all of them, on a directed one those that go from g to the higher group. Edges with lower groups are left out, so the value of the last group is -1 or undefined. Node v is in group v mod 3. Weights are ignored; repeated edges all count, and a loop is one edge within its group."
+returns = "A list of numbers, one per group 0, 1, 2 that has nodes; NaN for a group with E + I = 0."
+
+[ei_index_node]
+computes = "The E-I index of every node: (E - I) / (E + I), with I the number of its edges to nodes of its own group and E the number of its edges to other groups. On a directed network the arcs sent and the arcs received both count. Node v is in group v mod 3. Weights are ignored; repeated edges all count, and a loop counts 1 in I."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without edges."
+
+[ei_index_node_homophily]
+computes = "The E-I index of every node: (E - I) / (E + I), with I the number of its edges to nodes of its own group and E the number of its edges to other groups. On a directed network the arcs sent and the arcs received both count. Node v is in group v mod 3. Weights are ignored; repeated edges all count, and a loop counts 2 in I."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without edges."
+
+[group_shares]
+computes = "How many ties of a group stay within it. Node v is in group v mod 3. For every group count the ends of edges at its members: internal are those whose other end is in the group, so an edge between two members counts 2; external are those whose other end is in another group. Directions and weights are ignored, repeated edges all count, loops are left out. The observed share is internal / (internal + external), the expected share (size - 1) / (n - 1)."
+returns = "A list of lists of 5 numbers, one list [size, internal, external, observed share, expected share] per group 0, 1, 2 that has nodes; the observed share is NaN for a group without ties, the expected one on a network of one node."
+
+[pagerank_networkx_damping_050]
+computes = "PageRank with the damping 0.5. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and a loop counts 1 in a_ii. The values add up to 1 and solve x_i = 0.5 (sum over j of x_j a_ji / d_j + s / n) + (1 - 0.5) / n. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[pagerank_networkx_damping_095]
+computes = "PageRank with the damping 0.95. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and a loop counts 1 in a_ii. The values add up to 1 and solve x_i = 0.95 (sum over j of x_j a_ji / d_j + s / n) + (1 - 0.95) / n. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[pagerank_weighted_networkx_damping_060]
+computes = "PageRank with the damping 0.6. a_ij is the sum of the weights of all edges from i to j; weights are not negative; an undirected edge counts both ways, and a loop counts 1 in a_ii. The values add up to 1 and solve x_i = 0.6 (sum over j of x_j a_ji / d_j + s / n) + (1 - 0.6) / n. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[pagerank_personalized_networkx_damping_030]
+computes = "PageRank with the damping 0.3. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and a loop counts 1 in a_ii. Let p_i be proportional to (i mod 3) + 1 and add up to 1. The values add up to 1 and solve x_i = 0.3 (sum over j of x_j a_ji / d_j + s p_i) + (1 - 0.3) p_i. Here d_j is the sum of a_jk over all k, the sum over j takes the nodes with d_j > 0, and s is the sum of the x_j of the nodes with d_j = 0."
+returns = "A list of n numbers, one per node in the order of the node numbers; they add up to 1."
+
+[katz_alpha_010]
+computes = "Katz centrality. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and a loop counts 1 in a_ii. The values solve x_i = 1 + alpha (sum over j of a_ji x_j), so on a directed network a node gains from the arcs that end at it. alpha is 0.1 divided by the largest absolute value of an eigenvalue of the matrix a, and 0.1 itself where that is 0. The values are then divided by the square root of the sum of their squares."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[katz_alpha_080_weighted]
+computes = "Katz centrality. a_ij is the sum of the weights of all edges from i to j; weights are not negative; an undirected edge counts both ways, and a loop counts 1 in a_ii. The values solve x_i = 1 + alpha (sum over j of a_ji x_j), so on a directed network a node gains from the arcs that end at it. alpha is 0.8 divided by the largest absolute value of an eigenvalue of the matrix a, and 0.8 itself where that is 0. The values are then divided by the square root of the sum of their squares."
+returns = "A list of n numbers, one per node in the order of the node numbers."

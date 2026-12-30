@@ -1,0 +1,51 @@
+[coreness_all]
+computes = "The core number of every node by degree: the largest k for which the node is in the k-core. The k-core is what is left when nodes whose degree among the nodes left is below k are removed until there are none. The degree is the number of ends of edges at the node: directions are ignored, parallel edges all count, and a loop counts 2. Weights are ignored."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[coreness_out]
+computes = "The core number of every node by out-degree: the largest k for which the node is in the k-core. The k-core is what is left when nodes whose out-degree among the nodes left is below k are removed until there are none. The out-degree is the number of arcs that leave the node, parallel ones all counted and a loop once. Weights are ignored."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[coreness_in]
+computes = "The core number of every node by in-degree: the largest k for which the node is in the k-core. The k-core is what is left when nodes whose in-degree among the nodes left is below k are removed until there are none. The in-degree is the number of arcs that end at the node, parallel ones all counted and a loop once. Weights are ignored."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[max_cliques]
+computes = "All maximal cliques: the sets of nodes in which every two are adjacent and to which no further node can be added. A node without neighbors is a clique of its own. Two nodes are adjacent when an edge joins them in either direction; loops, parallel edges and weights do not matter."
+returns = "A list of lists of numbers, one list per clique with the numbers of its nodes, in any order."
+
+[max_cliques_min3]
+computes = "All maximal cliques of at least 3 nodes: the sets of nodes in which every two are adjacent and to which no further node can be added. Two nodes are adjacent when an edge joins them in either direction; loops, parallel edges and weights do not matter."
+returns = "A list of lists of numbers, one list per clique with the numbers of its nodes, in any order; an empty list where there is none."
+
+[clique_number]
+computes = "The number of nodes of the largest clique, a set of nodes in which every two are adjacent. Two nodes are adjacent when an edge joins them in either direction; loops, parallel edges and weights do not matter."
+returns = "One number; 1 on a network without edges between different nodes."
+
+[modularity]
+computes = "The modularity Q of a given partition. Node v of n is in group floor(3v / n), so there are up to three groups of neighboring numbers. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and an undirected loop counts 2 in a_ii, a directed one 1. Q is the sum, over all ordered pairs of nodes i and j of one group, i = j included, of a_ij - k_i l_j / S, divided by S; k_i is the sum of the row i of a, l_j the sum of the column j, and S the sum of all a_ij."
+returns = "One number; NaN without edges."
+
+[modularity_resolution]
+computes = "The modularity Q of a given partition with the resolution 0.5. Node v of n is in group floor(3v / n), so there are up to three groups of neighboring numbers. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts both ways, and an undirected loop counts 2 in a_ii, a directed one 1. Q is the sum, over all ordered pairs of nodes i and j of one group, i = j included, of a_ij - 0.5 k_i l_j / S, divided by S; k_i is the sum of the row i of a, l_j the sum of the column j, and S the sum of all a_ij."
+returns = "One number; NaN without edges."
+
+[modularity_weighted]
+computes = "The modularity Q of a given partition. Node v of n is in group floor(3v / n), so there are up to three groups of neighboring numbers. a_ij is the sum of the weights of all edges from i to j; an undirected edge counts both ways, and an undirected loop counts 2 in a_ii, a directed one 1. Q is the sum, over all ordered pairs of nodes i and j of one group, i = j included, of a_ij - k_i l_j / S, divided by S; k_i is the sum of the row i of a, l_j the sum of the column j, and S the sum of all a_ij."
+returns = "One number; NaN where S is 0, as without edges."
+
+[louvain_modularity]
+computes = "The modularity Q of the partition of an undirected network that the Louvain method (Blondel and others) finds. a_ij is the number of edges between i and j; weights are ignored, and a loop counts 2 in a_ii. Q is the sum, over all ordered pairs of nodes i and j of one group, i = j included, of a_ij - k_i k_j / S, divided by S; k_i is the sum of the row i of a and S the sum of all a_ij. The method starts with every node alone, moves single nodes to the neighboring group that raises Q most until no move helps, joins every group into one node, and repeats this until nothing changes. Nodes are taken in random order, from the seed 1. The value must be the Q of a partition in which no joining of two groups raises Q; where different seeds end at different values, no one value is right and the answers over many seeds are judged."
+returns = "One number; NaN without edges."
+
+[louvain_modularity_resolution]
+computes = "The modularity Q with the resolution 0.5 of the partition of an undirected network that the Louvain method (Blondel and others) finds. a_ij is the number of edges between i and j; weights are ignored, and a loop counts 2 in a_ii. Q is the sum, over all ordered pairs of nodes i and j of one group, i = j included, of a_ij - 0.5 k_i k_j / S, divided by S; k_i is the sum of the row i of a and S the sum of all a_ij. The method starts with every node alone, moves single nodes to the neighboring group that raises Q most until no move helps, joins every group into one node, and repeats this until nothing changes. Nodes are taken in random order, from the seed 1. The value must be the Q of a partition in which no joining of two groups raises Q; where different seeds end at different values, no one value is right and the answers over many seeds are judged."
+returns = "One number; NaN without edges."
+
+[louvain_quality]
+computes = "How good the partitions are that the Louvain method (Blondel and others) finds on an undirected network: the mean of their modularity Q over 20 runs with different random orders of the nodes, seeds 1 to 20 where the method takes a seed. a_ij is the number of edges between i and j; weights are ignored, and a loop counts 2 in a_ii. Q is the sum, over all ordered pairs of nodes i and j of one group, i = j included, of a_ij - k_i k_j / S, divided by S; k_i is the sum of the row i of a and S the sum of all a_ij. The method starts with every node alone, moves single nodes to the neighboring group that raises Q most until no move helps, joins every group into one node, and repeats this until nothing changes. The mean depends on the random orders, so it is right to within 0.02, and it cannot be above the largest Q of any partition."
+returns = "One number; NaN without edges."
+
+[louvain_quality_weighted]
+computes = "How good the partitions are that the Louvain method (Blondel and others) finds on an undirected network: the mean of their modularity Q over 20 runs with different random orders of the nodes, seeds 1 to 20 where the method takes a seed. a_ij is the sum of the weights of the edges between i and j, and a loop counts 2 in a_ii. Q is the sum, over all ordered pairs of nodes i and j of one group, i = j included, of a_ij - k_i k_j / S, divided by S; k_i is the sum of the row i of a and S the sum of all a_ij. The method starts with every node alone, moves single nodes to the neighboring group that raises Q most until no move helps, joins every group into one node, and repeats this until nothing changes. The mean depends on the random orders, so it is right to within 0.005, and it cannot be above the largest Q of any partition."
+returns = "One number; NaN without edges."
