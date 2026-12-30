@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, closes_negative_cycle  # noqa: E402
 import between_exact  # noqa: E402
 import exact_lengths  # noqa: E402
+import fraction_cost  # noqa: E402
 import listed_paths  # noqa: E402
 import unit  # noqa: E402
 
@@ -37,8 +38,6 @@ MAX_NODES = 200         # up to here every cell runs; beyond, betweenness and th
 MAX_NODES_BETWEENNESS = 1000            # n matrices of n x n are compared: 3 s
 MAX_SEARCHED = 4_000_000                # nodes times arcs, a search from every node: 5 s
 MAX_BETWEEN = 4_000_000                 # (pair, node on a shortest path of it), each an exact fraction: 5 s
-MAX_FRACTION_WORK = 6_000_000_000        # where the lengths have no common unit (fraction_work): 10 to 25 s
-WORK_OF_A_SUM = 1000                    # a sum of two short fractions, in the same unit
 MAX_TRIPLES = 4_000_000                 # tied pairs times nodes, as many as the densest network of 200 nodes has: 4 to 15 s
 
 
@@ -87,31 +86,6 @@ def shortest(adj, s):
     return dist, sigma
 
 
-def fraction_work(adj) -> int:
-    """What the sums of betweenness cost where the lengths have no common unit (reciprocals of many weights, each of which
-    brings a denominator of its own), told before any is made: a distance over h edges has up to h times the digits of a
-    length, and is added and compared once an arc and once a node between. The h are those of a search in double precision.
-    In products of two numbers of 64 bits, which the cost of a sum in fractions goes with."""
-    bits = max((x.numerator.bit_length() + x.denominator.bit_length() for row in adj for _, x in row), default=0)
-    near = [[(b, float(x)) for b, x in row] for row in adj]
-    work = 0
-    for s in range(len(adj)):
-        far, heap, done = {s: 0.0}, [(0.0, 0, s)], set()
-        while heap:
-            d, h, v = heapq.heappop(heap)
-            if v in done:
-                continue
-            done.add(v)
-            work += (h + len(near[v])) * (WORK_OF_A_SUM + ((h * bits) ** 2 >> 12))
-            for w, length in near[v]:
-                if w not in far or d + length < far[w]:
-                    far[w] = d + length
-                    heapq.heappush(heap, (far[w], h + 1, w))
-        if work > MAX_FRACTION_WORK:
-            break
-    return work
-
-
 def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) -> list[float] | None:
     if weighted and strength and any(w < 0 for w in fx.weights):
         return unit.nothing("a strength below 0: 1 / w is no length")
@@ -123,7 +97,7 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
     unit_length = exact_lengths.scale_of((length for row in adj for _, length in row),
                                          most=max(exact_lengths.MOST_BITS if n <= MAX_NODES else 0, MOST_BITS_IN_ALL // max(n * n, 1)))
     if n > MAX_NODES and unit_length == 1 and any(length.denominator != 1 for row in adj for _, length in row):
-        unit.within(fraction_work(adj), MAX_FRACTION_WORK, "steps to add the reciprocals of the weights as fractions")
+        unit.within(fraction_cost.of_searches(adj), fraction_cost.MOST, "steps to add the reciprocals of the weights as fractions")
     adj = [[(b, exact_lengths.whole(length, unit_length)) for b, length in row] for row in adj]
     listed = any(length <= 0 for row in adj for _, length in row)
     scale = Fraction(1) if fx.directed else Fraction(1, 2)

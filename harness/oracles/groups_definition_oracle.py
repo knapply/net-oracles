@@ -961,7 +961,7 @@ def compactness(fx, weighted):
     if 0 in counts:
         return unit.nothing("two nodes at distance 0: no reciprocal")
     p, q = reciprocal_sum(counts)
-    return [scale * p / (q * n * (n - 1)) if p else 0.0]        # distances below 0 can cancel: 0 over a q below 0 would be -0.0
+    return [scale * p / (q * n * (n - 1)) + 0.0]        # distances below 0 can cancel, and 0 over a q below 0 is -0.0
 
 
 def small_world_observed(fx, local):

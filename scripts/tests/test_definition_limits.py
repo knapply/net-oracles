@@ -19,6 +19,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+import between_exact  # noqa: E402
 import common  # noqa: E402
 import contacts  # noqa: E402
 import unit  # noqa: E402
@@ -432,14 +433,16 @@ class Large(unittest.TestCase):
         """Every limit by the work, set to what the network takes: answered; to one less: declined, naming what was counted."""
         n = 201
         path = network(n, [(i, i + 1) for i in range(n - 1)], True, [1.0] * (n - 1))
+        wide = network(n, [(i, i + 1) for i in range(n - 1)], True, [2.0 ** 50] + [1.0] * (n - 2))    # lengths past the doubles: the long way
         clique = [(a, b) for a, b in itertools.combinations(range(12), 2)]
         knot = network(n, clique + [(i, i + 1) for i in range(12, n - 1)], False, [1.0] * (len(clique) + n - 13))
         both = network(n, [*clique, *((b, a) for a, b in clique)], True)
         far = network(n, [(a, b) for k in range(0, 18, 3) for a, b in ((k, k + 1), (k, k + 2), (k + 1, k + 3), (k + 2, k + 3))] + [(18, n - 1)], True)
         pairs = 12 * 11 ** 2 + 2 + 4 * (n - 14)        # the squares of the degrees of the knot
         for module, limit, entry, fx, work, what in (
-                (core, "MAX_SEARCHED", "betweenness", path, n * (n - 1), "steps along an arc from the nodes"),
-                (core, "MAX_BETWEEN", "betweenness", path, math.comb(n + 2, 3), "nodes on the shortest paths of the pairs"),
+                (between_exact, "MOST_BETWEEN", "betweenness", path, math.comb(n, 3), "nodes between the pairs on their shortest paths"),
+                (core, "MAX_SEARCHED", "betweenness_weighted", wide, n * (n - 1), "steps along an arc from the nodes"),
+                (core, "MAX_BETWEEN", "betweenness_weighted", wide, math.comb(n + 2, 3), "nodes on the shortest paths of the pairs"),
                 (core, "MAX_TRIPLES", "triad_census", both, 66 * n, "triples with a tied pair"),
                 (desc, "MAX_PAIRS_OF_TIES", "clustering", knot, pairs, "pairs of ties at one node"),
                 (desc, "MAX_PAIRS_OF_TIES", "transitivity", knot, pairs, "pairs of ties at one node"),
@@ -457,10 +460,12 @@ class Large(unittest.TestCase):
                 (spatial, "MAX_EDGES", "spatial_edge_lengths_pl3", path, n - 1, "edges"),
                 (spatial, "MAX_NODES_PLACED", "spatial_group_geometry_pl3", path, n, "nodes")):
             with self.subTest(module=module.__name__, limit=limit, entry=entry):
+                script = core if module is between_exact else module
                 with mock.patch.object(module, limit, work):
-                    self.assertTrue(ask(module, entry, fx))
+                    self.assertTrue(ask(script, entry, fx))
+                between_exact._kept.clear()         # else the sums just made are given again
                 with mock.patch.object(module, limit, work - 1), self.assertRaisesRegex(unit.Declined, f"^more than {work - 1} {what}$"):
-                    ask(module, entry, fx)
+                    ask(script, entry, fx)
 
     def test_reciprocals_are_declined_by_what_they_cost_and_before(self):
         """Weights in [.1, 5) at random: 1 / w has a denominator of its own, and a distance over h edges the digits of h of them."""
@@ -497,7 +502,7 @@ class Large(unittest.TestCase):
         """A clique of 201 nodes is no larger than others that are answered, and has more ties; the rest needs all pairs."""
         clique = network(201, list(itertools.permutations(range(201), 2)), True, [1.0] * 40200)
         path = network(5001, [(i, i + 1) for i in range(5000)], True, [1.0] * 5000)
-        for module, e, fx, why in ((core, "betweenness", clique, "steps along an arc from the nodes"), (core, "betweenness", path, "1000 nodes"),
+        for module, e, fx, why in ((core, "betweenness", path, "1000 nodes"),
                                    (core, "triad_census", clique, "triples with a tied pair"), (pos, "constraint", clique, "pairs of contacts"),
                                    (roles, "hierarchy", clique, "pairs of contacts"), (topo, "components_weak", path, "5000 nodes"),
                                    (desc, "reachability", path, "3000 nodes"), (desc, "cut_points", path, "steps to delete each node"),
@@ -509,6 +514,7 @@ class Large(unittest.TestCase):
                 ask(module, e, fx)
         for e in ("degree_all", "degree_out"):
             self.assertEqual(set(ask(core, e, clique)), {400.0 if e == "degree_all" else 200.0})
+        self.assertEqual(set(ask(core, "betweenness", clique)), {0.0})          # bounded by the nodes between, and there are none
 
 
 if __name__ == "__main__":

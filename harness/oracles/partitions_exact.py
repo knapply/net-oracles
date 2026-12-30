@@ -38,6 +38,8 @@ import numpy as np
 
 import codelength_exact
 import exact_lengths
+import fraction_cost
+import unit
 from map_equation import map_equation
 
 # Partitions enumerated exhaustively up to this many nodes; the integer
@@ -48,6 +50,7 @@ MILP_MAX_NODES = 36
 # States of the search over the orders of equal densities (Voronoi generators) before it gives up
 GENERATOR_STATES = 20000
 MOST_BITS = 1 << 14     # of the common denominator of the lengths of Voronoi communities; fractions beyond
+MOST_BITS_IN_ALL = 1 << 31      # of the distances of all pairs in that unit: 256 MB
 
 
 # Fixtures on which Walktrap meets exact ties (smallest group names first), reported at the end.
@@ -336,8 +339,14 @@ def voronoi(fx, e, every_tie=True):
             arcs.append((t, s, ln))
     if any(x < 0 for _s, _t, x in arcs):
         raise ValueError("a length below 0: the cells have no nearest generator")
-    one = exact_lengths.scale_of((x for _s, _t, x in arcs), MOST_BITS)
-    d = distances(n, [(s, t, exact_lengths.whole(x, one)) for s, t, x in arcs])
+    one = exact_lengths.scale_of((x for _s, _t, x in arcs), min(MOST_BITS, MOST_BITS_IN_ALL // max(n * n, 1)))
+    arcs = [(s, t, exact_lengths.whole(x, one)) for s, t, x in arcs]
+    if n > 200 and any(isinstance(x, Fraction) for _s, _t, x in arcs):
+        near = [[] for _ in range(n)]
+        for s, t, x in arcs:
+            near[s].append((t, x))
+        unit.within(fraction_cost.of_searches(near), fraction_cost.MOST, "steps to add the reciprocals of the weights as fractions")
+    d = distances(n, arcs)
 
     # Every distance is replaced by its rank among all the finite distances (the diagonal's 0
     # included), so each comparison below is the exact comparison of the rationals, done on

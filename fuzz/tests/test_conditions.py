@@ -54,8 +54,6 @@ CASES = {
                  [(3, [*PATH, (2, 0)]), (4, [(0, 1), (0, 2), (0, 3)]), (4, PATH), (1, []), (5, [(0, 1), (2, 3), (3, 4), (4, 2)])]),
     "one_arc": ([(2, [(0, 1)], None, True), (3, [(1, 1), (0, 2), (0, 2)], [1, 2, 3], True), (3, PATH, [0, 5], True)],
                 [(2, [(0, 1)]), (3, PATH, None, True), (2, [(0, 1), (1, 0)], None, True), (2, [(0, 1), (0, 1)], [0, 6], True), (3, [], None, True), (1, LOOP, None, True)]),
-    "one_ring": ([(2, [(0, 1), (1, 0)], None, True), (3, [*PATH, (2, 0), (2, 0), (1, 1)], None, True)],
-                 [(3, [*PATH, (2, 0)]), (3, PATH, None, True), (4, [(0, 1), (1, 0), (2, 3), (3, 2)], None, True), (3, [(0, 1), (2, 1), (2, 0)], None, True), (1, LOOP, None, True)]),
     "attenuated_walks_grow": ([(151, [(k, k + 1) for k in range(150)], [3] * 150, True), (40, [(k, k + 1) for k in range(39)], [3] * 39, True)],
                               [(151, [(k, k + 1) for k in range(150)], None, True), (151, [(k, k + 1) for k in range(150)], [2] * 150, True),
                                (31, [(k, k + 1) for k in range(30)], [3] * 30, True), (151, [(k, k + 1) for k in range(150)], [3] * 150),

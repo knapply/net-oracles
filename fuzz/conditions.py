@@ -314,12 +314,6 @@ def one_arc(g: Network) -> bool:
     return g.directed and sum(min(ws) != 0 for ws in g.pairs().values()) == 1
 
 
-def one_ring(g: Network) -> bool:
-    """Whether a digraph is one ring: in one piece, one arc out of each node and one into it (loops and parallel arcs left out)."""
-    arcs = {(a, b) for a, b, _w in g.ties}
-    return g.directed and g.n > 1 and len(arcs) == g.n == len({a for a, _b in arcs}) == len({b for _a, b in arcs}) and pieces(g, g.ties) == 1
-
-
 def attenuated_walks_grow(g: Network, steps=30, alpha=0.5) -> bool:
     """Whether in a digraph without a cycle the walks of k arcs, each weighed by the product of its weights and alpha^k, add up to more
     and more for over `steps` steps running. Their sum over all k ends all the same: no walk is longer than n - 1 arcs. graph-tool refused
@@ -387,7 +381,6 @@ CONDITIONS = {
     "returned_arc": lambda g: g.directed and bool({(b, a) for a, b, _w in g.ties} & {(a, b) for a, b, _w in g.ties}),
     "one_path": one_path,
     "one_arc": one_arc,
-    "one_ring": one_ring,
     "attenuated_walks_grow": attenuated_walks_grow,
     "acyclic": lambda g: g.directed and acyclic(g),
     "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,
