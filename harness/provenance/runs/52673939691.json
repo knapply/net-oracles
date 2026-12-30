@@ -1,0 +1,86 @@
+{
+ "commit": "591d7f9b8c4b2cfd05d62727532348f97c4f7f74",
+ "jobs": {
+  "base-1": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: SkylakeX",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  },
+  "base-2": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: SkylakeX",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  },
+  "base-3": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: SkylakeX",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  },
+  "base-4": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: SkylakeX",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  },
+  "env-infomap": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: Haswell",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  },
+  "env-pyigraph": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: SkylakeX",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  },
+  "r": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: Cooperlake, SkylakeX",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  },
+  "system": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: Haswell",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  }
+ },
+ "repository": "knapply/net-oracles"
+}
