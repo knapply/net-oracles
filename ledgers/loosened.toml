@@ -6071,7 +6071,6 @@ from = "item"
 lets_pass = "the same"
 why = "The scripts write new entries and leave the values of the old ones as they were. python-igraph's own generators answer three entries of the implicit graphs; NetworkX answers gb_d_separated_sets and hands over the edges it adds for st_fill_valid, which the runner tests; the definition says why st_fill_valid is [1, 1]."
 items = [
-  "harness/oracles/pyigraph_oracle.py: the file: does 39f3f6965879 -> 09602f2c478f",
   "harness/oracles/structure_nx_networkx_oracle.py: the file: does fab9b048a91f -> 970aac660238",
   "harness/oracles/traversal_b_networkx_oracle.py: the file: does dd9f2f0cb5e4 -> 5d61f7c1b63d",
 ]
@@ -6428,7 +6427,6 @@ from = "item"
 lets_pass = "the same"
 why = "These say more of a row that passed: what the runner's check of an object held it to, a bound among them, and how large an error of one value passes beside an estimate. The check of an object on a network of the run is shared by the renamed inputs and the networks made in the run, and answers as it did."
 items = [
-  "runner/verify.py: estimate_says(): does 355514c27af3 -> 980f656eb781",
   "runner/verify.py: object_checks(): does af27725a7f6d -> 027b4ab24994",
   "runner/verify.py: run_relabel(): does 6ad8c8751a60 -> 65388d831655",
 ]
@@ -6684,7 +6682,6 @@ from = "item"
 lets_pass = "more"
 why = "A candidate may declare a reading once for a measure, and one against a source that itself departs is held to the established value too, where before each row had to be named and such a row failed: more rows leave the failed ones. What such a row is worth is as it was: a reading that no source documents never passes, one that is documented explains a tenth of the rows at most, and any other value on the row is still wrong."
 items = [
-  "runner/verify.py: build(): does 68ed92330b52 -> 896bb9226100",
   "runner/verify.py: declared_problems(): does a7b72e56555a -> 3a11fde0fc46",
   "runner/verify.py: load_declared(): does be9c08a9e1db -> 3f2623e7925d",
   "runner/verify.py: own_fit(): does f557eb345115 -> 68659e56e0fb",
@@ -6895,14 +6892,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = ""
-why = "(before: A right realization of a fixed degree sequence passes without a pin on networks where the manifest keeps no reference: the runner's check reads the entry's own cases and no network, and it refuses a wrong one there as before. A rule of the runner that breaks on one answer fails that row and no longer ends the run. The row of 50 spanning trees names the entry with 20,000 draws, which refuses laws that pass there: words alone.)"
-items = [
-  "runner/verify.py: settle_rows(): does 577f4b8c83d0 -> 7c3a4375aef3",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = ""
 why = "(before: A run asks the candidate on networks that it draws itself and that stand in no file, held to definitions computed after the answer, so a library that finds a renamed network again and looks its answers up fails; and a run with an object row plants a changed object that has to be refused. Those networks are written out once the candidate has answered, and no option gives their seed.)"
 items = [
   "runner/verify.py: run_verify(): does 8fc94e74383d -> 46c839536f37",
@@ -6954,11 +6943,77 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "small_world_sigma and rich_club_normalized are means over drawn networks, and a row of them on a small network is now held value by value to the room that the measured draws of two right answers leave (runner/drawn.py, runner/catalog/draw_spread.tsv) in place of one flat tolerance. That lets more pass where the flat tolerance failed right answers by chance (sigma of real_small_activsg200, the rich club at the highest k) and fewer where it was wide (the rich club at low k, sigma of karate); runner/tests/test_drawn.py holds which wrong methods fail and which pass. The pair of two tools is held by the same rule (scripts/agreement.py). harness/derived/layout_random.py: the two uniformity tests of the random layout are at the level 1e-6 each where 0.001 failed a right generator with one seed in 500. scripts/golden_audit.py main() has a new subcommand that lists files and judges no value. settle_rows() only passes the lines on to the wording of a row; it also holds a change of the base whose group waited for its reason, which is not written here: before, and still: A right realization of a fixed degree sequence passes without a pin on networks where the manifest keeps no reference: the runner's check reads the entry's own cases and no network, and it refuses a wrong one there as before. A rule of the runner that breaks on one answer fails that row and no longer ends the run. The row of 50 spanning trees names the entry with 20,000 draws, which refuses laws that pass there: words alone."
+items = [
+  "harness/derived/layout_random.py: the file: does 8e0c1c3eedc8 -> 3316028cff10",
+  "runner/verify.py: row_raw(): does 43a07a5c0de1 -> 46f3abee6ef8",
+  "runner/verify.py: settle_rows(): does 577f4b8c83d0 -> 1937b13d51dd",
+  "scripts/agreement.py: compare_values(): does 437558c49765 -> 3e2e9d25cdd7",
+  "scripts/agreement.py: pair_tol(): does b52548828e4b -> 3afff6e34e57",
+  "scripts/golden_audit.py: main(): does d5be2d8a8219 -> 451ad567b847",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "build() also hands a row of a mean over drawn networks its measured lines, by which row_raw holds it (the group of row_raw says what that lets pass). Before, and still: A candidate may declare a reading once for a measure, and one against a source that itself departs is held to the established value too, where before each row had to be named and such a row failed: more rows leave the failed ones. What such a row is worth is as it was: a reading that no source documents never passes, one that is documented explains a tenth of the rows at most, and any other value on the row is still wrong."
+items = [
+  "runner/verify.py: build(): does 68ed92330b52 -> 432667e68d2e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "rich_club_normalized of python-igraph refuses a network with a loop, where it dropped the loop and answered for another network: one reference value less (cut_node_multi), and the entry has no answer there on any side. Before, and still: The scripts write new entries and leave the values of the old ones as they were. python-igraph's own generators answer three entries of the implicit graphs; NetworkX answers gb_d_separated_sets and hands over the edges it adds for st_fill_valid, which the runner tests; the definition says why st_fill_valid is [1, 1]."
+items = [
+  "harness/oracles/pyigraph_oracle.py: the file: does 39f3f6965879 -> e28e01850f13",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "estimate_says() words the error that can pass from the measured draws where a row has them; it changes no verdict. Before, and still: These say more of a row that passed: what the runner's check of an object held it to, a bound among them, and how large an error of one value passes beside an estimate. The check of an object on a network of the run is shared by the renamed inputs and the networks made in the run, and answers as it did."
+items = [
+  "runner/verify.py: estimate_says(): does 355514c27af3 -> c822ee0a6223",
+]
+
+[[loosened]]
 from = "commit"
 why = "The nine entries have their values: pins lowered, and three fixed questions listed as such."
 commits = ["75353f9ee"]
 items = [
   "agreement/corroboration_pin.toml: constant_entries: 102 -> 103",
+]
+
+[[loosened]]
+from = "item"
+why = "Each of these is a share of random runs on both sides, and its tolerance was below 5 standard errors of the difference at a share of 1/2, so that a right program failed by chance: the epidemics beside 10000 runs of a tool at 4.3 (0.04, now 0.047, and 0.042 beside the definition), the posterior of the block model from 2000 chains at 2.7 (0.03, now 0.056 beside the exact side and 0.069 beside the 4000 draws of graph-tool). The numbers are those runner/catalog/sampling.toml derives from the draws of each side; the other count of the block model (one weight for each labelled vector) is off by up to 0.24 and still fails."
+items = [
+  "epi_seir_discrete/graphtool: tolerance abs: none -> 0.047",
+  "epi_seir_discrete: tolerance abs: 0.04 -> 0.042",
+  "epi_si_discrete/graphtool: tolerance abs: none -> 0.047",
+  "epi_si_discrete: tolerance abs: 0.04 -> 0.042",
+  "epi_sir_continuous/eon: tolerance abs: none -> 0.047",
+  "epi_sir_continuous/igraph: tolerance abs: none -> 0.047",
+  "epi_sir_continuous: tolerance abs: 0.04 -> 0.042",
+  "epi_sir_discrete/graphtool: tolerance abs: none -> 0.047",
+  "epi_sir_discrete: tolerance abs: 0.04 -> 0.042",
+  "epi_sirs_discrete/graphtool: tolerance abs: none -> 0.047",
+  "epi_sirs_discrete: tolerance abs: 0.04 -> 0.042",
+  "epi_sis_continuous/eon: tolerance abs: none -> 0.047",
+  "epi_sis_continuous: tolerance abs: 0.04 -> 0.042",
+  "epi_sis_discrete/graphtool: tolerance abs: none -> 0.047",
+  "epi_sis_discrete: tolerance abs: 0.04 -> 0.042",
+  "epi_sis_spontaneous/graphtool: tolerance abs: none -> 0.047",
+  "epi_sis_spontaneous: tolerance abs: 0.04 -> 0.042",
+  "sbm_posterior/graphtool: tolerance abs: none -> 0.069",
+  "sbm_posterior: tolerance abs: 0.03 -> 0.056",
+  "sbm_posterior_dc/graphtool: tolerance abs: none -> 0.069",
+  "sbm_posterior_dc: tolerance abs: 0.03 -> 0.056",
+  "sbm_posterior_tempered/graphtool: tolerance abs: none -> 0.069",
+  "sbm_posterior_tempered: tolerance abs: 0.03 -> 0.056",
 ]
 
 [[loosened]]
@@ -7008,6 +7063,12 @@ items = [
   "harness/zero_division.tsv: rows of skipped: + skipped / along_exact._along / Fraction(y, whole), skipped / centrality_extra.load / flow[w] / len(preds[w]), skipped / partitions_exact.voronoi / Fraction(universe[limit]) / one",
   "known key cx_bc_sampled_weighted/pyigraph/O46 (2): + known",
   "known key eigenvector/igraph/O15 (3): + known",
+  "lr_qap_p: tolerance abs: 0.1 -> 0.112",
+  "lr_qap_p_netlogit: tolerance abs: 0.1 -> 0.112",
+  "lr_qap_y_p: tolerance abs: 0.1 -> 0.112",
+  "lr_qap_y_p_netlogit: tolerance abs: 0.1 -> 0.112",
+  "rich_club_normalized/pyigraph: undefined_when: + loops",
+  "small_world_sigma: tolerance rel: 0 -> 1e-09",
 ]
 
 [[corrected]]

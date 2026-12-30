@@ -4073,7 +4073,7 @@
   "note": "igraph's sir reads a multigraph's parallel edges as one contact (rate beta per infected neighbour); the definition counts each parallel edge (rate beta per infectious arc).",
   "tolerance": {
    "rel": 0.0,
-   "abs": 0.04
+   "abs": 0.047
   }
  },
  {
@@ -33489,8 +33489,8 @@
   ],
   "note": "as for small_world_sigma (the normalization averages 200 rewired graphs)",
   "tolerance": {
-   "rel": 0.1,
-   "abs": 0.02
+   "rel": 1e-09,
+   "abs": 1e-12
   },
   "no_value_on_inputs": [
    "davis_twomode",
@@ -34161,8 +34161,8 @@
   ],
   "note": "The means over random graphs are compared on the small networks only, to keep the NetworkX oracle fast; on a star NetworkX's random_reference redraws forever (every draw is rejected), where the reference stops each round after 100 (m + 1) rejected draws.",
   "tolerance": {
-   "rel": 0.0,
-   "abs": 0.15
+   "rel": 1e-09,
+   "abs": 1e-12
   },
   "no_value_on_inputs": [
    "davis_twomode",

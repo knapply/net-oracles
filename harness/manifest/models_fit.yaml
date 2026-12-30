@@ -165,7 +165,7 @@ sbm_posterior:
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
     graphtool:
-      tolerance: {rel: 0, abs: 0.04}       # 5 standard errors of its own 4000 draws, beside an exact answer
+      tolerance: {rel: 0, abs: 0.069}      # 5 standard errors of the difference of 2000 chains and its 4000 draws
       call: "graph-tool's own sampler, nothing enumerated: 4000 independent chains, chain c seeded gt.seed_rng(20261223 + c) and started from singletons, 100 sweeps of BlockState(g, deg_corr = False).multiflip_mcmc_sweep(beta = 1, entropy_args = dict(degree_dl_kind = \"uniform\")), the partition then held one draw; the share of the draws in which i and j share a block, then with b blocks (graphtool_oracle.py posterior)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: as for the definition
@@ -198,7 +198,7 @@ sbm_posterior_dc:
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
     graphtool:
-      tolerance: {rel: 0, abs: 0.04}       # 5 standard errors of its own 4000 draws, beside an exact answer
+      tolerance: {rel: 0, abs: 0.069}      # 5 standard errors of the difference of 2000 chains and its 4000 draws
       call: "graph-tool's own sampler, nothing enumerated: 4000 independent chains, chain c seeded gt.seed_rng(20261223 + c) and started from singletons, 100 sweeps of BlockState(g, deg_corr = True).multiflip_mcmc_sweep(beta = 1, entropy_args = dict(degree_dl_kind = \"uniform\")), the partition then held one draw; the share of the draws in which i and j share a block, then with b blocks (graphtool_oracle.py posterior)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: as for the definition
@@ -231,7 +231,7 @@ sbm_posterior_tempered:
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
     graphtool:
-      tolerance: {rel: 0, abs: 0.04}       # 5 standard errors of its own 4000 draws, beside an exact answer
+      tolerance: {rel: 0, abs: 0.069}      # 5 standard errors of the difference of 2000 chains and its 4000 draws
       call: "graph-tool's own sampler, nothing enumerated: 4000 independent chains, chain c seeded gt.seed_rng(20261223 + c) and started from singletons, 100 sweeps of BlockState(g, deg_corr = False).multiflip_mcmc_sweep(beta = 0.5, entropy_args = dict(degree_dl_kind = \"uniform\")), the partition then held one draw; the share of the draws in which i and j share a block, then with b blocks (graphtool_oracle.py posterior)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: as for the definition
