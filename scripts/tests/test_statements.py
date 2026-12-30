@@ -88,7 +88,7 @@ class One(unittest.TestCase):
                                      ("A list of lists.", three, "every line of every reference is one number")):
             self.assertTrue(any(word in p for p in fits(returns, lines)), (returns, fits(returns, lines)))
         self.assertEqual(fits("A list of lists, one per group.", three, compare="sets"), [])
-        self.assertEqual(fits("A list of lists, the edges of the tour.", number, object={"check": "tour"}), [])
+        self.assertEqual(fits("A list of lists, the edges of the tour. It is checked, and the reference holds the result, 1.", number, object={"check": "tour"}), [])
         self.assertTrue(fits("The edges of the tour.", number, object={"check": "tour"}))
 
     def test_nothing_is_said(self):
