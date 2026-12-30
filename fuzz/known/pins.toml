@@ -34,7 +34,8 @@ open_silences = 0
 # 35 to 38 (seed 20261230200): nauty on a digraph whose nodes only the arcs into them tell apart (two scripts), of which it answers two of six; they
 # take the place of two lines that spoke of every network of 88 nodes and more. And sna's load of a digraph with a single arc, which gives a
 # value in some runs and ends R in others (F101)
-sometimes_silences = 38
+# 38 to 36: the two lines of nauty went; a digraph is given to it as an undirected graph now, and its search ends
+sometimes_silences = 36
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
@@ -74,7 +75,7 @@ loose_keys = 44
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
-# 426 to 274: values worked out a second time (runner/again.py); a line for each reading without a value on large networks
+# 426 to 274: values worked out a second time (runner/proven.py); a line for each reading without a value on large networks
 # in place of one for all
 # 274 to 277: NetworkX's spanning-tree probabilities on weights that leave a double-precision method no bound (two): they were
 # unknown, and are neither agreed nor explained there; python-igraph beside NetworkX on the weighted betweenness from a subset, where
@@ -105,7 +106,6 @@ loose_keys = 44
 # the edges), so the reading that a tool names is worked out there too and each tool is held to it
 # 377 to 378: NetworkX's betweenness with weights as strengths on 1,449 nodes. Its reading was lost there with the whole script, at 600 s, which the
 # triage counts apart; now that the script comes to its end, the reading's own 20 s are what it runs out of
-# 378 to 380 (seed 20261230100): two readings that run out of their own 20 s, backbone's disparity on 155 nodes with 23,871 arcs and sna's information
-# with weights on 1,326 nodes; run to their end they are the tools' values to 2e-14 and 4e-15. The three lines of Bonacich's power with weights now
-# begin at 701 nodes in place of 7, for the formula is worked out a second time (runner/again.py)
-open_pairs = 380
+# the three lines of Bonacich's power with weights begin at 701 nodes in place of 7, for the formula is worked out a second time (runner/proven.py)
+# 378 to 376: edge betweenness has a value on dense networks of 195 nodes too: the two lines that stood for its time are gone
+open_pairs = 376

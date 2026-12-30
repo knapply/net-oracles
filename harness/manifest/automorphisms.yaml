@@ -24,8 +24,9 @@
 #
 # Every oracle reads loops as part of a node's colour (their number under
 # `multiplicity`) and ignores weights. nauty and bliss (through igraph) take simple
-# coloured graphs: parallel edges are represented by subdividing each pair with a
-# node coloured by its multiplicity (the group order is unchanged). The definition
+# coloured graphs: for bliss each pair is subdivided by a node coloured by its multiplicity,
+# for nauty parallel ties go between two ends in a colour for their number, as arcs do between an
+# end for the arcs out and one for the arcs in (nauty_reduce.py; the group order is unchanged). The definition
 # oracle decides each existence of an automorphism by backtracking over partial maps;
 # NetworkX's isomorphism test is the black box of its oracle.
 
@@ -43,23 +44,12 @@ automorphism_order:
         90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: >-
-        the group order from pynauty.autgrp called again and again: the
-        orbits of each call give the size of an orbit of more than one node,
-        a node of it gets a colour of its own, and the next call finds the
-        automorphisms that fix it too, until every orbit is one node; the
-        order is the product of the sizes, an exact integer (orbit and
-        stabilizer; the products are the script's,
-        automorphisms_nauty_oracle.py)
-      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
-      undefined_reason: >-
-        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
-        children (61 nodes, 53 edges), so its automorphism group is the product of the
-        factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's searches (autgrp, certificate) did
-        not finish within 30 s in a measured run, so it is not computed here.
+        the group order from pynauty.autgrp called again and again: the orbits of each call give the size of
+        an orbit of more than one node, a node of it gets a colour of its own, and the next call finds the
+        automorphisms that fix it too, until every orbit is one node; the order is the product of the sizes,
+        an exact integer (orbit and stabilizer; the products are the script's,
+        automorphisms_nauty_oracle.py); the network as nauty_reduce.py draws it: undirected, with an end for
+        a node's arcs out and one for its arcs in, and many twins as one node
     igraph:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs"
     networkx:
@@ -81,17 +71,10 @@ automorphism_orbits:
     definition:
       call: "orbits: the nodes c with an automorphism v -> c, by backtracking (automorphisms_definition_oracle.py)"
     nauty:
-      call: "pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only"
-      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
-      undefined_reason: >-
-        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
-        children (61 nodes, 53 edges), so its automorphism group is the product of the
-        factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's searches (autgrp, certificate) did
-        not finish within 30 s in a measured run, so it is not computed here.
+      call: >-
+        pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only; the
+        network as nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for its
+        arcs in, and many twins as one node
     igraph:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only"
     networkx:
@@ -112,17 +95,10 @@ automorphism_count:
     definition:
       call: "as automorphism_order: |Aut| from the definition (automorphisms_definition_oracle.py)"
     nauty:
-      call: "as automorphism_order: the product of the orbit sizes of repeated pynauty.autgrp calls"
-      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
-      undefined_reason: >-
-        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
-        children (61 nodes, 53 edges), so its automorphism group is the product of the
-        factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's searches (autgrp, certificate) did
-        not finish within 30 s in a measured run, so it is not computed here.
+      call: >-
+        as automorphism_order: the product of the orbit sizes of repeated pynauty.autgrp calls; the network
+        as nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for its arcs in,
+        and many twins as one node
     igraph:
       call: "as automorphism_order: igraph::count_automorphisms(g, colors)$group_size"
     networkx:
@@ -149,19 +125,12 @@ automorphism_order_colored:
         90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: >-
-        the group order from pynauty.autgrp called again and again: the
-        orbits of each call give the size of an orbit of more than one node,
-        a node of it gets a colour of its own, and the next call finds the
-        automorphisms that fix it too, until every orbit is one node; the
-        order is the product of the sizes, an exact integer (orbit and
-        stabilizer; the products are the script's,
-        automorphisms_nauty_oracle.py), vertex colours v % 2
-      undefined_on: [real_small_go_slim]
-      undefined_reason: >-
-        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here.
+        the group order from pynauty.autgrp called again and again: the orbits of each call give the size of
+        an orbit of more than one node, a node of it gets a colour of its own, and the next call finds the
+        automorphisms that fix it too, until every orbit is one node; the order is the product of the sizes,
+        an exact integer (orbit and stabilizer; the products are the script's,
+        automorphisms_nauty_oracle.py), vertex colours v % 2; the network as nauty_reduce.py draws it:
+        undirected, with an end for a node's arcs out and one for its arcs in, and many twins as one node
     igraph:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs, vertex colours v % 2"
     networkx:
@@ -188,13 +157,10 @@ automorphism_orbits_colored:
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
     nauty:
-      call: "pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only, vertex colours v % 2"
-      undefined_on: [real_small_go_slim]
-      undefined_reason: >-
-        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here.
+      call: >-
+        pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only, vertex
+        colours v % 2; the network as nauty_reduce.py draws it: undirected, with an end for a node's arcs
+        out and one for its arcs in, and many twins as one node
     igraph:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only, vertex colours v % 2"
     networkx:
@@ -221,14 +187,9 @@ automorphism_count_colored:
         90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: >-
-        as automorphism_order_colored: the product of the orbit sizes of
-        repeated pynauty.autgrp calls, vertex colours v % 2
-      undefined_on: [real_small_go_slim]
-      undefined_reason: >-
-        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here.
+        as automorphism_order_colored: the product of the orbit sizes of repeated pynauty.autgrp calls,
+        vertex colours v % 2; the network as nauty_reduce.py draws it: undirected, with an end for a node's
+        arcs out and one for its arcs in, and many twins as one node
     igraph:
       call: "as automorphism_order_colored: igraph::count_automorphisms(g, colors)$group_size, vertex colours v % 2"
     networkx:
@@ -255,16 +216,13 @@ automorphism_order_multi:
         90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: >-
-        the group order from pynauty.autgrp called again and again: the
-        orbits of each call give the size of an orbit of more than one node,
-        a node of it gets a colour of its own, and the next call finds the
-        automorphisms that fix it too, until every orbit is one node; the
-        order is the product of the sizes, an exact integer (orbit and
-        stabilizer; the products are the script's,
-        automorphisms_nauty_oracle.py), each pair subdivided by a node
-        coloured by its multiplicity
-      undefined_when: [directed]
-      undefined_reason: "pynauty autgrp and canon_label do not return on the directed reduction of a multigraph (each pair subdivided by a directed path of two arcs), so no value is produced; the undirected multigraph fixtures are covered"
+        the group order from pynauty.autgrp called again and again: the orbits of each call give the size of
+        an orbit of more than one node, a node of it gets a colour of its own, and the next call finds the
+        automorphisms that fix it too, until every orbit is one node; the order is the product of the sizes,
+        an exact integer (orbit and stabilizer; the products are the script's,
+        automorphisms_nauty_oracle.py), parallel ties between ends of a colour for their number; the network
+        as nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for its arcs in,
+        and many twins as one node
     igraph:
       call: "igraph::count_automorphisms(g, colors)$group_size, an exact decimal string, as 16-bit limbs, each pair subdivided by a node coloured by its multiplicity"
     networkx:
@@ -291,9 +249,10 @@ automorphism_orbits_multi:
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
     nauty:
-      call: "pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only, each pair subdivided by a node coloured by its multiplicity"
-      undefined_when: [directed]
-      undefined_reason: "pynauty autgrp and canon_label do not return on the directed reduction of a multigraph (each pair subdivided by a directed path of two arcs), so no value is produced; the undirected multigraph fixtures are covered"
+      call: >-
+        pynauty.autgrp(Graph(..., vertex_coloring))[3] (orbit of each vertex), original nodes only, parallel
+        ties between ends of a colour for their number; the network as nauty_reduce.py draws it: undirected,
+        with an end for a node's arcs out and one for its arcs in, and many twins as one node
     igraph:
       call: "classes of the nodes joined by igraph::automorphism_group(g, colors), original nodes only, each pair subdivided by a node coloured by its multiplicity"
     networkx:
@@ -320,11 +279,9 @@ automorphism_count_multi:
         90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: >-
-        as automorphism_order_multi: the product of the orbit sizes of
-        repeated pynauty.autgrp calls, each pair subdivided by a node
-        coloured by its multiplicity
-      undefined_when: [directed]
-      undefined_reason: "pynauty autgrp and canon_label do not return on the directed reduction of a multigraph (each pair subdivided by a directed path of two arcs), so no value is produced; the undirected multigraph fixtures are covered"
+        as automorphism_order_multi: the product of the orbit sizes of repeated pynauty.autgrp calls,
+        parallel ties between ends of a colour for their number; the network as nauty_reduce.py draws it:
+        undirected, with an end for a node's arcs out and one for its arcs in, and many twins as one node
     igraph:
       call: "as automorphism_order_multi: igraph::count_automorphisms(g, colors)$group_size, each pair subdivided by a node coloured by its multiplicity"
     networkx:
@@ -346,19 +303,9 @@ automorphism_generators:
       call: "|Aut| from the definition: an answered set of generators is accepted when each is an automorphism, their orbits are the answered orbits and Schreier-Sims on them gives this order (automorphisms_definition_oracle.py)"
     nauty:
       call: >-
-        as automorphism_order: the order of the group, by the orbits of
-        repeated pynauty.autgrp calls (the generators pynauty returns are
-        not read)
-      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
-      undefined_reason: >-
-        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
-        children (61 nodes, 53 edges), so its automorphism group is the product of the
-        factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's searches (autgrp, certificate) did
-        not finish within 30 s in a measured run, so it is not computed here.
+        as automorphism_order: the order of the group, by the orbits of repeated pynauty.autgrp calls (the
+        generators pynauty returns are not read); the network as nauty_reduce.py draws it: undirected, with
+        an end for a node's arcs out and one for its arcs in, and many twins as one node
     igraph:
       call: "as automorphism_order: igraph::count_automorphisms(g)$group_size"
     networkx:
@@ -379,17 +326,10 @@ canonical_relabelings:
     definition:
       call: "a canonical form depends on the isomorphism class only: how many of 8 seeded relabelings are isomorphic to the fixture (backtracking), 8 expected (automorphisms_definition_oracle.py)"
     nauty:
-      call: "how many of 8 seeded relabelings have the fixture's pynauty.certificate and canonical colour order"
-      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
-      undefined_reason: >-
-        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
-        children (61 nodes, 53 edges), so its automorphism group is the product of the
-        factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's searches (autgrp, certificate) did
-        not finish within 30 s in a measured run, so it is not computed here.
+      call: >-
+        how many of 8 seeded relabelings have the fixture's pynauty.certificate and canonical colour order;
+        the network as nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for
+        its arcs in, and many twins as one node
     igraph:
       call: "how many of 8 seeded relabelings give the fixture's graph under igraph::canonical_permutation (with colours)"
     networkx:
@@ -403,17 +343,10 @@ canonical_pairs:
     definition:
       call: "[fixture isomorphic to rev(fixture), isomorphic to perturbed(fixture)], decided by backtracking (automorphisms_definition_oracle.py)"
     nauty:
-      call: "[pynauty certificate and colour order of the fixture equal those of rev(fixture), of perturbed(fixture)]"
-      undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]
-      undefined_reason: >-
-        glottolog_chibchan: a tree or forest whose nodes have many leaf children (59 nodes), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here. go_slim: a tree whose nodes have many leaf
-        children (61 nodes, 53 edges), so its automorphism group is the product of the
-        factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's searches (autgrp, certificate) did
-        not finish within 30 s in a measured run, so it is not computed here.
+      call: >-
+        [pynauty certificate and colour order of the fixture equal those of rev(fixture), of
+        perturbed(fixture)]; the network as nauty_reduce.py draws it: undirected, with an end for a node's
+        arcs out and one for its arcs in, and many twins as one node
     igraph:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)]"
     networkx:
@@ -432,13 +365,10 @@ canonical_relabelings_colored:
     definition:
       call: "a canonical form depends on the isomorphism class only: how many of 8 seeded relabelings are isomorphic to the fixture (backtracking), 8 expected with node colours v % 2 (automorphisms_definition_oracle.py)"
     nauty:
-      call: "how many of 8 seeded relabelings have the fixture's pynauty.certificate and canonical colour order, vertex colours v % 2"
-      undefined_on: [real_small_go_slim]
-      undefined_reason: >-
-        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here.
+      call: >-
+        how many of 8 seeded relabelings have the fixture's pynauty.certificate and canonical colour order,
+        vertex colours v % 2; the network as nauty_reduce.py draws it: undirected, with an end for a node's
+        arcs out and one for its arcs in, and many twins as one node
     igraph:
       call: "how many of 8 seeded relabelings give the fixture's graph under igraph::canonical_permutation (with colours), vertex colours v % 2"
     networkx:
@@ -452,13 +382,10 @@ canonical_pairs_colored:
     definition:
       call: "[fixture isomorphic to rev(fixture), isomorphic to perturbed(fixture)], decided by backtracking with node colours v % 2 (automorphisms_definition_oracle.py)"
     nauty:
-      call: "[pynauty certificate and colour order of the fixture equal those of rev(fixture), of perturbed(fixture)], vertex colours v % 2"
-      undefined_on: [real_small_go_slim]
-      undefined_reason: >-
-        go_slim: a tree or forest whose nodes have many leaf children (61 nodes, 53 edges), so its
-        automorphism group is the product of the factorials of the numbers of
-        interchangeable leaves, far too large to enumerate. pynauty's searches (autgrp, certificate) did not finish within 30 s in a
-        measured run, so it is not computed here.
+      call: >-
+        [pynauty certificate and colour order of the fixture equal those of rev(fixture), of
+        perturbed(fixture)], vertex colours v % 2; the network as nauty_reduce.py draws it: undirected, with
+        an end for a node's arcs out and one for its arcs in, and many twins as one node
     igraph:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)], vertex colours v % 2"
     networkx:
@@ -477,9 +404,10 @@ canonical_relabelings_multi:
     definition:
       call: "a canonical form depends on the isomorphism class only: how many of 8 seeded relabelings are isomorphic to the fixture (backtracking), 8 expected counting parallel edges (edges: multiplicity) (automorphisms_definition_oracle.py)"
     nauty:
-      call: "how many of 8 seeded relabelings have the fixture's pynauty.certificate and canonical colour order, each pair subdivided by a node coloured by its multiplicity"
-      undefined_when: [directed]
-      undefined_reason: "pynauty autgrp and canon_label do not return on the directed reduction of a multigraph (each pair subdivided by a directed path of two arcs), so no value is produced; the undirected multigraph fixtures are covered"
+      call: >-
+        how many of 8 seeded relabelings have the fixture's pynauty.certificate and canonical colour order,
+        parallel ties between ends of a colour for their number; the network as nauty_reduce.py draws it:
+        undirected, with an end for a node's arcs out and one for its arcs in, and many twins as one node
     igraph:
       call: "how many of 8 seeded relabelings give the fixture's graph under igraph::canonical_permutation (with colours), each pair subdivided by a node coloured by its multiplicity"
     networkx:
@@ -493,9 +421,11 @@ canonical_pairs_multi:
     definition:
       call: "[fixture isomorphic to rev(fixture), isomorphic to perturbed(fixture)], decided by backtracking counting parallel edges (edges: multiplicity) (automorphisms_definition_oracle.py)"
     nauty:
-      call: "[pynauty certificate and colour order of the fixture equal those of rev(fixture), of perturbed(fixture)], each pair subdivided by a node coloured by its multiplicity"
-      undefined_when: [directed]
-      undefined_reason: "pynauty autgrp and canon_label do not return on the directed reduction of a multigraph (each pair subdivided by a directed path of two arcs), so no value is produced; the undirected multigraph fixtures are covered"
+      call: >-
+        [pynauty certificate and colour order of the fixture equal those of rev(fixture), of
+        perturbed(fixture)], parallel ties between ends of a colour for their number; the network as
+        nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for its arcs in, and
+        many twins as one node
     igraph:
       call: "[canonical_permutation graphs equal for rev(fixture), for perturbed(fixture)], each pair subdivided by a node coloured by its multiplicity"
     networkx:

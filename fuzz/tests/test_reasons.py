@@ -46,6 +46,9 @@ def values(node: ast.expr, names: dict[str, list[ast.expr]]) -> list:
         return [a + b for a in values(node.left, names) for b in values(node.right, names)]
     if isinstance(node, ast.Name):
         return [v for e in names.get(node.id, []) for v in values(e, names)]
+    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and (ORACLES / f"{node.value.id}.py").exists():     # another module's constant
+        theirs = assigned(ast.parse((ORACLES / f"{node.value.id}.py").read_text(encoding="utf-8")))
+        return [v for e in theirs.get(node.attr, []) for v in values(e, theirs)]
     if isinstance(node, ast.IfExp):
         return values(node.body, names) + values(node.orelse, names)
     if isinstance(node, ast.Dict):
@@ -221,7 +224,12 @@ class Reasons(unittest.TestCase):
                 reasons(s)
 
     def test_every_reason_of_the_lane_has_its_line(self):
-        scripts = [s for s in sorted(ORACLES.iterdir()) if s.suffix in (".py", ".R") and run.selected(s)]
+        """A module beside the scripts runs in no night: what it says is held by the lines of the scripts that import it."""
+        files = [s for s in sorted(ORACLES.iterdir()) if s.suffix in (".py", ".R") and run.selected(s)]
+        asked = {x for s in files if s.name.endswith("_oracle.py") for x in helpers(s)}
+        beside = [s for s in files if s.suffix == ".py" and not s.name.endswith("_oracle.py")]
+        self.assertEqual([s.name for s in beside if reasons(s) and s not in asked], [])
+        scripts = [s for s in files if s not in beside]
         self.assertGreater(sum(1 for s in scripts if reasons(s)), 40)
         self.assertEqual(problems(scripts, triage.load_silences()[0]), [])
 

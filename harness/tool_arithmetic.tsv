@@ -3,8 +3,6 @@ approximation_networkx_oracle.py	closed = round(ap.average_clustering(g, trials=
 approximation_networkx_oracle.py	g.nodes[v]["w"] = v % 4 + 1	input	-	attribute or weight given to the tool
 assortativity_networkx_oracle.py	g.add_node(v, label=v % 3, value=float((v * 7) % 5))	input	-	attribute or weight given to the tool
 assortativity_networkx_oracle.py	return [UNDEFINED if math.isnan(r) else r]	input	-	a nan written as nan and an infinity as an infinity: no answer is changed
-automorphisms_nauty_oracle.py	order *= sizes[orbits[node]]	formula	-	group order: product of orbit sizes
-automorphisms_nauty_oracle.py	sizes[rep] = sizes.get(rep, 0) + 1	input	-	input, numbering or bound: no answer is changed
 automorphisms_networkx_oracle.py	order *= orbit	formula	-	group order: product of orbit sizes
 bctpy_oracle.py	return vec(b) if fx.directed else vec(np.asarray(b) / 2)	scale	betweenness,betweenness_weighted	halved when undirected	halved on undirected networks	each unordered pair of ends counted twice: twice the reference value on undirected networks
 bipartite_nx_networkx_oracle.py	far[w] = far[v] + 1	input	-	steps of the walk that gives each node its side
@@ -29,6 +27,7 @@ communities_networkit_oracle.py	key = round(q, 11)	input	-	a key to group equal 
 communities_networkx_oracle.py	return (2 * inside - gamma * sum(x * x for x in sizes)) / (2 * m)	formula	-	CPM quality of the partition
 communities_networkx_oracle.py	return [sum(qs) / len(qs)]	formula	-	mean over seeds
 communities_networkx_oracle.py	return ok / g.number_of_nodes()	formula	-	share of nodes at a fixed point
+communities_pyigraph_oracle.py	asked.append(before + (d - before) / 2)	input	-	the radius asked for, halfway between two distances: the cells are the same at each radius between them
 communities_pyigraph_oracle.py	h = -(inside - gamma * p * pairs)	formula	-	Potts energy of the partition, from its modularity or edge counts
 communities_pyigraph_oracle.py	h = -(m * g.modularity(memb) + sq / (4.0 * m))	formula	-	Potts energy of the partition, from its modularity or edge counts
 communities_pyigraph_oracle.py	key = round(h, 9)	input	-	a key to group equal qualities; the value printed is not rounded
@@ -197,8 +196,10 @@ layout_random_networkx_oracle.py	return LOW + (HIGH - LOW) * np.array([pos[v] fo
 layout_random_rustworkx_oracle.py	return LOW + (HIGH - LOW) * np.array([list(pos[v]) for v in range(n)]).reshape(n, 2)	scale	layout_random_properties,layout_random_distribution	mapped to the box	mapped from the unit square to the box from -1 to 1	positions in the unit square from 0 to 1
 matching_networkx_oracle.py	bound = (degeneracy if e["strategy"] == "smallest_last" else delta) + 1	input	-	count, numbering or bound: no answer is changed
 motifs_directed4_pyigraph_oracle.py	return [int(c) for c in counts if not math.isnan(c)]	input	-	the classes that are not weakly connected, which igraph marks NaN, are left out (the call says so)
-nauty_oracle.py	flip = (lambda v: fx.n - 1 - v) if reverse else (lambda v: v)	input	-	input, numbering or bound: no answer is changed
-nauty_oracle.py	size = (CAP if g2 >= 4 else round(g1 * 10 ** g2)) if same else 0	formula	-	group order: nauty returns it as g1 * 10^g2
+nauty_reduce.py	join(v, len(near) - 1)	input	-	numbering of the nodes drawn for nauty
+nauty_reduce.py	order *= len(moved)	formula	-	group order: product of orbit sizes
+nauty_reduce.py	order *= more	formula	-	group order: that of the smaller network times the orders of the twins, k! for each k
+nauty_reduce.py	order *= size ** len(copies) * math.factorial(len(copies))	formula	-	group order: k pieces of one form, each with a group of order g, give g^k k!
 networkit_oracle.py	alpha = e["alpha_fraction"] / top if top > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 networkit_oracle.py	c = [x / (n - 1) for x in c]	scale	closeness	divided by n - 1	divided by n - 1	the normalized value, n - 1 times the reference value, also when it is asked not to normalize
 networkit_oracle.py	largest = np.abs(v).max()	input	-	count, numbering or bound: no answer is changed

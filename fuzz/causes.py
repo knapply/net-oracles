@@ -727,69 +727,6 @@ def arcs_both_ways_modularity(c) -> bool:
         near(c.t[0][0], q) and (q > max(found[0], found[-1]) or q == max(found)) for q in found)
 
 
-@per_graph
-def _voronoi_weighted_cells(c):
-    """[(modularity, the cells as labels)] of the Voronoi method with weights at every radius, in fractions: lengths 1 / weight (the
-    double the tools are given) over the edge clustering coefficient, strengths in the densities. None but on an undirected
-    simple network of at most 60 nodes with weights above 0."""
-    pairs = {(min(u, v), max(u, v)): Fraction(w) for u, v, w in c.ties}
-    if c.directed or not 0 < len(pairs) == len(c.edges) or c.n > 60 or min(pairs.values()) <= 0:
-        return None
-    near, strength, whole = [set() for _ in range(c.n)], [Fraction(0)] * c.n, sum(pairs.values())
-    for (u, v), w in pairs.items():
-        near[u].add(v)
-        near[v].add(u)
-        strength[u] += w
-        strength[v] += w
-    density = []
-    for v in range(c.n):
-        closed = near[v] | {v}
-        ends = [b in closed for a in closed for b in near[a]]
-        inside = sum(ends) // 2                             # each tie among them is met from both of its ends
-        density.append(strength[v] * Fraction(inside, len(ends) - inside) if ends else Fraction(0))
-    length = {(u, v): Fraction(1.0 / float(w)) * Fraction(min(len(near[u]), len(near[v])) - 1, len(near[u] & near[v]) + 1)
-              for (u, v), w in pairs.items()}
-    unit = math.lcm(*(x.denominator for x in length.values()))
-    far = [[None] * c.n for _ in range(c.n)]
-    for s, best in enumerate(far):
-        heap = [(0, s)]
-        while heap:
-            d, u = heapq.heappop(heap)
-            if best[u] is None:
-                best[u] = d
-                for v in near[u]:
-                    if best[v] is None:
-                        heapq.heappush(heap, (d + int(length[min(u, v), max(u, v)] * unit), v))
-    radii, out = sorted({x for row in far for x in row if x}), []
-    for radius in [*radii, (radii or [0])[-1] + 1]:
-        cells, inside, total = _cells_within(density, far, radius), Fraction(0), defaultdict(Fraction)
-        for (u, v), w in pairs.items():
-            inside += w if cells[u] == cells[v] else 0
-        for v, x in enumerate(cells):
-            total[x] += strength[v]
-        out.append((inside / whole - sum((x / (2 * whole)) ** 2 for x in total.values()), cells))
-    return out
-
-
-@both
-def best_radius_passed_over(c) -> bool:
-    """The Voronoi method with weights: the cells of highest modularity are those of one radius or two, the other side's, and the
-    tool's are the best of all the others. A radius is the distance r of two nodes, and nodes nearer than r are left out of the
-    search for generators. The script that asks python-igraph works r out itself and hands it the double below r; where the tool's own
-    distance is another double or more below, the node at r is left out as well and those cells are never seen. python-igraph 1.0.0 asked in
-    that way missed the best cells on 141 of 15,706 random networks of 5 to 15 nodes, one of them at two radii, and gave the second best on each;
-    asked halfway between two distances it missed none."""
-    cells = _voronoi_weighted_cells(c)
-    if cells is None or not len(c.t) == len(c.o) == c.n or not all(map(math.isfinite, (*c.flat(c.t), *c.flat(c.o)))):
-        return False
-    best = max(q for q, _x in cells)
-    top, rest = [x for q, x in cells if q == best], [(q, x) for q, x in cells if q < best]
-    if len(top) > 2 or len(set(top)) != 1 or not rest or _labels(c.flat(c.o)) != top[0]:
-        return False
-    second = max(q for q, _x in rest)
-    return _labels(c.flat(c.t)) in [x for q, x in rest if q == second]
-
-
 # ------------------------------------------------------------ negative weights
 
 @cause
@@ -2429,17 +2366,22 @@ def _inverted_tree_digits(pairs: bool):
     return bound
 
 
-TIED_RITZ = 8                 # units of 2^-53 of sigma_1^2 (tied_singular_vector): at most 3.9 in 257,450 vectors
+TIED_RITZ = 8                 # units of 2^-53 of sigma_1^2 (tied_singular_vector): measured, and below the bound that is derived there
 
 
 @both
 def tied_singular_vector(c) -> bool:
-    """scikit-network's HITS (SciPy's svds, ARPACK) where the largest singular value sigma_1 is there more than once. The small
-    matrix of the solver then has two eigenvalues that are one number in double precision, one of a vector that has converged and one of a copy
-    that has not, and which mixture of the two comes out is the rounding's. The vector y of the tool may lie off the leading
-    space by an angle a with a^2 (sigma_1^2 - sigma_i^2) no more than the rounding of sigma_1^2, sigma_i the singular values that a falls on:
-    sigma_1^2 - |A y|^2, its loss, is at most 8 units of 2^-53 sigma_1^2 (at most 3.9 in 257,450 vectors of 128,833 random networks, scikit-network
-    0.33.5; a is 5.1e-11 on the cycle of 40 nodes that showed it). The other side's vector lies in the leading space to 1e-9, and
+    """scikit-network's HITS (SciPy's svds, ARPACK) where the largest singular value sigma_1 is there more than once. The solver gives
+    y = V s, V its basis of orthonormal vectors and s a unit eigenvector, for the largest eigenvalue, of the small matrix T = V' M V (M = A'A or
+    AA'), worked out with a backward error F: y' M y = s' T s >= sigma_1^2 - 2 |F| once a vector of the leading space has converged in V.
+    So the loss sigma_1^2 - y' M y is bounded, whatever the vector's angle to the leading space: with the error that fuzz/compare.py allows a
+    method on n unknowns, |F| <= 2 tau(n) sigma_1^2, by 4 tau(n) sigma_1^2, 128 units of 2^-53 sigma_1^2 at the least. The angle a has no
+    such bound of the form error over gap: T has two eigenvalues that are one number in double precision, one of a vector that has converged
+    and one of a copy that has not, and which mixture of the two comes out is the rounding's. It costs a^2 (sigma_1^2 - sigma_i^2),
+    sigma_i the singular values that a falls on, so a may be as large as the root of the loss over the gap. The bound asked here is the
+    stricter 8 units, which is measured and not derived: at most 3.9 in 257,450 vectors of 128,833 random networks (scikit-network 0.33.5) and
+    5.8 in the 28,362 of 14,181 bipartite networks and cycles of up to 60 nodes (SciPy 1.18.1's svds from the same start, a up to 2.6e-8);
+    a is 5.1e-11 on the cycle of 40 nodes that showed it. The other side's vector lies in the leading space to 1e-9, and
     both are of sum 1 with nothing below 0."""
     import numpy as np
     from runner import hits_spectrum

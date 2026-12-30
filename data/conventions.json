@@ -1381,7 +1381,7 @@
   "tool": "nauty",
   "scope": "any",
   "weights_required": false,
-  "call": "pynauty.autgrp(Graph).orbits (nauty 2.8.8): orbit of the automorphism group",
+  "call": "pynauty.autgrp(Graph).orbits (nauty 2.8.8): orbit of the automorphism group; the network as nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for its arcs in, and many twins as one node",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -1395,10 +1395,7 @@
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  },
-  "no_value_on_inputs": [
-   "real_small_glottolog_chibchan"
-  ]
+  }
  },
  {
   "measure": "average_clustering",
@@ -37634,7 +37631,7 @@
   "tool": "nauty",
   "scope": "any",
   "weights_required": false,
-  "call": "pynauty.autgrp group order when the network is isomorphic to its node-reversed copy, capped at 5000",
+  "call": "pynauty.autgrp group order when the network is isomorphic to its node-reversed copy, capped at 5000; the network as nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for its arcs in, and many twins as one node",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -37648,10 +37645,7 @@
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  },
-  "no_value_on_inputs": [
-   "real_small_glottolog_chibchan"
-  ]
+  }
  },
  {
   "measure": "vf2pp",
@@ -37708,7 +37702,7 @@
   "tool": "nauty",
   "scope": "any",
   "weights_required": false,
-  "call": "as vf2pp_iso with vertex colours v mod 2 (pynauty vertex_coloring), capped at 5000",
+  "call": "as vf2pp_iso with vertex colours v mod 2 (pynauty vertex_coloring), capped at 5000; the network as nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for its arcs in, and many twins as one node",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [

@@ -616,7 +616,7 @@ def _listed_prominent(adj, k):
                         for part in itertools.combinations(nodes, size):
                             here[part] = here.get(part, 0) + 1
     except listed_paths.TooMany:
-        raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one") from None
+        raise unit.Declined("more shortest paths over lengths of 0 or below than are listed one by one") from None
     share = {}
     for c, here in held.items():
         for part, x in here.items():

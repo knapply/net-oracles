@@ -685,15 +685,13 @@ automorphic_equivalence:
         uniform_weights, weighted_dir, weighted_und]
       undefined_reason: "Enumerating every permutation is feasible only for networks of at most 8 nodes; larger fixtures are covered by the property tests (orbits refine regular equivalence and are refined by structural equivalence)."
     nauty:
-      call: 'pynauty.autgrp(Graph).orbits (nauty 2.8.8): orbit of the automorphism group'
-      undefined_on: [real_small_glottolog_chibchan]
+      call: >-
+        pynauty.autgrp(Graph).orbits (nauty 2.8.8): orbit of the automorphism group; the network as
+        nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for its arcs in, and
+        many twins as one node
       undefined_reason: >-
-        nauty graphs are simple: parallel edges (edge multiplicities, which the definition
-        oracle respects) cannot be represented. glottolog_chibchan: a tree whose nodes have
-        many leaf children (59 nodes), so its automorphism group is the product of the
-        factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's searches (autgrp, certificate) did
-        not finish within 30 s in a measured run, so it is not computed here.
+        nauty graphs are simple: parallel edges (edge multiplicities, which the definition oracle
+        respects) are not given to it here.
       undefined_when:
       - multi_edges
     pyigraph:

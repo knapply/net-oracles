@@ -1215,7 +1215,7 @@ voronoi_membership:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "Voronoi communities of Deritei et al. (2014): exact distances (Floyd-Warshall on lengths 1 / ECC), generators by decreasing local relative density, each node to its nearest generator, the radius of highest exact modularity over every distinct distance between two nodes and infinity (partitions_exact.py)"
+      call: "Voronoi communities of Deritei et al. (2014): exact distances (lengths 1 / ECC), generators by decreasing local relative density, each node to its nearest generator, the radius of highest exact modularity over every distinct distance between two nodes and infinity, those at which no generator can change left out (partitions_exact.py)"
       undefined_on: &voronoi_search_ties [cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, pair, path10, cut_node_multi, twomode_split,
@@ -1316,7 +1316,7 @@ voronoi_weighted:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "Voronoi partition with lengths 1 / weight divided by the ECC, strengths and modularity weighted"
+      call: "Voronoi partition with lengths 1 / weight, as a fraction and not rounded, divided by the ECC, strengths and modularity weighted"
       undefined_on: &voronoi_weighted_ties [les_miserables, repeated_arc_dir, twomode_split,
         real_small_activsg200, real_small_osm_village, twomode_weighted, uniform_weights,
         weighted_dir, weighted_und]
@@ -1332,10 +1332,11 @@ voronoi_weighted:
         weight 0 still counts for the edge clustering coefficient, if it is dropped from the
         paths, is a choice that this entry does not make, so no value is written.
     pyigraph:
-      call: "random.seed(1); g.community_voronoi(lengths = 1 / w, weights = w, mode = 'out', radius = the largest double below d) for every distinct node-to-node distance d (lengths 1 / (w ECC)), the partition of highest g.modularity(weights = w) kept, the smallest d on a tie (python-igraph)"
+      call: "random.seed(1); g.community_voronoi(lengths = 1 / w, weights = w, mode = 'out', radius) for a radius halfway between every two consecutive node-to-node distances (lengths 1 / (w ECC)) and one beyond them all, the partition of highest g.modularity(weights = w) kept, the smallest radius on a tie (python-igraph)"
       note: >-
-        The radius search is the definition's (every distinct distance)
-        run over igraph's partitions; igraph's own search (Brent's method)
+        The radius search is the definition's (every set of nodes that a
+        radius leaves out; halfway between two distances no rounding of
+        one changes it) run over igraph's partitions; igraph's own search (Brent's method)
         stops at a local optimum, as for voronoi_membership. The distances
         that list the radii use an edge clustering coefficient computed by
         the script (python-igraph does not expose igraph's); a missing

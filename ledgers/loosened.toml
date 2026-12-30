@@ -6140,3 +6140,127 @@ items = [
   "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: voronoi_weighted / one_ring / 124",
   "harness/constant_references.tsv: rows: + st_fill_valid",
 ]
+
+[[loosened]]
+from = "item"
+why = "33 to 35: the modularity of R igraph where the cliques listed before it have taken the memory, and python-igraph's 3-cliques, whose number the ties alone do not tell. 35 to 36: sna's load on a single arc, which gives a value in some runs and ends R in others."
+items = [
+  "fuzz/known/pins.toml: sometimes_silences: 35 -> 36",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The key for python-igraph's Voronoi radius (H30) is gone, and with it the two functions that computed its cause: the fault was in our script, which asked at the distances themselves, where igraph's rounding decides, and asks halfway between two of them now. A division with another modularity than the best is wrong again."
+items = [
+  "fuzz/causes.py: _voronoi_weighted_cells(): does 5b32e54118b2 -> gone",
+  "fuzz/causes.py: best_radius_passed_over(): does 8737af515edf -> gone",
+]
+
+[[loosened]]
+from = "item"
+why = "The case and the test belonged to the key H30, which is gone with the fault of our script that it excused. The same network stands in scripts/tests/test_quicker_searches.py, where the script's answer is held to the definition's."
+items = [
+  "fuzz/cases/voronoi_weighted--pyigraph--d5622243: - the network",
+  "tests of fuzz/tests: - RoundOfSeed20261229000.test_the_best_radius_passed_over",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A digraph is given to nauty as an undirected coloured graph, twins are taken together and pieces of one form are searched once, so digraphs and networks with many isolates have an answer where the script was silent. Orders and orbits are those of the old scripts on every fixture and random network where both answer, and those of all permutations on small ones."
+items = [
+  "harness/oracles/automorphisms_nauty_oracle.py: the file: does 4a4f6a542018 -> 50a7c19c8d44",
+  "harness/oracles/nauty_oracle.py: the file: does 235e00e42c34 -> 6ab9d9ca00ac",
+]
+
+[[loosened]]
+from = "item"
+why = "The test asked that a network with a loop be given to nauty as a digraph, which no network is any more. Loops are part of a node's colour now, and the tests beside it hold orders, orbits and forms with loops to all permutations."
+items = [
+  "tests of scripts/tests: - Loops.test_a_network_with_a_loop_is_given_as_directed",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The Voronoi radii are searched with whole numbers and without trying the same cells twice, so rings of 124 nodes and sparse networks of 600 have an answer where the time ended. The division is the old one on fixtures and random networks; python-igraph is asked halfway between two distances. Beyond 200 nodes a search in fractions that would pass the time says so before it begins."
+items = [
+  "harness/oracles/communities_pyigraph_oracle.py: the file: does 0716092b6ba2 -> 395bbb792f8b",
+  "harness/oracles/partitions_exact.py: the file: does 6dcc51e5ac7d -> d4a156f2e1c7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The reciprocals of the distances of compactness are added in pairs and divided once, so a ring of 268 nodes with weights of six decimals has its value in seconds, where the time ended before. Fixtures and 35,000 random values are the same, digit for digit."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does 5171fd029d02 -> dbffaa3ae23e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The same sums with less work or memory: events of remstats read one after another, triads and loads without repeated searches, the disparity filter's and the inverse's sums made once. Old and new gave the same digits on the fixtures and on random networks with loops, parallel ties and weights of 0 and below; compared values and refusals did not change."
+items = [
+  "harness/oracles/backbone_definition_oracle.py: the file: does 3f40cdf40700 -> 86a97e23cbee",
+  "harness/oracles/centrality_extra_definition_oracle.py: the file: does 3777ed772d58 -> 34af0da350f3",
+  "harness/oracles/ergm_definition_oracle.py: the file: does a32e44f0ed4f -> c25baffa4af5",
+  "harness/oracles/rem_definition_oracle.py: the file: does bc3925086065 -> f2185d6b7954",
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> b739b2b07e7c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Only the words of a refusal changed: lengths below 0 are named beside those of 0, for which alone the message spoke."
+items = [
+  "harness/oracles/nx_order_definition_oracle.py: the file: does 1a988dc77883 -> 5384c7c5fd6d",
+  "harness/oracles/resilience_definition_oracle.py: the file: does 74b19ba18208 -> 73ef09b70234",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two conditions were added from the base, each for lines that name what it asks. one_arc: for sna's load, which ends R on a single arc. attenuated_walks_grow: for graph-tool's Katz scores, refused where they are finite (F488). The conditions made for nauty's search and for exact sums on a ring are gone again, because those searches end."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does a4308d7cc1d6 -> 3448c1bf5001",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The definitions answer beyond 200 nodes wherever their cost lets them, and betweenness is bounded by the nodes between the pairs, up to 1,000 nodes, so tools are held to it where nothing was said. Up to 200 nodes the values are the old ones, except Gephi's eigenvector where another node takes the largest sum late: the old value was 4e-12 off on borders_europe, and is right now."
+items = [
+  "harness/oracles/topography_definition_oracle.py: the file: does e1bddf4099f4 -> 9a3a90fcdef7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Betweenness of nodes and of edges and the triad census are worked out in whole numbers by whole arrays and bounded by their work, so tools are held to them on networks of up to 1,000 nodes where nothing was said. Up to 200 nodes the values are the old ones, on fixtures and 14,000 random values, except Gephi's eigenvector where another node takes the largest sum late: the old value was 4e-12 off on borders_europe, and is right now."
+items = [
+  "harness/oracles/core_definition_oracle.py: the file: does 7334e0f3b174 -> b662d123bc5e",
+  "harness/oracles/readings_definition_oracle.py: the file: does c9af2fe85b50 -> fe6938971f13",
+  "harness/oracles/roles_definition_oracle.py: the file: does 143276579e6b -> 6252c1b73431",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "agreement/lineage.toml: [[reviewed]]: + area=core imports=[\"scipy\", \"scipy.sparse.csgraph.dijkstra\", \"scipy.sparse.csr_matrix\"], area=rem imports=[\"numpy.linalg.inv\", \"numpy.linalg.solve\", \"scipy\", \"... (15813aeeec), area=roles imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh\", \"num... (73f5da8ba7), area=topography imports=[\"numpy.linalg.eig\", \"numpy.linalg.eigh\", \"num... (34a501d136)",
+  "fuzz/known/open_pairs.tsv: rows of betweenness: + betweenness / bct / * / untested / 370",
+  "fuzz/known/open_pairs.tsv: rows of betweenness_normalized: + betweenness_normalized / networkx / * / untested / 370",
+  "fuzz/known/open_pairs.tsv: rows of betweenness_weighted: + betweenness_weighted / bct / * / untested / 201, betweenness_weighted / bctpy / * / untested / 201",
+  "fuzz/known/stops.tsv: rows of centrality_extra_definition_oracle.py: + centrality_extra_definition_oracle.py / ^declined: a cycle of length 0... (661c4090f5), centrality_extra_definition_oracle.py / ^declined: more shortest paths... (ec1e7451e5), centrality_extra_definition_oracle.py / ^declined: more shortest paths... (f32ffdc9bf)",
+  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / ^declined: more than 6000000000 ste... (30231ad002)",
+  "fuzz/known/stops.tsv: rows of core_definition_oracle.py: + core_definition_oracle.py / ^declined: more shortest paths over length... (4108fc9831), core_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, core_definition_oracle.py / ^declined: more than 200000000 ties at the... (89741e6588), core_definition_oracle.py / ^declined: more than 25000000 nodes betwee... (f20f1d661d), core_definition_oracle.py / ^declined: more than 4000000 nodes on the ... (78891ac2ef), core_definition_oracle.py / ^declined: more than 4000000 steps along a... (48e10eab41) and 1 more (9f4db52b2d)",
+  "fuzz/known/stops.tsv: rows of nx_order_definition_oracle.py: + nx_order_definition_oracle.py / ^declined: more shortest paths over le... (5a08d92b8e)",
+  "fuzz/known/stops.tsv: rows of readings_definition_oracle.py: + readings_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, readings_definition_oracle.py / ^declined: more than 25000000 nodes be... (d688841d6d), readings_definition_oracle.py / ^declined: more than 4000000 nodes on ... (2865ea2941), readings_definition_oracle.py / ^declined: more than 4000000 steps alo... (c51abedfa0), readings_definition_oracle.py / ^declined: more than 6000000000 steps ... (b5e3d2f23b)",
+  "fuzz/known/stops.tsv: rows of resilience_definition_oracle.py: + resilience_definition_oracle.py / ^declined: more shortest paths over ... (93eed420be)",
+  "fuzz/known/stops.tsv: rows of roles_definition_oracle.py: + roles_definition_oracle.py / ^declined: a negative weight: the tie val... (e022f1e50b), roles_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, roles_definition_oracle.py / ^declined: more than 2000000 pairs of con... (1815d591f2), roles_definition_oracle.py / ^declined: more than 25000000 arcs on the... (3386a51281)",
+  "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, topography_definition_oracle.py / ^declined: more than 25000000 nodes ... (d37572ba53), topography_definition_oracle.py / ^declined: more than 5000 nodes$ / / 5001",
+  "harness/tool_arithmetic.tsv: rows of communities_pyigraph_oracle.py: + communities_pyigraph_oracle.py / asked.append(before + (d - before) / 2) / input / -",
+  "harness/tool_arithmetic.tsv: rows of nauty_reduce.py: + nauty_reduce.py / join(v, len(near) - 1) / input / -, nauty_reduce.py / order *= len(moved) / formula / -, nauty_reduce.py / order *= more / formula / -, nauty_reduce.py / order *= size ** len(copies) * math.factorial(len(copies)) / formula / -",
+  "harness/zero_division.tsv: rows of skipped: + skipped / along_exact._along / Fraction(y, whole), skipped / centrality_extra.load / flow[w] / len(preds[w]), skipped / partitions_exact.voronoi / Fraction(universe[limit]) / one, skipped / paths.relax / Fraction(x) / scale, skipped / positions.holes / Fraction(sum(shared), total[i] * largest[j])",
+]
