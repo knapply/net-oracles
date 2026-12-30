@@ -96,7 +96,6 @@ WAITING = {
     "temporal",
     "topography",
     "traversal",
-    "traversal_b",
     "trees",
     "trees_random",
     "twomode",
