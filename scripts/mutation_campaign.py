@@ -133,7 +133,7 @@ MUTATIONS = [
      "a row on its author's word is no pass"),
     ("own-listed", "verify.py", "if f in known], OWN_TESTED), (forms, OWN_UNLISTED)", "if f in known], OWN_TESTED), "
      "(forms, OWN_TESTED)", ("JGL",), "a convention nobody documents is its author's own"),
-    ("none-agreed", "verify.py", '    if not n["agreed"]:', "    if False:", ("JGN",), "a pass needs an agreed row"),
+    ("none-agreed", "verify.py", '    if not agreed:', "    if False:", ("JGN",), "a pass needs an agreed row"),
     ("declined-share", "verify.py", '    if n["declined"] > DECLINED_SHARE * every:', "    if False:", ("JGD",),
      "the share of refusals"),
     # ---- what the candidate is handed (runner/verify.py)
@@ -427,8 +427,8 @@ MUTATIONS = [
     ("overlay-anchor", "candidate.py", 'ANCHORED = ("pin.toml", "entries.toml", OVERLAY, "expect")', 'ANCHORED = ("pin.toml", "entries.toml", "expect")',
      ("OA", "OAN"), "an overlay changed without a review"),
     # ---- the sized tier through a whole run
-    ("sized-judged", "verify.py", "    if ok:\n        return Outcome.match, \"\"\n    return (Outcome.mismatch_shape if shape",
-     "    if True:\n        return Outcome.match, \"\"\n    return (Outcome.mismatch_shape if shape", ("SM", "SX", "SU"),
+    ("sized-judged", "verify.py", "    if ok:\n        return Outcome.match, \"\"               # what the summary can miss",
+     "    if True:\n        return Outcome.match, \"\"               # what the summary can miss", ("SM", "SX", "SU"),
      "what the summary comparison finds is the row's outcome"),
     ("sized-refused", "verify.py", "                if state == \"refused\":\n                    b.leave_out(", "                if False:\n                    b.leave_out(",
      ("SA",), "a reference of a size that the rule does not admit"),
@@ -501,12 +501,27 @@ TESTED = [
      OVERLAY + "test_an_output_that_the_manifest_compares_with_nothing", 'an overlay row reads an output that the manifest holds an answer to'),
     ("overlay-pending", 'runner/references.py', 'if fx in side.get("pending_on", []):', 'if False:',
      OVERLAY + "test_a_value_under_review_or_none_at_all", 'an overlay row leans on no value under review'),
-    ("overlay-undefined", 'runner/references.py', 'if fx not in left and (fx in side.get("undefined_on", [])', 'if False and (fx in side.get("undefined_on", [])',
+    ("overlay-undefined", 'runner/references.py', 'if not none(block) and (none(side)', 'if False and (none(side)',
      OVERLAY + "test_a_value_under_review_or_none_at_all", 'an overlay row leans on no output that the manifest calls no value'),
     ("mutation-survivor", 'runner/verify.py', '            why = "unexplained"\n        out.append', '            why = "empty"\n        out.append',
      "runner.tests.test_verdict_states.Survivors.test_a_finite_answer_that_passes_changed_is_a_hole", 'a changed answer that still passes is a hole in the judge'),
     ("swap-definition", 'harness/oracles/rewiring_definition_oracle.py', 'return [(1, 1, m)] if any_double_swap(fx, pairs) else [NA]',
      'return [(1, 1, m)] if fx.n >= 4 and any_double_swap(fx, pairs) else [NA]', SWAP2, 'the definition finds a swap on fewer than four nodes'),
+    ("overlay-own-word", 'runner/references.py', 'if none(block) and not none(side) and fx', 'if False and fx',
+     OVERLAY + "test_the_candidates_own_word_against_the_comparison", 'an overlay row is not undefined on its author\'s word'),
+    ("own-size-limit", 'runner/verify.py', 'if cls == SIZE_LIMITED and detail.startswith(OWN_LIMIT):', 'if False:',
+     "runner.tests.test_verdict_states.OwnSizeLimit", 'rows left out by the candidate\'s own size limit count as declined'),
+    ("pinned-wrong", 'runner/verify.py', 'return "manifest" if how not in ("untested", "pinned") else "not_judged", how', 'return "manifest", how',
+     "runner.tests.test_verdict_states.PinnedWrong", 'a pin moves no row out of not judged'),
+    ("runner-variables", 'runner/candidate.py', 'if k.upper() in runner_variables())', 'if False)',
+     "runner.tests.test_candidate_env.Variables.test_what_the_runner_sets_is_refused", 'a candidate does not set the number of threads itself'),
+    ("tree-law", 'runner/objects.py', 'return whys[0] if whys and all(whys) else ""', 'return ""',
+     "runner.tests.test_tree_law.Samples", 'a sample of trees is held to its law'),
+    ("fresh-judged", 'runner/verify.py', '"failed": [it["id"] for it in items if it["outcome"] not in RELABEL_PASSED]}', '"failed": []}',
+     "runner.tests.test_fresh.Found", 'a wrong answer on a network made in the run fails'),
+    ("no-network-wrong", 'runner/objects.py', 'ALWAYS_AN_ANSWER = frozenset({"girvan_newman", "degree_realization_valid"})',
+     'ALWAYS_AN_ANSWER = frozenset({"girvan_newman"})', "runner.tests.test_said_of_objects.NoNetwork",
+     'a wrong realization of the entry\'s own cases fails beside an undefined reference'),
 ]
 
 

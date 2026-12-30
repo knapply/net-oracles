@@ -305,6 +305,7 @@ def screen(items, b, refs_dir):
     """(lines, declarations) of a run by measure. `declarations`: the rows an author could declare, as
     dicts of expect/documented.toml."""
     main = [it for it in items if not it["canary"] and it.get("entry")]
+    meta = b.meta if b is not None else {}
     found, specs = explain(items, b, refs_dir)
     by = {}
     for it in main:
@@ -324,7 +325,7 @@ def screen(items, b, refs_dir):
                 wrong.setdefault(key, []).append(it)
     halted = {it["entry"] for its in stopped.values() for it in its} | {it["entry"] for it in broken}
     own = {it["entry"] for it in main if it.get("area") == refs.OVERLAY_AREA}
-    lines.append(first_line({k: its for k, its in by.items() if k not in own}, set(wrong) - own, halted - own, b.meta))
+    lines.append(first_line({k: its for k, its in by.items() if k not in own}, set(wrong) - own, halted - own, meta))
     if own:
         its = [it for k in own for it in by[k]]
         free = sum(it["klass"] == "pass" and it["class"] not in ("match", "match_summary") for it in its)
@@ -357,7 +358,7 @@ def screen(items, b, refs_dir):
                 said.append(f"{text} hold {label}: a numbering or a swap, not a convention; the smallest is "
                             + _place(it))
                 continue
-            note = why(label, key, specs, fit, b.meta)
+            note = why(label, key, specs, fit, meta)
             if label.startswith(NOTHING):
                 said.append(f"{text} {'give' if len(fit) != 1 or text == 'all' else 'gives'} no value where there is one, as "
                             f"{label.removeprefix(NOTHING)} does" + (f" ({note})" if note else ""))
@@ -377,7 +378,7 @@ def screen(items, b, refs_dir):
                 declare.append({"fixture": it["fixture"], "measure": key, "oracle": it["oracle"], "reading": reading,
                                 "label": shown, "known": known})
             for name in dict.fromkeys(x for x in offered if x and x != label):
-                note = why(name, key, specs, [it for it, x in zip(fit, offered) if x == name], b.meta)
+                note = why(name, key, specs, [it for it, x in zip(fit, offered) if x == name], meta)
                 said.append(f"{offered.count(name)} of them equal {name} too, a reading the manifest knows for this measure"
                             + (f" ({note})" if note else ""))
         if left:
@@ -397,7 +398,7 @@ def screen(items, b, refs_dir):
     limited, ran = [it for it in main if it["class"] == "size_limited" and it.get("group") == "declined"], set()
     if limited:
         from runner import verify               # verify imports this module
-        ran = {it["entry"] for it in main if (b.meta.get(it["id"]) or {}).get("sized") and it["class"] != verify.SIZE_LIMITED}
+        ran = {it["entry"] for it in main if (meta.get(it["id"]) or {}).get("sized") and it["class"] != verify.SIZE_LIMITED}
         never = sorted({it["entry"] for it in limited} - ran)
         lines.append(f"LEFT OUT BY THE LIBRARY'S OWN LIMIT: {_count(len(limited), 'row')} on {len({it['fixture'] for it in limited})} large networks "
                      "(entries.toml [sized]), counted as declined: nothing is said of its answers there"
