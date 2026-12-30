@@ -320,29 +320,6 @@ def one_ring(g: Network) -> bool:
     return g.directed and g.n > 1 and len(arcs) == g.n == len({a for a, _b in arcs}) == len({b for _a, b in arcs}) and pieces(g, g.ties) == 1
 
 
-def _kinds(near: list) -> int:
-    """How many kinds of nodes there are once two of one kind have as many neighbours of each kind, in every list of `near`."""
-    n = len(near[0]) if near else 0
-    kind, count = [0] * n, min(n, 1)
-    while True:
-        seen = [(kind[v], *(tuple(sorted(kind[u] for u in to[v])) for to in near)) for v in range(n)]
-        name = {x: i for i, x in enumerate(sorted(set(seen)))}
-        if len(name) == count:
-            return count
-        kind, count = [name[x] for x in seen], len(name)
-
-
-def arcs_in_tell_more(g: Network, more=20) -> bool:
-    """Whether in a digraph the arcs out of the nodes leave `more` kinds of nodes together that the arcs into them tell apart."""
-    if not g.directed or g.n <= more:
-        return False
-    out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
-    for a, b in g.edges:
-        out[a].add(b)
-        into[b].add(a)
-    return _kinds([out, into]) - _kinds([out]) >= more
-
-
 def attenuated_walks_grow(g: Network, steps=30, alpha=0.5) -> bool:
     """Whether in a digraph without a cycle the walks of k arcs, each weighed by the product of its weights and alpha^k, add up to more
     and more for over `steps` steps running. Their sum over all k ends all the same: no walk is longer than n - 1 arcs. graph-tool refused
@@ -409,10 +386,8 @@ CONDITIONS = {
     "not_from_basal_weighted": lambda g: g.directed and not_from_basal(g, True),
     "returned_arc": lambda g: g.directed and bool({(b, a) for a, b, _w in g.ties} & {(a, b) for a, b, _w in g.ties}),
     "one_path": one_path,
-    "over_1500_isolates": lambda g: g.n - len({v for e in g.edges for v in e}) > 1500,     # nodes at no edge, not even a loop
     "one_arc": one_arc,
     "one_ring": one_ring,
-    "arcs_in_tell_more": arcs_in_tell_more,
     "attenuated_walks_grow": attenuated_walks_grow,
     "acyclic": lambda g: g.directed and acyclic(g),
     "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,

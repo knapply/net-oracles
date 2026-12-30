@@ -56,12 +56,6 @@ CASES = {
                 [(2, [(0, 1)]), (3, PATH, None, True), (2, [(0, 1), (1, 0)], None, True), (2, [(0, 1), (0, 1)], [0, 6], True), (3, [], None, True), (1, LOOP, None, True)]),
     "one_ring": ([(2, [(0, 1), (1, 0)], None, True), (3, [*PATH, (2, 0), (2, 0), (1, 1)], None, True)],
                  [(3, [*PATH, (2, 0)]), (3, PATH, None, True), (4, [(0, 1), (1, 0), (2, 3), (3, 2)], None, True), (3, [(0, 1), (2, 1), (2, 0)], None, True), (1, LOOP, None, True)]),
-    # node 0 to each of 21 nodes of which the k-th has k arcs from others that nothing else tells apart
-    "over_1500_isolates": ([(1503, [(0, 1)], None, True), (1501, []), (1503, [(2, 1)])],
-                           [(1502, [(0, 1)], None, True), (1500, []), (1501, [(7, 7)]), (0, [])]),
-    "arcs_in_tell_more": ([(43, [(22 + j, k) for k in range(1, 22) for j in range(k)], None, True), (43, [(k, 22 + j) for k in range(1, 22) for j in range(k)], None, True)],
-                          [(43, [e for k in range(1, 22) for j in range(k) for e in ((k, 22 + j), (22 + j, k))], None, True), (43, [(22 + j, k) for k in range(1, 22) for j in range(k)]),
-                           (92, [(k, k + 1) for k in range(91)], None, True), (43, [(0, k) for k in range(1, 43)], None, True), (0, [], None, True)]),
     "attenuated_walks_grow": ([(151, [(k, k + 1) for k in range(150)], [3] * 150, True), (40, [(k, k + 1) for k in range(39)], [3] * 39, True)],
                               [(151, [(k, k + 1) for k in range(150)], None, True), (151, [(k, k + 1) for k in range(150)], [2] * 150, True),
                                (31, [(k, k + 1) for k in range(30)], [3] * 30, True), (151, [(k, k + 1) for k in range(150)], [3] * 150),

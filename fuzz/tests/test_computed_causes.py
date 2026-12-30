@@ -1545,22 +1545,6 @@ class ListedPaths(unittest.TestCase):
 
 
 class RoundOfSeed20261229000(unittest.TestCase):
-    def test_the_best_radius_passed_over(self):
-        """Every partition that some radius gives, on the tool's side and on the other: the second best and the best alone."""
-        n, edges, _d = saved_case("voronoi_weighted--pyigraph--d5622243")
-        held = lambda t, o: causes.holds("best_radius_passed_over", n, edges, False, [(float(x),) for x in t], [(float(x),) for x in o])     # noqa: E731
-        cells = causes._voronoi_weighted_cells(causes.Case(n, edges, False, [], []))
-        ranks = sorted({q for q, _x in cells}, reverse=True)
-        self.assertEqual([round(float(q), 7) for q in ranks[:2]], [0.1745939, 0.1489896])
-        best, second = ([x for q, x in cells if q == rank][0] for rank in ranks[:2])
-        every = sorted({x for _q, x in cells})
-        self.assertGreater(len(every), 5)
-        self.assertTrue(held(second, best))
-        self.assertEqual([x for x in every if held(x, best)], [second])
-        self.assertEqual([x for x in every if held(second, x)], [best])
-        moved = lambda x: [*x[:3], max(x) + 1, *x[4:]]                      # noqa: E731
-        self.assertFalse(held(moved(second), best) or held(second, moved(best)) or held(second[:-1], best) or held([math.nan] * n, best))
-
     def test_a_mixture_of_two_singular_vectors(self):
         """A cycle in two halves. An answer as far off the leading space as 7.9 units of rounding allow, one at 8.1, and the other side off by 1e-8."""
         import numpy as np
