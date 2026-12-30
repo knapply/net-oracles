@@ -132,6 +132,57 @@ class Readings(unittest.TestCase):
                       readings.names_for("closeness", specs, {"closeness": [k for k, s in specs.items() if (
                           s.get("params") or {}).get("fn") == "closeness"]}))
 
+    def test_a_reading_names_only_the_options_that_the_answers_show(self):
+        """Closeness with the direction ignored equals `closeness_all` (mode all, normalized) where one node is reached and normalizing
+        changes nothing: the answers show the direction and not the normalization, so the second is not named and nothing is offered."""
+        specs = {k: s for _a, k, s in refs.load_manifest(REFS)}
+        graphs = [g for g, x in verify.corpus(REFS).items() if x["directed"]]
+        both = {g: [readings.output(REFS, "definition/" + e, e, g, specs, {}) for e in ("closeness_all", "closeness")] for g in graphs}
+        by_fn = {"closeness": [k for k, s in specs.items() if (s.get("params") or {}).get("fn") == "closeness"]}
+
+        def get(name, fx):
+            return readings.output(REFS, name, name.split("/")[1], fx, specs, {})
+        shown, idle = readings.options("closeness", "definition/closeness_all", specs, by_fn, get, ["repeated_arc_dir"])
+        self.assertEqual(set(shown) | set(idle), {"mode", "normalized"})
+        wide = [g for g in graphs if both[g][0] and both[g][1]]
+        self.assertEqual(readings.options("closeness", "definition/closeness_all", specs, by_fn, get, wide),
+                         ({"mode": ("all", "out"), "normalized": (True, False)}, {}))
+        # a function of its own, where every entry is made up: an option that changes nothing is idle, the other is shown
+        made = {k: {"params": dict(fn="f", **p)} for k, p in (("e", {"a": 1, "b": 1}), ("both", {"a": 2, "b": 2}), ("a", {"a": 2, "b": 1}))}
+        out = {"e": [1.0, 2.0], "both": [3.0, 4.0], "a": [3.0, 4.0]}
+        got = readings.options("e", "x/both", made, {"f": list(made)}, lambda name, fx: out[name.split("/")[1]], ["g"])
+        self.assertEqual(got, ({"a": (2, 1)}, {"b": (2, 1)}))
+        rows = [{"id": "g/e/x", "entry": "e", "fixture": "g"}]
+        found = readings.shown_only({"g/e/x": [("x/both", [{"same_as": "x/both"}])]}, rows, made, {"f": list(made)},
+                                    lambda name, fx: out[name.split("/")[1]])
+        self.assertEqual(found, {"g/e/x": [("the measure with a 2, here 1", None)]})
+
+    def test_the_kinds_of_input_that_the_failing_graphs_share(self):
+        cat = {"a": {"directed": False, "tags": ["loops"]}, "b": {"directed": False, "tags": ["loops", "isolates"]},
+               "c": {"directed": True, "tags": ["loops"]}, "d": {"directed": False, "tags": ["isolates"]}}
+        self.assertEqual(readings.shared_kinds(["a", "b", "c"], ["d"], cat), [("loops",)])
+        self.assertEqual(readings.shared_kinds(["a", "b"], ["c", "d"], cat), [("undirected", "loops")])
+        self.assertEqual(readings.shared_kinds(["a", "d"], ["b"], cat), [])        # b has all that the two share, and agrees
+        self.assertEqual(readings.shared_kinds(["a", "b"], [], cat), [])
+        self.assertEqual({k for k in readings.KIND_WORDS}, set(readings.declinedmod.INPUTS))
+
+    def test_a_partial_table_takes_part_in_the_convention(self):
+        """Half the normalized betweenness: the published numbers of kite are half too, to their three digits."""
+        items, b = world("betweenness_normalized", lambda n, v: [x / 2 for x in v["definition"]], graphs=("kite",))
+        key, spec = "betweenness_normalized", b.manifest[0][2]
+        table = refs.mode_values(refs.read_reference(refs.golden_path(REFS, "published", "kite", key), spec)[0], "values")
+        half = readings.output(REFS, "definition", key, "kite", {key: spec}, {})
+        it = dict(items[0], id=f"kite/{key}/published", oracle="published", special="partial", outcome="mismatch.value", klass="FAIL",
+                  ours_full=[x / 2 for x in half], ref_full=table)
+        tol = {"rel": 0.0, "abs": float(spec["oracles"]["published"]["tolerance"]["abs"])}
+        b.spec["rows"].append({"id": it["id"], "tol": tol})
+        self.assertEqual(readings.explain([it], b, REFS)[0][it["id"]], [("1/2 times the reference", [{"scale": 0.5}])])
+        # declared, the row is held to the reading at the numbers the table holds, and a wrong one fails
+        m = {"special": "partial", "own_reading": [{"scale": 0.5}], "own_listed": [{"scale": 0.5}], "mode": "values", "named": {}}
+        gap = [*table[:1], float("nan"), *table[2:]]
+        self.assertEqual(verify.own_fit(m, it["ours_full"], gap, tol)[::2], (True, verify.OWN_TESTED))
+        self.assertIs(verify.own_fit(m, [*it["ours_full"][:-1], 0.5], gap, tol)[0], False)
+
     def test_a_wrong_value_is_excused_by_nothing(self):
         def wrong(n, v):
             x = list(v["definition"])

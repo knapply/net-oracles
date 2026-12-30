@@ -26,9 +26,10 @@ coincidence of small graphs or one fault on top of a convention.
 
 `screen` gives the run by measure, worst first: one line each, with the reading, or where none fits
 the smallest graph that shows the difference."""
+import itertools
 import os
 
-from runner import declared as declmod, judge as judgemod, references as refs
+from runner import declared as declmod, declined as declinedmod, judge as judgemod, references as refs
 
 VALUE_OUTCOMES = ("mismatch.value", "mismatch.permuted", "mismatch.shape")
 FACTORS = (("2", lambda n, m: 2.0), ("1/2", lambda n, m: 0.5), *declmod.SIZES.items())
@@ -36,6 +37,7 @@ SCREEN_MEASURES = 40
 TIMES = " times the reference"
 REORDERED = "the reference's values in another order"
 EARLY = "the reference to the tolerance of "
+OPTIONS = "the measure with "
 NOTHING = "gives no value, as "
 
 
@@ -141,6 +143,76 @@ def tool_note(block, meta, fixture=""):
     return (_sentence(block.get("note")) or meta["coarse"]) if meta.get("coarse") else ""
 
 
+def options(key, name, specs, by_fn, get, graphs):
+    """The options in which the entry behind the output `name` (`oracle/entry`) differs from `key`, sorted into those that show on
+    `graphs` and those that do not: (shown, idle), each {option: (there, here)}. An option is idle where setting it back to
+    what `key` has leaves the output as it is on every one of the graphs, or setting it alone leaves that of `key`: the answers say nothing of
+    it. One for which the manifest has no such entry is counted as shown."""
+    src, other = name.split("/", 1)
+    a, b = specs[key].get("params") or {}, (specs.get(other) or {}).get("params") or {}
+    diff = {k: (b.get(k, "not set"), a.get(k, "not set")) for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
+    params = {k: specs[k].get("params") or {} for k in by_fn.get(a.get("fn"), ())}
+
+    def like(want):
+        return next((k for k, p in params.items() if p == want), None)
+
+    def same(x, y):
+        tol = (specs[key].get("tolerance") or {})
+        tol = {"rel": max(1e-9, float(tol.get("rel", 0))), "abs": float(tol.get("abs", 0))}
+        for fx in graphs:
+            u, v = get(f"{src}/{x}", fx), get(f"{src}/{y}", fx)
+            if u is None or v is None or not _same(u, v, tol):
+                return False
+        return bool(graphs)
+
+    idle = {}
+    for k in diff if len(diff) > 1 else ():
+        back = {o: v for o, v in {**b, k: a.get(k)}.items() if v is not None}
+        alone = {o: v for o, v in {**a, k: b.get(k)}.items() if v is not None}
+        x, y = like(back), like(alone)
+        if x and same(x, other) or y and same(y, key):
+            idle[k] = diff[k]
+    return {k: v for k, v in diff.items() if k not in idle}, idle
+
+
+def told_options(shown):
+    return "; ".join(f"{k} {there}, here {here}" for k, (there, here) in shown.items())
+
+
+def kinds_of(g):
+    """The kinds of input a graph is of (declined.INPUTS)."""
+    return {k for k in declinedmod.INPUTS if k in (g.get("tags") or ())} | {"directed" if g["directed"] else "undirected"} | (
+        {"weighted"} if g.get("weighted") else set())
+
+
+KIND_WORDS = {"directed": "directed", "undirected": "undirected", "weighted": "weighted", "negative_weights": "with negative weights",
+              "negative_cycle": "with a negative cycle", "zero_weights": "with weights of zero", "fractional_weights": "with fractional weights",
+              "loops": "with loops", "multi_edges": "with parallel edges", "isolates": "with isolated nodes", "disconnected": "in pieces",
+              "not_strongly_connected": "not strongly connected", "edgeless": "without edges", "one_node": "of one node"}
+
+
+def shared_kinds(failing, passing, catalog):
+    """The kinds of input that every failing graph is of and no graph on which the measure agreed: [(kind,)], or where no single kind
+    does it and two graphs or more fail, the pairs that do; [] where neither does, or where the measure agreed nowhere."""
+    fail, right = [kinds_of(catalog[f]) for f in failing], [kinds_of(catalog[f]) for f in passing]
+    if not fail or not right:
+        return []
+    all_ = [k for k in declinedmod.INPUTS if all(k in f for f in fail)]
+    one = [(k,) for k in all_ if not any(k in r for r in right)]
+    return one or [p for p in itertools.combinations(all_, 2) if len(fail) > 1 and not any(set(p) <= r for r in right)]
+
+
+def told_kinds(failing, its, catalog):
+    """The sentence of shared_kinds for a measure's rows, "" where there is nothing to say."""
+    agreed = {i["fixture"] for i in its if i["klass"] == "pass" and i["class"] in ("match", "match_summary", "object_checked", "subspace_checked")}
+    got = shared_kinds(sorted(failing), sorted(agreed - set(failing)), catalog)[:3]
+    if not got:
+        return ""
+    words = " or ".join(" and ".join(KIND_WORDS[k] for k in p) for p in got)
+    return (f"{'The graph it fails on is' if len(failing) == 1 else f'All {len(failing)} graphs it fails on are'} {words}, and none of the "
+            f"{len(agreed - set(failing))} on which it agrees is")
+
+
 def why(label, key, specs, fit=(), metas=None):
     """What the manifest says of the reading's source: of a tool, tool_note on the networks of the rows `fit`, each with
     its number of rows where there are several; of another entry, the options in which it differs from this one."""
@@ -154,16 +226,13 @@ def why(label, key, specs, fit=(), metas=None):
             said[note] = said.get(note, 0) + 1
         said = {k: v for k, v in said.items() if k}
         return next(iter(said)) if len(said) == 1 else "; ".join(f"{v}: {k}" for k, v in said.items())
-    other = name.split("/", 1)[1]
-    a, b = specs[key].get("params") or {}, (specs.get(other) or {}).get("params") or {}
-    diff = [f"{k} {b.get(k, 'not set')}, here {a.get(k, 'not set')}" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
-    return "; ".join(diff)
+    return told_options(options(key, name, specs, {}, None, ())[0])
 
 
 def explain(items, b, refs_dir):
     """{row id: [(label, reading)]} of the failing value rows of a run (`items`: verify._row_items)."""
     rows = [it for it in items if not it["canary"] and it["outcome"] in VALUE_OUTCOMES
-            and it.get("special") is None and it.get("ours_full") and it.get("ref_full") is not None
+            and it.get("special") in (None, "partial") and it.get("ours_full") and it.get("ref_full") is not None
             and it.get("fixture") in b.catalog]
     if not rows:
         return {}, {}
@@ -187,6 +256,10 @@ def explain(items, b, refs_dir):
         g, mode = b.catalog[fx], b.meta[it["id"]].get("mode", "values")
         size = g["n"], g.get("m", 0)
         whose = [o for o in specs[key].get("oracles") or {} if holds_the_value(b.meta.get(f"{fx}/{key}/{o}"))]
+        if it.get("special") == "partial":       # a published table: what it holds, and no more, says what the value is
+            kept = published(it["ref_full"], it["ours_full"])
+            out[it["id"]] = times(*kept, tols[it["id"]], mode, *size) if kept else []
+            continue
         got = fits(it["ours_full"], it["ref_full"], tols[it["id"]], mode, size[0], named[key, fx], size[1], whose)
         if it["oracle"] not in whose:
             # the source departs from the established value here, so what a convention makes of the value is seen against that
@@ -195,7 +268,41 @@ def explain(items, b, refs_dir):
                     got += [x for x in times(it["ours_full"], named[key, fx][o], tols[f"{fx}/{key}/{o}"], mode, *size) if x not in got]
         # no reading by a source against which the same answer is wrong: a row's own bound (of declared draws) can be narrower
         out[it["id"]] = [(label, r) for label, r in got if f"{fx}/{key}/{label}" not in wrong] or as_a_tool(it, specs[key], b.meta, tols)
-    return out, specs
+    return shown_only(out, rows, specs, by_fn, lambda name, fx: output(refs_dir, name, name.split("/", 1)[1], fx, specs, cache)), specs
+
+
+def shown_only(found, rows, specs, by_fn, get):
+    """The readings by another entry of the same function, each with only the options that the answers show: where one of its options
+    makes no difference on any graph of the rows it fits (options), the reading is the name of the options that do, and nothing to
+    declare, unless an entry with those options alone fits the same rows, which then stands for it."""
+    fit = {}
+    for it in rows:
+        for label, r in found.get(it["id"], ()):
+            name = label.rsplit(" times ", 1)[-1]
+            if r and "/" in name and name not in (specs[it["entry"]].get("oracles") or {}):
+                fit.setdefault((it["entry"], label), []).append(it)
+    for (key, label), its in fit.items():
+        name = label.rsplit(" times ", 1)[-1]
+        shown, idle = options(key, name, specs, by_fn, get, sorted({i["fixture"] for i in its}))
+        if not idle:
+            continue
+        a = specs[key].get("params") or {}
+        want = {o: v for o, v in {**a, **{k: None if there == "not set" else there for k, (there, _h) in shown.items()}}.items() if v is not None}
+        alone = next((k for k in by_fn.get(a.get("fn"), ()) if (specs[k].get("params") or {}) == want), None)
+        instead = label.replace(name, f"{name.split('/', 1)[0]}/{alone}") if alone and shown else None
+        for it in its:
+            here = found[it["id"]]
+            there = instead and any(x == instead for x, _r in here)
+            found[it["id"]] = [x for x in here if x[0] != label] + ([] if there or not shown else [(OPTIONS + told_options(shown), None)])
+    return found
+
+
+def published(ref, *vectors):
+    """`vectors` and `ref` at the entries that a partial table holds, or None where they do not line up or it holds none."""
+    at = [i for i, x in enumerate(ref) if x == x]
+    if not at or any(v is None or len(v) != len(ref) for v in vectors):
+        return None
+    return *([v[i] for i in at] for v in vectors), [ref[i] for i in at]
 
 
 def holds_the_value(meta):
@@ -384,13 +491,16 @@ def screen(items, b, refs_dir):
                 f"{_count(len({i['fixture'] for i in by[key]}), 'graph')}")
         chosen, left = choose(its, found)
         chosen, left = chosen[:3], left + [i for _l, f in chosen[3:] for i in f]
-        said = []
+        said = [x for x in (told_kinds(graphs, by[key], b.catalog),) if x]
         for label, fit in chosen:
             text = "all" if len(fit) == len(its) else f"{len(fit)}"
             if label == REORDERED:
                 it = min(fit, key=lambda i: _size(i, b.catalog))
                 said.append(f"{text} hold {label}: a numbering or a swap, not a convention; the smallest is "
                             + _place(it))
+                continue
+            if label.startswith(OPTIONS):
+                said.append(f"{text} equal {label}")
                 continue
             note = why(label, key, specs, fit, meta)
             if label.startswith(NOTHING):

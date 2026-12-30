@@ -872,13 +872,13 @@ def named_at(refs_dir, key, gid, specs, cache, mode, name, tags=None):
 def wide_forms(spec, os_, key, gid, declaration, decl, waiver, special, tags, g, named):
     """held_forms of a declaration for the whole measure on this row, one per form and the forms the manifest knows first, or
     None where there is none or the row takes none: one that is waived already by its author, has no value, or is a bound."""
-    if declaration is None or special is not None or os_.get("partial") or decl not in (None, "differs") or waiver == "file":
+    if declaration is None or special not in (None, "partial") or decl not in (None, "differs") or waiver == "file":
         return None
     out = []
     for f in sorted(declaration.reading, key=lambda f: not listed_reading(f, spec)):
         one = Declaration(declaration)
         one.reading = [f]
-        out.append(held_forms(spec, os_, key, gid, one, "differs", "file", None, tags, g, named))
+        out.append(held_forms(spec, os_, key, gid, one, "differs", "file", special, tags, g, named))
     return out
 
 
@@ -2385,6 +2385,11 @@ def own_fit_to(meta, ours, ref, tol):
     author's word. OWN_UNLISTED: the value fits, and only by a form the manifest does not know for the
     measure (listed_reading)."""
     reading = meta.get("own_reading")
+    kept = readmod.published(ref, ours) if reading and meta["special"] == "partial" else None
+    if kept:
+        # a partial table tests the reading at the entries it holds
+        named = {k: v and (readmod.published(ref, v) or (None,))[0] for k, v in (meta.get("named") or {}).items()}
+        return own_fit_to(dict(meta, special=None, named=named), *kept, tol)
     if not reading or meta.get("summary") is None and judgemod._same(ours, ref, dict(judgemod.DEFAULT_TOL, **tol)):
         return None, "a constant within the tolerance" if reading else "it names no reading", None
     forms = declmod.holding(reading, "tool", ref, meta.get("range"))

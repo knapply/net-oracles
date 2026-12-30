@@ -148,7 +148,8 @@ were instead (no value there, a bound, one source, an estimate). Then your libra
   declared, and the line says at once what declaring it would do: one that a source of the measure documents may explain at most a tenth of
   a run that passes, and any other leads to no pass at all, so that converting the value in your adapter is the short way (step 4). A source that itself departs from the
   established value is no exception to a convention: your value is held to the established one there too. "No reading tried fits" is a wrong answer; the smallest graph that shows it is named, with the index and
-  both numbers.
+  both numbers. Where all the graphs it fails on are of a kind (with loops, undirected, in pieces) that no graph on which it agrees is of, the line names
+  the kind: look there first. A reading under another option of the measure names only the options that your answers show on those graphs.
 - `NO ANSWER` groups the rows where your library stopped, refused, or loaded another graph than the one it was given.
 - `DECLINED` counts rows where your library refused, as you said it would (step 4).
 - `NOT JUDGED` counts rows where there is no value to hold you to: the measure has none there, or the source differs

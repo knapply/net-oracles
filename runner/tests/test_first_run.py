@@ -95,6 +95,14 @@ class ExitCodes(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(d)), before)
 
 
+class WhereItFails(unittest.TestCase):
+    def test_the_kinds_of_input_are_named(self):
+        cand = write('[verify]\ndegree_all = {fn = "degree", loops_once = true}\n')
+        _code, lines, _s, _o = run(cand, "--fixtures", "karate,kite,multi_loops_und,multi_loops_dir,cut_node_multi,gnp_dir_sparse")
+        (wrong,) = [x for x in lines if x.startswith("WRONG degree_all")]
+        self.assertRegex(wrong, r"All 3 graphs it fails on are with loops or .*, and none of the 3 on which it agrees is\.")
+
+
 class Conventions(unittest.TestCase):
     """A convention is found on every row it explains, told with what follows for a pass, and declared once for the measure."""
     N_TIMES = '[verify]\npagerank = {fn = "pagerank", times = "n"}\n'
