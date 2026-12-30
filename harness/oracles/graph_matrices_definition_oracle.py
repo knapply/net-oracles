@@ -212,15 +212,24 @@ def aperiodic(fx):
     if n == 0 or len(levels(adj)) < n or len(levels(radj)) < n:
         return [NA]
     # Aperiodic iff some power of the adjacency matrix is positive
-    # (primitive); Wielandt's bound n^2 - 2n + 2 on the exponent.
+    # (primitive); Wielandt's bound n^2 - 2n + 2 on the exponent. Every node
+    # has an arc into it here, so a positive power times the matrix is
+    # positive again: some power is positive iff the one of the bound is,
+    # which is worked out by squaring (a cycle of 194 nodes has 37,250
+    # powers up to it).
     A = np.zeros((n, n), dtype=bool)
     for a, b in zip(fx.src, fx.tgt):
         A[a, b] = True
-    P = A.copy()
-    for _ in range(n * n - 2 * n + 2):
-        if P.all():
-            return [1.0]
-        P = (P.astype(np.int64) @ A.astype(np.int64)) > 0
+
+    def times(X, Y):
+        return (X.astype(np.int64) @ Y.astype(np.int64)) > 0
+    P, S, k = np.eye(n, dtype=bool), A, n * n - 2 * n + 2
+    while k:
+        if k & 1:
+            P = times(P, S)
+        k >>= 1
+        if k:
+            S = times(S, S)
     return [1.0 if P.all() else 0.0]
 
 

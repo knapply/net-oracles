@@ -7685,3 +7685,156 @@ items = [
   "tree_maxst_edges_kruskal: compare: sets -> edges",
   "tree_mst_edges_kruskal: compare: sets -> edges",
 ]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Eight rules were added. Kemeny's constant and Bonacich's power with weights (four entries) are worked out a second time from the network, where nothing judged the definition; they agree with the committed values and with those of a night, 208 networks for Bonacich's. The likelihood filter adds the tail of the binomial up until its terms are below 1e-20 of the sum, so that dense networks are judged too, and the greedy division is followed on up to 6 million nodes times ties in place of 4 million. What they decide passed unjudged before."
+items = [
+  "runner/proven.py: PROVEN: does 3a1e4c6d42c3 -> 8fb3864d9a77",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The scripts write new entries and leave the values of the old ones as they were. python-igraph's own generators answer three entries of the implicit graphs; NetworkX answers gb_d_separated_sets and hands over the edges it adds for st_fill_valid, which the runner tests; the definition says why st_fill_valid is [1, 1]."
+items = [
+  "harness/oracles/traversal_b_networkx_oracle.py: the file: does dd9f2f0cb5e4 -> 5d61f7c1b63d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "gb_d_separated is worked out from the moral graph of the ancestors, as gb_d_separated_sets is. Its value is the same on every directed network of the corpus, and the new function is held to every path between the nodes on small and random networks (scripts/tests/test_definition_rules.py, Separation)."
+items = [
+  "harness/oracles/traversal_b_definition_oracle.py: the file: does 4493fb008198 -> 2cdf79e21a4a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Only the words of a refusal changed: lengths below 0 are named beside those of 0, for which alone the message spoke."
+items = [
+  "harness/oracles/nx_order_definition_oracle.py: the file: does 1a988dc77883 -> 5384c7c5fd6d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The definition says for a new entry, st_fill_valid, what a right answer is ([1, 1]), and triads are counted with less work. Old and new gave the same digits on the fixtures and on random networks with loops, parallel ties and weights of 0 and below; no value of an entry that was there before changed."
+items = [
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> 2ce8f2406e72",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A candidate may declare a reading once for a measure, and one against a source that itself departs is held to the established value too, where before each row had to be named and such a row failed: more rows leave the failed ones. What such a row is worth is as it was: a reading that no source documents never passes, one that is documented explains a tenth of the rows at most, and any other value on the row is still wrong."
+items = [
+  "runner/verify.py: build(): does 68ed92330b52 -> 896bb9226100",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "igraph's wrong eigenvector on a digraph (finding F470, key O15) is also known where the values below 0 of the vector of another eigenvalue were set to 0, as on 65 nodes of seed 20261230400: every element is then worked out from that eigenvector, and a value moved by 1e-4 is refused. The count of the steps of a near-vector can leave out those larger than the vector itself, which the new cause of key C64 asks for; the old callers count as before."
+items = [
+  "fuzz/causes.py: _backward_error(): does f1987c0cf6ee -> 6d023745cbaa",
+  "fuzz/causes.py: _missed_leading(): does bbcff88e715d -> 03df0f4ff82b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Reciprocity as a correlation gets a bound of its own kind, pair_correlation: the rounding of the sums over the ordered pairs, derived in fuzz.md and held to sna 2.7.2 on 350 random digraphs, where sna is 6e-14 from the exact fraction on 204 nodes and the flat tolerance is 1e-12 relative. Only the entry that names the kind has it, and a value 1.05 bounds away is refused."
+items = [
+  "fuzz/compare.py: CONDITIONED: does 7b2174eab67a -> 3b3aae8e43df",
+  "fuzz/compare.py: conditioned_bound(): does faf3ffb351ed -> 14399cbaae3b",
+  "harness/check_manifest.py: CONDITIONED: does 053bbe0860d4 -> 81ad78adff6f",
+  "harness/check_manifest.py: check(): does 5b1ddf0d4d08 -> 41b5614f356c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A side whose vector is off the eigenspace is no longer wrong where the tool, by the loops it declares to leave out, reads a network of loops alone as one without a tie, and its values equal the reading its block names (Gephi's HITS on three nodes with two loops, 0 at every node). A value that differs from the reading, or a side without one, is refused as before."
+items = [
+  "fuzz/triage.py: subspace_pair(): does 1789ce0cee46 -> 273c1a8667ac",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The power of Wielandt's bound is worked out by squaring and no longer by every power up to it, which took 37,250 products on a cycle of 194 nodes and ended at the time limit. The answers are the same: held to the old loop on every digraph of up to three nodes, on 3,000 drawn ones and on the 17 committed values."
+items = [
+  "harness/oracles/graph_matrices_definition_oracle.py: the file: does 779380ab2444 -> aad8de26b8eb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The girth worked out a second time is 2 for an arc and its return at any size, where the rule gave up on 33,185 arcs and the definition's value stood unjudged: a definition that says 3 or no cycle there is now refused."
+items = [
+  "runner/again.py: girth(): does bf8b51a00fd6 -> b04715e5dcc8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "sna's eigenvector passes its words where two parts that turn share the largest eigenvalue and one reaches the other: the vector is then held to what 100,000 steps of the matrix of one period leave, 0.00002 of the score at the other part on five nodes of seed 20261230400, as sna 2.7.2 gives it on three more networks. The scores at the wrong part are refused, and ten times what the steps leave is left unjudged and counted open, never passed."
+items = [
+  "runner/in_words.py: leading_eigenvector(): does 33686ba4cadc -> 05377773c0aa",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Betweenness is bounded by the nodes between the pairs, up to 1,000 nodes, so tools are held to it where nothing was said. Up to 200 nodes the values are the old ones. Closeness centralization, which needs the distances in steps alone, is now answered up to 400 nodes (1.5 s on 204 nodes with 33,185 arcs), so its readings judge igraph and sna there beside a third tool; the values up to 200 nodes are the old ones."
+items = [
+  "harness/oracles/topography_definition_oracle.py: the file: does bd09f90728b9 -> 4d7b4edeb8ca",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Four conditions were added, each for lines that name what it asks. pair_sums_below_0: for signnet's index on two nodes, in place of a condition that also held where it answers. cliques_of_120_million_members: for the lists of maximal cliques that fill the memory limit, counted here without listing them. isolates_change_parity: for graph-tool's search for a mapping that cannot exist. strong_part_of_600_arcs: for the exact search for a feedback set, in place of a number of ties. Three are gone, which excused nauty's search and exact sums on a ring: these searches end now. Three more for the stops of seed 20261230400: clique_and_independent_set_of_327, the sets that the Ramsey search of NetworkX must have built to pass Python's limit of calls (finding F474), in place of a tag that named symmetric networks only; typed_event_numbers_of_60_million, the numbers remstats keeps for statistics by type of event; leading_parts_in_a_row, a largest eigenvalue shared by two parts on one path, where a power iteration nears the vector as 1 over the steps."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does d81559884bfd -> 09448878755a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The two reasons of the hierarchy for having no value are held to the network: that some node's tie values add up to 0, or that some node's constraint by each of its contacts is 0. Before, any negative weight made the words true. A reason that begins with more than N nodes or edges is held to the count of the network only where it ends there: a count of the work, as the nodes between the pairs on their shortest paths, was read as a count of nodes and so called untrue of a path of 427 nodes, whose line of stops.tsv now speaks for it."
+items = [
+  "fuzz/conditions.py: SAID: does 6bd9aa7d47ad -> 214bc8ef4788",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "What was made to live with a fault is gone with the fault. The search for stable divisions keeps nothing between two questions, so nothing has to be forgotten before a network is judged; nauty's search ends on digraphs and on isolates, and exact sums end on a ring, so the three conditions that excused them there excuse nothing any more. The plane of a complex pair is one vector times any number, all that the method asks, and counts as the right answer as it did. A key that holds a Leiden sample by its rows alone no longer makes a pair known: without a third library the pair is open, listed and pinned. The readings a side names are handed to the judge of the eigenspace, for the tool that reads a network of loops alone as one without a tie (subspace_pair)."
+items = [
+  "fuzz/triage.py: judge_graph(): does d50d384bcb4c -> 80ae0d9ebd9b",
+]
+
+[[loosened]]
+from = "commit"
+why = "Reciprocity as a correlation has the bound of its sums over the ordered pairs, derived and held to sna on random digraphs."
+commits = ["0daec16d4"]
+items = [
+  "reciprocity_correlation: conditioned: none -> pair_correlation",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/known/stops.tsv: rows of approximation_networkx_oracle.py: + approximation_networkx_oracle.py / RecursionError / clique_and_indepen... (b814b128c2)",
+  "fuzz/known/stops.tsv: rows of graph_matrices_definition_oracle.py: + graph_matrices_definition_oracle.py / time limit: gm_aperiodic / / 194",
+  "fuzz/known/stops.tsv: rows of graphblas_oracle.py: + graphblas_oracle.py / ^refused: \\S*PowerIterationFailedConvergence: .*... (e45559c2ae)",
+  "fuzz/known/stops.tsv: rows of jgrapht_oracle.py: + jgrapht_oracle.py / time limit: - / degeneracy_over_60,directed / 0",
+  "fuzz/known/stops.tsv: rows of pyigraph_oracle.py: + pyigraph_oracle.py / time limit: kpp_distance_fragmentation_optimum_k2... (fb0325fedb)",
+  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; of rem_inertia_type1,rem_transiti... (f6b6d0188a), r_rem.R / ^refused: std::bad_alloc$; of rem_inertia_type1,rem_transiti... (89d37fb2ba)",
+  "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, topography_definition_oracle.py / ^declined: more than 25000000 nodes ... (d37572ba53), topography_definition_oracle.py / ^declined: more than 400 nodes$ / / 401",
+  "known key eigenvector_weighted/*/C64: + known",
+]

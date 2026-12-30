@@ -861,7 +861,7 @@ def judge_cell(spec, st: dict, outcomes: dict, graph, tags, named=None, rng=None
 
 
 def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None, own=None,
-                  prove=None) -> tuple[str, str]:
+                  prove=None, named=None) -> tuple[str, str]:
     """The outcome of two sides on a graph whose value is not unique (the entry's `uniqueness`,
     compare.subspace_of): `subspace` when both are valid answers (vectors of the leading singular
     subspace, divisions the nodes of zero component allow: two different ones are no disagreement), else `documented` (a side's own convention
@@ -869,10 +869,20 @@ def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None, own=N
     HITS vector on the graph (other_vector), with which its value must be one answer. `own(block)`: the
     freedom on the graph as the oracle reads it (own_free), `sp` without it. A side whose answer is valid excuses
     nothing: only the documentation of the sides at fault counts, held to `prove.own` (as_declared) where it is words; none where the
-    side was read by its `convention`."""
-    bad, known, words, told = [], True, True, True
+    side was read by its `convention`. Where the network has no tie left as a side's `convention` reads it (loops alone, which it ignores), there
+    is no space to hold its answer to: it is held to the reading that its block names (`same_as`, by `named(name)`), which says what it
+    gives without ties, and the pair is `documented` when the other side is a valid answer."""
+    bad, known, words, told, read = [], True, True, True, []
     for name, o, v in ((a, oa, va), (b, ob, vb)):
-        ok, why = subspace_valid(spec, o, own(o) if own is not None else sp, v, other(name) if other is not None else None)
+        mine = own(o) if own is not None else sp
+        ok, why = subspace_valid(spec, o, mine, v, other(name) if other is not None else None)
+        if not ok and mine is not sp and getattr(mine, "cls", "") == "no_edges" and named is not None:
+            for nm in dmod.same_as(dmod.forms_on(o.get("expect") or [], graph)):
+                w = named(nm)
+                if isinstance(w, list) and compare(v, w, "values", *tolerance(spec, o), False, False, (name, nm))[0]:
+                    read.append(f"{name} equals {nm}, on a network without a tie as it reads it")
+                    ok = True
+                    break
         if not ok:
             bad.append(f"{name} {why}")
             apart = not_unique.known_apart(o, why)
@@ -881,7 +891,7 @@ def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None, own=N
             words = words and (apart or documented(o, graph, tags) and not said and "convention" not in o)
             told = told and said == ""
     if not bad:
-        return "subspace", ""
+        return ("documented", "; ".join(read)) if read else ("subspace", "")
     detail = (f"{a if bad[0].startswith(a) else b} {ALONE}" if len(bad) == 1 else "") + ("not unique (" + sp.summary()[:120] + "); " + "; ".join(bad))[:300]
     if known:
         return "documented", detail
@@ -1222,7 +1232,7 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
             try:
                 if sub is not None:
                     outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub,
-                                                     other, own_free(gdir / g, meta, spec, blocks, sub), prove)
+                                                     other, own_free(gdir / g, meta, spec, blocks, sub), prove, named)
                 else:
                     outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                     cond, named,

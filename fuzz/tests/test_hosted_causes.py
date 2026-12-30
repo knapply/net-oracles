@@ -478,6 +478,65 @@ class SeedOfThe27th(Held):
         for bad in (x, [v + 1e-6 * (k == 60) for k, v in enumerate(right)], [v + 1e-6 * (k == 3) for k, v in enumerate(right)], [0.0] * n):
             self.assertFalse(holds(other, n, arcs, x, bad, True))
 
+    def test_the_positive_part_of_another_eigenvector(self):
+        """A ring of nine nodes with the arcs 0 -> 3 and 4 -> 4 and 1 -> 2 twice: the leading eigenvalue is real and alone, and the others come in
+        complex pairs. The real part of the vector of one of them, at any turn, with its values below 0 set to 0, is the tool's answer; the same
+        with one element moved, at another scale, or the vector of no eigenvalue is not."""
+        import cmath
+        import numpy as np
+        n = 9
+        arcs = [(k, (k + 1) % n, 1.0) for k in range(n)] + [(0, 3, 1.0), (4, 4, 1.0), (1, 2, 1.0)]
+        b = np.zeros((n, n))
+        for u, v, _w in arcs:
+            b[v, u] += 1
+        values, vectors = np.linalg.eig(b)
+        lead = int(values.real.argmax())
+        self.assertLess(abs(values[lead].imag), 1e-12)
+        right = (vectors[:, lead].real / vectors[:, lead].real.max()).tolist()
+        k = max((i for i in range(n) if values[i].imag > 0.1), key=lambda i: abs(values[i]))
+        name, other = "missed_leading_vector", "other_is_leading_vector"
+
+        def part(turn, y=vectors[:, k]):
+            x = np.maximum((y * cmath.exp(1j * turn)).real, 0)
+            return (x / x.max()).tolist()
+        for turn in (0.3, 1.7, 4.0):
+            x = part(turn)
+            self.assertGreaterEqual(sum(v > 0 for v in x), 3)
+            self.assertIn(0.0, x)                                     # something was cut: the rule of the uncut part does not hold it
+            self.assertTrue(holds(name, n, arcs, x, right, True), turn)
+            self.assertTrue(holds(other, n, arcs, x, right, True))
+            self.assertFalse(holds(other, n, arcs, x, x, True))
+            at, up = x.index(0.0), next(i for i, v in enumerate(x) if 0 < v < 0.9)
+            for bad in ([v + 1e-6 * (i == at) for i, v in enumerate(x)], [v + 1e-6 * (i == up) for i, v in enumerate(x)],
+                        [v + 0.25 * (i == up) for i, v in enumerate(x)], x[::-1], right, [1.0] * n, [float(v > 0) for v in x],
+                        part(turn, vectors[:, k] + 1e-3 * vectors[:, lead]), [math.nan] * n):
+                self.assertFalse(holds(name, n, arcs, bad, right, True), (turn, bad))
+            self.assertFalse(holds(name, n, arcs, x, right, False))
+        # two elements above 0 are as many as the numbers fitted: nothing is left to hold them to
+        two = [1.0, 0.5] + [0.0] * (n - 2)
+        self.assertFalse(holds(name, n, arcs, two, right, True))
+
+    def test_near_vectors_where_only_ties_of_weight_0_close_the_cycle(self):
+        """A ring of nine nodes, the tie 2 -> 3 of weight 0 and three below 0: every eigenvalue is 0. python-igraph 1.0.0 gives the first vector with the
+        eigenvalue 0.00048 after random.seed(1) and the second with 0.00071 after random.seed(3): each belongs to a matrix within rounding of the ring's.
+        A vector of the eigenvalue 0 itself (1 at node 2) does too, and so does one with another small number at node 0 or 1, as another start gives; one with an
+        element moved by 1e-9 behind a tie of weight 0, by a thousandth at node 0 or 1, at another scale, or of the ring without its weights does not."""
+        n, name = 9, "near_vectors_without_a_cycle_of_weight"
+        arcs = [(k, (k + 1) % n, w) for k, w in enumerate((-1.0, 2.0, 0.0, 3.0, -2.0, 0.0, 1.0, -3.0, 2.0))]
+        one = [-5.445512386995744e-08, 0.00024010404254387773, 1.0, 0.0, -2.4980018774114458e-14, 3.228628568747312e-11, 0.0,
+               -8.354428501120503e-15, 1.614319835488939e-11]
+        two = [-1.2030809959646865e-07, 0.00035692311863369487, 1.0, 0.0, -1.225131185711112e-13, 1.0611456834134592e-10, 0.0,
+               -4.081457654255075e-14, 5.30573951929825e-11]
+        exact = [0.0, 0.0, 1.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0]
+        faults = [[v + e * (i == k) for i, v in enumerate(one)] for k, e in ((3, 1e-9), (4, 1e-9), (6, 1e-9), (7, 1e-9), (8, 1e-9), (0, 1e-3), (1, 1e-3))] + [
+            [v / 2 for v in one], [-v for v in one], one[::-1], [0.0] * n, [1.0] * n, [float(i == 3) for i in range(n)], [math.nan] * n, one[:-1]]
+        self.both(name, n, arcs, one, two, faults, faults, directed=True)
+        self.assertTrue(holds(name, n, arcs, one, exact, True))
+        self.assertTrue(holds(name, n, arcs, [v + 1e-9 * (i == 1) for i, v in enumerate(one)], two, True))
+        self.assertFalse(holds(name, n, arcs, one, two, False))
+        self.assertFalse(holds(name, n, [(u, v, w or 1e-3) for u, v, w in arcs], one, two, True))       # the cycle has a weight: an eigenvalue that is not 0
+        self.assertFalse(holds(name, n, [e for e in arcs if e[2]], one, two, True))                    # no cycle at all: other keys speak there
+
     def test_the_eigenvalue_zero_of_a_digraph_without_a_cycle(self):
         """0 -> 1 -> 2 with weights -1 and 1, and 1 -> 3 with -2: x = (0, 1, 0, 0) leaves B x = (0, 0, 1, -2), the eigenvector, and B B x = 0."""
         arcs, gephi = [(0, 1, -1.0), (1, 2, 1.0), (1, 3, -2.0)], None

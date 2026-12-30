@@ -2286,13 +2286,15 @@ def diameter(g):
 
 
 def girth(g):
-    """The fewest ties of a cycle: a self-loop 1, a parallel pair 2, else for each tie what it takes to go back without it;
-    -2 where there is none."""
+    """The fewest ties of a cycle: a self-loop 1, a parallel pair 2, an arc and its return 2, else for each tie what it takes to
+    go back without it; -2 where there is none."""
     if any(a == b for a, b, _w in g.edges):
         return [1.0]
     ties = Counter((a, b) if g.directed else (min(a, b), max(a, b)) for a, b, _w in g.edges)
     if not g.directed and any(k > 1 for k in ties.values()):
         return [2.0]
+    if g.directed and any((b, a) in ties for a, b in ties):
+        return [2.0]                    # no loop is left, so no cycle has fewer arcs than an arc and its return, at any size
     if len(ties) * (len(ties) + g.n) > 2 * WORK:
         raise TooLarge
     near, best = near_of(g, "out"), math.inf
