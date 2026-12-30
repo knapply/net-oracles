@@ -34,7 +34,12 @@ from functools import cached_property, lru_cache, reduce, wraps
 from operator import add
 
 CAUSES: dict = {}
-BOTH: set[str] = set()          # the rules that hold the side the key does not blame to its right value (computes_other)
+# How far a rule holds the side that the key does not blame. BOTH: to its one right value. DEFINED: where the method has more
+# than one right answer, to all that it asks of an answer, checked in full. PART: to something less, so that a wrong answer there may pass.
+# A rule other_is_* is of the first kind unless it is marked as another; of any other rule nothing is taken for granted (computes_other).
+BOTH: set[str] = set()
+DEFINED: set[str] = set()
+PART: set[str] = set()
 
 
 def cause(fn):
@@ -50,9 +55,25 @@ def both(fn):
     return cause(fn)
 
 
+def defined(fn):
+    """As `both`, where the method leaves more than one answer right (which of the tied edges goes first, which vector of a leading
+    space, at which stable division a seed ends): the other side is held to all that the method asks of an answer. A third side is
+    held to no more, so one that differs from it says nothing against it."""
+    DEFINED.add(fn.__name__)
+    return cause(fn)
+
+
+def in_part(fn):
+    """A cause that looks at the other side as well but does not settle it: a wrong answer there may pass. A key with it needs a third side to
+    bear it out, and one that agrees with the blamed tool contradicts it (fuzz/triage.py blame)."""
+    PART.add(fn.__name__)
+    return cause(fn)
+
+
 def computes_other(names) -> bool:
-    """Whether one of a key's causes holds the other side to its right value: other_is_*, by its name, or `both`."""
-    return any(c in BOTH or c.startswith("other_is_") for c in names)
+    """Whether one of a key's causes holds the other side to a right answer (`both`, `defined`, or other_is_* by its name), and may so
+    stand in for a third side."""
+    return any(c in BOTH or c in DEFINED or c.startswith("other_is_") and c not in PART for c in names)
 
 
 def per_graph(fn):
@@ -1894,13 +1915,13 @@ def leading_vector_top(n: int, directed: bool, edges) -> float:
     return float(2 * (abs(found[0]).max() + found[3])) if found else 0.0
 
 
-@cause
+@defined
 def other_is_perron(c) -> bool:
     """The other side's value is the leading eigenvector of the adjacency matrix."""
     return _is_perron(_matrix(c, False), c.o)
 
 
-@cause
+@defined
 def other_is_perron_loops_twice(c) -> bool:
     """The other side's value is the leading eigenvector of the weight matrix of an undirected network, a loop twice in it."""
     import numpy as np
@@ -1908,7 +1929,7 @@ def other_is_perron_loops_twice(c) -> bool:
     return not c.directed and _is_perron(a + np.diag(np.diag(a)), c.o)
 
 
-@cause
+@defined
 def other_is_perron_loops_twice_unweighted(c) -> bool:
     """other_is_perron_loops_twice, every tie of weight 1."""
     import numpy as np
@@ -1956,7 +1977,7 @@ def plane_of_a_complex_pair(c) -> bool:
     return known is not None and all(_in_plane(known[0], rows, known[3], known[2]) for rows in (c.t, c.o))
 
 
-@both
+@in_part
 def plane_of_another_pair(c) -> bool:
     """As plane_of_a_complex_pair, but the tool's vector is of the plane of another complex pair of eigenvalues, whose real part is
     smaller; the other side's is of the pair of largest real part."""
@@ -1967,7 +1988,7 @@ def plane_of_another_pair(c) -> bool:
     return _in_plane(a, c.o, z, size) and any(y.imag > 1e-6 * size and y.real < z.real - 1e-6 * size and _in_plane(a, c.t, y, size) for y in values)
 
 
-@cause
+@defined
 def other_is_perron_weighted(c) -> bool:
     """The other side's value is the leading eigenvector of the weight matrix."""
     return _is_perron(_matrix(c, True), c.o)
@@ -2212,6 +2233,17 @@ def _second_vector(c, weighted) -> bool:
     return bool(np.abs(z / z.max() - x).max() <= 1e-6)
 
 
+def _with_a_cycle(c) -> bool:
+    """Whether the arcs close a cycle, a loop among them; an undirected network with an edge does."""
+    if not c.directed:
+        return bool(c.edges)
+    into = {v: {a for a, b, _w in c.edges if b == v} for v in range(c.n)}
+    while ends := [v for v, a in into.items() if not a & into.keys()]:
+        for v in ends:
+            del into[v]
+    return bool(into)
+
+
 @cause
 def second_vector_without_a_cycle_weighted(c) -> bool:
     """As second_vector_of_a_block, where a digraph with a weight below 0 has no cycle: every eigenvalue of B, the weights into each node, is 0 and
@@ -2222,11 +2254,7 @@ def second_vector_without_a_cycle_weighted(c) -> bool:
     if not c.directed or len(x) != c.n or not 2 <= c.n <= 1000 or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9 \
             or all(w >= 0 for *_e, w in c.edges):
         return False
-    into = {v: {a for a, b, _w in c.edges if b == v} for v in range(c.n)}
-    while ends := [v for v, a in into.items() if not a & into.keys()]:
-        for v in ends:
-            del into[v]
-    if into:
+    if _with_a_cycle(c):
         return False
     b = _matrix(c, True).T
     size, once = np.linalg.norm(b, 2), b @ x
@@ -2254,12 +2282,14 @@ def _gephi_iteration(c) -> list[float] | None:
     return x.tolist()
 
 
-@cause
+@in_part
 def other_is_vector_of_0_weighted(c) -> bool:
-    """The other side solves B y = 0, B the weights into each node, with 1 as the largest size in y; or it is Gephi's iteration without the weights."""
+    """On a digraph without a cycle, where every eigenvalue is 0: the other side solves B y = 0, B the weights into each node, with 1 as
+    the largest size in y; or it is Gephi's iteration without the weights. Most such networks have many such vectors, and no rule says which
+    of them is due."""
     import numpy as np
     y = np.array(c.flat(c.o), dtype=float)
-    if len(y) != c.n or c.n > 1000 or not np.isfinite(y).all():
+    if len(y) != c.n or c.n > 1000 or not np.isfinite(y).all() or _with_a_cycle(c):
         return False
     b = _matrix(c, True).T
     return bool(abs(np.abs(y).max() - 1) <= 1e-9 and np.abs(b @ y).max() <= 1e-9 * max(1.0, np.abs(b).max())) or _is(c, _gephi_iteration(c) or [math.nan], c.o)
@@ -2288,13 +2318,13 @@ def only_zero_ties_close_cycles(c) -> bool:
     return c.directed and all(w >= 0 for *_e, w in c.edges) and cyclic(c.edges) and not cyclic([e for e in c.edges if e[2] > 0])
 
 
-@cause
+@defined
 def other_is_leading_vector(c) -> bool:
     """The other side's vector is of the leading eigenspace of the adjacency matrix (runner/in_words.py)."""
     return _leading_verdict(False, c, c.o) == ""
 
 
-@cause
+@defined
 def other_is_leading_vector_weighted(c) -> bool:
     """As other_is_leading_vector, of the weight matrix."""
     return _leading_verdict(True, c, c.o) == ""
@@ -2432,9 +2462,9 @@ def _inverted_tree_digits(pairs: bool):
 TIED_RITZ = 8                 # units of 2^-53 of sigma_1^2 (tied_singular_vector): at most 3.9 in 257,450 vectors
 
 
-@both
+@defined
 def tied_singular_vector(c) -> bool:
-    """scikit-network's HITS (SciPy's svds, ARPACK) where the largest singular value sigma_1 is there more than once. The small
+    """The authorities of scikit-network's HITS (SciPy's svds, ARPACK) where the largest singular value sigma_1 is there more than once. The small
     matrix of the solver then has two eigenvalues that are one number in double precision, one of a vector that has converged and one of a copy
     that has not, and which mixture of the two comes out is the rounding's. The vector y of the tool may lie off the leading
     space by an angle a with a^2 (sigma_1^2 - sigma_i^2) no more than the rounding of sigma_1^2, sigma_i the singular values that a falls on:
@@ -2451,13 +2481,10 @@ def tied_singular_vector(c) -> bool:
     if len(sp.cluster) < 2:
         return False
     y = np.array(t) / np.linalg.norm(t)
-    for which, m in (("hubs", a @ a.T), ("authorities", a.T @ a)):
-        values, q = np.linalg.eigh(m)
-        below = slice(0, c.n - len(sp.cluster))
-        lost = float(((q[:, below].T @ y) ** 2 * (values[-1] - values[below])).sum())
-        if hits_spectrum.subspace_check(sp, o, which, "sum", 0.0, 1e-9)[0] and lost <= TIED_RITZ * 2.0 ** -53 * values[-1]:
-            return True
-    return False
+    values, q = np.linalg.eigh(a.T @ a)
+    below = slice(0, c.n - len(sp.cluster))
+    lost = float(((q[:, below].T @ y) ** 2 * (values[-1] - values[below])).sum())
+    return hits_spectrum.subspace_check(sp, o, "authorities", "sum", 0.0, 1e-9)[0] and lost <= TIED_RITZ * 2.0 ** -53 * values[-1]
 
 
 def _zero_inverted_in_trees(c, pairs: bool) -> bool:
@@ -3616,7 +3643,7 @@ def _runs_on_a_forest(c, many: int):
         yield best
 
 
-@both
+@defined
 def runs_of_the_division_on_a_forest(c) -> bool:
     """Each side's modularity is that of a run of the division that was carried out here, the edges that tie drawn: for networks
     without a cycle where the runs are too many to follow all (division_of_tied_edges then holds a value to bounds alone)."""
@@ -4932,11 +4959,10 @@ def lengths_tied_subset(c) -> bool:
         for length in (same, Fraction, lambda w: Fraction(repr(w))))
 
 
-@both
-def lengths_tied_sampled(c) -> bool:
+def _lengths_tied_sampled(c, reading: bool) -> bool:
     """_lengths_tied over the shortest routes from 7 nodes drawn with the seed 3 (fewer in a smaller network) to all, n / 7 times
     their share of the (n - 1)(n - 2) pairs, on the network with the lightest of parallel edges and no loop. The other
-    side has that sum, or NetworkX's reading of it: (n - 1) / 6 times at a node that is drawn and (n - 1) / 7 at another,
+    side has that sum or, `reading`, NetworkX's reading of it: (n - 1) / 6 times at a node that is drawn and (n - 1) / 7 at another,
     where not every node is drawn."""
     import random
     least: dict = {}
@@ -4951,14 +4977,26 @@ def lengths_tied_sampled(c) -> bool:
     one, pairs = Case(c.n, [(u, v, w) for (u, v), w in least.items()], c.directed, [], []), (c.n - 1) * (c.n - 2)
     whole = (1 if c.directed else 2) / pairs
     even = [whole * c.n / k] * c.n
-    reading = even if k == c.n else [whole * (c.n - 1) / (k - 1 if v in drawn else k) for v in range(c.n)]
+    scale = even if k == c.n or not reading else [whole * (c.n - 1) / (k - 1 if v in drawn else k) for v in range(c.n)]
 
     def sums(near, order, length):
         return _infinite_lengths(one, False, near, False, order, length, drawn)
     same = lambda w: w      # noqa: E731
     return any(_is(c, [x * y for x, y in zip(sums(1e-10, order, same), even)], c.t) for order in range(4)) and any(
         _is(c, [float(x * y) for x, y in zip(sums(0, 0, length), scale)], c.o)
-        for length in (same, Fraction, lambda w: Fraction(repr(w))) for scale in (even, reading))
+        for length in (same, Fraction, lambda w: Fraction(repr(w))))
+
+
+@both
+def lengths_tied_sampled(c) -> bool:
+    """_lengths_tied_sampled, the other side with the sum."""
+    return _lengths_tied_sampled(c, False)
+
+
+@both
+def lengths_tied_sampled_as_networkx(c) -> bool:
+    """_lengths_tied_sampled, the other side with NetworkX's reading of the sum."""
+    return _lengths_tied_sampled(c, True)
 
 
 def _strength_betweenness(c, edges) -> bool:
@@ -5485,28 +5523,53 @@ def two_consensus_fits(c) -> bool:
         and int((t[off] != most).sum()) <= 2
 
 
+def _joined_groups(c, rows) -> bool:
+    """Whether every row (modularity, number of groups) may be that of groups that ties hold together, as each step of the Louvain and
+    the Leiden methods leaves them: a number of groups no smaller than that of the components, and with k groups in c components k - c ties
+    cut at least, the lightest ones: at most 1 less their share of the weight."""
+    if any(len(r) != 2 or not all(map(math.isfinite, r)) or r[1] != r[1] // 1 or not 1 <= r[1] <= c.n for r in rows):
+        return False
+    parts = len(set(_components(c.n, [(u, v) for u, v, _w in c.edges])))
+    if min(r[1] for r in rows) < parts:
+        return False
+    if any(w < 0 for *_e, w in c.edges) or not (total := math.fsum(w for *_e, w in c.edges)):
+        return True                         # no share of a weight says anything there
+    cut = [0.0, *itertools.accumulate(sorted(w for *_e, w in c.ties))]
+    return all(k - parts < len(cut) and q <= 1 - cut[int(k) - parts] / total + 1e-9 for q, k in rows)
+
+
+def _ranks_apart(c) -> list[float]:
+    """The most that the two samples are apart at equal ranks, of each column."""
+    return [max(abs(x - y) for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o))) for k in (0, 1)]
+
+
 @cause
 def seed_laws_near(c) -> bool:
     """Two libraries' samples of (modularity, number of groups): at equal ranks at most 0.082 of modularity and
     three groups apart, the farthest any two seeds were on 121 samples of random graphs and the corpus; and every
-    number of groups one a partition of the nodes has."""
-    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or r[1] != r[1] // 1 or not 1 <= r[1] <= c.n for r in c.t + c.o):
+    row one that groups held together by ties can have (_joined_groups)."""
+    if not c.t or len(c.t) != len(c.o) or not _joined_groups(c, c.t + c.o):
         return False
-    return all(abs(x - y) <= most for k, most in ((0, 0.0821), (1, 3))
-               for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
+    quality, groups = _ranks_apart(c)
+    return quality <= 0.0821 and groups <= 3
 
 
 @cause
 def seed_laws_near_of_many_groups(c) -> bool:
-    """As seed_laws_near; or on a network of 1,000 nodes or more, where more groups are nearly as good apart as joined, at equal ranks at
-    most six groups and 0.00002 of modularity apart, and so fewer than one group in a hundred (on 2,979 nodes leidenalg lies up to 6
-    of 703 groups and 0.000012 from NetworKit)."""
+    """As seed_laws_near; or on a network of 1,000 nodes or more, where more groups are nearly as good apart as joined, the lowest seeds
+    of one library may stop where some of them are joined. At equal ranks the two are at most six groups and 0.00002 of modularity
+    apart, and so fewer than one group in a hundred; the samples meet, the ranges of the two overlapping in both columns; and what
+    parts them is a few seeds: their mean modularities are within 0.000002. On 2,979 nodes leidenalg's lowest seed lies 6 of 703 groups
+    and 0.000012 below NetworKit's, whose seeds all have 703, and the means 0.000001 apart."""
     if seed_laws_near(c):
         return True
-    if c.n < 1000 or not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or r[1] != r[1] // 1 or not 600 <= r[1] <= c.n for r in c.t + c.o):
+    rows = c.t + c.o
+    if c.n < 1000 or not c.t or len(c.t) != len(c.o) or not _joined_groups(c, rows) or min(r[1] for r in rows) < 600:
         return False
-    return all(abs(x - y) <= most for k, most in ((0, 2e-5), (1, 6))
-               for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
+    quality, groups = _ranks_apart(c)
+    return quality <= 2e-5 and groups <= 6 and abs(math.fsum(r[0] for r in c.t) - math.fsum(r[0] for r in c.o)) <= 2e-6 * len(c.t) and all(
+        max(min(r[k] for r in side) for side in (c.t, c.o)) <= min(max(r[k] for r in side) for side in (c.t, c.o)) + room
+        for k, room in ((0, 1e-9), (1, 0)))
 
 
 def _cut_tie_lost(c, sources, sinks, smallest) -> bool:
@@ -5602,12 +5665,12 @@ def _samples(c) -> bool:
         len(r) == 2 and all(map(math.isfinite, r)) and r[1] == r[1] // 1 and 1 <= r[1] <= c.n for r in c.t + c.o)
 
 
-def _of_one_iteration(c, t) -> bool:
+def _of_one_iteration(c, t, objective=("cpm", 0.1)) -> bool:
     """Whether the rows `t` are, seed by seed, those of a single iteration of the Leiden method as NetworkX makes it for the
-    CPM quality at 0.1, run here (fuzz/leiden_runs.py networkx_rows)."""
+    objective (the CPM quality at 0.1), run here (fuzz/leiden_runs.py networkx_rows)."""
     from fuzz import leiden_runs
     return all(abs(x[0] - y[0]) <= 1e-9 and x[1] == y[1]
-               for x, y in zip(t, leiden_runs.networkx_rows(c.n, _plain_edges(c), ("cpm", 0.1), len(t))))
+               for x, y in zip(t, leiden_runs.networkx_rows(c.n, _plain_edges(c), objective, len(t))))
 
 
 @cause
@@ -5621,25 +5684,23 @@ def one_iteration_of_leiden(c) -> bool:
     return all(_cpm_of_connected(c, *r) for r in set(c.o)) and _of_one_iteration(c, c.t)
 
 
-@both
+@defined
 def one_iteration_beside_stable(c) -> bool:
     """Seed samples of (CPM quality at 0.1, number of groups). The tool's row for every seed is the one of a single iteration of
     the Leiden method as NetworkX makes it (_of_one_iteration), and one of them at least is of a division that a further iteration
-    changes. Every row of the other side is that of a division with each guarantee of a stable one (fuzz/leiden_runs.py unseen),
+    changes. Every row of the other side is that of a division with each guarantee of a stable one (_come_upon),
     all that the method promises, whichever mean is the higher one: it may stop more often at the lower of two stable divisions."""
     from fuzz import leiden_runs
-    e = _plain_edges(c)
+    e, cpm = _plain_edges(c), ("cpm", 0.1)
     if e is None or not _samples(c) or not all(_cpm_of_connected(c, *r) for r in {*c.o, *c.t}):
         return False
-
-    def stable(rows):
-        return not leiden_runs.unseen(c.n, e, ("cpm", 0.1), frozenset((round(q, 10), k) for q, k in rows))
-    return _of_one_iteration(c, c.t) and stable(c.o) and not stable(c.t)
+    return _of_one_iteration(c, c.t) and leiden_runs.networkx_unstable(c.n, e, cpm, len(c.t))[0] and _come_upon(c, e, cpm, c.o)
 
 
 def _stable_rows(c, objective) -> bool:
-    """Every (quality, number of groups) of either side is that of a division found here (fuzz/leiden_runs.py unseen) that
-    has each guarantee of a stable iteration of the Leiden method. Of a method without them hardly a row is."""
+    """Every (quality, number of groups) of either side is that of a division that has each guarantee of a stable iteration of the
+    Leiden method (_come_upon). Of a method without them hardly a row is. Each side is asked about by itself, so whether a library's
+    sample is one of stable divisions hangs on the network and that sample, and not on the library beside it."""
     e = _plain_edges(c)
     if e is None or not _samples(c):
         return False
@@ -5650,16 +5711,23 @@ def _stable_rows(c, objective) -> bool:
         may = all(abs(x - round(x)) <= 1e-3 + 2e-10 * len(e) ** 2 for x in (4 * len(e) ** 2 * q for q, _k in rows))  # q to 10 digits
     if not may or len(rows) < 2:
         return False
-    return _come_upon(c, e, objective, c.t, c.o)
+    # NetworkX's divisions are known one by one, so its sample is asked about first: where it falls short nothing else is searched for
+    return all(_come_upon(c, e, objective, side) for side in sorted((c.t, c.o), key=lambda side: not _of_one_iteration(c, side, objective)))
 
 
-def _come_upon(c, e, objective, *sides) -> bool:
-    """Whether the search came upon every row of the samples."""
+def _come_upon(c, e, objective, side) -> bool:
+    """Whether every row of one sample is that of a stable division: the search has to come upon one for each row (fuzz/leiden_runs.py
+    unseen). Where the sample is NetworkX's, seed by seed (_of_one_iteration), its divisions are made here and asked themselves, and
+    only the rows of those that are not stable are searched for (networkx_unstable): another division may have such a row and be stable."""
     from fuzz import leiden_runs
-    return not leiden_runs.unseen(c.n, e, objective, frozenset((round(q, 10), k) for side in sides for q, k in side))
+    if _of_one_iteration(c, side, objective):
+        rows = leiden_runs.networkx_unstable(c.n, e, objective, len(side))[1]
+    else:
+        rows = frozenset((round(q, 10), k) for q, k in side)
+    return not leiden_runs.unseen(c.n, e, objective, rows)
 
 
-@both
+@defined
 def one_iteration_short_of_stable(c) -> bool:
     """As one_iteration_of_leiden, and the other side is held by itself: each of its rows is that of a division with every guarantee
     of a stable iteration (_stable_rows). For a network on which a third library's sample happens to look like NetworkX's."""
@@ -5686,7 +5754,7 @@ def one_iteration_of_leiden_modularity(c) -> bool:
     if e is None or not _samples(c) or not sum(r[0] for r in c.o) - sum(r[0] for r in c.t) > 1e-9 * len(c.t):
         return False
     objective = ("modularity", 1.0)
-    if not all(abs(x[0] - y[0]) <= 1e-9 and x[1] == y[1] for x, y in zip(c.t, leiden_runs.networkx_rows(c.n, e, objective, len(c.t)))):
+    if not _of_one_iteration(c, c.t, objective):
         return False
     if c.n > 400 and not leiden_runs._is_path(c.n, e):
         whole = 4 * len(e) ** 2
@@ -5694,7 +5762,7 @@ def one_iteration_of_leiden_modularity(c) -> bool:
         return all(x[0] < y[0] for x, y in zip(sorted(c.t), sorted(c.o))) \
             and all(k == k // 1 and parts <= k <= c.n and abs(whole * q - round(whole * q)) <= 1e-3 + 1e-15 * whole
                     and q <= 1 - (k - parts) / len(e) - 1 / k + 1e-12 for q, k in c.o)
-    return not leiden_runs.unseen(c.n, e, objective, frozenset((round(q, 10), k) for q, k in c.o))
+    return _come_upon(c, e, objective, c.o)
 
 
 @cause
@@ -5706,13 +5774,13 @@ def stable_divisions_cpm(c) -> bool:
 @cause
 def one_iteration_among_stable(c) -> bool:
     """One side's row for every seed is that of a single iteration as NetworkX makes it (_of_one_iteration), and here that
-    iteration ends in stable divisions only: every row of both samples is that of a division with each guarantee
+    iteration returns rows of stable divisions only: every row of both samples is that of a division with each guarantee
     (_stable_rows). The two sides differ in no more than how often each stops at which, whichever mean is the higher one,
     so no third sample can say which of them is wrong."""
     return c.t != c.o and _stable_rows(c, ("cpm", 0.1)) and any(_of_one_iteration(c, s) for s in (c.t, c.o))
 
 
-@both
+@in_part
 def means_of_stable_divisions_cpm(c) -> bool:
     """The mean CPM quality at 0.1 of 20 seeds, of two libraries that both iterate the Leiden method until nothing changes. Each stops
     at stable divisions, at each at a rate of its own, and here these differ in quality by more than the two means do: both means
@@ -6424,7 +6492,7 @@ def _degrees(c) -> list[int]:
     return sorted(Counter(x for u, v, _w in c.edges for x in (u, v)).values())
 
 
-@cause
+@defined
 def other_is_best_cutoff(c) -> bool:
     """The other side is the cut-off whose discrete power law, fitted to the degrees from it on by maximum likelihood, has
     the least Kolmogorov-Smirnov distance; cut-offs whose distances are equal to nine digits all pass."""
@@ -6592,7 +6660,7 @@ def _leaks(c, rows, i: int) -> bool:
     return bool((np.abs(left) <= room).all())
 
 
-@both
+@in_part
 def communicability_leaks(c) -> bool:
     """Both sides are e^A within every component but the one with the largest eigenvalue, each but for the leak it shows itself in the elements
     between the components (_leaks), and the two agree within that one."""
@@ -7497,7 +7565,7 @@ def weights_above_2_53(c) -> bool:
         right = _upper_tail(whole, Fraction(out_[u] * into_[v], whole ** 2), int(w))
         ways = {_upper_tail(int(total), Fraction(p), int(w - 1.0) + 1)
                 for p in (out[u] * into[v] / total ** 2, out[u] / total * (into[v] / total)) if p < 1}
-        if right is None or None in ways or abs(b - float(right)) > 1e-9 * float(right) + 1e-14 \
+        if right is None or None in ways or not abs(b - float(right)) <= 1e-9 * float(right) + 1e-14 \
                 or not any(abs(a - float(x)) <= 1e-9 * float(x) + 1e-14 for x in ways):
             return False
         apart |= abs(a - b) > 1e-9 * max(a, b) + 1e-14

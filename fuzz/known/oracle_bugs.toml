@@ -1315,11 +1315,22 @@ entry = "cx_bc_sampled_weighted"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O46"
-against = ["definition", "networkx", "graphtool"]
+against = ["definition", "graphtool"]
 # twice the largest of 674 disagreements on 4,000 random networks, 0.18
 within = {abs = 0.36}
 cause = "lengths_tied_sampled"
 what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100), so two short routes tie that are not equally long: on the 4 nodes 0-1, 1-3, 0-2 of length 5e-6 and 2-3 of 5.0001e-6 the routes from 0 to 3 are 1e-5 and 1.00001e-5 long, igraph takes both, and every node gets 1/6 where 1/3 is due at nodes 0 and 1 and 0 at the others"
+
+[[key]]
+entry = "cx_bc_sampled_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["networkx"]
+# as above
+within = {abs = 0.36}
+cause = "lengths_tied_sampled_as_networkx"
+what = "As above (F100), beside NetworkX, whose value is held to its own scale of a sample, (n - 1) / 6 at a node that is drawn and (n - 1) / 7 at another, which the manifest declares"
 
 [[key]]
 entry = "betweenness_networkx_weighted"

@@ -598,10 +598,50 @@ class SeedOfThe27th(Held):
 
     def test_causes_that_work_out_both_sides(self):
         for name in ("equal_votes", "votes_of_rounding", "weights_above_2_53", "reciprocals_in_one_sum", "missed_one_dominating_node",
-                     "farthest_in_doubles", "farthest_in_doubles_beside_none"):
+                     "farthest_in_doubles", "farthest_in_doubles_beside_none", "one_iteration_beside_stable", "other_is_perron"):
             self.assertTrue(causes.computes_other([name]), name)
-        for name in ("iterate_at_a_rounded_stop_unweighted", "plane_of_a_complex_pair"):
+        for name in ("iterate_at_a_rounded_stop_unweighted", "plane_of_a_complex_pair", "plane_of_another_pair", "communicability_leaks",
+                     "other_is_vector_of_0_weighted", "means_of_stable_divisions_cpm"):
             self.assertFalse(causes.computes_other([name]), name)
+        self.assertFalse(causes.BOTH & causes.DEFINED or (causes.BOTH | causes.DEFINED) & causes.PART)
+        self.assertLessEqual(causes.BOTH | causes.DEFINED | causes.PART, set(causes.CAUSES))
+
+    def test_a_vector_that_is_one_of_many_does_not_stand_in_for_a_third_side(self):
+        """0->1, 0->2 (-2), 1->3: every vector of the plane of nodes 2 and 3 solves B y = 0, so the rule says of none that it is the one."""
+        arcs = [(0, 1, 1.0), (0, 2, -2.0), (1, 3, 1.0)]
+        tool, sides = [0.0, 1.0, 0.0, 0.0], ([0, 0, 0, 1], [0, 0, 1, 0], [0, 0, -1, 0.25])
+        names = ["second_vector_without_a_cycle_weighted", "other_is_vector_of_0_weighted"]
+        for other in sides:
+            for name in names:
+                self.assertTrue(holds(name, 4, arcs, tool, other, True))
+        with_a_cycle = [(1, 2, 1.0), (2, 1, 1.0), (1, 0, -1.0), (2, 0, 1.0)]                         # 0 is not the leading eigenvalue
+        self.assertFalse(holds(names[1], 3, with_a_cycle, [0, 1, 0], [1, 0, 0], True))
+        key = {"tool": "pyigraph", "cause": names}
+        t, o = "pyigraph", "graphtool"
+        self.assertEqual(triage.blame(key, o, {(o, t): ("differs", "")}, [t, o]), "open")
+        third = {(o, t): ("differs", ""), ("gephi", t): ("agree", ""), ("gephi", o): ("differs", "")}
+        self.assertEqual(triage.blame(key, o, third, [t, o, "gephi"]), "contradicted")
+        self.assertEqual(triage.blame({**key, "cause": "other_is_pagerank"}, o, third, [t, o, "gephi"]), "borne out")
+        self.assertEqual(triage.blame(key, o, {(o, t): ("differs", ""), ("gephi", t): ("differs", ""), ("gephi", o): ("agree", "")},
+                                      [t, o, "gephi"]), "borne out")
+
+    def test_a_sample_is_held_to_the_scale_of_its_own_side(self):
+        """The sampled betweenness on 0-1, 1-3, 0-2 and 2-3, two routes of which igraph takes for one length, and on 9 nodes, where the
+        scale of NetworkX is another: a value on the scale of the other reading does not pass for the sum."""
+        n = 9
+        ties = [(0, 1, 5e-6), (1, 3, 5e-6), (0, 2, 5e-6), (2, 3, 5.0001e-6), *((3, v, 1.0) for v in range(4, n))]
+        drawn, pairs = random.Random(3).sample(range(n), 7), (n - 1) * (n - 2)
+        one = causes.Case(n, ties, False, [], [])
+
+        def sums(near):
+            return [2 / pairs * x for x in causes._infinite_lengths(one, False, near, False, 0, lambda w: w, tuple(drawn))]
+        plain, off = sums(0), sums(1e-10)
+        mean = lambda x: [v * n / 7 for v in x]                                                     # noqa: E731
+        reading = [v * (n - 1) / (6 if i in drawn else 7) for i, v in enumerate(plain)]
+        self.assertNotEqual(plain, off)
+        for name, right, wrong in (("lengths_tied_sampled", mean(plain), reading), ("lengths_tied_sampled_as_networkx", reading, mean(plain))):
+            self.assertTrue(holds(name, n, ties, mean(off), right))
+            self.assertFalse(holds(name, n, ties, mean(off), wrong))
 
 
 class SeedOfThe28th(Held):
@@ -653,39 +693,73 @@ class SeedOfThe28th(Held):
         planted = (round(got[0] + 1 / (400 * len(edges)), 10), 3)                    # no division has that quality
         self.assertIn(planted, leiden_runs.unseen(n, edges, ("cpm", 0.1), frozenset({*(rows - left), planted})))
 
-    def test_the_search_keeps_what_it_proved_and_no_more(self):
-        """A row found, or looked for in vain by a search that found half of its rows, is not looked for again; nothing else is kept."""
+    def test_the_search_answers_from_its_own_rows_alone(self):
+        """A search for other rows of the same network leaves nothing behind: the next one looks for each of its rows again, found or
+        not before. The identical call alone is answered from the cache."""
         from fuzz import leiden_runs
         n, edges, cpm = 33, tuple((h, 3 + i, 1) for i in range(30) for h in ((0, 1), (0, 2), (1, 2))[i % 3]), ("cpm", 0.1)
         got = leiden_runs.stable_span(n, edges, cpm)
         every = frozenset((round(got[1], 10), k) for k in range(1, n + 1))
         planted = (round(got[0] + 1 / (400 * len(edges)), 10), 3)
-        with unittest.mock.patch.dict(leiden_runs.PROVED, clear=True):
-            leiden_runs.unseen.cache_clear()
-            true = every - leiden_runs.unseen(n, edges, cpm, every)
-            found, vain = leiden_runs.PROVED[n, edges, cpm]
-            self.assertTrue(true)
-            self.assertEqual((found, vain), (true, set()))                      # most of its rows were missing: none of them is kept
-            self.assertEqual(leiden_runs.unseen(n, edges, cpm, frozenset({*true, planted})), {planted})
-            self.assertEqual((found, vain), (true, {planted}))
-            with unittest.mock.patch.object(leiden_runs, "_settle", side_effect=AssertionError("searched again")):
-                self.assertEqual(leiden_runs.unseen(n, edges, cpm, true), frozenset())
-                self.assertEqual(leiden_runs.unseen(n, edges, cpm, frozenset({planted, *every})), {planted})
-                with self.assertRaises(AssertionError):                          # another network, objective or row is searched
-                    leiden_runs.unseen(n, edges, ("cpm", 0.2), true)
-                with self.assertRaises(AssertionError):
-                    leiden_runs.unseen(n, edges[1:], cpm, true)
-            leiden_runs.forget()                                                # as before each network: the search is made anew
-            self.assertEqual(leiden_runs.PROVED, {})
-            with unittest.mock.patch.object(leiden_runs, "_settle", side_effect=AssertionError("searched again")), self.assertRaises(AssertionError):
-                leiden_runs.unseen(n, edges, cpm, true)
-            leiden_runs.unseen.cache_clear()
+        leiden_runs.unseen.cache_clear()
+        true = every - leiden_runs.unseen(n, edges, cpm, every)
+        self.assertTrue(true)
+        self.assertEqual(leiden_runs.unseen(n, edges, cpm, frozenset({*true, planted})), {planted})
+        again = unittest.mock.patch.object(leiden_runs, "_leiden", side_effect=InterruptedError)
+        with again:
+            self.assertEqual(leiden_runs.unseen(n, edges, cpm, frozenset({planted, *true})), {planted})
+            for rows in (true, frozenset({planted}), frozenset({planted, *every})):
+                with self.assertRaises(InterruptedError):
+                    leiden_runs.unseen(n, edges, cpm, rows)
+        self.assertIsNotNone(leiden_runs.unseen.cache_info().maxsize)
 
-    def test_the_judge_forgets_before_each_network(self):
+    def test_the_search_finds_the_rows_of_the_whole_method(self):
+        """Two samples of the method itself, by other seeds than the search has, on a network of a few hubs: none of their rows is missed,
+        whichever is asked for first."""
+        import random
         from fuzz import leiden_runs
-        import triage
-        with unittest.mock.patch.object(leiden_runs, "forget", side_effect=InterruptedError), self.assertRaises(InterruptedError):
-            triage.judge_graph(*[None] * len(inspect.signature(triage.judge_graph).parameters))
+        rng, n = random.Random(3), 40
+        edges = tuple((u, v, 1) for u, v in sorted({(rng.randrange(4), rng.randrange(4, n)) for _ in range(130)}))
+        cpm, nbrs = ("cpm", 0.1), [{} for _ in range(n)]
+        for u, v, _w in edges:
+            nbrs[u][v] = nbrs[v][u] = 1
+
+        def sample(seeds):
+            labs = [leiden_runs._leiden(n, nbrs, [1] * n, 0.1, random.Random(s)) for s in seeds]
+            return frozenset((round(leiden_runs.quality(n, edges, lab, cpm), 10), len(set(lab))) for lab in labs)
+        a, b = sample(range(1000, 1200)), sample(range(2000, 2200))
+        self.assertGreater(len(a ^ b), 1)
+        for order in ((a, b), (b, a)):
+            leiden_runs.unseen.cache_clear()
+            self.assertEqual([leiden_runs.unseen(n, edges, cpm, rows) for rows in order], [frozenset()] * 2)
+
+    def test_each_side_of_a_pair_is_searched_for_by_itself(self):
+        """The rows that a search is asked for are those of one sample, whichever sample stands beside it."""
+        from fuzz import leiden_runs
+        n, edges = 33, [(h, 3 + i, 1.0) for i in range(30) for h in ((0, 1), (0, 2), (1, 2))[i % 3]]
+        low, high = leiden_runs.stable_span(n, tuple((u, v, 1) for u, v, _w in edges), ("cpm", 0.1))
+        a, b, c = ([(q, k)] * 20 for q, k in ((low, 3.0), (high, 3.0), (high, 4.0)))
+        for name, right in (("stable_divisions_cpm", a), ("one_iteration_among_stable", a)):
+            asked = []
+            with unittest.mock.patch.object(causes, "_cpm_of_connected", return_value=True), \
+                    unittest.mock.patch.object(leiden_runs, "unseen", side_effect=lambda n, e, o, rows: asked.append(rows) or frozenset()):
+                for other in (b, c):
+                    causes.holds(name, n, edges, False, right, other)
+            self.assertEqual(set(asked), {frozenset({(round(q, 10), k)}) for (q, k), *_ in (a, b, c)}, name)
+
+    def test_the_divisions_of_one_iteration_are_asked_themselves(self):
+        """NetworkX's sample is made here seed by seed: only a row that none of its stable divisions has is searched for. On the tree 12
+        of 200 seeds end where a node gains by moving, with the row of the stable division that 24 others end in."""
+        from fuzz import leiden_runs
+        ring = tuple((i, (i + 1) % 30, 1) for i in range(30))
+        tree = tuple((*e, 1) for e in ((2, 0), (1, 2), (3, 2), (4, 2), (7, 4), (6, 7), (5, 3)))
+        for n, e, found in ((30, ring, False), (8, tree, True)):
+            some, rows = leiden_runs.networkx_unstable(n, e, ("cpm", 0.1), 200)
+            self.assertEqual((some, bool(rows)), (True, not found))
+            sample = list(leiden_runs.networkx_rows(n, e, ("cpm", 0.1), 200))
+            self.assertLess(rows, {(round(q, 10), k) for q, k in sample})
+            case = causes.Case(n, [(u, v, 1.0) for u, v, _w in e], False, sample, sample)
+            self.assertEqual(causes._come_upon(case, e, ("cpm", 0.1), sample), found)
 
     def test_walktrap_beyond_the_search(self):
         from runner import again, in_words
