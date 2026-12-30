@@ -6011,6 +6011,20 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The key is two now, one for the sides that estimate by the exact sum and one for NetworkX, whose scale is another for a node drawn as a source: each holds the other side to its own scale, where one key had taken either scale for either side."
+items = [
+  "known key cx_bc_sampled_weighted/pyigraph/O46: against: [\"definition\", \"networkx\", \"graphtool\"] -> [\"definition\", \"graphtool\"]",
+]
+
+[[loosened]]
+from = "item"
+why = "The memory of the search that this test held is gone. test_the_search_answers_from_its_own_rows_alone holds what stands in its place: the answer about one sample is the same whatever was asked before."
+items = [
+  "tests of fuzz/tests: - SeedOfThe28th.test_the_search_keeps_what_it_proved_and_no_more",
+]
+
+[[loosened]]
 from = "commit"
 why = "The key of igraph's vector of another pair names the definition too, whose value its cause judges; rem_shared_in_binary_decay counts nodes and is no name."
 commits = ["9c3faf827"]
@@ -6091,13 +6105,13 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "Only a rule that pins the other side to one value, or that holds it to all the method defines, stands in for a third side; one that looks at the other side in part (a plane, a leading space, a range of means) needs a third side to bear it out, and one that agrees with the blamed tool contradicts it. The null vector is asked for only on a digraph without a cycle, and a sampled betweenness is held to the scale of the side it is of."
+why = "Only a rule that pins the other side to one value, or that holds it to all the method defines, stands in for a third side; one that looks at the other side in part (a range of means, a digit that leaks) needs a third side to bear it out, and one that agrees with the blamed tool contradicts it. A null vector is taken only on a digraph without a cycle that has one such vector alone, and a sampled betweenness is held to the scale of the side it is of."
 items = [
   "fuzz/causes.py: communicability_leaks(): does cbe5a3f201f3 -> b051b5820f87",
   "fuzz/causes.py: computes_other(): does d2fadc074026 -> 718ea4b49372",
   "fuzz/causes.py: lengths_tied_sampled(): does 066ba5692841 -> 80575ebef63d",
   "fuzz/causes.py: means_of_stable_divisions_cpm(): does ef1a4e761472 -> 209246098897",
-  "fuzz/causes.py: other_is_vector_of_0_weighted(): does 68f19c65387f -> 7f432ff454b8",
+  "fuzz/causes.py: other_is_vector_of_0_weighted(): does 68f19c65387f -> 671708e0a02a",
 ]
 
 [[loosened]]
@@ -6216,16 +6230,11 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "The key is two now, one for the sides that estimate by the exact sum and one for NetworkX, whose scale is another for a node drawn as a source: each holds the other side to its own scale, where one key had taken either scale for either side."
+lets_pass = "more"
+why = "A key may leave out a tool of its entry that another key of its group names, on the same networks: each of the two holds its other side to a value of its own, as beside NetworkX, whose scale of a sample is another. Before, every key had to name every tool, which one rule for both scales had met."
 items = [
-  "known key cx_bc_sampled_weighted/pyigraph/O46: against: [\"definition\", \"networkx\", \"graphtool\"] -> [\"definition\", \"graphtool\"]",
-]
-
-[[loosened]]
-from = "item"
-why = "The memory of the search that this test held is gone. test_the_search_answers_from_its_own_rows_alone holds what stands in its place: the answer about one sample is the same whatever was asked before."
-items = [
-  "tests of fuzz/tests: - SeedOfThe28th.test_the_search_keeps_what_it_proved_and_no_more",
+  "scripts/key_teeth.py: left_out(): does 1b5b39788aae -> 34f17989c699",
+  "scripts/key_teeth.py: main(): does 4fc12b940612 -> 4fbbbef82d6c",
 ]
 
 [[corrected]]

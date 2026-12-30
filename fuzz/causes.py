@@ -1977,10 +1977,11 @@ def plane_of_a_complex_pair(c) -> bool:
     return known is not None and all(_in_plane(known[0], rows, known[3], known[2]) for rows in (c.t, c.o))
 
 
-@in_part
+@defined
 def plane_of_another_pair(c) -> bool:
     """As plane_of_a_complex_pair, but the tool's vector is of the plane of another complex pair of eigenvalues, whose real part is
-    smaller; the other side's is of the pair of largest real part."""
+    smaller; the other side's is of the pair of largest real part. The plane is one complex eigenvector times any number, of which the real
+    part is given, and the method leaves that number to its start: a vector of the plane is all that it asks."""
     known = _complex_pairs(c)
     if known is None:
         return False
@@ -2282,17 +2283,20 @@ def _gephi_iteration(c) -> list[float] | None:
     return x.tolist()
 
 
-@in_part
+@cause
 def other_is_vector_of_0_weighted(c) -> bool:
-    """On a digraph without a cycle, where every eigenvalue is 0: the other side solves B y = 0, B the weights into each node, with 1 as
-    the largest size in y; or it is Gephi's iteration without the weights. Most such networks have many such vectors, and no rule says which
-    of them is due."""
+    """On a digraph without a cycle, where every eigenvalue is 0: the other side is the one vector y with B y = 0, B the weights into each
+    node, its element of largest size 1 or -1; or it is Gephi's iteration without the weights. Where B y = 0 has more than one such
+    vector, as on most of these networks, none of them is the one due, and the rule says nothing of them."""
     import numpy as np
     y = np.array(c.flat(c.o), dtype=float)
-    if len(y) != c.n or c.n > 1000 or not np.isfinite(y).all() or _with_a_cycle(c):
+    if len(y) != c.n or not 1 < c.n <= 1000 or not np.isfinite(y).all() or _with_a_cycle(c):
         return False
-    b = _matrix(c, True).T
-    return bool(abs(np.abs(y).max() - 1) <= 1e-9 and np.abs(b @ y).max() <= 1e-9 * max(1.0, np.abs(b).max())) or _is(c, _gephi_iteration(c) or [math.nan], c.o)
+    _u, s, rows = np.linalg.svd(_matrix(c, True).T)
+    one = rows[-1] / np.abs(rows[-1]).max()
+    if s[-2] > 1e-6 * s[0] and min(np.abs(y - one).max(), np.abs(y + one).max()) <= 1e-9:
+        return True
+    return _is(c, _gephi_iteration(c) or [math.nan], c.o)
 
 
 @cause

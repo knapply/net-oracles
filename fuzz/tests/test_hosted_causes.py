@@ -488,10 +488,15 @@ class SeedOfThe27th(Held):
         gephi = x
         self.assertFalse(holds("other_is_vector_of_0_weighted", 4, arcs, gephi, [y + 1e-5 * (i == 1) for i, y in enumerate(gephi)], True))
         other = "other_is_vector_of_0_weighted"
-        for right in ([0.0, 0.0, -0.5, 1.0], [0.0, 0.0, 0.5, -1.0], gephi):
-            self.assertTrue(holds(other, 4, arcs, gephi, right, True), right)
-        for bad in ([0.0, 1.0, 0.0, 0.0], [0.0, 0.0, -0.25, 0.5], [0.0] * 4, [math.nan] * 4, [0.0, 0.01, -0.5, 1.0]):
-            self.assertFalse(holds(other, 4, arcs, gephi, bad, True), bad)
+        self.assertTrue(holds(other, 4, arcs, gephi, gephi, True))
+        for bad in ([0.0, 0.0, -0.5, 1.0], [0.0, 0.0, 0.5, -1.0], [0.0, 0.0, 0.0, 1.0], [0.0, 1.0, 0.0, 0.0], [0.0] * 4, [math.nan] * 4):
+            self.assertFalse(holds(other, 4, arcs, gephi, bad, True), bad)                     # the first three: some of many vectors of 0
+        # with the way 0 -> 1 -> 2 -> 3 besides 0 -> 3 the one vector is 1 at node 3
+        one = [(0, 1, -1.0), (1, 2, 1.0), (2, 3, -2.0), (0, 3, 1.0)]
+        for right in ([0.0, 0.0, 0.0, 1.0], [0.0, 0.0, 0.0, -1.0]):
+            self.assertTrue(holds(other, 4, one, gephi, right, True), right)
+        for bad in ([0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 1e-6, 1.0], [0.0, 0.0, 0.0, 0.5], [0.0] * 4, [math.nan] * 4):
+            self.assertFalse(holds(other, 4, one, gephi, bad, True), bad)
         rule = "second_vector_without_a_cycle_weighted"
         self.assertTrue(holds(rule, 4, arcs, [0.0, 1.0, 0.0, 0.0], gephi, True))
         for bad in ([0.0, 0.0, -0.5, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0] * 4, [0.0, 2.0, 0.0, 0.0], [0.01, 1.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.01]):
@@ -601,25 +606,26 @@ class SeedOfThe27th(Held):
 
     def test_causes_that_work_out_both_sides(self):
         for name in ("equal_votes", "votes_of_rounding", "weights_above_2_53", "reciprocals_in_one_sum", "missed_one_dominating_node",
-                     "farthest_in_doubles", "farthest_in_doubles_beside_none", "one_iteration_beside_stable", "other_is_perron"):
+                     "farthest_in_doubles", "farthest_in_doubles_beside_none", "one_iteration_beside_stable", "other_is_perron",
+                     "plane_of_another_pair", "other_is_vector_of_0_weighted"):
             self.assertTrue(causes.computes_other([name]), name)
-        for name in ("iterate_at_a_rounded_stop_unweighted", "plane_of_a_complex_pair", "plane_of_another_pair", "communicability_leaks",
-                     "other_is_vector_of_0_weighted", "means_of_stable_divisions_cpm"):
+        for name in ("iterate_at_a_rounded_stop_unweighted", "plane_of_a_complex_pair", "communicability_leaks", "means_of_stable_divisions_cpm"):
             self.assertFalse(causes.computes_other([name]), name)
         self.assertFalse(causes.BOTH & causes.DEFINED or (causes.BOTH | causes.DEFINED) & causes.PART)
         self.assertLessEqual(causes.BOTH | causes.DEFINED | causes.PART, set(causes.CAUSES))
 
     def test_a_vector_that_is_one_of_many_does_not_stand_in_for_a_third_side(self):
-        """0->1, 0->2 (-2), 1->3: every vector of the plane of nodes 2 and 3 solves B y = 0, so the rule says of none that it is the one."""
+        """0->1, 0->2 (-2), 1->3: every vector of the plane of nodes 2 and 3 solves B y = 0, so the rule takes none of them for the one, and a
+        rule that looks at the other side in part leaves the pair to a third."""
         arcs = [(0, 1, 1.0), (0, 2, -2.0), (1, 3, 1.0)]
         tool, sides = [0.0, 1.0, 0.0, 0.0], ([0, 0, 0, 1], [0, 0, 1, 0], [0, 0, -1, 0.25])
         names = ["second_vector_without_a_cycle_weighted", "other_is_vector_of_0_weighted"]
         for other in sides:
-            for name in names:
-                self.assertTrue(holds(name, 4, arcs, tool, other, True))
+            self.assertTrue(holds(names[0], 4, arcs, tool, other, True))
+            self.assertFalse(holds(names[1], 4, arcs, tool, other, True))
         with_a_cycle = [(1, 2, 1.0), (2, 1, 1.0), (1, 0, -1.0), (2, 0, 1.0)]                         # 0 is not the leading eigenvalue
         self.assertFalse(holds(names[1], 3, with_a_cycle, [0, 1, 0], [1, 0, 0], True))
-        key = {"tool": "pyigraph", "cause": names}
+        key = {"tool": "pyigraph", "cause": "communicability_leaks"}
         t, o = "pyigraph", "graphtool"
         self.assertEqual(triage.blame(key, o, {(o, t): ("differs", "")}, [t, o]), "open")
         third = {(o, t): ("differs", ""), ("gephi", t): ("agree", ""), ("gephi", o): ("differs", "")}

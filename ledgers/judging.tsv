@@ -457,7 +457,7 @@ fuzz/causes.py	other_is_unit_current_flow()	40b05ac733b9
 fuzz/causes.py	other_is_unit_edge_flow()	aef431545814
 fuzz/causes.py	other_is_unit_edge_flow_mean()	8d308c1833c0
 fuzz/causes.py	other_is_unit_information()	74bcab40a227
-fuzz/causes.py	other_is_vector_of_0_weighted()	7f432ff454b8
+fuzz/causes.py	other_is_vector_of_0_weighted()	671708e0a02a
 fuzz/causes.py	own_likelihood()	6e4fb9654cf7
 fuzz/causes.py	p_at_level()	9f4538d1988b
 fuzz/causes.py	pair_at_its_old_place	dda2729e7a4d
@@ -475,7 +475,7 @@ fuzz/causes.py	paths_repeated()	18be7e95131d
 fuzz/causes.py	per_graph()	4121beafa903
 fuzz/causes.py	period_iterate()	dc35f9ac9cfa
 fuzz/causes.py	plane_of_a_complex_pair()	8017fad10ea6
-fuzz/causes.py	plane_of_another_pair()	df7b8ccd4e95
+fuzz/causes.py	plane_of_another_pair()	5993260567e9
 fuzz/causes.py	potential_digits()	d6c0622d7269
 fuzz/causes.py	potential_digits_pairs()	c66c37003df5
 fuzz/causes.py	quantile_of_all_cells()	f0b1b7ede855
@@ -3695,12 +3695,12 @@ scripts/key_teeth.py	key_id()	74b6b848ff17
 scripts/key_teeth.py	label_plants()	c23d7cf081c0
 scripts/key_teeth.py	lacks_cause()	de5cefc16d4d
 scripts/key_teeth.py	leaves_of()	b1c5d78bed6c
-scripts/key_teeth.py	left_out()	1b5b39788aae
+scripts/key_teeth.py	left_out()	34f17989c699
 scripts/key_teeth.py	limited()	614cb3fe31f5
 scripts/key_teeth.py	loose()	3681e8f481d7
 scripts/key_teeth.py	loose_problems()	7f23b0696df0
 scripts/key_teeth.py	loosened()	7b168402d177
-scripts/key_teeth.py	main()	4fc12b940612
+scripts/key_teeth.py	main()	4fbbbef82d6c
 scripts/key_teeth.py	manifest_of()	1c4ed78262bc
 scripts/key_teeth.py	mapped()	e5e9197cd742
 scripts/key_teeth.py	meets()	26bf8b74e7f2

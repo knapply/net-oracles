@@ -761,8 +761,9 @@ def bare_problems(rows: list[dict], part: str) -> list[str]:
             for r in rows if r["plants"] or part == "beyond" for k in r["bare"]]
 
 
-def left_out(r: dict, spec: dict) -> list[str]:
-    """The tools of the entry that the key could meet and does not name in `against`."""
+def left_out(r: dict, spec: dict, rows=()) -> list[str]:
+    """The tools of the entry that the key could meet and does not name in `against`, nor another key of its group among `rows`, those of
+    the entry and the tool, that speaks on the same networks (`when`): the two hold their other sides to different values."""
     def apart(b: dict) -> bool:
         everywhere = {*b.get("differs_when", ()), *b.get("undefined_when", ())}
         return bool(b.get("only_on")) or bool(b.get("expect")) and (
@@ -770,7 +771,8 @@ def left_out(r: dict, spec: dict) -> list[str]:
             or bool(r.get("when")) and set(r["when"]) <= set(b.get("undefined_when", ()))     # no value where the key speaks
     if "against" not in r or r["tool"] == triage.ANY:
         return []
-    return [o for o, b in spec["oracles"].items() if o not in r["against"] and o != r["tool"]
+    named = {o for x in (r, *rows) if x.get("group") == r.get("group") and x.get("when") == r.get("when") for o in x.get("against", ())}
+    return [o for o, b in spec["oracles"].items() if o not in named and o != r["tool"]
             and not triage.one_library(o, r["tool"]) and not apart(b or {})]
 
 
@@ -956,7 +958,7 @@ def main(argv=None) -> int:
     over = survey(limited(known), manifest, teeth, "beyond")
     bad += loose_problems(at_work, triage.table(LOOSE, LOOSE_COLS), pins.get("loose_keys"), {r["key"]: beyond(r) for r in over})
     bad += [f"{key_id(r)}: leaves out {o}, a tool of the entry: name it in `against`, its values judged by the cause"
-            for rs in known.values() for r in rs for o in left_out(r, manifest.get(r["entry"], {"oracles": {}}))]
+            for rs in known.values() for r in rs for o in left_out(r, manifest.get(r["entry"], {"oracles": {}}), rs)]
     bad += bare_problems(over, "beyond")
     bad += [f"{r['key']}: its cause no longer gives up on the recorded graph {g}: build --beyond" for r in over for g in r["stale"]]
     alike, tools = stood_in(known, teeth)
