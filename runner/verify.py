@@ -79,7 +79,8 @@ started, held in memory; a blob read from disk is checked against its digest.
 
 Classes reported beside the outcomes: match (value-checked: equal within tolerance at every
 index), match_summary (a sized row whose long reference is kept as a summary: equal in every number of it, and not held at
-every index; the detail and `reach` in rows.jsonl say how large an error of one value can pass), match_constant (a match on an entry whose every reference output is one constant, on every
+every index; the detail and `reach` in rows.jsonl say how large an error of one value can pass; several errors
+made to cancel in the sums pass with far larger ones), match_constant (a match on an entry whose every reference output is one constant, on every
 fixture and from every oracle, refs.constant_references: a candidate that returns the constant
 without computing anything matches it, so it is not value-checked), object_checked (an entry that
 declares an `object` check: the candidate answers with its object, the runner computes the entry's
@@ -3564,7 +3565,8 @@ def _row_items(verdict, plan, records, blobs, b):
 #                (match), or passes the runner's own check of it (object_checked: a valid answer with the property the entry
 #                states, not that a method ran; subspace_checked)
 #   summary      it agrees with every number that is kept of a long reference of the sized tier (match_summary), and these do
-#                not hold every index: the row says how large an error of one value can pass
+#                not hold every index: the row says how large an error of one value can pass, and that several made to cancel
+#                in the sums pass with far larger ones
 #   estimate     it lies within the sampling error of an estimate from random draws (within_sampling), and no value is
 #                held: `own_draws`, the candidate says its answer is one, beside an exact side; `tool_draws`, the
 #                reference is one, and another side of the cell is exact; `no_exact_side`, every side is one
@@ -4155,7 +4157,7 @@ def main(argv=None):
     nv = {c: n for c, n in summary["classes"].items() if c in NOT_VALUE_CHECKED or c == UNPINNED}
     print(f"value-checked {summary['classes'].get('match', 0)} rows (equal within tolerance at every index); "
           + (f"held by a summary {summary['classes'][BY_SUMMARY]} (equal in every number kept of a long reference, not at every index: "
-             "how large an error of one value can pass stands with each row); " if summary["classes"].get(BY_SUMMARY) else "") +
+             "how large an error of one value can pass stands with each row, and several made to cancel in the sums can be far larger); " if summary["classes"].get(BY_SUMMARY) else "") +
           f"object-checked {summary['classes'].get(OBJECT_CHECKED, 0)} (the candidate's object is a valid "
           f"answer with the property its entry states, whatever method made it); valid only {summary['classes'].get(VALID_ONLY, 0)}; undecided "
           f"{summary['classes'].get(UNDECIDED, 0)}; subspace-checked {summary['classes'].get(SUBSPACE_CHECKED, 0)} (a value that is not "

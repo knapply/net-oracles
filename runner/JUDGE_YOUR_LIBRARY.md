@@ -165,7 +165,9 @@ them has the class `match_summary` and is counted apart from `match`, because on
 hide in the sum of its block. Its `detail` says how large that error can be for your vector and that tolerance, if the
 values beside it are exact, and `reach` in `rows.jsonl` holds the numbers. At a tolerance of 1e-9 on 5,000 nodes with values
 of very different size, an error of 1e-8 in one such value passed 200 times of 200, one of 1e-7 126 times, one of 1e-6 3
-times, and one of 1e-5 never. A right library can fail such a sum by chance: at most 1 in 10,000 runs of 10,000 such rows.
+times, and one of 1e-5 never. All of this is said of one wrong value. The weights are public, and three or four errors in one block
+can be made to cancel in its sums: an answer made so passes with errors nearly as large as the values. The summary shows a mistake;
+it shows nothing against an answer built to pass it. A right library can fail such a sum by chance: at most 1 in 10,000 runs of 10,000 such rows.
 Where the reference is made of whole numbers its SHA-256 decides instead: every value is held to the tolerance, and the row
 is a `match`. The small networks are compared value by value.
 
@@ -197,7 +199,7 @@ Below the lines by measure stand `outcomes` and `classes`: every row under one w
 | class | the row |
 |---|---|
 | `match` | your value is the established one, within the tolerance |
-| `match_summary` | your value agrees with every number of the summary that is kept of a long reference; the row says how large an error of one value that can miss |
+| `match_summary` | your value agrees with every number of the summary that is kept of a long reference; the row says how large an error of one value that can miss (several made to cancel in the sums can be far larger) |
 | `mismatch.value`, `mismatch.shape` | your value is another, or has another length: the row fails |
 | `documented` | this source differs from the established value here, as the manifest says; your value was held to what the manifest says of it |
 | `undefined` | the measure, or this source, has no value here |
