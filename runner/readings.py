@@ -209,7 +209,8 @@ def told_kinds(failing, its, catalog):
     if not got:
         return ""
     words = " or ".join(" and ".join(KIND_WORDS[k] for k in p) for p in got)
-    return (f"{'The graph it fails on is' if len(failing) == 1 else f'All {len(failing)} graphs it fails on are'} {words}, and none of the "
+    many = "Both graphs" if len(failing) == 2 else f"All {len(failing)} graphs"
+    return (f"{'The graph it fails on is' if len(failing) == 1 else many + ' it fails on are'} {words}, and none of the "
             f"{len(agreed - set(failing))} on which it agrees is")
 
 

@@ -165,6 +165,20 @@ class Conventions(unittest.TestCase):
         self.assertEqual((code, s["classes"].get("own_unlisted", 0)), (1, 0))
         self.assertTrue(any("the reading its author declared for the measure does not hold here either" in x for x in lines))
 
+    def test_such_a_declaration_is_pinned_and_held_to_its_pin(self):
+        d = write(self.N_TIMES, self.ONCE % "n")
+        code, lines, s, _o = run(d, "--fixtures", "karate", "--pin")
+        self.assertEqual((code, set(s["classes"]), s["problems"]), (3, {"own_unlisted"}, []), lines[-3:])
+        with open(os.path.join(d, "expect", "pins.tsv")) as f:
+            pins = f.read()
+        self.assertEqual(pins.count("karate/pagerank/"), s["classes"]["own_unlisted"])
+        code, _lines, s, _o = run(d, "--fixtures", "karate")
+        self.assertEqual((code, set(s["classes"]), s["problems"]), (3, {"own_unlisted"}, []))
+        # the value moves, by a factor that the reading still holds within the tolerance or not: another one is wrong or has drifted
+        with open(os.path.join(d, "entries.toml"), "w") as f:
+            f.write(self.N_TIMES.replace('"n"', '"n*n"'))
+        self.assertEqual(run(d, "--fixtures", "karate")[0], 1)
+
     def test_a_right_value_stays_agreed_beside_such_a_declaration(self):
         d = write(self.N_TIMES.replace('times = "n"', "x = 1"), self.ONCE % "n")
         code, _lines, s, _o = run(d, *self.GRAPHS)
