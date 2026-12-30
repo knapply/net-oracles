@@ -1403,6 +1403,11 @@ class RoundOfSeed20270110222(unittest.TestCase):
         n, edges, _d = saved_case("cx_second_order_weighted--networkx--2a48fd4c")
         bare, more = (causes.derived(k, n, edges, False) for k in ("second_order_digits", "second_order_digits_loops_lost"))
         self.assertTrue(2.1e-4 < bare < more < 1.01 * bare < 0.2)
+        ring = lambda w: [(i, (i + 1) % 10, 1.0 if i % 2 else w) for i in range(10)] + [(0, 0, 1.0)]      # noqa: E731
+        self.assertGreater(causes.derived("second_order_digits_loops_lost", 10, ring(1e-11), False), 0)
+        bound = causes._digits_lost("second_order", "cx_second_order")(10, False, ring(1e-12))                   # a tenth of the value
+        self.assertGreater(bound, causes.MOST_LOST * causes._largest("second_order", 10, False, ring(1e-12)))
+        self.assertEqual(causes.derived("second_order_digits_loops_lost", 10, ring(1e-12), False), 0)
 
 
 class EigenvalueZero(unittest.TestCase):

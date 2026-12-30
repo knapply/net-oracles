@@ -484,7 +484,7 @@ fuzz/causes.py	reciprocals_in_one_sum()	056cff084864
 fuzz/causes.py	relabeling_tails()	59c15055db06
 fuzz/causes.py	relabeling_tails_of_ties()	b3bc5f12864e
 fuzz/causes.py	runs_of_the_division_on_a_forest()	2bd5b042e0e3
-fuzz/causes.py	second_order_digits_loops_lost()	fdf418c87e81
+fuzz/causes.py	second_order_digits_loops_lost()	0896962bb1a1
 fuzz/causes.py	second_vector_of_a_block()	9340a66cd93c
 fuzz/causes.py	second_vector_of_a_block_weighted()	940854d5be9d
 fuzz/causes.py	second_vector_without_a_cycle_weighted()	7ff7cb7691c9
@@ -1115,7 +1115,7 @@ harness/oracles/descriptive_definition_oracle.py	the file	6e0ca15f37a3
 harness/oracles/descriptive_more_definition_oracle.py	the file	e263ecc1a039
 harness/oracles/descriptive_more_networkx_oracle.py	the file	4eace8b26633
 harness/oracles/descriptive_networkx_oracle.py	the file	cb02d57671cc
-harness/oracles/distance_measures_definition_oracle.py	the file	fb8872b7adea
+harness/oracles/distance_measures_definition_oracle.py	the file	6b62c4be8858
 harness/oracles/distance_measures_networkx_oracle.py	the file	bfd233a1333a
 harness/oracles/eigenvectors_definition_oracle.py	the file	7da5b41a2582
 harness/oracles/eigenvectors_networkx_oracle.py	the file	ca3d572d011a

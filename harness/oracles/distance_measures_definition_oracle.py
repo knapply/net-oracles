@@ -136,8 +136,7 @@ def compute(spec, fx):
     if fn == "dm_local_efficiency":
         return local_efficiency(fx, e)
     arcs = arcs_of(fx, e)
-    key = (fx.name, e.get("mode", "out"), bool(e.get("weighted")),
-           e.get("weights_as", "distance"))
+    key = n, tuple(arcs)
     if key not in _CACHE:
         _CACHE[key] = distances(n, arcs)
     d = _CACHE[key]

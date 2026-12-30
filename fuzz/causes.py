@@ -6539,7 +6539,8 @@ def communicability_leak(n: int, directed: bool, edges) -> float:
 
 def second_order_digits_loops_lost(n: int, directed: bool, edges) -> float:
     """second_order_digits for NetworkX's walk on a network with loops, whose nodes carry the weight m_i = d_max less the
-    loop that is replaced: the column sums that bound the solve grow by the largest m_i / m_j, and the error with them."""
+    loop that is replaced: the column sums that bound the solve grow by the largest m_i / m_j, and the error with them. 0, nothing
+    excused, where that is more than MOST_LOST of the largest value."""
     strength, loop = [0.0] * n, [0.0] * n
     for u, v, w in edges:
         strength[u] += w
@@ -6551,7 +6552,8 @@ def second_order_digits_loops_lost(n: int, directed: bool, edges) -> float:
     m = [top - (x if s < top else 0.0) for x, s in zip(loop, strength)]
     if not m or min(m) <= 0:
         return 0.0
-    return _digits_lost("second_order", "cx_second_order")(n, directed, edges) * max(m) / min(m)
+    lost = _digits_lost("second_order", "cx_second_order")(n, directed, edges) * max(m) / min(m)
+    return lost if lost <= MOST_LOST * _largest("second_order", n, directed, edges) else 0.0
 
 
 @per_graph
