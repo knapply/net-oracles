@@ -35,8 +35,8 @@ class Rounded(float):
 
 
 def _off(terms) -> float:
-    """How far a sum of the terms in doubles, in any order, may lie from the exact one (Higham 2002, section 4.2): 0 where every partial
-    sum is a double."""
+    """How far a sum of the terms in doubles, in any order, may lie from the exact one: a term goes through fewer additions than there
+    are terms, each of which rounds by at most 2^-53 of it. 0 where every partial sum is a double."""
     top = max((x.as_integer_ratio()[1] for x in terms), default=1)
     size = math.fsum(map(abs, terms))
     return 0.0 if size * top <= 2 ** 53 else len(terms) * 2.0 ** -53 * size * 1.001

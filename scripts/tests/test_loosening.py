@@ -331,7 +331,6 @@ class Ledger(unittest.TestCase):
         self.assertEqual([(g["from"], g["items"]) for g in got], [("item", [self.ITEM]), ("commit", ["c: z"]), ("beside", ["b: y"])])
 
     def test_what_is_gone_has_no_reason_beside_it(self):
-        WHY = "The bound is the one that the stopping rule of the tool leaves, as its documentation says of it."
         old = ENTRY.replace("reason: because", "reason: a text of the base that is old")
         new = old.replace("base that is old", "tree that is new").replace('    b:\n      call: "g()"\n', "")
         self.assertEqual(between("harness/manifest/core.yaml", old, new), {"entry e: - b": ("entry e", "")})

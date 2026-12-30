@@ -556,7 +556,7 @@ def _negative_somewhere(g: Network) -> bool:
 
 
 def constraints_of_0(g: Network, shares: bool) -> bool:
-    """Whether some node of two contacts or more has the constraint 0 by each of them (Burt 1992): its tie values add up to 0 and it has no
+    """Whether some node of two contacts or more has the constraint 0 by each of them: its tie values add up to 0 and it has no
     shares of them, or, with `shares`, they do not, and at each contact the shares p_ij and p_iq p_qj add up to 0."""
     cells: list[dict] = [defaultdict(Fraction) for _ in range(g.n)]
     for a, b, w in g.ties:
