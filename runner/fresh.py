@@ -163,6 +163,16 @@ def moved_squares(rng, directed):
     return _moved(rng, 4)
 
 
+def settled(rng, directed):
+    """Nodes added one after another, each joined to all before it or to none, the last to all: no other network has its
+    degrees, so no two edges can change their ends, and it is no star and not complete."""
+    n = rng.randint(6, 9)
+    joined = [True, False] + [rng.random() < 0.5 for _ in range(n - 5)]
+    rng.shuffle(joined)
+    name = _numbered(rng, n)
+    return n, [(name[a], name[b]) for b, all_before in enumerate([False, True, *joined, True]) if all_before for a in range(b)]
+
+
 # (name, directed, how it is drawn, the entries asked on it)
 PARTING = (("cycles_und", False, cycles, AUTOMORPHISMS),
            ("cycles_dir", True, cycles, AUTOMORPHISMS),
@@ -171,6 +181,7 @@ PARTING = (("cycles_und", False, cycles, AUTOMORPHISMS),
            ("looped_und", False, looped, AUTOMORPHISMS),
            ("looped_dir", True, looped, AUTOMORPHISMS),
            ("tour_und", False, tour, ("gb_is_eulerian",)),
+           ("settled_und", False, settled, ("swap_double",)),
            ("ring_und", False, ring, ("blockmodel_least_regular",)),
            ("matched_dir", True, matched, ("matching_check_candidate",)),
            ("moved_triangles", False, moved_triangles, PAIRS[::2] + COULD_BE),
@@ -181,7 +192,7 @@ PARTING = (("cycles_und", False, cycles, AUTOMORPHISMS),
 MARKS = {"cycles_und": {"disconnected"}, "cycles_dir": {"disconnected", "not_strongly_connected"},
          "few_cycles_und": {"disconnected"}, "few_cycles_dir": {"disconnected", "not_strongly_connected"},
          "looped_und": {"disconnected", "loops"}, "looped_dir": {"disconnected", "loops", "not_strongly_connected"},
-         "tour_und": set(), "ring_und": set(), "matched_dir": {"not_strongly_connected"},
+         "tour_und": set(), "settled_und": set(), "ring_und": set(), "matched_dir": {"not_strongly_connected"},
          "moved_triangles": {"disconnected"}, "moved_squares": {"disconnected", "isolates"}}
 
 

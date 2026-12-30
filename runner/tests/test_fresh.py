@@ -149,6 +149,7 @@ CHEAP = '''
 import csv, sys
 sys.path[:0] = [{harness!r}, {oracles!r}]
 import automorphisms_definition_oracle as auts
+from runner import cells
 from runner.adapters.host import Unsupported
 NAME, FAULT = "cheap", {fault!r}
 def hello():
@@ -174,6 +175,13 @@ def measure(entry, settings, graph):
                     todo.append(w)
         whole = len(seen) == n                  # with in = out everywhere, a node that reaches all is reached by all
         return float(n == 1 or even and whole and (directed or FAULT != "never"))
+    if key == "swap_double":
+        ties = {{tuple(sorted(e)) for e in pairs}}
+        two = {{e for e in ties if e[0] != e[1]}}
+        def free(a, b):
+            return a != b and tuple(sorted((a, b))) not in ties
+        some = any(free(a, c) and free(b, d) or free(a, d) and free(b, c) for a, b in ties for c, d in two if (a, b) != (c, d))
+        return [(1, 1, len(ties))] if some or FAULT == "no look" else [cells.NA]
     if key.startswith("could_be"):
         def rows(es):
             near = [{{x for e in es for x in e if v in e and x != v}} for v in range(n)]
@@ -198,7 +206,7 @@ class Parting(unittest.TestCase):
     """The planted faults: methods that are right on every network of the corpus for the entry (or on nearly every one: could_be_iso),
     and wrong."""
     CORPUS = {"kite", "two_triangles_isolate", "star8", "path10", "complete5_dir", "cycle7_dir", "multi_loops_dir", "multi_loops_und"}
-    ASKED = {"automorphism_orbits", "canonical_pairs", "gb_is_eulerian", "could_be_iso_dt_perturbed"}
+    ASKED = {"automorphism_orbits", "canonical_pairs", "gb_is_eulerian", "could_be_iso_dt_perturbed", "swap_double"}
 
     def run_it(self, fault, entries, corpus=CORPUS):
         """The outcome of the corpus rows and the entries that fail on the networks of the run."""
@@ -229,10 +237,12 @@ class Parting(unittest.TestCase):
                                                             ("moved_triangles", "canonical_pairs"), ("moved_squares", "canonical_pairs")}),
                 ("no loops", auto, {("looped_und", "automorphism_orbits"), ("looped_dir", "automorphism_orbits")}),
                 ("never", {"gb_is_eulerian"}, {("tour_und", "gb_is_eulerian")}),
+                ("no look", {"swap_double"}, {("settled_und", "swap_double")}),
                 ("zero", {"could_be_iso_dt_perturbed"}, {("moved_squares", "could_be_iso_dt_perturbed")}),
                 ("degrees", {"could_be_iso_dt_perturbed"}, {("moved_triangles", "could_be_iso_dt_perturbed")})):
             with self.subTest(fault):
-                known = {"star8", "two_triangles_isolate"} if entries == {"could_be_iso_dt_perturbed"} else self.CORPUS
+                known = {"star8", "two_triangles_isolate"} if entries == {"could_be_iso_dt_perturbed"} else (
+                    self.CORPUS - {"star8"} if entries == {"swap_double"} else self.CORPUS)
                 self.assertEqual(self.run_it(fault, entries, known)[0], want)
 
     def test_what_is_drawn(self):
@@ -243,6 +253,8 @@ class Parting(unittest.TestCase):
                 self.assertEqual(set(net["tags"]) & verify.PLAIN_NOT, fresh.MARKS[name], name)
                 self.assertEqual(len(set(net["edges"])), len(net["edges"]))
                 self.assertTrue(all(0 <= v < net["n"] for e in net["edges"] for v in e))
+                if name == "settled_und":
+                    self.assertFalse(len(net["edges"]) in (net["n"] - 1, net["n"] * (net["n"] - 1) // 2))
 
     def test_a_declared_convention_is_not_asked(self):
         def asked(cls, decl, tags):
