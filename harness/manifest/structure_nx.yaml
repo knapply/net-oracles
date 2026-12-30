@@ -83,11 +83,16 @@ st_kl:
 st_tournament:
   non_numbers: [NA]
   params: {fn: st_tournament}
-  applies_to: any
+  applies_to: directed
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "[exactly one arc per pair and no loops, every node reaching every other]"
+      note: >-
+        Asked on directed networks only. An undirected network has no arcs: read as arcs both ways it is a
+        tournament only with fewer than two nodes, and read as one arc for each tie as the list writes it, which
+        both scripts did, the answer follows the order in which the two ends of a tie stand in the file
+        (complete6 came out a tournament), which is no property of the network.
     networkx:
       call: "[nx.tournament.is_tournament(G), nx.tournament.is_strongly_connected(G) if nx.tournament.is_tournament(G) else NA] on the simple DiGraph"
 
