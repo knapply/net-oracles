@@ -13,14 +13,14 @@
  "pin": {
   "uncorroborated_entries": 85,
   "no_reference_entries": 32,
-  "uncorroborated_rows": 6417,
+  "uncorroborated_rows": 6567,
   "unexplained_entries": 0,
   "constant_entries": 103,
   "limit_entries": 10,
   "trivial_entries": 9
  },
  "raise": {
-  "rows": 2281,
+  "rows": 2355,
   "entries": 3,
   "scope": [
    "cut_node_multi",
