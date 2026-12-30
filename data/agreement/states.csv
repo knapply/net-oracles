@@ -579,7 +579,7 @@ k_truss,graphtool,checked-agrees,88,0,0,0,0,0,0,0,0,76,0,0,0,0,0,0,0,0,0,0
 k_truss,networkx,checked-agrees,88,0,0,0,0,0,0,0,0,76,0,0,0,0,0,0,0,0,0,0
 katz,centiserve,checked-agrees,23,0,0,0,0,0,0,0,0,0,0,0,0,18,0,0,0,0,0,0
 katz,graphblas,checked-defect,40,14,0,3,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
-katz,graphtool,checked-convention,184,6,0,8,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0
+katz,graphtool,checked-defect,184,6,0,8,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0
 katz,igraph,checked-agrees,82,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 katz,networkit,checked-defect,6,48,0,6,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
 katz,networkx,checked-agrees,106,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0

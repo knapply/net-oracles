@@ -1976,7 +1976,7 @@ k_truss,graphtool,checked-agrees,,88,0,
 k_truss,networkx,checked-agrees,k_truss,88,0,
 katz,centiserve,checked-agrees,katzcent,23,0,
 katz,graphblas,checked-defect,,40,14,
-katz,graphtool,checked-convention,katz,184,6,API listing
+katz,graphtool,checked-defect,katz,184,6,API listing
 katz,igraph,checked-agrees,alpha_centrality,82,0,
 katz,jgrapht,reported-in-docs,KatzCentrality,0,0,API listing
 katz,networkit,checked-defect,KatzCentrality; KatzIndex,6,48,API listing
