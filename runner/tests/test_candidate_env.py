@@ -25,6 +25,11 @@ class Variables(unittest.TestCase):
                     written(d, {"MY_OWN": "1", name: "1"})
             self.assertEqual(written(d, {"MY_OWN": "1"}).tool()["env"], {"MY_OWN": "1"})
 
+    def test_the_locale_is_the_candidate_s_own(self):
+        """Every candidate that harness/unit.py writes for a tool in R names a UTF-8 locale."""
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(written(d, {"LC_ALL": "C.UTF-8"}).tool()["env"], {"LC_ALL": "C.UTF-8"})
+
     def test_the_proxy_runs_without_them_and_its_child_with_them(self):
         """PYTHONHOME would move the interpreter of the proxy itself, so a proxy that got it would not start."""
         with tempfile.TemporaryDirectory() as d:

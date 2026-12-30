@@ -12,9 +12,10 @@
 # (degrees kept, no self-loop or parallel edge added, connected where required,
 # the number of edges), which the NetworkX oracle checks on its own rewired graph and the
 # definition oracle states; where both fail (too few nodes or edges, a
-# disconnected input, no possible swap) all write NA. Means over random graphs (sigma,
-# omega, the normalized rich club) are compared with a tolerance a few
-# times the spread of NetworkX's estimates across seeds. Every oracle reads
+# disconnected input, no possible swap) all write NA. Means over random graphs: sigma and
+# the normalized rich club have, for each value, the room that the draws of two right
+# answers leave (runner/drawn.py, measured in runner/catalog/draw_spread.tsv); omega has
+# a tolerance derived from the spread of NetworkX's draws (its note). Every oracle reads
 # the fixture as a simple Graph or DiGraph.
 
 swap_double:
@@ -22,6 +23,13 @@ swap_double:
   params: {fn: swap_contract, procedure: double}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  note: >-
+    What a pass shows: that the program knows where a swap exists and breaks no degree, loop or tie. A program that finds
+    out whether a swap exists and then hands the network back unchanged passes every network, and no check of the
+    network returned could refuse it: ten swaps can end at the network they began with (a swap and its reversal, five times),
+    so the unchanged network is one of the right results, only an unlikely one where there are many swaps. One swap
+    cannot: its result differs from the network wherever a swap exists. That is another question (the network after
+    one swap, handed over and checked by the runner), with reference values of its own, and it is not asked here.
   oracles:
     definition:
       call: "the contract: degrees kept, no self-loop that G lacks (a loop of G may stay), as many edges, which a parallel edge would lower (rewiring_definition_oracle.py); NA where no swap exists"
@@ -53,6 +61,13 @@ swap_connected:
   params: {fn: swap_contract, procedure: connected}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  note: >-
+    What a pass shows: that the program knows where a swap exists and breaks no degree, loop or tie. A program that finds
+    out whether a swap exists and then hands the network back unchanged passes every network, and no check of the
+    network returned could refuse it: twenty swaps can end at the network they began with (a swap and its reversal, ten times),
+    so the unchanged network is one of the right results, only an unlikely one where there are many swaps. One swap
+    cannot: its result differs from the network wherever a swap exists. That is another question (the network after
+    one swap, handed over and checked by the runner), with reference values of its own, and it is not asked here.
   oracles:
     definition:
       call: "the contract of NetworkX's connected swap: degrees kept, connected, as many edges; NA on fewer than four nodes or a disconnected input, the conditions under which the procedure refuses"
@@ -71,6 +86,13 @@ swap_directed:
   params: {fn: swap_contract, procedure: directed}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
+  note: >-
+    What a pass shows: that the program knows where a swap exists and breaks no degree, loop or arc. A program that finds
+    out whether a swap exists and then hands the network back unchanged passes every network. Two swaps can end at
+    the network they began with (a swap and its reversal); whether five can hangs on the network, and where they can
+    the unchanged network is one of the right results. One swap cannot end there: its result differs from the network
+    wherever a swap exists. That is another question (the network after one swap, handed over and checked by the
+    runner), with reference values of its own, and it is not asked here.
   oracles:
     definition:
       call: "the contract of the three-arc swap a -> b -> c -> d to a -> c -> b -> d (Erdos, Miklos and Toroczkai 2010): in- and out-degrees kept, no self-loop that G lacks, as many arcs; NA where no such swap exists (every path of three arcs tried)"
@@ -101,6 +123,15 @@ reference_random:
   params: {fn: swap_contract, procedure: random}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  note: >-
+    What the entry sees is the contract of a result, never the result: the network handed back unchanged gives 1, 1
+    and m on every network, and so passes. It shows that a procedure breaks no degree, cuts nothing and loses no
+    tie, and nothing about randomness. Whether the networks are random is seen where they are used:
+    with the network itself in place of every drawn one, rich_club_normalized is 1 at every k and fails on all 8
+    networks where a draw changes a value, and small_world_sigma is 1 where the tools give 1.07 to 4.1 and fails
+    on all 6 networks where a draw changes it: on florentine, where 10 rounds leave two right answers
+    0.29 apart around 1.25, because the answer 1 itself is refused there (runner/tests/test_drawn.py, the method `unrewired`). No network of the catalogue has four nodes or more and
+    fewer than two ties, so the second condition of "no result" is asked by none.
   oracles:
     definition:
       call: "the contract of the reference procedure: degrees kept, connected if the input is, as many edges; NA on fewer than four nodes or fewer than two edges, the conditions under which the procedure refuses"
@@ -116,6 +147,15 @@ reference_lattice:
   params: {fn: swap_contract, procedure: lattice}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  note: >-
+    What the entry sees is the contract of a result, never the result: the network handed back unchanged gives 1, 1
+    and m on every network, and so passes. It shows that a procedure breaks no degree, cuts nothing and loses no
+    tie, and nothing about randomness. Nothing here asks whether the ties came nearer to the diagonal: small_world_omega does, through the clustering of the lattices. Whether the networks are random is seen where they are used:
+    with the network itself in place of every drawn one, rich_club_normalized is 1 at every k and fails on all 8
+    networks where a draw changes a value, and small_world_sigma is 1 where the tools give 1.07 to 4.1 and fails
+    on all 6 networks where a draw changes it: on florentine, where 10 rounds leave two right answers
+    0.29 apart around 1.25, because the answer 1 itself is refused there (runner/tests/test_drawn.py, the method `unrewired`). No network of the catalogue has four nodes or more and
+    fewer than two ties, so the second condition of "no result" is asked by none.
   oracles:
     definition:
       call: "the contract of the reference procedure: degrees kept, connected if the input is, as many edges; NA on fewer than four nodes or fewer than two edges, the conditions under which the procedure refuses"
@@ -130,13 +170,26 @@ small_world_sigma:
   non_numbers: [nan]
   params: {fn: small_world, coefficient: sigma, niter: 20, nrand: 20, seeds: 10}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.15}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-12}
+  note: >-
+    The answer is a mean of 10 rounds, each against 20 drawn networks, and two right answers differ by their draws:
+    at one standard deviation of the difference by 0.25 on real_small_activsg200 (one round there has a standard
+    deviation of 0.56 at a mean of 3.8), by 0.06 on florentine and by 0.011 on karate. So the tolerance above is
+    that of an exact value and is used where nothing is drawn (complete6, where no swap exists, and the networks
+    without a triangle), and every other value has the room of its own draws: 5 standard deviations of the
+    difference of two such means, from the spread of one round measured on 4,000 rounds a network
+    (runner/drawn.py, runner/catalog/draw_spread.tsv): 1.26 on real_small_activsg200, 0.29 on florentine, 0.06 on
+    karate. The flat 0.15 that stood here failed a right answer beside NetworkX's committed draws in 79 runs of 100
+    on real_small_activsg200 and in 2 of 100 on florentine, and let an answer 13 standard deviations off pass on
+    karate. A room of a third of the value says little: more rounds in the entry would narrow it (160, as
+    small_world_omega has, by four), which takes new reference values.
   oracles:
     networkx:
       call: "mean of nx.sigma(G, niter = 20, nrand = 20, seed = s) over s = 0..9"
       note: >-
-        A mean over 200 random graphs is itself a draw: on florentine it moves by 0.05 (one standard deviation, 12 repetitions
-        with python-igraph), so two right means can lie 0.15 apart and the tolerance cannot be smaller. What it does not see:
+        A mean over 200 random graphs is itself a draw: on florentine it moves by 0.04 (one standard deviation, 4,000 rounds
+        with python-igraph), so two right means lie up to 0.29 apart and each network has the room of its own draws (the note
+        of the entry). What it does not see:
         one swap for each edge in place of twenty lies within it on the networks of at most 34 nodes (two for each edge give the same
         mean as twenty). The clustering averaged over the nodes in place of the transitivity is told on karate and
         cut_node_multi alone.
@@ -226,7 +279,17 @@ rich_club:
 rich_club_normalized:
   params: {fn: rich_club, normalized: true, q: 20, n_samples: 200}
   applies_to: undirected
-  tolerance: {rel: 0.1, abs: 0.02}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-12}
+  note: >-
+    The answer at k is phi(k) over its mean on 200 drawn networks, and two right answers differ by their draws: at
+    k = 6 on real_small_activsg200, a count of ties among 6 nodes, by 0.03 at one standard deviation of the
+    difference, at k = 1 by 0.001. So the tolerance above is that of an exact value and is used where nothing is
+    drawn (phi(k) of every network with these degrees is one number, or phi(k) is 0), and every other value has the
+    room of its own draws: 5 standard deviations of the difference of two means of 200, taken of 1 / value, which
+    is the mean itself, from the spread of one draw measured on 20,000 rewired networks a network
+    (runner/drawn.py, runner/catalog/draw_spread.tsv). The flat rel 0.1 with abs 0.02 that stood here failed a
+    right answer against python-igraph's committed draw at that k = 6 in 8 runs of 100, and let pass an answer
+    100 standard deviations off at k = 1.
   oracles:
     networkx:
       size_limit: {nodes: 500}
@@ -251,12 +314,15 @@ rich_club_normalized:
       call: "phi(k) over its mean on 200 copies rewired by Graph.rewire(n = 20 m, mode = 'simple'), random.seed(7) (pyigraph_oracle.py)"
       size_limit: {nodes: 500}
       size_reason: "as for NetworkX: a sample mean over 200 rewired graphs, compared on the small networks"
+      undefined_when: [loops]
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
                      real_weights_und, single_node, southern_women, star8, twomode_random,
                      twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
         The small networks only, as for NetworkX; single_node has no pair of nodes, where igraph
-        returns no coefficient.
+        returns no coefficient. A network with a loop has no answer (the coefficient is defined on simple
+        graphs, as rich_club says, and NetworkX refuses): our script would drop the loop and answer for
+        another network, the one without it, so it gives nothing there (cut_node_multi; multi_loops_und).
       note: >-
         complete6 has no degree-preserving swap: igraph's rewire returns the graph unchanged, the
         only graph with its degrees, and the ratio is 1 at each of the five degrees. NetworkX

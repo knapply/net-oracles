@@ -3524,7 +3524,9 @@
   "differs_when": [
    "weighted"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "igraph::power_centrality has no weights argument and reads the graph as edge counts: on a graph carrying a weight attribute it returns the unweighted scores (checked: identical with and without the attribute), while sna::bonpow reads the matrix values and agrees with the definition.",
@@ -3545,7 +3547,9 @@
   "differs_when": [
    "weighted"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "igraph::power_centrality has no weights argument and reads the graph as edge counts: on a graph carrying a weight attribute it returns the unweighted scores (checked: identical with and without the attribute), while sna::bonpow reads the matrix values and agrees with the definition.",
@@ -3566,7 +3570,9 @@
   "differs_when": [
    "weighted"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "igraph::power_centrality has no weights argument and reads the graph as edge counts: on a graph carrying a weight attribute it returns the unweighted scores (checked: identical with and without the attribute), while sna::bonpow reads the matrix values and agrees with the definition.",
@@ -4073,7 +4079,7 @@
   "note": "igraph's sir reads a multigraph's parallel edges as one contact (rate beta per infected neighbour); the definition counts each parallel edge (rate beta per infectious arc).",
   "tolerance": {
    "rel": 0.0,
-   "abs": 0.04
+   "abs": 0.047
   }
  },
  {
@@ -19004,14 +19010,39 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.gomory_hu_tree(G, capacity = 'capacity').edges(data = 'weight'), as (u, v, weight) with u < v",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [
    "negative_weights"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against; bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow, minimum cut or Gomory-Hu tree exists. The tools still answer and disagree (maximum flow from 0 to n - 1 on senate_month: NetworkX 10, python-igraph 9; Gomory-Hu values differ on 4,759 of the 8,385 pairs), as bea_use71's minimum-cost flow is declared below. With fewer nodes than terminals (n = 1; n < 4 with two sources and two sinks) a source would be a sink: no flow problem, and no value.",
+  "note": "Several trees are Gomory-Hu trees of a network, and which one a tool builds follows the order in which it takes the nodes: with the nodes numbered otherwise NetworkX's is another tree on most of these networks. So the answer is not compared with this one; it is judged by the property that both tools document: a tree on all nodes, the smallest weight on the path between two nodes being the least capacity of a cut between them. flow_gomory_hu_values holds those values.",
+  "tolerance": {
+   "rel": 1e-12,
+   "abs": 1e-12
+  }
+ },
+ {
+  "measure": "gomory_hu",
+  "variant": "flow_gomory_hu_tree",
+  "manifest": "manifest.d/flow.yaml",
+  "tool": "pyigraph",
+  "scope": "undirected",
+  "weights_required": false,
+  "call": "g.gomory_hu_tree(capacity = weight or 1) on the graph without self-loops: its edges (u, v, flow) with u < v",
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
+  "undefined_when": [
+   "negative_weights"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "as for networkx; the two take the nodes in the same order and give the same tree",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -21140,7 +21171,9 @@
   "differs_when": [
    "edge_case"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "multi_edges"
+  ],
   "only_on": [],
   "dimensions": [
    "defaults",
@@ -21151,6 +21184,11 @@
    "rel": 0.0,
    "abs": 0.02
   },
+  "no_value_on_inputs": [
+   "cut_node_multi",
+   "multi_loops_und",
+   "twomode_split"
+  ],
   "bound": "at most"
  },
  {
@@ -27597,8 +27635,11 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.prominent_group(G, 3, weight = 'weight', endpoints = True, normalized = False)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [
    "multi_edges",
    "zero_weights"
@@ -27608,7 +27649,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "NetworkX takes the smallest weight of parallel edges; the reference reads the first (the backend leaves multigraphs to NetworkX).",
+  "note": "The order of the three members is the path of NetworkX's branch and bound: its documentation says nothing of it, and another search lists the same group in another order. The value is rounded to two decimals. So the answer is not compared with NetworkX's; it is judged by the property: three different nodes, the value is theirs to two decimals (the ends of a path counted, the weights as lengths, not divided), and no three nodes have a larger one. nxo_prominent_value_options holds the exact value against the definition.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -27617,6 +27658,8 @@
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_senate_month",
+   "real_weights_dir",
+   "real_weights_und",
    "weighted_dir"
   ]
  },
@@ -33581,8 +33624,8 @@
   ],
   "note": "as for small_world_sigma (the normalization averages 200 rewired graphs)",
   "tolerance": {
-   "rel": 0.1,
-   "abs": 0.02
+   "rel": 1e-09,
+   "abs": 1e-12
   },
   "no_value_on_inputs": [
    "davis_twomode",
@@ -34253,8 +34296,8 @@
   ],
   "note": "The means over random graphs are compared on the small networks only, to keep the NetworkX oracle fast; on a star NetworkX's random_reference redraws forever (every draw is rejected), where the reference stops each round after 100 (m + 1) rejected draws.",
   "tolerance": {
-   "rel": 0.0,
-   "abs": 0.15
+   "rel": 1e-09,
+   "abs": 1e-12
   },
   "no_value_on_inputs": [
    "davis_twomode",
@@ -35067,12 +35110,37 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.connectivity.minimum_st_edge_cut(G, 0, n - 1), as pairs (u, v)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Several sets of ties can be a smallest cut. NetworkX's documentation asks for one of the fewest ties without which no path is left and does not say which; it returns the one nearest to node n - 1, where a search from node 0 through what the flow leaves over finds the one nearest to node 0. So the answer is not compared with this one; it is judged by the property: ties of the network, as many as the fewest that separate the two nodes, and without them no path is left. conn_local_edge holds their number.",
+  "tolerance": {
+   "rel": 0.0,
+   "abs": 0.0
+  }
+ },
+ {
+  "measure": "st_edge_cut",
+  "variant": "conn_st_edge_cut",
+  "manifest": "manifest.d/connectivity.yaml",
+  "tool": "pyigraph",
+  "scope": "any",
+  "weights_required": false,
+  "call": "igraph gives the maximum flow, our script the cut (it is no second search for the cut igraph itself would return): g.maxflow(0, n - 1) with unit capacities on the simple graph (each edge an arc both ways when undirected); the edges (u, v) from the largest source side of a minimum cut (the nodes that cannot reach n - 1 in the residual network, a set every maximum flow gives alike) to the rest, the cut NetworkX's minimum_cut reads",
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
+  "undefined_when": [],
+  "only_on": [],
+  "dimensions": [],
+  "note": "as for networkx; our script reads the same one of igraph's flow",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0

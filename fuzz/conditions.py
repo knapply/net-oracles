@@ -417,6 +417,96 @@ def cliques_have_members(g: Network, least=120_000_000) -> bool:
     return found is not None and found[1] >= least
 
 
+def clique_and_independent_set(g: Network, least=327) -> bool:
+    """Whether a set of nodes all tied and a set of nodes without a tie among them, found here one node at a time, have `least`
+    nodes together, in the simple network without directions. A search that sets one node apart and goes on among its neighbours or
+    among the others, one call inside the other, has gone as deep as the two sets it has built; the sets share one node at most."""
+    if g.n < least:
+        return False
+    nbrs = [set() for _ in range(g.n)]
+    for a, b, _w in g.ties:
+        nbrs[a].add(b)
+        nbrs[b].add(a)
+    degree, left, apart = [len(x) for x in nbrs], [True] * g.n, 0
+    heap = [(d, v) for v, d in enumerate(degree)]
+    heapq.heapify(heap)
+    while heap:                                 # the node of fewest ties among those left, then without it and its neighbours
+        d, v = heapq.heappop(heap)
+        if not left[v] or d != degree[v]:
+            continue
+        apart += 1
+        for u in (v, *nbrs[v]):
+            if left[u]:
+                left[u] = False
+                for w in nbrs[u]:
+                    if left[w]:
+                        degree[w] -= 1
+                        heapq.heappush(heap, (degree[w], w))
+    first = max(range(g.n), key=lambda v: len(nbrs[v]))
+    tied, among = 1, set(nbrs[first])
+    while among:                                # the node of most ties among those tied to all so far
+        v = max(among, key=lambda x: (len(nbrs[x] & among), -x))
+        tied, among = tied + 1, among & nbrs[v]
+    return apart + tied - 1 >= least
+
+
+def typed_event_numbers(g: Network, least=60_000_000) -> bool:
+    """Whether the events drawn from the edges (harness/oracles/r_rem.R: one, two or three of each edge that is no loop, by its place),
+    times the ordered pairs of nodes, times the two types of event, are `least` numbers: what a statistic stated once per type holds."""
+    events = sum(1 + (7 * e + 3) % 3 for e, (a, b) in enumerate(g.edges) if a != b)
+    return events * g.n * (g.n - 1) * 2 >= least
+
+
+def leading_parts_in_a_row(g: Network, most=400) -> bool:
+    """Whether two strongly connected parts of a digraph of at most `most` nodes have its largest eigenvalue, above 0, and one of
+    them reaches the other: the matrix of the numbers of arcs, a loop once, has a block of size two or more there, and a power
+    iteration x <- x + A^T x nears the vector as 1 over the number of steps, by 1 over its square from step to step. The eigenvalues
+    of the parts are worked out in doubles and held equal within 1e-9 of the largest."""
+    if not g.directed or not 1 < g.n <= most:
+        return False
+    import numpy as np
+    a = np.zeros((g.n, g.n))
+    for s, t in g.edges:
+        a[s, t] += 1
+    out, into = [np.flatnonzero(row) for row in a], [np.flatnonzero(col) for col in a.T]
+    done, order = [False] * g.n, []
+    for s in range(g.n):                    # the nodes in the order in which a search in depth leaves them
+        work = [] if done[s] else [(s, iter(out[s]))]
+        done[s] = True
+        while work:
+            v, rest = work[-1]
+            w = next((int(x) for x in rest if not done[x]), None)
+            if w is None:
+                order.append(work.pop()[0])
+            else:
+                done[w] = True
+                work.append((w, iter(out[w])))
+    part = [-1] * g.n
+    parts: list[list[int]] = []
+    for s in reversed(order):               # against the arcs from the last one left: one part at a time, a part before those it reaches
+        if part[s] < 0:
+            part[s], todo = len(parts), [s]
+            for v in todo:
+                for w in into[v]:
+                    if part[w] < 0:
+                        part[w] = len(parts)
+                        todo.append(int(w))
+            parts.append(todo)
+    top = [max((float(z.real) for z in np.linalg.eigvals(a[np.ix_(p, p)]) if abs(z.imag) <= 1e-9), default=0.0) for p in parts]
+    best = max(top)
+    if best <= 1e-9:
+        return False
+    lead = [abs(x - best) <= 1e-9 * best for x in top]
+    after = [False] * len(parts)            # whether a leading part is reached from the part
+    for i in reversed(range(len(parts))):
+        for v in parts[i]:
+            for w in out[v]:
+                j = part[w]
+                if j != i and (lead[j] or after[j]):
+                    after[i] = True
+    return any(lead[i] and after[i] for i in range(len(parts)))
+
+
 def strong_part_of(g: Network, arcs=600) -> bool:
     """Whether the nodes of some strongly connected part of a digraph have `arcs` arcs among them, parallel ones once and loops left out."""
     out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
@@ -508,6 +598,9 @@ CONDITIONS = {
     "walk_gets_stuck": lambda g: g.weighted and walk_gets_stuck(g),
     "flat_profile": flat_profile,
     "cliques_of_120_million_members": cliques_have_members,
+    "clique_and_independent_set_of_327": clique_and_independent_set,
+    "typed_event_numbers_of_60_million": typed_event_numbers,
+    "leading_parts_in_a_row": leading_parts_in_a_row,
     "isolates_change_parity": isolates_change_parity,
     "strong_part_of_600_arcs": strong_part_of,
 }
@@ -549,8 +642,8 @@ SAID = [(re.compile(p), so) for p, so in (
     (r"^(?:the network has )?no (?:nodes\b|node(?=$|:))", lambda g, m: g.n == 0),
     (r"^one node\b", lambda g, m: g.n == 1),
     (r"^fewer than (two|three) nodes(?=$|:| have)", lambda g, m: g.n < {"two": 2, "three": 3}[m[1]]),
-    (r"^more than (\d+) nodes", lambda g, m: g.n > int(m[1])),
-    (r"^more than (\d+) edges", lambda g, m: len(g.edges) > int(m[1])),
+    (r"^more than (\d+) nodes(?=$|[:,;])", lambda g, m: g.n > int(m[1])),      # not "nodes between the pairs": a count of the work
+    (r"^more than (\d+) edges(?=$|[:,;])", lambda g, m: len(g.edges) > int(m[1])),
     (r"^no edges: there is no neighbour to average over$",         # of a subset's entry: the even nodes, whichever end of an edge they are
      lambda g, m: not any(a % 2 == 0 or not g.directed and b % 2 == 0 for a, b in g.edges) or not any(b % 2 == 0 or not g.directed and a % 2 == 0 for a, b in g.edges)),
     (r"^(?:the graph has )?(?:no edges?\b(?!: there is no neighbour to average over$)|no ties?\b(?!,| or\b))", lambda g, m: not any(w for *_ab, w in g.ties)),

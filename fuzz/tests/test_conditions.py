@@ -1,4 +1,5 @@
 """fuzz/conditions.py: each condition that a line of silent.tsv or stops.tsv may name, on networks that meet it and that do not."""
+import random
 import sys
 import unittest
 from pathlib import Path
@@ -53,6 +54,26 @@ CASES = {
     # fifteen groups of three nodes, every two of different groups tied: 3^15 cliques of 15 nodes, and with fourteen 3^14 of 14
     "cliques_of_120_million_members": ([(45, [(a, b) for a in range(45) for b in range(a) if a // 3 != b // 3])],
                                        [(42, [(a, b) for a in range(42) for b in range(a) if a // 3 != b // 3]), (48, [(a, b) for a in range(48) for b in range(a)]), (0, [])]),
+    # a star of 327 nodes, 327 without a tie, 327 all tied, 900 with two ties in three left out; a star of 326, a ring of 400,
+    # a pair in two of 400 tied
+    "clique_and_independent_set_of_327": ([(327, [(0, v) for v in range(1, 327)]), (327, []), (327, [(a, b) for a in range(327) for b in range(a)], None, True),
+                                           (900, [(v, v + 1) for v in range(899) if v % 3 == 0], None, True)],
+                                          [(326, [(0, v) for v in range(1, 326)]), (400, [(v, (v + 1) % 400) for v in range(400)]),
+                                           (400, [(a, b) for a in range(400) for b in range(a) if random.Random(a * 400 + b).random() < 0.5]), (0, [])]),
+    # 92 nodes and 2,476 edges: 4,951 events, 8,372 pairs, two types (82.9 million); 66 nodes and 3,542 arcs (60.8 million); the same without
+    # types would be 41.5 million, as 92 nodes and 1,238 edges are with them; loops are no events
+    "typed_event_numbers_of_60_million": ([(92, [(a, b) for a in range(92) for b in range(a)][:2476]),
+                                           (66, [(a, b) for a in range(66) for b in range(66) if a != b][:3542], None, True)],
+                                          [(92, [(a, b) for a in range(92) for b in range(a)][:1238]), (92, [(0, 0)] * 9000), (0, [])]),
+    # two pairs tied both ways and an arc from one to the other (s014_mutual of seed 20261230400), two rings of three and an arc,
+    # three pairs in a row; the pairs without the arc, one part larger than the other, a path, a ring, the same without directions
+    "leading_parts_in_a_row": ([(5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4)], None, True),
+                                (6, [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (3, 0)], None, True),
+                                (6, [(0, 1), (1, 0), (2, 3), (3, 2), (4, 5), (5, 4), (2, 0), (4, 2)], None, True)],
+                               [(5, [(4, 0), (0, 4), (3, 1), (1, 3)], None, True),
+                                (5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4), (0, 2), (2, 0), (4, 2), (2, 4)], None, True),
+                                (3, PATH, None, True), (3, [*PATH, (2, 0)], None, True), (5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4)]),
+                                (5, [(4, 0), (0, 4), (0, 4), (3, 1), (1, 3), (3, 4)], None, True), (0, [], None, True)]),
     # all 600 arcs among 25 nodes; 552 among 24 and 552 among 24 others, joined one way; 1,225 arcs without a cycle; an undirected network
     "strong_part_of_600_arcs": ([(26, [(a, b) for a in range(25) for b in range(25) if a != b] + [(0, 25)], None, True)],
                                 [(48, [(a, b) for a in range(48) for b in range(48) if a != b and (a // 24 == b // 24 or a < b and a % 9 == 0)], None, True),
@@ -109,7 +130,13 @@ class Conditions(unittest.TestCase):
                                  ("declined: no edges", (4, [(3, 1)]), True), ("declined: no ties", (4, [(3, 1)]), True),
                                  # the first of several reasons, of which one is enough
                                  ("declined: no ties, a model that fits, or a flat likelihood: no estimate", (4, [(3, 1)]), False),
-                                 ("declined: no ties or no nodes", (4, [(3, 1)]), False)):
+                                 ("declined: no ties or no nodes", (4, [(3, 1)]), False),
+                                 ("declined: more than 200 nodes", (3, PATH), True), ("declined: more than 2 nodes", (3, PATH), False),
+                                 ("declined: more than 2 nodes, not bipartite and no short odd hole found", (2, [(0, 1)]), True),
+                                 ("declined: more than 2 edges", (3, PATH), True), ("declined: more than 1 edges: too many cycles", (3, PATH), False),
+                                 # a count of the work is no count of the nodes (a path of 427 nodes, seed 20261230400)
+                                 ("declined: more than 25000000 nodes between the pairs on their shortest paths", (3, PATH), False),
+                                 ("declined: more than 4000000 nodes on the shortest paths of the pairs", (3, PATH), False)):
             n, edges, weights, directed = [*net, None, False][:4] if len(net) == 2 else [*net, False][:4]
             self.assertEqual(c.untrue([word], n, directed is True, edges, weights), {word} if wrong else set(), (word, net))
 

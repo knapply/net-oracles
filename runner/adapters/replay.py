@@ -10,9 +10,15 @@ Served by runner.adapters.host (`--file runner/adapters/replay.py`). Options (ho
              Written by runner.replay from the plan, one golden per cell.
     fault    optional, a fault applied to the golden's lines BEFORE the comparison mode makes them
              canonical (what a real tool's raw output would look like), on the cell `target` only:
-               PERM_RAW    node order permuted: lines i and j swapped (and, in `sets` mode, every
-                           group reversed): a different answer under `values`, `partition`, `ge`,
-                           `le`; the same answer under `sorted` and `sets`
+               PERM_RAW    node order permuted: lines i and j swapped (and every list written
+                           another way that its mode leaves free: in `sets` reversed, in `edges`
+                           the other end first, in `cycles` begun at its second node and, with
+                           `directed` false, walked the other way round): a different answer
+                           under `values`, `partition`, `ge`, `le`; the same answer under
+                           `sorted`, `sets`, `edges` and `cycles`
+               TURN_RAW    line i in another order (`how`: runner.replay.turned), chosen by
+                           the driver so that it is another answer: an arc reversed, a weight
+                           where a node stands, a cycle through its nodes in another order
                RELABEL_EQ  partition labels renamed by a bijection (the same partition)
                RELABEL_BAD two groups of a partition merged (another partition)
              `i`, `j` name the lines (PERM_RAW); `a`, `b` the labels merged (RELABEL_BAD).
@@ -108,7 +114,16 @@ def raw_fault(fault, lines, mode):
         lines[i], lines[j] = lines[j], lines[i]
         if mode == "sets":
             lines = [tuple(reversed(x)) if isinstance(x, tuple) else x for x in reversed(lines)]
+        elif mode == "edges":           # the other end first, the weight where it was
+            lines = [x[1:2] + x[:1] + x[2:] if isinstance(x, tuple) else x for x in reversed(lines)]
+        elif mode == "cycles":          # begun at another node, and walked the other way round where that is the same cycle
+            lines = [x[1:] + x[:1] if isinstance(x, tuple) else x for x in reversed(lines)]
+            if not fault.get("directed", True):
+                lines = [x[::-1] if isinstance(x, tuple) else x for x in lines]
         return lines
+    if kind == "TURN_RAW":
+        from runner import replay
+        return replay.turned(lines, int(fault["i"]), fault["how"])
     if kind == "RELABEL_EQ":
         labels = sorted({_key(v) for v in lines if v == v})
         new = {k: 1000.0 + 3.0 * (len(labels) - r) for r, k in enumerate(labels)}

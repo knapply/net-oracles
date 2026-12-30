@@ -649,7 +649,12 @@ nx_louvain_seeded_valid:
         stops, up to its threshold of 1e-7]; a partition no better than every
         node alone, one group or one group per component is valid only, and
         so is one that a single node's move improves where no run of the
-        method that ends there is found (runner/standing.py);
+        method that ends there is found (runner/standing.py); and an answer
+        with every property is wrong where its modularity is below what the
+        method reaches, the loosest bound of 200 runs of NetworkX and of a
+        program written from the statement (runner/catalog/search_spread.tsv,
+        runner/verify.py below_the_method): one group of all nodes has the
+        properties wherever its modularity is that of every node alone;
         without edges [the groups are the singletons, NA] (modularity is 0 /
         0); the oracle checks no answer and writes [1, 1], or [1, NA]
         without edges
@@ -709,7 +714,9 @@ nx_leiden_seeded_valid:
         two can be merged for a larger quality]; a partition whose modularity
         is no better than that of every node alone, one group or one group
         per component is valid only, and so is one that a single node's move
-        improves (runner/standing.py); the
+        improves (runner/standing.py); and an answer with every property is
+        wrong where the modularity of its groups for modularity is below what
+        the method reaches, as for nx_louvain_seeded_valid; the
         oracle checks no answer and writes [1, 1, 1, 1]
     networkx:
       call: "the same checks on NetworkX's communities"

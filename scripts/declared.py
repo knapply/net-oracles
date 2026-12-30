@@ -413,8 +413,8 @@ def moved(t: list, x: list | None, forms: set, mode: str):
     """Vectors of the entry's comparison mode that are near t and may be wrong: one element, label or
     group changed."""
     if mode in dmod.GROUPS:
-        lines = objmod.lines_of(t) if mode == "sets" else list(t)
-        if mode == "sets":
+        lines = objmod.lines_of(t) if mode in refs.LISTS else list(t)
+        if mode in refs.LISTS:
             groups = [objmod.group(ln) for ln in lines]
             every = tuple(sorted({v for g in groups for v in g} | {v for g in dmod.groups_of(x or [], mode) for v in g}))
             tries = [groups + [every + (max(every, default=0.0) + 1.0,)], groups[1:], [every]]

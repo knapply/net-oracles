@@ -1157,6 +1157,20 @@ cause = "plane_of_a_complex_pair"
 outside = true
 what = "With a weight below 0 the eigenvalue of largest real part can be one of a complex pair, 3.044 +- 2.109i on 8 nodes, and there is no leading eigenvector in real numbers: igraph and python-igraph each give the real part of some multiple of the complex vector, and neither is an eigenvector"
 
+# Hosted fuzz of seed 20261230400 (m002_cycle); fuzz.md, C64.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "*"
+against = ["igraph", "pyigraph"]
+class = "convention"
+group = "C64"
+when = ["directed"]
+# the bound: two vectors whose largest element is 1
+within = {abs = 2.0}
+cause = "near_vectors_without_a_cycle_of_weight"
+outside = true
+what = "Where ties of weight 0 close the cycles of a digraph and none of the others does, every eigenvalue of the weight matrix is 0 and there is no leading eigenvector: with weights below 0 beside them igraph and python-igraph each give, with a warning, the vector of a number near 0 that rounding makes an eigenvalue, 0.29 and 0.71 at one node of a ring of 194, and neither is an eigenvector"
+
 # Hosted fuzz of seed 20270215999 (m002_cycle); fuzz.md, C63.
 [[key]]
 entry = "dm_periphery_reachable_weighted"

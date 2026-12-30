@@ -245,7 +245,7 @@ def threads_for(cand):
     return max([2, portable.usable_cpus()] + [int(t) for t in (cand.threads or [1])])
 
 
-def build_spec(cand, refs_dir, tool=None, only=None, fixtures=None, seeds=None, threads=None):
+def build_spec(cand, refs_dir, tool=None, only=None, fixtures=None, seeds=None, threads=None, first=None):
     """(plan spec, [(row base, key, fixture, spec, call, seeds, [cell ids])]) for the candidate (or
     the plan tool `tool`, given as {name: plan tool})."""
     tool = tool or {SUBJECT: cand.tool()}
@@ -268,7 +268,7 @@ def build_spec(cand, refs_dir, tool=None, only=None, fixtures=None, seeds=None, 
             sd = None
         else:
             call = rand_map.get(key)
-            sd = list(range(SEED0, SEED0 + int(seeds or r.get("seeds", DEFAULT_SEEDS))))
+            sd = list(range(first or SEED0, (first or SEED0) + int(seeds or r.get("seeds", DEFAULT_SEEDS))))
         if call is None:
             continue
         for gid, g in sorted(lane_fixtures(refs_dir, spec).items()):
@@ -759,14 +759,14 @@ def execute(spec, cfg, out_dir, quiet):
 
 
 def run_lane(cand, refs_dir, cfg=None, out_dir=None, only=None, fixtures=None, seeds=None, tool=None,
-             pins=None, quiet=False, threads=None, laws=None, rates=None):
+             pins=None, quiet=False, threads=None, laws=None, rates=None, first=None):
     """Plan, run and judge the candidate (or the plan tool `tool`, {name: tool}, whose name prefixes
     the row ids): (rows, {(key, fixture): digest of the first answer})."""
     from runner import verify
     cfg = cfg or config.load()
     out_dir = out_dir or tempfile.mkdtemp(prefix="runner-randomized-")
     spec, groups = build_spec(cand, refs_dir, tool=tool, only=only, fixtures=fixtures, seeds=seeds,
-                              threads=threads)
+                              threads=threads, first=first)
     if not groups:
         return [], {}
     prefix = next(iter(tool)) if tool else SUBJECT
@@ -1037,6 +1037,8 @@ def main(argv=None):
     ap.add_argument("--entries", help="comma-separated entry keys (default: every randomized entry)")
     ap.add_argument("--fixtures", help="comma-separated fixtures (default: every fixture of the lane)")
     ap.add_argument("--seeds", type=int, help="seeds per answer (default: each entry's own; fewer is a quick run)")
+    ap.add_argument("--first-seed", type=int, help=f"the first of the seeds (default {SEED0}): another sample of the same "
+                    "library, to ask a law again that one sample failed; no digest is pinned for it (harness/randomized.md)")
     ap.add_argument("--jobs", type=int, default=0, help="networks at once, as in verify (default: config pool.jobs)")
     ap.add_argument("--references", action="store_true", help="the reference tools' samples against each other")
     ap.add_argument("--write-expect", action="store_true", help="write the candidate's expect/randomized.tsv")
@@ -1135,15 +1137,18 @@ def main(argv=None):
                                             "no row failed" if rows else "no row was run"))
         return 1 if unexplained or not rows or not failing else 0
     try:
-        pins = load_pins(cand) if (fixtures is None and args.seeds is None) else None
+        if args.first_seed is not None and args.first_seed < 1:
+            print("INFRA randomized: --first-seed is a whole number of at least 1")
+            return 2
+        pins = load_pins(cand) if (fixtures is None and args.seeds is None and args.first_seed is None) else None
     except candmod.CandidateError as e:
         print(f"INFRA randomized: {e}")
         return 2
-    rows, _ = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, pins=pins, quiet=args.quiet)
+    rows, _ = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, pins=pins, quiet=args.quiet, first=args.first_seed)
     left = {}
     if not args.no_canaries and rows:
         targets = plant_targets(rows)
-        left = not_planted(targets, rows, only is None and fixtures is None and args.seeds is None)
+        left = not_planted(targets, rows, only is None and fixtures is None and args.seeds is None and args.first_seed is None)
         rows += plant_rows(cand, refs_dir, cfg, out_dir, args.quiet, {p: t for p, t in targets.items() if p not in left}, seeds=args.seeds)
     return _report(rows, t0, left)
 

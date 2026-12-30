@@ -51,7 +51,7 @@ from pathlib import Path
 
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parents[1]))
-from runner import cancels, cells, declared  # noqa: E402
+from runner import cancels, cells, declared, references  # noqa: E402
 
 BOUNDS = ("ge", "le")
 LAW_ALPHA = 0.001     # every compare: distribution entry's randomized.alpha (harness/randomized.md)
@@ -173,7 +173,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
 # scale: no digits are left to judge.
 CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "current_flow", "second_order", "kemeny", "eigenvector", "eigenpairs", "pagerank", "hits",
-               "group_endpoints", "assortativity", "reciprocal_mean", "nx_power",
+               "group_endpoints", "assortativity", "reciprocal_mean", "pair_correlation", "nx_power",
                "path_sums", "modularity_matrix", "classical_scaling", "eigenvector_centralization", "spectrum", "change_sums", "vitality")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
@@ -271,6 +271,8 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _assortativity_bound(n, edges, directed, params)
         if kind == "reciprocal_mean":
             return _reciprocal_mean_bound(n, edges, directed, params)
+        if kind == "pair_correlation":
+            return _pair_correlation_bound(n, edges, directed, params)
         if kind == "modularity_matrix":
             return _modularity_matrix_bound(n, edges, directed, params, cap)
         if kind == "classical_scaling":
@@ -363,6 +365,52 @@ def _bonacich_bound(n, edges, directed, params):
     if not out.max() <= CONDITIONED_MAX * math.sqrt(n):
         return None
     return [float(v) for v in out]
+
+
+def _pair_correlation_bound(n, edges, directed, params):
+    """Reciprocity as a correlation (fn reciprocity, mode correlation), one number: the Pearson correlation r = C / V of x_ij and
+    x_ji over the N = n (n - 1) ordered pairs i != j, x the 0 or 1 of an arc. Both lists hold the same numbers, so they share the
+    mean p = m / N, m the arcs, and the variance V = p (1 - p); with M the ordered pairs that have the arc both ways,
+    C = M / N - p^2 (Garlaschelli and Loffredo's (rho - p) / (1 - p) is the same number). All of it is computed here in fractions.
+
+    Model. A side in double precision forms C and V in one of two ways. From the centred terms: each (x - p)(y - p) carries three
+    roundings (two differences, a product), and their N terms, added one after another in any order, leave at most
+    gamma_(N - 1) of the sum of their sizes (recursive summation: Higham 2002, section 4.2), so the sum is within gamma_(N + 2) T of
+    N C, T the sum of |x - p| |y - p| over the pairs: M (1 - p)^2 + 2 (m - M) p (1 - p) + (N - 2 m + M) p^2. A mean that is itself
+    rounded, by e p, moves that sum by N e^2 p^2 and no more, because the centred terms of either list add to 0; e is taken as
+    gamma_N, a mean summed term by term. Or from the counts, which are integers and exact below 2^53: M / N - (m / N)^2 is within
+    gamma_4 (M / N + p^2), as for the degrees (_assortativity_bound). The bound takes the sum of the two, so it holds either way,
+    and likewise for V, whose terms all have one sign: gamma_(N + 2) V and gamma_4 (p + p^2). The division rounds once more, and a root of
+    the product of two variances twice: gamma_3. Where arcs are dense or sparse C is far smaller than T / N: on 204 nodes with 33,185
+    arcs C = 1.35e-4 and T / N = 0.101, 749 times as much, and gamma_(N + 2) = 4.6e-12, so the bound is 2.9e-12 on r = 8.5033e-4;
+    sna 2.7.2 is 6.1e-14 from it there (2% of the bound), and within the bound on every one of the random networks of
+    fuzz/tests/test_conditioned.py. The bound is the largest distance from r of the interval (C +- dC) / (V -+ dV) (1 +- gamma_3),
+    an absolute bound; none where V is not larger than its error (no arc or every arc: 0 / 0), nor above CONDITIONED_MAX of the
+    coefficient's scale, its range [-1, 1]."""
+    from fractions import Fraction
+    if not directed or params.get("fn") != "reciprocity" or params.get("mode") != "correlation" or n < 2:
+        return None
+    arcs = {(int(a), int(b)) for a, b, _w in edges if int(a) != int(b)}
+    m, pairs = len(arcs), n * (n - 1)
+    both = sum((b, a) in arcs for a, b in arcs)
+    if not 0 < m < pairs or pairs >= 2 ** 53:
+        return None
+    p = Fraction(m, pairs)
+    num, var = Fraction(both, pairs) - p * p, p * (1 - p)
+    sizes = (both * (1 - p) ** 2 + 2 * (m - both) * p * (1 - p) + (pairs - 2 * m + both) * p * p) / pairs
+    gs, gn, g4, g3 = _gamma(pairs + 2), _gamma(pairs), _gamma(4), _gamma(3)
+    dn = gs * float(sizes) + gn * gn * float(p * p) + g4 * float(Fraction(both, pairs) + p * p)
+    dv = gs * float(var) + gn * gn * float(p * p) + g4 * float(p + p * p)
+    num, var = float(num), float(var)
+    if not var > dv:
+        return None
+    r = num / var
+    hi = (abs(num) + dn) / (var - dv) * (1 + g3)
+    lo = max(abs(num) - dn, 0.0) / (var + dv) * (1 - g3)
+    bound = max(hi - abs(r), abs(r) - lo) * (1 + 1e-6) + 4 * U * abs(r)
+    if not bound <= CONDITIONED_MAX:
+        return None
+    return [bound]
 
 
 def _reciprocal_mean_bound(n, edges, directed, params):
@@ -1471,9 +1519,8 @@ def canonical(values, mode: str):
         seen: dict = {}
         # a NaN or NA label is no label: kept as it is (it matches only the same non-number)
         return [v if v != v else float(seen.setdefault(v, len(seen))) for v in values]
-    if mode == "sets":
-        groups = [v if isinstance(v, tuple) else (v,) for v in values]
-        return sorted((tuple(sorted(g, key=_key)) for g in groups), key=_gkey)
+    if mode in references.LISTS:        # sets, edges, cycles: one function for every lane
+        return references.canonical(values, mode)
     raise ValueError(f"unknown comparison mode {mode!r}")
 
 
@@ -1532,7 +1579,7 @@ def uniform(values, mode: str):
     """A value file cannot tell a one-element group from a number: in the
     order-free modes a list that mixes tuples and numbers takes the numbers
     as one-element groups."""
-    if mode in ("sorted", "sets") and any(isinstance(v, tuple) for v in values):
+    if (mode == "sorted" or mode in references.LISTS) and any(isinstance(v, tuple) for v in values):
         return [v if isinstance(v, tuple) else (v,) for v in values]
     return values
 
@@ -1916,7 +1963,7 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
     peak       the largest finite magnitude of each side, a then b
     nonfinite  per side, whether it has a NaN, NA or infinity where the other side has not the same
     shape      whether the two are no lists of numbers in the same places: another length, or labels
-               and groups (mode partition or sets), whose difference has no size
+               and groups (mode partition, sets, edges or cycles), whose difference has no size
 
     Elements between components (`between`) count as `compare` counts them: two values within the bound of
     0 do not differ. A partial side is read only where it has a value."""
@@ -1924,7 +1971,7 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
     a, b = canonical(uniform(a, base), base), canonical(uniform(b, base), base)
     ta, tb = [v if isinstance(v, tuple) else (v,) for v in a], [v if isinstance(v, tuple) else (v,) for v in b]
     out = {"excess": 0.0, "peak": (_peak(ta), _peak(tb)), "nonfinite": (False, False), "shape": False, "columns": []}
-    if mode in ("partition", "sets") or len(ta) != len(tb) or any(len(x) != len(y) for x, y in zip(ta, tb)):
+    if mode == "partition" or mode in references.LISTS or len(ta) != len(tb) or any(len(x) != len(y) for x, y in zip(ta, tb)):
         return dict(out, shape=True)
     if mode != "values" or partial_a or partial_b:
         between = None

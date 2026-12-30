@@ -511,9 +511,14 @@ class Large(unittest.TestCase):
                                    (paths, "paths_count_unweighted", path, "steps along an arc from one node"),
                                    (spatial, "spatial_edge_lengths_pl3", clique, "25000 edges"), (topo, "closeness", self.fx, "200 nodes"),
                                    (desc, "distances", self.fx, "200 nodes"), (pos, "concor", self.fx, "200 nodes"),
-                                   (roles, "edge_betweenness", path, "1000 nodes"), (roles, "bridging_centrality", self.und, "200 nodes"), (dist, "dm_center", self.fx, "200 nodes")):
-            with self.assertRaisesRegex(unit.Declined, f"^more than .*{why}"):
+                                   (roles, "edge_betweenness", path, "1000 nodes"), (roles, "bridging_centrality", self.und, "200 nodes"), (dist, "dm_center", self.fx, "200 nodes"),
+                                   (topo, "centralization_closeness", self.fx, "400 nodes"), (readings, "centralization_closeness_as_igraph", self.fx, None)):
+            with self.assertRaisesRegex(unit.Declined, f"^more than .*{why}" if why else "^the definition of the entry it reads has no value there$"):
                 ask(module, e, fx)
+        # closeness centralization needs the distances in steps alone, and has them up to 400 nodes: every node of the clique is as close
+        for module, e in ((topo, "centralization_closeness"), (topo, "centralization_closeness_sna"), (readings, "centralization_closeness_as_igraph"),
+                          (readings, "centralization_closeness_sna_as_sna")):
+            self.assertEqual(ask(module, e, clique), [0.0], e)
         for e in ("degree_all", "degree_out"):
             self.assertEqual(set(ask(core, e, clique)), {400.0 if e == "degree_all" else 200.0})
         self.assertEqual(set(ask(core, "betweenness", clique)), {0.0})          # bounded by the nodes between, and there are none

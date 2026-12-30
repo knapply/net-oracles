@@ -202,6 +202,31 @@ class Vectors(unittest.TestCase):
         self.assertIn("times the bound: ", in_words.OWN["eigenvector_sna", "definition"](objects.Graph(3, True, ring), x))
 
 
+    def test_a_block_that_turns_leaves_what_the_steps_leave(self):
+        """Nodes 0 and 4 tied both ways, 1 and 3 too, and the arc 3 -> 4 (seed 20261230400, s014_mutual): both pairs have the
+        eigenvalue 1 and a period of 2, and only the pair that reaches the other has the eigenvector. sna 2.7.2 leaves 0.00002 of
+        its score at the other pair after its 100,000 steps; so it does on two rings of three and on three pairs in a row."""
+        rule = in_words.OWN["eigenvector_sna", "sna"]
+        g = objects.Graph(5, True, [(a, b, 1.0) for a, b in ((4, 0), (0, 4), (3, 1), (1, 3), (3, 4))])
+        v = [1.4141852783846911e-05, 0.70710678104512281, 0.0, 0.7071067810451408, 1.4141852783846911e-05]
+        self.assertEqual(rule(g, v), "")
+        self.assertEqual(rule(g, [0.0, math.sqrt(0.5), 0.0, math.sqrt(0.5), 0.0]), "")
+
+        def unit(x):
+            return [y / math.sqrt(sum(z * z for z in x)) for y in x]
+        self.assertIn("times the bound: ", rule(g, unit([v[1], v[0], 0.0, v[4], v[3]])))          # the scores at the other pair
+        for wrong in ([10 * v[0], v[1], 0.0, v[3], 10 * v[4]],          # ten times what the steps leave
+                      [v[0], v[1], 1e-6, v[3], v[4]],                   # a score at the node without a tie
+                      [v[0], v[1], 0.0, v[3], 0.0]):                    # at one node of the other pair only
+            self.assertIsNone(rule(g, unit(wrong)), wrong)              # never a pass: the pair is counted open
+        self.assertIsNone(in_words.OWN["eigenvector_sna", "definition"](g, v))
+        rings = objects.Graph(6, True, [(a, b, 1.0) for a, b in ((0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (3, 0))])
+        self.assertEqual(rule(rings, [1.7319988466508882e-05] * 3 + [0.57736181553108346, 0.57734449554261003, 0.57734449554261313]), "")
+        row = objects.Graph(6, True, [(a, b, 1.0) for a, b in ((0, 1), (1, 0), (2, 3), (3, 2), (4, 5), (5, 4), (2, 0), (4, 2))])
+        self.assertEqual(rule(row, [5.6566279741915839e-10, 5.6566279741915839e-10, 2.8283705533754758e-05, 2.8283705533755127e-05,
+                                    0.70712092204940324, 0.70709263890954621]), "")
+
+
 class Walktrap(unittest.TestCase):
     def test_plants_groups_of_no_run(self):
         """A node moved to another group, or two groups made one."""

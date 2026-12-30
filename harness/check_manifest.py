@@ -124,7 +124,7 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
                "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",),
                "eigenvector_centralization": ("centralization_eigenvector",), "pagerank": ("walks_ppr", "pagerank"),
                "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
-               "reciprocal_mean": ("compactness", "dm_index"),
+               "reciprocal_mean": ("compactness", "dm_index"), "pair_correlation": ("reciprocity",),
                "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits"),
                "path_sums": ("harmonic", "closeness", "diameter", "mean_distance", "kpp_single", "compactness"),
                "modularity_matrix": ("gm_modularity", "matrix_operators"),
@@ -188,14 +188,17 @@ def most_problems(every: dict, spec: dict) -> list[str]:
     oracle, _, entry = str(spec["most"]).partition("/")
     other = every.get(entry) or {}
     out = []
-    if oracle not in (other.get("oracles") or {}) or not entry.startswith("optimal_"):
+    side = (other.get("oracles") or {}).get(oracle)
+    # an entry of proven optima, or the definition's side of a search for the most, which is the largest over every partition
+    if side is None or not (entry.startswith("optimal_") or oracle == "definition" and (side or {}).get("compare") == "le"):
         out.append(f"{spec['most']!r} names no side of an entry of proven optima")
     mine, theirs = spec.get("params") or {}, other.get("params") or {}
     if spec.get("compare", "values") != "values" or "seeds" not in mine:
         out.append("on an entry that is no mean over seeds")
     if bool(mine.get("weighted")) != bool(theirs.get("weighted")) \
-            or float(mine.get("resolution", 1)) != float(theirs.get("resolution", 1)):
-        out.append(f"{entry} is the optimum of another weighting or resolution")
+            or float(mine.get("resolution", 1)) != float(theirs.get("resolution", 1)) \
+            or mine.get("objective", "modularity") != theirs.get("objective", "modularity"):
+        out.append(f"{entry} is the optimum of another weighting, resolution or quality")
     return out
 
 
@@ -976,6 +979,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                                     or spec.get("applies_to") != "undirected"))
                         or (kind == "vitality" and not params.get("weighted"))
                         or (kind == "classical_scaling" and (params.get("output") not in ("points", "stress") or params.get("weighted")))
+                        or (kind == "pair_correlation" and (params.get("mode") != "correlation" or spec.get("applies_to") != "directed"))
                         or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
                     problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "
                                     "function compared by values (bonacich: an unweighted exponent; the "
@@ -984,7 +988,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                     "uniqueness hits; group_endpoints: unweighted group betweenness; assortativity: "
                                     "unweighted and normalized; path_sums: weighted, unreachable nodes ignored, of the key players the distance fragmentation; "
                                     "modularity_matrix: weighted; classical_scaling: the points of the hop distances and their stress; "
-                                    "vitality: weighted)")
+                                    "vitality: weighted; pair_correlation: reciprocity as a correlation, directed)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")
                 if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank", "hits",

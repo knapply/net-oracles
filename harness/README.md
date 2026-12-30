@@ -9,6 +9,7 @@ judged by them in `runner/JUDGE_YOUR_LIBRARY.md`, and `keys.md` leads from the n
 | `fixtures/NAME/` | a network: `edges.csv` (`from,to` or `from,to,weight`, nodes from 0) and `meta.json` |
 | `oracles/` | the programs that write the reference outputs, one for each tool and area |
 | `golden/SOURCE/NETWORK/KEY.csv` | a reference output: `value` on the first line, then one line for each inner list, its numbers separated by spaces. `nan`, `inf`, `-inf` stand for themselves, `NA` for "no value" |
+| `golden_beside.tsv` | the files under `golden/` that are no reference: a source's file on a network where its block in the manifest says that it holds no value (`undefined_on`, `undefined_when`, `only_on`, a `size_limit`). The scripts run such pairs of the older small networks all the same, and what a tool gives there answers another question or none. Nothing is judged against such a file; read the entry's block before taking a file for an answer (`python3 scripts/golden_audit.py beside` holds the list to the files) |
 | `statements/AREA.toml` | what each entry computes and what it returns, in words that are enough to write the measure from: `computes`, `returns`, and `input` where the entry is asked of something made from the network. `None` there is the `NA` of a reference output and NaN its `nan`; "it is asked only where ..." and "has no answer" name the networks on which no source gives a value, and no library is held to one there. `python3 scripts/statements.py check` holds the texts to the manifest and the reference outputs |
 | `sizes/`, `golden-sized/` | the same for larger networks (`sizes/README.md`) |
 | `provenance/` | which run wrote each reference output |
@@ -41,9 +42,11 @@ follows, and its comments say more of the rarer keys.
 | `compare` | two answers are the same when |
 |---|---|
 | `values` | they hold the same numbers in the same order and the same inner lists, each number within the tolerance |
-| `sorted` | so, after both are sorted |
+| `sorted` | so, after both are sorted; an inner list is sorted among the others and stays as it is, so the arc `[u, v]` is not `[v, u]` |
 | `partition` | they put the same nodes together, whatever the labels |
 | `sets` | they hold the same lines as sets, the order of lines and of the numbers in one left aside |
+| `edges` | they hold the same lines in any order, the first two numbers of a line either way round and every other number in its place: an edge without direction, and its weight |
+| `cycles` | they hold the same cycles in any order, each begun at any of its nodes and, on an undirected network, walked either way round; in a file each stands from its least node on, on an undirected network towards the smaller of that node's two neighbours |
 | `ge`, `le` | each number is not below, or not above, the reference |
 | `distribution` | the samples over seeds follow one law (`randomized.md`) |
 

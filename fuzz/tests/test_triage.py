@@ -1652,6 +1652,25 @@ class OneSided(unittest.TestCase):
         for a, b in (([3.9], [4.0]), ([NAN], [4.0]), ([5.0], [NAN]), ([5.0], [-1.0]), ([99.0], [4.0]), ([5.0, 1.0], [4.0])):
             self.assertEqual(self.outcome(a, b, low), "differs", (a, b))
 
+    def test_inside_the_bound_a_result_is_still_held_to_what_its_rule_says(self):
+        """The prover's rule of a search's result (runner/words.py one_sided) is asked of each one-sided side that the limits let pass."""
+        low = {"compare": "ge"}
+        spec = {"tolerance": {"rel": 1e-9, "abs": 0}, "oracles": {"y": low, "x": low}}
+        asked = []
+
+        def prove(_name):
+            return None
+        prove.one_sided = lambda side: asked.append(side) or ("a quality of no groups" if side == "x" else None)
+        got = triage.pair_outcome(spec, low, low, [5.0], [4.0], "g", set(), "y", "x", rng=lambda: (0.0, 9.0), prove=prove)
+        self.assertEqual((got[0], got[1], asked), ("differs", "x gives a quality of no groups", ["y", "x"]))
+        prove.one_sided = lambda side: None
+        self.assertEqual(triage.pair_outcome(spec, low, low, [5.0], [4.0], "g", set(), "y", "x", rng=lambda: (0.0, 9.0), prove=prove)[0], "bound")
+        asked.clear()                   # the definition's side has its value proven: only the search's is asked
+        prove.one_sided = lambda side: asked.append(side)
+        triage.pair_outcome({**spec, "oracles": {"definition": {}, "x": low}}, {}, low, [5.0], [4.0], "g", set(), "definition", "x",
+                            rng=lambda: (0.0, 9.0), prove=prove)
+        self.assertEqual(asked, ["x"])
+
     def test_words_never_let_a_value_pass_a_limit(self):
         self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"]}, tags=("loops",)), "differs")
         self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"], "expect": [{"values": {"is": [4], "at": [0]}}]},

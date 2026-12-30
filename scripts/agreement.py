@@ -413,8 +413,20 @@ def pair_tol(a: dict, b: dict, pa: dict | None = None, pb: dict | None = None) -
     declares a precision counts with that and not with its tolerance: it is the right answer, exact to
     its precision, so an estimate beside it has its own tolerance alone, and two exact values are held to
     what they are exact to. The tolerance of its row allows for the draws of a candidate."""
+    recs = drawn_lines().get((a.get("entry"), a.get("fixture")))
     a, b = pa or a, pb or b
-    return {"abs": a["abs"] + b["abs"], "rel": a["rel"] + b["rel"]}
+    tol = {"abs": a["abs"] + b["abs"], "rel": a["rel"] + b["rel"]}
+    if recs:                # means over drawn networks: the room of two answers' draws, once and not per side
+        tol["drawn"] = recs
+    return tol
+
+
+def drawn_lines(_kept: dict = {}) -> dict:
+    """runner/catalog/draw_spread.tsv: the measured draws behind the values of a mean over drawn networks."""
+    if "lines" not in _kept:
+        from runner import drawn
+        _kept["lines"] = drawn.load()
+    return _kept["lines"]
 
 
 def compare_values(va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:
@@ -425,6 +437,12 @@ def compare_values(va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:
             va, vb = [va[i] for i in keep], [vb[i] for i in keep]
     if not va and not vb:
         return "vacuous", ""
+    recs = tol.get("drawn")
+    if recs and len(va) == len(vb) == len(recs):    # as the verify lane holds a candidate (runner/drawn.py)
+        from runner import drawn
+        why = drawn.unlike(va, vb, recs)
+        return ("differs", f"mismatch_value: {why}") if why else ("agree", "")
+    tol = {k: v for k, v in tol.items() if k != "drawn"}
     oc, detail = judgemod.compare(va, vb, [], dict(judgemod.DEFAULT_TOL, **tol))
     return ("agree", "") if oc == Outcome.match else ("differs", f"{oc}: {detail}")
 
@@ -581,6 +599,7 @@ def prover(refs_dir: str, g: str, spec: dict, size: tuple, sd: dict, entry: str 
         return words.told(entry, side, graph(), rows, (spec.get("oracles") or {}).get(side), g)
     prove.within = lambda side, values, forms: words.within(entry, side, graph() if (entry, side) in words.WITHIN else None, list(values), forms)
     prove.own = lambda side, values: own(side, tuple(values)) if (entry, side) in words.OWN else None
+    prove.one_sided = lambda side, values: words.one_sided(entry, side, graph(), list(values)) if (entry, side) in words.WITHIN else None
     return prove
 
 
@@ -786,8 +805,11 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                     ok, more = False, ""
                     if why and declares and all((spec["oracles"][x] or {}).get("expect") for x in declares):
                         ok, more = as_declared(spec, g, (a, A, va), (b, B, vb), tol, sd, refs_dir, rng, prove)
-                    p["detail"] = more[:500] if ok is None else why     # words alone never let a value pass a limit
-                    p["outcome"] = "bound" if not why else "differs" if ok is False else pmod.DOCUMENTED if ok else pmod.UNTESTED
+                    # inside the bound a side's value can still be one that no division into groups has (runner/words.py one_sided)
+                    refused = "" if why else "; ".join(f"{x} gives {s}" for x, X, v in ((a, A, va), (b, B, vb))
+                                                       if X["row"]["compare"] in BOUNDS and (s := prove.one_sided(x, v)))
+                    p["detail"] = refused or (more[:500] if ok is None else why)     # words alone never let a value pass a limit
+                    p["outcome"] = "differs" if refused or ok is False and why else "bound" if not why else pmod.DOCUMENTED if ok else pmod.UNTESTED
                     if p["outcome"] == "differs":
                         p["limit"] = True
                         recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]), "values", size[g], tol)
@@ -847,6 +869,8 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                 elif (e, o) in words.WITHIN:
                     verdict, said = prove.within(o, sd[o]["values"], dmod.forms_on(forms, g))
                     sd[o]["refused"] = said if verdict else ""
+            elif r["compare"] in BOUNDS and not sd[o]["partial"]:
+                sd[o]["refused"] = prove.one_sided(o, sd[o]["values"]) or ""
         for p in pairs[first:]:
             del p["va"], p["vb"]
         if plant is None:

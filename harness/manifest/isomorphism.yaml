@@ -355,7 +355,12 @@ could_be_iso_dt_perturbed:
     pyigraph:
       call: "sorted per-node tuples of igraph's degree(mode = all), triangles per node (cliques of 3), compared between the fixture and perturbed(fixture)"
       undefined_when: [directed, null_graph]
-      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
+      undefined_reason: >-
+        The entry is NetworkX's test, which takes no directed network, so no answer of it stands there. Our script
+        asks igraph without that question: on a directed network it counts a node's arcs in and out together and the
+        triangles of the network with the directions dropped, which answers for that undirected network and
+        not for the entry; what it writes there is no reference. A network without nodes has no node 0 and no
+        node n - 1 to join, and the script writes nothing.
 
 could_be_iso_dtc_rev:
   params: {fn: could_be_iso, properties: dtc, against: rev}
@@ -387,7 +392,12 @@ could_be_iso_dtc_perturbed:
     pyigraph:
       call: "sorted per-node tuples of igraph's degree(mode = all), triangles per node (cliques of 3), maximal_cliques() per node, compared between the fixture and perturbed(fixture)"
       undefined_when: [directed, null_graph]
-      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
+      undefined_reason: >-
+        The entry is NetworkX's test, which takes no directed network, so no answer of it stands there. Our script
+        asks igraph without that question: on a directed network it counts a node's arcs in and out together and the
+        triangles and maximal cliques of the network with the directions dropped, which answers for that undirected network and
+        not for the entry; what it writes there is no reference. A network without nodes has no node 0 and no
+        node n - 1 to join, and the script writes nothing.
 
 tree_iso:
   params: {fn: tree_iso}

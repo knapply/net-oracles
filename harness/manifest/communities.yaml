@@ -698,19 +698,22 @@ leiden_modularity:
         exactly, as if it were the definition's value.
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='modularity', n_iterations=-1) with random.seed(s) for s = 0..199; g.modularity of the outcome most seeds reach"
-      expect: [{within: {abs: 0.06, rel: 0}}]
-      differs_on: [davis_twomode, florentine, multi_loops_und, real_weights_und, southern_women,
-                   twomode_random, twomode_weighted]
-      reason: &leiden_many >-
-        Not unique: Leiden's result depends on the random order in which nodes are visited, and the
-        value is that of one seed's run. Listed is every fixture where igraph's own 200 runs end at
-        more than one value, whichever tool is judged: davis_twomode and southern_women at 12
-        values (0.33601 in 74 runs), florentine at 2 (0.3975 in 172, 0.39875 in 28),
-        multi_loops_und at 2 (0.35735 in 185, 0.35561 in 15), real_weights_und at 60,
-        twomode_random at 8, twomode_weighted at 11. On the other fixtures all 200 runs end at one.
-        Every one of the 200 lies within 0.06 of the value stated (twomode_random 0.256 to 0.315
-        against 0.315), and a run of another tool is held to that.
-        No closer form: where a random search stops has no rule.
+      compare: ge
+      # open side: a modularity is below 1
+      other_side: {abs: 1, rel: 1}
+      note: &search_rule >-
+        The value is that of one run of a search, and no run has the right one. This side holds
+        it from below only: it may not be worse than what the method reaches. The committed value
+        is the outcome most seeds reach; a run that ends worse is accepted down to the bound of
+        runner/catalog/search_spread.tsv (runner/spread.py), which is drawn from 200 runs of each
+        tool that has a side here and 200 of the program written from the statement alone
+        (harness/oracles/search_definition.py): for each of them the worst, and as far beyond it
+        as it lies from the median, and the loosest of these. Where every run of all ends at one
+        value the bound is that value. A
+        run that ends better is never refused on this side: the definition's side refuses what
+        passes the proven optimum, and where none is proven nothing is held there. That the
+        groups themselves are what the method promises (connected, no joining of two that gains)
+        is asked of the partition, under leiden_connected and leiden_seeds.
       undefined_on: [gnp_und_dense, gnp_und_sparse, real_small_activsg200, uniform_weights, weighted_und]
       undefined_when: [edgeless]
       undefined_reason: >-
@@ -758,16 +761,16 @@ leiden_modularity:
         to hold it against (python-igraph 49 against 40 and leidenalg 30 against 23 reach the same
         value, 0.79612, neither settled), so it is left out. Where both are held, every library's
         outcome is python-igraph's.
-      expect: [{same_as: pyigraph}]
-      differs_on: [florentine, real_weights_und, twomode_random, twomode_weighted]
-      reason: *leiden_many
+      compare: ge
+      other_side: {abs: 1, rel: 1}
+      note: *search_rule
     networkit:
       call: "NetworKit: ParallelLeiden(G, randomize = True, iterations = 100, gamma = 1) on one thread after setSeed(s, False), s = 0..199; Modularity().getQuality of the outcome most seeds reach (communities_networkit_oracle.py)"
       only_on: [complete6, florentine, karate, kite, les_miserables, path10, real_small_senate_month, star8, two_triangles_isolate, twomode_random, twomode_weighted]
       undefined_reason: *leiden_mode_reason
-      expect: [{same_as: pyigraph}]
-      differs_on: [florentine, twomode_random, twomode_weighted]
-      reason: *leiden_many
+      compare: ge
+      other_side: {abs: 1, rel: 1}
+      note: *search_rule
 
 leiden_modularity_weighted:
   randomized: {returns: value}
@@ -795,12 +798,16 @@ leiden_modularity_weighted:
         weighted_und 80 against 48 (p 0.003), real_small_activsg200 79 against 49 (0.005),
         real_weights_und 42 against 26 (0.034), les_miserables 189 against 11. No reference output
         is kept on uniform_weights or with negative weights: the oracle does not run them.
-      expect: [{same_as: leidenalg}]
-      differs_on: [les_miserables, real_small_activsg200, real_weights_und, weighted_und]
-      reason: >-
-        As for leiden_modularity, every fixture where igraph's own 200 runs end at more than one
-        value: les_miserables at 2 (0.56669 in 189 runs), real_small_activsg200 at 20,
-        real_weights_und at 39, weighted_und at 12 (0.42504 in 80).
+      compare: ge
+      other_side: {abs: 1, rel: 1}
+      note: >-
+        Held from below only, by the rule written out for leiden_modularity's side of this tool.
+        On cut_node_multi, which has loops and parallel edges, this side is the only one and
+        nothing is held to it; its value there is no end of the method for the Q of this entry:
+        100/361 is the Q of the groups {0, 4, 5} and {1, 2, 3} alone, and moving node 1 to the
+        other group gives 104/361. The largest Q of the 203 partitions is 211/722, with node 2
+        alone (each partition listed, exact fractions). igraph's Leiden leaves loops out where
+        its modularity counts them (the note of leiden_connected).
       size_limit: {nodes: 500}
       size_reason: >-
         not unique on the sized tier, so the outcome most of 200 seeds reach is chance:
@@ -809,12 +816,9 @@ leiden_modularity_weighted:
     leidenalg:
       call: "as for leiden_modularity, with weights = the edge weights"
       only_on: [les_miserables, twomode_weighted, weighted_und]
-      expect: [{same_as: pyigraph}]
-      differs_on: [les_miserables, weighted_und]
-      reason: &leiden_mode_w_differs >-
-        As for python-igraph's side: the method ends at several values there. The library's most
-        frequent outcome is python-igraph's (weighted_und: 0.42504, leidenalg in 49 of 200 seeds,
-        NetworKit in 66).
+      compare: ge
+      other_side: {abs: 1, rel: 1}
+      note: *search_rule
       undefined_reason: &leiden_mode_w_reason >-
         As for leiden_modularity (held where the library's most frequent outcome is settled, on
         simple graphs with positive weights; harness/tools/leiden_modes.py). leidenalg, not
@@ -828,9 +832,9 @@ leiden_modularity_weighted:
       call: "as for leiden_modularity, with the edge weights"
       only_on: [les_miserables, real_small_activsg200, real_weights_und, twomode_weighted,
         weighted_und]
-      expect: [{same_as: pyigraph}]
-      differs_on: [les_miserables, real_small_activsg200, real_weights_und, weighted_und]
-      reason: *leiden_mode_w_differs
+      compare: ge
+      other_side: {abs: 1, rel: 1}
+      note: *search_rule
       undefined_reason: *leiden_mode_w_reason
 
 leiden_cpm:
@@ -849,19 +853,10 @@ leiden_cpm:
       undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='CPM', resolution=0.1, n_iterations=-1) with random.seed(s) for s = 0..199; the quality igraph reports for the outcome most seeds reach"
-      expect: [{within: {abs: 0.05, rel: 0}}]
-      differs_on: [davis_twomode, florentine, karate, les_miserables, path10, real_weights_und,
-                   southern_women, twomode_random, twomode_weighted, uniform_weights]
-      reason: >-
-        Not unique, as for leiden_modularity: every fixture where igraph's own 200 runs end at more
-        than one value. davis_twomode and southern_women at 3 (0.54719 in 130 runs, 0.53371 in 62),
-        florentine at 4 (0.5475 in 140, 0.5675 in 45), karate at 3 (0.53077 in 174), les_miserables
-        at 9 (0.61122 in 162), path10 at 2 (0.61111 in 168, 0.58889 in 32), real_weights_und at 38,
-        twomode_random at 4 (0.50897 in 141), twomode_weighted at 2 (0.60556 in 199),
-        uniform_weights at 22. Every one of the 200 lies within 0.05 of the value stated
-        (twomode_random 0.460 to 0.509 against 0.509, florentine 0.5275 to 0.5675 against
-        0.5475), and another tool's run is held to that.
-        No closer form: where a random search stops has no rule.
+      compare: ge
+      # open side: the quality is below 1
+      other_side: {abs: 1, rel: 1}
+      note: *search_rule
       undefined_on: [gnp_und_sparse, real_small_activsg200, weighted_und]
       undefined_when: [edgeless]
       undefined_reason: >-
@@ -883,13 +878,9 @@ leiden_cpm:
     leidenalg:
       call: "leidenalg.find_partition(g, CPMVertexPartition, resolution_parameter = 0.1, n_iterations = -1, seed = s) for s = 0..199; (quality() - 0.1 n) / 2m, python-igraph's (1/2m) sum_ij (A_ij - 0.1) delta, of the outcome most seeds reach (communities_leidenalg_oracle.py)"
       only_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite, les_miserables, path10, real_small_senate_month, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights]
-      expect: [{same_as: pyigraph}]
-      differs_on: [davis_twomode, florentine, karate, les_miserables, path10, southern_women,
-                   twomode_random, twomode_weighted, uniform_weights]
-      reason: >-
-        As for python-igraph's side: the method ends at several values there. leidenalg's most
-        frequent outcome is python-igraph's (davis_twomode and southern_women 0.54719 in 121 of 200
-        seeds, florentine 0.5475 in 136, path10 0.61111 in 159).
+      compare: ge
+      other_side: {abs: 1, rel: 1}
+      note: *search_rule
       undefined_reason: >-
         As for leiden_modularity (held where leidenalg's most frequent outcome is settled, on
         simple graphs; harness/tools/leiden_modes.py). Not settled, most frequent against next of
@@ -935,6 +926,8 @@ leiden_quality:
   params: {fn: leiden, objective: modularity, output: mean_quality, seeds: 20}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.03}
+  # a mean above a side's window is no error where it is not above the proven optimum (runner/verify.py better)
+  most: definition/optimal_modularity
   oracles:
     networkx:
       seed_sample: leiden_seeds/networkx
@@ -963,6 +956,8 @@ leiden_cpm_quality:
   params: {fn: leiden, objective: cpm, resolution: 0.1, output: mean_quality, seeds: 20}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.015}
+  # a mean above a side's window is no error where it is not above the largest H of every partition (leiden_cpm's definition side)
+  most: definition/leiden_cpm
   note: >-
     Seeds are fixed on both sides, so the comparison is repeatable; the
     tolerance is a window on the means of two heuristics, not a derived bound: no law of the
@@ -1004,19 +999,21 @@ spinglass_energy:
       undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_spinglass() on the simple graph with random.seed(s), s = 0..49; H = -(m Q + sum_i k_i^2 / 4m) of the outcome most seeds reach, Q igraph's modularity"
-      expect: [{within: {rel: 0.05, abs: 0.75}}]
-      differs_on: [
-        complete6, davis_twomode, florentine, gnp_und_dense, karate, les_miserables, path10,
-        real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, star8,
-        twomode_random, twomode_weighted, uniform_weights, weighted_und]
-      reason: >-
-        Not unique: spinglass is simulated annealing, and its energy is that of one run. On the
-        listed fixtures igraph's own 50 runs end at more than one energy (complete6 -2.5 in 49 runs
-        and -1.667 in one; gnp_und_dense 9 energies from -32.506 to -30.875, activsg200 48 from
-        -196.17 to -192.89), so its commonest one is no single answer. A run is held to a band
-        around that value, which holds every one of the 50 on every fixture.
-        No closer form: where a random search stops has no rule, and the lowest energy of all is not
-        known.
+      compare: le
+      # open side: no energy is below minus the number of ties, 2,791 at most on these networks
+      other_side: {abs: 2791, rel: 0}
+      note: &anneal_rule >-
+        The value is that of one run of a search, and no run has the right one. This side holds
+        it from above only: it may not be worse than what the annealing reaches. The committed
+        value is the outcome most of igraph's 50 seeds reach; a run that ends at a higher energy
+        is accepted up to the bound of runner/catalog/search_spread.tsv (runner/spread.py), drawn
+        from 200 runs of igraph and 200 of the annealing written from the statement alone
+        (harness/oracles/search_definition.py): the worst of them, and as far beyond it as it lies
+        from their median. A run that ends lower is never refused on this side, for lower
+        energies than igraph's exist (real_small_senate_month: -135028/2791 = -48.3798 with two
+        groups, against igraph's -42.8252); the definition's side refuses what is below the
+        proven least energy, and where none is proven nothing is held there. That the energy
+        stated is the energy of the partition found is asked under spinglass_energy_of_partition.
       undefined_when: [disconnected, null_graph]
       undefined_reason: >-
         igraph's spinglass refuses a disconnected network, and the null graph with it.
@@ -1056,19 +1053,9 @@ spinglass_energy_simple:
       undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_spinglass(update_rule = 'simple', gamma = 0.5) on the simple graph with random.seed(s), s = 0..49; H = -(edges inside - 0.5 p pairs inside), p = 2m / (n (n - 1)), of the outcome most seeds reach"
-      expect: [{within: {rel: 0.06, abs: 2.1}}]
-      differs_on: [
-        complete6, florentine, gnp_und_dense, karate, les_miserables, path10,
-        real_small_activsg200, real_weights_und, star8, twomode_random, twomode_weighted,
-        uniform_weights, weighted_und]
-      reason: >-
-        Not unique: spinglass is simulated annealing, and its energy is that of one run. On the
-        listed fixtures igraph's own 50 runs end at more than one energy (complete6 -7.5 in 49 runs
-        and -5 in one; gnp_und_dense 3 energies from -134 to -127.933, activsg200 50 from -209.20 to
-        -205.45), so its commonest one is no single answer. A run is held to a band around that
-        value, which holds every one of the 50 on every fixture.
-        No closer form: where a random search stops has no rule, and the lowest energy of all is not
-        known.
+      compare: le
+      other_side: {abs: 2791, rel: 0}
+      note: *anneal_rule
       undefined_when: [disconnected, null_graph]
       undefined_reason: >-
         igraph's spinglass refuses a disconnected network, and the null graph with it.
@@ -1077,6 +1064,8 @@ spinglass_quality:
   non_numbers: [nan]
   params: {fn: spinglass, output: quality, seeds: 10}
   applies_to: undirected
+  # a mean above the side's window is no error where it is not above the proven optimum (runner/verify.py better)
+  most: definition/optimal_modularity
   # The randomized lane (harness/randomized.md) on an answer's partitions seed by seed: (a) the
   # energy it reports is the Hamiltonian of the partition it returns, (b) a partition, (d) the same
   # bytes again. Simulated annealing guarantees no other property, and no second library's law yet.

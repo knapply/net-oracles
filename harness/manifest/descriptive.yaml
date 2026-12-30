@@ -94,6 +94,7 @@ reciprocity_correlation:
   non_numbers: [nan]
   params: {fn: reciprocity, mode: correlation}
   applies_to: directed
+  conditioned: pair_correlation  # fuzz.md, Conditioned tolerances: the covariance is a small difference of sums over n (n - 1) pairs
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:

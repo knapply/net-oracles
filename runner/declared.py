@@ -65,10 +65,12 @@ from runner import cells, guarded, judge as judgemod, objects as objmod, places,
 ELEMENT = ("scale", "within", "values", "ge", "le")
 VECTOR = ("permutation", "same_as", "instead", "property")
 FORMS = ELEMENT + VECTOR
-GROUPS = ("sets", "partition")
+LISTS = ("sets", "edges", "cycles")      # runner.references.LISTS (which this module does not import)
+GROUPS = LISTS + ("partition",)
 FORMS_OF = {"values": FORMS, "ge": FORMS, "le": FORMS,
             "sorted": ("scale", "within", "same_as", "instead", "property"),
             "sets": ("ge", "le", "same_as", "instead", "property"),
+            "edges": ("same_as", "instead", "property"), "cycles": ("same_as", "instead", "property"),
             "partition": ("ge", "le", "same_as", "instead", "property"),
             "distribution": ("same_as", "instead", "property")}
 ONE_SIDED = ("ge", "le")
@@ -322,9 +324,9 @@ def has_property(check, graph, params, flat) -> tuple[bool | None, str]:
 
 
 def groups_of(flat, mode) -> list[set]:
-    """The groups of a flat vector of mode `sets` (one per line) or `partition` (a label per node;
-    a node without a label, NaN or NA, is in no group)."""
-    if mode == "sets":
+    """The groups of a flat vector of a mode of lists (`sets`, `edges`, `cycles`: one per line) or
+    `partition` (a label per node; a node without a label, NaN or NA, is in no group)."""
+    if mode in LISTS:
         return [set(objmod.group(ln)) for ln in objmod.lines_of(flat)]
     by: dict = {}
     for i, v in enumerate(flat):

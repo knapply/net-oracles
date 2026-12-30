@@ -104,7 +104,9 @@ def leading_eigenvector(weighted, loops, scale, into=True, simple=False, step=0.
     block its vector is x + t z after k steps, (A - l) z = x and t below l h / k, so that the eigenvalue seems t too large
     and the residual is t^2 |z|, |z| at most 1 over the least singular value of A - l that is not 0. `zero`: the tool documents the zero vector
     where the matrix is 0. `turns`: it documents a plain power iteration, which does not converge where the leading parts have
-    a period p, all their cycles multiples of it: its vector is then one that p steps give back."""
+    a period p, all their cycles multiples of it: its vector is then one that p steps give back, or with a block as well, the
+    x + t z of the matrix of p steps: two pairs of nodes tied both ways and an arc from one pair to the other leave, after
+    100,000 steps, 0.00002 of the score of the pair that has the eigenvector at the nodes of the other."""
     def rule(g, v):
         import numpy as np
         n = g.n
@@ -167,6 +169,16 @@ def leading_eigenvector(weighted, loops, scale, into=True, simple=False, step=0.
             loose = p * allowed / top * max(1.0, big / top) ** (p - 1)
             if p > 1 and loose <= 1e-3 and np.linalg.norm(back - x) <= 2 * loose:
                 return ""
+            if p > 1 and loose <= 1e-3 and h > 1 and steps:
+                # a block besides: p steps are one step of the matrix m of p steps, whose leading parts turn no more, and x is
+                # its x + t z after steps / p of them, t below h p / steps. Its own value is then within t of 1, and what it
+                # leaves t^2 |z|, |z| at most 1 over the least singular value of m - 1 that is not 0
+                m = np.linalg.matrix_power(a / top, p)
+                t, size = h * p / steps, np.linalg.norm(m, 2)
+                least = min(s for s in np.linalg.svd(m - np.eye(n), compute_uv=False) if s > 1e-9 * size)
+                own = float(x @ m @ x)
+                if np.linalg.norm(m @ x - own * x) <= 2 * loose + t * t * max(1.0, 1 / least) and abs(own - 1) <= 2 * t:
+                    return ""
         bound = max(allowed, near if h > 1 else 0)
         if off > 100 * bound:
             return f"leaves {off / bound:.2g} times the bound: {off:.2g} beside its own value {value!r}, where the largest eigenvalue is {float(top)!r}"

@@ -1,0 +1,97 @@
+# Answers of wrong methods for the means over drawn networks, computed once with python-igraph 1.0.0 (30 December 2026)
+# and kept as data: runner/tests/test_drawn.py holds each to fail where it differs from the right answer.
+# rich_club_normalized:
+#   plain           phi(k) itself, never divided
+#   unrewired       phi(k) over the phi(k) of the network itself, as a program that draws no network: 1 wherever phi(k) > 0
+#   density         phi(k) over the density of the network, phi(0)
+#   one_trial       the mean over 200 networks rewired with one trial a tie, where the entry asks 20
+#   mean_of_ratios  the mean over 200 networks of phi(k) / phi_random(k), not phi(k) over the mean of phi_random(k)
+# small_world_sigma:
+#   unrewired         the network against itself: 1 wherever it has a triangle
+#   local_clustering  the mean local clustering coefficient where the entry asks the transitivity
+#   one_trial         networks rewired with one trial a tie, where the entry asks 20 swaps a tie
+#   any_rewiring      rewired networks taken whether connected or not
+# entry	method	network	values
+rich_club_normalized	plain	complete6	1.0 1.0 1.0 1.0 1.0
+rich_club_normalized	unrewired	complete6	1.0 1.0 1.0 1.0 1.0
+rich_club_normalized	density	complete6	1.0 1.0 1.0 1.0 1.0
+rich_club_normalized	one_trial	complete6	1.0 1.0 1.0 1.0 1.0
+rich_club_normalized	mean_of_ratios	complete6	1.0 1.0 1.0 1.0 1.0
+rich_club_normalized	plain	florentine	0.19047619047619047 0.2909090909090909 0.3611111111111111 0.0
+rich_club_normalized	unrewired	florentine	1.0 1.0 1.0 nan
+rich_club_normalized	density	florentine	1.0 1.5272727272727273 1.8958333333333335 0.0
+rich_club_normalized	one_trial	florentine	1.0000000000000027 0.9947155735157012 1.0297029702970275 0.0
+rich_club_normalized	mean_of_ratios	florentine	1.0 0.9929411764705879 1.0363690476190486 0.0
+rich_club_normalized	plain	karate	0.13903743315508021 0.14583333333333334 0.23809523809523808 0.325 0.4888888888888889 0.5238095238095238 0.5 0.5 0.5 0.5 0.3333333333333333 0.3333333333333333 0.0 0.0 0.0 0.0
+rich_club_normalized	unrewired	karate	1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 nan nan nan nan
+rich_club_normalized	density	karate	1.0 1.0488782051282053 1.7124542124542124 2.3375 3.516239316239316 3.767399267399268 3.5961538461538463 3.5961538461538463 3.5961538461538463 3.5961538461538463 2.3974358974358974 2.3974358974358974 0.0 0.0 0.0 0.0
+rich_club_normalized	one_trial	karate	0.9999999999999966 1.0000000000000029 0.9865470852017937 0.970149253731341 0.9647007235255426 0.8118081180811808 0.6485084306095977 0.6485084306095977 0.6485084306095977 0.6134969325153372 0.39062500000000006 0.39062500000000006 0.0 0.0 0.0 0.0
+rich_club_normalized	mean_of_ratios	karate	1.0 1.0 0.9841205603869413 0.9677407303359155 0.9731252922346734 0.8206239361129047 0.6538690476190467 0.6538690476190467 0.6538690476190467 0.634999999999999 0.3974999999999998 0.3974999999999998 0.0 0.0 0.0 0.0
+rich_club_normalized	plain	kite	0.4 0.4722222222222222 0.5714285714285714 0.8 1.0
+rich_club_normalized	unrewired	kite	1.0 1.0 1.0 1.0 1.0
+rich_club_normalized	density	kite	1.0 1.1805555555555554 1.4285714285714284 2.0 2.5
+rich_club_normalized	one_trial	kite	0.9999999999999993 0.9999999999999967 1.0540184453227897 1.0936431989063575 1.1214953271028043
+rich_club_normalized	mean_of_ratios	kite	1.0 1.0 1.0653333333333312 1.1290476190476186 1.33
+rich_club_normalized	plain	path10	0.2 0.25
+rich_club_normalized	unrewired	path10	1.0 1.0
+rich_club_normalized	density	path10	1.0 1.25
+rich_club_normalized	one_trial	path10	0.9999999999999993 0.9943181818181818
+rich_club_normalized	mean_of_ratios	path10	1.0 0.99125
+rich_club_normalized	plain	real_small_activsg200	0.012311557788944723 0.021284448818897638 0.033105022831050226 0.04529616724738676 0.05194805194805195 0.03636363636363636 0.06666666666666667 0.0 0.0 0.0
+rich_club_normalized	unrewired	real_small_activsg200	1.0 1.0 1.0 1.0 1.0 1.0 1.0 nan nan nan
+rich_club_normalized	density	real_small_activsg200	1.0 1.728818495902298 2.688938589134284 3.679158074379578 4.219454015372383 2.953617810760668 5.4149659863945585 0.0 0.0 0.0
+rich_club_normalized	one_trial	real_small_activsg200	0.9999999999999969 0.9770147399333604 0.9155967164807405 0.8652246256239606 0.7029876977152898 0.37771482530689277 0.5464480874316948 0.0 0.0 0.0
+rich_club_normalized	mean_of_ratios	real_small_activsg200	1.0 0.9723755032696804 0.9067372726638818 0.8542818561731832 0.7014107949371032 0.41333080808080824 0.5703427524856094 0.0 0.0 0.0
+rich_club_normalized	plain	real_small_senate_month	0.33285629099582587 0.3379360465116279 0.3379360465116279 0.3379360465116279 0.3379360465116279 0.3379360465116279 0.3379360465116279 0.3379360465116279 0.3422736220472441 0.3422736220472441 0.3422736220472441 0.3422736220472441 0.3422736220472441 0.3422736220472441 0.3422736220472441 0.3422736220472441 0.3422736220472441 0.3422736220472441 0.3422736220472441 0.3422736220472441 0.3481904761904762 0.3481904761904762 0.3481904761904762 0.3481904761904762 0.3481904761904762 0.3481904761904762 0.3504516129032258 0.3504516129032258 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+rich_club_normalized	unrewired	real_small_senate_month	1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan nan
+rich_club_normalized	density	real_small_senate_month	1.0 1.015261107130061 1.015261107130061 1.015261107130061 1.015261107130061 1.015261107130061 1.015261107130061 1.015261107130061 1.0282924832913443 1.0282924832913443 1.0282924832913443 1.0282924832913443 1.0282924832913443 1.0282924832913443 1.0282924832913443 1.0282924832913443 1.0282924832913443 1.0282924832913443 1.0282924832913443 1.0282924832913443 1.0460684854378872 1.0460684854378872 1.0460684854378872 1.0460684854378872 1.0460684854378872 1.0460684854378872 1.052861617410802 1.052861617410802 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+rich_club_normalized	one_trial	real_small_senate_month	0.9999999999999984 0.9999999999999973 0.9999999999999973 0.9999999999999973 0.9999999999999973 0.9999999999999973 0.9999999999999973 0.9999999999999973 0.9999999999999992 0.9999999999999992 0.9999999999999992 0.9999999999999992 0.9999999999999992 0.9999999999999992 0.9999999999999992 0.9999999999999992 0.9999999999999992 0.9999999999999992 0.9999999999999992 0.9999999999999992 0.9999854123207539 0.9999854123207539 0.9999854123207539 0.9999854123207539 0.9999854123207539 0.9999854123207539 0.999952137784272 0.999952137784272 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+rich_club_normalized	mean_of_ratios	real_small_senate_month	1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 0.999996354356544 0.999996354356544 0.999996354356544 0.999996354356544 0.999996354356544 0.999996354356544 0.9999779168200225 0.9999779168200225 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+rich_club_normalized	plain	two_cliques	0.5714285714285714 0.5714285714285714 0.5714285714285714 1.0
+rich_club_normalized	unrewired	two_cliques	1.0 1.0 1.0 1.0
+rich_club_normalized	density	two_cliques	1.0 1.0 1.0 1.75
+rich_club_normalized	one_trial	two_cliques	1.0000000000000022 1.0000000000000022 1.0000000000000022 1.1655011655011633
+rich_club_normalized	mean_of_ratios	two_cliques	1.0 1.0 1.0 1.3285714285714263
+rich_club_normalized	plain	two_triangles_isolate	0.4 0.4
+rich_club_normalized	unrewired	two_triangles_isolate	1.0 1.0
+rich_club_normalized	density	two_triangles_isolate	1.0 1.0
+rich_club_normalized	one_trial	two_triangles_isolate	0.9999999999999993 0.9999999999999993
+rich_club_normalized	mean_of_ratios	two_triangles_isolate	1.0 1.0
+rich_club_normalized	plain	twomode_split	0.2222222222222222 0.3333333333333333
+rich_club_normalized	unrewired	twomode_split	1.0 1.0
+rich_club_normalized	density	twomode_split	1.0 1.5
+rich_club_normalized	one_trial	twomode_split	1.0000000000000027 0.9756097560975596
+rich_club_normalized	mean_of_ratios	twomode_split	1.0 0.979166666666667
+small_world_sigma	unrewired	complete6	1.0
+small_world_sigma	local_clustering	complete6	1.0
+small_world_sigma	one_trial	complete6	1.0
+small_world_sigma	any_rewiring	complete6	1.0
+small_world_sigma	unrewired	cut_node_multi	1.0
+small_world_sigma	local_clustering	cut_node_multi	1.7357480815901174
+small_world_sigma	one_trial	cut_node_multi	1.3523814993146388
+small_world_sigma	any_rewiring	cut_node_multi	1.506008475580844
+small_world_sigma	unrewired	florentine	1.0
+small_world_sigma	local_clustering	florentine	1.3026936000284126
+small_world_sigma	one_trial	florentine	1.3485882110486895
+small_world_sigma	any_rewiring	florentine	1.285510982380133
+small_world_sigma	unrewired	karate	1.0
+small_world_sigma	local_clustering	karate	1.4834259437709376
+small_world_sigma	one_trial	karate	1.0966536686493988
+small_world_sigma	any_rewiring	karate	1.0494835348011715
+small_world_sigma	unrewired	kite	1.0
+small_world_sigma	local_clustering	kite	1.2271078643122961
+small_world_sigma	one_trial	kite	1.23128109883963
+small_world_sigma	any_rewiring	kite	1.3062961965921889
+small_world_sigma	unrewired	path10	nan
+small_world_sigma	local_clustering	path10	nan
+small_world_sigma	one_trial	path10	nan
+small_world_sigma	any_rewiring	path10	0.0
+small_world_sigma	unrewired	real_small_senate_month	nan
+small_world_sigma	local_clustering	real_small_senate_month	0.0
+small_world_sigma	one_trial	real_small_senate_month	0.0
+small_world_sigma	any_rewiring	real_small_senate_month	0.0
+small_world_sigma	unrewired	two_cliques	1.0
+small_world_sigma	local_clustering	two_cliques	1.4574384600881263
+small_world_sigma	one_trial	two_cliques	1.2742543772300226
+small_world_sigma	any_rewiring	two_cliques	1.399006441802248
+small_world_sigma	unrewired	real_small_activsg200	1.0

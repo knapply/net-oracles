@@ -115,7 +115,7 @@ checkout, `grep -i "k-core" data/keys.csv` finds `coreness_all`. In the manifest
 says which function and options it means (`params`) and how answers are compared (`compare`, values if absent). What it
 computes and what it returns is written out in words under its key in `harness/statements/`, in the file `AREA.toml` (`computes`, `returns`, and
 `input` where it is asked of something made from the network), AREA being the `area` column of `data/keys.csv`. These texts
-are in the reference pack (`statements/`, from 2026.12.6 on) and are all an answer needs: where the manifest or a comment
+are in the reference pack (`statements/`) and are all an answer needs: where the manifest or a comment
 names a file of `harness/derived/` for how an input is made from the network (`derived/nx_shims.py` and others), that file
 is the reference tools' program for the rule the `input` text gives in full, in the harness archive and not in the pack, and
 you need not read it. An entry is
@@ -215,7 +215,7 @@ leads with the cells, and in both counts the parts named add up to the total. Al
 
 Memory: the runner keeps the reference values of every network of a run until its end, so what it needs grows with
 the measures mapped times the networks asked. With every measure mapped, one run over two networks of 15 and 34 nodes
-took 125 MB, one over the three largest of the small corpus (130, 140 and 200 nodes) 2.0 GB, and one over all 42 at once
+took 125 MB, one over the three largest of the small corpus (130, 140 and 200 nodes) 2.0 GB, and one over all 41 at once
 passed 5.7 GB and was stopped. A library that maps many measures is judged network by network, a few to a run
 (`--fixtures A,B --out DIR-1`, then the next), each run with its own verdict and its own `rows.jsonl`; a run narrowed
 so is no gate, and the gate of section 8, which takes the whole corpus in one run, needs that memory.
@@ -460,7 +460,7 @@ The forms that need a word more than the manifest's line, each with an answer th
 | `ap_tw_min_degree_valid` | `0-1 1-2 2-3 3-0` | `[2, [0, 1, 2], [0, 2, 3], [-1, 0, 1]]`: the width, the bags, then `-1` and two bags for each tie of the tree |
 | `st_fill_valid` | `0-1 1-2 2-3 3-0` | `[1, [0, 2]]`: how many edges are added, then each; `[0]` where none is needed |
 | `st_junction_valid` | `0-1 1-2 2-3 3-0` | `[[0, 0, 1, 2], [0, 0, 2, 3], [1, 0, 2], [-1, 0, 2], [-1, 2, 1]]`: `0` and a clique or `1` and a separator, then `-1` and two of these sets for each tie |
-| `st_tsp_valid` | `0-1 1-2` | `[5, 0, 1, 2, 1, 0, 5, 1, 0, 1, 2, 1, 3, 0, 1, 2]`: two closed walks and an open one, each along edges of the network and past every node, each after its length |
+| `st_tsp_valid` | `0-1 1-2` | `[5, 0, 1, 2, 1, 0, 5, 1, 0, 1, 2, 1, 3, 0, 1, 2]`: two closed walks and one that need not be closed, each along edges of the network and past every node, each after its length |
 | `st_mwm_pairs_valid` | `0-1 1-2 2-3` | `[2, 0, 1, 2, 3, 2, 0, 1, 2, 3, 2, 0, 1, 2, 3]`: three matchings (the heaviest; the heaviest and the lightest of those with the most pairs), each its number of pairs and their nodes |
 | `st_kfactor_edges_valid` | `0-1 1-2 2-3 3-0` | `[2, 0, 1, 2, 3, 4, 0, 1, 1, 2, 2, 3, 3, 0]`: edges that meet every node once, then edges that meet every node twice, each after their number; `None` in the place of one that does not exist |
 | `gb_spanner_ok` | `0-1 1-2 2-3 3-0` | `[[1, 2], [2, 3], [3, 0]]`: the edges kept; every other one is at most 3 times as long the way round |
@@ -552,8 +552,10 @@ ends the cell as `blocked:garbage`, with the name of the field. Further fields a
 
 - `values` is one list of numbers, for a node measure one per node 0 .. n - 1, for a partition any label per node. `null` is "no value";
   the bare words `NaN`, `Infinity` and `-Infinity` are taken too, though JSON has none. An answer that is a list of lists is written flat:
-  `-Infinity`, the number of lists, then each list after its length. For the mode `sets` or `distribution` the lists stand in ascending order,
-  and in `sets` the numbers of each too.
+  `-Infinity`, the number of lists, then each list after its length. For the mode `distribution` the lists stand in ascending order. For the
+  modes `sorted`, `sets`, `edges` and `cycles` the lists come in any order, and what else is free the mode says: in `sorted` nothing (the arc
+  `[u, v]` is not `[v, u]`), in `sets` the order of the numbers of a list, in `edges` which of the first two numbers of a list comes first (a
+  weight after them keeps its place), in `cycles` the node a cycle is begun at and, on an undirected network, the way round it.
 - In place of `values` a long answer can go into the file whose path the request offers: `len` numbers of 8 bytes, little-endian IEEE doubles, and
   nothing else; then answer `file` with that same path.
 - Where the program cannot answer: `{"ok": false, "unsupported": "why"}` for a graph or a measure it does not take (step 4),
@@ -779,6 +781,11 @@ def measure(entry, settings, g):
 What is asked of the answers: each is a partition with the properties the method promises; a reported quality is the exact one of the
 partition beside it; over 200 seeds the qualities and the numbers of groups follow the law of the established tools; and the same seeds give the same
 answers at one thread and at several. `harness/randomized.md` says how, and how small a fault a pass can miss.
+
+A law is tested, so a right library fails by chance now and then: if a `dist` or `pooled` row fails and nothing else
+does, ask that entry once more with other seeds (`--entries ENTRY --first-seed 20001`; a law that differs fails again
+on the same rows, a right one passes, and both runs are reported), and do the same for a single failed coefficient of a
+Monte Carlo ERGM fit in `verify`, with another seed of your own chains (`harness/randomized.md`, "A law that fails once").
 
 Then the runner plants faults in your answers, and each has to be found. A fault that has no place in your measures is reported as
 `not planted` and fails nothing: where no quality is reported none can be falsified. In a run of all networks and seeds one that a row

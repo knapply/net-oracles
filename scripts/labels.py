@@ -151,7 +151,7 @@ def problems(manifest: dict, keys: list[dict], explained: list[dict], listed: di
     for e, who in sorted(sized.items()):
         if e in names | beside:
             bad.append(f"{who} gives a size to names")
-        elif (manifest.get(e) or {}).get("compare") in ("partition", "sets"):
+        elif (manifest.get(e) or {}).get("compare") in ("partition", "sets", "edges", "cycles"):
             bad.append(f"{who} gives a size to groups, which have none")
     for e in sorted(names & set(manifest)):
         bad += [f"{e}: a tolerance between names, {w} {t}" for w, t in bounds(manifest[e])]
@@ -162,7 +162,7 @@ def problems(manifest: dict, keys: list[dict], explained: list[dict], listed: di
         bad += [f"{e}: a tolerance that reaches another name, {w} {t}" for w, t in bounds(manifest[e])
                 if 2 * (float(t.get("abs") or 0) + float(t.get("rel") or 0) * MOST) >= 0.5]
     for e, spec in manifest.items():
-        if e in every or spec.get("compare") in ("partition", "sets") or e not in sized and not bounds(spec):
+        if e in every or spec.get("compare") in ("partition", "sets", "edges", "cycles") or e not in sized and not bounds(spec):
             continue
         reach = e in sized or any(2 * (float(t.get("abs") or 0) + float(t.get("rel") or 0) * 1e6) >= 0.5 for _w, t in bounds(spec))
         whole, ranged, part = looks(e, reach)

@@ -85,7 +85,7 @@ tree_maxst_weight_weighted:
 tree_mst_edges_kruskal:
   params: {fn: spanning_tree, weighted: true, nx_order: true}
   applies_to: undirected
-  compare: sets
+  compare: edges
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
@@ -123,7 +123,7 @@ tree_mst_forest:
 tree_maxst_edges_kruskal:
   params: {fn: spanning_tree, weighted: true, nx_order: true, maximum: true}
   applies_to: undirected
-  compare: sets
+  compare: edges
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
@@ -312,7 +312,7 @@ dag_is_dag:
 dag_closure_cycles:
   params: {fn: closure, reflexive: cycles}
   applies_to: directed
-  compare: sets
+  compare: sorted
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
@@ -325,7 +325,7 @@ dag_closure_cycles:
 dag_closure_never:
   params: {fn: closure, reflexive: never}
   applies_to: directed
-  compare: sets
+  compare: sorted
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
@@ -345,7 +345,7 @@ dag_closure_never:
 dag_closure_always:
   params: {fn: closure, reflexive: always}
   applies_to: directed
-  compare: sets
+  compare: sorted
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
@@ -358,7 +358,7 @@ dag_closure_always:
 dag_reduction:
   params: {fn: reduction}
   applies_to: any
-  compare: sets
+  compare: sorted
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
