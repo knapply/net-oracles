@@ -3275,20 +3275,6 @@
  },
  {
   "measure": "bicomponents",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
-  "measure": "bicomponents",
   "tool": "jgrapht",
   "state": "reported-in-docs",
   "reason": "Not compared yet. JGraphT 1.5.2 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*).",
@@ -3351,15 +3337,15 @@
   "measure": "bipartite_color",
   "tool": "graphtool",
   "state": "not-judged",
+  "why": "It agrees on davis_twomode, empty, pair, path10, real_small_glottolog_chibchan, real_small_senate_month and 6 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: it agrees only where the reference value is the same number on every network.",
   "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
   "tool_version": "4.6",
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. It agrees on davis_twomode, empty, pair, path10, real_small_glottolog_chibchan, real_small_senate_month and 6 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "bipartite_color",
@@ -14839,16 +14825,47 @@
  {
   "measure": "centralization:betweenness",
   "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "state": "checked-convention",
+  "why": "Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "centralization_betweenness",
+    "outcome": "differs",
+    "reason": "Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-10
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "pair"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "pair"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
   "tool_version": "4.6",
   "comparisons": {
-   "agreeing": 0,
-   "differing": 0
+   "agreeing": 39,
+   "differing": 1
   },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  "reason": "Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0. graph-tool 4.6 was run. Of 40 comparisons with the reference value 39 agree and 1 differs, on pair.",
+  "short": "Different convention (not named): Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0."
  },
  {
   "measure": "centralization:betweenness",
@@ -17179,20 +17196,6 @@
  },
  {
   "measure": "compactness",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
-  "measure": "compactness",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -17271,16 +17274,64 @@
  {
   "measure": "compare_partitions",
   "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "state": "checked-convention",
+  "why": "On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0, which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer than two nodes and where the denominator vanishes. graph-tool defines the index as one for fewer than two nodes (its documentation), where no pair is and the entry has no value (0 / 0).",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "compare_adjusted_rand",
+    "outcome": "differs",
+    "reason": "On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0, which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer than two nodes and where the denominator vanishes.",
+    "tolerance": {
+     "abs": 1e-14,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "pair",
+      "single_node"
+     ]
+    }
+   },
+   {
+    "variant": "compare_rand",
+    "outcome": "differs",
+    "reason": "graph-tool defines the index as one for fewer than two nodes (its documentation), where no pair is and the entry has no value (0 / 0).",
+    "tolerance": {
+     "abs": 1e-14,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "single_node"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "pair",
+     "single_node"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
   "tool_version": "4.6",
   "comparisons": {
-   "agreeing": 0,
-   "differing": 0
+   "agreeing": 240,
+   "differing": 3
   },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  "reason": "On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0, which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer than two nodes and where the denominator vanishes. graph-tool defines the index as one for fewer than two nodes (its documentation), where no pair is and the entry has no value (0 / 0). graph-tool 4.6 was run. Of 243 comparisons with the reference value 240 agree and 3 differ, on pair and single_node.",
+  "short": "Different convention (not named): On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0, which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer than two nodes and where the denominator..."
  },
  {
   "measure": "compare_partitions",
@@ -20525,20 +20576,6 @@
   }
  },
  {
-  "measure": "cx_percolation",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
   "measure": "cx_reaching",
   "tool": "networkx",
   "state": "not-judged",
@@ -21148,20 +21185,6 @@
   "documentation": "published help pages and program documentation"
  },
  {
-  "measure": "degree_distribution",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
   "measure": "density",
   "tool": "ergm",
   "state": "checked-convention",
@@ -21573,16 +21596,47 @@
  {
   "measure": "deterministic_generators",
   "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "state": "checked-convention",
+  "why": "gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring of one node has no edge; the entry closes it to a loop, as NetworkX does.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "construct_cycle",
+    "outcome": "differs",
+    "reason": "gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring of one node has no edge; the entry closes it to a loop, as NetworkX does.",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "single_node"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "single_node"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
   "tool_version": "4.6",
   "comparisons": {
-   "agreeing": 0,
-   "differing": 0
+   "agreeing": 286,
+   "differing": 1
   },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  "reason": "gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring of one node has no edge; the entry closes it to a loop, as NetworkX does. graph-tool 4.6 was run. Of 287 comparisons with the reference value 286 agree and 1 differs, on single_node.",
+  "short": "Different convention (not named): gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring of one node has no edge; the entry closes it to a loop, as NetworkX does."
  },
  {
   "measure": "deterministic_generators",
@@ -25803,20 +25857,6 @@
   "short": "Different convention (not named): A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel edges are none; every longer cycle is counted alike."
  },
  {
-  "measure": "gb_cycle_count",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
   "measure": "gb_dedensify",
   "tool": "networkx",
   "state": "checked-defect",
@@ -27116,20 +27156,6 @@
    "differing": 0
   },
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
- },
- {
-  "measure": "generations",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "gergm",
@@ -29568,20 +29594,6 @@
    }
   ],
   "why": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Without edges it returns 0 for every node, where the scores are undefined. Where the largest singular value of the adjacency matrix is repeated, as on undirected two-mode networks, the scores are not unique and depend on the start."
- },
- {
-  "measure": "hits",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "hits",
@@ -33016,34 +33028,6 @@
   "documentation": "published help pages and program documentation"
  },
  {
-  "measure": "lexicographic",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
-  "measure": "line_graph",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
   "measure": "line_graph",
   "tool": "igraph",
   "state": "reported-in-docs",
@@ -33082,20 +33066,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "rustworkx public functions and generators"
- },
- {
-  "measure": "link_prediction",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "link_prediction",
@@ -34549,15 +34519,15 @@
   "measure": "mis",
   "tool": "graphtool",
   "state": "not-judged",
+  "why": "It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: it agrees only where the reference value is the same number on every network.",
   "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
   "tool_version": "4.6",
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "mis",
@@ -35768,16 +35738,51 @@
  {
   "measure": "nxo_biconnected",
   "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "state": "checked-convention",
+  "why": "as for NetworkX; the entry leaves multigraphs out.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "nxo_biconnected",
+    "outcome": "differs",
+    "reason": "as for NetworkX; the entry leaves multigraphs out",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "cut_node_multi",
+      "multi_loops_und",
+      "twomode_split"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "cut_node_multi",
+     "multi_loops_und",
+     "twomode_split"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
   "tool_version": "4.6",
   "comparisons": {
-   "agreeing": 0,
-   "differing": 0
+   "agreeing": 20,
+   "differing": 3
   },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  "reason": "as for NetworkX; the entry leaves multigraphs out. graph-tool 4.6 was run. Of 23 comparisons with the reference value 20 agree and 3 differ, on cut_node_multi, multi_loops_und and twomode_split.",
+  "short": "Different convention (not named): as for NetworkX; the entry leaves multigraphs out."
  },
  {
   "measure": "nxo_biconnected",
@@ -36942,20 +36947,6 @@
  },
  {
   "measure": "op_difference",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
-  "measure": "op_difference",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.",
@@ -36996,20 +36987,6 @@
  },
  {
   "measure": "op_intersection",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
-  "measure": "op_intersection",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.",
@@ -37027,20 +37004,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "python-igraph Graph methods and module functions"
- },
- {
-  "measure": "op_union",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "op_union",
@@ -38602,20 +38565,6 @@
  },
  {
   "measure": "paths_simple",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
-  "measure": "paths_simple",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.",
@@ -39117,20 +39066,6 @@
   "documentation": "published help pages and program documentation"
  },
  {
-  "measure": "projection",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
   "measure": "projection_weights",
   "tool": "tnet",
   "state": "reported-in-docs",
@@ -39608,15 +39543,15 @@
   "measure": "random_spanning_tree",
   "tool": "graphtool",
   "state": "not-judged",
+  "why": "It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 14 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: it agrees only where the reference value is the same number on every network.",
   "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
   "tool_version": "4.6",
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 14 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "random_spanning_tree",
@@ -40327,20 +40262,6 @@
  },
  {
   "measure": "simple_cycles",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
- },
- {
-  "measure": "simple_cycles",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.",
@@ -40469,20 +40390,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits"
- },
- {
-  "measure": "spanning_tree",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "spanning_tree",
@@ -41398,20 +41305,6 @@
    "differing": 0
   },
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 29 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 29 more. It agrees on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 6 comparisons with the reference value 6 agree and 0 differ."
- },
- {
-  "measure": "st_planar",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "st_planar",
@@ -42402,20 +42295,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits"
- },
- {
-  "measure": "topological_sort",
-  "tool": "graphtool",
-  "state": "not-judged",
-  "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
-  "tool_version": "4.6",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "topological_sort",

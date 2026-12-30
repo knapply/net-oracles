@@ -2,7 +2,7 @@
 
 A survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), defects, conventions and limitations found in them, how tools were benchmarked, and the papers the measures come from.
 
-Counts: 53 tools (tools.json has 54 records: the one more, `definition`, is our own evaluation of the definitions), 1648 measures grouped into 714 concepts in 21 families, 1785 entries of the manifest (a measure with its parameters; one measure can have several, most have none), 2730 measure-by-tool entries (874 checked by running the tool), 1620 convention records, 240 findings, 2342 benchmark rows.
+Counts: 53 tools (tools.json has 54 records: the one more, `definition`, is our own evaluation of the definitions), 1648 measures grouped into 714 concepts in 21 families, 1785 entries of the manifest (a measure with its parameters; one measure can have several, most have none), 2730 measure-by-tool entries (897 checked by running the tool), 1620 convention records, 240 findings, 2342 benchmark rows.
 
 Source of truth is data/. Pages are generated from it by scripts/build.py (python3, standard library only). Raw base: https://raw.githubusercontent.com/knapply/net-oracles/main/ ; site: https://knapply.github.io/net-oracles/
 

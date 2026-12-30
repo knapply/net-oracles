@@ -83,11 +83,11 @@ betweenness_approx,pyigraph,checked-agrees,52,0,0,0,0,1,0,0,0,0,0,0,0,3,0,0,0,0,
 betweenness_simple,networkx,checked-agrees,53,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0
 betweenness_simple,pyigraph,checked-agrees,12,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0
 betweenness_simple,sna,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-bicomponents,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+bicomponents,graphtool,checked-agrees,39,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 bicomponents,igraph,checked-agrees,39,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 bicomponents,networkit,checked-agrees,39,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 bicomponents,networkx,checked-agrees,39,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
-bipartite_color,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+bipartite_color,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,12,0,0,29,0,0,0,0,0,0
 bipartite_color,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,12,0,0,29,0,0,0,0,0,0
 bipartite_color,pyigraph,not-judged,0,0,0,0,0,0,0,0,0,0,12,0,0,29,0,0,0,0,0,0
 bipartite_modularity,networkx,checked-convention,23,1,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -139,7 +139,7 @@ cat_sir_state,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cat_sirs_state,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cat_sis_state,graphtool,checked-agrees,82,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 centrality_worlds,networkx,checked-agrees,123,0,0,0,0,0,0,0,0,0,0,41,0,0,0,0,0,0,0,0
-centralization:betweenness,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+centralization:betweenness,graphtool,checked-convention,39,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
 centralization:betweenness,igraph,checked-agrees,39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0
 centralization:betweenness,sna,checked-convention,36,3,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0
 centralization:closeness,graphtool,checked-agrees,55,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,17,0
@@ -206,11 +206,11 @@ cnx_seeded_labels,networkx,not-judged,0,0,0,40,0,0,0,0,40,0,42,0,0,0,0,0,0,0,0,0
 cocitation,igraph,checked-agrees,73,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,0
 cocitation,networkx,checked-agrees,73,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,0
 compactness,bctpy,checked-agrees,52,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,1,0
-compactness,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+compactness,graphtool,checked-agrees,40,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
 compactness,igraph,checked-agrees,52,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,1,0
 compactness,networkx,checked-agrees,52,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,1,0
 compare_partitions,cdlib,checked-convention,200,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
-compare_partitions,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+compare_partitions,graphtool,checked-convention,240,3,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,2,0
 compare_partitions,igraph,checked-agrees,202,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,1,0
 components,gephi,checked-agrees,82,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 components,graphtool,checked-agrees,82,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -283,7 +283,7 @@ cx_laplacian,networkit,checked-defect,47,8,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0
 cx_laplacian,networkx,checked-agrees,55,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
 cx_load,networkx,checked-convention,117,16,0,19,0,0,0,0,7,0,0,0,0,3,0,0,0,0,0,0
 cx_load,sna,checked-defect,1,0,0,4,4,0,0,0,0,0,0,7,0,3,0,0,0,0,0,0
-cx_percolation,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cx_percolation,graphtool,checked-agrees,39,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
 cx_percolation,networkx,checked-agrees,51,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0
 cx_reaching,networkx,not-judged,78,0,0,16,0,0,0,0,24,0,0,0,0,10,0,0,0,0,0,0
 cx_resistance,graphtool,checked-agrees,32,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
@@ -307,7 +307,7 @@ degree,networkit,checked-agrees,116,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree,networkx,checked-agrees,75,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree,pyigraph,checked-agrees,116,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree,sna,checked-convention,105,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-degree_distribution,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+degree_distribution,graphtool,checked-agrees,116,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree_distribution,igraph,checked-agrees,116,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree_distribution,networkit,checked-agrees,116,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree_distribution,networkx,checked-agrees,116,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -321,7 +321,7 @@ density,networkit,checked-convention,40,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 density,networkx,checked-convention,75,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 density,pyigraph,checked-convention,76,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
 density,sna,checked-agrees,80,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0
-deterministic_generators,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+deterministic_generators,graphtool,checked-convention,286,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 deterministic_generators,networkx,checked-agrees,656,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 diameter,bct,checked-convention,39,2,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 diameter,bctpy,checked-defect,37,17,0,1,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
@@ -448,7 +448,7 @@ gb_branching_weight,networkx,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_broadcast_time,networkx,checked-agrees,24,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_chain_count,networkx,checked-agrees,24,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_cycle_count,ergm,checked-convention,12,2,0,1,0,0,0,0,0,0,0,0,0,27,0,0,0,0,0,0
-gb_cycle_count,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+gb_cycle_count,graphtool,checked-agrees,14,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,0,0
 gb_cycle_count,networkx,checked-agrees,14,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,0,0
 gb_d_separated,networkx,checked-agrees,39,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,16,0
 gb_dedensify,networkx,checked-defect,0,0,0,0,0,0,0,0,0,0,0,41,0,0,0,0,0,0,0,0
@@ -487,7 +487,7 @@ gen_turan,networkx,not-judged,1,0,0,0,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0
 gen_windmill,networkx,not-judged,1,0,0,0,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0
 generalized_degree,graphblas,checked-agrees,24,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 generalized_degree,networkx,checked-agrees,24,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-generations,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+generations,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 generations,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 girth,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 girth,networkx,checked-convention,23,1,0,2,0,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0
@@ -542,7 +542,7 @@ harmonic,sna,checked-agrees,40,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
 hierarchy,networkx,checked-convention,50,1,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,0
 hits,gephi,checked-convention,2,76,0,2,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0
 hits,graphblas,checked-convention,48,30,0,2,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0
-hits,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+hits,graphtool,checked-agrees,112,0,0,0,0,0,0,0,0,0,0,0,0,52,0,0,0,0,0,0
 hits,igraph,checked-convention,56,22,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0
 hits,networkx,checked-agrees,56,0,0,0,0,0,0,0,0,0,0,0,0,26,0,0,0,0,0,0
 hits,pyigraph,checked-defect,56,22,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0
@@ -630,12 +630,12 @@ leiden,leidenalg,checked-defect,49,10,0,7,9,0,0,0,0,0,0,22,30,41,0,0,0,0,0,1
 leiden,networkit,checked-convention,12,9,0,4,4,0,0,0,0,0,0,0,16,25,0,0,0,0,0,0
 leiden,networkx,checked-defect,16,24,0,26,31,0,0,0,1,0,0,5,8,10,0,0,0,0,0,1
 leiden,pyigraph,checked-convention,26,11,0,6,7,0,0,0,9,0,0,0,36,25,0,0,0,0,0,0
-lexicographic,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+lexicographic,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 lexicographic,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 lexicographic,rustworkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-line_graph,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+line_graph,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 line_graph,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-link_prediction,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+link_prediction,graphtool,checked-agrees,228,0,0,0,0,0,0,0,0,18,0,0,0,0,0,0,0,0,0,0
 link_prediction,networkx,checked-convention,830,6,0,8,0,0,0,0,0,66,0,0,0,0,0,0,0,0,0,0
 local_bridges,graphtool,checked-agrees,18,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,5,0
 local_bridges,networkx,checked-agrees,18,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,5,0
@@ -695,7 +695,7 @@ min_weight_full_matching,networkx,checked-agrees,9,0,0,0,0,0,0,0,0,0,0,0,0,15,0,
 min_weight_matching,graphtool,checked-agrees,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 min_weight_matching,jgrapht,checked-agrees,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 min_weight_matching,networkx,checked-agrees,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-mis,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+mis,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,24,0,0,0,0,0,0,0,0,0
 mis,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,24,0,0,0,0,0,0,0,0,0
 mixing,graphtool,checked-agrees,209,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0,0,0
 mixing,networkx,checked-defect,178,39,0,2,0,0,0,0,0,13,0,7,0,0,0,0,0,0,0,0
@@ -726,7 +726,7 @@ nx_cliques_order,networkx,checked-agrees,24,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 nx_eppstein,networkx,not-judged,2,0,0,7,0,0,0,0,7,0,0,0,0,15,0,0,0,0,0,0
 nx_eppstein_size,networkx,checked-agrees,9,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0
 nx_hk_mates,networkx,not-judged,1,0,0,7,0,0,0,0,7,0,0,0,0,15,0,0,0,0,1,0
-nxo_biconnected,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+nxo_biconnected,graphtool,checked-convention,20,3,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
 nxo_biconnected,networkx,checked-agrees,20,0,0,0,0,0,0,0,0,2,0,20,0,6,0,0,0,0,0,0
 nxo_biconnected,pyigraph,checked-convention,20,3,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
 nxo_directed_clustering,bctpy,checked-convention,21,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
@@ -777,12 +777,12 @@ onion,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 op_complement,networkx,not-judged,1,0,0,0,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0
 op_complement,pyigraph,not-judged,1,0,0,0,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0
 op_compose,pyigraph,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-op_difference,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+op_difference,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 op_difference,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 op_graph_product,networkx,checked-agrees,4,0,0,0,0,0,0,0,0,0,0,0,0,160,0,0,0,0,0,0
-op_intersection,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+op_intersection,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 op_intersection,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-op_union,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+op_union,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 op_union,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 optimal_modularity,igraph,checked-agrees,24,0,0,0,0,0,0,0,0,0,0,0,0,30,0,0,0,0,2,0
 optimal_modularity,pyigraph,checked-agrees,20,0,0,0,0,0,0,0,0,0,0,0,0,19,0,0,0,0,2,0
@@ -827,7 +827,7 @@ paths_negative_cycle,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,17,0,0,0,0,0,
 paths_negative_cycle,networkx,checked-agrees,39,0,0,0,0,0,0,0,0,0,16,0,0,3,0,0,0,0,0,0
 paths_predecessors,graphtool,checked-convention,80,3,0,1,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0
 paths_predecessors,networkx,checked-convention,66,1,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0
-paths_simple,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+paths_simple,graphtool,checked-agrees,29,0,0,0,0,0,0,0,0,11,0,0,0,1,0,0,0,0,0,0
 paths_simple,networkx,checked-agrees,30,0,0,0,0,0,0,0,0,11,0,0,0,0,0,0,0,0,0,0
 paths_sssp,graphtool,checked-agrees,157,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0
 paths_sssp,networkx,checked-agrees,155,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0
@@ -839,7 +839,7 @@ power_law_fit,pyigraph,checked-defect,62,5,0,0,0,0,0,0,0,0,0,102,0,36,0,0,0,0,0,
 project,igraph,checked-convention,8,2,0,0,0,0,0,0,0,0,0,0,0,72,0,0,0,0,0,0
 project,networkx,checked-agrees,30,0,0,0,0,0,0,0,0,0,0,41,0,492,0,0,0,0,0,0
 project,tnet,checked-agrees,20,0,0,0,0,0,0,0,0,0,0,0,0,144,0,0,0,0,0,0
-projection,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+projection,graphtool,checked-agrees,24,0,0,0,0,0,0,0,0,6,0,0,0,134,0,0,0,0,0,0
 projection,networkx,checked-agrees,92,0,0,0,0,0,0,0,0,11,0,60,0,1,0,0,0,0,0,0
 proximity,s2,checked-agrees,72,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0
 proximity,sf,checked-agrees,79,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0
@@ -851,7 +851,7 @@ radius,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 radius,igraph,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 radius,jgrapht,checked-convention,25,16,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 radius,pyigraph,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-random_spanning_tree,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+random_spanning_tree,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,27,0,0,6,0,0,0,0,0,0
 random_spanning_tree,networkx,checked-agrees,3,0,0,0,0,0,0,0,0,0,25,52,0,52,0,0,0,0,0,0
 random_walk,networkx,checked-agrees,36,0,0,0,0,0,0,0,0,0,37,0,0,39,0,0,0,0,0,0
 random_walk,pyigraph,checked-convention,52,2,0,5,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
@@ -887,7 +887,7 @@ semiconnected,graphtool,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 semiconnected,networkx,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 simmelian,manynet,checked-agrees,22,0,0,0,0,0,0,0,0,13,0,0,0,6,0,0,0,0,0,0
 simmelian,networkx,checked-agrees,22,0,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0,0,0,0
-simple_cycles,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+simple_cycles,graphtool,checked-agrees,85,0,0,0,0,0,0,0,0,15,0,0,0,23,0,0,0,0,0,0
 simple_cycles,networkx,checked-agrees,85,0,0,0,0,0,0,0,0,15,0,0,0,23,0,0,0,0,0,0
 simple_cycles,pyigraph,checked-defect,44,0,0,0,0,0,0,0,0,15,0,0,0,23,0,0,0,0,0,0
 simrank,networkx,checked-agrees,136,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
@@ -895,7 +895,7 @@ small_world,networkx,checked-agrees,6,0,0,0,0,0,0,0,9,0,0,0,0,32,0,0,0,0,0,1
 small_world,pyigraph,not-judged,6,0,0,9,0,0,0,0,1,0,0,0,0,7,9,0,0,0,0,1
 small_world_observed,igraph,checked-agrees,80,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0
 small_world_observed,networkx,checked-convention,79,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-spanning_tree,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+spanning_tree,graphtool,checked-agrees,46,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 spanning_tree,networkx,checked-agrees,46,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 spanning_tree,pyigraph,checked-agrees,46,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0
 spanning_weight,boost,checked-agrees,33,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -939,7 +939,7 @@ st_node_cut,networkx,checked-agrees,56,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,0,6,5
 st_node_cut,pyigraph,checked-agrees,56,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,0,6,5
 st_perfect,networkx,checked-agrees,24,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 st_planar,boost,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-st_planar,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+st_planar,graphtool,checked-agrees,82,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 st_planar,networkx,checked-agrees,82,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 st_polynomials,networkx,checked-agrees,10,0,0,0,0,0,0,0,0,0,0,0,0,14,0,0,0,0,0,0
 st_regular,networkx,checked-agrees,25,0,0,0,0,0,0,0,0,0,0,16,0,0,0,0,0,0,0,0
@@ -975,7 +975,7 @@ temporal_reach,tsna,checked-agrees,164,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_reachability_ratio,tsna,checked-agrees,40,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
 temporal_windows,tsna,checked-agrees,78,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0
 threshold_graph,networkx,checked-agrees,48,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,68,0
-topological_sort,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+topological_sort,graphtool,checked-agrees,7,0,0,0,0,0,0,0,0,0,0,0,0,34,0,0,0,0,0,0
 topological_sort,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 topological_sort,rustworkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 transitivity,bct,checked-convention,27,11,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0
