@@ -50,17 +50,14 @@ WAITING = {
     "approx_centrality",
     "approximation",
     "assortativity",
-    "automorphisms",
     "backbone",
     "bipartite_nx",
     "blockmodels",
-    "bmatching",
     "centrality_extra",
     "combinatorial",
     "communities",
     "community_nx",
     "connectivity",
-    "construct",
     "core",
     "cores",
     "css",
@@ -128,7 +125,9 @@ INPUT_PARAMS: dict[str, tuple | None] = {
     "colors": ("parity",),
 }
 # Entries of INPUT_AREAS that are asked on the network itself
-ON_THE_NETWORK: set[str] = set()
+ON_THE_NETWORK: set[str] = {
+    "construct_line_graph", "paths_simple_cutoff4",
+}
 
 FORM = re.compile(r"(?:(?P<one>One number)|A list of (?:(?P<count>\d+|n) )?(?P<what>numbers|lists)"
                   r"(?: of (?P<inner>\d+|n) numbers)?)(?=[\s.,:;(]|$)")
