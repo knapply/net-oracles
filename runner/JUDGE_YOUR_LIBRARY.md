@@ -187,10 +187,15 @@ the measure states. Where that does not show that the method in the measure's na
 - `UNDECIDED` counts answers on which the runner's own check stopped, at its limit of time or of cases to try. It is never counted as a pass. A check has 180 seconds of processor time, 30 minutes by the clock and 4 GB of memory beyond the
   run's own, on every system (`runner/guarded.py`). On Linux and macOS it runs in a fork of the run, on Windows, which has none, in a worker process that is ended at the limit. The memory limit is the kernel's on Linux and Windows; macOS enforces none,
   so there the run reads the memory the check holds every 50 ms. Where no process with limits can be had, the check is refused with its name (`check_failed`) and the run fails: it never runs without them.
+- `A NUMBER WHERE THERE IS NO VALUE` names the networks on which the sources declare that the measure has no value, and you returned a number. It is neither
+  right nor wrong, and counted apart: read the reason given, and return `None` or NaN there if you agree with it.
+- `NO SOURCE THERE` counts rows whose source has no value on that network: a published table of three networks is no source on a fourth. They are in no
+  count of the verdict. `NOT JUDGED` counts rows beside a source that has a value and gives nothing to hold yours to. Both give the reasons, with a pin and without.
 - `CHECK FAILED` counts answers on which the runner's own check broke. That is an error of the runner, not of your
   library: the run fails with exit code 2, and the line of the row is what to report.
 
-A row is one comparison: a graph, a measure and one source of the right answer. All of them are in
+A cell is a measure on a graph. A row is one comparison: a cell and one source of the right answer, so a cell often has several rows. The verdict
+leads with the cells, and in both counts the parts named add up to the total. All rows are in
 `mylib-out/rows.jsonl`. `--fixtures karate,kite` and `--entries REGEX` narrow a run.
 
 The library printed above has one finding, on every undirected graph: its betweenness counts each pair of nodes
@@ -206,7 +211,7 @@ Below the lines by measure stand `outcomes` and `classes`: every row under one w
 | `mismatch.value`, `mismatch.shape` | your value is another, or has another length: the row fails |
 | `documented` | this source differs from the established value here, as the manifest says; your value was held to what the manifest says of it |
 | `undefined` | the measure, or this source, has no value here |
-| `unpinned` | nothing to hold your value to, and no record of it yet; `--pin` (step 4) makes one, and the row is then `undefined` or `documented` |
+| `unpinned` | nothing to hold your value to (the row's detail says why), and no record of it yet; `--pin` (step 4) makes one, and the row is then `undefined` or `documented` |
 | `drift` | your value is no longer the one you pinned: the row fails |
 | `own_tested` | you declared a reading, it held, and the manifest knows it for the measure: some source here documents it |
 | `own_unlisted` | you declared a reading and it held, but no source of the measure documents it: it rests on your word |

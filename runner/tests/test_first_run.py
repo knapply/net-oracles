@@ -121,6 +121,24 @@ class Shapes(unittest.TestCase):
         self.assertIn("you returned 0 numbers", readings.told_shape([], [1.0]))
 
 
+class WhatIsNotJudged(unittest.TestCase):
+    def test_the_true_reasons_stand_without_a_pin_and_a_number_for_no_value_is_apart(self):
+        """One arc has no leading eigenvector: every source declares it so but one, which departs. 1 there is neither right nor wrong, NaN is right."""
+        text = '[verify]\nmean_distance = {fn = "mean_distance"}\neigenvector = {fn = "filled", value = "%s"}\n'
+        got = {}
+        for value in ("1", "nan"):
+            code, lines, s, _o = run(write(text % value), "--fixtures", "pair")
+            self.assertEqual(code, 0, lines[-3:])
+            self.assertNotIn("unpinned", str(s["verdict"]))                 # each row under its reason, pinned or not
+            self.assertIn("declared without a value there", "".join(x for x in lines if x.startswith("NO SOURCE THERE")))
+            self.assertTrue(lines[-1].startswith("verify passes with "), lines[-1])
+            got[value] = s["cells"], [x for x in lines if x.startswith("A NUMBER WHERE THERE IS NO VALUE")], lines[-1]
+        self.assertEqual(got["1"][0], {verify.NUMBER_NO_VALUE: 1, "value": 1})
+        self.assertIn("1 of 2 cells (a measure on a network) held to a value, 1 answered with a number where the sources declare no value; of ", got["1"][2])
+        self.assertIn("1 cell of eigenvector (pair): the sources declare no value there", got["1"][1][0])
+        self.assertEqual((got["nan"][0].get(verify.NUMBER_NO_VALUE, 0), got["nan"][1]), (0, []))
+
+
 class Conventions(unittest.TestCase):
     """A convention is found on every row it explains, told with what follows for a pass, and declared once for the measure."""
     N_TIMES = '[verify]\npagerank = {fn = "pagerank", times = "n"}\n'

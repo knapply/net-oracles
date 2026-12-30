@@ -464,17 +464,20 @@ def first_line(by, wrong, halted, meta):
             + f"; {len(halted)} with rows that gave no answer or one where the library declines")
 
 
-WHY_LOOSE = {"only_on": "the source is compared on other networks", "undefined": "no value there", "unpinned": "no reference and no pin",
+WHY_LOOSE = {"only_on": "the source is compared on other networks", "undefined": "declared without a value there", "unpinned": "no reference and no pin",
+             "untested": "the source departs there, and the manifest states no form that your value could be tested against",
+             "pending": "the source differs there, and why is not settled", "window": "inside a stated window", "partial": "the source holds a part",
              "one_source": "one source", "one_source_differs": "one source", "one_sided": "a bound on one side",
              "bounded": "a bound on both sides", "tool_draws": "an estimate", "own_draws": "an estimate", "no_exact_side": "an estimate",
              "match_constant": "a constant", "vacuous": "nothing to compare", "size_limited": "not run at that size",
              "not_computed": "not computed there", "outside_domain": "outside the domain", "cannot_tell": "a tolerance as wide as the values",
-             "cannot_fail": "no answer could fail", "pinned": "held by its pin alone", "coarse": "a rounded reference"}
+             "cannot_fail": "no answer could fail", "pinned": "held by its pin alone", "direction": "a direction alone", "property": "a property alone", "coarse": "a rounded reference"}
 
 
 def screen(items, b, refs_dir):
     """(lines, declarations) of a run by measure. `declarations`: per measure with a reading that fits some of its failing rows
     {"measure", "failing": its failing rows, "forms": {label: {"reading", "known": the manifest knows it, "rows": how many it fits}}}."""
+    from runner import verify               # verify imports this module
     main = [it for it in items if not it["canary"] and it.get("entry")]
     meta = b.meta if b is not None else {}
     found, specs = explain(items, b, refs_dir)
@@ -572,7 +575,6 @@ def screen(items, b, refs_dir):
                      f"expect/declined.toml says ({said_why})")
     limited, ran = [it for it in main if it["class"] == "size_limited" and it.get("group") == "declined"], set()
     if limited:
-        from runner import verify               # verify imports this module
         ran = {it["entry"] for it in main if (meta.get(it["id"]) or {}).get("sized") and it["class"] != verify.SIZE_LIMITED}
         never = sorted({it["entry"] for it in limited} - ran)
         lines.append(f"LEFT OUT BY THE LIBRARY'S OWN LIMIT: {_count(len(limited), 'row')} on {len({it['fixture'] for it in limited})} large networks "
@@ -598,10 +600,32 @@ def screen(items, b, refs_dir):
                      f"none is judged; yours differs on {len(off)}"
                      + (f", of {', '.join(keys[:SCREEN_MEASURES])}" + (f" and {len(keys) - SCREEN_MEASURES} more" if len(keys) > SCREEN_MEASURES else "")
                         if off else "") + (": look at them yourself (rows.jsonl)" if off else ""))
+    number = {c for c, s in getattr(b, "states", {}).items() if s == verify.NUMBER_NO_VALUE}
+    if number:
+        by_key = {}
+        for fx, key in sorted(number):
+            by_key.setdefault(key, []).append(fx)
+        it = min((it for it in main if (it["fixture"], it["entry"]) in number and meta[it["id"]].get("why") == "undefined"),
+                 key=lambda it: (it["oracle"] != "definition", it["id"]))
+        lines.append(f"A NUMBER WHERE THERE IS NO VALUE: {_count(len(number), 'cell')} of " + ", ".join(
+            f"{k} ({_names(v)})" for k, v in list(by_key.items())[:SCREEN_MEASURES])
+            + (f" and {len(by_key) - SCREEN_MEASURES} more" if len(by_key) > SCREEN_MEASURES else "")
+            + ": the sources declare no value there, and you returned a number, which is neither right nor wrong; "
+            f"what {it['oracle']} says of {it['entry']}: {meta[it['id']].get('decl_reason') or 'the manifest gives no reason'}")
+    left = {}
+    for it in main:
+        if it["klass"] == "pass" and it["id"] in meta:
+            group, reason = verify.row_group(it["class"], meta[it["id"]], it["detail"])
+            if group == verify.NO_SOURCE or it["class"] == "unpinned":
+                left.setdefault(group == verify.NO_SOURCE, {}).setdefault(reason, []).append(it)
+    words = lambda d: "; ".join(f"{len(v)} {k}: {WHY_LOOSE.get(k, k)}" for k, v in sorted(d.items()))
+    if left.get(True):
+        lines.append(f"NO SOURCE THERE: {_count(sum(map(len, left[True].values())), 'row')} whose source has no value on that network, so nothing stands beside "
+                     f"your answer and the row is in no count ({words(left[True])})")
     if unpinned:
-        lines.append(f"NOT JUDGED: {_count(unpinned, 'row')} with no value to be held to (the measure has none there, or the "
-                     "source differs in a documented way) and no pin: neither right nor wrong. --pin records the "
-                     "candidate's own value, which later runs hold it to; the gate asks for it")
+        lines.append(f"NOT JUDGED: {_count(sum(map(len, left.get(False, {}).values())), 'row')} beside a source that gives nothing to hold your value to"
+                     + (f" ({words(left[False])})" if left.get(False) else "") + f": neither right nor wrong. These and the rows without a source are {unpinned} "
+                     "without a pin: --pin records the candidate's own value, which later runs hold it to; the gate asks for it")
     return lines, list(declare.values())
 
 

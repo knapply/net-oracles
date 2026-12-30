@@ -179,7 +179,7 @@ class Undecided(unittest.TestCase):
         groups = {g: {} for g in verify.GROUPS}
         groups["agreed"]["match"], groups["valid_only"]["valid_only"], groups["undecided"]["undecided"] = 5, 3, 2
         line = verify.verdict_line("run", True, groups)
-        for words in ("5 rows agreed", "3 valid only", "2 undecided"):
+        for words in ("5 agreed", "3 valid only", "2 undecided"):
             self.assertIn(words, line)
 
 

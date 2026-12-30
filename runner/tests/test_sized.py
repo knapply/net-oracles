@@ -226,8 +226,8 @@ class Reach(unittest.TestCase):
         g = {k: {} for k in verify.GROUPS}
         g.update(agreed={"match": 3}, summary={"match_summary": 5})
         line = verify.verdict_line("verify", True, g, {"value": 1, "summary": 2})
-        self.assertIn("3 rows agreed with the established answer, 5 agree with every number that is kept of a long reference, which does not hold every value", line)
-        self.assertIn("of 3 cells (fixture, measure) 1 are held to a value, 2 to every number kept of a long reference, 0 by a certificate", line)
+        self.assertIn("of 8 rows (such a cell against one source) 3 agreed with the established answer, 5 agree with every number that is kept of a long reference, which does not hold every value", line)
+        self.assertIn("3 of 3 cells (a measure on a network) held to a value (1 by the established value, 2 by every number kept of a long reference);", line)
 
 
 class FloatVectorsElementwise(unittest.TestCase):

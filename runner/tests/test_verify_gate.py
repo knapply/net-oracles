@@ -42,6 +42,18 @@ class FirstLook(unittest.TestCase):
                                    has_golden=False),
                          ("not_judged", "unpinned"))
 
+    def test_the_reason_is_told_without_a_pin(self):
+        for kw, group, words in ((dict(why=verify.ONLY_ON), "no_source", "the source is compared on other networks"),
+                                 (dict(why="undefined"), "no_source", "declared without a value there (two answers)"),
+                                 (dict(why=verify.NOT_COMPUTED), "no_source", "not computed there")):
+            m = dict(self.META, decl="undefined", waiver=None, decl_reason="two answers", has_golden=False, **kw)
+            _o, detail, cls = verify.first_look(m, [1.0], [], TOL9, None)
+            self.assertIn(words, detail)
+            self.assertEqual((cls, verify.row_group(cls, m, detail)), (verify.UNPINNED, (group, kw["why"])))
+        m = dict(self.META, expect=None)
+        _o, detail, cls = verify.first_look(m, [1.0, 2.5], [2.0, 4.0], TOL9, None)
+        self.assertEqual(verify.row_group(cls, m, detail), ("not_judged", verify.UNPINNED))
+
     def test_not_judged_neither_fails_nor_agrees(self):
         r = judgemod.Row("a/b/c", "verify", Outcome.not_judged)
         self.assertEqual(r.klass, "pass")

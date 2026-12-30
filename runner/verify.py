@@ -2807,7 +2807,10 @@ def first_look(meta, ours, ref, tol, reason):
                 x in detail for x in (AS_DECLARED, IN_WINDOW, BY_DIRECTION, HAS_PROPERTY)) or meta.get("established"))))
     if held:
         return out, detail, cls
-    return Outcome.not_judged, "no value to hold this row to, and no pin (python3 -m runner verify --pin)", UNPINNED
+    why = meta["unpinned_why"] = _row_group(cls, dict(meta, unpinned_why=None), detail)[1].replace("pinned", UNPINNED)
+    said = f" ({meta['decl_reason']})" if meta["decl"] == "undefined" and meta.get("decl_reason") else ""
+    return Outcome.not_judged, (f"no value to hold this row to: {readmod.WHY_LOOSE.get(why, why)}{said}; and no pin "
+                                "(python3 -m runner verify --pin)"), UNPINNED
 
 
 def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=None):
@@ -3207,6 +3210,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                                   "size_limited_not_run": len(b.size_limited),
                                   "declined": summary["classes"].get(declinedmod.DECLINED, 0)}
             summary["mutated"]["rows"] -= summary["mutated"]["declined"]
+        b.states = cell_states(final, b)
         summary["screen"] = [] if mutate else readmod.report(items, b, refs_dir, out_dir)
         if not mutate:
             conclude(summary)
@@ -3764,13 +3768,16 @@ AGREED = ("match", OBJECT_CHECKED, SUBSPACE_CHECKED)
 IN_PART = (MATCH_CONSTANT, "partial", BOUNDED)
 REPEATS = "waived_match"
 OWN_DRAWS, TOOL_DRAWS, NO_EXACT = "own_draws", "tool_draws", "no_exact_side"
-GROUPS = ("agreed", "summary", "estimate", "coarse", "in_part", "repeats", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined",
+NO_SOURCE = "no_source"        # the source has no value on that network: nothing stands beside the answer, so it is no row of a count
+GROUPS = ("agreed", "summary", "estimate", "coarse", "in_part", "repeats", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", NO_SOURCE, "declined",
           "overlay")
 
 
 def row_group(cls, meta, detail=""):
     """(group, reason) of a passing row of class `cls`."""
     group, why = _row_group(cls, meta, detail)
+    if group == "not_judged" and cls in ("undefined", UNPINNED) and meta.get("decl") == "undefined" and not meta.get("has_golden"):
+        group = NO_SOURCE
     return ("overlay", why) if meta.get("overlay") and group != "own_untested" else (group, why)
 
 
@@ -3808,6 +3815,8 @@ def _row_group(cls, meta, detail):
         return "not_judged", "pending"
     if cls == "undefined":
         return "not_judged", meta.get("why") or "undefined"
+    if cls == UNPINNED:                      # what the row would be with a pin that holds this value (first_look)
+        return "not_judged", meta.get("unpinned_why") or cls
     return "not_judged", cls
 
 
@@ -3829,10 +3838,20 @@ def verdict_groups(verdict, b):
 # The state of a cell, one (fixture, measure) of the candidate: the strongest thing any of its rows
 # says. A cell that no row holds to a value is not judged, whatever its rows' outcomes, and the first
 # reason of NOT_JUDGED_ORDER that one of its rows gives is the cell's.
+NUMBER_NO_VALUE = "number_no_value"
 CELL_HELD = ("value", "summary", "reading", "bounded", "no_value")
-NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, ONE_SOURCE_DIFFERS, "pinned", "untested", "window", "property", "direction", "pending", ONE_SOURCE,
+NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, ONE_SOURCE_DIFFERS, "pinned", UNPINNED, "untested", "window", "property", "direction", "pending", ONE_SOURCE,
                     CANNOT_TELL, CANNOT_FAIL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
                     "waived_match", "partial", MATCH_CONSTANT, "vacuous", SIZE_LIMITED)
+
+
+def declared_none(got):
+    """Whether the sources of a cell declare no value there: each that speaks of the network does, or the definition does and the others
+    that give one are waived as departures from it with nothing to test them by. A check of an object is no number and is left out."""
+    whys = {why for _g, why, _r, _m in got}
+    by_definition = any(m.get("oracle") == "definition" and why == "undefined" for _g, why, _r, m in got)
+    return ("undefined" in whys and whys <= {"undefined", ONLY_ON} | ({"untested", "pinned", UNPINNED} if by_definition else set())
+            and not any(m.get("object") for _g, _why, _r, m in got))
 
 
 def cell_states(verdict, b):
@@ -3843,7 +3862,8 @@ def cell_states(verdict, b):
     its author's word, whatever the others say;
     bounded (an interval proven on both sides); coarse:<why> and estimate:<why> (row_group: no row holds the
     value, and one is near a rounded reference or an estimate); no_value (every side says the measure has no answer
-    here and the candidate gives none: NaN or NA at every index, or nothing); declined; overlay (a cell of the
+    here and the candidate gives none: NaN or NA at every index, or nothing); number_no_value (the sources of the
+    cell declare no value here (declared_none), and the candidate gives a number: neither right nor wrong); declined; overlay (a cell of the
     candidate's own overlay.yaml); else
     "not_judged:<reason>"."""
     by = {}
@@ -3879,6 +3899,9 @@ def cell_states(verdict, b):
         elif all(why == "undefined" and all(v != v for v in (r.info.get("pin_now") or {"values": [0.0]})["values"])
                  for _g, why, r, _m in got):
             out[cell] = "no_value"
+        elif declared_none(got) and (
+              any(v == v for _g, _why, r, _m in got for v in (r.info.get("pin_now") or {"values": []})["values"])):
+            out[cell] = NUMBER_NO_VALUE
         else:
             whys = {why for _g, why, _r, _m in got}
             out[cell] = "not_judged:" + next((w for w in NOT_JUDGED_ORDER if w in whys), sorted(whys)[0])
@@ -4038,54 +4061,78 @@ def estimate_parts(n):
     return "; ".join(f"{v} {said[k]}" for k, v in n.items())
 
 
-def verdict_line(word, ok, groups, cells=None, why=()):
-    """The verdict of a run in one line. A run that fails says so, and how many of its other rows agreed
-    and how many nothing judged. A run whose every row passes says what the rows are: "passes" stands without a qualification only beside the numbers of the rows
-    that did not agree with an established answer, and a run that leans on its author (not_a_pass) is
-    not called a pass at all."""
+def cells_text(cells):
+    """(what the verdict leads with, the cells that are not held): every cell is in one of the parts, and a part without a cell is left out."""
+    every = sum(v for k, v in cells.items() if k != "overlay")
+    held = {k: cells[k] for k in CELL_HELD if cells.get(k)}
+    how = {"value": "by the established value", "summary": "by every number kept of a long reference", "reading": "by a documented reading",
+           "bounded": "by a proven bound on both sides", "no_value": "by no value where the measure has none"}
+    lead = f"{sum(held.values())} of {every} cells (a measure on a network) held to a value"
+    if set(held) - {"value"}:
+        lead += " (" + ", ".join(f"{v} {how[k]}" for k, v in held.items()) + ")"
+    under = lambda p: {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith(p + ":")}
+    es, co, nj = under("estimate"), under("coarse"), under("not_judged")
+    rest = [f"{cells[k]} {said}" for k, said in (("failed", "with a row that failed"), (CHECK_FAILED, "where the runner's own check broke"))
+            if cells.get(k)]
+    if es:
+        rest.append(f"{sum(es.values())} only to a sampling error ({estimate_parts(es)})")
+    if co:
+        rest.append(f"{sum(co.values())} to a rounded or coarser reference")
+    if cells.get(NUMBER_NO_VALUE):
+        rest.append(f"{cells[NUMBER_NO_VALUE]} answered with a number where the sources declare no value")
+    if nj:
+        rest.append(f"{sum(nj.values())} not judged (" + ", ".join(f"{v} {k}" for k, v in nj.items()) + ")")
+    if cells.get("declined"):
+        rest.append(f"{cells['declined']} declined")
+    return ", ".join([lead, *rest])
+
+
+def rows_text(groups):
+    """The rows of a run, every one in one part, and the parts add up to the number at the head. A row whose source has no value on that
+    network (NO_SOURCE) and one of the candidate's own overlay are told apart and are in no part."""
     n = {g: sum(groups[g].values()) for g in groups}
     parts = lambda g: ", ".join(f"{v} {k}" for k, v in groups[g].items())
+    tested, window = groups["manifest"].get("tested", 0), groups["manifest"].get("window", 0)
+    told = (
+        ("failed", "failed"),
+        (CHECK_FAILED, "on which the runner's own check broke"),
+        ("agreed", "agreed with the established answer"),
+        ("summary", "agree with every number that is kept of a long reference, which does not hold every value (each says how large an error of "
+                    "one value can pass)"),
+        ("estimate", f"lie within the sampling error of an estimate, which holds no value ({estimate_parts(groups['estimate'])})"),
+        ("coarse", "equal a reference that is rounded or coarser than the measure asks"),
+        ("in_part", f"agree in part ({parts('in_part')})"),
+        ("repeats", "repeat a tool's value where the manifest documents that it departs, which agrees with nothing established"),
+        ("valid_only", "valid only (an object with the property asked for, which an object that takes no work has too)"),
+        ("undecided", "undecided (the runner's own check stopped)"),
+        ("manifest", f"differ as the manifest documents ({tested} of them tested against its stated form"
+                     + (f", {window} inside a stated window, which is no test of the value" if window else "") + ")"),
+        ("own_tested", f"differ by the candidate's own tested declaration ({n['own_tested'] / max(1, n['own_tested'] + n['agreed'] + n.get('summary', 0)):.1%} "
+                       f"of the rows held to a value, at most {OWN_SHARE:.0%} in a pass)"),
+        ("own_untested", "unverified by its author's word"),
+        ("not_judged", f"not judged ({parts('not_judged')})"),
+        ("declined", f"declined by the candidate ({100 * n['declined'] / max(1, sum(n.values()) - n.get('overlay', 0)):.1f}% of the rows planned: {parts('declined')})"))
+    said = [f"{n[g]} {words}" for g, words in told if n.get(g)]
+    line = f"of {sum(n.get(g, 0) for g, _w in told)} rows (such a cell against one source) " + (", ".join(said) or "none is left")
+    if n.get(NO_SOURCE):
+        line += f"; {n[NO_SOURCE]} more have a source without a value on that network ({parts(NO_SOURCE)}) and are in no number"
+    if n.get("overlay"):
+        line += f"; {n['overlay']} rows of the candidate's own overlay are apart, in no number above"
+    return line
+
+
+def verdict_line(word, ok, groups, cells=None, why=()):
+    """The verdict of a run in one line: the word with its reason, the cells, then the rows. "passes" stands without a qualification only
+    beside the numbers of the rows that did not agree with an established answer, and a run that leans on its author (not_a_pass) is
+    not called a pass at all."""
+    n = {g: sum(groups[g].values()) for g in groups}
+    counts = "; ".join(([cells_text(cells)] if cells is not None else []) + [rows_text(groups)])
     if not ok:
         broke = n.get(CHECK_FAILED, 0)
         why = list(why) or [f"{n['failed']} rows failed"] * (n["failed"] > 0 or not broke) + [broke_text(broke)] * (broke > 0)
-        return (f"{word} fails: " + "; ".join(why) + f"; of the rows that did not fail {n.get('agreed', 0)} agreed "
-                f"with the established answer and {n.get('not_judged', 0)} were not judged"
-                + (f" ({parts('not_judged')})" if n.get("not_judged") else ""))
+        return f"{word} fails: " + "; ".join(why) + "; " + counts
     leans = not_a_pass(groups)
-    head = f"{word} does not pass: no row failed, and " + "; ".join(leans) + ";" if leans else f"{word} passes with"
-    tested = groups["manifest"].get("tested", 0)
-    line = (f"{head} {n['agreed']} rows agreed with the established answer"
-            + (f", {n['summary']} agree with every number that is kept of a long reference, which does not hold every value (each says how "
-               "large an error of one value can pass)" if n.get("summary") else "")
-            + f", {n.get('estimate', 0)} lie within the sampling error "
-            f"of an estimate, which holds no value" + (f" ({estimate_parts(groups['estimate'])})" if n.get("estimate") else "")
-            + f", {n.get('coarse', 0)} equal a reference that is rounded or coarser than the measure asks, {n['in_part']} agree in "
-            f"part" + (f" ({parts('in_part')})" if n["in_part"] else "")
-            + f", {n.get('repeats', 0)} repeat a tool's value where the manifest documents that it departs, which agrees with nothing "
-            f"established, {n.get('valid_only', 0)} valid only (an object with the property asked for, which an object that takes "
-            f"no work has too), {n.get('undecided', 0)} undecided (the runner's own check stopped), {n['manifest']} differ as the manifest "
-            f"documents ({tested} of them tested against its stated form, {groups['manifest'].get('window', 0)} inside a stated window, which "
-            f"is no test of the value), {n['own_tested']} differ by the "
-            f"candidate's own tested declaration ({n['own_tested'] / max(1, n['own_tested'] + n['agreed'] + n.get('summary', 0)):.1%} of the "
-            f"rows held to a value, at most {OWN_SHARE:.0%} in a pass), {n['own_untested']} unverified by its author's word, "
-            f"{n['not_judged']} not judged" + (f" ({parts('not_judged')})" if n["not_judged"] else "")
-            + f", {n['declined']} declined by the candidate"
-            + (f" ({100 * n['declined'] / (sum(n.values()) - n.get('overlay', 0)):.1f}% of the rows: {parts('declined')})" if n["declined"] else "")
-            + (f"; {n['overlay']} rows of the candidate's own overlay are apart, in no number above" if n.get("overlay") else ""))
-    if cells is not None:
-        held = sum(v for k, v in cells.items() if k in CELL_HELD)
-        nj = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("not_judged:")}
-        es = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("estimate:")}
-        line += (f"; of {sum(v for k, v in cells.items() if k != 'overlay')} cells (fixture, measure) {cells.get('value', 0)} are held to a value, "
-                 + (f"{cells['summary']} to every number kept of a long reference, " if cells.get("summary") else "")
-                 + f"{held - cells.get('value', 0) - cells.get('summary', 0)} by a certificate ("
-                 f"{cells.get('reading', 0)} a documented reading, {cells.get('bounded', 0)} a proven two-sided bound, "
-                 f"{cells.get('no_value', 0)} no value where the measure has none), {sum(es.values())} only to a sampling error"
-                 + (f" ({estimate_parts(es)})" if es else "")
-                 + f", {sum(v for k, v in cells.items() if k.startswith('coarse:'))} to a rounded or coarser reference, {sum(nj.values())} not judged"
-                 + (" (" + ", ".join(f"{v} {k}" for k, v in nj.items()) + ")" if nj else "")
-                 + f", {cells.get('declined', 0)} declined")
-    return line
+    return (f"{word} does not pass: no row failed, and " + "; ".join(leans) + "; " if leans else f"{word} passes with " if cells is not None else f"{word} passes: ") + counts
 
 
 def summarize(verdict, n_main, t_start, b, pin, extra):

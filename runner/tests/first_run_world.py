@@ -81,6 +81,10 @@ def matching(g, call):
     return [best, best, 1] if call.get("shape") == "flat" else [[best], [best], [1]] if call.get("shape") == "columns" else [[best, best, 1]]
 
 
+def filled(g, call):
+    return [float(call["value"])] * g.n
+
+
 def mean_distance(g, call):
     near = [set() for _ in range(g.n)]
     for u, v, _w in g.edges:
