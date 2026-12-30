@@ -2,16 +2,16 @@
  "schema": 1,
  "networks": 41,
  "entries": {
-  "measures": 1537,
+  "measures": 1543,
   "readings": 242
  },
  "applies": {
-  "measures": 50180,
+  "measures": 50409,
   "readings": 6990
  },
  "measures": {
   "cells": {
-   "value": 41827,
+   "value": 41942,
    "bound": 907,
    "tested": 845,
    "untested": 188,
@@ -19,18 +19,18 @@
    "not_computed": 669,
    "outside": 177,
    "undefined": 1973,
-   "elsewhere": 3594
+   "elsewhere": 3708
   },
   "sides": {
-   "value": 104997,
+   "value": 105368,
    "bound": 1181,
    "tested": 4640,
    "untested": 717,
-   "missing": 0,
-   "not_computed": 2607,
+   "missing": 7,
+   "not_computed": 2588,
    "outside": 299,
-   "undefined": 6735,
-   "elsewhere": 8804
+   "undefined": 6650,
+   "elsewhere": 9152
   }
  },
  "readings": {

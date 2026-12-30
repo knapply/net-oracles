@@ -16,3 +16,10 @@ why = "The girth of a network without a cycle is infinite where -2 was written, 
 added = "2026-12-30"
 waits = ["inputs", "values"]
 scripts = ["cycles_definition_oracle.py", "cycles_networkx_oracle.py", "cycles_pyigraph_oracle.py", "graphtool_more_oracle.py", "nx_order_definition_oracle.py", "nx_order_networkx_oracle.py", "readings_definition_oracle.py"]
+
+[[update]]
+name = "scripts that hash the two questions"
+why = "The parameters of the two questions, and that a girth can be an infinity, enter the hash of every script whose entries are found by the name of its tool or by its area. These compute none of the changed entries, or none whose value changed; the run writes their records anew, and their values stay."
+added = "2026-12-30"
+waits = ["inputs"]
+scripts = ["latent_definition_oracle.py", "models_fit_definition_oracle.py", "nx_shims_definition_oracle.py", "relations_pyigraph_oracle.py", "rem_definition_oracle.py", "rustworkx_oracle.py", "sbm_definition_oracle.py", "traversal_b_pyigraph_oracle.py", "trees_random_definition_oracle.py"]
