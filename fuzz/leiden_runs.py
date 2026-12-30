@@ -327,6 +327,9 @@ def stable_span(n, edges, objective, work=600_000) -> tuple[float, float] | None
     return (low, high) if high > -math.inf else None
 
 
+PROVED: dict = {}         # by network and objective: the rows that a division with every guarantee was found for, and those looked for in vain
+
+
 @lru_cache(maxsize=32)
 def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     """Those of `rows` (quality, groups) for which the search found no division of the network with every guarantee of a
@@ -341,7 +344,10 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     nearest ones can be a dead end.
     It gives up where more than a tenth of the rows is missing after the first of these times: a row that no stable division has
     is looked for in vain, and that takes the longest. Where a third is missing it gives up sooner: after a tenth of the runs from
-    igraph's start, if none of them found a row, and else after a tenth of those beside them."""
+    igraph's start, if none of them found a row, and else after a tenth of those beside them.
+    The libraries' samples of one network are compared pair by pair, and what one search has found the next need not look for: a row
+    found stands, for its division was checked. So does one looked for in vain by a search that found half of its rows at least; of
+    one that found fewer nothing is kept, since the rows beside it may be what the way to a rare one starts from."""
     from runner import layers
     kind, resolution = objective
     if objective == ("modularity", 1.0) and n > 400 and _is_path(n, edges):       # too many divisions to come upon each
@@ -353,7 +359,10 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
         adj[v].append((u, w))
     g = layers.SimpleGraph(n, edges, True)
     spec = {"objective": kind, "resolution": resolution, "slack": SLACK}
-    left, rng, failed = set(rows), random.Random(n), set()
+    found, vain = PROVED.setdefault((n, edges, objective), (set(), set()))
+    left, rng, failed = set(rows) - found, random.Random(n), set()
+    if left & vain:
+        return frozenset(left & vain)
     most = min(20_000, work // (n + len(edges)))
     pool: dict = {}
     idle = 0                                # runs since a row was found
@@ -394,7 +403,10 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
             if key not in failed:
                 if all(layers.PROPERTIES[p](g, list(key), spec) == (True, "") for p in GUARANTEES):
                     left -= set(hit)
+                    found.update(hit)
                     idle = 0
                 else:
                     failed.add(key)
+    if 2 * len(left) <= len(rows):
+        vain.update(left)
     return frozenset(left)
