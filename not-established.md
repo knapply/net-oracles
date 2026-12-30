@@ -10,6 +10,8 @@ nav_order: 3.5
 
 The entries of the harness whose value no second independent source confirms, whether or not a measure page shows them. An entry is one form of a measure, with its parameters, as `harness/manifest/` names it. Entries that only some networks lack a second source for are marked on their measure's page.
 
+<p class="howto" data-filter-rows="a measure or a tool, for instance modularity"><strong>How to read a row.</strong> One row is one entry: its key, the measure it belongs to, why its value is not established, and what the sources are. To narrow the page, type in the box, for instance the name of a measure or of a tool.</p>
+
 ## Limit established {#limit-established}
 
 The reference is a limit, and two independent sources give the same one on every network where both have one. That shows the limit to be right, not an answer that keeps to it. None of these entries is counted as established. Entries: **10**.

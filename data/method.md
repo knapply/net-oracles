@@ -12,6 +12,7 @@ Every tool-by-measure entry in this survey has one state. This page says what th
 - **Defect**: a result that contradicts the published definition or the tool's own documentation. A **limitation** is input the tool or the definition does not cover.
 - **Manifest**: the files in `harness/manifest/` that list, for every variant, the calls that are compared, the tolerance, and the differences that are known and why.
 - **Oracle**: a program that supplies a value to compare with: a direct evaluation of the definition, or a surveyed tool.
+- **Established**: a value on which two or more independent sources agree. A source is the direct evaluation of the definition, a published table, or a tool; tools built on one library are one source (`agreement/lineage.toml`). A value with one source is not established, and [Not established](not-established.html) lists the entries that have such values.
 - **Golden file**: a stored output of an oracle, in `harness/golden/`, with a digest of the script and input it came from.
 - **Pack**: the stored outputs of one commit in one file, from which a release is made; its *pin* is the version and checksum this page was computed from.
 - **Lane**: one automatic comparison with its own rules, such as the [agreement lane](#agreement-lane) or the lane for results that depend on a random seed.
