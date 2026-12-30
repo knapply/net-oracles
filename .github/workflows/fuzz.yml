@@ -68,6 +68,7 @@ on:
       - "runner/perron.py"
       - "runner/in_words.py"
       - "runner/words.py"
+      - "runner/several.py"
       - "runner/at_least.py"
       - "runner/ranges.py"
       - "runner/references.py"

@@ -637,9 +637,9 @@ class PlatformRows(unittest.TestCase):
             stop = "platform\tscript\tentry\tnetwork\nmacos\tgraphtool_more_oracle.py\tcyc_girth\t"
             (d / "stopped.tsv").write_text(stop + names[0] + "\n")
             first = {r["entry"] for r in ag.platform_rows(set(), {}, {}, data=d, hashes=d)[0]}
-        self.assertEqual(len(unknown), 115)
+        self.assertEqual(len(unknown), 119)
         self.assertIn("cyc_girth", first)
-        self.assertTrue(0 < len(first) < 115, len(first))      # those before cyc_girth in the manifest have the first network
+        self.assertTrue(0 < len(first) < 119, len(first))      # those before cyc_girth in the manifest have the first network
 
     def test_a_stop_that_no_failure_records_is_a_problem(self):
         with tempfile.TemporaryDirectory() as t:

@@ -496,7 +496,7 @@ def leading_parts_in_a_row(g: Network, most=400) -> bool:
     best = max(top)
     if best <= 1e-9:
         return False
-    lead = [abs(x - best) <= 1e-9 * best for x in top]
+    lead = [abs(x - best) <= 1e-9 * best < math.inf for x in top]
     after = [False] * len(parts)            # whether a leading part is reached from the part
     for i in reversed(range(len(parts))):
         for v in parts[i]:

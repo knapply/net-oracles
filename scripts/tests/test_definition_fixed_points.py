@@ -256,14 +256,15 @@ class ClosedForms(unittest.TestCase):
                 continue
             scores = [out[c][v] for c in classes]
             top = max(scores)
-            labels.append(-1.0 if scores.count(top) > 1 else float(classes[scores.index(top)]))
+            labels.append(None if scores.count(top) > 1 else float(classes[scores.index(top)]))
         return labels
 
     def test_harmonic_function_is_the_rational_solution(self):
         for fx in (path(9), random_graph(14, 0.3, 5), random_graph(17, 0.35, 6), complete(6)):
             if any(not any(True for a, b in zip(fx.src, fx.tgt) if v in (a, b)) for v in range(fx.n)):
                 continue
-            self.assertEqual(nxo.label_spreading(fx, {"method": "harmonic"}), self.harmonic_by_fractions(fx), fx.name)
+            got = [None if x != x else x for x in nxo.label_spreading(fx, {"method": "harmonic"})]       # no class is NA
+            self.assertEqual(got, self.harmonic_by_fractions(fx), fx.name)
 
     def test_harmonic_function_is_not_a_capped_iteration(self):
         # 150 unlabelled nodes in a chain behind the seed of class 1 (node 4), every other seed

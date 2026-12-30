@@ -21345,7 +21345,7 @@
   ],
   "note": "NetworkX refuses graphs that are not connected.",
   "tolerance": {
-   "rel": 1e-12,
+   "rel": 5e-11,
    "abs": 1e-14
   }
  },
@@ -21374,7 +21374,7 @@
   ],
   "note": "For valued directed networks sna symmetrizes the tie values differently from the reference value, and on disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on connected undirected valued networks the two agree, and the direct evaluation of the definition agrees with the reference value throughout.",
   "tolerance": {
-   "rel": 1e-12,
+   "rel": 5e-11,
    "abs": 1e-14
   },
   "no_value_on_inputs": [

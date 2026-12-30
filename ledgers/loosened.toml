@@ -7202,14 +7202,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "graph-tool answers more entries here (hits, spanning forests, orders and generations of an acyclic network, biconnected components, percolation centrality and others). The calls of the entries it already answered are as they were, so none of their values is held to less. graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
-items = [
-  "harness/oracles/graphtool_core_oracle.py: the file: does 85d176d5a420 -> b7a3e42e5e96",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "The new command `beside` lists the committed files that are no reference and fails when its list is not theirs; it judges no value. The command `ranges` also names every reference whose numbers all lie beneath the absolute tolerance of the entry, where any small number passed as equal. It is one alarm more; what the command reported before it reports as before (scripts/tests/test_golden_audit.py plants such a reference). An update may leave a committed value unwritten only where a script that writes it was left out as unchanged and wrote it when it last ran, read file by file from harness/provenance; before, the script's areas excused every file in them, also one that no script writes any more, and did not excuse the 173 values of r_ergm.R that stand outside its areas (scripts/tests/test_golden_audit.py plants both). The scripts that may have written a value include one that names its measure from outside its area (communities_networkx_oracle.py writes louvain_modularity, an entry of subgroups). Without it the audit of an update held 294 files of subgroups_networkx_oracle.py for old ones, because the other script had run later. It touches the 96 files of louvain_modularity and louvain_modularity_resolution, which have two possible scripts now and are compared within their entry; where only one of the two ran, they are counted aloud as not told apart. The command also fails when the list of ranges, or that of the bounds a theorem proves, has another number of lines than its pin; nothing it refused before passes. An entry that asks for an estimate with a stated error is not asked for a reference above that error on every network, as the other entries with room for draws are not: a match there is said to hold no value, and zeros are refused by the exact side on each of its networks. That the tool's side alone had the wide bound kept it out before."
 items = [
   "scripts/golden_audit.py: main(): does d5be2d8a8219 -> fe4db836c35a",
@@ -7493,6 +7485,22 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = ""
+items = [
+  "runner/config.py: ALLOWED_ENV: does 9f410d1f09e6 -> 9507daf311d0",
+  "scripts/refpack.py: sized_build(): does bde9f708f587 -> 698c95be00cf",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: graph-tool answers more entries here (hits, spanning forests, orders and generations of an acyclic network, biconnected components, percolation centrality and others). The calls of the entries it already answered are as they were, so none of their values is held to less. graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged.)"
+items = [
+  "harness/oracles/graphtool_core_oracle.py: the file: does 85d176d5a420 -> 1f2d5c490808",
+]
+
+[[loosened]]
 from = "commit"
 why = "The nine entries have their values: pins lowered, and three fixed questions listed as such."
 commits = ["75353f9ee"]
@@ -7578,8 +7586,11 @@ items = [
   "fuzz/known/stops.tsv: rows of graph_matrices_definition_oracle.py: + graph_matrices_definition_oracle.py / time limit: gm_aperiodic / / 194",
   "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (db9a82bd0b)",
   "fuzz/known/stops.tsv: rows of graphblas_oracle.py: + graphblas_oracle.py / ^refused: \\S*PowerIterationFailedConvergence: .*... (e45559c2ae)",
+  "fuzz/known/stops.tsv: rows of graphtool_centrality_oracle.py: + graphtool_centrality_oracle.py / ^declined: fewer than three nodes: di... (416969f7e5)",
+  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / ^declined: more than one topological order:... (aac10bd1c1), graphtool_core_oracle.py / ^declined: no edges: 0 / 0$ / edgeless / 0, graphtool_core_oracle.py / ^declined: scores below 0: the largest sing... (ea96953d53)",
+  "fuzz/known/stops.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / ^declined: a directed graph$ / directed / 0, graphtool_everyday_oracle.py / ^declined: a tie within a side$ / / 0, graphtool_everyday_oracle.py / ^declined: a weight below 0 is no condu... (591c0547b2), graphtool_everyday_oracle.py / ^declined: an odd cycle: no two sides$ / / 0, graphtool_everyday_oracle.py / ^declined: both partitions have one group: 0 / 0$ / / 0, graphtool_everyday_oracle.py / ^declined: from a node to itself graph-... (1090ea4698) and 2 more (f7c9bcce82)",
   "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (0bb9e633d9)",
-  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / time limit: vf2pp_iso_labels / isolates_change_parity / 0",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^declined: too many cycles to list$ / never / 0, graphtool_more_oracle.py / time limit: vf2pp_iso_labels / isolates_change_parity / 0",
   "fuzz/known/stops.tsv: rows of graphtool_search_oracle.py: + graphtool_search_oracle.py / time limit: motif_census_4_directed; from 23800 ties / / 0",
   "fuzz/known/stops.tsv: rows of jgrapht_oracle.py: + jgrapht_oracle.py / time limit: - / degeneracy_over_60,directed / 0",
   "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / ^refused: MemoryError(: std::bad_alloc)?$; of cl... (52e25d9659)",
@@ -7619,6 +7630,7 @@ items = [
   "known key cx_bc_sampled_weighted/pyigraph/O46 (2): + known",
   "known key eigenvector/igraph/O15 (3): + known",
   "known key eigenvector_weighted/*/C64: + known",
+  "ledgers/unsaid.tsv: rows of *: + * / NetworkX's documentation says nothing of them / steiner_tree, NetworkX 3.7, * / does not say which / minimum_st_edge_cut and minimum_edge_cut, NetworkX 3.7, * / its documentation says nothing of it, and another search lists / p... (7c49cefd77)",
   "leiden_cpm/leidenalg: compare: none -> ge",
   "leiden_cpm/pyigraph: compare: none -> ge",
   "leiden_modularity/leidenalg: compare: none -> ge",

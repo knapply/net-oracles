@@ -150,6 +150,7 @@ DUE = "the bound grows with the value due, a finite one that is worked out"
 OWN = "an iterate or a matrix of its own, no answer that is judged"
 # where a bound grows with a value of the difference without `< math.inf`, and no line of COMPARE is about it
 GUARDED = {
+    "scripts/start_here.py near": "fractions, and a Fraction is never an infinity (golden() refuses one)",
     **{f"fuzz/causes.py {f}": BY_KEYS for f in (
         "_current_of_loops_at", "_eigen_equation", "_eliminated", "_extreme_within_epsilon", "_hits_stopped", "_igraph_cancellation",
         "_infinite_lengths", "_mean_within_slack", "_on_simple_paths", "_one_sum", "_tree_digits_lost", "chained_root_residual",

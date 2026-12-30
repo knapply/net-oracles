@@ -107,6 +107,7 @@ LISTS = {
     "runner/catalog/rare_failures.tsv": 7,      # with the counts: a higher rate is another line
     "runner/catalog/search_spread.tsv": 7,      # with the numbers: a worse draw is another line, and a wider bound
     "harness/platforms/stopped.tsv": 4,
+    "runner/catalog/draw_spread.tsv": 11,       # with the numbers: a wider spread is another line, and more room
     "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2, "scripts/tests/skipped.tsv": 2,
     # what the row says decides too (the kind, the class, the words), so it is part of the name
     "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/trivial_references.tsv": 3,
@@ -226,6 +227,8 @@ UNREAD = {
     "harness/solvers.tsv": "scripts/tests/test_scaled_weights.py: each script that calls a solver has a line, and the answers follow the weights", "harness/sizes/*": "digests and sources of the large networks: "
     "scripts/refpack.py and harness/sizes/selftest.py", "harness/tools/*": "installs what the locks name",
     "fuzz/known/teeth.json": "scripts/key_teeth.py makes it anew and compares", "runner/tests/*": "data of the tests",
+    "harness/statements/*": "the question in words; scripts/statements.py check holds it to the manifest, which says what passes",
+    "harness/golden_beside.tsv": "scripts/golden_audit.py beside makes it anew and compares",
     "runner/asset_files.txt": "scripts/tests/test_runner_asset.py: it names every file outside runner/ that the runner opens",
     "*/__init__.py": "empty",
 }

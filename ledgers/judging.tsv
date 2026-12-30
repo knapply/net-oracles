@@ -637,7 +637,7 @@ fuzz/conditions.py	degeneracy()	f11d52aa41f8
 fuzz/conditions.py	error_model_without_maximum()	63cb1d73fde0
 fuzz/conditions.py	flat_profile()	fe1582047f83
 fuzz/conditions.py	isolates_change_parity()	b853434cb6a9
-fuzz/conditions.py	leading_parts_in_a_row()	cd5a0f6d829d
+fuzz/conditions.py	leading_parts_in_a_row()	5a72484632a0
 fuzz/conditions.py	length_below()	f17a0f5b8c38
 fuzz/conditions.py	met()	1487f7305938
 fuzz/conditions.py	negative_closed_walk()	bad6a8cc2f7c
@@ -4166,7 +4166,7 @@ scripts/refpack.py	rows_tsv()	31c5fd6a1ffc
 scripts/refpack.py	runner_paths()	7c7ec0453bf0
 scripts/refpack.py	runner_tree()	00c41eee082a
 scripts/refpack.py	sha()	8d2438161262
-scripts/refpack.py	sized_build()	bde9f708f587
+scripts/refpack.py	sized_build()	698c95be00cf
 scripts/refpack.py	sized_provenance()	0467b6a400f6
 scripts/refpack.py	source_commit()	d9863c0c484f
 scripts/refpack.py	the lines outside every function	89130dee9ece

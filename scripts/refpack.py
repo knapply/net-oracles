@@ -559,9 +559,9 @@ def sized_build(tag: str, commit: str, tier: str, out: Path, sources: Path | Non
                     rel in ("sizes/sources.yaml", "sizes/sources.lock.json"):
                 (h / rel).parent.mkdir(parents=True, exist_ok=True)
                 (h / rel).write_bytes(data)
-        # the codec of a reference cell (runner/cells.py, reference format 2), which the harness
-        # imports from its parent directory; commits before it have no such file
-        for rel in ("runner/__init__.py", "runner/cells.py"):
+        # the codec of a reference cell (runner/cells.py, reference format 2) and the forms of a list (runner/references.py,
+        # with what it imports), which the harness imports from its parent directory; commits before them have no such file
+        for rel in ("runner/__init__.py", "runner/cells.py", "runner/references.py", "runner/schema.py"):
             try:
                 data = git("show", f"{commit}:{rel}", binary=True)
             except subprocess.CalledProcessError:
