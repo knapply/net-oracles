@@ -439,6 +439,11 @@ mis_check:
       call: "the runner's checks of the answer's set (runner/objects.py mis_check): independent, maximal, and holding the first node without a loop, on the simple graph; the oracle writes 1, 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "1, 1, 1 for nx.maximal_independent_set(G, [start], seed = 11), checked the same way"
+    graphtool:
+      call: >-
+        the same checks of the start and gt.maximal_independent_vertex_set of the graph without the start
+        and its neighbours, gt.seed_rng(11) (graph-tool takes no node to start from)
+        (graphtool_more_oracle.py)
 
 square_clustering:
   non_numbers: [nan]

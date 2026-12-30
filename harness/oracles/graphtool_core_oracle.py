@@ -294,8 +294,12 @@ def spanning_edges(fx, e):
 
 
 def hits(fx, e):
-    """graph-tool's authority or hub scores, in the entry's scale. It gives a direction only up to its sign."""
-    g = build(fx)
+    """graph-tool's authority or hub scores, in the entry's scale. It counts an undirected loop twice; for the entries
+    that count it once an undirected network is given as arcs, each edge as two and a loop as one."""
+    arcs = None
+    if not fx.directed and e["loops"] == "once":
+        arcs = [(a, b, 1.0) for u, v in zip(fx.src, fx.tgt) for a, b in dict.fromkeys(((u, v), (v, u)))]
+    g = build(fx, edges=arcs, directed=fx.directed or arcs is not None)
     if not g.num_edges():
         raise unit.Declined("no edges: 0 / 0")
     _value, authority, hub = gt.hits(g, epsilon=EPS, max_iter=HITS_ITER)

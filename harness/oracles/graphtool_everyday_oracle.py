@@ -49,8 +49,6 @@ def built(shape, n):
     if shape == "cycle":
         return listed(gt.circular_graph(n))
     lengths = {"path": [n], "ladder": [n, 2], "lattice": [n, 3], "hypercube": [2] * min(n, 8)}[shape]
-    if not lengths:
-        raise unit.Declined("a lattice of no dimension")
     return listed(gt.lattice(lengths))
 
 
@@ -119,14 +117,29 @@ def projection(fx, weight):
 
 
 def scores(fx, e):
-    """The entry's network has every edge once, its direction dropped, and its loops: a loop is a neighbour of itself."""
+    """The entry's network has every edge once, its direction dropped, and its loops: a node with one is its own neighbour.
+    graph-tool counts that node among the common neighbours of itself and a node it is tied to; the entry leaves both
+    nodes of the pair out. So such a pair is asked alone, on the graph without the tie. For Jaccard's coefficient, which
+    counts neighbours, each tie is two arcs and a loop one (graph-tool then reads the targets of a node's arcs, each
+    once, where an undirected loop counts twice), and of a pair's two arcs those that lead to a node with a loop go."""
     pairs = list(dict.fromkeys((min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)))
-    tied = set(pairs)
+    tied, looped = set(pairs), {a for a, b in pairs if a == b}
     asked = [(u, v) for u in range(fx.n) for v in range(u + 1, fx.n) if e["pairs"] == "all" or (u, v) not in tied]
     if not asked:
         return []
-    found = gt.vertex_similarity(graph_of(fx.n, pairs, False), SIMILARITY[e["method"]], vertex_pairs=asked)
-    return [(u, v, float(x)) for (u, v), x in zip(asked, found, strict=True)]
+    sizes = e["method"] == "jaccard"
+    g = graph_of(fx.n, [*pairs, *((b, a) for a, b in pairs if a != b)] if sizes else pairs, sizes)
+    kind = SIMILARITY[e["method"]]
+    out = [float(x) for x in gt.vertex_similarity(g, kind, vertex_pairs=asked)]
+    for i, (u, v) in enumerate(asked):
+        if (u, v) in tied and (u in looped or v in looped):
+            gone = [(a, b) for a, b in ((u, v), (v, u)) if b in looped] if sizes else [(u, v)]
+            for a, b in gone:
+                g.remove_edge(g.edge(a, b))
+            out[i] = float(gt.vertex_similarity(g, kind, vertex_pairs=[(u, v)])[0])
+            for a, b in gone:
+                g.add_edge(a, b)
+    return [(u, v, x) for (u, v), x in zip(asked, out, strict=True)]
 
 
 def shared_information(fx, method):
@@ -138,9 +151,14 @@ def shared_information(fx, method):
         return [float(gt.split_join_distance(x, y))]
     if method == "rand":
         return [float(gt.rand_index(x, y))]
+    if method == "adjusted_rand":
+        return [float(gt.rand_index(x, y, adjusted=True))]
     if method == "vi":
         return [float(gt.variation_information(x, y))]
-    return [float(gt.mutual_information(x, y, norm=method == "nmi", adjusted=method == "ami"))]
+    value = float(gt.mutual_information(x, y, norm=method == "nmi", adjusted=method == "ami"))
+    if method == "nmi" and math.isnan(value):
+        raise unit.Declined("both partitions have one group: 0 / 0")
+    return [value]
 
 
 def degree_distribution(fx, e):
@@ -167,18 +185,21 @@ def compactness(fx):
     """The mean of 1 / d over the ordered pairs, from graph-tool's histogram of the distances."""
     n = fx.n
     if n < 2:
-        raise unit.Declined("fewer than two nodes: no pair")
+        return [math.nan]           # no pair of nodes: 0 / 0
     g = graph_of(n, list(zip(fx.src, fx.tgt)), fx.directed)
     count = gt.distance_histogram(g, bins=np.arange(n + 1))[0]
     return [math.fsum(float(c) / d for d, c in enumerate(count) if d) / (n * (n - 1))]
 
 
 def random_trees(fx, weighted):
-    """Fifty trees, seeds 1 to 50, and the first five drawn again: the positions of the edges of each."""
+    """Fifty trees, seeds 1 to 50, and the first five drawn again: the positions of the edges of each. Both generators
+    are seeded, graph-tool's and NumPy's, as in the examples of its documentation: with its own alone the trees of a
+    seed are not the same again."""
     g = graph_of(fx.n, list(zip(fx.src, fx.tgt)), False, w=fx.weights if weighted else None)
     out = []
     for seed in [*range(1, 51), *range(1, 6)]:
         gt.seed_rng(seed)
+        np.random.seed(seed)
         tree = gt.random_spanning_tree(g, weights=g.ep.w if weighted else None)
         out.append(tuple(i for i in range(len(fx.src)) if tree.a[i]))
     return out
