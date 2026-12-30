@@ -3,7 +3,8 @@ runner/tests/test_perron.py holds them to it). They took the largest eigenvalue 
 round a cycle, so that a right vector was called wrong; these take it between proven bounds (runner/perron.py). The old ones still
 stand there because 20 scripts that compute reference values read runner/again.py, and their values would be due anew with any change
 of it. For that reason the rules of entries that have none there (walks_ppr_push_weighted, Kemeny's constant and Bonacich's power with weights) stand here
-too, and two that reach larger networks than the ones there (the likelihood filter, the greedy division)."""
+too, two that reach larger networks than the ones there (the likelihood filter, the greedy division), and three whose number for "none" there is
+no number here (the girth without a cycle, the class of a node that has none)."""
 import math
 from collections import Counter
 from fractions import Fraction
@@ -300,7 +301,18 @@ def greedy_on_more(weighted):
     return rule
 
 
+def without(rule, number, stands_for):
+    """A rule of runner/again.py whose `number` says that there is none: held with what stands for that here."""
+    def value(g):
+        due = rule(g)
+        return None if due is None else [stands_for if x == number else x for x in due]
+    return held(value)
+
+
 PROVEN = {
+    "cyc_girth": without(again.girth, -2, math.inf),                                     # no cycle
+    "nxo_local_global_weighted": without(again.spread(True), -1, math.nan),              # no class
+    "nxo_harmonic_function": without(again.spread(False), -1, math.nan),
     "walks_ppr_push_weighted": held(personal_rank_weighted, 2e-9),
     "cx_cbc": held(communicability_betweenness, 1e-7, 1e-9),
     "eigenvector": leading_vector(False, 2, True),

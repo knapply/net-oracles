@@ -1530,7 +1530,14 @@ def _spanning_trees(g, params, lines):
     1e-12 (sample_unlikely), and every edge lies in as many of them as its exact probability allows, on a small network
     every tree and every shape of tree too (runner/tree_law.py)] of 55 answered trees. A tree is drawn in proportion to the product of its
     weights (1 each in the unweighted sample), so edges of weight 0 are in no tree of a weighted sample.
-    Object: a line per tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time."""
+    Object: a line per tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time; or NA
+    alone, and the network has no spanning tree: [NA, NA] where it is in several parts, as a reference says there, and
+    two zeros where it has one."""
+    if absent(lines):
+        home = list(range(g.n))
+        for a, c, _w in g.edges:
+            home = [home[a] if x == home[c] else x for x in home]
+        return [cells.NA, cells.NA] if len(set(home)) > 1 else [0.0, 0.0]
     if len(lines) != TREES_DRAWN + TREES_AGAIN:
         raise ObjectError(f"{TREES_DRAWN} trees and {TREES_AGAIN} of them drawn again are due, {len(lines)} lines given")
     weighted = bool((params or {}).get("weighted"))
@@ -2047,6 +2054,8 @@ def _maximum_flow(g, params, lines):
         raise ObjectError(f"expected the value and one flow per edge, {1 + len(g.edges)} lines, not {len(lines)}")
     value, *flow = [one(x) for x in lines]
     k = 2 if params.get("multi") else 1
+    if g.n < k:
+        raise NotDecided(f"a network of {g.n} nodes has not the {k} sources and {k} sinks of the problem")
     sources, sinks = list(range(k)), list(range(g.n - k, g.n))
     net, through, room = [0.0] * g.n, [0.0] * g.n, [0.0] * g.n
     if not all(math.isfinite(f) for f in flow) or not math.isfinite(value):
@@ -2297,6 +2306,8 @@ def divisions(adj, levels=None, count=None, want=None):
     first = pieces(adj)
     if count is None:
         due = min(levels, len(adj) - len(first))
+    else:
+        count = min(count, len(adj))    # no more groups than nodes: with fewer nodes the removals end at one group a node
     stack = [(frozenset((u, v) for u in adj for v in adj[u] if u < v), first, ())]
     seen, given, work = set(), set(), 0
     while stack:
@@ -2318,6 +2329,8 @@ def divisions(adj, levels=None, count=None, want=None):
             rows[u].add(v)
             rows[v].add(u)
         eb = edge_betweenness(rows)
+        if not eb:                      # no edge is left to remove and the outcome is not reached: this run gives none
+            continue
         most = max(eb.values())
         for (u, v), x in eb.items():
             if x != most:
@@ -3081,7 +3094,8 @@ def _steps(adj, s):
 # refusal (runner/verify.py settle_rows).
 NONE_IS_AN_ANSWER = frozenset({"hamiltonian_path_valid", "planar_rotation", "planar_darts", "kuratowski_subdivision",
                                "kuratowski_in_the_graph", "nonplanar_part", "outerplanar_obstacle", "planar_drawing",
-                               "asteroidal_triple_found", "walks_that_meet_every_node", "best_cycle", "two_factors"})
+                               "asteroidal_triple_found", "walks_that_meet_every_node", "best_cycle", "two_factors",
+                               "spanning_trees_valid"})
 
 
 def to_check(spec, ours, undefined=False):

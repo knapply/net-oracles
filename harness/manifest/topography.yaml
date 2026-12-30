@@ -1591,6 +1591,15 @@ centralization_betweenness:
       only_on: [star8, complete6]
       tolerance: {rel: 0, abs: 1.0e-12}
       undefined_reason: Freeman's extreme cases are the star and the complete graph
+    graphtool:
+      call: >-
+        gt.central_point_dominance(g, gt.betweenness(g, norm = True)[0]): the mean of max - x over the other
+        nodes (graphtool_core_oracle.py)
+      expect: [{values: [0]}]
+      differs_when: [two_nodes]
+      reason: >-
+        Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value
+        (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0.
 
 centralization_closeness:
   non_numbers: [nan]

@@ -55,6 +55,19 @@ bipartite_color:
         real_small_borders_europe, real_small_go_slim, real_small_osm_village, real_weights_dir,
         real_weights_und, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: The graph has an odd cycle (a loop counts as one), so igraph finds no two sides.
+    graphtool:
+      call: >-
+        the same two tests on the two sides gt.is_bipartite(g, partition = True) gives
+        (graphtool_everyday_oracle.py)
+      undefined_when: [loops]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, two_cliques, repeated_arc_dir,
+        real_small_activsg200, real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+        real_small_osm_village, real_weights_dir, real_weights_und, two_triangles_isolate,
+        uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        The graph has an odd cycle (a loop counts as one): graph-tool answers that it is not bipartite and
+        gives no sides.
 
 projection_count:
   params: {fn: projection, weight: count}
@@ -67,6 +80,15 @@ projection_count:
       call: "nx.bipartite.weighted_projected_graph(G, top)"
       undefined_on: [single_node]
       undefined_reason: NetworkX raises when no node lies outside `top`
+    graphtool:
+      call: >-
+        w of gt.graph_projection(simple graph, the nodes outside `top`, weight = 'count'), an undirected
+        edge in both directions (graphtool_everyday_oracle.py)
+      only_on: [davis_twomode, empty, pair, path10, real_small_senate_month, single_node,
+        twomode_random, twomode_split, twomode_weighted]
+      undefined_reason: >-
+        graph-tool counts the shared neighbours among the vertices it takes out, the entry among all nodes:
+        the two are one question where every tie joins `top` to the other nodes, and only there is it asked
 
 projection_newman:
   params: {fn: projection, weight: newman}
@@ -77,6 +99,16 @@ projection_newman:
       call: "sum of 1 / (|succ(x)| - 1) over shared neighbours x with |succ(x)| > 1, in exact rationals"
     networkx:
       call: "nx.bipartite.collaboration_weighted_projected_graph(G, top)"
+    graphtool:
+      call: >-
+        w of gt.graph_projection(simple graph, the nodes outside `top`, weight = 'newman'), an undirected
+        edge in both directions (graphtool_everyday_oracle.py)
+      only_on: [davis_twomode, path10, real_small_senate_month, single_node, twomode_random,
+        twomode_split, twomode_weighted]
+      undefined_reason: >-
+        graph-tool counts the shared neighbours among the vertices it takes out, the entry among all nodes:
+        the two are one question where every tie joins `top` to the other nodes, and only there is it asked.
+        Its weights other than the count are for undirected graphs
 
 projection_jaccard:
   params: {fn: projection, weight: jaccard}
@@ -87,6 +119,16 @@ projection_jaccard:
       call: "|succ(u) & pred(v)| / |succ(u) | pred(v)|"
     networkx:
       call: "nx.bipartite.overlap_weighted_projected_graph(G, top)"
+    graphtool:
+      call: >-
+        w of gt.graph_projection(simple graph, the nodes outside `top`, weight = 'jaccard'), an undirected
+        edge in both directions (graphtool_everyday_oracle.py)
+      only_on: [davis_twomode, path10, real_small_senate_month, single_node, twomode_random,
+        twomode_split, twomode_weighted]
+      undefined_reason: >-
+        graph-tool counts the shared neighbours among the vertices it takes out, the entry among all nodes:
+        the two are one question where every tie joins `top` to the other nodes, and only there is it asked.
+        Its weights other than the count are for undirected graphs
 
 projection_min:
   params: {fn: projection, weight: min}
@@ -97,6 +139,16 @@ projection_min:
       call: "|succ(u) & pred(v)| / min(|succ(u)|, |pred(v)|)"
     networkx:
       call: "nx.bipartite.overlap_weighted_projected_graph(G, top, jaccard = False)"
+    graphtool:
+      call: >-
+        w of gt.graph_projection(simple graph, the nodes outside `top`, weight = 'overlap'), an undirected
+        edge in both directions (graphtool_everyday_oracle.py)
+      only_on: [davis_twomode, path10, real_small_senate_month, single_node, twomode_random,
+        twomode_split, twomode_weighted]
+      undefined_reason: >-
+        graph-tool counts the shared neighbours among the vertices it takes out, the entry among all nodes:
+        the two are one question where every tie joins `top` to the other nodes, and only there is it asked.
+        Its weights other than the count are for undirected graphs
 
 latapy_clustering_dot:
   non_numbers: [nan]

@@ -4080,6 +4080,27 @@
   "measure": "centralization:betweenness",
   "variant": "centralization_betweenness",
   "manifest": "manifest.d/topography.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "gt.central_point_dominance(g, gt.betweenness(g, norm = True)[0]): the mean of max - x over the other nodes (graphtool_core_oracle.py)",
+  "outcome": "differs",
+  "differs_when": [
+   "two_nodes"
+  ],
+  "undefined_when": [],
+  "only_on": [],
+  "dimensions": [],
+  "note": "Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0.",
+  "tolerance": {
+   "rel": 1e-10,
+   "abs": 1e-12
+  }
+ },
+ {
+  "measure": "centralization:betweenness",
+  "variant": "centralization_betweenness",
+  "manifest": "manifest.d/topography.yaml",
   "tool": "igraph",
   "scope": "any",
   "weights_required": false,
@@ -6702,6 +6723,31 @@
   "measure": "compare_partitions",
   "variant": "compare_adjusted_rand",
   "manifest": "manifest.d/communities.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "gt.rand_index(a, b, adjusted = True) (graphtool_everyday_oracle.py)",
+  "outcome": "differs",
+  "differs_when": [
+   "one_node",
+   "two_nodes",
+   "three_nodes"
+  ],
+  "undefined_when": [
+   "null_graph"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0, which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer than two nodes and where the denominator vanishes.",
+  "tolerance": {
+   "rel": 1e-12,
+   "abs": 1e-14
+  }
+ },
+ {
+  "measure": "compare_partitions",
+  "variant": "compare_adjusted_rand",
+  "manifest": "manifest.d/communities.yaml",
   "tool": "igraph",
   "scope": "any",
   "weights_required": false,
@@ -6801,6 +6847,29 @@
   "only_on": [],
   "dimensions": [],
   "note": "",
+  "tolerance": {
+   "rel": 1e-12,
+   "abs": 1e-14
+  }
+ },
+ {
+  "measure": "compare_partitions",
+  "variant": "compare_rand",
+  "manifest": "manifest.d/communities.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "gt.rand_index(a, b) (graphtool_everyday_oracle.py)",
+  "outcome": "differs",
+  "differs_when": [
+   "one_node"
+  ],
+  "undefined_when": [
+   "null_graph"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "graph-tool defines the index as one for fewer than two nodes (its documentation), where no pair is and the entry has no value (0 / 0).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -11574,6 +11643,27 @@
   "only_on": [],
   "dimensions": [],
   "note": "",
+  "tolerance": {
+   "rel": 0.0,
+   "abs": 0.0
+  }
+ },
+ {
+  "measure": "deterministic_generators",
+  "variant": "construct_cycle",
+  "manifest": "manifest.d/construct.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "gt.circular_graph(n) (graphtool_everyday_oracle.py)",
+  "outcome": "differs",
+  "differs_when": [
+   "one_node"
+  ],
+  "undefined_when": [],
+  "only_on": [],
+  "dimensions": [],
+  "note": "gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring of one node has no edge; the entry closes it to a loop, as NetworkX does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -17309,13 +17399,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.tree_broadcast_time(nx.Graph(M))",
-  "outcome": "agrees",
+  "call": "nx.tree_broadcast_time(T), T of the edges of nx.bfs_edges(nx.Graph(M), 0, sort_neighbors = sorted)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A network without nodes has no node 0.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -18107,7 +18199,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.girth(G); -2 for infinity",
+  "call": "nx.girth(G)",
   "outcome": "differs",
   "differs_when": [
    "multi_edges"
@@ -18133,7 +18225,7 @@
   "tool": "pyigraph",
   "scope": "any",
   "weights_required": false,
-  "call": "g.girth() on the multigraph; -2 for an acyclic graph (cycles_pyigraph_oracle.py)",
+  "call": "g.girth() on the multigraph; infinity where it returns 0 for no cycle",
   "outcome": "differs",
   "differs_when": [
    "directed",
@@ -23440,7 +23532,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "list(nx.lexicographical_topological_sort(D))",
+  "call": "list(nx.lexicographical_topological_sort(D, key = lambda v: -v))",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27280,7 +27372,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there (-1): node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node.",
+  "note": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there: node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0

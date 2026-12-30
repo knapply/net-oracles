@@ -68,11 +68,13 @@ def kind_of(found: list[set[str]]) -> str | None:
                                 or any("graph" not in f for f in found)) else None
 
 
-def rename_network(src: Path, dest: Path, seed: str) -> renamed.Renaming:
+def rename_network(src: Path, dest: Path, seed: str, rows_only: bool = False) -> renamed.Renaming:
+    """`rows_only`: the nodes keep their numbers; only the rows change their order and undirected ties their direction."""
     rng = random.Random("renaming:" + seed)
     meta = json.loads((src / "meta.json").read_text())
     perm = list(range(meta["n"]))
-    rng.shuffle(perm)
+    if not rows_only:
+        rng.shuffle(perm)
     dest.mkdir(parents=True)
     (dest / "meta.json").write_text((src / "meta.json").read_text())
     ties = [tuple(map(int, x.split(",")[:2])) for x in (src / "edges.csv").read_text().split()[1:]]
@@ -81,7 +83,7 @@ def rename_network(src: Path, dest: Path, seed: str) -> renamed.Renaming:
     return renamed.Renaming(perm, order, ties, meta["directed"])
 
 
-def measure(script: Path, networks, renamings: int, tmp: Path, seconds: float) -> dict[str, list]:
+def measure(script: Path, networks, renamings: int, tmp: Path, seconds: float, rows_only: bool = False) -> dict[str, list]:
     """{entry: [(network, kinds that hold)]} of one script."""
     cmd, why = ro.interpreter(script)
     if cmd is None:
@@ -104,7 +106,7 @@ def measure(script: Path, networks, renamings: int, tmp: Path, seconds: float) -
     was = run(base, tmp / "g0")
     for k in range(1, renamings + 1):
         for g in networks:
-            perms[k, g] = rename_network(ROOT / "harness" / "fixtures" / g, tmp / str(k) / g, f"{k}:{g}")
+            perms[k, g] = rename_network(ROOT / "harness" / "fixtures" / g, tmp / str(k) / g, f"{k}:{g}", rows_only)
         now = run(tmp / str(k), tmp / f"g{k}")
         for g, e in sorted(set(was) | set(now)):
             spec = specs.get(e)

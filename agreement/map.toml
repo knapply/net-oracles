@@ -199,6 +199,7 @@ map = [
     { entry = "nxo_prominent_group_members", tool = "networkx", measure = "nxo_prominent" },
     { entry = "pl_planar", tool = "networkx", measure = "st_planar" },
     { entry = "pl_planar", tool = "boost", measure = "st_planar" },
+    { entry = "pl_planar", tool = "graphtool", measure = "st_planar" },
     { entry = "pl_embedding", tool = "networkx", measure = "st_embedding" },
     { entry = "pl_embedding_smallest", tool = "networkx", measure = "st_embedding" },
     { entry = "pl_embedding_valid", tool = "networkx", measure = "st_embedding" },
@@ -268,6 +269,7 @@ map = [
     { entry = "mixing_matrix_nodes_in", tool = "homophily", measure = "mixing" },
     { entry = "mixing_matrix_nodes_in", tool = "graphtool", measure = "mixing" },
     { entry = "tree_mst_forest", tool = "networkx", measure = "spanning_weight" },
+    { entry = "tree_mst_forest", tool = "graphtool", measure = "spanning_weight" },
 ]
 
 skip = [

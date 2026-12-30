@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # oracle-env: rustworkx
 """Golden values from rustworkx (Treinish et al. 2022) for the
-lexicographically smallest topological order and the length of a longest
+topological order that takes the largest free node at every step and the length of a longest
 path of a directed acyclic graph, the topological order by generations and the
 longest path itself: an independent Rust implementation run as a black box.
 
 The network is the one the area's other oracles read for topological
 orders: the arcs a -> b with a < b of the fixture, each pair once. The
-order taking the smallest free node at every step is unique, so it is a
-value; rustworkx orders nodes by a string key, here the node number padded
-to ten digits, which sorts as the numbers do. Longest paths run on the
+order taking the largest free node at every step is unique, so it is a
+value; rustworkx takes the smallest string key first, here n - 1 less the node number,
+padded to ten digits, which sorts as the numbers do. Longest paths run on the
 multigraph of those arcs (parallel arcs kept) with the fixture's weights or
 1 per arc.
 
@@ -101,7 +101,7 @@ def compute(e, fx):
         return [float(rx.dag_weighted_longest_path_length(g, weight_fn=lambda _a, _b, w: w))]
     if e["fn"] == "lexicographic":
         g = dag(fx)
-        return [float(g[i]) for i in rx.lexicographical_topological_sort(g, key=lambda v: f"{v:010d}")]
+        return [float(g[i]) for i in rx.lexicographical_topological_sort(g, key=lambda v: f"{fx.n - 1 - v:010d}")]
     return None
 
 

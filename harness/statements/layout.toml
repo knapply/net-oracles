@@ -19,7 +19,7 @@ computes = "Four checks of the candidate's own drawing by a stress layout, weigh
 returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
 
 [layout_stress_properties_weighted]
-computes = "Four checks of the candidate's own drawing by a stress layout, with the weights of the network used: every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least the mean length of the edges in the drawing apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
+computes = "Four checks of the candidate's own drawing by a stress layout, with the weights of the network used in the candidate's own way (how a weight becomes a length, and what is done with weights of 0 or below, is not prescribed; such networks are asked too): every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least the mean length of the edges in the drawing apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
 returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
 
 [layout_fr_properties]

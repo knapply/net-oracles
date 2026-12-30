@@ -1,7 +1,7 @@
 # b-matching: a set of edges in which node v has at most b(v) edges. Every
 # fixture uses the capacity b(v) = 1 + v % 3; direction is ignored, parallel
-# edges are separate, self-loops and (weighted) edges of weight zero or less
-# never join a matching. Runners and encodings: a candidate's adapter.
+# edges are separate, self-loops never join a matching, and edges of weight zero or
+# less never one chosen for its weight. Runners and encodings: a candidate's adapter.
 #
 # No NetworkX, igraph, sna or UCINET function computes a b-matching. The
 # definition oracle is the integer program (scipy.optimize.milp, HiGHS, zero
@@ -46,7 +46,7 @@ bmatching_valid:
     lines: "one number per line, for the b-matching of most edges, the heaviest and the greedy one: its number of edges, then their input positions"
   oracles:
     definition:
-      call: "[as many edges as any b-matching, as heavy as any, greedy by falling weight] = [1, 1, 1], each of them with distinct edge ids, no self-loop, no edge of weight zero or less when weighted, no node above its capacity 1 + v % 3"
+      call: "[as many edges as any b-matching, as heavy as any, greedy by falling weight] = [1, 1, 1], each of them with distinct edge ids, no self-loop, no edge of weight zero or less in the heaviest and the greedy one of a weighted network, no node above its capacity 1 + v % 3"
 
 bmatching_greedy_half:
   params: {fn: bmatching_greedy_double}

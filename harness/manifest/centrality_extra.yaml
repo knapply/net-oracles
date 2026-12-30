@@ -458,6 +458,13 @@ cx_percolation:
         undefined for n <= 2, a division by zero (NetworkX raises ZeroDivisionError for n =
         2).
       undefined_when: [one_node, two_nodes]
+    graphtool:
+      call: >-
+        gt.percolation_centrality(g, states = ((37 v) mod 11) / 10) on the simple graph
+        (graphtool_centrality_oracle.py)
+      undefined_when: [one_node, two_nodes, null_graph]
+      undefined_reason: >-
+        a division by n - 2: below three nodes the measure has no value, and graph-tool is not asked
 
 cx_percolation_weighted:
   params: {fn: cx_percolation, parallel: collapse, tie: exact, weighted: true}
@@ -892,7 +899,9 @@ cx_cfb_approx_exact:
   non_numbers: [nan]
   params: {fn: cx_current_flow_approx, seed: 1, epsilon: 0.05, against: exact}
   applies_to: undirected
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # An estimate from drawn pairs is asked for, so every answer is held to the exact value within epsilon, and a match holds no value
+  # (runner/catalog/sampling.toml). The exact value itself is asked by cx_cfb.
+  tolerance: {rel: 0, abs: 0.05}
   oracles:
     definition:
       call: "the exact measure: throughput summed over all pairs, currents from the Laplacian pseudo-inverse (numpy), over (n - 1)(n - 2) / 2; no pair is drawn; no value below three nodes, 0 / 0"

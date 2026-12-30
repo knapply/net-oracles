@@ -806,6 +806,11 @@ bonacich_weighted:
       call: "igraph::power_centrality(g, exponent = 0.5 / lambda_max(W)) on the graph with its weight attribute"
       expect: [{same_as: definition/bonacich_weighted_as_igraph}]
       differs_when: [weighted]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition and for bonacich_weighted_as_igraph, the reading this block is held to:
+        negative weights are outside the measure's domain, so there is no value to differ from,
+        although igraph::power_centrality returns numbers there.
       reason: >-
         igraph::power_centrality has no weights argument and reads the graph as edge counts:
         on a graph carrying a weight attribute it returns the unweighted scores (checked:
@@ -836,6 +841,11 @@ bonacich_weighted_negative:
       call: "igraph::power_centrality(g, exponent = -0.5 / lambda_max(W)) on the graph with its weight attribute"
       expect: [{same_as: definition/bonacich_weighted_negative_as_igraph}]
       differs_when: [weighted]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition and for bonacich_weighted_negative_as_igraph, the reading this block is held to:
+        negative weights are outside the measure's domain, so there is no value to differ from,
+        although igraph::power_centrality returns numbers there.
       reason: >-
         igraph::power_centrality has no weights argument and reads the graph as edge counts:
         on a graph carrying a weight attribute it returns the unweighted scores (checked:
@@ -866,6 +876,11 @@ bonacich_weighted_rescale:
       call: "igraph::power_centrality(g, exponent = 0.5 / lambda_max(W), rescale = TRUE) on the graph with its weight attribute"
       expect: [{same_as: definition/bonacich_weighted_rescale_as_igraph}]
       differs_when: [weighted]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition and for bonacich_weighted_rescale_as_igraph, the reading this block is held to:
+        negative weights are outside the measure's domain, so there is no value to differ from,
+        although igraph::power_centrality returns numbers there.
       reason: >-
         igraph::power_centrality has no weights argument and reads the graph as edge counts:
         on a graph carrying a weight attribute it returns the unweighted scores (checked:
@@ -994,6 +1009,18 @@ hits_authorities:
         Without edges the scores are undefined (0 / 0); igraph fills in values. On every
         fixture with edges whose leading singular value is simple python-igraph agrees with
         the definition.
+    graphtool:
+      call: >-
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), authority vector, signed to a positive sum and
+        scaled to largest 1 (graphtool_core_oracle.py)
+      undefined_when: [edgeless]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
+        real_small_senate_month]
+      undefined_reason: >-
+        Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
+        the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
+        answer.
 
 hits_hubs:
   non_numbers: [nan]
@@ -1110,6 +1137,18 @@ hits_hubs:
         Without edges the scores are undefined (0 / 0); igraph fills in values. On every
         fixture with edges whose leading singular value is simple python-igraph agrees with
         the definition.
+    graphtool:
+      call: >-
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), hub vector, signed to a positive sum and scaled to
+        largest 1 (graphtool_core_oracle.py)
+      undefined_when: [edgeless]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
+        real_small_senate_month]
+      undefined_reason: >-
+        Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
+        the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
+        answer.
 
 hits_authorities_networkx:
   non_numbers: [nan]
@@ -1279,6 +1318,18 @@ hits_authorities_networkx:
         pair of nodes counts once however many edges join it; the definition counts each edge.
         Without edges it returns 0 for every node, where hubs and authorities are undefined
         (0/0).
+    graphtool:
+      call: >-
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), authority vector, signed to a positive sum and
+        scaled to sum 1; an undirected network as arcs, a loop once (graphtool_core_oracle.py)
+      undefined_when: [edgeless]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
+        real_small_senate_month]
+      undefined_reason: >-
+        Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
+        the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
+        answer.
 
 hits_hubs_networkx:
   non_numbers: [nan]
@@ -1448,6 +1499,18 @@ hits_hubs_networkx:
         pair of nodes counts once however many edges join it; the definition counts each edge.
         Without edges it returns 0 for every node, where hubs and authorities are undefined
         (0/0).
+    graphtool:
+      call: >-
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), hub vector, signed to a positive sum and scaled to
+        sum 1; an undirected network as arcs, a loop once (graphtool_core_oracle.py)
+      undefined_when: [edgeless]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
+        real_small_senate_month]
+      undefined_reason: >-
+        Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
+        the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
+        answer.
 
 assortativity_degree:
   non_numbers: [nan]
@@ -1910,7 +1973,7 @@ ei_index_group_homophily:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "the homophily package's group index, restated: (E_g - I_g) / (E_g + I_g) with I_g the ties among members and E_g read from row g of the package's mixing table (folded into the upper triangle when undirected, ties sent when directed); not Krackhardt and Stern's group index, which is ei_index_group"
+      call: "the homophily package's group index, restated: (E_g - I_g) / (E_g + I_g) with I_g the ties among members and E_g read from row g of the package's mixing table (the ties from g to the groups after it; an undirected tie stands in the row of its lower group); not Krackhardt and Stern's group index, which is ei_index_group"
       note: >-
         A tool's function, named for the tool, and the definition here follows the tool: it has
         the tool's lineage and is no independent source. Krackhardt and Stern's (1988) index of

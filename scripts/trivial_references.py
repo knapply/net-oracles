@@ -26,6 +26,8 @@ listed one, and on a reason of fewer than 6 words. The rules:
     one group      one label for all nodes of a partition
     singletons     each node its own label
     zero           0 everywhere
+    own order      the nodes (or the edges of the file) in the order of their numbers, from 0 or from 1
+    nodes, edges   a single number of the network: how many nodes it has, or how many lines its edge file has
     one number     a number, the same everywhere on one network, such as its number of nodes, but not 0 throughout
     one bag        a list of groups with all nodes in one of them, such as a tree decomposition of one bag
     no value       NaN or NA alone, on every network
@@ -47,7 +49,8 @@ HARNESS = ROOT / "harness"
 LIST = HARNESS / "trivial_references.tsv"
 OUTCOMES = ("right", "fixtures", "unsettled")
 MIN_WORDS = 6
-RULES = ("components", "strong", "one group", "singletons", "zero", "one number", "one bag", "no value", "one node")
+NUMBER = {"zero", "one number"}
+RULES = ("components", "strong", "one group", "singletons", "own order", "nodes", "edges", "zero", "one number", "one bag", "no value", "one node")
 
 
 def canon(values) -> tuple:
@@ -104,7 +107,14 @@ def one_bag(lines, n: int) -> bool:
             and all(len(g) == 1 and g[0] in (0, 1, n - 1, n) for g in lines if g is not groups[0]))
 
 
-def fits(values, partition: bool, n: int, comps, small: int = SMALL) -> set | None:
+def counted(flat: list, n: int, m: int) -> set:
+    """The rules that give these numbers by counting alone."""
+    if len(flat) == 1:
+        return {name for name, k in (("nodes", n), ("edges", m)) if flat[0] == k}
+    return {"own order"} if len(flat) in (n, m) and any(list(flat) == list(range(k, k + len(flat))) for k in (0, 1)) else set()
+
+
+def fits(values, partition: bool, n: int, comps, small: int = SMALL, m: int = 0) -> set | None:
     """The rules that give this reference, or None where it says nothing (no number, or a network of fewer than `small`
     nodes)."""
     try:
@@ -132,11 +142,10 @@ def fits(values, partition: bool, n: int, comps, small: int = SMALL) -> set | No
         return set()                     # which pairs are out of reach is information
     if len({x != x for x in flat}) > 1:
         return set()                     # so is which nodes have no value
-    if len(set(numbers)) > 1:
-        return set()
-    if len(numbers) == 1 and numbers[0] != 0:
-        return set()                     # a single number of a network, not an answer for each node
-    return {"zero"} if numbers[0] == 0 else {"one number"}
+    count = counted(flat, n, m) if small == SMALL else set()
+    if len(set(numbers)) > 1 or len(numbers) == 1 and numbers[0] != 0:
+        return count                     # a single number of a network is no answer for each node
+    return count | ({"zero"} if numbers[0] == 0 else {"one number"})
 
 
 def scan(rows, manifest: dict, read, graph) -> dict:
@@ -157,7 +166,7 @@ def scan(rows, manifest: dict, read, graph) -> dict:
         if partition and g not in comps:
             comps[g] = parts(n, edges, directed)
         small = 1 if own_input(spec) else SMALL
-        now = fits(values, partition, n, comps.get(g), small)
+        now = fits(values, partition, n, comps.get(g), small, len(edges))
         if now is None:
             if len(values):
                 void[e].add(g)
@@ -166,8 +175,10 @@ def scan(rows, manifest: dict, read, graph) -> dict:
             continue
         seen[e].add(g)
         have = left.get(e)
-        left[e] = now if have is None else ({"one number"}
-                                            if not partition and have and now and have != now else have & now)
+        both = now if have is None else have & now
+        if have and not both and have & NUMBER and now & NUMBER:
+            both = {"one number"}        # 0 here and another number there
+        left[e] = both
     order = {r: i for i, r in enumerate(RULES)}
     out = {e: (min(s, key=order.get), len(seen[e])) for e, s in left.items() if s}
     out.update({e: ("one node" if e in single else "no value", len(gs)) for e, gs in void.items() if e not in left})

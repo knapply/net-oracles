@@ -18,6 +18,10 @@ A pack is cut from the tree of harness/ at one commit, read from git objects
         fixtures/ fixtures-extra/ manifest/ golden/ golden-sized/ provenance/
                           byte for byte the files of harness/ at the commit,
                           at the same relative paths
+        statements/       from 2026.12.6 on: what each entry computes and returns, in
+                          words (and `input`, the rule by which the network it is asked
+                          of is made). An author who is judged against the pack reads
+                          the entries there and needs no other file of harness/
         rows.tsv          one line per (fixture, entry, oracle) of the small
                           corpus: comparison mode, tolerance, class, golden
                           file and its sha256
@@ -108,6 +112,7 @@ COMPLETE_FROM = (2026, 12, 6)
 RUNNER_PATHS = ("runner", "examples/candidate-networkx")
 BESIDE = "runner/asset_files.txt"        # the commit's own list, so that the asset of an earlier commit keeps its bytes
 PACK_DIRS = ("fixtures", "fixtures-extra", "manifest", "golden", "golden-sized", "provenance")
+TEXTS = "statements"                     # in the pack from COMPLETE_FROM on (pack_dirs); before that in the harness asset
 CLASSES = ("value", "bound", "documented", "undefined")
 
 
@@ -139,6 +144,12 @@ def has_runner(tag: str) -> bool:
     """A pack of this version carries the runner asset (2026.12.2 and later)."""
     k = version_key(tag)
     return k is not None and k >= RUNNER_FROM
+
+
+def pack_dirs(tag) -> tuple:
+    """The directories of harness/ that the reference pack of this version holds: from COMPLETE_FROM on the texts of
+    the entries too, which an author judged against the pack has to read. Earlier packs keep their bytes."""
+    return PACK_DIRS + ((TEXTS,) if tag and is_complete(tag) else ())
 
 
 def is_complete(tag: str) -> bool:
@@ -431,12 +442,12 @@ def build(tag: str, commit: str, out: Path) -> dict:
         if recorded != digest:
             sys.exit(f"{commit}: tree digest {digest} differs from harness/EXPORT.json's {recorded}")
     mtime = int(git("show", "-s", "--format=%ct", commit))
-    pack = {k: v for k, v in files.items() if k.split("/")[0] in PACK_DIRS}
+    pack = {k: v for k, v in files.items() if k.split("/")[0] in pack_dirs(tag)}
     rest = {k: v for k, v in files.items() if k not in pack}
     rs = rows(files, is_complete(tag))
     if is_complete(tag) and (why := unreferenced_problem(rs)):
         sys.exit(f"{tag} refused: at {commit} {why}")
-    counts = {"files": {d: sum(1 for k in pack if k.split("/")[0] == d) for d in PACK_DIRS
+    counts = {"files": {d: sum(1 for k in pack if k.split("/")[0] == d) for d in pack_dirs(tag)
                         if d != "provenance" or any(k.startswith("provenance/") for k in pack)},    # older commits: none
               "fixtures": len({r["fixture"] for r in rs}), "entries": len({r["entry"] for r in rs}),
               "rows": len(rs), "rows_by_class": {c: sum(1 for r in rs if r["class"] == c) for c in CLASSES},
@@ -654,7 +665,7 @@ def verify(pack_path: Path, commit: str | None) -> int:
     hpath = pack_path.parent / meta["harness_asset"]
     har = read_tar_zst(hpath)
     errs += check_listing("harness", har)
-    tree = {k: v for k, v in pack.items() if k.split("/")[0] in PACK_DIRS}
+    tree = {k: v for k, v in pack.items() if k.split("/")[0] in pack_dirs(meta.get("version"))}
     tree.update({k: v for k, v in har.items() if k not in ("HARNESS.json", "FILES.sha256")})
     if tree_digest(tree) != meta["tree_digest"]:
         errs.append(f"tree digest {tree_digest(tree)} differs from PACK.json's {meta['tree_digest']}")

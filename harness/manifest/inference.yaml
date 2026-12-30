@@ -236,13 +236,19 @@ lr_qap_exact:
   oracles:
     definition:
       call: "every one of the n! relabelings, double semi-partialling, z of the permuted residual column (inference_definition_oracle.py)"
-      only_on: [cycle7_dir, star8, two_triangles_isolate]
+      note: >-
+        A relabeling whose model has no maximum is left out of the shares. Which these are is decided in whole
+        numbers (the data are separated, or the columns collinear), not by where the iteration ends: on
+        cut_node_multi 11 of the 2,160 relabelings have none (4 of the first column, 7 of the third), on the
+        other five networks none. One of the 7 is a model on which glm.fit converges with every coefficient below
+        50 in size, so a rule on the size of the coefficients counted it.
+      only_on: [cut_node_multi, cycle7_dir, repeated_arc_dir, star8, two_cliques, two_triangles_isolate]
       undefined_reason: >-
         exhaustive enumeration of n! relabelings, run on the fixtures of at
         most 8 nodes where the fit is defined.
     stats:
-      call: "every relabeling of the residuals of each predictor on the others (stats::lm.fit), z of the relabeled column from stats::glm.fit (r_inference.R)"
-      only_on: [cycle7_dir, star8, two_triangles_isolate]
+      call: "every relabeling of the residuals of each predictor on the others (stats::lm.fit), z of the relabeled column from stats::glm.fit, on the relabelings whose model has a maximum (decided in whole numbers, not by glm.fit) (r_inference.R)"
+      only_on: [cut_node_multi, cycle7_dir, repeated_arc_dir, star8, two_cliques, two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes where the fit is defined.
 
 lr_qap_y_exact:
@@ -252,13 +258,16 @@ lr_qap_y_exact:
   oracles:
     definition:
       call: "every one of the n! relabelings of y, z of every column (inference_definition_oracle.py)"
-      only_on: [cycle7_dir, star8, two_triangles_isolate]
+      note: >-
+        A relabeling whose model has no maximum is left out of the shares, decided in whole numbers as for
+        lr_qap_exact: 8 of the 720 on cut_node_multi, none on the other five networks.
+      only_on: [cut_node_multi, cycle7_dir, repeated_arc_dir, star8, two_cliques, two_triangles_isolate]
       undefined_reason: >-
         exhaustive enumeration of n! relabelings, run on the fixtures of at
         most 8 nodes where the fit is defined.
     stats:
-      call: "every relabeling of y (Heap's algorithm), z of every column from stats::glm.fit, pleeq, pgreq, pgreqabs (r_inference.R)"
-      only_on: [cycle7_dir, star8, two_triangles_isolate]
+      call: "every relabeling of y (Heap's algorithm), z of every column from stats::glm.fit on the relabelings whose model has a maximum (decided in whole numbers, not by glm.fit), pleeq, pgreq, pgreqabs (r_inference.R)"
+      only_on: [cut_node_multi, cycle7_dir, repeated_arc_dir, star8, two_cliques, two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes where the fit is defined.
 
 network_autocorrelation_moran:
@@ -400,11 +409,13 @@ network_autocorrelation_moran_exact:
   oracles:
     definition:
       call: "Pr(I <= observed), Pr(I >= observed) per lag over all n! relabelings of y (inference_definition_oracle.py); no value at a lag without pairs, or where num7 does not vary (0 / 0)"
-      only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, single_node, star8, two_triangles_isolate]
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, pair, repeated_arc_dir, single_node, star8,
+        two_cliques, two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes
     sna:
       call: "sna::nacf(m, y[p], lag.max = 3, type = 'moran', neighborhood.type = 'out', mode = mode) for every permutation p; tails within 1e-10 max(1, |observed|); a lag with no pairs at that distance NaN"
-      only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, star8, two_triangles_isolate]
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, pair, repeated_arc_dir, star8, two_cliques,
+        two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes; the oracle script does not call sna on a network of one node
 
 network_autocorrelation_geary_exact:
@@ -415,11 +426,13 @@ network_autocorrelation_geary_exact:
   oracles:
     definition:
       call: "Pr(C <= observed), Pr(C >= observed) per lag over all n! relabelings of y (inference_definition_oracle.py); no value at a lag without pairs, or where num7 does not vary (0 / 0)"
-      only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, single_node, star8, two_triangles_isolate]
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, pair, repeated_arc_dir, single_node, star8,
+        two_cliques, two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes
     sna:
       call: "sna::nacf(m, y[p], lag.max = 3, type = 'geary', neighborhood.type = 'out', mode = mode) for every permutation p; tails within 1e-10 max(1, |observed|); a lag with no pairs at that distance NaN"
-      only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, star8, two_triangles_isolate]
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, pair, repeated_arc_dir, star8, two_cliques,
+        two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes; the oracle script does not call sna on a network of one node
 
 # Network autocorrelation models by maximum likelihood (sna's lnam with one

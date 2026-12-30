@@ -40,6 +40,10 @@ swap_double:
         Self-loops are used up: a swap that takes a loop cannot be undone, for no swap makes one, so ten swaps can
         end after fewer in a graph that has none left, and NetworkX refuses though the graph had a swap (8
         nodes, the edges 2-3, 0-6, 0-3, 0-4, 2-6, 1-6 and loops at 0 and 6: 2 of the 21 graphs that can be reached).
+        What the entry sees is whether a swap exists and how many edges are left, never the swapped graph. On the catalogue
+        a program that looks for no swap is wrong on complete6, star8 and single_node alone; networks made in the run, where
+        no swap exists, ask it again (runner/fresh.py settled). No network of the catalogue has three nodes, so the
+        difference told above for them is shown by a small network in the tests and by none here.
       undefined_on: [complete6, star8]
       undefined_reason: >-
         No swap exists: the definition tries every pair of edges and finds none. NetworkX's random search cannot
@@ -161,6 +165,12 @@ small_world_sigma:
   oracles:
     networkx:
       call: "mean of nx.sigma(G, niter = 20, nrand = 20, seed = s) over s = 0..9"
+      note: >-
+        A mean over 200 random graphs is itself a draw: on florentine it moves by 0.05 (one standard deviation, 12 repetitions
+        with python-igraph), so two right means can lie 0.15 apart and the tolerance cannot be smaller. What it does not see:
+        one swap for each edge in place of twenty lies within it on the networks of at most 34 nodes (two for each edge give the same
+        mean as twenty). The clustering averaged over the nodes in place of the transitivity is told on karate and
+        cut_node_multi alone.
       undefined_when: [disconnected, null_graph, one_node]
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
         real_small_senate_month, real_weights_und, southern_women, star8, twomode_random,

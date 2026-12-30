@@ -95,7 +95,8 @@
 # 121 to 88 (second-sources): answers worked by hand on small networks (answers/families/*_by_hand.toml and
 # laplacian_and_ihara_closed_forms.toml) are the second source of 33 entries whose tool gave only parts of the value.
 # 88 to 85: implicit_complete_bipartite_dir, implicit_de_bruijn and implicit_kautz have the values of a second tool.
-uncorroborated_entries = 85
+# 85 to 84: nxo_prominent_group_options is held to a property of the answer (three nodes, their value, none better).
+uncorroborated_entries = 84
 # 37 to 42 (single-fix with batch-5), a raise: bcapprox_spread is a bound; gen_havel_hakimi, gen_kleitman_wang,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted have no value until the hosted update writes them.
 # 42 to 41 (the same): the two generators and the two frequencies of node pairs have values; ap_nx_anneal, ap_nx_random,
@@ -109,7 +110,10 @@ uncorroborated_entries = 85
 # 32 to 38 (second-sources), a raise that ends with the hosted update: six new entries whose scripts are written and whose
 # values are not made yet: gb_d_separated_sets, st_fill_valid and the four blockmodel_least_*.
 # 38 to 32: the six new entries have their values.
-no_reference_entries = 32
+# 32 to 33, a raise by that entry: NetworkX's order of the members was never a reference, and nxo_prominent_value_options holds the value.
+# 33 to 35, a raise by two entries of which any of several answers is right: flow_gomory_hu_tree and conn_st_edge_cut are held to what
+# every Gomory-Hu tree and every smallest cut has. The two tools had agreed because they take the nodes in one order, or read one side.
+no_reference_entries = 35
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -461,7 +465,13 @@ no_reference_entries = 32
 # ([[loops_once]] of agreement/lineage.toml): 23 rows. What would end it: a second tool that takes the pair once.
 # 6599 to 6421 (second-sources): the rows of the same answers worked by hand.
 # 6421 to 6417: the same three, and automorphic_equivalence on real_small_glottolog_chibchan, where nauty's search ends now.
-uncorroborated_rows = 6417
+# 6417 to 6567, a raise; no value changed. A definition that takes the arcs of a directed network as one tool does, where no
+# publication and no second tool says so, had counted as a second source there. It no longer does ([[arcs_read]] of
+# agreement/lineage.toml): the cut measures, the four projections, node_redundancy, st_regular and the two algebraic
+# connectivities follow NetworkX; the two bridging entries take a reading of ours. What would end it: a second tool, or a
+# publication, with the same reading. One row more is cyc_girth on go_slim, until graph-tool writes "no cycle" as an infinity.
+# 6567 to 6561: the six rows of nxo_prominent_group_options, judged by the property.
+uncorroborated_rows = 6561
 # 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
 # (agreement/no_second_source.toml), so they are counted here.

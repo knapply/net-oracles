@@ -665,7 +665,7 @@ def sized_nonnumbers(root: Path, entries: dict) -> tuple[list[str], int]:
 
 
 RANGES = "harness/value_ranges.tsv"
-RANGES_PIN = 234          # its lines: a measure whose range is gone is held to none, and nothing else would say so
+RANGES_PIN = 238          # its lines: a measure whose range is gone is held to none, and nothing else would say so
 PROVEN = "runner/catalog/bounds_proven.tsv"
 PROVEN_PIN = 20           # its rows: a bound whose theorem is gone is "not judged" in place of "bounded"
 
@@ -914,8 +914,8 @@ def main(argv: list[str]) -> int:
         ranges = load_ranges(ROOT / RANGES)
         metas = small_metas(ROOT)
         bad = pinned_lines(ranges) + range_problems(ROOT, entries, metas, ranges)
-        from runner import estimates
-        bad += beneath_problems(ROOT, entries, metas, {*estimates.load(), *(e for e, _o in estimates.load_rounded())})
+        from runner import estimates, verify
+        bad += beneath_problems(ROOT, entries, metas, {*estimates.load(), *(e for e, _o in (*estimates.load_rounded(), *verify.load_promised()))})
         for b in bad:
             print(b)
         print(f"{len(ranges)} measures with a stated range, {len(bad)} problems")

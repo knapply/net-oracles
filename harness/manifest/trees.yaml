@@ -94,6 +94,10 @@ tree_mst_edges_kruskal:
       call: "Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by weight (trees_definition_oracle.py, NetworkX not called)"
     pyigraph:
       call: "g.spanning_tree(weights = places, method = 'kruskal') with the place of each edge in the entry's order as its weight, no two alike (relations_pyigraph_oracle.py)"
+    graphtool:
+      call: >-
+        the edges gt.minimum_spanning_tree(g, weights = places) marks, with the place of each edge in the
+        entry's order as its weight, no two alike (graphtool_core_oracle.py)
 
 # A minimum spanning forest is not unique where weights tie, and Kruskal, Prim and Boruvka break ties
 # differently (NetworkX's three give different edges on tied weights), so a forest is judged by what
@@ -111,6 +115,10 @@ tree_mst_forest:
       call: "[1 when the edges are a spanning forest of the network, their total weight] of nx.minimum_spanning_edges(M, algorithm = 'prim'), and of algorithm = 'boruvka' on the simple graph with the lightest of parallel edges (NetworkX's Boruvka takes no multigraph): the script stops when the two differ (trees_networkx_oracle.py)"
     definition:
       call: "[1, the least weight of a spanning forest]: Jarnik-Prim on the dense matrix of lightest edges, one tree per component (trees_definition_oracle.py)"
+    graphtool:
+      call: >-
+        the two checks on the edges gt.minimum_spanning_tree(g, weights = g.ep.weight) marks
+        (graphtool_core_oracle.py)
 
 tree_maxst_edges_kruskal:
   params: {fn: spanning_tree, weighted: true, nx_order: true, maximum: true}
@@ -124,6 +132,10 @@ tree_maxst_edges_kruskal:
       call: "Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by decreasing weight (trees_definition_oracle.py, NetworkX not called)"
     pyigraph:
       call: "g.spanning_tree(weights = places, method = 'kruskal'), the order by decreasing weight, with the place of each edge in the entry's order as its weight, no two alike (relations_pyigraph_oracle.py)"
+    graphtool:
+      call: >-
+        the edges gt.minimum_spanning_tree(g, weights = places) marks, with the place of each edge in the
+        entry's order as its weight, no two alike (graphtool_core_oracle.py)
 
 tree_max_branching:
   params: {fn: branching, kind: max_branching, weighted: true}
@@ -225,6 +237,13 @@ dag_topological_sort:
       call: "Kahn generation by generation as nx.topological_sort documents it: the parentless nodes in node order, then each generation the children whose last parent arc is consumed, in that order (children in insertion order) (trees_definition_oracle.py, NetworkX not called)"
     rustworkx:
       call: "rx.topological_generations(D) one after the other, the arcs added from the last of the entry's order to the first (rustworkx meets a node's arcs in the reverse of the order they were added)"
+    graphtool:
+      call: "gt.topological_sort(D) (graphtool_core_oracle.py)"
+      only_on: [complete5_dir, complete6, cycle7_dir, pair, path10, real_small_state_migration,
+        single_node]
+      undefined_reason: >-
+        which of several topological orders is given is a choice of the tool, and the entry's is NetworkX's;
+        graph-tool is asked where the network has one order alone
 
 dag_generations:
   params: {fn: generations}
@@ -235,16 +254,26 @@ dag_generations:
       call: "number of arcs on the longest path ending at each node"
     networkx:
       call: "generation index of each node in nx.topological_generations(D)"
+    graphtool:
+      call: "gt.topological_generations(D) (graphtool_core_oracle.py)"
 
+# With the node numbers themselves as keys the answer would be 0, 1, ..., n - 1 on every network, since every arc of D
+# goes up; so the largest number goes first.
 dag_lexicographic:
-  params: {fn: lexicographic}
+  params: {fn: lexicographic, first: largest}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
+    definition:
+      call: >-
+        the topological order of D (the arcs a -> b with a < b) that takes at every step the largest-numbered node all of
+        whose predecessors are taken (trees_definition_oracle.py)
     networkx:
-      call: "list(nx.lexicographical_topological_sort(D))"
+      call: "list(nx.lexicographical_topological_sort(D, key = lambda v: -v))"
     rustworkx:
-      call: "rx.lexicographical_topological_sort(D, key = the node number padded to ten digits) on the arcs a -> b with a < b"
+      call: "rx.lexicographical_topological_sort(D, key = n - 1 less the node number, padded to ten digits) on the arcs a -> b with a < b"
+    graphtool:
+      call: "gt.topological_sort(D', lexicographic = True), D' = D with node v numbered n - 1 - v, and the order numbered back (graphtool_core_oracle.py)"
 
 dag_all_topological:
   params: {fn: all_topological, order: input}

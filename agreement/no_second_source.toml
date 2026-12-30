@@ -229,8 +229,10 @@ numbers are worked out here, so they are one source; Infomap's own length is hel
 [[entry]]
 entry = "infomap_quality"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: igraph (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """Every side is a bound on an answer's value, not an answer: definition (le), igraph (le). An answer's value
+must be no worse than the bound, and a bound is not a value two sources can agree on. The definition's is the least
+codelength of any partition, on seven networks of at most ten nodes; igraph's is its mean over five runs, on the networks
+without parallel links, where the length that it states is that of its partition (finding F489)."""
 
 [[entry]]
 entry = "layout_stress_vs_kamada_kawai"
@@ -450,6 +452,22 @@ quadrature written here would be the definition again."""
 # ---- tool_order: one tool's search order; the value is corroborated elsewhere -----------------
 
 [[entry]]
+entry = "conn_st_edge_cut"
+kind = "one_of_many"
+reason = """Several sets of ties can be a smallest cut between two nodes, and every one of them is right. NetworkX and the
+script on python-igraph's flow both give the cut nearest to the second node, which no rule of the measure singles out; a
+search from the first node finds another. The answer is checked by what every smallest cut has (property st_edge_cut_valid):
+ties of the network, as many as the largest flow, and no path without them. conn_local_edge has their number, from several sources."""
+
+[[entry]]
+entry = "flow_gomory_hu_tree"
+kind = "one_of_many"
+reason = """A network has several Gomory-Hu trees. NetworkX and python-igraph give the same one because both take the nodes in
+the order of their numbers; the same tool gives another on the same network numbered otherwise. The answer is checked by what every
+such tree has (property cut_tree_valid): the smallest weight on the path between two nodes is the least capacity of a cut
+between them. flow_gomory_hu_values has those capacities, from several sources."""
+
+[[entry]]
 entry = "nxo_prominent_group"
 kind = "tool_order"
 values_in = "nxo_prominent_group_members"
@@ -463,7 +481,8 @@ entry = "nxo_prominent_group_options"
 kind = "tool_order"
 values_in = "nxo_prominent_value_options"
 reason = """NetworkX's prominent group with weights, endpoints and no normalization: the value, then
-the three members in the order NetworkX's depth-first branch-and-bound added them. That order is
+the three members in the order NetworkX's depth-first branch-and-bound added them; an answer is checked by the property
+(prominent_three_valid) and not by that order. That order is
 the path of its search (candidates re-sorted by floating-point contributions after every
 addition, members skipped on one branch coming back on another, the first strictly better group
 kept), not a documented ordering, so another implementation reproduces it only by copying the

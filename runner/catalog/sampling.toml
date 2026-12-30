@@ -27,7 +27,8 @@
 #   [[promised]] the sides that estimate a quantity which is no share, and whose method states the largest error it
 #               makes (`error`, absolute, the side's own tolerance in the manifest): where the truth is flat,
 #               such a reference varies by up to twice that, so only more counts as variation in the second
-#               rule below. A match with such a side holds no value: the exact side of the entry does.
+#               rule below. The entry asks for such an estimate, so its exact side leaves the same room, and a match with
+#               either holds no value: the entry of the exact measure does (cx_cfb).
 #
 # Two rules read the shares:
 #
