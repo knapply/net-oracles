@@ -104,4 +104,5 @@ loose_keys = 43
 # the edges), so the reading that a tool names is worked out there too and each tool is held to it
 # 377 to 378: NetworkX's betweenness with weights as strengths on 1,449 nodes. Its reading was lost there with the whole script, at 600 s, which the
 # triage counts apart; now that the script comes to its end, the reading's own 20 s are what it runs out of
-open_pairs = 378
+# 378 to 376: edge betweenness has a value on dense networks of 195 nodes too: the two lines that stood for its time are gone
+open_pairs = 376

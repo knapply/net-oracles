@@ -31,6 +31,7 @@ put right in the script (fuzz/tests/test_tool_inputs.py).
 from __future__ import annotations
 
 import bisect
+import collections
 import heapq
 import math
 import random
@@ -282,7 +283,8 @@ def per_edge(given, fx, values, how, absent):
     whose pair the reading drops has the value `absent`."""
     at = {pair(fx, a, b): v for a, b, v in zip(fx.src, fx.tgt, values)}
     keys = [pair(given, a, b) for a, b in zip(given.src, given.tgt)]
-    return [at.get(k, absent) / (keys.count(k) if how == "share" else 1) for k in keys]
+    many = collections.Counter(keys)
+    return [at.get(k, absent) / (many[k] if how == "share" else 1) for k in keys]
 
 
 # ------------------------------------------------------------ the tools' own formulas

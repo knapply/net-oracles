@@ -16,6 +16,7 @@ or below the paths are listed one by one (listed_paths): a path visits no node t
 from __future__ import annotations
 
 import heapq
+import itertools
 import math
 import sys
 from fractions import Fraction
@@ -38,7 +39,7 @@ MAX_NODES = 200         # up to here every cell runs; beyond, betweenness and th
 MAX_NODES_BETWEENNESS = 1000            # n matrices of n x n are compared: 3 s
 MAX_SEARCHED = 4_000_000                # nodes times arcs, a search from every node: 5 s
 MAX_BETWEEN = 4_000_000                 # (pair, node on a shortest path of it), each an exact fraction: 5 s
-MAX_TRIPLES = 4_000_000                 # tied pairs times nodes, as many as the densest network of 200 nodes has: 4 to 15 s
+MAX_TIES_AT_ENDS = 200_000_000          # the triad census: the ties at the end of fewer ties of each tied pair, in arrays: 2 s, 160 MB
 
 
 def arcs(fx, weighted: bool, strength: bool = False):
@@ -161,27 +162,53 @@ def degree(fx, mode: str, loops: bool) -> list[float]:
 
 
 def triad_census(fx) -> list[float]:
-    """Classifies every triple by its (mutual, asymmetric, null) dyad counts
-    and, where those are ambiguous, by orientation (Holland and Leinhardt 1976). A triple without a tie is 003;
-    the others are gone through from each of their tied pairs, and counted at the least of these."""
-    arc = set()
+    """Classifies every triple by its (mutual, asymmetric, null) dyad counts and, where those are ambiguous, by orientation
+    (Holland and Leinhardt 1976). For every tied pair i, j the other nodes k are counted by the ties of the triple: those tied to j
+    one by one, and those tied to i alone, or to neither, as what is left. So a triple with one, two or three tied pairs is counted so
+    many times, and the count of a kind of triple is divided by that; the rest of the triples are 003. j is the end with fewer ties, and
+    the work the sum of these numbers of ties. Whole numbers throughout."""
+    n = fx.n
+    tie: dict = {}                      # {a: {b: 1 for a -> b, 2 for b -> a, 3 for both}}
     for a, b in zip(fx.src, fx.tgt):
         if a != b:
-            arc.add((a, b))
-            if not fx.directed:
-                arc.add((b, a))
+            for u, v, way in ((a, b, 1 if fx.directed else 3), (b, a, 2 if fx.directed else 3)):
+                near = tie.setdefault(u, {})
+                near[v] = near.get(v, 0) | way
+    order = sorted(tie, key=lambda v: -len(tie[v]))
+    rank = {v: i for i, v in enumerate(order)}
+    if n > MAX_NODES:
+        unit.within(sum(min(len(tie[u]), len(tie[v])) for u in tie for v in tie[u] if u < v), MAX_TIES_AT_ENDS, "ties at the ends of the tied pairs")
+    ends = [np.fromiter(tie[v], dtype=np.int64, count=len(tie[v])) for v in order]
+    ways = [np.fromiter(tie[v].values(), dtype=np.int64, count=len(tie[v])) for v in order]
+    found = np.zeros((4, 4, 4), dtype=np.int64)         # the ties i j, i k and j k
+    own = np.zeros(n, dtype=np.int64)
+    for i in order:
+        later = [j for j in tie[i] if rank[j] > rank[i]]
+        if not later:
+            continue
+        own[ends[rank[i]]] = ways[rank[i]]
+        at_i = np.bincount(ways[rank[i]], minlength=4)
+        k = np.concatenate([ends[rank[j]] for j in later])
+        there = np.repeat([tie[i][j] for j in later], [len(tie[j]) for j in later])
+        code = (there * 16 + own[k] * 4 + np.concatenate([ways[rank[j]] for j in later]))[k != i]
+        here = np.bincount(code, minlength=64).reshape(4, 4, 4)
+        pairs = np.bincount([tie[i][j] for j in later], minlength=4)
+        for x in range(1, 4):
+            alone = at_i * pairs[x]                     # the nodes tied to i, for each j; without j, and without those tied to j
+            alone[x] -= pairs[x]
+            here[x, :, 0] += alone - here[x].sum(axis=1)
+            here[x, 0, 0] = pairs[x] * (n - 2) - here[x].sum() + here[x, 0, 0]
+        found += here
+        own[ends[rank[i]]] = 0
     names = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U",
              "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
     counts = dict.fromkeys(names, 0)
-    n = fx.n
-    tied = {(min(p), max(p)) for p in arc}
-    if n > MAX_NODES:
-        unit.within(len(tied) * n, MAX_TRIPLES, "triples with a tied pair")
-    for i, j in tied:
-        for k in range(n):
-            if k in (i, j) or any(p in tied and p < (i, j) for p in ((min(i, k), max(i, k)), (min(j, k), max(j, k)))):
-                continue
-            counts[classify((i, j, k), arc)] += 1
+    for x, y, z in itertools.product(range(4), repeat=3):
+        if x:
+            both = {p for way, (a, b) in ((x, (0, 1)), (y, (0, 2)), (z, (1, 2))) for w, p in ((1, (a, b)), (2, (b, a))) if way & w}
+            counts[classify((0, 1, 2), both)] += int(found[x, y, z]) * (6 // sum(way > 0 for way in (x, y, z)))
+    assert not any(c % 6 for c in counts.values())
+    counts = {name: c // 6 for name, c in counts.items()}
     counts["003"] = math.comb(n, 3) - sum(counts.values())
     return [float(counts[x]) for x in names]
 

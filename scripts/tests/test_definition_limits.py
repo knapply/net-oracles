@@ -443,7 +443,8 @@ class Large(unittest.TestCase):
                 (between_exact, "MOST_BETWEEN", "betweenness", path, math.comb(n, 3), "nodes between the pairs on their shortest paths"),
                 (core, "MAX_SEARCHED", "betweenness_weighted", wide, n * (n - 1), "steps along an arc from the nodes"),
                 (core, "MAX_BETWEEN", "betweenness_weighted", wide, math.comb(n + 2, 3), "nodes on the shortest paths of the pairs"),
-                (core, "MAX_TRIPLES", "triad_census", both, 66 * n, "triples with a tied pair"),
+                (core, "MAX_TIES_AT_ENDS", "triad_census", both, 66 * 11, "ties at the ends of the tied pairs"),
+                (between_exact, "MOST_ALONG", "edge_betweenness", path, math.comb(n + 1, 3), "arcs on the shortest paths of the pairs"),
                 (desc, "MAX_PAIRS_OF_TIES", "clustering", knot, pairs, "pairs of ties at one node"),
                 (desc, "MAX_PAIRS_OF_TIES", "transitivity", knot, pairs, "pairs of ties at one node"),
                 (desc, "MAX_WEIGHTED_TRIANGLES", "clustering_barrat", knot, 12 * 11 * 10, "pairs of ties whose ends are joined"),
@@ -460,7 +461,7 @@ class Large(unittest.TestCase):
                 (spatial, "MAX_EDGES", "spatial_edge_lengths_pl3", path, n - 1, "edges"),
                 (spatial, "MAX_NODES_PLACED", "spatial_group_geometry_pl3", path, n, "nodes")):
             with self.subTest(module=module.__name__, limit=limit, entry=entry):
-                script = core if module is between_exact else module
+                script = {"betweenness": core, "edge_betweenness": roles}[entry] if module is between_exact else module
                 with mock.patch.object(module, limit, work):
                     self.assertTrue(ask(script, entry, fx))
                 between_exact._kept.clear()         # else the sums just made are given again
@@ -503,18 +504,20 @@ class Large(unittest.TestCase):
         clique = network(201, list(itertools.permutations(range(201), 2)), True, [1.0] * 40200)
         path = network(5001, [(i, i + 1) for i in range(5000)], True, [1.0] * 5000)
         for module, e, fx, why in ((core, "betweenness", path, "1000 nodes"),
-                                   (core, "triad_census", clique, "triples with a tied pair"), (pos, "constraint", clique, "pairs of contacts"),
+                                   (pos, "constraint", clique, "pairs of contacts"),
                                    (roles, "hierarchy", clique, "pairs of contacts"), (topo, "components_weak", path, "5000 nodes"),
                                    (desc, "reachability", path, "3000 nodes"), (desc, "cut_points", path, "steps to delete each node"),
                                    (paths, "paths_count_unweighted", path, "steps along an arc from one node"),
                                    (spatial, "spatial_edge_lengths_pl3", clique, "25000 edges"), (topo, "closeness", self.fx, "200 nodes"),
                                    (desc, "distances", self.fx, "200 nodes"), (pos, "concor", self.fx, "200 nodes"),
-                                   (roles, "edge_betweenness", self.fx, "200 nodes"), (dist, "dm_center", self.fx, "200 nodes")):
+                                   (roles, "edge_betweenness", path, "1000 nodes"), (roles, "bridging_centrality", self.und, "200 nodes"), (dist, "dm_center", self.fx, "200 nodes")):
             with self.assertRaisesRegex(unit.Declined, f"^more than .*{why}"):
                 ask(module, e, fx)
         for e in ("degree_all", "degree_out"):
             self.assertEqual(set(ask(core, e, clique)), {400.0 if e == "degree_all" else 200.0})
         self.assertEqual(set(ask(core, "betweenness", clique)), {0.0})          # bounded by the nodes between, and there are none
+        self.assertEqual(set(ask(roles, "edge_betweenness", clique)), {1.0})
+        self.assertEqual(ask(core, "triad_census", clique), [0.0] * 15 + [float(math.comb(201, 3))])
 
 
 if __name__ == "__main__":

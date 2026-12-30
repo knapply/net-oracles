@@ -1049,7 +1049,7 @@ harness/oracles/automorphisms_networkx_oracle.py	the file	0a04a9974068
 harness/oracles/backbone_definition_oracle.py	the file	86a97e23cbee
 harness/oracles/bct_oracle.py	the file	137568ddbacc
 harness/oracles/bctpy_oracle.py	the file	7a3695f56874
-harness/oracles/between_exact.py	the file	efacd2d0daa3
+harness/oracles/between_exact.py	the file	b9a2c29f547d
 harness/oracles/bipartite_nx_definition_oracle.py	the file	c18a3bb62e2a
 harness/oracles/bipartite_nx_networkx_oracle.py	the file	8e87ff41ecda
 harness/oracles/blockmodels_definition_oracle.py	the file	e70e3882fa86
@@ -1076,7 +1076,7 @@ harness/oracles/connectivity_networkx_oracle.py	the file	29c3054eac65
 harness/oracles/connectivity_pyigraph_oracle.py	the file	bb89d94b4c3c
 harness/oracles/construct_definition_oracle.py	the file	a55ce278fe8a
 harness/oracles/construct_networkx_oracle.py	the file	4f266efee228
-harness/oracles/core_definition_oracle.py	the file	6a7843936c8b
+harness/oracles/core_definition_oracle.py	the file	b662d123bc5e
 harness/oracles/core_networkx_oracle.py	the file	6ce5ef9ca4be
 harness/oracles/cores_definition_oracle.py	the file	43fc545e1eae
 harness/oracles/cores_networkx_oracle.py	the file	392a7b0fcad6
@@ -1217,14 +1217,14 @@ harness/oracles/r_topography.R	the file	875d252e9c24
 harness/oracles/r_twomode.R	the file	1ca8794fdb48
 harness/oracles/random_walks_definition_oracle.py	the file	16b0c4cc9d39
 harness/oracles/random_walks_networkx_oracle.py	the file	7011addc248d
-harness/oracles/readings_definition_oracle.py	the file	27586116def0
+harness/oracles/readings_definition_oracle.py	the file	fe6938971f13
 harness/oracles/relations_pyigraph_oracle.py	the file	20dab37ff9e5
 harness/oracles/rem_definition_oracle.py	the file	f2185d6b7954
 harness/oracles/resilience_definition_oracle.py	the file	73ef09b70234
 harness/oracles/resilience_networkx_oracle.py	the file	1d649100e2b6
 harness/oracles/rewiring_definition_oracle.py	the file	897281a99719
 harness/oracles/rewiring_networkx_oracle.py	the file	6463e717d192
-harness/oracles/roles_definition_oracle.py	the file	aaccf12a7872
+harness/oracles/roles_definition_oracle.py	the file	ce758f8d8ecd
 harness/oracles/roles_networkx_oracle.py	the file	37aaa9920ad8
 harness/oracles/rustworkx_oracle.py	the file	d8fd09435bef
 harness/oracles/sbm_definition_oracle.py	the file	b8d8bff5228d

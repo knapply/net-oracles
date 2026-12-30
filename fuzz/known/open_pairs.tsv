@@ -29,7 +29,7 @@ bb_mlf	definition	backbone	unjudged	136	the formula worked out a second time doe
 bcapprox_all	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 bcapprox_all	networkx	pyigraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 bcapprox_all_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
-betweenness	bct	*	untested	127	the reading has no value on a network of that size: the time of the script is up
+betweenness	bct	*	untested	370	the reading is the definition's value, which has a limit by the work: a pair and a node between them, over 25,000,000 of which no network of fewer than 370 nodes has
 betweenness	bctpy	boost	untested	1082	the reading has no value on a network of that size: the time of the script is up
 betweenness	bctpy	gephi	untested	1082	the reading has no value on a network of that size: the time of the script is up
 betweenness	bctpy	graphtool	untested	1082	the reading has no value on a network of that size: the time of the script is up
@@ -57,9 +57,9 @@ betweenness	sna	netrankr	untested	1082	the reading has no value on a network of 
 betweenness	sna	networkit	untested	1082	the reading has no value on a network of that size: the time of the script is up
 betweenness	sna	pyigraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 betweenness	sna	rustworkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
-betweenness_normalized	networkx	*	untested	127	the reading has no value on a network of that size: the time of the script is up
-betweenness_weighted	bct	*	untested	127	the reading has no value on a network of that size: the time of the script is up
-betweenness_weighted	bctpy	*	untested	127	the reading has no value on a network of that size: the time of the script is up
+betweenness_normalized	networkx	*	untested	370	the reading is the definition's value, which has a limit by the work: a pair and a node between them, over 25,000,000 of which no network of fewer than 370 nodes has
+betweenness_weighted	bct	*	untested	201	the reading is the definition's value, which has a limit by the work above 200 nodes
+betweenness_weighted	bctpy	*	untested	201	the reading is the definition's value, which has a limit by the work above 200 nodes
 betweenness_weighted	boost	bct	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 betweenness_weighted	boost	bctpy	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 betweenness_weighted	boost	networkit	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
@@ -171,12 +171,10 @@ dm_periphery_weighted	graphtool	networkx	unjudged	0	not what the formula gives, 
 eccentricity	bctpy	*	untested	2027	the reading has no value on a network of that size: the time of the script is up
 eccentricity	boost	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
-edge_betweenness	networkx	definition	untested	195	with 19,779 edges on 195 nodes the reading of NetworkX's procedure in exact fractions runs out of time
 edge_betweenness	networkx	graphtool	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness	networkx	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness	networkx	rustworkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness_normalized	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
-edge_betweenness_normalized	networkx	definition	untested	195	with 19,779 edges on 195 nodes the reading of NetworkX's procedure in exact fractions runs out of time
 edge_betweenness_normalized	networkx	graphtool	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness_weighted	networkx	*	words	122	its words have a rule (runner/in_words.py), which does not decide there: more than 3,000,000 nodes times arcs
 effective_size	definition	manynet	unjudged	1472	the formula worked out a second time does not reach a network of that size

@@ -1,7 +1,9 @@
 """Betweenness by whole arrays (harness/oracles/between_exact.py) beside the paths listed one by one, and where it hands over to the long way."""
+import itertools
 import random
 import sys
 import unittest
+from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 from unittest import mock
@@ -15,6 +17,8 @@ import exact_lengths  # noqa: E402
 import listed_paths  # noqa: E402
 import topography_definition_oracle as topography  # noqa: E402
 import unit  # noqa: E402
+
+KINDS = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U", "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
 
 
 def one_by_one(n, arcs):
@@ -32,6 +36,30 @@ def one_by_one(n, arcs):
     return out
 
 
+def one_by_one_along(n, arcs):
+    """The share of the paths of each pair that take one arc a -> b of the least length, the paths listed."""
+    rows = [[] for _ in range(n)]
+    for a, b, x in arcs:
+        if a != b:
+            rows[a].append((b, x))
+    d, out = exact_lengths.distances(n, arcs), {}
+    for s in range(n):
+        for t in range(n):
+            if s != t and d[s][t] is not None:
+                paths, open_ = [], [(s, 0, ())]
+                while open_:
+                    v, far, taken = open_.pop()
+                    if v == t:
+                        paths.append(taken)
+                        continue
+                    open_ += [(w, far + x, (*taken, (v, w, i))) for i, (w, x) in enumerate(rows[v])
+                              if d[w][t] is not None and far + x + d[w][t] == d[s][t]]
+                for taken in paths:
+                    for a, b, i in taken:
+                        out[a, b, i] = out.get((a, b, i), 0) + Fraction(1, len(paths))
+    return {k: {x for (a, b, _i), x in out.items() if (a, b) == k} for k in {(a, b) for a, b, _i in out}}
+
+
 def ladder(steps, copies=2):
     """A chain of pairs of nodes with `copies` parallel arcs each: copies^steps paths from end to end."""
     return steps + 1, [(i, i + 1, 1) for i in range(steps) for _ in range(copies)]
@@ -45,6 +73,27 @@ class Between(unittest.TestCase):
             arcs = [(rng.randrange(n), rng.randrange(n), rng.choice((1, 1, 2, 3, 2 ** 40 + 1))) for _ in range(rng.randint(0, 3 * n))]
             self.assertEqual(between_exact.through(n, arcs), one_by_one(n, arcs), (n, arcs))
         self.assertEqual(between_exact.through(0, []), [])
+
+    def test_along_an_arc_beside_the_paths_one_by_one(self):
+        rng = random.Random(9)
+        for _ in range(250):
+            n = rng.randint(1, 7)
+            arcs = [(rng.randrange(n), rng.randrange(n), rng.choice((1, 1, 2, 3, 2 ** 40 + 1))) for _ in range(rng.randint(0, 3 * n))]
+            got = {k: {x} for k, x in between_exact.along(n, arcs).items() if x}
+            self.assertEqual(got, one_by_one_along(n, arcs), (n, arcs))
+        self.assertEqual(between_exact.along(*ladder(40)), {(i, i + 1): Fraction((i + 1) * (40 - i), 2) for i in range(40)})
+        self.assertIsNone(between_exact.along(*ladder(60)))
+        self.assertIsNone(between_exact.along(3, [(0, 1, 0), (1, 2, 1)]))
+
+    def test_the_triad_census_beside_every_triple(self):
+        rng = random.Random(10)
+        for _ in range(300):
+            n, directed = rng.randint(0, 8), rng.random() < .7
+            edges = [(rng.randrange(n), rng.randrange(n)) for _ in range(rng.randint(0, 3 * n))]
+            arcs = {p for a, b in edges if a != b for p in ((a, b), (b, a))[:2 - directed]}
+            want = Counter(core.classify(x, arcs) if arcs & set(itertools.permutations(x, 2)) else "003" for x in itertools.combinations(range(n), 3))
+            got = core.triad_census(common.Fixture("t", n, directed, False, [], [a for a, _b in edges], [b for _a, b in edges], None))
+            self.assertEqual(got, [float(want[k]) for k in KINDS], (n, directed, edges))
 
     def test_lengths_that_a_double_does_not_tell_apart_go_the_long_way(self):
         """0 -> 1 -> 2 is one unit shorter than 0 -> 2: 2^60 and 2^60 + 1 are one double."""
