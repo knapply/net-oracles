@@ -91,9 +91,7 @@ class ExitCodes(unittest.TestCase):
         with open(d + "/helper.py", "w") as f:
             f.write("X = 1\n")
         before = sorted(os.listdir(d))
-        with mock.patch.dict(os.environ):
-            os.environ.pop("PYTHONDONTWRITEBYTECODE", None)
-            self.assertEqual(run(d, "--fixtures", "karate")[0], 0)
+        self.assertEqual(run(d, "--fixtures", "karate")[0], 0)         # the environment of the child is runner/config.toml's alone
         self.assertEqual(sorted(os.listdir(d)), before)
 
 

@@ -624,7 +624,7 @@ def screen(items, b, refs_dir):
             f"what {it['oracle']} says of {it['entry']}: {meta[it['id']].get('decl_reason') or 'the manifest gives no reason'}")
     left = {}
     for it in main:
-        if it["klass"] == "pass" and it["id"] in meta:
+        if it["klass"] == "pass" and it.get("id") in meta:
             group, reason = verify.row_group(it["class"], meta[it["id"]], it["detail"])
             if group == verify.NO_SOURCE or it["class"] == "unpinned":
                 left.setdefault(group == verify.NO_SOURCE, {}).setdefault(reason, []).append(it)

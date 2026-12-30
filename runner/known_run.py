@@ -420,7 +420,7 @@ def main(argv=None, out=None):
     for p in problems:
         print(f"FAIL {p}")
     if problems:
-        lines[-1] = "gate fails: " + "; ".join(x for x in (verdict.why(), f"{len(problems)} problems beside the rows, the first: {problems[0]}") if x)
+        lines[-1] = "gate fails: " + "; ".join(x for x in (verdict.why(), f"{len(problems)} problem{'' if len(problems) == 1 else 's'} beside the rows, the first: {problems[0]}") if x)
     if cand is not None and lines[-1].startswith("gate"):
         # the rows held to the known answer first; those the candidate declares away are in no comparison
         skipped, mine = budget_counts(verdict), counts.get(SUBJECT, {})

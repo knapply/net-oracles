@@ -6789,7 +6789,7 @@ lets_pass = "the same"
 why = "The last line says why the run fails, and a file of the candidate that cannot be read, or an adapter that never started, ends it with exit code 2 and the name of the file, where it had been a traceback or 1. No row is judged otherwise."
 items = [
   "runner/known_run.py: _documented(): does 9f06f04f191f -> 37fa9a79d4a9",
-  "runner/known_run.py: main(): does 98b62f747835 -> c0fc4a930d6d",
+  "runner/known_run.py: main(): does 98b62f747835 -> 87b67cd8332f",
   "runner/known_run.py: shape_problems(): does 522831a5d76d -> 8c42c3e51a92",
 ]
 
@@ -6821,7 +6821,7 @@ items = [
   "runner/readings.py: explain(): does 40e7a66689df -> efcc9c0dd7b0",
   "runner/readings.py: fits(): does e359dd1dbb12 -> 387795945b7a",
   "runner/readings.py: report(): does 1cb40f0d9534 -> 77f4afa711d7",
-  "runner/readings.py: screen(): does ea7d6f8934fb -> 954f95253bfa",
+  "runner/readings.py: screen(): does ea7d6f8934fb -> 1c3f88b6463e",
   "runner/readings.py: why(): does b4aac97e733c -> c1218a66e1a4",
 ]
 
@@ -6830,22 +6830,9 @@ from = "item"
 lets_pass = "fewer"
 why = "Seven causes that hold a Leiden sample by its rows alone are marked so: a row that a stable division has was found in 33 to 40 of 100 rows of samples that were not stable, so the key stands only where a third library agrees with the side, and the pair is open where none does."
 items = [
-  "fuzz/causes.py: means_of_stable_divisions_cpm(): does 209246098897 -> a9989f8b63d2",
   "fuzz/causes.py: one_iteration_among_stable(): does c73ab87d969b -> 1c568f53a915",
-  "fuzz/causes.py: one_iteration_beside_stable(): does 904ef7145efd -> d383f162f9ef",
-  "fuzz/causes.py: one_iteration_of_leiden_modularity(): does fb3fe60a2b0c -> c6cccb39f886",
-  "fuzz/causes.py: one_iteration_short_of_stable(): does e1b05391020b -> 77b60825a39e",
   "fuzz/causes.py: stable_divisions(): does 0b8c8a78aecf -> 7b9470b02c0a",
   "fuzz/causes.py: stable_divisions_cpm(): does 16040347f62f -> 34c635d1b8f4",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "The search for stable divisions reads the edges in one order, whatever order the network was written in, so that its answer follows from the network. For a network whose edges stand in another order other rows are come upon than before, some that were missed and some no longer: neither order was the stricter one, and the rows it returns are of stable divisions in both."
-items = [
-  "fuzz/leiden_runs.py: stable_span(): does 19e4ea7da6e2 -> 47573d5acf2d",
-  "fuzz/leiden_runs.py: unseen(): does 8893a9697106 -> 97230a77856d",
 ]
 
 [[loosened]]
@@ -6855,7 +6842,6 @@ why = "A key of rows alone no longer makes a pair known: without a third library
 items = [
   "fuzz/triage.py: blame(): does 3e811b96fc86 -> b3cf1b0179aa",
   "fuzz/triage.py: excuses(): does 8ade06c7351a -> 0a4aee09ab47",
-  "fuzz/triage.py: judge_graph(): does 5bcec32d9e36 -> 38ed4f9820cf",
   "fuzz/triage.py: load_case(): does e7ba6d45e15e -> a7c9e8f7789f",
   "fuzz/triage.py: resolve(): does 35cabcf72554 -> 281f08edae2e",
 ]
@@ -6878,66 +6864,10 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "A whole run has two tests more for each entry, those of answers given again in any order, so that the level is divided by two tests more and each of the others is refused at a p-value smaller by 1 to 6 in 100; the chance that a right candidate fails any of them stays one in a thousand."
-items = [
-  "runner/randomized.py: family_size(): does ff6e37d7ed09 -> 863217b930a3",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A whole run refuses a sample of which half of the seeds were answered twice or a third three times in random order, over all networks together, which passed every test of one network; the fresh blocks of the established tools, 52 of them, pass it. The counts of another law are not judged there: that network fails its own row."
-items = [
-  "runner/randomized.py: judge_distributions(): does c831275c3df9 -> e23efad9789d",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "What a pass can miss is said and nothing is judged by it: the share of answers from a worse search was stated as half of the share that is refused in half of the runs, for ranks that the candidate's own answers gain had been taken as lost; and the row says whether answers given again would be seen."
-items = [
-  "runner/randomized.py: least_mixture_pooled(): does 60bc77a3d90a -> 7ce2f212e31a",
-  "runner/randomized.py: told_of_reach(): does 5b25201137ee -> 3ecfe5cbd8e3",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "The root of the squared tolerances is taken without squaring a number past its range, and the test of the sum has the room for the rounding of both sums that the projections had: 22 of 400 and 32 to 43 of 300 right vectors whose errors stand at the bound had been refused, none is now, and the room is 1e-13 of the sum of the magnitudes."
-items = [
-  "runner/sized.py: allowance(): does 194689717a8a -> 75ccadac81dd",
-  "runner/sized.py: filled_apart(): does c6da8d704d6f -> fe146ab318a0",
-  "runner/sized.py: proj_agree(): does bcb3db54ff71 -> d4e82ccf04b1",
-  "runner/sized.py: summaries_agree(): does ea3f37b7c8da -> bc4a0bcb04da",
-  "runner/sized.py: summary_agree(): does b783db5778ea -> 02f871d0a9e0",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The size of one wrong value that can pass is computed as before, but for the squares of tolerances outside the range of a number, and the row now says that several errors made to cancel in the sums pass with far larger ones. No verdict is made of it."
-items = [
-  "runner/sized.py: reach(): does c694d7a1f711 -> d32926482648",
-  "runner/sized.py: reach_text(): does f9a36c48bb80 -> e68066401151",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "The rule of which measures can be asked on other nodes stands once and both probes call it, with the exclusions each had; the rest is words, of the option for the seed, of the networks made in the run, which are now written out after the answers, and of the entry with 20,000 draws that refuses laws of spanning trees which pass a sample of 50."
 items = [
-  "runner/verify.py: fresh_asked(): does 8937efe9e84c -> 853a43ef7aeb",
-  "runner/verify.py: fresh_text(): does 50e0384bc054 -> 8546e4ab5ab3",
   "runner/verify.py: relabel_kind(): does 955ba3703ca2 -> 0b32938ae5aa",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The seed of the networks made in the run is drawn from the system after the renamed inputs were asked, by no option and told only once the candidate has answered: a table of answers prepared for a seed given beforehand had passed and now fails."
-items = [
-  "runner/verify.py: run_fresh(): does 263177c850d4 -> 93d7439f1c26",
 ]
 
 [[loosened]]
@@ -6947,14 +6877,6 @@ why = "The agreement lane asks no third side, so a key that holds a Leiden sampl
 items = [
   "scripts/agreement.py: known_for(): does 32d300dda048 -> 7be359a3daeb",
   "scripts/key_teeth.py: judge(): does 084ecbd662b8 -> 832882593f13",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Where one answer is kept whole and the other as a summary, both of one length, the pair is open and no longer said to differ, for nothing was compared. A constant that stands in only some places of an answer explains nothing any more: which places they are no summary says, and the pair, which had passed, is open."
-items = [
-  "scripts/sized_agreement.py: as_the_forms_say(): does b73e5b158ea4 -> 104440c92b58",
 ]
 
 [[loosened]]
