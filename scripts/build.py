@@ -635,7 +635,7 @@ def keys_page(d, mpath):
     n = len({r["measure"] for r in rs if r["measure"]})
     link = lambda r: "[%s](%s)" % (esc(r["name"]), mpath(r["measure"])) if r["measure"] else esc(r["name"]) or "(no measure of the list)"
     rows = [[link(r) + ("<br>" + esc(r["names"].replace("; ", ", ")) if r["names"] else ""),
-             code(r["key"]), esc(r["params"]), r["applies_to"] + (", with weights" if r["weights"] else ""),
+             code(r["key"]) + "<br>" + esc(r["area"]), esc(r["params"]), r["applies_to"] + (", with weights" if r["weights"] else ""),
              esc(r["returns"]) + ("<br>%s: %s" % (esc(r["network"]), code(r["example"])) if r["example"] else ""),
              (str(len(r["sources"].split("; "))) if r["sources"] else "0"), esc(r["established"])] for r in rs]
     body = """# Names and manifest keys {#keys}
@@ -643,6 +643,7 @@ def keys_page(d, mpath):
 A library that is judged ([Judge your own library](https://github.com/knapply/net-oracles/blob/main/runner/JUDGE_YOUR_LIBRARY.md)) names each measure by its key in `harness/manifest/`. This table leads from the names people use to the %d keys, which belong to %d of the listed measures. Search the page for a name, for instance "k-core" or "minimum spanning tree"; or, in a checkout, `grep -i "k-core" data/keys.csv`. One measure has several keys where it is asked with several parameters.
 
 - **Measure**: its name on these pages, and under it the names of the functions that tools have for it.
+- **Key**: and under it the area. What the key computes and what it returns is written out in words, enough to write the measure from, under `[KEY]` in [`harness/statements/AREA.toml`](https://github.com/knapply/net-oracles/tree/main/harness/statements).
 - **Parameters**: `fn` and the options, as the manifest gives them. What they mean stands on the measure's page.
 - **Return**: the form of the answer, read off the references of the small networks, and one of these references as `measure` of an adapter would return it (decimals cut to four digits, long lists cut short with `...`). The network is `harness/fixtures/NAME/edges.csv`. `None` is "no value". An *object* is a tour, an embedding or the like, which the runner tests; its lines are the inner lists.
 - **Sources**: how many independent sources gave a value: tools that share no origin, published tables, and the evaluation of the definition. `sources` in `data/keys.csv` names them.

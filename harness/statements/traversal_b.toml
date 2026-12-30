@@ -1,10 +1,10 @@
 [gb_topo_levels]
 computes = "The topological level of every node of a directed network without cycles: 0 for a node that no arc enters, and else 1 more than the highest level among its predecessors, which is the number of arcs of a longest path that ends at the node. Parallel arcs change nothing and weights are ignored."
-returns = "A list of n numbers: the level of every node, in the order of the nodes. One None instead where the network has a cycle (a loop is one)."
+returns = "A list of n numbers: the level of every node, in the order of the nodes. None alone where the network has a cycle (a loop is one)."
 
 [gb_lex_topo]
 computes = "The lexicographically first topological order of a directed network without cycles: again and again, of the nodes all of whose predecessors are already listed, the smallest is listed next. Parallel arcs change nothing and weights are ignored."
-returns = "A list of n numbers: the nodes in that order. One None instead where the network has a cycle (a loop is one)."
+returns = "A list of n numbers: the nodes in that order. None alone where the network has a cycle (a loop is one)."
 
 [gb_longest_path_len]
 computes = "The number of arcs of a longest path in a directed network without cycles. Every arc counts 1 and weights are ignored."
@@ -68,7 +68,7 @@ returns = "One number: 1 if it does, 0 if not. None where the network has a cycl
 
 [gb_d_separated_sets]
 computes = "Whether node 0 is d-separated from every node y = 1, ..., n - 2 by each of three sets Z: the empty set, {n - 1}, and all nodes but 0 and y. A set Z blocks a path between two nodes, followed whichever way its arcs point, if the path has an inner node in Z that is not a collider, or a collider that is not in Z and has no descendant in Z; a collider is a node of the path that both its arcs on the path enter. Z separates two nodes if it blocks all paths between them. The arcs are those made from the network: every edge points from its smaller to its larger node, whatever its direction, loops are left out and a pair counts once; so there is no cycle."
-returns = "A list of numbers, 3 (n - 2) of them, 1 if separated and 0 if not: for y = 1 the three sets in the order given, then for y = 2, and so on. One None instead with fewer than three nodes."
+returns = "A list of numbers, 3 (n - 2) of them, 1 if separated and 0 if not: for y = 1 the three sets in the order given, then for y = 2, and so on. None alone with fewer than three nodes."
 
 [gb_quotient_internal]
 computes = "The number of edges inside each block when the nodes are divided into the blocks 0, 1, 2 by their number modulo 3. An edge is inside a block if both its ends are in it, so a loop always is. Parallel edges and loops all count; directions and weights do not matter."
