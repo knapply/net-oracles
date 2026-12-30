@@ -27,6 +27,7 @@ import unit  # noqa: E402
 from runner import again, leading_eigen  # noqa: E402
 
 NAN = math.nan
+NO_CLASS = common.NA
 
 MANIFEST = common.load_manifest()
 
@@ -139,13 +140,13 @@ class StrengthsFarApart(unittest.TestCase):
     def test_no_seed_reaches_a_node_by_the_ties_alone(self):
         # 1 - 2 are tied to each other, 3 to none; 5 - 6 by a tie of weight 0 to the seed 4
         fx = graph(7, [(1, 2), (4, 5), (5, 6)], weights=[1e-300, 0.0, 1.0])
-        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [0.0, -1.0, -1.0, -1.0, 1.0, -1.0, -1.0])
+        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [0.0, NO_CLASS, NO_CLASS, NO_CLASS, 1.0, NO_CLASS, NO_CLASS])
         fx = graph(7, [(1, 2), (4, 5), (5, 6)], weights=[1e-300, 1e-300, 1e300])
-        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [0.0, -1.0, -1.0, -1.0, 1.0, 1.0, 1.0])
+        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [0.0, NO_CLASS, NO_CLASS, NO_CLASS, 1.0, 1.0, 1.0])
 
     def test_two_seeds_as_near_as_each_other(self):
         fx = graph(5, [(0, 2), (2, 4)], weights=[1e-9, 1e-9])
-        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx)[2], -1.0)
+        self.assertIs(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx)[2], NO_CLASS)
 
     def test_a_group_whose_division_gains_little_is_not_called_whole(self):
         # three pairs, each a part of the network: the best division parts them, whatever two of them weigh

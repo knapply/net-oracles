@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import golden_audit as ga  # noqa: E402
+from runner import ranges  # noqa: E402
 
 ENTRIES = {
     "degree_all": {"oracles": {"networkx": {}, "igraph": {}}},
@@ -357,6 +358,17 @@ NN_ENTRIES = {
 
 
 class ListedRanges(unittest.TestCase):
+    def test_no_number_stands_for_an_answer_that_is_none(self):
+        rows = ga.load_ranges(ROOT / ga.RANGES)
+        size = {"n": 7, "m": 6, "s": 6, "neg": 0, "net": 6}
+        for measure, markers, kept in (("cyc_girth", (-2.0, -1.0, 0.0), (1.0, float("inf"))),
+                                       ("nxo_harmonic_function", (-1.0, -2.0), (0.0, 2.0)), ("nxo_local_global_weighted", (-1.0,), (1.0,)),
+                                       ("gt_plfit_alpha_continuous", (-1.0,), (2.5,)), ("nx_edge_betweenness_partition", (-1.0,), (3.0,)),
+                                       ("st_intersection", (-1.0,), (2.0,)), ("tree_min_arborescence", (-1.0,), (4.0,)), ("tree_max_arborescence", (-1.0,), (4.0,))):
+            for x in markers:
+                self.assertEqual(ranges.outside(rows[measure], [x], size), [x], measure)
+            self.assertEqual(ranges.outside(rows[measure], [*kept, float("nan")], size), [], measure)
+
     def test_the_committed_list_has_its_lines(self):
         self.assertEqual(ga.pinned_lines(ga.load_ranges(ROOT / ga.RANGES)), [])
 

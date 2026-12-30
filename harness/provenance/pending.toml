@@ -9,3 +9,10 @@ why = "The lexicographic topological order takes the largest free number first, 
 added = "2026-12-30"
 waits = ["inputs", "values"]
 scripts = ["traversal_b_definition_oracle.py", "traversal_b_networkx_oracle.py", "trees_definition_oracle.py", "trees_networkx_oracle.py", "trees_rustworkx_oracle.py"]
+
+[[update]]
+name = "no number for no cycle and for no class"
+why = "The girth of a network without a cycle is infinite where -2 was written, and a node that no class is singled out for has none (NA) where -1 was written. The new values were computed beside this change with the pinned versions of the tools; the seven of graph-tool that held -2 are gone, and the run writes them anew."
+added = "2026-12-30"
+waits = ["inputs", "values"]
+scripts = ["cycles_definition_oracle.py", "cycles_networkx_oracle.py", "cycles_pyigraph_oracle.py", "graphtool_more_oracle.py", "nx_order_definition_oracle.py", "nx_order_networkx_oracle.py", "readings_definition_oracle.py"]

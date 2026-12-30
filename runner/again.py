@@ -1942,7 +1942,7 @@ def signed_centrality(by_rule, into):
 def spread(consistent):
     """The class of each node from the seeds, every fourth node with the class v / 4 mod 3. Zhou and others (2004):
     the sum of the powers of 0.9 D^-1/2 W D^-1/2 times the seeds; Zhu, Ghahramani and Lafferty (2003): the scores that
-    at each other node are the mean over its ties. -1 where the two best are equal or none is above 0."""
+    at each other node are the mean over its ties. No class where the two best are equal or none is above 0."""
     def value(g):
         import numpy as np
         n = g.n
@@ -1981,7 +1981,7 @@ def spread(consistent):
             gap = (best[0] - best[1]) / best[0] if best[0] > (0 if consistent else 1e-12) else 0.0
             if 1e-11 < gap < 1e-7 or not consistent and 1e-15 < best[0] < 1e-9:
                 return None                     # too close to tell
-            out.append(int(np.argmax(row)) if gap else -1) if gap > 1e-9 else out.append(-1)
+            out.append(int(np.argmax(row)) if gap > 1e-9 else NAN)
         return out
     return value
 
@@ -2287,7 +2287,7 @@ def diameter(g):
 
 def girth(g):
     """The fewest ties of a cycle: a self-loop 1, a parallel pair 2, else for each tie what it takes to go back without it;
-    -2 where there is none."""
+    infinite where there is none."""
     if any(a == b for a, b, _w in g.edges):
         return [1.0]
     ties = Counter((a, b) if g.directed else (min(a, b), max(a, b)) for a, b, _w in g.edges)
@@ -2307,7 +2307,7 @@ def girth(g):
                     todo.append(w)
         if a in d:
             best = min(best, d[a] + 1)
-    return [-2.0 if best == math.inf else float(best)]
+    return [float(best)]
 
 
 def edge_disjoint(g):

@@ -8,10 +8,7 @@
 # (disconnected graph or fewer than three nodes for tours, no maximum of a
 # power-law likelihood), NA (no creation sequence of a graph that is not a
 # threshold graph, no center reaching a node for Voronoi cells) or inf (the
-# distance to a center that does not reach the node). The entries of the
-# exact tours still write -1. -2 is where an exact search is
-# limited (never compared: the oracle entries list those fixtures
-# as undefined); diversity uses NaN below two incident edges, as igraph does.
+# distance to a center that does not reach the node); diversity uses NaN below two incident edges, as igraph does.
 #
 # References: Chvatal and Hammer 1977 (`chvatal1977aggregation`) for
 # threshold graphs, Eades, Lin and Smyth 1993 (`eades1993fast`), Preis 1999
