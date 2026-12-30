@@ -2758,6 +2758,10 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
                 r.detail = "no reference here, and the runner's check finds the answer wrong whatever it would be"
                 r.info["class"] = str(r.outcome)
                 continue
+            if m["decl"] == "undefined" and m["object"]["check"] in objmod.READS_NO_NETWORK and ours and all(v == v for v in ours):   # and no 0, above
+                r.outcome, r.info["class"] = Outcome.undefined, "undefined"
+                r.detail = "the reference stands on another network, and the entry's cases use none: the runner's check finds this answer right"
+                continue
         if m.get("waiver"):
             m["established"] = None if m["waiver"] == "file" or m.get("one_source") else established(
                 sides.get((m["fixture"], m["entry"]), ()), ours, records, blobs)

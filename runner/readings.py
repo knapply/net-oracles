@@ -166,15 +166,18 @@ def explain(items, b, refs_dir):
         if fn:
             by_fn.setdefault(fn, []).append(k)
     tols = {r["id"]: r["tol"] for r in b.spec["rows"]}
+    wrong = {it["id"] for it in items if not it["canary"] and it["outcome"] in VALUE_OUTCOMES}
     cache, named, out = {}, {}, {}
     for it in rows:
         key, fx = it["entry"], it["fixture"]
-        if b.meta.get(it["id"], {}).get("summary") is not None or b.meta.get(it["id"], {}).get("object"):
-            continue
+        if b.meta.get(it["id"], {}).get("summary") is not None or b.meta.get(it["id"], {}).get("object") \
+                or (b.meta.get(it["id"], {}).get("estimate") or {}).get("draws"):
+            continue            # an estimate that failed the noise of its own draws lies within the entry's wider tolerance of anything near
         if (key, fx) not in named:
             named[key, fx] = {x: output(refs_dir, x, key, fx, specs, cache) for x in names_for(key, specs, by_fn)}
-        out[it["id"]] = (fits(it["ours_full"], it["ref_full"], tols[it["id"]], b.meta[it["id"]].get("mode", "values"),
-                              b.catalog[fx]["n"], named[key, fx])
+        # no reading by a source against which the same answer is wrong: a row's own bound (of declared draws) can be narrower
+        out[it["id"]] = ([(label, r) for label, r in fits(it["ours_full"], it["ref_full"], tols[it["id"]], b.meta[it["id"]].get("mode", "values"),
+                                                          b.catalog[fx]["n"], named[key, fx]) if f"{fx}/{key}/{label}" not in wrong]
                          or as_a_tool(it, specs[key], b.meta, tols))
     return out, specs
 

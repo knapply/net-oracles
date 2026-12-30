@@ -3044,7 +3044,10 @@ def to_check(spec, ours, undefined=False):
 
 # Checks whose object exists on every graph: a cell the manifest declares undefined lacks a reference there, never
 # an answer, so an answer that the check finds wrong is wrong (runner/verify.py settle_rows).
-ALWAYS_AN_ANSWER = frozenset({"girvan_newman"})
+ALWAYS_AN_ANSWER = frozenset({"girvan_newman", "degree_realization_valid"})
+# Checks that do not read the network, only the entry's own cases: an answer that is right is right beside any network, and needs no pin
+# where the manifest keeps the reference on one network alone.
+READS_NO_NETWORK = frozenset({"degree_realization_valid"})
 FREE_NUMBERS = 100_000           # an answer up to this length is read whatever it should be: that takes no time
 READ_NUMBERS = 20_000_000        # and none beyond this one, right or not
 
@@ -3098,9 +3101,41 @@ def _trees_told(g, params, lines, checks):
     return off_the_law(g, weighted, [[int(x) for x in t] for t in trees[:TREES_DRAWN]]) or "too few different trees, or one of them too often"
 
 
+def _passed(checks):
+    return all(x == 1.0 for ln in checks for x in group(ln))
+
+
+def _removal_told(g, params, lines, checks):
+    if not _passed(checks) or not lines:
+        return ""
+    t, s = len(group(lines[0])), max((len(group(ln)) for ln in lines[1:]), default=0)
+    least = next(k for k in range(g.n + 1) if optima.ramsey_holds(g.n, s, k))
+    return (f"held to a bound: {t} independent nodes, where the procedure leaves {least} at least beside a largest clique of {s}; not that "
+            "the procedure leaves this set, nor that no more nodes are independent")
+
+
+def _ramsey_told(g, params, lines, checks):
+    return ("held to bounds: each set as large as the procedure leaves one at least; not that the procedure leaves these sets, nor "
+            "that none is larger") if _passed(checks) else ""
+
+
+def _matchings_told(g, params, lines, checks):
+    if not _passed(checks):
+        return ""
+    first, second = (sum(g.edges[int(i)][2] for i in x) for x in _counted(lines, 2))
+    return (f"the second matching is held to a bound: it weighs {second:.6g}, and half of the first one's {first:.6g} is due at least; "
+            "not that it is the one that growing paths leave, nor that none is heavier")
+
+
+def _codelength_told(g, params, lines, checks):
+    return ("the codelength is held to the partition given with it, and that one to being better than every partition that takes no search; not "
+            "that no partition is shorter") if _passed(checks) else ""
+
+
 # What the check of a network's answer can say beyond its ones and zeros, in the words of the row: check -> function of
 # the network, the parameters, the lines and the checks.
-TOLD = {"spanning_trees_valid": _trees_told}
+TOLD = {"spanning_trees_valid": _trees_told, "clique_removal_valid": _removal_told, "nx_ramsey_valid": _ramsey_told,
+        "two_matchings_valid": _matchings_told, "codelength_of_partition": _codelength_told}
 
 
 def judged_and_told(spec, graph, params, flat):
