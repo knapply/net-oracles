@@ -1374,7 +1374,8 @@ def load_relabel(path=RELABEL_CATALOG, renaming=RENAMING):
             "edge_group_checks": frozenset(t["object"]["edge_group_checks"]),
             "excluded_checks": frozenset(t["object"]["excluded_checks"]),
             "excluded_params": frozenset(t["rules"]["excluded_params"]),
-            "excluded_tags": frozenset(t["rules"]["excluded_tags"])}
+            "excluded_tags": frozenset(t["rules"]["excluded_tags"]),
+            "excluded_entries": frozenset(t["rules"]["excluded_entries"])}
 
 
 def asks_again(rules, r, m):
@@ -1396,7 +1397,7 @@ def relabel_kind(rules, r, m, g, ours, ref, tol):
     if m.get("object"):
         passed = r.info.get("class") in (OBJECT_CHECKED, VALID_ONLY) and m["special"] is None and m["decl"] is None
         return "object" if passed and ours and ref is not None and g["n"] >= 3 else None
-    if not _plain(r, m) or m.get("constant"):
+    if not _plain(r, m) or m.get("constant") or m["entry"] in rules["excluded_entries"]:
         return None
     kind = rules["kinds"][m["entry"]]
     if ours is None or ref is None or len(ours) != len(ref):

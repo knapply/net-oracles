@@ -304,6 +304,11 @@ st_mwm:
         weights 2 and 5).
     networkx:
       call: "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G); of parallel edges G has the heaviest, for the last the lightest"
+      differs_on: [cut_node_multi, real_small_osm_village]
+      expect: [{values: [2, 41]}]
+      reason: >-
+        Matchings of the largest weight have different numbers of ties there, so the second number has no value;
+        NetworkX gives the size of the one it finds, 2 and 41 ties.
 
 st_mwm_pairs:
   params: {fn: st_mwm_pairs}

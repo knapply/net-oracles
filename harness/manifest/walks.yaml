@@ -10,7 +10,7 @@
 # self-loop as two arc ends).
 
 walks_ppr_push:
-  params: {fn: walks_ppr, method: push, alpha: 0.15, eps: 1.0e-13}
+  params: {fn: walks_ppr, method: push, alpha: 0.15, eps: 1.0e-15}
   conditioned: pagerank  # each side within what its method leaves (fuzz.md, conditioned tolerances)
   applies_to: any
   tolerance: {rel: 5.0e-10, abs: 5.0e-13}
@@ -31,7 +31,7 @@ walks_ppr_push:
         epsilon = 1e-15, max_iter = 1e6) (power iteration to convergence) (graphtool_more_oracle.py)
 
 walks_ppr_push_weighted:
-  params: {fn: walks_ppr, method: push, alpha: 0.3, eps: 1.0e-13, weighted: true}
+  params: {fn: walks_ppr, method: push, alpha: 0.3, eps: 1.0e-15, weighted: true}
   conditioned: pagerank  # each side within what its method leaves (fuzz.md, conditioned tolerances)
   applies_to: any
   requires_weights: true

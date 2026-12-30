@@ -2238,7 +2238,7 @@ runner/objects.py	_by_rule()	ab454898cef7
 runner/objects.py	_by_saturation()	33a3e2891cc1
 runner/objects.py	_chordal()	318034e07885
 runner/objects.py	_chordal_cliques()	8d82bb0f7536
-runner/objects.py	_christofides()	afbdcfa33d98
+runner/objects.py	_christofides()	a332ea91f58b
 runner/objects.py	_classical_scaling()	5f6c10d618f4
 runner/objects.py	_clique_removal()	efa19888c6c2
 runner/objects.py	_cliques_twice()	ddb82feb07fb
@@ -3310,7 +3310,7 @@ runner/verify.py	load_outside_domain()	8d6a9c70817a
 runner/verify.py	load_pins()	b03e7f407fec
 runner/verify.py	load_promised()	a75a9c447800
 runner/verify.py	load_reasons()	471b425d6b69
-runner/verify.py	load_relabel()	cf28abb6bc32
+runner/verify.py	load_relabel()	b72c8ea29690
 runner/verify.py	load_sampling()	aabf57d4f5f5
 runner/verify.py	load_spread()	07e2245666f0
 runner/verify.py	load_totals()	b18a03eb2a88
@@ -3349,7 +3349,7 @@ runner/verify.py	read_fixture()	e1d8da93332d
 runner/verify.py	records_agree()	073dcb825a6a
 runner/verify.py	reference_noise()	9ab51d7b56dd
 runner/verify.py	refused_change()	c47c474e4561
-runner/verify.py	relabel_kind()	0b32938ae5aa
+runner/verify.py	relabel_kind()	743d03822688
 runner/verify.py	relation()	896faab65d93
 runner/verify.py	renamed_edge_groups()	b0fd625f024d
 runner/verify.py	resolve_sized_jobs()	49cde7e3f372

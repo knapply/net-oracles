@@ -542,8 +542,6 @@ gt_tsp_christofides_tour:
       expect: [{property: christofides_tour_valid}]
       everywhere: "the procedure leaves its tree, its matching and its walk open, and no tag marks the networks on which every choice ends in one tour; differs_on lists where renaming the nodes changes NetworkX's own"
       differs_when: [undirected]
-      # a network in several parts has no tour: the answer there is none, and it is held to that
-      held_on: [gnp_und_sparse, multi_loops_und, two_triangles_isolate, twomode_split]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
         les_miserables, two_cliques, real_small_activsg200, real_weights_und, southern_women, star8,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]

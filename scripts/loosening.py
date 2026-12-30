@@ -121,7 +121,7 @@ DELIVERS = {"input": 0, "steps": 0, "object": 1, "value": 2}
 SETS = {"harness/labels.toml": {"names": "shrinks", "beside": "shrinks", "numbers": "grows"},
         "runner/catalog/relabel.toml": {"object.edge_group_checks": "shrinks",
                                         "object.excluded_checks": "grows", "rules.excluded_params": "grows",
-                                        "rules.excluded_tags": "grows"}}
+                                        "rules.excluded_tags": "grows", "rules.excluded_entries": "grows"}}
 SIZES = {"harness/platforms/differences.tsv": (5, 6), "harness/sizes/declined_ceiling.tsv": (1,)}   # columns that bound
 PACK_PINS = ("agreement/pin.toml", "examples/*/pin.toml")       # name a reference pack; they bound nothing
 CODE = ("runner/*.py", "runner/adapters/*.py", "scripts/*.py", "fuzz/*.py", "bench/*.py", "harness/*.py", "harness/sizes/*.py", "harness/tools/*.py")

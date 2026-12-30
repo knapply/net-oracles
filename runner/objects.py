@@ -1460,10 +1460,12 @@ def _kernighan_lin(g, params, lines):
 def _christofides(g, params, lines):
     """[a tour of the complete graph of shortest-path distances, every node once and back to node 0;
     its stated length; no longer than twice a minimum spanning tree (as tour_walks_valid)] of a length
-    followed by the tour."""
+    followed by the tour. A network in several parts has no tour: NA alone is the answer there, and no other."""
     near, twice = _first_weights(g)
     flat = [one(x) for x in lines]
     tour = [node(g, x) for x in flat[1:]]
+    if twice is None and len(flat) == 1 and flat[0] != flat[0]:
+        return [1.0, 1.0, 1.0]
     if twice is None or len(tour) != g.n + 1 or tour[0] != 0 or tour[-1] != 0 or set(tour) != set(range(g.n)):
         return [0.0, 0.0, 0.0]
     total = Fraction(0)

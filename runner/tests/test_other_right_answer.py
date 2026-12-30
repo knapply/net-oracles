@@ -21,6 +21,10 @@ class OtherRightAnswer(unittest.TestCase):
             block = spec[key]["oracles"]["networkx"]
             self.assertEqual(block["differs_when"], ["undirected"], key)
             self.assertTrue(block["everywhere"] and block["expect"][0]["property"], key)
+        for key in ("steiner_mehlhorn", "steiner_mehlhorn_weighted"):
+            for tool in ("networkx", "rustworkx"):
+                block = spec[key]["oracles"][tool]
+                self.assertEqual((block["differs_when"], block["expect"]), (["undirected"], [{"property": "steiner_mehlhorn_valid"}]), (key, tool))
         hampath = spec["st_hampath"]["oracles"]
         self.assertEqual([hampath[o].get("only_on") for o in ("definition", "networkx")], [["pair"], ["pair"]])
 
@@ -38,6 +42,13 @@ class OtherRightAnswer(unittest.TestCase):
         for wrong in ([5.0, 0.0, 1.0, 2.0, 3.0, 0.0], [6.0, 0.0, 1.0, 2.0, 0.0], [6.0, 1.0, 2.0, 3.0, 0.0, 1.0],
                       [8.0, 0.0, 2.0, 1.0, 3.0, 0.0]):
             self.assertIs(holds("christofides_tour_valid", PATH, wrong), False, wrong)
+
+    def test_no_tour_where_there_is_none(self):
+        none = float("nan")
+        self.assertIs(holds("christofides_tour_valid", TWO, [none]), True)
+        self.assertIs(holds("christofides_tour_valid", PATH, [none]), False)
+        for wrong in ([0.0], [14.0, *map(float, range(7)), 0.0], [none, none], []):
+            self.assertIs(holds("christofides_tour_valid", TWO, wrong), False, wrong)
 
 
 if __name__ == "__main__":

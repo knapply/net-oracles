@@ -7766,7 +7766,8 @@
   "no_value_on_inputs": [
    "complete5_dir",
    "complete6",
-   "real_small_state_migration"
+   "real_small_state_migration",
+   "star8"
   ],
   "bound": "at most"
  },
@@ -22872,7 +22873,7 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "leidenalg.find_partition(g, CPMVertexPartition, resolution_parameter = 0.1, n_iterations = -1, seed = s) for s = 0..199; (quality() - 0.1 n) / 2m, python-igraph's (1/2m) sum_ij (A_ij - 0.1) delta, of the outcome most seeds reach (communities_leidenalg_oracle.py)",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [
@@ -22893,23 +22894,12 @@
    "uniform_weights"
   ],
   "dimensions": [],
-  "note": "As for python-igraph's side: the method ends at several values there. leidenalg's most frequent outcome is python-igraph's (davis_twomode and southern_women 0.54719 in 121 of 200 seeds, florentine 0.5475 in 136, path10 0.61111 in 159).",
+  "note": "As for leiden_modularity (held where leidenalg's most frequent outcome is settled, on simple graphs; harness/tools/leiden_modes.py). Not settled, most frequent against next of 200 seeds: gnp_und_sparse 21 against 15 (p 0.20), real_small_activsg200 16 against 16, real_weights_und 29 against 29, weighted_und 16 against 14 (0.43). Settled by the narrowest leads on davis_twomode and southern_women (121 against 73, p 0.0004) and uniform_weights (72 against 36, p 0.0003). Where held, leidenalg's outcome is python-igraph's on every fixture. NetworKit's ParallelLeiden has no constant Potts model.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "davis_twomode",
-   "florentine",
-   "karate",
-   "les_miserables",
-   "path10",
-   "southern_women",
-   "twomode_random",
-   "twomode_weighted",
-   "uniform_weights"
-  ],
-  "bound": "at most"
+  "bound": "at least"
  },
  {
   "measure": "leiden",
@@ -22919,36 +22909,24 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "python-igraph: community_leiden(objective_function='CPM', resolution=0.1, n_iterations=-1) with random.seed(s) for s = 0..199; the quality igraph reports for the outcome most seeds reach",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
    "edgeless"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Not unique, as for leiden_modularity: every fixture where igraph's own 200 runs end at more than one value. davis_twomode and southern_women at 3 (0.54719 in 130 runs, 0.53371 in 62), florentine at 4 (0.5475 in 140, 0.5675 in 45), karate at 3 (0.53077 in 174), les_miserables at 9 (0.61122 in 162), path10 at 2 (0.61111 in 168, 0.58889 in 32), real_weights_und at 38, twomode_random at 4 (0.50897 in 141), twomode_weighted at 2 (0.60556 in 199), uniform_weights at 22. Every one of the 200 lies within 0.05 of the value stated (twomode_random 0.460 to 0.509 against 0.509, florentine 0.5275 to 0.5675 against 0.5475), and another tool's run is held to that. No closer form: where a random search stops has no rule.",
+  "note": "Without edges the quality divides by a total weight of 0. As for leiden_modularity (the outcome most seeds reach is not settled, by the same test), most frequent against next of 200 seeds: gnp_und_sparse 18 against 17 (p 0.50), real_small_activsg200 15 against 14 (0.50; five outcomes reached by 13 to 15 seeds, and the macOS build's most frequent is another of them, 0.48735, platforms run 49483039874), weighted_und 25 against 15 (0.077). Settled where the manifest still compares: real_weights_und 57 against 39 (p 0.041); the others by wider leads. No reference output is kept on these fixtures: the oracle does not run them.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "davis_twomode",
-   "florentine",
-   "karate",
-   "les_miserables",
-   "path10",
-   "real_weights_und",
-   "southern_women",
-   "twomode_random",
-   "twomode_weighted",
-   "uniform_weights"
-  ],
   "no_value_on_inputs": [
    "gnp_und_sparse",
    "real_small_activsg200",
    "weighted_und"
   ],
-  "bound": "at most"
+  "bound": "at least"
  },
  {
   "measure": "leiden",
@@ -22977,7 +22955,7 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "leidenalg.find_partition(g, ModularityVertexPartition, n_iterations = -1, seed = s) for s = 0..199; its quality() (the modularity) of the outcome most seeds reach (communities_leidenalg_oracle.py)",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [
@@ -22995,18 +22973,12 @@
    "twomode_weighted"
   ],
   "dimensions": [],
-  "note": "Not unique: Leiden's result depends on the random order in which nodes are visited, and the value is that of one seed's run. Listed is every fixture where igraph's own 200 runs end at more than one value, whichever tool is judged: davis_twomode and southern_women at 12 values (0.33601 in 74 runs), florentine at 2 (0.3975 in 172, 0.39875 in 28), multi_loops_und at 2 (0.35735 in 185, 0.35561 in 15), real_weights_und at 60, twomode_random at 8, twomode_weighted at 11. On the other fixtures all 200 runs end at one. Every one of the 200 lies within 0.06 of the value stated (twomode_random 0.256 to 0.315 against 0.315), and a run of another tool is held to that. No closer form: where a random search stops has no rule.",
+  "note": "A second and a third library for the outcome most seeds reach, held only where that outcome is settled for the library by the test of python-igraph's side (a lead over the next outcome with a one-sided binomial probability below 0.05) and the graph is simple: self-loops and parallel edges are conventions of each tool's own. Elsewhere the seed-1 value is not uniquely defined: the libraries' most frequent outcomes are draws that another 200 seeds, another build or another library's refinement rule (harness/randomized.md) can change. harness/tools/leiden_modes.py prints every count (most frequent against next of 200 seeds, leidenalg 0.12.0 and NetworKit 11.3 on Linux). leidenalg, not settled: davis_twomode and southern_women 52 against 49 (p 0.42; its most frequent, 0.33449, is neither python-igraph's 0.33601 nor NetworKit's 0.32016), gnp_und_dense 12 against 11, gnp_und_sparse 13 against 12, real_small_activsg200 30 against 23 (0.21), uniform_weights 24 against 15 (0.10), weighted_und 13 against 9 (0.26). NetworKit, not settled: davis_twomode and southern_women 54 against 48 (0.31), gnp_und_dense 9 against 9, gnp_und_sparse 12 against 12, real_weights_und 33 against 29 (0.35), uniform_weights 17 against 13 (0.29), weighted_und 13 against 11 (0.42); on real_small_activsg200 its outcome is settled (52 against 33, p 0.025) with no other side to hold it against (python-igraph 49 against 40 and leidenalg 30 against 23 reach the same value, 0.79612, neither settled), so it is left out. Where both are held, every library's outcome is python-igraph's.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "florentine",
-   "real_weights_und",
-   "twomode_random",
-   "twomode_weighted"
-  ],
-  "bound": "at most"
+  "bound": "at least"
  },
  {
   "measure": "leiden",
@@ -23016,7 +22988,7 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "NetworKit: ParallelLeiden(G, randomize = True, iterations = 100, gamma = 1) on one thread after setSeed(s, False), s = 0..199; Modularity().getQuality of the outcome most seeds reach (communities_networkit_oracle.py)",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [
@@ -23033,17 +23005,12 @@
    "twomode_weighted"
   ],
   "dimensions": [],
-  "note": "Not unique: Leiden's result depends on the random order in which nodes are visited, and the value is that of one seed's run. Listed is every fixture where igraph's own 200 runs end at more than one value, whichever tool is judged: davis_twomode and southern_women at 12 values (0.33601 in 74 runs), florentine at 2 (0.3975 in 172, 0.39875 in 28), multi_loops_und at 2 (0.35735 in 185, 0.35561 in 15), real_weights_und at 60, twomode_random at 8, twomode_weighted at 11. On the other fixtures all 200 runs end at one. Every one of the 200 lies within 0.06 of the value stated (twomode_random 0.256 to 0.315 against 0.315), and a run of another tool is held to that. No closer form: where a random search stops has no rule.",
+  "note": "A second and a third library for the outcome most seeds reach, held only where that outcome is settled for the library by the test of python-igraph's side (a lead over the next outcome with a one-sided binomial probability below 0.05) and the graph is simple: self-loops and parallel edges are conventions of each tool's own. Elsewhere the seed-1 value is not uniquely defined: the libraries' most frequent outcomes are draws that another 200 seeds, another build or another library's refinement rule (harness/randomized.md) can change. harness/tools/leiden_modes.py prints every count (most frequent against next of 200 seeds, leidenalg 0.12.0 and NetworKit 11.3 on Linux). leidenalg, not settled: davis_twomode and southern_women 52 against 49 (p 0.42; its most frequent, 0.33449, is neither python-igraph's 0.33601 nor NetworKit's 0.32016), gnp_und_dense 12 against 11, gnp_und_sparse 13 against 12, real_small_activsg200 30 against 23 (0.21), uniform_weights 24 against 15 (0.10), weighted_und 13 against 9 (0.26). NetworKit, not settled: davis_twomode and southern_women 54 against 48 (0.31), gnp_und_dense 9 against 9, gnp_und_sparse 12 against 12, real_weights_und 33 against 29 (0.35), uniform_weights 17 against 13 (0.29), weighted_und 13 against 11 (0.42); on real_small_activsg200 its outcome is settled (52 against 33, p 0.025) with no other side to hold it against (python-igraph 49 against 40 and leidenalg 30 against 23 reach the same value, 0.79612, neither settled), so it is left out. Where both are held, every library's outcome is python-igraph's.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "florentine",
-   "twomode_random",
-   "twomode_weighted"
-  ],
-  "bound": "at most"
+  "bound": "at least"
  },
  {
   "measure": "leiden",
@@ -23053,27 +23020,18 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "python-igraph: community_leiden(objective_function='modularity', n_iterations=-1) with random.seed(s) for s = 0..199; g.modularity of the outcome most seeds reach",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
    "edgeless"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Not unique: Leiden's result depends on the random order in which nodes are visited, and the value is that of one seed's run. Listed is every fixture where igraph's own 200 runs end at more than one value, whichever tool is judged: davis_twomode and southern_women at 12 values (0.33601 in 74 runs), florentine at 2 (0.3975 in 172, 0.39875 in 28), multi_loops_und at 2 (0.35735 in 185, 0.35561 in 15), real_weights_und at 60, twomode_random at 8, twomode_weighted at 11. On the other fixtures all 200 runs end at one. Every one of the 200 lies within 0.06 of the value stated (twomode_random 0.256 to 0.315 against 0.315), and a run of another tool is held to that. No closer form: where a random search stops has no rule.",
+  "note": "Without edges the quality divides by a total weight of 0. The value is that of the outcome most of the 200 seeded runs reach, which is igraph's answer only where that outcome is settled: here it is not. Settled means that the most frequent outcome's lead over the next is not chance: if the two were equally likely, a lead at least as large has a one-sided binomial probability below 0.05 (the larger count among the two, given their sum). python-igraph 1.0.0 on Linux (the committed values reproduced), most frequent against next, of 200 seeds: gnp_und_dense 10 against 9 (p 0.50), gnp_und_sparse 13 against 10 (0.34), real_small_activsg200 49 against 40 (0.20), uniform_weights 17 against 17 (an exact tie, broken to the larger value), weighted_und 19 against 15 (0.30). A seed or two ending elsewhere makes another outcome the most frequent, as the macOS (arm64) build does on uniform_weights (platforms run 49483039874). Settled where the manifest still compares: davis_twomode and southern_women 74 against 43 (p 0.003), multi_loops_und 185 of 200. No reference output is kept on these fixtures: the oracle does not run them.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "davis_twomode",
-   "florentine",
-   "multi_loops_und",
-   "real_weights_und",
-   "southern_women",
-   "twomode_random",
-   "twomode_weighted"
-  ],
   "no_value_on_inputs": [
    "gnp_und_dense",
    "gnp_und_sparse",
@@ -23081,7 +23039,7 @@
    "uniform_weights",
    "weighted_und"
   ],
-  "bound": "at most"
+  "bound": "at least"
  },
  {
   "measure": "leiden",
@@ -23091,7 +23049,7 @@
   "scope": "undirected",
   "weights_required": true,
   "call": "as for leiden_modularity, with weights = the edge weights",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [
@@ -23100,16 +23058,12 @@
    "weighted_und"
   ],
   "dimensions": [],
-  "note": "As for python-igraph's side: the method ends at several values there. The library's most frequent outcome is python-igraph's (weighted_und: 0.42504, leidenalg in 49 of 200 seeds, NetworKit in 66).",
+  "note": "As for leiden_modularity (held where the library's most frequent outcome is settled, on simple graphs with positive weights; harness/tools/leiden_modes.py). leidenalg, not settled: real_small_activsg200 28 against 17 of 200 seeds (p 0.068), real_weights_und 26 against 15 (0.059), uniform_weights 24 against 15 (0.10); settled on weighted_und (49 against 29, p 0.015). NetworKit, not settled: uniform_weights 17 against 13 (0.29); settled on real_small_activsg200 (160 against 33), real_weights_und (47 against 27, p 0.013) and weighted_und (66 against 40, p 0.007). Where held, every library's outcome is python-igraph's, and on the three fixtures not held too (the same value, not settled).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "les_miserables",
-   "weighted_und"
-  ],
-  "bound": "at most"
+  "bound": "at least"
  },
  {
   "measure": "leiden",
@@ -23119,7 +23073,7 @@
   "scope": "undirected",
   "weights_required": true,
   "call": "as for leiden_modularity, with the edge weights",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [
@@ -23130,18 +23084,12 @@
    "weighted_und"
   ],
   "dimensions": [],
-  "note": "As for python-igraph's side: the method ends at several values there. The library's most frequent outcome is python-igraph's (weighted_und: 0.42504, leidenalg in 49 of 200 seeds, NetworKit in 66).",
+  "note": "As for leiden_modularity (held where the library's most frequent outcome is settled, on simple graphs with positive weights; harness/tools/leiden_modes.py). leidenalg, not settled: real_small_activsg200 28 against 17 of 200 seeds (p 0.068), real_weights_und 26 against 15 (0.059), uniform_weights 24 against 15 (0.10); settled on weighted_und (49 against 29, p 0.015). NetworKit, not settled: uniform_weights 17 against 13 (0.29); settled on real_small_activsg200 (160 against 33), real_weights_und (47 against 27, p 0.013) and weighted_und (66 against 40, p 0.007). Where held, every library's outcome is python-igraph's, and on the three fixtures not held too (the same value, not settled).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "les_miserables",
-   "real_small_activsg200",
-   "real_weights_und",
-   "weighted_und"
-  ],
-  "bound": "at most"
+  "bound": "at least"
  },
  {
   "measure": "leiden",
@@ -23151,28 +23099,22 @@
   "scope": "undirected",
   "weights_required": true,
   "call": "as for leiden_modularity, with weights = the edge weights",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
    "negative_weights"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "As for leiden_modularity, every fixture where igraph's own 200 runs end at more than one value: les_miserables at 2 (0.56669 in 189 runs), real_small_activsg200 at 20, real_weights_und at 39, weighted_und at 12 (0.42504 in 80).",
+  "note": "igraph's modularity takes no negative weight (\"Negative weight in weight vector\", measured on senate_month, whose votes against are -1): the null model's expected weights are not defined. On uniform_weights, as for leiden_modularity (the outcome most seeds reach is not settled): uniform_weights 18 against 14 of 200 seeds (p 0.30). Settled on the others: weighted_und 80 against 48 (p 0.003), real_small_activsg200 79 against 49 (0.005), real_weights_und 42 against 26 (0.034), les_miserables 189 against 11. No reference output is kept on uniform_weights or with negative weights: the oracle does not run them.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "les_miserables",
-   "real_small_activsg200",
-   "real_weights_und",
-   "weighted_und"
-  ],
   "no_value_on_inputs": [
    "uniform_weights"
   ],
-  "bound": "at most"
+  "bound": "at least"
  },
  {
   "measure": "leiden",
@@ -24206,15 +24148,11 @@
   "undefined_when": [],
   "only_on": [
    "complete6",
-   "cut_node_multi",
-   "gnp_und_dense",
    "kite",
-   "real_small_senate_month",
    "single_node",
    "star8",
    "two_cliques",
    "two_triangles_isolate",
-   "twomode_random",
    "twomode_split"
   ],
   "dimensions": [
@@ -25100,7 +25038,9 @@
   "weights_required": false,
   "call": "nx.max_weight_clique(G)[0] (members in the order NetworkX's branch and bound adds them)",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
@@ -34667,7 +34607,7 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "python-igraph: community_spinglass() on the simple graph with random.seed(s), s = 0..49; H = -(m Q + sum_i k_i^2 / 4m) of the outcome most seeds reach, Q igraph's modularity",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
    "disconnected",
@@ -34675,30 +34615,12 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Not unique: spinglass is simulated annealing, and its energy is that of one run. On the listed fixtures igraph's own 50 runs end at more than one energy (complete6 -2.5 in 49 runs and -1.667 in one; gnp_und_dense 9 energies from -32.506 to -30.875, activsg200 48 from -196.17 to -192.89), so its commonest one is no single answer. A run is held to a band around that value, which holds every one of the 50 on every fixture. No closer form: where a random search stops has no rule, and the lowest energy of all is not known.",
+  "note": "igraph's spinglass refuses a disconnected network, and the null graph with it.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
   },
-  "differs_on_inputs": [
-   "complete6",
-   "davis_twomode",
-   "florentine",
-   "gnp_und_dense",
-   "karate",
-   "les_miserables",
-   "path10",
-   "real_small_activsg200",
-   "real_small_senate_month",
-   "real_weights_und",
-   "southern_women",
-   "star8",
-   "twomode_random",
-   "twomode_weighted",
-   "uniform_weights",
-   "weighted_und"
-  ],
-  "bound": "at least"
+  "bound": "at most"
  },
  {
   "measure": "spinglass",
@@ -34708,7 +34630,7 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "python-igraph: community_spinglass(update_rule = 'simple', gamma = 0.5) on the simple graph with random.seed(s), s = 0..49; H = -(edges inside - 0.5 p pairs inside), p = 2m / (n (n - 1)), of the outcome most seeds reach",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
    "disconnected",
@@ -34716,27 +34638,12 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Not unique: spinglass is simulated annealing, and its energy is that of one run. On the listed fixtures igraph's own 50 runs end at more than one energy (complete6 -7.5 in 49 runs and -5 in one; gnp_und_dense 3 energies from -134 to -127.933, activsg200 50 from -209.20 to -205.45), so its commonest one is no single answer. A run is held to a band around that value, which holds every one of the 50 on every fixture. No closer form: where a random search stops has no rule, and the lowest energy of all is not known.",
+  "note": "igraph's spinglass refuses a disconnected network, and the null graph with it.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
   },
-  "differs_on_inputs": [
-   "complete6",
-   "florentine",
-   "gnp_und_dense",
-   "karate",
-   "les_miserables",
-   "path10",
-   "real_small_activsg200",
-   "real_weights_und",
-   "star8",
-   "twomode_random",
-   "twomode_weighted",
-   "uniform_weights",
-   "weighted_und"
-  ],
-  "bound": "at least"
+  "bound": "at most"
  },
  {
   "measure": "spinglass",
@@ -35291,36 +35198,18 @@
   "scope": "directed",
   "weights_required": false,
   "call": "nx.tournament.hamiltonian_path(G) on the simple digraph",
-  "outcome": "differs",
-  "differs_when": [
-   "directed"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [],
-  "only_on": [],
+  "only_on": [
+   "pair"
+  ],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which the nodes are inserted, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property holds for every answer here: the procedure is published for tournaments, and of the corpus' directed graphs only pair is one; on the others the answer need not be a Hamiltonian path, and the row is NetworkX's insertion order only. st_hampath_valid checks an answer as a path.",
+  "note": "The procedure is published for tournaments, and the single arc is the only tournament of the corpus with one Hamiltonian path. On every other directed network nothing is asked: NetworkX's list there is the order in which its nodes are inserted, which Python's iteration sets, it changes when the nodes are renamed (scripts/order_dependence.py) and it need not be a path, so that no answer, and none at all, could be called wrong. st_hampath_valid checks an answer as a path.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  },
-  "differs_on_inputs": [
-   "complete5_dir",
-   "cycle7_dir",
-   "empty",
-   "gnp_dir_dense",
-   "gnp_dir_sparse",
-   "multi_loops_dir",
-   "real_small_bea_use71",
-   "real_small_borders_africa",
-   "real_small_borders_europe",
-   "real_small_glottolog_chibchan",
-   "real_small_go_slim",
-   "real_small_osm_village",
-   "real_small_state_migration",
-   "real_weights_dir",
-   "weighted_dir",
-   "repeated_arc_dir"
-  ]
+  }
  },
  {
   "measure": "st_intersection",
@@ -35549,16 +35438,20 @@
   "scope": "any",
   "weights_required": false,
   "call": "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G); of parallel edges G has the heaviest, for the last the lightest",
-  "outcome": "agrees",
+  "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Matchings of the largest weight have different numbers of ties there, so the second number has no value; NetworkX gives the size of the one it finds, 2 and 41 ties.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
-  }
+  },
+  "differs_on_inputs": [
+   "cut_node_multi",
+   "real_small_osm_village"
+  ]
  },
  {
   "measure": "st_mwm_pairs",
@@ -35912,12 +35805,38 @@
   "measure": "steiner_tree",
   "variant": "steiner_mehlhorn",
   "manifest": "manifest.d/steiner.yaml",
+  "tool": "networkx",
+  "scope": "undirected",
+  "weights_required": false,
+  "call": "nx.algorithms.approximation.steiner_tree(G, terminals, weight = 'weight', method = 'mehlhorn'), edge positions",
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
+  "undefined_when": [
+   "disconnected",
+   "multi_edges"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "Mehlhorn's construction is fixed only up to ties in the nearest terminals, the shortest paths and the spanning trees, and NetworkX's documentation says nothing of them. So the answer is not compared with its tree; it is judged by the property: a tree of the network that spans the terminals, ends only in terminals and is no longer than a minimum spanning tree of the terminals under their distances.",
+  "tolerance": {
+   "rel": 0.0,
+   "abs": 0.0
+  }
+ },
+ {
+  "measure": "steiner_tree",
+  "variant": "steiner_mehlhorn",
+  "manifest": "manifest.d/steiner.yaml",
   "tool": "rustworkx",
   "scope": "undirected",
   "weights_required": false,
   "call": "rx.steiner_tree(G, terminals, weight_fn = float) (Mehlhorn's algorithm), edge positions",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [
    "disconnected",
    "multi_edges"
@@ -35948,12 +35867,39 @@
   "measure": "steiner_tree",
   "variant": "steiner_mehlhorn_weighted",
   "manifest": "manifest.d/steiner.yaml",
+  "tool": "networkx",
+  "scope": "undirected",
+  "weights_required": true,
+  "call": "as steiner_mehlhorn with the edge weights",
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
+  "undefined_when": [
+   "disconnected",
+   "multi_edges",
+   "negative_weights"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "Mehlhorn's construction is fixed only up to ties in the nearest terminals, the shortest paths and the spanning trees, and NetworkX's documentation says nothing of them. So the answer is not compared with its tree; it is judged by the property: a tree of the network that spans the terminals, ends only in terminals and is no longer than a minimum spanning tree of the terminals under their distances.",
+  "tolerance": {
+   "rel": 0.0,
+   "abs": 0.0
+  }
+ },
+ {
+  "measure": "steiner_tree",
+  "variant": "steiner_mehlhorn_weighted",
+  "manifest": "manifest.d/steiner.yaml",
   "tool": "rustworkx",
   "scope": "undirected",
   "weights_required": true,
   "call": "as steiner_mehlhorn's rustworkx side with the edge weights",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [
    "disconnected",
    "multi_edges",
@@ -37357,7 +37303,9 @@
   "weights_required": false,
   "call": "nx.approximation.christofides(GG, weight='weight') on the same complete graph, rotated to start at node 0: its length, then the tour; NA where NetworkX raises 'G must be a complete graph.' (a disconnected network: a pair no path joins has no edge there, and there is no tour)",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [
    "negative_weights",
    "one_node",
