@@ -706,25 +706,13 @@ st_hampath:
         not a choice.
     networkx:
       call: "nx.tournament.hamiltonian_path(G) on the simple digraph"
-      expect: [{property: tournament_path_valid}]
-      everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
-      differs_when: [directed]
-      held_on: [pair]
-      differs_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse,
-        multi_loops_dir, real_small_bea_use71, real_small_borders_africa,
-        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
-        real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir,
-        repeated_arc_dir]
-      reason: >-
-        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
-        which the nodes are inserted, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure,
-        run on the same graph with its nodes renamed and its answer mapped back, gives
-        another answer (scripts/order_dependence.py names the renaming), so several answers
-        fit the procedure and none may stand as the reference. On the fixtures not listed no
-        renaming changed it. The procedure is published for tournaments: on one (here the
-        single arc) an answer is held to being a Hamiltonian path; on the other directed
-        graphs it need not be one, and the row is NetworkX's insertion order only.
-        st_hampath_valid checks an answer as a path.
+      only_on: [pair]
+      undefined_reason: >-
+        The procedure is published for tournaments, and the single arc is the only tournament of the
+        corpus with one Hamiltonian path. On every other directed network nothing is asked: NetworkX's
+        list there is the order in which its nodes are inserted, which Python's iteration sets, it changes
+        when the nodes are renamed (scripts/order_dependence.py) and it need not be a path, so that
+        no answer, and none at all, could be called wrong. st_hampath_valid checks an answer as a path.
 
 st_hampath_valid:
   params: {fn: st_hampath_valid}
