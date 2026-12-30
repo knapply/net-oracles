@@ -161,6 +161,13 @@ cyc_simple:
       call: "g.simple_cycles(output = 'vpath') on the multigraph, canonically rotated, as a set (cycles_pyigraph_oracle.py)"
       undefined_on: *many
       undefined_reason: as for NetworkX, these fixtures have more than 200 000 simple cycles
+    graphtool:
+      call: >-
+        gt.all_circuits(g) with every edge once, and of the undirected parallel pairs, canonically rotated,
+        as a set (graphtool_more_oracle.py)
+      undefined_on: *many
+      undefined_reason: >-
+        as for NetworkX, these fixtures have more than 200 000 simple cycles
 
 cyc_simple_bound4:
   params: {fn: simple_cycles, length_bound: 4}
@@ -185,6 +192,11 @@ cyc_simple_bound4:
       call: "g.simple_cycles(output = 'vpath', max = 4) on the multigraph, canonically rotated, as a set (cycles_pyigraph_oracle.py)"
       undefined_on: *bound4size
       undefined_reason: the size skip of the networkx oracle (the same collection, as large)
+    graphtool:
+      call: "as cyc_simple, max_length = 4 (graphtool_more_oracle.py)"
+      undefined_on: *bound4size
+      undefined_reason: >-
+        the size skip of the networkx oracle (the same collection, as large)
 
 cyc_simple_bound4_digest:
   params: {fn: simple_cycles, length_bound: 4, form: sets_digest}
@@ -195,6 +207,10 @@ cyc_simple_bound4_digest:
       call: "the sets digest of cyc_simple_bound4's cycles: every cycle of at most 4 nodes by depth-first search bounded at 4 nodes (every fixture)"
     networkx:
       call: "the sets digest of nx.simple_cycles(M, length_bound = 4)"
+    graphtool:
+      call: >-
+        the sets digest of cyc_simple_bound4's cycles, gt.all_circuits(g, max_length = 4)
+        (graphtool_more_oracle.py)
 
 cyc_chordless:
   params: {fn: chordless_cycles}

@@ -249,6 +249,13 @@ gb_cycle_count:
       reason: >-
         A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel
         edges are none; every longer cycle is counted alike.
+    graphtool:
+      call: >-
+        number of the distinct node cycles among gt.all_circuits (as cyc_simple;
+        graphtool_everyday_oracle.py)
+      undefined_on: *bigcut
+      undefined_reason: >-
+        as for the definition: counted up to 12 nodes
 
 gb_mcb_weight:
   non_numbers: [NA]

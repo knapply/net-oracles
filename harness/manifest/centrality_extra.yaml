@@ -458,6 +458,13 @@ cx_percolation:
         undefined for n <= 2, a division by zero (NetworkX raises ZeroDivisionError for n =
         2).
       undefined_when: [one_node, two_nodes]
+    graphtool:
+      call: >-
+        gt.percolation_centrality(g, states = ((37 v) mod 11) / 10) on the simple graph
+        (graphtool_centrality_oracle.py)
+      undefined_when: [one_node, two_nodes, null_graph]
+      undefined_reason: >-
+        a division by n - 2: below three nodes the measure has no value, and graph-tool is not asked
 
 cx_percolation_weighted:
   params: {fn: cx_percolation, parallel: collapse, tie: exact, weighted: true}

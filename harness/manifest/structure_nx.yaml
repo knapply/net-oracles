@@ -188,6 +188,8 @@ st_planar:
       call: "1 if every biconnected block embeds by Demoucron-Malgrange-Pertuiset path addition"
     networkx:
       call: "nx.is_planar(G)"
+    graphtool:
+      call: "gt.is_planar(simple undirected graph) (graphtool_everyday_oracle.py)"
 
 st_counterexample:
   non_numbers: [NA]

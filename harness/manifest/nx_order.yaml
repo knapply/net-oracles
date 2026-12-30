@@ -103,6 +103,13 @@ nxo_biconnected:
       call: "the same numbers for Graph.biconnected_components()"
       undefined_when: [multi_edges]
       undefined_reason: as for NetworkX; the entry leaves multigraphs out
+    graphtool:
+      call: >-
+        the same numbers for the edge labels of gt.label_biconnected_components(G)
+        (graphtool_everyday_oracle.py)
+      undefined_when: [multi_edges]
+      undefined_reason: >-
+        as for NetworkX; the entry leaves multigraphs out
 
 # The order in which NetworkX yields the same components, and the ends of each edge: its own, restated.
 nxo_biconnected_order:
