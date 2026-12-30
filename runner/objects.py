@@ -2692,7 +2692,8 @@ def _junction_tree_parts(g, params, lines):
 def _chordal(adj):
     """Whether every cycle of four nodes or more has a chord. The nodes are met by maximum cardinality search, each time one with
     most neighbours met before; the graph is chordal exactly when the neighbours each node had then are pairwise adjacent, for
-    which it is enough that all are adjacent to the one of them met last, or are it (Tarjan and Yannakakis 1984)."""
+    which it is enough that all are adjacent to the one of them met last, or are it. runner/tests/test_delivered_objects.py holds the
+    check to every set of added pairs on small networks."""
     met, count = {}, dict.fromkeys(adj, 0)
     while count:
         v = max(count, key=count.get)

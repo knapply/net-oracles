@@ -1,0 +1,1615 @@
+# Known answers: the nearest points and the pairs within a distance, on the points of small networks. Format: answers/README.md.
+# Checked by scripts/corroboration.py.
+
+[family]
+id = "spatial_neighbours_by_hand"
+title = "The three nearest points under six distances, and the pairs within a radius on the sphere, on networks of two to seven nodes"
+area = "spatial"
+measure = "the entries spatial_knn_* on whole coordinates and spatial_within_* on longitude and latitude (spatial.yaml)"
+covers = ["coincident points", "ties in distance, taken by the index", "fewer than k other points", "a pair exactly at the bound"]
+source = """The definitions are those of the entries: Minkowski's distances (the largest difference as their limit), and on the
+sphere the chord or the arc with the height. No published worked example covers these points; the values are worked
+here."""
+method = """The coordinates are whole numbers from 0 to 9 that depend on the number of the node alone
+(harness/oracles/spatial_points.py), so networks of one size share their points. The table of all pairs is written
+out in each case, and the nearest three are read off it. Lines are (node, neighbour, distance), by node and then by
+distance and index."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "spatial_knn_c1"
+derivation = """The points: 0 (1); 1 (3). The distance is |x - x'|. The pairs: 0-1 2. For each node the three smallest of its row,
+equal ones in the order of the index (only one other point here)."""
+value = [[0, 1, 2], [1, 0, 2]]
+[[case.plant]]
+why = "each pair listed once"
+value = [[0, 1, 2]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_knn_c1"
+derivation = """The points: 0 (1); 1 (3); 2 (6); 3 (6); 4 (9). The distance is |x - x'|. The pairs: 0-1 2; 0-2 5; 0-3 5; 0-4 8; 1-2
+3; 1-3 3; 1-4 6; 2-3 0; 2-4 3; 3-4 3. For each node the three smallest of its row, equal ones in the order of the
+index."""
+value = [[0, 1, 2], [0, 2, 5], [0, 3, 5], [1, 0, 2], [1, 2, 3], [1, 3, 3], [2, 3, 0], [2, 1, 3], [2, 4, 3], [3, 2, 0],
+         [3, 1, 3], [3, 4, 3], [4, 2, 3], [4, 3, 3], [4, 1, 6]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, 2], [0, 3, 5], [0, 2, 5], [1, 0, 2], [1, 2, 3], [1, 3, 3], [2, 3, 0], [2, 1, 3], [2, 4, 3], [3, 2, 0],
+         [3, 1, 3], [3, 4, 3], [4, 2, 3], [4, 3, 3], [4, 1, 6]]
+[[case.plant]]
+why = "the point itself among its neighbours"
+value = [[0, 0, 0], [0, 1, 2], [0, 2, 5], [1, 1, 0], [1, 0, 2], [1, 2, 3], [2, 2, 0], [2, 3, 0], [2, 1, 3], [3, 3, 0],
+         [3, 2, 0], [3, 1, 3], [4, 4, 0], [4, 2, 3], [4, 3, 3]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_knn_c1"
+derivation = """The points: 0 (1); 1 (3); 2 (6); 3 (6); 4 (9). The distance is |x - x'|. The pairs: 0-1 2; 0-2 5; 0-3 5; 0-4 8; 1-2
+3; 1-3 3; 1-4 6; 2-3 0; 2-4 3; 3-4 3. For each node the three smallest of its row, equal ones in the order of the
+index."""
+value = [[0, 1, 2], [0, 2, 5], [0, 3, 5], [1, 0, 2], [1, 2, 3], [1, 3, 3], [2, 3, 0], [2, 1, 3], [2, 4, 3], [3, 2, 0],
+         [3, 1, 3], [3, 4, 3], [4, 2, 3], [4, 3, 3], [4, 1, 6]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, 2], [0, 3, 5], [0, 2, 5], [1, 0, 2], [1, 2, 3], [1, 3, 3], [2, 3, 0], [2, 1, 3], [2, 4, 3], [3, 2, 0],
+         [3, 1, 3], [3, 4, 3], [4, 2, 3], [4, 3, 3], [4, 1, 6]]
+[[case.plant]]
+why = "the point itself among its neighbours"
+value = [[0, 0, 0], [0, 1, 2], [0, 2, 5], [1, 1, 0], [1, 0, 2], [1, 2, 3], [2, 2, 0], [2, 3, 0], [2, 1, 3], [3, 3, 0],
+         [3, 2, 0], [3, 1, 3], [4, 4, 0], [4, 2, 3], [4, 3, 3]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_knn_c1"
+derivation = """The points: 0 (1); 1 (3); 2 (6); 3 (6); 4 (9). The distance is |x - x'|. The pairs: 0-1 2; 0-2 5; 0-3 5; 0-4 8; 1-2
+3; 1-3 3; 1-4 6; 2-3 0; 2-4 3; 3-4 3. For each node the three smallest of its row, equal ones in the order of the
+index."""
+value = [[0, 1, 2], [0, 2, 5], [0, 3, 5], [1, 0, 2], [1, 2, 3], [1, 3, 3], [2, 3, 0], [2, 1, 3], [2, 4, 3], [3, 2, 0],
+         [3, 1, 3], [3, 4, 3], [4, 2, 3], [4, 3, 3], [4, 1, 6]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, 2], [0, 3, 5], [0, 2, 5], [1, 0, 2], [1, 2, 3], [1, 3, 3], [2, 3, 0], [2, 1, 3], [2, 4, 3], [3, 2, 0],
+         [3, 1, 3], [3, 4, 3], [4, 2, 3], [4, 3, 3], [4, 1, 6]]
+[[case.plant]]
+why = "the point itself among its neighbours"
+value = [[0, 0, 0], [0, 1, 2], [0, 2, 5], [1, 1, 0], [1, 0, 2], [1, 2, 3], [2, 2, 0], [2, 3, 0], [2, 1, 3], [3, 3, 0],
+         [3, 2, 0], [3, 1, 3], [4, 4, 0], [4, 2, 3], [4, 3, 3]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_knn_c1"
+derivation = """The points: 0 (1); 1 (3); 2 (6); 3 (6); 4 (9); 5 (7). The distance is |x - x'|. The pairs: 0-1 2; 0-2 5; 0-3 5; 0-4
+8; 0-5 6; 1-2 3; 1-3 3; 1-4 6; 1-5 4; 2-3 0; 2-4 3; 2-5 1; 3-4 3; 3-5 1; 4-5 2. For each node the three smallest of
+its row, equal ones in the order of the index."""
+value = [[0, 1, 2], [0, 2, 5], [0, 3, 5], [1, 0, 2], [1, 2, 3], [1, 3, 3], [2, 3, 0], [2, 5, 1], [2, 1, 3], [3, 2, 0],
+         [3, 5, 1], [3, 1, 3], [4, 5, 2], [4, 2, 3], [4, 3, 3], [5, 2, 1], [5, 3, 1], [5, 4, 2]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, 2], [0, 3, 5], [0, 2, 5], [1, 0, 2], [1, 2, 3], [1, 3, 3], [2, 3, 0], [2, 5, 1], [2, 1, 3], [3, 2, 0],
+         [3, 5, 1], [3, 1, 3], [4, 5, 2], [4, 2, 3], [4, 3, 3], [5, 2, 1], [5, 3, 1], [5, 4, 2]]
+[[case.plant]]
+why = "the point itself among its neighbours"
+value = [[0, 0, 0], [0, 1, 2], [0, 2, 5], [1, 1, 0], [1, 0, 2], [1, 2, 3], [2, 2, 0], [2, 3, 0], [2, 5, 1], [3, 3, 0],
+         [3, 2, 0], [3, 5, 1], [4, 4, 0], [4, 5, 2], [4, 2, 3], [5, 5, 0], [5, 2, 1], [5, 3, 1]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_knn_c1"
+derivation = """The points: 0 (1); 1 (3); 2 (6); 3 (6); 4 (9); 5 (7). The distance is |x - x'|. The pairs: 0-1 2; 0-2 5; 0-3 5; 0-4
+8; 0-5 6; 1-2 3; 1-3 3; 1-4 6; 1-5 4; 2-3 0; 2-4 3; 2-5 1; 3-4 3; 3-5 1; 4-5 2. For each node the three smallest of
+its row, equal ones in the order of the index."""
+value = [[0, 1, 2], [0, 2, 5], [0, 3, 5], [1, 0, 2], [1, 2, 3], [1, 3, 3], [2, 3, 0], [2, 5, 1], [2, 1, 3], [3, 2, 0],
+         [3, 5, 1], [3, 1, 3], [4, 5, 2], [4, 2, 3], [4, 3, 3], [5, 2, 1], [5, 3, 1], [5, 4, 2]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, 2], [0, 3, 5], [0, 2, 5], [1, 0, 2], [1, 2, 3], [1, 3, 3], [2, 3, 0], [2, 5, 1], [2, 1, 3], [3, 2, 0],
+         [3, 5, 1], [3, 1, 3], [4, 5, 2], [4, 2, 3], [4, 3, 3], [5, 2, 1], [5, 3, 1], [5, 4, 2]]
+[[case.plant]]
+why = "the point itself among its neighbours"
+value = [[0, 0, 0], [0, 1, 2], [0, 2, 5], [1, 1, 0], [1, 0, 2], [1, 2, 3], [2, 2, 0], [2, 3, 0], [2, 5, 1], [3, 3, 0],
+         [3, 2, 0], [3, 5, 1], [4, 4, 0], [4, 5, 2], [4, 2, 3], [5, 5, 0], [5, 2, 1], [5, 3, 1]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_knn_c1"
+derivation = """The points: 0 (1); 1 (3); 2 (6); 3 (6); 4 (9); 5 (7); 6 (4). The distance is |x - x'|. The pairs: 0-1 2; 0-2 5; 0-3
+5; 0-4 8; 0-5 6; 0-6 3; 1-2 3; 1-3 3; 1-4 6; 1-5 4; 1-6 1; 2-3 0; 2-4 3; 2-5 1; 2-6 2; 3-4 3; 3-5 1; 3-6 2; 4-5 2;
+4-6 5; 5-6 3. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, 2], [0, 6, 3], [0, 2, 5], [1, 6, 1], [1, 0, 2], [1, 2, 3], [2, 3, 0], [2, 5, 1], [2, 6, 2], [3, 2, 0],
+         [3, 5, 1], [3, 6, 2], [4, 5, 2], [4, 2, 3], [4, 3, 3], [5, 2, 1], [5, 3, 1], [5, 4, 2], [6, 1, 1], [6, 2, 2],
+         [6, 3, 2]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, 2], [0, 6, 3], [0, 2, 5], [1, 6, 1], [1, 0, 2], [1, 2, 3], [2, 3, 0], [2, 5, 1], [2, 6, 2], [3, 2, 0],
+         [3, 5, 1], [3, 6, 2], [4, 5, 2], [4, 3, 3], [4, 2, 3], [5, 2, 1], [5, 3, 1], [5, 4, 2], [6, 1, 1], [6, 2, 2],
+         [6, 3, 2]]
+[[case.plant]]
+why = "the point itself among its neighbours"
+value = [[0, 0, 0], [0, 1, 2], [0, 6, 3], [1, 1, 0], [1, 6, 1], [1, 0, 2], [2, 2, 0], [2, 3, 0], [2, 5, 1], [3, 3, 0],
+         [3, 2, 0], [3, 5, 1], [4, 4, 0], [4, 5, 2], [4, 2, 3], [5, 5, 0], [5, 2, 1], [5, 3, 1], [6, 6, 0], [6, 1, 1],
+         [6, 2, 2]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_knn_c1"
+derivation = """The points: 0 (1); 1 (3); 2 (6); 3 (6); 4 (9); 5 (7); 6 (4). The distance is |x - x'|. The pairs: 0-1 2; 0-2 5; 0-3
+5; 0-4 8; 0-5 6; 0-6 3; 1-2 3; 1-3 3; 1-4 6; 1-5 4; 1-6 1; 2-3 0; 2-4 3; 2-5 1; 2-6 2; 3-4 3; 3-5 1; 3-6 2; 4-5 2;
+4-6 5; 5-6 3. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, 2], [0, 6, 3], [0, 2, 5], [1, 6, 1], [1, 0, 2], [1, 2, 3], [2, 3, 0], [2, 5, 1], [2, 6, 2], [3, 2, 0],
+         [3, 5, 1], [3, 6, 2], [4, 5, 2], [4, 2, 3], [4, 3, 3], [5, 2, 1], [5, 3, 1], [5, 4, 2], [6, 1, 1], [6, 2, 2],
+         [6, 3, 2]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, 2], [0, 6, 3], [0, 2, 5], [1, 6, 1], [1, 0, 2], [1, 2, 3], [2, 3, 0], [2, 5, 1], [2, 6, 2], [3, 2, 0],
+         [3, 5, 1], [3, 6, 2], [4, 5, 2], [4, 3, 3], [4, 2, 3], [5, 2, 1], [5, 3, 1], [5, 4, 2], [6, 1, 1], [6, 2, 2],
+         [6, 3, 2]]
+[[case.plant]]
+why = "the point itself among its neighbours"
+value = [[0, 0, 0], [0, 1, 2], [0, 6, 3], [1, 1, 0], [1, 6, 1], [1, 0, 2], [2, 2, 0], [2, 3, 0], [2, 5, 1], [3, 3, 0],
+         [3, 2, 0], [3, 5, 1], [4, 4, 0], [4, 5, 2], [4, 2, 3], [5, 5, 0], [5, 2, 1], [5, 3, 1], [6, 6, 0], [6, 1, 1],
+         [6, 2, 2]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "spatial_knn_c2_p1"
+derivation = """The points: 0 (1, 0); 1 (3, 6). The distance is |dx| + |dy|. The pairs: 0-1 8. For each node the three smallest of
+its row, equal ones in the order of the index (only one other point here)."""
+value = [[0, 1, 8], [1, 0, 8]]
+[[case.plant]]
+why = "each pair listed once"
+value = [[0, 1, 8]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_knn_c2_p1"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2). The distance is |dx| + |dy|. The pairs: 0-1 8; 0-2 8;
+0-3 8; 0-4 10; 1-2 6; 1-3 6; 1-4 10; 2-3 0; 2-4 4; 3-4 4. For each node the three smallest of its row, equal ones in
+the order of the index."""
+value = [[0, 1, 8], [0, 2, 8], [0, 3, 8], [1, 2, 6], [1, 3, 6], [1, 0, 8], [2, 3, 0], [2, 4, 4], [2, 1, 6], [3, 2, 0],
+         [3, 4, 4], [3, 1, 6], [4, 2, 4], [4, 3, 4], [4, 0, 10]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 2, 8], [0, 1, 8], [0, 3, 8], [1, 2, 6], [1, 3, 6], [1, 0, 8], [2, 3, 0], [2, 4, 4], [2, 1, 6], [3, 2, 0],
+         [3, 4, 4], [3, 1, 6], [4, 2, 4], [4, 3, 4], [4, 0, 10]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_knn_c2_p1"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2). The distance is |dx| + |dy|. The pairs: 0-1 8; 0-2 8;
+0-3 8; 0-4 10; 1-2 6; 1-3 6; 1-4 10; 2-3 0; 2-4 4; 3-4 4. For each node the three smallest of its row, equal ones in
+the order of the index."""
+value = [[0, 1, 8], [0, 2, 8], [0, 3, 8], [1, 2, 6], [1, 3, 6], [1, 0, 8], [2, 3, 0], [2, 4, 4], [2, 1, 6], [3, 2, 0],
+         [3, 4, 4], [3, 1, 6], [4, 2, 4], [4, 3, 4], [4, 0, 10]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 2, 8], [0, 1, 8], [0, 3, 8], [1, 2, 6], [1, 3, 6], [1, 0, 8], [2, 3, 0], [2, 4, 4], [2, 1, 6], [3, 2, 0],
+         [3, 4, 4], [3, 1, 6], [4, 2, 4], [4, 3, 4], [4, 0, 10]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_knn_c2_p1"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2). The distance is |dx| + |dy|. The pairs: 0-1 8; 0-2 8;
+0-3 8; 0-4 10; 1-2 6; 1-3 6; 1-4 10; 2-3 0; 2-4 4; 3-4 4. For each node the three smallest of its row, equal ones in
+the order of the index."""
+value = [[0, 1, 8], [0, 2, 8], [0, 3, 8], [1, 2, 6], [1, 3, 6], [1, 0, 8], [2, 3, 0], [2, 4, 4], [2, 1, 6], [3, 2, 0],
+         [3, 4, 4], [3, 1, 6], [4, 2, 4], [4, 3, 4], [4, 0, 10]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 2, 8], [0, 1, 8], [0, 3, 8], [1, 2, 6], [1, 3, 6], [1, 0, 8], [2, 3, 0], [2, 4, 4], [2, 1, 6], [3, 2, 0],
+         [3, 4, 4], [3, 1, 6], [4, 2, 4], [4, 3, 4], [4, 0, 10]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_knn_c2_p1"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2); 5 (7, 6). The distance is |dx| + |dy|. The pairs: 0-1
+8; 0-2 8; 0-3 8; 0-4 10; 0-5 12; 1-2 6; 1-3 6; 1-4 10; 1-5 4; 2-3 0; 2-4 4; 2-5 4; 3-4 4; 3-5 4; 4-5 6. For each
+node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, 8], [0, 2, 8], [0, 3, 8], [1, 5, 4], [1, 2, 6], [1, 3, 6], [2, 3, 0], [2, 4, 4], [2, 5, 4], [3, 2, 0],
+         [3, 4, 4], [3, 5, 4], [4, 2, 4], [4, 3, 4], [4, 5, 6], [5, 1, 4], [5, 2, 4], [5, 3, 4]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 2, 8], [0, 1, 8], [0, 3, 8], [1, 5, 4], [1, 2, 6], [1, 3, 6], [2, 3, 0], [2, 4, 4], [2, 5, 4], [3, 2, 0],
+         [3, 4, 4], [3, 5, 4], [4, 2, 4], [4, 3, 4], [4, 5, 6], [5, 1, 4], [5, 2, 4], [5, 3, 4]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_knn_c2_p1"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2); 5 (7, 6). The distance is |dx| + |dy|. The pairs: 0-1
+8; 0-2 8; 0-3 8; 0-4 10; 0-5 12; 1-2 6; 1-3 6; 1-4 10; 1-5 4; 2-3 0; 2-4 4; 2-5 4; 3-4 4; 3-5 4; 4-5 6. For each
+node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, 8], [0, 2, 8], [0, 3, 8], [1, 5, 4], [1, 2, 6], [1, 3, 6], [2, 3, 0], [2, 4, 4], [2, 5, 4], [3, 2, 0],
+         [3, 4, 4], [3, 5, 4], [4, 2, 4], [4, 3, 4], [4, 5, 6], [5, 1, 4], [5, 2, 4], [5, 3, 4]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 2, 8], [0, 1, 8], [0, 3, 8], [1, 5, 4], [1, 2, 6], [1, 3, 6], [2, 3, 0], [2, 4, 4], [2, 5, 4], [3, 2, 0],
+         [3, 4, 4], [3, 5, 4], [4, 2, 4], [4, 3, 4], [4, 5, 6], [5, 1, 4], [5, 2, 4], [5, 3, 4]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_knn_c2_p1"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2); 5 (7, 6); 6 (4, 0). The distance is |dx| + |dy|. The
+pairs: 0-1 8; 0-2 8; 0-3 8; 0-4 10; 0-5 12; 0-6 3; 1-2 6; 1-3 6; 1-4 10; 1-5 4; 1-6 7; 2-3 0; 2-4 4; 2-5 4; 2-6 5;
+3-4 4; 3-5 4; 3-6 5; 4-5 6; 4-6 7; 5-6 9. For each node the three smallest of its row, equal ones in the order of
+the index."""
+value = [[0, 6, 3], [0, 1, 8], [0, 2, 8], [1, 5, 4], [1, 2, 6], [1, 3, 6], [2, 3, 0], [2, 4, 4], [2, 5, 4], [3, 2, 0],
+         [3, 4, 4], [3, 5, 4], [4, 2, 4], [4, 3, 4], [4, 5, 6], [5, 1, 4], [5, 2, 4], [5, 3, 4], [6, 0, 3], [6, 2, 5],
+         [6, 3, 5]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 6, 3], [0, 2, 8], [0, 1, 8], [1, 5, 4], [1, 2, 6], [1, 3, 6], [2, 3, 0], [2, 4, 4], [2, 5, 4], [3, 2, 0],
+         [3, 4, 4], [3, 5, 4], [4, 2, 4], [4, 3, 4], [4, 5, 6], [5, 1, 4], [5, 2, 4], [5, 3, 4], [6, 0, 3], [6, 2, 5],
+         [6, 3, 5]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_knn_c2_p1"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2); 5 (7, 6); 6 (4, 0). The distance is |dx| + |dy|. The
+pairs: 0-1 8; 0-2 8; 0-3 8; 0-4 10; 0-5 12; 0-6 3; 1-2 6; 1-3 6; 1-4 10; 1-5 4; 1-6 7; 2-3 0; 2-4 4; 2-5 4; 2-6 5;
+3-4 4; 3-5 4; 3-6 5; 4-5 6; 4-6 7; 5-6 9. For each node the three smallest of its row, equal ones in the order of
+the index."""
+value = [[0, 6, 3], [0, 1, 8], [0, 2, 8], [1, 5, 4], [1, 2, 6], [1, 3, 6], [2, 3, 0], [2, 4, 4], [2, 5, 4], [3, 2, 0],
+         [3, 4, 4], [3, 5, 4], [4, 2, 4], [4, 3, 4], [4, 5, 6], [5, 1, 4], [5, 2, 4], [5, 3, 4], [6, 0, 3], [6, 2, 5],
+         [6, 3, 5]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 6, 3], [0, 2, 8], [0, 1, 8], [1, 5, 4], [1, 2, 6], [1, 3, 6], [2, 3, 0], [2, 4, 4], [2, 5, 4], [3, 2, 0],
+         [3, 4, 4], [3, 5, 4], [4, 2, 4], [4, 3, 4], [4, 5, 6], [5, 1, 4], [5, 2, 4], [5, 3, 4], [6, 0, 3], [6, 2, 5],
+         [6, 3, 5]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "spatial_knn_c3_manhattan"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4). The distance is the sum of the three differences. The pairs: 0-1 11. For each
+node the three smallest of its row, equal ones in the order of the index (only one other point here)."""
+value = [[0, 1, 11], [1, 0, 11]]
+[[case.plant]]
+why = "each pair listed once"
+value = [[0, 1, 11]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_knn_c3_manhattan"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0). The distance is the sum of the three
+differences. The pairs: 0-1 11; 0-2 13; 0-3 13; 0-4 11; 1-2 8; 1-3 8; 1-4 14; 2-3 0; 2-4 10; 3-4 10. For each node
+the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, 11], [0, 4, 11], [0, 2, 13], [1, 2, 8], [1, 3, 8], [1, 0, 11], [2, 3, 0], [2, 1, 8], [2, 4, 10], [3, 2, 0],
+         [3, 1, 8], [3, 4, 10], [4, 2, 10], [4, 3, 10], [4, 0, 11]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 4, 11], [0, 1, 11], [0, 2, 13], [1, 2, 8], [1, 3, 8], [1, 0, 11], [2, 3, 0], [2, 1, 8], [2, 4, 10], [3, 2, 0],
+         [3, 1, 8], [3, 4, 10], [4, 2, 10], [4, 3, 10], [4, 0, 11]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_knn_c3_manhattan"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0). The distance is the sum of the three
+differences. The pairs: 0-1 11; 0-2 13; 0-3 13; 0-4 11; 1-2 8; 1-3 8; 1-4 14; 2-3 0; 2-4 10; 3-4 10. For each node
+the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, 11], [0, 4, 11], [0, 2, 13], [1, 2, 8], [1, 3, 8], [1, 0, 11], [2, 3, 0], [2, 1, 8], [2, 4, 10], [3, 2, 0],
+         [3, 1, 8], [3, 4, 10], [4, 2, 10], [4, 3, 10], [4, 0, 11]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 4, 11], [0, 1, 11], [0, 2, 13], [1, 2, 8], [1, 3, 8], [1, 0, 11], [2, 3, 0], [2, 1, 8], [2, 4, 10], [3, 2, 0],
+         [3, 1, 8], [3, 4, 10], [4, 2, 10], [4, 3, 10], [4, 0, 11]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_knn_c3_manhattan"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0). The distance is the sum of the three
+differences. The pairs: 0-1 11; 0-2 13; 0-3 13; 0-4 11; 1-2 8; 1-3 8; 1-4 14; 2-3 0; 2-4 10; 3-4 10. For each node
+the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, 11], [0, 4, 11], [0, 2, 13], [1, 2, 8], [1, 3, 8], [1, 0, 11], [2, 3, 0], [2, 1, 8], [2, 4, 10], [3, 2, 0],
+         [3, 1, 8], [3, 4, 10], [4, 2, 10], [4, 3, 10], [4, 0, 11]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 4, 11], [0, 1, 11], [0, 2, 13], [1, 2, 8], [1, 3, 8], [1, 0, 11], [2, 3, 0], [2, 1, 8], [2, 4, 10], [3, 2, 0],
+         [3, 1, 8], [3, 4, 10], [4, 2, 10], [4, 3, 10], [4, 0, 11]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_knn_c3_manhattan"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0); 5 (7, 6, 9). The distance is the sum of
+the three differences. The pairs: 0-1 11; 0-2 13; 0-3 13; 0-4 11; 0-5 20; 1-2 8; 1-3 8; 1-4 14; 1-5 9; 2-3 0; 2-4
+10; 2-5 7; 3-4 10; 3-5 7; 4-5 15. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, 11], [0, 4, 11], [0, 2, 13], [1, 2, 8], [1, 3, 8], [1, 5, 9], [2, 3, 0], [2, 5, 7], [2, 1, 8], [3, 2, 0],
+         [3, 5, 7], [3, 1, 8], [4, 2, 10], [4, 3, 10], [4, 0, 11], [5, 2, 7], [5, 3, 7], [5, 1, 9]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 4, 11], [0, 1, 11], [0, 2, 13], [1, 2, 8], [1, 3, 8], [1, 5, 9], [2, 3, 0], [2, 5, 7], [2, 1, 8], [3, 2, 0],
+         [3, 5, 7], [3, 1, 8], [4, 2, 10], [4, 3, 10], [4, 0, 11], [5, 2, 7], [5, 3, 7], [5, 1, 9]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_knn_c3_manhattan"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0); 5 (7, 6, 9). The distance is the sum of
+the three differences. The pairs: 0-1 11; 0-2 13; 0-3 13; 0-4 11; 0-5 20; 1-2 8; 1-3 8; 1-4 14; 1-5 9; 2-3 0; 2-4
+10; 2-5 7; 3-4 10; 3-5 7; 4-5 15. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, 11], [0, 4, 11], [0, 2, 13], [1, 2, 8], [1, 3, 8], [1, 5, 9], [2, 3, 0], [2, 5, 7], [2, 1, 8], [3, 2, 0],
+         [3, 5, 7], [3, 1, 8], [4, 2, 10], [4, 3, 10], [4, 0, 11], [5, 2, 7], [5, 3, 7], [5, 1, 9]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 4, 11], [0, 1, 11], [0, 2, 13], [1, 2, 8], [1, 3, 8], [1, 5, 9], [2, 3, 0], [2, 5, 7], [2, 1, 8], [3, 2, 0],
+         [3, 5, 7], [3, 1, 8], [4, 2, 10], [4, 3, 10], [4, 0, 11], [5, 2, 7], [5, 3, 7], [5, 1, 9]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_knn_c3_manhattan"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0); 5 (7, 6, 9); 6 (4, 0, 7). The distance
+is the sum of the three differences. The pairs: 0-1 11; 0-2 13; 0-3 13; 0-4 11; 0-5 20; 0-6 9; 1-2 8; 1-3 8; 1-4 14;
+1-5 9; 1-6 10; 2-3 0; 2-4 10; 2-5 7; 2-6 6; 3-4 10; 3-5 7; 3-6 6; 4-5 15; 4-6 14; 5-6 11. For each node the three
+smallest of its row, equal ones in the order of the index."""
+value = [[0, 6, 9], [0, 1, 11], [0, 4, 11], [1, 2, 8], [1, 3, 8], [1, 5, 9], [2, 3, 0], [2, 6, 6], [2, 5, 7], [3, 2, 0],
+         [3, 6, 6], [3, 5, 7], [4, 2, 10], [4, 3, 10], [4, 0, 11], [5, 2, 7], [5, 3, 7], [5, 1, 9], [6, 2, 6], [6, 3, 6],
+         [6, 0, 9]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 6, 9], [0, 4, 11], [0, 1, 11], [1, 2, 8], [1, 3, 8], [1, 5, 9], [2, 3, 0], [2, 6, 6], [2, 5, 7], [3, 2, 0],
+         [3, 6, 6], [3, 5, 7], [4, 2, 10], [4, 3, 10], [4, 0, 11], [5, 2, 7], [5, 3, 7], [5, 1, 9], [6, 2, 6], [6, 3, 6],
+         [6, 0, 9]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_knn_c3_manhattan"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0); 5 (7, 6, 9); 6 (4, 0, 7). The distance
+is the sum of the three differences. The pairs: 0-1 11; 0-2 13; 0-3 13; 0-4 11; 0-5 20; 0-6 9; 1-2 8; 1-3 8; 1-4 14;
+1-5 9; 1-6 10; 2-3 0; 2-4 10; 2-5 7; 2-6 6; 3-4 10; 3-5 7; 3-6 6; 4-5 15; 4-6 14; 5-6 11. For each node the three
+smallest of its row, equal ones in the order of the index."""
+value = [[0, 6, 9], [0, 1, 11], [0, 4, 11], [1, 2, 8], [1, 3, 8], [1, 5, 9], [2, 3, 0], [2, 6, 6], [2, 5, 7], [3, 2, 0],
+         [3, 6, 6], [3, 5, 7], [4, 2, 10], [4, 3, 10], [4, 0, 11], [5, 2, 7], [5, 3, 7], [5, 1, 9], [6, 2, 6], [6, 3, 6],
+         [6, 0, 9]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 6, 9], [0, 4, 11], [0, 1, 11], [1, 2, 8], [1, 3, 8], [1, 5, 9], [2, 3, 0], [2, 6, 6], [2, 5, 7], [3, 2, 0],
+         [3, 6, 6], [3, 5, 7], [4, 2, 10], [4, 3, 10], [4, 0, 11], [5, 2, 7], [5, 3, 7], [5, 1, 9], [6, 2, 6], [6, 3, 6],
+         [6, 0, 9]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "spatial_knn_pl3"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4). The distance is the square root of the sum of the three squared differences;
+the table holds the sums. The pairs: 0-1 49. For each node the three smallest of its row, equal ones in the order of
+the index (only one other point here)."""
+value = [[0, 1, "sqrt(49)"], [1, 0, "sqrt(49)"]]
+[[case.plant]]
+why = "each pair listed once"
+value = [[0, 1, "sqrt(49)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 49], [1, 0, 49]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_knn_pl3"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0). The distance is the square root of the
+sum of the three squared differences; the table holds the sums. The pairs: 0-1 49; 0-2 59; 0-3 59; 0-4 69; 1-2 22;
+1-3 22; 1-4 68; 2-3 0; 2-4 46; 3-4 46. For each node the three smallest of its row, equal ones in the order of the
+index."""
+value = [[0, 1, "sqrt(49)"], [0, 2, "sqrt(59)"], [0, 3, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 0, "sqrt(49)"], [2, 3, 0], [2, 1, "sqrt(22)"], [2, 4, "sqrt(46)"], [3, 2, 0], [3, 1, "sqrt(22)"],
+         [3, 4, "sqrt(46)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, "sqrt(49)"], [0, 3, "sqrt(59)"], [0, 2, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 0, "sqrt(49)"], [2, 3, 0], [2, 1, "sqrt(22)"], [2, 4, "sqrt(46)"], [3, 2, 0], [3, 1, "sqrt(22)"],
+         [3, 4, "sqrt(46)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 49], [0, 2, 59], [0, 3, 59], [1, 2, 22], [1, 3, 22], [1, 0, 49], [2, 3, 0], [2, 1, 22], [2, 4, 46],
+         [3, 2, 0], [3, 1, 22], [3, 4, 46], [4, 2, 46], [4, 3, 46], [4, 1, 68]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_knn_pl3"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0). The distance is the square root of the
+sum of the three squared differences; the table holds the sums. The pairs: 0-1 49; 0-2 59; 0-3 59; 0-4 69; 1-2 22;
+1-3 22; 1-4 68; 2-3 0; 2-4 46; 3-4 46. For each node the three smallest of its row, equal ones in the order of the
+index."""
+value = [[0, 1, "sqrt(49)"], [0, 2, "sqrt(59)"], [0, 3, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 0, "sqrt(49)"], [2, 3, 0], [2, 1, "sqrt(22)"], [2, 4, "sqrt(46)"], [3, 2, 0], [3, 1, "sqrt(22)"],
+         [3, 4, "sqrt(46)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, "sqrt(49)"], [0, 3, "sqrt(59)"], [0, 2, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 0, "sqrt(49)"], [2, 3, 0], [2, 1, "sqrt(22)"], [2, 4, "sqrt(46)"], [3, 2, 0], [3, 1, "sqrt(22)"],
+         [3, 4, "sqrt(46)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 49], [0, 2, 59], [0, 3, 59], [1, 2, 22], [1, 3, 22], [1, 0, 49], [2, 3, 0], [2, 1, 22], [2, 4, 46],
+         [3, 2, 0], [3, 1, 22], [3, 4, 46], [4, 2, 46], [4, 3, 46], [4, 1, 68]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_knn_pl3"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0). The distance is the square root of the
+sum of the three squared differences; the table holds the sums. The pairs: 0-1 49; 0-2 59; 0-3 59; 0-4 69; 1-2 22;
+1-3 22; 1-4 68; 2-3 0; 2-4 46; 3-4 46. For each node the three smallest of its row, equal ones in the order of the
+index."""
+value = [[0, 1, "sqrt(49)"], [0, 2, "sqrt(59)"], [0, 3, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 0, "sqrt(49)"], [2, 3, 0], [2, 1, "sqrt(22)"], [2, 4, "sqrt(46)"], [3, 2, 0], [3, 1, "sqrt(22)"],
+         [3, 4, "sqrt(46)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, "sqrt(49)"], [0, 3, "sqrt(59)"], [0, 2, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 0, "sqrt(49)"], [2, 3, 0], [2, 1, "sqrt(22)"], [2, 4, "sqrt(46)"], [3, 2, 0], [3, 1, "sqrt(22)"],
+         [3, 4, "sqrt(46)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 49], [0, 2, 59], [0, 3, 59], [1, 2, 22], [1, 3, 22], [1, 0, 49], [2, 3, 0], [2, 1, 22], [2, 4, 46],
+         [3, 2, 0], [3, 1, 22], [3, 4, 46], [4, 2, 46], [4, 3, 46], [4, 1, 68]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_knn_pl3"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0); 5 (7, 6, 9). The distance is the square
+root of the sum of the three squared differences; the table holds the sums. The pairs: 0-1 49; 0-2 59; 0-3 59; 0-4
+69; 0-5 136; 1-2 22; 1-3 22; 1-4 68; 1-5 41; 2-3 0; 2-4 46; 2-5 19; 3-4 46; 3-5 19; 4-5 101. For each node the three
+smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, "sqrt(49)"], [0, 2, "sqrt(59)"], [0, 3, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 5, "sqrt(41)"], [2, 3, 0], [2, 5, "sqrt(19)"], [2, 1, "sqrt(22)"], [3, 2, 0], [3, 5, "sqrt(19)"],
+         [3, 1, "sqrt(22)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"], [5, 2, "sqrt(19)"],
+         [5, 3, "sqrt(19)"], [5, 1, "sqrt(41)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, "sqrt(49)"], [0, 3, "sqrt(59)"], [0, 2, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 5, "sqrt(41)"], [2, 3, 0], [2, 5, "sqrt(19)"], [2, 1, "sqrt(22)"], [3, 2, 0], [3, 5, "sqrt(19)"],
+         [3, 1, "sqrt(22)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"], [5, 2, "sqrt(19)"],
+         [5, 3, "sqrt(19)"], [5, 1, "sqrt(41)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 49], [0, 2, 59], [0, 3, 59], [1, 2, 22], [1, 3, 22], [1, 5, 41], [2, 3, 0], [2, 5, 19], [2, 1, 22],
+         [3, 2, 0], [3, 5, 19], [3, 1, 22], [4, 2, 46], [4, 3, 46], [4, 1, 68], [5, 2, 19], [5, 3, 19], [5, 1, 41]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_knn_pl3"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0); 5 (7, 6, 9). The distance is the square
+root of the sum of the three squared differences; the table holds the sums. The pairs: 0-1 49; 0-2 59; 0-3 59; 0-4
+69; 0-5 136; 1-2 22; 1-3 22; 1-4 68; 1-5 41; 2-3 0; 2-4 46; 2-5 19; 3-4 46; 3-5 19; 4-5 101. For each node the three
+smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, "sqrt(49)"], [0, 2, "sqrt(59)"], [0, 3, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 5, "sqrt(41)"], [2, 3, 0], [2, 5, "sqrt(19)"], [2, 1, "sqrt(22)"], [3, 2, 0], [3, 5, "sqrt(19)"],
+         [3, 1, "sqrt(22)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"], [5, 2, "sqrt(19)"],
+         [5, 3, "sqrt(19)"], [5, 1, "sqrt(41)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, "sqrt(49)"], [0, 3, "sqrt(59)"], [0, 2, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 5, "sqrt(41)"], [2, 3, 0], [2, 5, "sqrt(19)"], [2, 1, "sqrt(22)"], [3, 2, 0], [3, 5, "sqrt(19)"],
+         [3, 1, "sqrt(22)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"], [5, 2, "sqrt(19)"],
+         [5, 3, "sqrt(19)"], [5, 1, "sqrt(41)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 49], [0, 2, 59], [0, 3, 59], [1, 2, 22], [1, 3, 22], [1, 5, 41], [2, 3, 0], [2, 5, 19], [2, 1, 22],
+         [3, 2, 0], [3, 5, 19], [3, 1, 22], [4, 2, 46], [4, 3, 46], [4, 1, 68], [5, 2, 19], [5, 3, 19], [5, 1, 41]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_knn_pl3"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0); 5 (7, 6, 9); 6 (4, 0, 7). The distance
+is the square root of the sum of the three squared differences; the table holds the sums. The pairs: 0-1 49; 0-2 59;
+0-3 59; 0-4 69; 0-5 136; 0-6 45; 1-2 22; 1-3 22; 1-4 68; 1-5 41; 1-6 46; 2-3 0; 2-4 46; 2-5 19; 2-6 14; 3-4 46; 3-5
+19; 3-6 14; 4-5 101; 4-6 78; 5-6 49. For each node the three smallest of its row, equal ones in the order of the
+index."""
+value = [[0, 6, "sqrt(45)"], [0, 1, "sqrt(49)"], [0, 2, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 5, "sqrt(41)"], [2, 3, 0], [2, 6, "sqrt(14)"], [2, 5, "sqrt(19)"], [3, 2, 0], [3, 6, "sqrt(14)"],
+         [3, 5, "sqrt(19)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"], [5, 2, "sqrt(19)"],
+         [5, 3, "sqrt(19)"], [5, 1, "sqrt(41)"], [6, 2, "sqrt(14)"], [6, 3, "sqrt(14)"], [6, 0, "sqrt(45)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 6, "sqrt(45)"], [0, 1, "sqrt(49)"], [0, 2, "sqrt(59)"], [1, 3, "sqrt(22)"], [1, 2, "sqrt(22)"],
+         [1, 5, "sqrt(41)"], [2, 3, 0], [2, 6, "sqrt(14)"], [2, 5, "sqrt(19)"], [3, 2, 0], [3, 6, "sqrt(14)"],
+         [3, 5, "sqrt(19)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"], [5, 2, "sqrt(19)"],
+         [5, 3, "sqrt(19)"], [5, 1, "sqrt(41)"], [6, 2, "sqrt(14)"], [6, 3, "sqrt(14)"], [6, 0, "sqrt(45)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 6, 45], [0, 1, 49], [0, 2, 59], [1, 2, 22], [1, 3, 22], [1, 5, 41], [2, 3, 0], [2, 6, 14], [2, 5, 19],
+         [3, 2, 0], [3, 6, 14], [3, 5, 19], [4, 2, 46], [4, 3, 46], [4, 1, 68], [5, 2, 19], [5, 3, 19], [5, 1, 41],
+         [6, 2, 14], [6, 3, 14], [6, 0, 45]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_knn_pl3"
+derivation = """The points: 0 (1, 0, 1); 1 (3, 6, 4); 2 (6, 3, 6); 3 (6, 3, 6); 4 (9, 2, 0); 5 (7, 6, 9); 6 (4, 0, 7). The distance
+is the square root of the sum of the three squared differences; the table holds the sums. The pairs: 0-1 49; 0-2 59;
+0-3 59; 0-4 69; 0-5 136; 0-6 45; 1-2 22; 1-3 22; 1-4 68; 1-5 41; 1-6 46; 2-3 0; 2-4 46; 2-5 19; 2-6 14; 3-4 46; 3-5
+19; 3-6 14; 4-5 101; 4-6 78; 5-6 49. For each node the three smallest of its row, equal ones in the order of the
+index."""
+value = [[0, 6, "sqrt(45)"], [0, 1, "sqrt(49)"], [0, 2, "sqrt(59)"], [1, 2, "sqrt(22)"], [1, 3, "sqrt(22)"],
+         [1, 5, "sqrt(41)"], [2, 3, 0], [2, 6, "sqrt(14)"], [2, 5, "sqrt(19)"], [3, 2, 0], [3, 6, "sqrt(14)"],
+         [3, 5, "sqrt(19)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"], [5, 2, "sqrt(19)"],
+         [5, 3, "sqrt(19)"], [5, 1, "sqrt(41)"], [6, 2, "sqrt(14)"], [6, 3, "sqrt(14)"], [6, 0, "sqrt(45)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 6, "sqrt(45)"], [0, 1, "sqrt(49)"], [0, 2, "sqrt(59)"], [1, 3, "sqrt(22)"], [1, 2, "sqrt(22)"],
+         [1, 5, "sqrt(41)"], [2, 3, 0], [2, 6, "sqrt(14)"], [2, 5, "sqrt(19)"], [3, 2, 0], [3, 6, "sqrt(14)"],
+         [3, 5, "sqrt(19)"], [4, 2, "sqrt(46)"], [4, 3, "sqrt(46)"], [4, 1, "sqrt(68)"], [5, 2, "sqrt(19)"],
+         [5, 3, "sqrt(19)"], [5, 1, "sqrt(41)"], [6, 2, "sqrt(14)"], [6, 3, "sqrt(14)"], [6, 0, "sqrt(45)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 6, 45], [0, 1, 49], [0, 2, 59], [1, 2, 22], [1, 3, 22], [1, 5, 41], [2, 3, 0], [2, 6, 14], [2, 5, 19],
+         [3, 2, 0], [3, 6, 14], [3, 5, 19], [4, 2, 46], [4, 3, 46], [4, 1, 68], [5, 2, 19], [5, 3, 19], [5, 1, 41],
+         [6, 2, 14], [6, 3, 14], [6, 0, 45]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "spatial_knn_c4_p3"
+derivation = """The points: 0 (1, 0, 1, 4); 1 (3, 6, 4, 7). The distance is the cube root of the sum of the four cubed differences;
+the table holds the sums. The pairs: 0-1 278. For each node the three smallest of its row, equal ones in the order
+of the index (only one other point here)."""
+value = [[0, 1, "278**(1/3)"], [1, 0, "278**(1/3)"]]
+[[case.plant]]
+why = "each pair listed once"
+value = [[0, 1, "278**(1/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 278], [1, 0, 278]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_knn_c4_p3"
+derivation = """The points: 0 (1, 0, 1, 4); 1 (3, 6, 4, 7); 2 (6, 3, 6, 0); 3 (6, 3, 6, 0); 4 (9, 2, 0, 6). The distance is the cube
+root of the sum of the four cubed differences; the table holds the sums. The pairs: 0-1 278; 0-2 341; 0-3 341; 0-4
+529; 1-2 405; 1-3 405; 1-4 345; 2-3 0; 2-4 460; 3-4 460. For each node the three smallest of its row, equal ones in
+the order of the index."""
+value = [[0, 1, "278**(1/3)"], [0, 2, "341**(1/3)"], [0, 3, "341**(1/3)"], [1, 0, "278**(1/3)"], [1, 4, "345**(1/3)"],
+         [1, 2, "405**(1/3)"], [2, 3, 0], [2, 0, "341**(1/3)"], [2, 1, "405**(1/3)"], [3, 2, 0], [3, 0, "341**(1/3)"],
+         [3, 1, "405**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, "278**(1/3)"], [0, 3, "341**(1/3)"], [0, 2, "341**(1/3)"], [1, 0, "278**(1/3)"], [1, 4, "345**(1/3)"],
+         [1, 2, "405**(1/3)"], [2, 3, 0], [2, 0, "341**(1/3)"], [2, 1, "405**(1/3)"], [3, 2, 0], [3, 0, "341**(1/3)"],
+         [3, 1, "405**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 278], [0, 2, 341], [0, 3, 341], [1, 0, 278], [1, 4, 345], [1, 2, 405], [2, 3, 0], [2, 0, 341], [2, 1, 405],
+         [3, 2, 0], [3, 0, 341], [3, 1, 405], [4, 1, 345], [4, 2, 460], [4, 3, 460]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_knn_c4_p3"
+derivation = """The points: 0 (1, 0, 1, 4); 1 (3, 6, 4, 7); 2 (6, 3, 6, 0); 3 (6, 3, 6, 0); 4 (9, 2, 0, 6). The distance is the cube
+root of the sum of the four cubed differences; the table holds the sums. The pairs: 0-1 278; 0-2 341; 0-3 341; 0-4
+529; 1-2 405; 1-3 405; 1-4 345; 2-3 0; 2-4 460; 3-4 460. For each node the three smallest of its row, equal ones in
+the order of the index."""
+value = [[0, 1, "278**(1/3)"], [0, 2, "341**(1/3)"], [0, 3, "341**(1/3)"], [1, 0, "278**(1/3)"], [1, 4, "345**(1/3)"],
+         [1, 2, "405**(1/3)"], [2, 3, 0], [2, 0, "341**(1/3)"], [2, 1, "405**(1/3)"], [3, 2, 0], [3, 0, "341**(1/3)"],
+         [3, 1, "405**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, "278**(1/3)"], [0, 3, "341**(1/3)"], [0, 2, "341**(1/3)"], [1, 0, "278**(1/3)"], [1, 4, "345**(1/3)"],
+         [1, 2, "405**(1/3)"], [2, 3, 0], [2, 0, "341**(1/3)"], [2, 1, "405**(1/3)"], [3, 2, 0], [3, 0, "341**(1/3)"],
+         [3, 1, "405**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 278], [0, 2, 341], [0, 3, 341], [1, 0, 278], [1, 4, 345], [1, 2, 405], [2, 3, 0], [2, 0, 341], [2, 1, 405],
+         [3, 2, 0], [3, 0, 341], [3, 1, 405], [4, 1, 345], [4, 2, 460], [4, 3, 460]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_knn_c4_p3"
+derivation = """The points: 0 (1, 0, 1, 4); 1 (3, 6, 4, 7); 2 (6, 3, 6, 0); 3 (6, 3, 6, 0); 4 (9, 2, 0, 6). The distance is the cube
+root of the sum of the four cubed differences; the table holds the sums. The pairs: 0-1 278; 0-2 341; 0-3 341; 0-4
+529; 1-2 405; 1-3 405; 1-4 345; 2-3 0; 2-4 460; 3-4 460. For each node the three smallest of its row, equal ones in
+the order of the index."""
+value = [[0, 1, "278**(1/3)"], [0, 2, "341**(1/3)"], [0, 3, "341**(1/3)"], [1, 0, "278**(1/3)"], [1, 4, "345**(1/3)"],
+         [1, 2, "405**(1/3)"], [2, 3, 0], [2, 0, "341**(1/3)"], [2, 1, "405**(1/3)"], [3, 2, 0], [3, 0, "341**(1/3)"],
+         [3, 1, "405**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, "278**(1/3)"], [0, 3, "341**(1/3)"], [0, 2, "341**(1/3)"], [1, 0, "278**(1/3)"], [1, 4, "345**(1/3)"],
+         [1, 2, "405**(1/3)"], [2, 3, 0], [2, 0, "341**(1/3)"], [2, 1, "405**(1/3)"], [3, 2, 0], [3, 0, "341**(1/3)"],
+         [3, 1, "405**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 278], [0, 2, 341], [0, 3, 341], [1, 0, 278], [1, 4, 345], [1, 2, 405], [2, 3, 0], [2, 0, 341], [2, 1, 405],
+         [3, 2, 0], [3, 0, 341], [3, 1, 405], [4, 1, 345], [4, 2, 460], [4, 3, 460]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_knn_c4_p3"
+derivation = """The points: 0 (1, 0, 1, 4); 1 (3, 6, 4, 7); 2 (6, 3, 6, 0); 3 (6, 3, 6, 0); 4 (9, 2, 0, 6); 5 (7, 6, 9, 4). The
+distance is the cube root of the sum of the four cubed differences; the table holds the sums. The pairs: 0-1 278;
+0-2 341; 0-3 341; 0-4 529; 0-5 944; 1-2 405; 1-3 405; 1-4 345; 1-5 216; 2-3 0; 2-4 460; 2-5 119; 3-4 460; 3-5 119;
+4-5 809. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, "278**(1/3)"], [0, 2, "341**(1/3)"], [0, 3, "341**(1/3)"], [1, 5, "216**(1/3)"], [1, 0, "278**(1/3)"],
+         [1, 4, "345**(1/3)"], [2, 3, 0], [2, 5, "119**(1/3)"], [2, 0, "341**(1/3)"], [3, 2, 0], [3, 5, "119**(1/3)"],
+         [3, 0, "341**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"], [5, 2, "119**(1/3)"],
+         [5, 3, "119**(1/3)"], [5, 1, "216**(1/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, "278**(1/3)"], [0, 3, "341**(1/3)"], [0, 2, "341**(1/3)"], [1, 5, "216**(1/3)"], [1, 0, "278**(1/3)"],
+         [1, 4, "345**(1/3)"], [2, 3, 0], [2, 5, "119**(1/3)"], [2, 0, "341**(1/3)"], [3, 2, 0], [3, 5, "119**(1/3)"],
+         [3, 0, "341**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"], [5, 2, "119**(1/3)"],
+         [5, 3, "119**(1/3)"], [5, 1, "216**(1/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 278], [0, 2, 341], [0, 3, 341], [1, 5, 216], [1, 0, 278], [1, 4, 345], [2, 3, 0], [2, 5, 119], [2, 0, 341],
+         [3, 2, 0], [3, 5, 119], [3, 0, 341], [4, 1, 345], [4, 2, 460], [4, 3, 460], [5, 2, 119], [5, 3, 119], [5, 1, 216]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_knn_c4_p3"
+derivation = """The points: 0 (1, 0, 1, 4); 1 (3, 6, 4, 7); 2 (6, 3, 6, 0); 3 (6, 3, 6, 0); 4 (9, 2, 0, 6); 5 (7, 6, 9, 4). The
+distance is the cube root of the sum of the four cubed differences; the table holds the sums. The pairs: 0-1 278;
+0-2 341; 0-3 341; 0-4 529; 0-5 944; 1-2 405; 1-3 405; 1-4 345; 1-5 216; 2-3 0; 2-4 460; 2-5 119; 3-4 460; 3-5 119;
+4-5 809. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 1, "278**(1/3)"], [0, 2, "341**(1/3)"], [0, 3, "341**(1/3)"], [1, 5, "216**(1/3)"], [1, 0, "278**(1/3)"],
+         [1, 4, "345**(1/3)"], [2, 3, 0], [2, 5, "119**(1/3)"], [2, 0, "341**(1/3)"], [3, 2, 0], [3, 5, "119**(1/3)"],
+         [3, 0, "341**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"], [5, 2, "119**(1/3)"],
+         [5, 3, "119**(1/3)"], [5, 1, "216**(1/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 1, "278**(1/3)"], [0, 3, "341**(1/3)"], [0, 2, "341**(1/3)"], [1, 5, "216**(1/3)"], [1, 0, "278**(1/3)"],
+         [1, 4, "345**(1/3)"], [2, 3, 0], [2, 5, "119**(1/3)"], [2, 0, "341**(1/3)"], [3, 2, 0], [3, 5, "119**(1/3)"],
+         [3, 0, "341**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"], [5, 2, "119**(1/3)"],
+         [5, 3, "119**(1/3)"], [5, 1, "216**(1/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, 278], [0, 2, 341], [0, 3, 341], [1, 5, 216], [1, 0, 278], [1, 4, 345], [2, 3, 0], [2, 5, 119], [2, 0, 341],
+         [3, 2, 0], [3, 5, 119], [3, 0, 341], [4, 1, 345], [4, 2, 460], [4, 3, 460], [5, 2, 119], [5, 3, 119], [5, 1, 216]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_knn_c4_p3"
+derivation = """The points: 0 (1, 0, 1, 4); 1 (3, 6, 4, 7); 2 (6, 3, 6, 0); 3 (6, 3, 6, 0); 4 (9, 2, 0, 6); 5 (7, 6, 9, 4); 6 (4, 0,
+7, 2). The distance is the cube root of the sum of the four cubed differences; the table holds the sums. The pairs:
+0-1 278; 0-2 341; 0-3 341; 0-4 529; 0-5 944; 0-6 251; 1-2 405; 1-3 405; 1-4 345; 1-5 216; 1-6 369; 2-3 0; 2-4 460;
+2-5 119; 2-6 44; 3-4 460; 3-5 119; 3-6 44; 4-5 809; 4-6 540; 5-6 259. For each node the three smallest of its row,
+equal ones in the order of the index."""
+value = [[0, 6, "251**(1/3)"], [0, 1, "278**(1/3)"], [0, 2, "341**(1/3)"], [1, 5, "216**(1/3)"], [1, 0, "278**(1/3)"],
+         [1, 4, "345**(1/3)"], [2, 3, 0], [2, 6, "44**(1/3)"], [2, 5, "119**(1/3)"], [3, 2, 0], [3, 6, "44**(1/3)"],
+         [3, 5, "119**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"], [5, 2, "119**(1/3)"],
+         [5, 3, "119**(1/3)"], [5, 1, "216**(1/3)"], [6, 2, "44**(1/3)"], [6, 3, "44**(1/3)"], [6, 0, "251**(1/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 6, "251**(1/3)"], [0, 1, "278**(1/3)"], [0, 2, "341**(1/3)"], [1, 5, "216**(1/3)"], [1, 0, "278**(1/3)"],
+         [1, 4, "345**(1/3)"], [2, 3, 0], [2, 6, "44**(1/3)"], [2, 5, "119**(1/3)"], [3, 2, 0], [3, 6, "44**(1/3)"],
+         [3, 5, "119**(1/3)"], [4, 1, "345**(1/3)"], [4, 3, "460**(1/3)"], [4, 2, "460**(1/3)"], [5, 2, "119**(1/3)"],
+         [5, 3, "119**(1/3)"], [5, 1, "216**(1/3)"], [6, 2, "44**(1/3)"], [6, 3, "44**(1/3)"], [6, 0, "251**(1/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 6, 251], [0, 1, 278], [0, 2, 341], [1, 5, 216], [1, 0, 278], [1, 4, 345], [2, 3, 0], [2, 6, 44], [2, 5, 119],
+         [3, 2, 0], [3, 6, 44], [3, 5, 119], [4, 1, 345], [4, 2, 460], [4, 3, 460], [5, 2, 119], [5, 3, 119], [5, 1, 216],
+         [6, 2, 44], [6, 3, 44], [6, 0, 251]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_knn_c4_p3"
+derivation = """The points: 0 (1, 0, 1, 4); 1 (3, 6, 4, 7); 2 (6, 3, 6, 0); 3 (6, 3, 6, 0); 4 (9, 2, 0, 6); 5 (7, 6, 9, 4); 6 (4, 0,
+7, 2). The distance is the cube root of the sum of the four cubed differences; the table holds the sums. The pairs:
+0-1 278; 0-2 341; 0-3 341; 0-4 529; 0-5 944; 0-6 251; 1-2 405; 1-3 405; 1-4 345; 1-5 216; 1-6 369; 2-3 0; 2-4 460;
+2-5 119; 2-6 44; 3-4 460; 3-5 119; 3-6 44; 4-5 809; 4-6 540; 5-6 259. For each node the three smallest of its row,
+equal ones in the order of the index."""
+value = [[0, 6, "251**(1/3)"], [0, 1, "278**(1/3)"], [0, 2, "341**(1/3)"], [1, 5, "216**(1/3)"], [1, 0, "278**(1/3)"],
+         [1, 4, "345**(1/3)"], [2, 3, 0], [2, 6, "44**(1/3)"], [2, 5, "119**(1/3)"], [3, 2, 0], [3, 6, "44**(1/3)"],
+         [3, 5, "119**(1/3)"], [4, 1, "345**(1/3)"], [4, 2, "460**(1/3)"], [4, 3, "460**(1/3)"], [5, 2, "119**(1/3)"],
+         [5, 3, "119**(1/3)"], [5, 1, "216**(1/3)"], [6, 2, "44**(1/3)"], [6, 3, "44**(1/3)"], [6, 0, "251**(1/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 6, "251**(1/3)"], [0, 1, "278**(1/3)"], [0, 2, "341**(1/3)"], [1, 5, "216**(1/3)"], [1, 0, "278**(1/3)"],
+         [1, 4, "345**(1/3)"], [2, 3, 0], [2, 6, "44**(1/3)"], [2, 5, "119**(1/3)"], [3, 2, 0], [3, 6, "44**(1/3)"],
+         [3, 5, "119**(1/3)"], [4, 1, "345**(1/3)"], [4, 3, "460**(1/3)"], [4, 2, "460**(1/3)"], [5, 2, "119**(1/3)"],
+         [5, 3, "119**(1/3)"], [5, 1, "216**(1/3)"], [6, 2, "44**(1/3)"], [6, 3, "44**(1/3)"], [6, 0, "251**(1/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 6, 251], [0, 1, 278], [0, 2, 341], [1, 5, 216], [1, 0, 278], [1, 4, 345], [2, 3, 0], [2, 6, 44], [2, 5, 119],
+         [3, 2, 0], [3, 6, 44], [3, 5, 119], [4, 1, 345], [4, 2, 460], [4, 3, 460], [5, 2, 119], [5, 3, 119], [5, 1, 216],
+         [6, 2, 44], [6, 3, 44], [6, 0, 251]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "spatial_knn_c5_chebyshev"
+derivation = """The points: 0 (1, 0, 1, 4, 4); 1 (3, 6, 4, 7, 8). The distance is the largest of the five differences. The pairs:
+0-1 6. For each node the three smallest of its row, equal ones in the order of the index (only one other point
+here)."""
+value = [[0, 1, 6], [1, 0, 6]]
+[[case.plant]]
+why = "each pair listed once"
+value = [[0, 1, 6]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_knn_c5_chebyshev"
+derivation = """The points: 0 (1, 0, 1, 4, 4); 1 (3, 6, 4, 7, 8); 2 (6, 3, 6, 0, 4); 3 (6, 3, 6, 0, 4); 4 (9, 2, 0, 6, 1). The
+distance is the largest of the five differences. The pairs: 0-1 6; 0-2 5; 0-3 5; 0-4 8; 1-2 7; 1-3 7; 1-4 7; 2-3 0;
+2-4 6; 3-4 6. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 2, 5], [0, 3, 5], [0, 1, 6], [1, 0, 6], [1, 2, 7], [1, 3, 7], [2, 3, 0], [2, 0, 5], [2, 4, 6], [3, 2, 0],
+         [3, 0, 5], [3, 4, 6], [4, 2, 6], [4, 3, 6], [4, 1, 7]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, 5], [0, 2, 5], [0, 1, 6], [1, 0, 6], [1, 2, 7], [1, 3, 7], [2, 3, 0], [2, 0, 5], [2, 4, 6], [3, 2, 0],
+         [3, 0, 5], [3, 4, 6], [4, 2, 6], [4, 3, 6], [4, 1, 7]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_knn_c5_chebyshev"
+derivation = """The points: 0 (1, 0, 1, 4, 4); 1 (3, 6, 4, 7, 8); 2 (6, 3, 6, 0, 4); 3 (6, 3, 6, 0, 4); 4 (9, 2, 0, 6, 1). The
+distance is the largest of the five differences. The pairs: 0-1 6; 0-2 5; 0-3 5; 0-4 8; 1-2 7; 1-3 7; 1-4 7; 2-3 0;
+2-4 6; 3-4 6. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 2, 5], [0, 3, 5], [0, 1, 6], [1, 0, 6], [1, 2, 7], [1, 3, 7], [2, 3, 0], [2, 0, 5], [2, 4, 6], [3, 2, 0],
+         [3, 0, 5], [3, 4, 6], [4, 2, 6], [4, 3, 6], [4, 1, 7]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, 5], [0, 2, 5], [0, 1, 6], [1, 0, 6], [1, 2, 7], [1, 3, 7], [2, 3, 0], [2, 0, 5], [2, 4, 6], [3, 2, 0],
+         [3, 0, 5], [3, 4, 6], [4, 2, 6], [4, 3, 6], [4, 1, 7]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_knn_c5_chebyshev"
+derivation = """The points: 0 (1, 0, 1, 4, 4); 1 (3, 6, 4, 7, 8); 2 (6, 3, 6, 0, 4); 3 (6, 3, 6, 0, 4); 4 (9, 2, 0, 6, 1). The
+distance is the largest of the five differences. The pairs: 0-1 6; 0-2 5; 0-3 5; 0-4 8; 1-2 7; 1-3 7; 1-4 7; 2-3 0;
+2-4 6; 3-4 6. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 2, 5], [0, 3, 5], [0, 1, 6], [1, 0, 6], [1, 2, 7], [1, 3, 7], [2, 3, 0], [2, 0, 5], [2, 4, 6], [3, 2, 0],
+         [3, 0, 5], [3, 4, 6], [4, 2, 6], [4, 3, 6], [4, 1, 7]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, 5], [0, 2, 5], [0, 1, 6], [1, 0, 6], [1, 2, 7], [1, 3, 7], [2, 3, 0], [2, 0, 5], [2, 4, 6], [3, 2, 0],
+         [3, 0, 5], [3, 4, 6], [4, 2, 6], [4, 3, 6], [4, 1, 7]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_knn_c5_chebyshev"
+derivation = """The points: 0 (1, 0, 1, 4, 4); 1 (3, 6, 4, 7, 8); 2 (6, 3, 6, 0, 4); 3 (6, 3, 6, 0, 4); 4 (9, 2, 0, 6, 1); 5 (7, 6,
+9, 4, 7). The distance is the largest of the five differences. The pairs: 0-1 6; 0-2 5; 0-3 5; 0-4 8; 0-5 8; 1-2 7;
+1-3 7; 1-4 7; 1-5 5; 2-3 0; 2-4 6; 2-5 4; 3-4 6; 3-5 4; 4-5 9. For each node the three smallest of its row, equal
+ones in the order of the index."""
+value = [[0, 2, 5], [0, 3, 5], [0, 1, 6], [1, 5, 5], [1, 0, 6], [1, 2, 7], [2, 3, 0], [2, 5, 4], [2, 0, 5], [3, 2, 0],
+         [3, 5, 4], [3, 0, 5], [4, 2, 6], [4, 3, 6], [4, 1, 7], [5, 2, 4], [5, 3, 4], [5, 1, 5]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, 5], [0, 2, 5], [0, 1, 6], [1, 5, 5], [1, 0, 6], [1, 2, 7], [2, 3, 0], [2, 5, 4], [2, 0, 5], [3, 2, 0],
+         [3, 5, 4], [3, 0, 5], [4, 2, 6], [4, 3, 6], [4, 1, 7], [5, 2, 4], [5, 3, 4], [5, 1, 5]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_knn_c5_chebyshev"
+derivation = """The points: 0 (1, 0, 1, 4, 4); 1 (3, 6, 4, 7, 8); 2 (6, 3, 6, 0, 4); 3 (6, 3, 6, 0, 4); 4 (9, 2, 0, 6, 1); 5 (7, 6,
+9, 4, 7). The distance is the largest of the five differences. The pairs: 0-1 6; 0-2 5; 0-3 5; 0-4 8; 0-5 8; 1-2 7;
+1-3 7; 1-4 7; 1-5 5; 2-3 0; 2-4 6; 2-5 4; 3-4 6; 3-5 4; 4-5 9. For each node the three smallest of its row, equal
+ones in the order of the index."""
+value = [[0, 2, 5], [0, 3, 5], [0, 1, 6], [1, 5, 5], [1, 0, 6], [1, 2, 7], [2, 3, 0], [2, 5, 4], [2, 0, 5], [3, 2, 0],
+         [3, 5, 4], [3, 0, 5], [4, 2, 6], [4, 3, 6], [4, 1, 7], [5, 2, 4], [5, 3, 4], [5, 1, 5]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, 5], [0, 2, 5], [0, 1, 6], [1, 5, 5], [1, 0, 6], [1, 2, 7], [2, 3, 0], [2, 5, 4], [2, 0, 5], [3, 2, 0],
+         [3, 5, 4], [3, 0, 5], [4, 2, 6], [4, 3, 6], [4, 1, 7], [5, 2, 4], [5, 3, 4], [5, 1, 5]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_knn_c5_chebyshev"
+derivation = """The points: 0 (1, 0, 1, 4, 4); 1 (3, 6, 4, 7, 8); 2 (6, 3, 6, 0, 4); 3 (6, 3, 6, 0, 4); 4 (9, 2, 0, 6, 1); 5 (7, 6,
+9, 4, 7); 6 (4, 0, 7, 2, 0). The distance is the largest of the five differences. The pairs: 0-1 6; 0-2 5; 0-3 5;
+0-4 8; 0-5 8; 0-6 6; 1-2 7; 1-3 7; 1-4 7; 1-5 5; 1-6 8; 2-3 0; 2-4 6; 2-5 4; 2-6 4; 3-4 6; 3-5 4; 3-6 4; 4-5 9; 4-6
+7; 5-6 7. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 2, 5], [0, 3, 5], [0, 1, 6], [1, 5, 5], [1, 0, 6], [1, 2, 7], [2, 3, 0], [2, 5, 4], [2, 6, 4], [3, 2, 0],
+         [3, 5, 4], [3, 6, 4], [4, 2, 6], [4, 3, 6], [4, 1, 7], [5, 2, 4], [5, 3, 4], [5, 1, 5], [6, 2, 4], [6, 3, 4],
+         [6, 0, 6]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, 5], [0, 2, 5], [0, 1, 6], [1, 5, 5], [1, 0, 6], [1, 2, 7], [2, 3, 0], [2, 5, 4], [2, 6, 4], [3, 2, 0],
+         [3, 5, 4], [3, 6, 4], [4, 2, 6], [4, 3, 6], [4, 1, 7], [5, 2, 4], [5, 3, 4], [5, 1, 5], [6, 2, 4], [6, 3, 4],
+         [6, 0, 6]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_knn_c5_chebyshev"
+derivation = """The points: 0 (1, 0, 1, 4, 4); 1 (3, 6, 4, 7, 8); 2 (6, 3, 6, 0, 4); 3 (6, 3, 6, 0, 4); 4 (9, 2, 0, 6, 1); 5 (7, 6,
+9, 4, 7); 6 (4, 0, 7, 2, 0). The distance is the largest of the five differences. The pairs: 0-1 6; 0-2 5; 0-3 5;
+0-4 8; 0-5 8; 0-6 6; 1-2 7; 1-3 7; 1-4 7; 1-5 5; 1-6 8; 2-3 0; 2-4 6; 2-5 4; 2-6 4; 3-4 6; 3-5 4; 3-6 4; 4-5 9; 4-6
+7; 5-6 7. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 2, 5], [0, 3, 5], [0, 1, 6], [1, 5, 5], [1, 0, 6], [1, 2, 7], [2, 3, 0], [2, 5, 4], [2, 6, 4], [3, 2, 0],
+         [3, 5, 4], [3, 6, 4], [4, 2, 6], [4, 3, 6], [4, 1, 7], [5, 2, 4], [5, 3, 4], [5, 1, 5], [6, 2, 4], [6, 3, 4],
+         [6, 0, 6]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, 5], [0, 2, 5], [0, 1, 6], [1, 5, 5], [1, 0, 6], [1, 2, 7], [2, 3, 0], [2, 5, 4], [2, 6, 4], [3, 2, 0],
+         [3, 5, 4], [3, 6, 4], [4, 2, 6], [4, 3, 6], [4, 1, 7], [5, 2, 4], [5, 3, 4], [5, 1, 5], [6, 2, 4], [6, 3, 4],
+         [6, 0, 6]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "spatial_knn_c2_p1_5"
+derivation = """The points: 0 (1, 0); 1 (3, 6). The distance is (|dx|^1.5 + |dy|^1.5)^(2/3); the table holds the sums, and d^1.5 is
+d sqrt(d). The pairs: 0-1 2*sqrt(2) + 6*sqrt(6). For each node the three smallest of its row, equal ones in the
+order of the index (only one other point here)."""
+value = [[0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 0, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"]]
+[[case.plant]]
+why = "each pair listed once"
+value = [[0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 1, "2*sqrt(2) + 6*sqrt(6)"], [1, 0, "2*sqrt(2) + 6*sqrt(6)"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_knn_c2_p1_5"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2). The distance is (|dx|^1.5 + |dy|^1.5)^(2/3); the table
+holds the sums, and d^1.5 is d sqrt(d). The pairs: 0-1 2*sqrt(2) + 6*sqrt(6); 0-2 5*sqrt(5) + 3*sqrt(3); 0-3
+5*sqrt(5) + 3*sqrt(3); 0-4 8*sqrt(8) + 2*sqrt(2); 1-2 6*sqrt(3); 1-3 6*sqrt(3); 1-4 6*sqrt(6) + 8; 2-3 0; 2-4
+3*sqrt(3) + 1; 3-4 3*sqrt(3) + 1. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"], [1, 3, "(6*sqrt(3))**(2/3)"],
+         [1, 0, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [2, 3, 0], [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 1, "(6*sqrt(3))**(2/3)"],
+         [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"], [3, 1, "(6*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 3, "(3*sqrt(3) + 1)**(2/3)"], [4, 1, "(6*sqrt(6) + 8)**(2/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"], [1, 3, "(6*sqrt(3))**(2/3)"],
+         [1, 0, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [2, 3, 0], [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 1, "(6*sqrt(3))**(2/3)"],
+         [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"], [3, 1, "(6*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 3, "(3*sqrt(3) + 1)**(2/3)"], [4, 1, "(6*sqrt(6) + 8)**(2/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 2, "5*sqrt(5) + 3*sqrt(3)"], [0, 3, "5*sqrt(5) + 3*sqrt(3)"], [0, 1, "2*sqrt(2) + 6*sqrt(6)"],
+         [1, 2, "6*sqrt(3)"], [1, 3, "6*sqrt(3)"], [1, 0, "2*sqrt(2) + 6*sqrt(6)"], [2, 3, 0], [2, 4, "3*sqrt(3) + 1"],
+         [2, 1, "6*sqrt(3)"], [3, 2, 0], [3, 4, "3*sqrt(3) + 1"], [3, 1, "6*sqrt(3)"], [4, 2, "3*sqrt(3) + 1"],
+         [4, 3, "3*sqrt(3) + 1"], [4, 1, "6*sqrt(6) + 8"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_knn_c2_p1_5"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2). The distance is (|dx|^1.5 + |dy|^1.5)^(2/3); the table
+holds the sums, and d^1.5 is d sqrt(d). The pairs: 0-1 2*sqrt(2) + 6*sqrt(6); 0-2 5*sqrt(5) + 3*sqrt(3); 0-3
+5*sqrt(5) + 3*sqrt(3); 0-4 8*sqrt(8) + 2*sqrt(2); 1-2 6*sqrt(3); 1-3 6*sqrt(3); 1-4 6*sqrt(6) + 8; 2-3 0; 2-4
+3*sqrt(3) + 1; 3-4 3*sqrt(3) + 1. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"], [1, 3, "(6*sqrt(3))**(2/3)"],
+         [1, 0, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [2, 3, 0], [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 1, "(6*sqrt(3))**(2/3)"],
+         [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"], [3, 1, "(6*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 3, "(3*sqrt(3) + 1)**(2/3)"], [4, 1, "(6*sqrt(6) + 8)**(2/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"], [1, 3, "(6*sqrt(3))**(2/3)"],
+         [1, 0, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [2, 3, 0], [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 1, "(6*sqrt(3))**(2/3)"],
+         [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"], [3, 1, "(6*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 3, "(3*sqrt(3) + 1)**(2/3)"], [4, 1, "(6*sqrt(6) + 8)**(2/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 2, "5*sqrt(5) + 3*sqrt(3)"], [0, 3, "5*sqrt(5) + 3*sqrt(3)"], [0, 1, "2*sqrt(2) + 6*sqrt(6)"],
+         [1, 2, "6*sqrt(3)"], [1, 3, "6*sqrt(3)"], [1, 0, "2*sqrt(2) + 6*sqrt(6)"], [2, 3, 0], [2, 4, "3*sqrt(3) + 1"],
+         [2, 1, "6*sqrt(3)"], [3, 2, 0], [3, 4, "3*sqrt(3) + 1"], [3, 1, "6*sqrt(3)"], [4, 2, "3*sqrt(3) + 1"],
+         [4, 3, "3*sqrt(3) + 1"], [4, 1, "6*sqrt(6) + 8"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_knn_c2_p1_5"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2). The distance is (|dx|^1.5 + |dy|^1.5)^(2/3); the table
+holds the sums, and d^1.5 is d sqrt(d). The pairs: 0-1 2*sqrt(2) + 6*sqrt(6); 0-2 5*sqrt(5) + 3*sqrt(3); 0-3
+5*sqrt(5) + 3*sqrt(3); 0-4 8*sqrt(8) + 2*sqrt(2); 1-2 6*sqrt(3); 1-3 6*sqrt(3); 1-4 6*sqrt(6) + 8; 2-3 0; 2-4
+3*sqrt(3) + 1; 3-4 3*sqrt(3) + 1. For each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"], [1, 3, "(6*sqrt(3))**(2/3)"],
+         [1, 0, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [2, 3, 0], [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 1, "(6*sqrt(3))**(2/3)"],
+         [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"], [3, 1, "(6*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 3, "(3*sqrt(3) + 1)**(2/3)"], [4, 1, "(6*sqrt(6) + 8)**(2/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"], [1, 3, "(6*sqrt(3))**(2/3)"],
+         [1, 0, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [2, 3, 0], [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 1, "(6*sqrt(3))**(2/3)"],
+         [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"], [3, 1, "(6*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 3, "(3*sqrt(3) + 1)**(2/3)"], [4, 1, "(6*sqrt(6) + 8)**(2/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 2, "5*sqrt(5) + 3*sqrt(3)"], [0, 3, "5*sqrt(5) + 3*sqrt(3)"], [0, 1, "2*sqrt(2) + 6*sqrt(6)"],
+         [1, 2, "6*sqrt(3)"], [1, 3, "6*sqrt(3)"], [1, 0, "2*sqrt(2) + 6*sqrt(6)"], [2, 3, 0], [2, 4, "3*sqrt(3) + 1"],
+         [2, 1, "6*sqrt(3)"], [3, 2, 0], [3, 4, "3*sqrt(3) + 1"], [3, 1, "6*sqrt(3)"], [4, 2, "3*sqrt(3) + 1"],
+         [4, 3, "3*sqrt(3) + 1"], [4, 1, "6*sqrt(6) + 8"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_knn_c2_p1_5"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2); 5 (7, 6). The distance is (|dx|^1.5 + |dy|^1.5)^(2/3);
+the table holds the sums, and d^1.5 is d sqrt(d). The pairs: 0-1 2*sqrt(2) + 6*sqrt(6); 0-2 5*sqrt(5) + 3*sqrt(3);
+0-3 5*sqrt(5) + 3*sqrt(3); 0-4 8*sqrt(8) + 2*sqrt(2); 0-5 12*sqrt(6); 1-2 6*sqrt(3); 1-3 6*sqrt(3); 1-4 6*sqrt(6) +
+8; 1-5 8; 2-3 0; 2-4 3*sqrt(3) + 1; 2-5 1 + 3*sqrt(3); 3-4 3*sqrt(3) + 1; 3-5 1 + 3*sqrt(3); 4-5 2*sqrt(2) + 8. For
+each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 5, "(8)**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"],
+         [1, 3, "(6*sqrt(3))**(2/3)"], [2, 3, 0], [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 5, "(1 + 3*sqrt(3))**(2/3)"],
+         [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"], [3, 5, "(1 + 3*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 3, "(3*sqrt(3) + 1)**(2/3)"], [4, 5, "(2*sqrt(2) + 8)**(2/3)"], [5, 2, "(1 + 3*sqrt(3))**(2/3)"],
+         [5, 3, "(1 + 3*sqrt(3))**(2/3)"], [5, 1, "(8)**(2/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 5, "(8)**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"],
+         [1, 3, "(6*sqrt(3))**(2/3)"], [2, 3, 0], [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 5, "(1 + 3*sqrt(3))**(2/3)"],
+         [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"], [3, 5, "(1 + 3*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 3, "(3*sqrt(3) + 1)**(2/3)"], [4, 5, "(2*sqrt(2) + 8)**(2/3)"], [5, 2, "(1 + 3*sqrt(3))**(2/3)"],
+         [5, 3, "(1 + 3*sqrt(3))**(2/3)"], [5, 1, "(8)**(2/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 2, "5*sqrt(5) + 3*sqrt(3)"], [0, 3, "5*sqrt(5) + 3*sqrt(3)"], [0, 1, "2*sqrt(2) + 6*sqrt(6)"], [1, 5, "8"],
+         [1, 2, "6*sqrt(3)"], [1, 3, "6*sqrt(3)"], [2, 3, 0], [2, 4, "3*sqrt(3) + 1"], [2, 5, "1 + 3*sqrt(3)"], [3, 2, 0],
+         [3, 4, "3*sqrt(3) + 1"], [3, 5, "1 + 3*sqrt(3)"], [4, 2, "3*sqrt(3) + 1"], [4, 3, "3*sqrt(3) + 1"],
+         [4, 5, "2*sqrt(2) + 8"], [5, 2, "1 + 3*sqrt(3)"], [5, 3, "1 + 3*sqrt(3)"], [5, 1, "8"]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_knn_c2_p1_5"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2); 5 (7, 6). The distance is (|dx|^1.5 + |dy|^1.5)^(2/3);
+the table holds the sums, and d^1.5 is d sqrt(d). The pairs: 0-1 2*sqrt(2) + 6*sqrt(6); 0-2 5*sqrt(5) + 3*sqrt(3);
+0-3 5*sqrt(5) + 3*sqrt(3); 0-4 8*sqrt(8) + 2*sqrt(2); 0-5 12*sqrt(6); 1-2 6*sqrt(3); 1-3 6*sqrt(3); 1-4 6*sqrt(6) +
+8; 1-5 8; 2-3 0; 2-4 3*sqrt(3) + 1; 2-5 1 + 3*sqrt(3); 3-4 3*sqrt(3) + 1; 3-5 1 + 3*sqrt(3); 4-5 2*sqrt(2) + 8. For
+each node the three smallest of its row, equal ones in the order of the index."""
+value = [[0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 5, "(8)**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"],
+         [1, 3, "(6*sqrt(3))**(2/3)"], [2, 3, 0], [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 5, "(1 + 3*sqrt(3))**(2/3)"],
+         [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"], [3, 5, "(1 + 3*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 3, "(3*sqrt(3) + 1)**(2/3)"], [4, 5, "(2*sqrt(2) + 8)**(2/3)"], [5, 2, "(1 + 3*sqrt(3))**(2/3)"],
+         [5, 3, "(1 + 3*sqrt(3))**(2/3)"], [5, 1, "(8)**(2/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [0, 1, "(2*sqrt(2) + 6*sqrt(6))**(2/3)"], [1, 5, "(8)**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"],
+         [1, 3, "(6*sqrt(3))**(2/3)"], [2, 3, 0], [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 5, "(1 + 3*sqrt(3))**(2/3)"],
+         [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"], [3, 5, "(1 + 3*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 3, "(3*sqrt(3) + 1)**(2/3)"], [4, 5, "(2*sqrt(2) + 8)**(2/3)"], [5, 2, "(1 + 3*sqrt(3))**(2/3)"],
+         [5, 3, "(1 + 3*sqrt(3))**(2/3)"], [5, 1, "(8)**(2/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 2, "5*sqrt(5) + 3*sqrt(3)"], [0, 3, "5*sqrt(5) + 3*sqrt(3)"], [0, 1, "2*sqrt(2) + 6*sqrt(6)"], [1, 5, "8"],
+         [1, 2, "6*sqrt(3)"], [1, 3, "6*sqrt(3)"], [2, 3, 0], [2, 4, "3*sqrt(3) + 1"], [2, 5, "1 + 3*sqrt(3)"], [3, 2, 0],
+         [3, 4, "3*sqrt(3) + 1"], [3, 5, "1 + 3*sqrt(3)"], [4, 2, "3*sqrt(3) + 1"], [4, 3, "3*sqrt(3) + 1"],
+         [4, 5, "2*sqrt(2) + 8"], [5, 2, "1 + 3*sqrt(3)"], [5, 3, "1 + 3*sqrt(3)"], [5, 1, "8"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_knn_c2_p1_5"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2); 5 (7, 6); 6 (4, 0). The distance is (|dx|^1.5 +
+|dy|^1.5)^(2/3); the table holds the sums, and d^1.5 is d sqrt(d). The pairs: 0-1 2*sqrt(2) + 6*sqrt(6); 0-2
+5*sqrt(5) + 3*sqrt(3); 0-3 5*sqrt(5) + 3*sqrt(3); 0-4 8*sqrt(8) + 2*sqrt(2); 0-5 12*sqrt(6); 0-6 3*sqrt(3); 1-2
+6*sqrt(3); 1-3 6*sqrt(3); 1-4 6*sqrt(6) + 8; 1-5 8; 1-6 1 + 6*sqrt(6); 2-3 0; 2-4 3*sqrt(3) + 1; 2-5 1 + 3*sqrt(3);
+2-6 2*sqrt(2) + 3*sqrt(3); 3-4 3*sqrt(3) + 1; 3-5 1 + 3*sqrt(3); 3-6 2*sqrt(2) + 3*sqrt(3); 4-5 2*sqrt(2) + 8; 4-6
+5*sqrt(5) + 2*sqrt(2); 5-6 3*sqrt(3) + 6*sqrt(6). For each node the three smallest of its row, equal ones in the
+order of the index."""
+value = [[0, 6, "(3*sqrt(3))**(2/3)"], [0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [1, 5, "(8)**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"], [1, 3, "(6*sqrt(3))**(2/3)"], [2, 3, 0],
+         [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 5, "(1 + 3*sqrt(3))**(2/3)"], [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"],
+         [3, 5, "(1 + 3*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"], [4, 3, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 5, "(2*sqrt(2) + 8)**(2/3)"], [5, 2, "(1 + 3*sqrt(3))**(2/3)"], [5, 3, "(1 + 3*sqrt(3))**(2/3)"],
+         [5, 1, "(8)**(2/3)"], [6, 0, "(3*sqrt(3))**(2/3)"], [6, 2, "(2*sqrt(2) + 3*sqrt(3))**(2/3)"],
+         [6, 3, "(2*sqrt(2) + 3*sqrt(3))**(2/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 6, "(3*sqrt(3))**(2/3)"], [0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [1, 5, "(8)**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"], [1, 3, "(6*sqrt(3))**(2/3)"], [2, 3, 0],
+         [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 5, "(1 + 3*sqrt(3))**(2/3)"], [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"],
+         [3, 5, "(1 + 3*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"], [4, 3, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 5, "(2*sqrt(2) + 8)**(2/3)"], [5, 2, "(1 + 3*sqrt(3))**(2/3)"], [5, 3, "(1 + 3*sqrt(3))**(2/3)"],
+         [5, 1, "(8)**(2/3)"], [6, 0, "(3*sqrt(3))**(2/3)"], [6, 2, "(2*sqrt(2) + 3*sqrt(3))**(2/3)"],
+         [6, 3, "(2*sqrt(2) + 3*sqrt(3))**(2/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 6, "3*sqrt(3)"], [0, 2, "5*sqrt(5) + 3*sqrt(3)"], [0, 3, "5*sqrt(5) + 3*sqrt(3)"], [1, 5, "8"],
+         [1, 2, "6*sqrt(3)"], [1, 3, "6*sqrt(3)"], [2, 3, 0], [2, 4, "3*sqrt(3) + 1"], [2, 5, "1 + 3*sqrt(3)"], [3, 2, 0],
+         [3, 4, "3*sqrt(3) + 1"], [3, 5, "1 + 3*sqrt(3)"], [4, 2, "3*sqrt(3) + 1"], [4, 3, "3*sqrt(3) + 1"],
+         [4, 5, "2*sqrt(2) + 8"], [5, 2, "1 + 3*sqrt(3)"], [5, 3, "1 + 3*sqrt(3)"], [5, 1, "8"], [6, 0, "3*sqrt(3)"],
+         [6, 2, "2*sqrt(2) + 3*sqrt(3)"], [6, 3, "2*sqrt(2) + 3*sqrt(3)"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_knn_c2_p1_5"
+derivation = """The points: 0 (1, 0); 1 (3, 6); 2 (6, 3); 3 (6, 3); 4 (9, 2); 5 (7, 6); 6 (4, 0). The distance is (|dx|^1.5 +
+|dy|^1.5)^(2/3); the table holds the sums, and d^1.5 is d sqrt(d). The pairs: 0-1 2*sqrt(2) + 6*sqrt(6); 0-2
+5*sqrt(5) + 3*sqrt(3); 0-3 5*sqrt(5) + 3*sqrt(3); 0-4 8*sqrt(8) + 2*sqrt(2); 0-5 12*sqrt(6); 0-6 3*sqrt(3); 1-2
+6*sqrt(3); 1-3 6*sqrt(3); 1-4 6*sqrt(6) + 8; 1-5 8; 1-6 1 + 6*sqrt(6); 2-3 0; 2-4 3*sqrt(3) + 1; 2-5 1 + 3*sqrt(3);
+2-6 2*sqrt(2) + 3*sqrt(3); 3-4 3*sqrt(3) + 1; 3-5 1 + 3*sqrt(3); 3-6 2*sqrt(2) + 3*sqrt(3); 4-5 2*sqrt(2) + 8; 4-6
+5*sqrt(5) + 2*sqrt(2); 5-6 3*sqrt(3) + 6*sqrt(6). For each node the three smallest of its row, equal ones in the
+order of the index."""
+value = [[0, 6, "(3*sqrt(3))**(2/3)"], [0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [1, 5, "(8)**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"], [1, 3, "(6*sqrt(3))**(2/3)"], [2, 3, 0],
+         [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 5, "(1 + 3*sqrt(3))**(2/3)"], [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"],
+         [3, 5, "(1 + 3*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"], [4, 3, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 5, "(2*sqrt(2) + 8)**(2/3)"], [5, 2, "(1 + 3*sqrt(3))**(2/3)"], [5, 3, "(1 + 3*sqrt(3))**(2/3)"],
+         [5, 1, "(8)**(2/3)"], [6, 0, "(3*sqrt(3))**(2/3)"], [6, 2, "(2*sqrt(2) + 3*sqrt(3))**(2/3)"],
+         [6, 3, "(2*sqrt(2) + 3*sqrt(3))**(2/3)"]]
+[[case.plant]]
+why = "a tie in distance given to the larger index first"
+value = [[0, 6, "(3*sqrt(3))**(2/3)"], [0, 3, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"], [0, 2, "(5*sqrt(5) + 3*sqrt(3))**(2/3)"],
+         [1, 5, "(8)**(2/3)"], [1, 2, "(6*sqrt(3))**(2/3)"], [1, 3, "(6*sqrt(3))**(2/3)"], [2, 3, 0],
+         [2, 4, "(3*sqrt(3) + 1)**(2/3)"], [2, 5, "(1 + 3*sqrt(3))**(2/3)"], [3, 2, 0], [3, 4, "(3*sqrt(3) + 1)**(2/3)"],
+         [3, 5, "(1 + 3*sqrt(3))**(2/3)"], [4, 2, "(3*sqrt(3) + 1)**(2/3)"], [4, 3, "(3*sqrt(3) + 1)**(2/3)"],
+         [4, 5, "(2*sqrt(2) + 8)**(2/3)"], [5, 2, "(1 + 3*sqrt(3))**(2/3)"], [5, 3, "(1 + 3*sqrt(3))**(2/3)"],
+         [5, 1, "(8)**(2/3)"], [6, 0, "(3*sqrt(3))**(2/3)"], [6, 2, "(2*sqrt(2) + 3*sqrt(3))**(2/3)"],
+         [6, 3, "(2*sqrt(2) + 3*sqrt(3))**(2/3)"]]
+[[case.plant]]
+why = "the sum given without its root"
+value = [[0, 6, "3*sqrt(3)"], [0, 2, "5*sqrt(5) + 3*sqrt(3)"], [0, 3, "5*sqrt(5) + 3*sqrt(3)"], [1, 5, "8"],
+         [1, 2, "6*sqrt(3)"], [1, 3, "6*sqrt(3)"], [2, 3, 0], [2, 4, "3*sqrt(3) + 1"], [2, 5, "1 + 3*sqrt(3)"], [3, 2, 0],
+         [3, 4, "3*sqrt(3) + 1"], [3, 5, "1 + 3*sqrt(3)"], [4, 2, "3*sqrt(3) + 1"], [4, 3, "3*sqrt(3) + 1"],
+         [4, 5, "2*sqrt(2) + 8"], [5, 2, "1 + 3*sqrt(3)"], [5, 3, "1 + 3*sqrt(3)"], [5, 1, "8"], [6, 0, "3*sqrt(3)"],
+         [6, 2, "2*sqrt(2) + 3*sqrt(3)"], [6, 3, "2*sqrt(2) + 3*sqrt(3)"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_within_ll2_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, so their distance is 0. The places in
+degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3, -27.1), 5
+(92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their difference in
+latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines of those four
+are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on the sphere,
+an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the only one
+within 3000 km."""
+value = [[2, 3, 0]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 0], [3, 2, 0]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_within_ll2_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, so their distance is 0. The places in
+degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3, -27.1), 5
+(92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their difference in
+latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines of those four
+are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on the sphere,
+an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the only one
+within 3000 km."""
+value = [[2, 3, 0]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 0], [3, 2, 0]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_within_ll2_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, so their distance is 0. The places in
+degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3, -27.1), 5
+(92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their difference in
+latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines of those four
+are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on the sphere,
+an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the only one
+within 3000 km."""
+value = [[2, 3, 0]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 0], [3, 2, 0]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_within_ll2_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, so their distance is 0. The places in
+degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3, -27.1), 5
+(92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their difference in
+latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines of those four
+are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on the sphere,
+an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the only one
+within 3000 km."""
+value = [[2, 3, 0]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 0], [3, 2, 0]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_within_ll2_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, so their distance is 0. The places in
+degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3, -27.1), 5
+(92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their difference in
+latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines of those four
+are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on the sphere,
+an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the only one
+within 3000 km."""
+value = [[2, 3, 0]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 0], [3, 2, 0]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_within_ll2_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, so their distance is 0. The places in
+degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3, -27.1), 5
+(92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their difference in
+latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines of those four
+are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on the sphere,
+an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the only one
+within 3000 km."""
+value = [[2, 3, 0]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 0], [3, 2, 0]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_within_ll2_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, so their distance is 0. The places in
+degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3, -27.1), 5
+(92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their difference in
+latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines of those four
+are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on the sphere,
+an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the only one
+within 3000 km."""
+value = [[2, 3, 0]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 0], [3, 2, 0]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_within_ll3_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_within_ll3_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_within_ll3_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_within_ll3_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_within_ll3_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_within_ll3_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_within_ll3_chord"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_within_ll3_surface"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_within_ll3_surface"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_within_ll3_surface"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_within_ll3_surface"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_within_ll3_surface"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_within_ll3_surface"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_within_ll3_surface"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 3000 km."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "points of one place taken for one point"
+value = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "spatial_within_ll3_surface_tie"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 100 km, the bound itself included."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "the pair at the bound left out"
+value = []
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "spatial_within_ll3_surface_tie"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 100 km, the bound itself included."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "the pair at the bound left out"
+value = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "spatial_within_ll3_surface_tie"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 100 km, the bound itself included."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "the pair at the bound left out"
+value = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "spatial_within_ll3_surface_tie"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 100 km, the bound itself included."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "the pair at the bound left out"
+value = []
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "spatial_within_ll3_surface_tie"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 100 km, the bound itself included."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "the pair at the bound left out"
+value = []
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "spatial_within_ll3_surface_tie"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 100 km, the bound itself included."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "the pair at the bound left out"
+value = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "spatial_within_ll3_surface_tie"
+derivation = """Node 3 lies where node 2 does, on longitude 53.06 and latitude -21.03, 100000 above it, so their distance is 100000.
+The places in degrees, longitude and latitude: 0 (-117.9, -53.5), 1 (-60.2, 19.5), 2 and 3 (53.1, -21.0), 4 (146.3,
+-27.1), 5 (92.0, 21.4), 6 (-15.1, -61.1), as many as there are nodes. The angle of two places is at least their
+difference in latitude, which is over 32 degrees for every other pair but 0-4, 0-6, 1-5 and 2-4 (3-4). The cosines
+of those four are 0.31, 0.64, -0.66 and 0.12, all below that of 28 degrees. A chord of 3000 km spans 27.2 degrees on
+the sphere, an arc of 3000 km 27.0, and a height above the ground only adds to the distance. So the pair 2-3 is the
+only one within 100 km, the bound itself included."""
+value = [[2, 3, 100000]]
+[[case.plant]]
+why = "the pair listed from both ends"
+value = [[2, 3, 100000], [3, 2, 100000]]
+[[case.plant]]
+why = "the pair at the bound left out"
+value = []

@@ -81,13 +81,49 @@
   "detail": "The values are [1, 1]: the candidate's sampled betweenness is equal on 1 and 4 threads for one seed and differs for another seed. The property is of the candidate's own seeding and threading, which no other tool shares; a tool's sampled values on its own seeds say nothing about it. A single answer cannot show a property of repeated or threaded runs, so the runner cannot check it from a returned object."
  },
  {
+  "entry": "blockmodel_least_generalized_k3",
+  "measures": [
+   "blockmodel_search"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
+  "entry": "blockmodel_least_regular",
+  "measures": [
+   "blockmodel_search"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
+  "entry": "blockmodel_least_structural",
+  "measures": [
+   "blockmodel_search"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
+  "entry": "blockmodel_least_structural_k3",
+  "measures": [
+   "blockmodel_search"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
   "entry": "blockmodel_search_generalized_k3",
   "measures": [
    "blockmodel_search"
   ],
   "state": "limit_established",
   "why": "only a limit is compared, and two independent sources give the same one",
-  "detail": "The fewest inconsistencies of a division into 3 clusters with null, complete and the three regular blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 12 networks where both state the limit, of 39 with one."
+  "detail": "The fewest inconsistencies of a division into 3 clusters with null, complete and the three regular blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. The least number itself, on the small networks, is the entry blockmodel_least_generalized_k3. Two sources agree on all 12 networks where both state the limit, of 39 with one."
  },
  {
   "entry": "blockmodel_search_regular",
@@ -96,7 +132,7 @@
   ],
   "state": "limit_established",
   "why": "only a limit is compared, and two independent sources give the same one",
-  "detail": "The fewest inconsistencies of a division into 2 clusters with null and regular blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 13 networks where both state the limit, of 40 with one."
+  "detail": "The fewest inconsistencies of a division into 2 clusters with null and regular blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. The least number itself, on the small networks, is the entry blockmodel_least_regular. Two sources agree on all 13 networks where both state the limit, of 40 with one."
  },
  {
   "entry": "blockmodel_search_structural",
@@ -105,7 +141,7 @@
   ],
   "state": "limit_established",
   "why": "only a limit is compared, and two independent sources give the same one",
-  "detail": "The fewest inconsistencies of a division into 2 clusters with null and complete blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 13 networks where both state the limit, of 40 with one."
+  "detail": "The fewest inconsistencies of a division into 2 clusters with null and complete blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. The least number itself, on the small networks, is the entry blockmodel_least_structural. Two sources agree on all 13 networks where both state the limit, of 40 with one."
  },
  {
   "entry": "blockmodel_search_structural_k3",
@@ -114,16 +150,7 @@
   ],
   "state": "limit_established",
   "why": "only a limit is compared, and two independent sources give the same one",
-  "detail": "The fewest inconsistencies of a division into 3 clusters with null and complete blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 12 networks where both state the limit, of 39 with one."
- },
- {
-  "entry": "bmatching_cardinality",
-  "measures": [
-   "matching_approx"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives a maximum matching of the gadget graph; the gadget and the amount taken off are the script's"
+  "detail": "The fewest inconsistencies of a division into 3 clusters with null and complete blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. The least number itself, on the small networks, is the entry blockmodel_least_structural_k3. Two sources agree on all 12 networks where both state the limit, of 39 with one."
  },
  {
   "entry": "bmatching_greedy_half",
@@ -138,15 +165,6 @@
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
   "detail": "The heaviest b-matching limits the greedy one. Two scripts give the same weight on every network: an integer program solved by HiGHS, and NetworkX's matching of an enlarged network. That enlargement and the amount taken off its weight are written here (agreement/delivers.tsv: steps), so by the rule of agreement/lineage.toml the two are one source and the limit is not counted as established. The greedy weight itself is established where no two weights tie: bmatching_greedy_bsuitor."
- },
- {
-  "entry": "bmatching_weight",
-  "measures": [
-   "matching_approx"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives a maximum matching of the gadget graph; the gadget and the amount taken off are the script's"
  },
  {
   "entry": "canonical_relabelings",
@@ -302,24 +320,6 @@
   "detail": "true by theorem on every undirected graph (the only graphs it applies to): the reverse of an undirected graph is the graph itself. The discriminating rows are could_be_iso_dtc_perturbed."
  },
  {
-  "entry": "css_accuracy_central",
-  "measures": [
-   "css_accuracy"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the Hamming distance of each report to the consensus; the rates over the cells are the script's"
- },
- {
-  "entry": "css_accuracy_las_intersection",
-  "measures": [
-   "css_accuracy"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the Hamming distance of each report to the consensus; the rates over the cells are the script's"
- },
- {
   "entry": "cx_cfb_approx",
   "measures": [
    "cx_current_flow_approx"
@@ -356,15 +356,6 @@
   "detail": "NetworkX's reading: the indices are published for unweighted graphs, and the weighted form (weighted distances with unweighted degrees) and the hyper-Wiener index without its factor 1/2 are what NetworkX returns What would corroborate it: a second tool that sums over ordered pairs itself, or weights the published indices so; graph-tool returns the published hyper-Wiener index, half of NetworkX's number, and is no source for the double (dm_hyper_wiener holds the published form)"
  },
  {
-  "entry": "ei_index_group",
-  "measures": [
-   "ei_index"
-  ],
-  "state": "no_work",
-  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
-  "detail": "Sources agree on 2 of its 41 networks, and none of these takes work."
- },
- {
   "entry": "ei_index_group_homophily",
   "measures": [
    "ei_index"
@@ -372,42 +363,6 @@
   "state": "no_work",
   "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
   "detail": "Sources agree on 2 of its 41 networks, and none of these takes work."
- },
- {
-  "entry": "ei_index_group_out",
-  "measures": [
-   "ei_index"
-  ],
-  "state": "no_work",
-  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
-  "detail": "Sources agree on 1 of its 17 networks, and none of these takes work."
- },
- {
-  "entry": "ei_index_node_homophily",
-  "measures": [
-   "ei_index"
-  ],
-  "state": "no_work",
-  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
-  "detail": "Sources agree on 2 of its 41 networks, and none of these takes work."
- },
- {
-  "entry": "eig_normalized_laplacian",
-  "measures": [
-   "eigenvectors_matrix"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the matrix; its eigenpairs come from the LAPACK call of the script, as the definition's do"
- },
- {
-  "entry": "eig_normalized_laplacian_lanczos",
-  "measures": [
-   "eigenvectors_matrix"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the matrix; its eigenpairs come from the LAPACK call of the script, as the definition's do"
  },
  {
   "entry": "epi_valid",
@@ -510,15 +465,6 @@
   "detail": "These ergm pages are valued-only (B wraps binary terms for valued models): they need a valued network with a response, and every ergm network here is binary, so every fixture is declared undefined and there is no value to corroborate."
  },
  {
-  "entry": "flow_betweenness_all_pairs",
-  "measures": [
-   "flow_betweenness"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the raw flow betweenness and the matrix of maximum flows; the quotient is the script's; pyigraph gives the maximum flow of one pair of nodes at a time; the loss without each node and its sum over the pairs are the script's"
- },
- {
   "entry": "flow_betweenness_max",
   "measures": [
    "flow_betweenness"
@@ -528,15 +474,6 @@
   "detail": "the scalings are options of sna's flowbet and are not in Freeman, Borgatti and White (1991); the flows under them are maximum flows, computed here from the definition What would corroborate it: the same scalings applied to igraph's maximum flows, which corroborate the rows they answer; the unscaled flow_betweenness"
  },
  {
-  "entry": "flow_min_node_cut_weighted",
-  "measures": [
-   "min_node_cut"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the least cut of the split digraph; the split and its capacities are the script's; pyigraph gives the least cut of the split digraph; the split and its capacities are the script's"
- },
- {
   "entry": "gb_d_separated",
   "measures": [
    "gb_d_separated"
@@ -544,6 +481,15 @@
   "state": "nothing_checked",
   "why": "the reference is the same on every network, so a match says nothing about the tool",
   "detail": "three acyclic networks of the fixtures have a value and on each node 1 separates the first and the last node: a fixture where it does not would take it off this list"
+ },
+ {
+  "entry": "gb_d_separated_sets",
+  "measures": [
+   "gb_d_separated"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "gb_dedensify",
@@ -571,15 +517,6 @@
   "detail": "One line per parameter set a generator must refuse, each outside the family's definition for the reason beside it (derived/generators_ext.py). Tools differ in what they do there (some raise, some clamp, some build another graph), so a refusal is a requirement and not a value that a second tool computes."
  },
  {
-  "entry": "gmx_ihara_bass",
-  "measures": [
-   "matrix_operators"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the line graph of the arcs; the matrix and its log determinant are the script's (numpy)"
- },
- {
   "entry": "group_geometry_lonlat",
   "measures": [
    "group_geometry"
@@ -596,15 +533,6 @@
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "sf gives the centroid and the distances to it; the mean and the root mean square are the script's"
- },
- {
-  "entry": "gsp_signless_laplacian",
-  "measures": [
-   "graph_spectrum"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the line graph, its spectrum and the test for two colours; the identity between the spectra is the script's"
  },
  {
   "entry": "gt_match_greedy",
@@ -680,22 +608,13 @@
   "detail": "NetworkX's greedy_tsp restated: the nearest-neighbour tour from node 0 with ties to the first node in NetworkX's order What would corroborate it: the tour checked as a Hamiltonian cycle with its length compared where no tie occurs, or a second tool with a documented nearest-neighbour rule"
  },
  {
-  "entry": "gt_voronoi_cells",
-  "measures": [
-   "cat_cells_voronoi"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the cells and the distances; a node equally near to two centres is placed by the script's rule"
- },
- {
   "entry": "implicit_complete_bipartite_dir",
   "measures": [
    "implicit_family"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the undirected graph; the direction of every edge is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "implicit_de_bruijn",
@@ -703,8 +622,8 @@
    "implicit_family"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the line graph, applied again and again; the words and the numbering of the nodes are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "implicit_invalid",
@@ -719,8 +638,8 @@
    "implicit_family"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the line graph, applied again and again; the words and the numbering of the nodes are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "infomap_codelength",
@@ -1248,87 +1167,6 @@
   "detail": "the coupled system of sent and received ties is taken from signnet's own code (F162); whether Everett and Borgatti (2014) define the index of a directed graph that way was not checked against the paper What would corroborate it: the paper's own definition for directed graphs, which would settle which of the two systems is the measure, or a second tool that solves the coupled system"
  },
  {
-  "entry": "project_first_correlation",
-  "measures": [
-   "project"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
- },
- {
-  "entry": "project_first_cosine",
-  "measures": [
-   "project"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
- },
- {
-  "entry": "project_first_covariance",
-  "measures": [
-   "project"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
- },
- {
-  "entry": "project_first_loops",
-  "measures": [
-   "project"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the pairs of the projection; the pair of a node with itself is the script's"
- },
- {
-  "entry": "project_first_product",
-  "measures": [
-   "project"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the pairs with a shared partner and the partners; the sum of products of weights is the script's function, which NetworkX calls"
- },
- {
-  "entry": "project_second_correlation",
-  "measures": [
-   "project"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
- },
- {
-  "entry": "project_second_cosine",
-  "measures": [
-   "project"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
- },
- {
-  "entry": "project_second_covariance_loops",
-  "measures": [
-   "project"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
- },
- {
-  "entry": "project_second_product",
-  "measures": [
-   "project"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the pairs with a shared partner and the partners; the sum of products of weights is the script's function, which NetworkX calls"
- },
- {
   "entry": "reference_lattice",
   "measures": [
    "swap_contract"
@@ -1372,42 +1210,6 @@
   "state": "no_one_value",
   "why": "the reference is a level chosen here, not a quantity of the network",
   "detail": "The reference is 1e-4, the level at which the test of the drawn trees against all trees rejects: a number chosen here, the same on every network, which no source can confirm. What the draws must give, the share of trees that hold an edge or a pair of edges, is a quantity and is compared in the entries named here. Checked instead by: rst_edge_freq, rst_pair_freq."
- },
- {
-  "entry": "rst_edge_freq",
-  "measures": [
-   "random_spanning_tree"
-  ],
-  "state": "no_work",
-  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
-  "detail": "Sources agree on 1 of its 20 networks, and none of these takes work."
- },
- {
-  "entry": "rst_edge_freq_weighted",
-  "measures": [
-   "random_spanning_tree"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the resistance distance; the probability of an edge from it is the script's formula (no tree is drawn)"
- },
- {
-  "entry": "rst_pair_freq",
-  "measures": [
-   "random_spanning_tree"
-  ],
-  "state": "no_work",
-  "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
-  "detail": "Sources agree on 1 of its 20 networks, and none of these takes work."
- },
- {
-  "entry": "rst_pair_freq_weighted",
-  "measures": [
-   "random_spanning_tree"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the resistance distances; the two-edge determinant over four of them is the script's"
  },
  {
   "entry": "rw_valid",
@@ -1559,60 +1361,6 @@
   "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
  },
  {
-  "entry": "spatial_knn_c1",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
- },
- {
-  "entry": "spatial_knn_c2_p1",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
- },
- {
-  "entry": "spatial_knn_c2_p1_5",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
- },
- {
-  "entry": "spatial_knn_c3_manhattan",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
- },
- {
-  "entry": "spatial_knn_c4_p3",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
- },
- {
-  "entry": "spatial_knn_c5_chebyshev",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
- },
- {
   "entry": "spatial_knn_ll2_chord",
   "measures": [
    "proximity"
@@ -1632,51 +1380,6 @@
  },
  {
   "entry": "spatial_knn_ll3_surface",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
- },
- {
-  "entry": "spatial_knn_pl3",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
- },
- {
-  "entry": "spatial_within_ll2_chord",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the straight line between two points; the points from longitude, latitude and height are the script's"
- },
- {
-  "entry": "spatial_within_ll3_chord",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the straight line between two points; the points from longitude, latitude and height are the script's"
- },
- {
-  "entry": "spatial_within_ll3_surface",
-  "measures": [
-   "proximity"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
- },
- {
-  "entry": "spatial_within_ll3_surface_tie",
   "measures": [
    "proximity"
   ],
