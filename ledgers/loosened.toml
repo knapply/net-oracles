@@ -6246,14 +6246,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "The two reasons of the hierarchy for having no value are held to the network: that some node's tie values add up to 0, or that some node's constraint by each of its contacts is 0. Before, any negative weight made the words true."
-items = [
-  "fuzz/conditions.py: SAID: does 6bd9aa7d47ad -> be251bb8aa1d",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "What is worked out for a fixture directory is kept under the digest of its two files, and no more under its path, the format and the constant names of a directory are read where they are asked for, and the weights of a file are kept by its contents. A directory that does not change is judged as before; one written again under the same name is judged by what it holds."
 items = [
@@ -6266,7 +6258,6 @@ items = [
   "runner/references.py: read_reference(): does ba11ff39f23d -> b8a9ea1f8a45",
   "runner/verify.py: _weights: does da3c60430b70 -> gone",
   "scripts/agreement.py: constant_names(): does 2bfb96912ddb -> gone",
-  "scripts/agreement.py: judge_pairs(): does 7e7533de1972 -> 7fbb82f49812",
 ]
 
 [[loosened]]
@@ -6390,7 +6381,6 @@ lets_pass = "the same"
 why = "A sized row that agrees with a summary which does not hold every value has a class, a group and a cell state of its own (match_summary), named apart in the verdict and in rows.jsonl with the error of one value that can pass; it was a plain match before and passes or fails as it did."
 items = [
   "runner/verify.py: CELL_HELD: does 98404af113c5 -> 2e1ddb1bc4a6",
-  "runner/verify.py: _pick_sized(): does 1b904e0659ac -> 9cc80c3db410",
 ]
 
 [[loosened]]
@@ -6398,7 +6388,6 @@ from = "item"
 lets_pass = "the same"
 why = "These say more of a row that passed: what the runner's check of an object held it to, a bound among them, and how large an error of one value passes beside an estimate. The check of an object on a network of the run is shared by the renamed inputs and the networks made in the run, and answers as it did."
 items = [
-  "runner/verify.py: object_checks(): does af27725a7f6d -> 027b4ab24994",
   "runner/verify.py: run_relabel(): does 6ad8c8751a60 -> 65388d831655",
 ]
 
@@ -6423,7 +6412,6 @@ from = "item"
 lets_pass = "the same"
 why = "The process that plants the canaries hands the candidate's variables to its child and does not run with them itself, and knows one more plant for the randomized lane; the plants that stood there change the same bytes as before."
 items = [
-  "runner/adapters/fault_proxy.py: the file: does b6a42cf02a68 -> f2912f3aff82",
   "runner/candidate.py: Candidate.fault_tool(): does a5d83f643e06 -> 12591f124e1a",
 ]
 
@@ -6479,22 +6467,6 @@ lets_pass = "fewer"
 why = "The rule looks at the other side in part, for a leak below its own bound, so it does not stand in for a third side any more: one has to bear the pair out, and one that agrees with the blamed tool contradicts it."
 items = [
   "fuzz/causes.py: communicability_leaks(): does 0dc61f0b57c0 -> b051b5820f87",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Four conditions were added, each for lines that name what it asks. pair_sums_below_0: for signnet's index on two nodes, in place of a condition that also held where it answers. cliques_of_120_million_members: for the lists of maximal cliques that fill the memory limit, counted here without listing them. isolates_change_parity: for graph-tool's search for a mapping that cannot exist. strong_part_of_600_arcs: for the exact search for a feedback set, in place of a number of ties. Three are gone, which excused nauty's search and exact sums on a ring: these searches end now."
-items = [
-  "fuzz/conditions.py: CONDITIONS: does d81559884bfd -> 1e800b96e0e8",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "Betweenness is bounded by the nodes between the pairs, up to 1,000 nodes, so tools are held to it where nothing was said. Up to 200 nodes the values are the old ones."
-items = [
-  "harness/oracles/topography_definition_oracle.py: the file: does bd09f90728b9 -> 9a3a90fcdef7",
 ]
 
 [[loosened]]
@@ -6627,14 +6599,6 @@ lets_pass = "more"
 why = "Two summaries of which one side declares a constant where the other has no value are asked for everything they hold that such a constant decides, and not the drawn numbers alone; 38 pairs that no rule had judged are documented by it now. A pair of answers of different lengths, which no constant explains, is refused. An answer kept whole beside a summary of the same length leaves the pair open where it was said to differ, for nothing was compared; and a constant in only some places explains nothing any more, so that such a pair is open where it had passed."
 items = [
   "scripts/sized_agreement.py: as_the_forms_say(): does db36ddb497ab -> 104440c92b58",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "What was made to live with a fault is gone with the fault. The search for stable divisions keeps nothing between two questions, so nothing has to be forgotten before a network is judged; nauty's search ends on digraphs and on isolates, and exact sums end on a ring, so the three conditions that excused them there excuse nothing any more. The plane of a complex pair is one vector times any number, all that the method asks, and counts as the right answer as it did. A key that holds a Leiden sample by its rows alone no longer makes a pair known: without a third library the pair is open, listed and pinned."
-items = [
-  "fuzz/triage.py: judge_graph(): does d50d384bcb4c -> 38ed4f9820cf",
 ]
 
 [[loosened]]
@@ -6902,8 +6866,6 @@ lets_pass = "more"
 why = "small_world_sigma and rich_club_normalized are means over drawn networks, and a row of them on a small network is now held value by value to the room that the measured draws of two right answers leave (runner/drawn.py, runner/catalog/draw_spread.tsv) in place of one flat tolerance. That lets more pass where the flat tolerance failed right answers by chance (sigma of real_small_activsg200, the rich club at the highest k) and fewer where it was wide (the rich club at low k, sigma of karate); runner/tests/test_drawn.py holds which wrong methods fail and which pass. The pair of two tools is held by the same rule (scripts/agreement.py). harness/derived/layout_random.py: the two uniformity tests of the random layout are at the level 1e-6 each where 0.001 failed a right generator with one seed in 500. scripts/golden_audit.py main() has a new subcommand that lists files and judges no value. settle_rows() only passes the lines on to the wording of a row; it also holds a change of the base whose group waited for its reason, which is not written here: before, and still: A right realization of a fixed degree sequence passes without a pin on networks where the manifest keeps no reference: the runner's check reads the entry's own cases and no network, and it refuses a wrong one there as before. A rule of the runner that breaks on one answer fails that row and no longer ends the run. The row of 50 spanning trees names the entry with 20,000 draws, which refuses laws that pass there: words alone."
 items = [
   "harness/derived/layout_random.py: the file: does 8e0c1c3eedc8 -> 3316028cff10",
-  "runner/verify.py: row_raw(): does 43a07a5c0de1 -> 46f3abee6ef8",
-  "runner/verify.py: settle_rows(): does 577f4b8c83d0 -> 1937b13d51dd",
   "scripts/agreement.py: compare_values(): does 437558c49765 -> 3e2e9d25cdd7",
   "scripts/agreement.py: pair_tol(): does b52548828e4b -> 3afff6e34e57",
 ]
@@ -6958,10 +6920,6 @@ from = "item"
 lets_pass = "more"
 why = "A change statistic and a weighted closeness vitality are small differences of large sums, and what cancelling leaves of them in doubles is beyond a tolerance of the result: the method that the entry's own words state was refused. Each number has room beside its tolerance, worked out from the network and the sums (runner/cancels.py) and never more than 1e-6; a wrong decay, a wrong degree and an error of 1.1 times the room are refused as before (runner/tests/test_cancels.py)."
 items = [
-  "fuzz/compare.py: CONDITIONED: does 7b2174eab67a -> 1d01f78a3e64",
-  "fuzz/compare.py: conditioned_bound(): does faf3ffb351ed -> 3f24dbd0b0b8",
-  "harness/check_manifest.py: CONDITIONED: does 053bbe0860d4 -> e268d11e2162",
-  "harness/check_manifest.py: check(): does 5b1ddf0d4d08 -> 6e2b6e8427fa",
   "runner/judge.py: _same(): does cca52f917d60 -> 9e456f9f2730",
   "runner/judge.py: compare(): does 0bbf3f3512df -> f0e858f25f6c",
 ]
@@ -7145,7 +7103,7 @@ items = [
 from = "item"
 why = "The new calls of graph-tool give it an attribute, a weight by the place of an edge or doubled edges, which no printed value contains, and bring the vectors of hits to a positive sum and to the scale of the entry, which each block says in its call and the pages print."
 items = [
-  "harness/tool_arithmetic.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / key[i] = float(place + 1) / input / -, graphtool_core_oracle.py / return [float(v) for v in x / (x.max() if e... (d643a9a18b), graphtool_core_oracle.py / x = -x if x.sum() < 0 else x / scale / hits... (88f4b9e8bc)",
+  "harness/tool_arithmetic.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / g = build(fx, edges=[(end - a, end - b, 1.0... (dda8d1aa07), graphtool_core_oracle.py / key[i] = float(place + 1) / input / -, graphtool_core_oracle.py / return [end - int(v) for v in gt.topologica... (027cd53859), graphtool_core_oracle.py / return [float(v) for v in x / (x.max() if e... (d643a9a18b), graphtool_core_oracle.py / x = -x if x.sum() < 0 else x / scale / hits... (88f4b9e8bc)",
   "harness/tool_arithmetic.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / found = [c for pairs, most in ((once, longe... (0c7eeffff0)",
 ]
 
@@ -7202,14 +7160,6 @@ from = "item"
 why = "The test has another name and asks more: the entry leaves the room that the source promises, on both sides, and the exact measure has an entry of its own at full precision (cx_cfb). Before, it asked that the exact side refuse every estimate."
 items = [
   "tests of runner/tests: - SamplingCatalog.test_a_promised_error_is_the_side_s_tolerance_and_beside_an_exact_side",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The definition says for a new entry, st_fill_valid, what a right answer is ([1, 1]), and triads are counted with less work. Old and new gave the same digits on the fixtures and on random networks with loops, parallel ties and weights of 0 and below; no value of an entry that was there before changed. For an odd k the search for a k-factor is skipped where a connected part has an odd number of nodes, since the degrees of a part add up to twice its ties: the 40 stored rows of st_kfactor are as they were, and real_small_bea_use71 has its answer in under a second."
-items = [
-  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> 028962d502e7",
 ]
 
 [[loosened]]
@@ -7321,14 +7271,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = ""
-why = "(before: build() also hands a row of a mean over drawn networks its measured lines, by which row_raw holds it (the group of row_raw says what that lets pass). Before, and still: A candidate may declare a reading once for a measure, and one against a source that itself departs is held to the established value too, where before each row had to be named and such a row failed: more rows leave the failed ones. What such a row is worth is as it was: a reading that no source documents never passes, one that is documented explains a tenth of the rows at most, and any other value on the row is still wrong.)"
-items = [
-  "runner/verify.py: build(): does 68ed92330b52 -> 078bf6298105",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = ""
 why = "(before: graph-tool answers more entries here (hits, spanning forests, orders and generations of an acyclic network, biconnected components, percolation centrality and others). The calls of the entries it already answered are as they were, so none of their values is held to less.)"
 items = [
   "harness/oracles/graphtool_core_oracle.py: the file: does 85d176d5a420 -> b7a3e42e5e96",
@@ -7343,107 +7285,11 @@ items = [
 ]
 
 [[loosened]]
-from = "commit"
-why = "The nine entries have their values: pins lowered, and three fixed questions listed as such."
-commits = ["75353f9ee"]
-items = [
-  "agreement/corroboration_pin.toml: constant_entries: 102 -> 103",
-]
-
-[[loosened]]
-from = "commit"
-why = "Each seed sample of Leiden is searched for by itself, with no memory between calls; causes that do not settle the other side need a third; seed laws of joined groups only."
-commits = ["d0f74400a"]
-items = [
-  "tests of fuzz/tests: - SeedOfThe28th.test_the_judge_forgets_before_each_network",
-]
-
-[[loosened]]
-from = "beside"
-items = [
-  "agreement/lineage.toml: [[arcs_read]]: + given_to=networkx information_centrality_weighted, lineage=networkx cut_measures, lineage=networkx cut_measures_overlap, lineage=networkx cut_measures_weighted, lineage=networkx gm_fiedler_value, lineage=networkx gm_fiedler_value_normalized_weighted and 10 more (33ab1e7943)",
-  "agreement/lineage.toml: [[reviewed]]: + area=core imports=[\"scipy\", \"scipy.sparse.csgraph.dijkstra\", \"scipy.sparse.csr_matrix\"], area=rem imports=[\"numpy.linalg.inv\", \"numpy.linalg.solve\", \"scipy\", \"... (15813aeeec), area=roles imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh\", \"num... (73f5da8ba7), area=topography imports=[\"numpy.linalg.eig\", \"numpy.linalg.eigh\", \"num... (34a501d136)",
-  "agreement/lineage.toml: [[unsettled]]: + area=roles on=directed bridging_centrality, area=roles on=directed bridging_coefficient",
-  "agreement/no_second_source.toml: [[entry]]: + entry=conn_st_edge_cut kind=one_of_many, entry=flow_gomory_hu_tree kind=one_of_many",
-  "answers/families/no_ties_trivial.toml: cyc_girth on empty: the answer: [-2] -> [\"inf\"]",
-  "answers/families/no_ties_trivial.toml: cyc_girth on pair: the answer: [-2] -> [\"inf\"]",
-  "conn_st_edge_cut/networkx: differs_when: + directed, undirected",
-  "conn_st_edge_cut/pyigraph: differs_when: + directed, undirected",
-  "flow_gomory_hu_tree/networkx: differs_when: + undirected",
-  "flow_gomory_hu_tree/pyigraph: differs_when: + undirected",
-  "fuzz/known/loose.tsv: rows of eigenvector: + eigenvector / igraph / O15 / tool:percent_one",
-  "fuzz/known/open_pairs.tsv: rows of betweenness: + betweenness / bct / * / untested / 370",
-  "fuzz/known/open_pairs.tsv: rows of betweenness_normalized: + betweenness_normalized / networkx / * / untested / 370",
-  "fuzz/known/open_pairs.tsv: rows of betweenness_weighted: + betweenness_weighted / bct / * / untested / 201, betweenness_weighted / bctpy / * / untested / 201",
-  "fuzz/known/open_pairs.tsv: rows of bonacich_weighted: + bonacich_weighted / definition / igraph / unjudged / 701",
-  "fuzz/known/open_pairs.tsv: rows of bonacich_weighted_negative: + bonacich_weighted_negative / definition / igraph / unjudged / 701",
-  "fuzz/known/open_pairs.tsv: rows of bonacich_weighted_rescale: + bonacich_weighted_rescale / definition / igraph / unjudged / 701",
-  "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 10",
-  "fuzz/known/open_pairs.tsv: rows of leiden_cpm_quality: + leiden_cpm_quality / igraph / leidenalg / unjudged / 0, leiden_cpm_quality / leidenalg / igraph / unjudged / 0",
-  "fuzz/known/open_pairs.tsv: rows of leiden_seeds: + leiden_seeds / leidenalg / * / unjudged / 0, leiden_seeds / networkit / * / unjudged / 0, leiden_seeds / pyigraph / * / unjudged / 0",
-  "fuzz/known/open_pairs.tsv: rows of leiden_seeds_cpm: + leiden_seeds_cpm / leidenalg / * / unjudged / 0, leiden_seeds_cpm / pyigraph / * / unjudged / 0",
-  "fuzz/known/silent.tsv: rows of signnet: + signnet / pn_centrality / two_nodes,pair_sums_below_0 / 0",
-  "fuzz/known/stops.tsv: rows of centrality_extra_definition_oracle.py: + centrality_extra_definition_oracle.py / ^declined: a cycle of length 0... (661c4090f5), centrality_extra_definition_oracle.py / ^declined: more shortest paths... (ec1e7451e5), centrality_extra_definition_oracle.py / ^declined: more shortest paths... (f32ffdc9bf)",
-  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / ^declined: more than 6000000000 ste... (30231ad002), communities_definition_oracle.py / time limit: walktrap_cut2; from 16100 ties / / 0",
-  "fuzz/known/stops.tsv: rows of core_definition_oracle.py: + core_definition_oracle.py / ^declined: more shortest paths over length... (4108fc9831), core_definition_oracle.py / ^declined: more than 200000000 ties at the... (89741e6588), core_definition_oracle.py / ^declined: more than 25000000 nodes betwee... (f20f1d661d)",
-  "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (db9a82bd0b)",
-  "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (0bb9e633d9)",
-  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / time limit: vf2pp_iso_labels / isolates_change_parity / 0",
-  "fuzz/known/stops.tsv: rows of graphtool_search_oracle.py: + graphtool_search_oracle.py / time limit: motif_census_4_directed; from 23800 ties / / 0",
-  "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / ^refused: MemoryError(: std::bad_alloc)?$; of cl... (52e25d9659)",
-  "fuzz/known/stops.tsv: rows of nx_order_definition_oracle.py: + nx_order_definition_oracle.py / ^declined: more shortest paths over le... (5a08d92b8e)",
-  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; of rem_inertia_type1,rem_transiti... (89d37fb2ba)",
-  "fuzz/known/stops.tsv: rows of r_signed.R: + r_signed.R / ^refused: Lapack routine dgesv: system is exactly singula... (8d3812b02c)",
-  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: (memory exhausted$|.*Out of memory); of max_... (b541df8c72)",
-  "fuzz/known/stops.tsv: rows of readings_definition_oracle.py: + readings_definition_oracle.py / ^declined: more than 25000000 nodes be... (d688841d6d)",
-  "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: -; from 8700 ties / / 0",
-  "fuzz/known/stops.tsv: rows of resilience_definition_oracle.py: + resilience_definition_oracle.py / ^declined: more shortest paths over ... (93eed420be)",
-  "fuzz/known/stops.tsv: rows of roles_definition_oracle.py: + roles_definition_oracle.py / ^declined: a negative weight: a node's co... (7c31a54927), roles_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, roles_definition_oracle.py / ^declined: more than 25000000 arcs on the... (3386a51281)",
-  "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, topography_definition_oracle.py / ^declined: more than 25000000 nodes ... (d37572ba53)",
-  "gb_broadcast_time/networkx: undefined_when: + null_graph",
-  "harness/constant_references.tsv: rows: + implicit_complete_bipartite_dir, implicit_de_bruijn, implicit_kautz, st_fill_valid",
-  "harness/golden_missing.tsv: rows of graphtool: + graphtool / empty / cyc_girth, graphtool / pair / cyc_girth, graphtool / path10 / cyc_girth, graphtool / real_small_glottolog_chibchan / cyc_girth, graphtool / real_small_go_slim / cyc_girth, graphtool / single_node / cyc_girth and 1 more (10c0cb5d97)",
-  "harness/inseparable.toml: [[equal]]: + blockmodel_least_generalized_k3, blockmodel_least_regular, blockmodel_least_structural, blockmodel_least_structural_k3, blockmodel_search_generalized_k3, blockmodel_search_regular and 2 more (fb2e112179)",
-  "harness/one_source.tsv: rows of cut_measures: + cut_measures / single",
-  "harness/one_source.tsv: rows of cut_measures_overlap: + cut_measures_overlap / single",
-  "harness/one_source.tsv: rows of cut_measures_weighted: + cut_measures_weighted / single",
-  "harness/one_source.tsv: rows of gm_fiedler_value: + gm_fiedler_value / single",
-  "harness/one_source.tsv: rows of gm_fiedler_value_normalized_weighted: + gm_fiedler_value_normalized_weighted / single",
-  "harness/one_source.tsv: rows of node_redundancy: + node_redundancy / single",
-  "harness/one_source.tsv: rows of projection_count: + projection_count / single",
-  "harness/one_source.tsv: rows of projection_jaccard: + projection_jaccard / single",
-  "harness/one_source.tsv: rows of projection_min: + projection_min / single",
-  "harness/one_source.tsv: rows of projection_newman: + projection_newman / single",
-  "harness/one_source.tsv: rows of st_regular: + st_regular / single",
-  "harness/tool_arithmetic.tsv: rows of communities_pyigraph_oracle.py: + communities_pyigraph_oracle.py / asked.append(before + (d - before) / 2) / input / -",
-  "harness/tool_arithmetic.tsv: rows of graphtool_centrality_oracle.py: + graphtool_centrality_oracle.py / states = g.new_vp(\"double\", vals=[(37... (bbf8874917)",
-  "harness/tool_arithmetic.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / 1 - area / (n * total) if total else ma... (6a62ef36b0), graphtool_everyday_oracle.py / area += c * (2 * below + c * d) / formula / -, graphtool_everyday_oracle.py / below += c * d / formula / -, graphtool_everyday_oracle.py / count = gt.distance_histogram(g, bins=n... (22b38853d0), graphtool_everyday_oracle.py / count = gt.vertex_hist(g, \"total\" if mo... (789a500dd2), graphtool_everyday_oracle.py / if method == \"nmi\" and math.isnan(value): / input / - and 8 more (c5871b8913)",
-  "harness/tool_arithmetic.tsv: rows of nauty_reduce.py: + nauty_reduce.py / join(v, len(near) - 1) / input / -, nauty_reduce.py / order *= len(moved) / formula / -, nauty_reduce.py / order *= more / formula / -, nauty_reduce.py / order *= size ** len(copies) * math.factorial(len(copies)) / formula / -",
-  "harness/trivial_references.tsv: rows of construct_empty: + construct_empty / nodes / right",
-  "harness/zero_division.tsv: rows of number: + number / paths_simple_cutoff4 / without repeated nodes",
-  "harness/zero_division.tsv: rows of skipped: + skipped / along_exact._along / Fraction(y, whole), skipped / centrality_extra.load / flow[w] / len(preds[w]), skipped / partitions_exact.voronoi / Fraction(universe[limit]) / one",
-  "infomap_quality/igraph: undefined_on: + cut_node_multi, multi_loops_und, twomode_split",
-  "infomap_quality/igraph: undefined_when: + multi_edges",
-  "known key cx_bc_sampled_weighted/pyigraph/O46 (2): + known",
-  "known key eigenvector/igraph/O15 (3): + known",
-  "lr_qap_p: tolerance abs: 0.1 -> 0.112",
-  "lr_qap_p_netlogit: tolerance abs: 0.1 -> 0.112",
-  "lr_qap_y_p: tolerance abs: 0.1 -> 0.112",
-  "lr_qap_y_p_netlogit: tolerance abs: 0.1 -> 0.112",
-  "nxo_prominent_group_options/networkx: differs_when: + directed, undirected",
-  "nxo_prominent_group_options/networkx: undefined_on: + real_weights_dir, real_weights_und",
-  "rich_club_normalized/pyigraph: undefined_when: + loops",
-  "runner/catalog/outside_domain.tsv: rows of rst_valid_weighted: + rst_valid_weighted / graphtool / real_small_senate_month",
-  "small_world_sigma: tolerance rel: 0 -> 1e-09",
-]
-
-[[loosened]]
 from = "item"
 lets_pass = "more"
 why = "The result of a search for a best grouping (Leiden, spinglass) was held to the one value a tool's run ended at, on both sides, and a right program that ends elsewhere was refused: a program written from the statement alone reaches a lower energy than igraph's annealing on real_small_senate_month, and other ends of the Leiden method on karate, les_miserables and multi_loops_und. No run of a tool is the answer of the method. Such a row is now held from the worse side only, by the loosest bound of 200 runs of each tool and of a program written from the statement (runner/catalog/search_spread.tsv), and on the better side by what any grouping can have (other_side). What it gives up is the refusal of a wrong method that happens to end inside the spread; the plants of one group, every node alone and a quality with the loops counted wrongly still fail (runner/selftest_alarms.py DG*)."
 items = [
   "runner/spread.py: holds(): does 74dbd7b009ac -> 376803458e92",
-  "runner/verify.py: build(): does 896bb9226100 -> c855af85e6eb",
   "runner/verify.py: raw_outcome(): does d4350d6dc066 -> 39513c575398",
 ]
 
@@ -7462,12 +7308,8 @@ why = "Inside a one-sided bound a search's result is still held to what a groupi
 items = [
   "fuzz/triage.py: pair_outcome(): does 6c7dcd34f09f -> dc5c1cf92e46",
   "fuzz/triage.py: prover(): does c4337e03fc61 -> 32e900de64dd",
-  "runner/verify.py: object_checks(): does 027b4ab24994 -> be3942cde273",
-  "runner/verify.py: row_raw(): does 43a07a5c0de1 -> afcd8992bb06",
   "runner/verify.py: settle(): does 248be6dffb59 -> 665ec02eab80",
-  "runner/verify.py: settle_rows(): does 7c3a4375aef3 -> 4bfc1389da91",
   "runner/words.py: the lines outside every function: does c808c125b34a -> 86be6178649d",
-  "scripts/agreement.py: judge_pairs(): does 7fbb82f49812 -> c8f07df2415d",
   "scripts/agreement.py: prover(): does 89e1207b870c -> 812aafb30b65",
 ]
 
@@ -7498,110 +7340,6 @@ items = [
   "runner/catalog/search_spread.tsv: rows of nx_louvain_seeded_valid: + nx_louvain_seeded_valid / definition / complete6 / 200 / 0.16666666666... (4266ddcbea), nx_louvain_seeded_valid / definition / cut_node_multi / 200 / 0.429687... (9f6a466e21), nx_louvain_seeded_valid / definition / davis_twomode / 200 / 0.3754576... (d6875e6970), nx_louvain_seeded_valid / definition / florentine / 200 / 0.4825 / 0.48125 / 0.475, nx_louvain_seeded_valid / definition / gnp_und_dense / 200 / 0.1211015... (5ef83e81e4), nx_louvain_seeded_valid / definition / gnp_und_sparse / 200 / 0.587561... (07e066167f) and 56 more (a09192b91b)",
   "runner/catalog/search_spread.tsv: rows of spinglass_energy: + spinglass_energy / definition / complete6 / 200 / -2.5 / -2.5 / -2.5, spinglass_energy / definition / cut_node_multi / 200 / -3.4375 / -3.4375 / -3.4375, spinglass_energy / definition / davis_twomode / 200 / -33.415730337078... (e821eb858f), spinglass_energy / definition / florentine / 200 / -9.65 / -9.65 / -8.7, spinglass_energy / definition / gnp_und_dense / 200 / -32.505597014925... (82d13f97aa), spinglass_energy / definition / karate / 200 / -36.62820512820513 / -3... (af6869bd6c) and 32 more (403ff91781)",
   "runner/catalog/search_spread.tsv: rows of spinglass_energy_simple: + spinglass_energy_simple / definition / complete6 / 200 / -7.5 / -7.5 / -7.5, spinglass_energy_simple / definition / cut_node_multi / 200 / -4.4 / -4.4 / -4.0, spinglass_energy_simple / definition / davis_twomode / 200 / -52.63407... (418220ead8), spinglass_energy_simple / definition / florentine / 200 / -12.28571428... (c2f675f604), spinglass_energy_simple / definition / gnp_und_dense / 200 / -134.0 / -134.0 / -134.0, spinglass_energy_simple / definition / karate / 200 / -49.262032085561... (dc313550e1) and 32 more (48a677ea16)",
-]
-
-[[loosened]]
-from = "beside"
-items = [
-  "core_periphery_minres_vs_cpnet/cpnet: undefined_on: + star8",
-  "leiden_cpm/leidenalg: compare: none -> ge",
-  "leiden_cpm/pyigraph: compare: none -> ge",
-  "leiden_modularity/leidenalg: compare: none -> ge",
-  "leiden_modularity/networkit: compare: none -> ge",
-  "leiden_modularity/pyigraph: compare: none -> ge",
-  "leiden_modularity_weighted/leidenalg: compare: none -> ge",
-  "leiden_modularity_weighted/networkit: compare: none -> ge",
-  "leiden_modularity_weighted/pyigraph: compare: none -> ge",
-  "louvain_modularity_resolution/definition: only_on: - cut_node_multi, gnp_und_dense, real_small_senate_month, twomode_random",
-  "louvain_modularity_resolution/networkx: only_on: - cut_node_multi, gnp_und_dense, real_small_senate_month, twomode_random",
-  "spinglass_energy/pyigraph: compare: none -> le",
-  "spinglass_energy_simple/pyigraph: compare: none -> le",
-]
-
-[[corrected]]
-item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
-said = "the same"
-lets_pass = "more"
-why = "The body was as before, but the mark lets the rule stand in for a third side (fuzz/triage.py blame): graph-tool beside NetworkX beyond 200 nodes was open, or contradicted by a side that agrees with graph-tool, and is borne out since."
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The scripts write new entries and leave the values of the old ones as they were. python-igraph's own generators answer three entries of the implicit graphs; NetworkX answers gb_d_separated_sets and hands over the edges it adds for st_fill_valid, which the runner tests; the definition says why st_fill_valid is [1, 1]."
-items = [
-  "harness/oracles/pyigraph_oracle.py: the file: does 39f3f6965879 -> 09602f2c478f",
-]
-
-[[loosened]]
-from = "item"
-why = "The new entry asks the question of gb_d_separated on every network with its edges pointed from the lower to the higher node, so both sides answer the measure gb_d_separated and it gets no measure of its own."
-items = [
-  "agreement/map.toml: [[map]]: + entry=gb_d_separated_sets measure=gb_d_separated tool=networkx",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "A sample of spanning trees is held to the law it is drawn from, edge by edge and, on a small network, tree by tree (runner/tree_law.py); the count of closed triples to the chance of one draw, where any count up to 200 had passed; and a wrong realization of a degree sequence fails beside an undefined reference. An honest sample is refused with a stated chance of 1e-4 in a whole run."
-items = [
-  "runner/objects.py: _spanning_trees(): does 9660bc3adacf -> 44415e824a45",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "A sized row that agrees with a summary which does not hold every value has a class, a group and a cell state of its own (match_summary), named apart in the verdict and in rows.jsonl with the error of one value that can pass; it was a plain match before and passes or fails as it did."
-items = [
-  "runner/verify.py: Built.__init__(): does 97cac65814f3 -> 07f24d578dc1",
-  "runner/verify.py: not_established(): does 8f9b5f8fefad -> c57751272f8f",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "These say more of a row that passed: what the runner's check of an object held it to, a bound among them, and how large an error of one value passes beside an estimate. The check of an object on a network of the run is shared by the renamed inputs and the networks made in the run, and answers as it did."
-items = [
-  "runner/verify.py: estimate_says(): does 355514c27af3 -> 980f656eb781",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A plant for which no row of the method can stand (a method that reports no quality has none to falsify) is told as not planted and fails nothing; in a whole run one that a passing row could have carried is still a hole that fails it. The rest is the reason in the last line, the count of plants apart from the rows, and --jobs."
-items = [
-  "runner/randomized.py: main(): does 78e9f2c01d56 -> 1b360f5b3b84",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = ""
-why = "(before: A right realization of a fixed degree sequence passes without a pin on networks where the manifest keeps no reference: the runner's check reads the entry's own cases and no network, and it refuses a wrong one there as before. A rule of the runner that breaks on one answer fails that row and no longer ends the run. The row of 50 spanning trees names the entry with 20,000 draws, which refuses laws that pass there: words alone.)"
-items = [
-  "runner/verify.py: settle_rows(): does 577f4b8c83d0 -> 7c3a4375aef3",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = ""
-why = "(before: A run asks the candidate on networks that it draws itself and that stand in no file, held to definitions computed after the answer, so a library that finds a renamed network again and looks its answers up fails; and a run with an object row plants a changed object that has to be refused. Those networks are written out once the candidate has answered, and no option gives their seed.)"
-items = [
-  "runner/verify.py: run_verify(): does 8fc94e74383d -> 46c839536f37",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = ""
-why = "(before: A sized row that agrees with a summary which does not hold every value has a class, a group and a cell state of its own (match_summary), named apart in the verdict and in rows.jsonl with the error of one value that can pass; it was a plain match before and passes or fails as it did. The help of the option for the seed says what it does not set, and the words of the reach that several errors made to cancel pass.)"
-items = [
-  "runner/verify.py: main(): does c0a3bd333f51 -> d12461e3e9b5",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A network without a cycle has no shortest one, and the least of no lengths is an infinity: -2, which stood for it, was a number of ours that no tool states. An answer of infinity passes where it was refused and -2 is refused where it passed; every girth of a network with a cycle is the number it was."
-items = [
-  "harness/oracles/graphtool_more_oracle.py: the file: does 650edaf1f0c0 -> 1f2d1f3931ca",
 ]
 
 [[loosened]]
@@ -7640,25 +7378,9 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "No line of build() is changed by the work on the forms of lists; its record changes with what it reads. What was said of it before holds: a candidate may declare a reading once for a measure, and one against a source that itself departs is held to the established value too; a reading that no source documents never passes, one that is documented explains a tenth of the rows at most, and any other value on the row is still wrong."
-items = [
-  "runner/verify.py: build(): does 68ed92330b52 -> 23a642be7ebd",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
 why = "The canary of a sized row leaves out the rows compared as lists in any order, which are edges and cycles now as well as sets: a changed number there is no fault of one value. What was said before holds: a sized row that agrees with a summary which does not hold every value has a class of its own and passes or fails as it did."
 items = [
   "runner/verify.py: _pick_sized(): does 1b904e0659ac -> c607379e5fe5",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The definition says four results for a junction tree where it said three: the fourth, that the cliques add no tie that can be left out, holds for the right answer on every network, as every network has a minimal triangulation and a chordal one is its own. An answer of one clique of all nodes met the three and does not meet the four."
-items = [
-  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> 723f27191614",
 ]
 
 [[loosened]]
@@ -7688,70 +7410,11 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "Eight rules were added. Kemeny's constant and Bonacich's power with weights (four entries) are worked out a second time from the network, where nothing judged the definition; they agree with the committed values and with those of a night, 208 networks for Bonacich's. The likelihood filter adds the tail of the binomial up until its terms are below 1e-20 of the sum, so that dense networks are judged too, and the greedy division is followed on up to 6 million nodes times ties in place of 4 million. What they decide passed unjudged before."
-items = [
-  "runner/proven.py: PROVEN: does 3a1e4c6d42c3 -> 8fb3864d9a77",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The scripts write new entries and leave the values of the old ones as they were. python-igraph's own generators answer three entries of the implicit graphs; NetworkX answers gb_d_separated_sets and hands over the edges it adds for st_fill_valid, which the runner tests; the definition says why st_fill_valid is [1, 1]."
-items = [
-  "harness/oracles/traversal_b_networkx_oracle.py: the file: does dd9f2f0cb5e4 -> 5d61f7c1b63d",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "gb_d_separated is worked out from the moral graph of the ancestors, as gb_d_separated_sets is. Its value is the same on every directed network of the corpus, and the new function is held to every path between the nodes on small and random networks (scripts/tests/test_definition_rules.py, Separation)."
-items = [
-  "harness/oracles/traversal_b_definition_oracle.py: the file: does 4493fb008198 -> 2cdf79e21a4a",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "Only the words of a refusal changed: lengths below 0 are named beside those of 0, for which alone the message spoke."
-items = [
-  "harness/oracles/nx_order_definition_oracle.py: the file: does 1a988dc77883 -> 5384c7c5fd6d",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "the same"
-why = "The definition says for a new entry, st_fill_valid, what a right answer is ([1, 1]), and triads are counted with less work. Old and new gave the same digits on the fixtures and on random networks with loops, parallel ties and weights of 0 and below; no value of an entry that was there before changed."
-items = [
-  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> 2ce8f2406e72",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A candidate may declare a reading once for a measure, and one against a source that itself departs is held to the established value too, where before each row had to be named and such a row failed: more rows leave the failed ones. What such a row is worth is as it was: a reading that no source documents never passes, one that is documented explains a tenth of the rows at most, and any other value on the row is still wrong."
-items = [
-  "runner/verify.py: build(): does 68ed92330b52 -> 896bb9226100",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "more"
 why = "igraph's wrong eigenvector on a digraph (finding F470, key O15) is also known where the values below 0 of the vector of another eigenvalue were set to 0, as on 65 nodes of seed 20261230400: every element is then worked out from that eigenvector, and a value moved by 1e-4 is refused. The count of the steps of a near-vector can leave out those larger than the vector itself, which the new cause of key C64 asks for; the old callers count as before."
 items = [
   "fuzz/causes.py: _backward_error(): does f1987c0cf6ee -> 6d023745cbaa",
   "fuzz/causes.py: _missed_leading(): does bbcff88e715d -> 03df0f4ff82b",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Reciprocity as a correlation gets a bound of its own kind, pair_correlation: the rounding of the sums over the ordered pairs, derived in fuzz.md and held to sna 2.7.2 on 350 random digraphs, where sna is 6e-14 from the exact fraction on 204 nodes and the flat tolerance is 1e-12 relative. Only the entry that names the kind has it, and a value 1.05 bounds away is refused."
-items = [
-  "fuzz/compare.py: CONDITIONED: does 7b2174eab67a -> 3b3aae8e43df",
-  "fuzz/compare.py: conditioned_bound(): does faf3ffb351ed -> 14399cbaae3b",
-  "harness/check_manifest.py: CONDITIONED: does 053bbe0860d4 -> 81ad78adff6f",
-  "harness/check_manifest.py: check(): does 5b1ddf0d4d08 -> 41b5614f356c",
 ]
 
 [[loosened]]
@@ -7819,6 +7482,73 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = ""
+items = [
+  "runner/verify.py: build(): does 68ed92330b52 -> 03c51cca1ff2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: A change statistic and a weighted closeness vitality are small differences of large sums, and what cancelling leaves of them in doubles is beyond a tolerance of the result: the method that the entry's own words state was refused. Each number has room beside its tolerance, worked out from the network and the sums (runner/cancels.py) and never more than 1e-6; a wrong decay, a wrong degree and an error of 1.1 times the room are refused as before (runner/tests/test_cancels.py).)"
+items = [
+  "fuzz/compare.py: CONDITIONED: does 7b2174eab67a -> 82c937d63a9b",
+  "fuzz/compare.py: conditioned_bound(): does faf3ffb351ed -> e23c8ed3a66b",
+  "harness/check_manifest.py: CONDITIONED: does 053bbe0860d4 -> 9bbeb0dc45ff",
+  "harness/check_manifest.py: check(): does 5b1ddf0d4d08 -> f182f95e354e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: The definition says for a new entry, st_fill_valid, what a right answer is ([1, 1]), and triads are counted with less work. Old and new gave the same digits on the fixtures and on random networks with loops, parallel ties and weights of 0 and below; no value of an entry that was there before changed. For an odd k the search for a k-factor is skipped where a connected part has an odd number of nodes, since the degrees of a part add up to twice its ties: the 40 stored rows of st_kfactor are as they were, and real_small_bea_use71 has its answer in under a second.)"
+items = [
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> b21f35f4a0fe",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: These say more of a row that passed: what the runner's check of an object held it to, a bound among them, and how large an error of one value passes beside an estimate. The check of an object on a network of the run is shared by the renamed inputs and the networks made in the run, and answers as it did.)"
+items = [
+  "runner/verify.py: object_checks(): does af27725a7f6d -> be3942cde273",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: What is worked out for a fixture directory is kept under the digest of its two files, and no more under its path, the format and the constant names of a directory are read where they are asked for, and the weights of a file are kept by its contents. A directory that does not change is judged as before; one written again under the same name is judged by what it holds.)"
+items = [
+  "scripts/agreement.py: judge_pairs(): does 7e7533de1972 -> c8f07df2415d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: small_world_sigma and rich_club_normalized are means over drawn networks, and a row of them on a small network is now held value by value to the room that the measured draws of two right answers leave (runner/drawn.py, runner/catalog/draw_spread.tsv) in place of one flat tolerance. That lets more pass where the flat tolerance failed right answers by chance (sigma of real_small_activsg200, the rich club at the highest k) and fewer where it was wide (the rich club at low k, sigma of karate); runner/tests/test_drawn.py holds which wrong methods fail and which pass. The pair of two tools is held by the same rule (scripts/agreement.py). harness/derived/layout_random.py: the two uniformity tests of the random layout are at the level 1e-6 each where 0.001 failed a right generator with one seed in 500. scripts/golden_audit.py main() has a new subcommand that lists files and judges no value. settle_rows() only passes the lines on to the wording of a row; it also holds a change of the base whose group waited for its reason, which is not written here: before, and still: A right realization of a fixed degree sequence passes without a pin on networks where the manifest keeps no reference: the runner's check reads the entry's own cases and no network, and it refuses a wrong one there as before. A rule of the runner that breaks on one answer fails that row and no longer ends the run. The row of 50 spanning trees names the entry with 20,000 draws, which refuses laws that pass there: words alone.)"
+items = [
+  "runner/verify.py: row_raw(): does 43a07a5c0de1 -> 5aa1115d0bc6",
+  "runner/verify.py: settle_rows(): does 577f4b8c83d0 -> 8b0452391f14",
+]
+
+[[loosened]]
+from = "commit"
+why = "The nine entries have their values: pins lowered, and three fixed questions listed as such."
+commits = ["75353f9ee"]
+items = [
+  "agreement/corroboration_pin.toml: constant_entries: 102 -> 103",
+]
+
+[[loosened]]
+from = "commit"
+why = "The register of computing lines follows the exact test of separation and graph-tool's order from the largest number."
+commits = ["c02630aa7"]
+items = [
+  "harness/tool_arithmetic.tsv: rows of r_inference.R: + r_inference.R / coef <- c(g[2, 2] * b[1] - g[1, 2] * b[2], g[1, 1] * b... (1b09dc194b), r_inference.R / det <- g[1, 1] * g[2, 2] - g[1, 2] * g[2, 1] / input / -, r_inference.R / if (6 * max(abs(s))^3 >= 2^53) stop(\"the cross product... (304b10ae9b), r_inference.R / if (k == 0) res else res / k / input / -, r_inference.R / if (max(abs(res)) >= 2^53) stop(\"the whole residuals d... (69de793c1c), r_inference.R / res <- as.vector(det * col - others %*% coef) / input / - and 2 more (bf1008fb13)",
+]
+
+[[loosened]]
 from = "commit"
 why = "Reciprocity as a correlation has the bound of its sums over the ordered pairs, derived and held to sna on random digraphs."
 commits = ["0daec16d4"]
@@ -7827,14 +7557,113 @@ items = [
 ]
 
 [[loosened]]
+from = "commit"
+why = "Each seed sample of Leiden is searched for by itself, with no memory between calls; causes that do not settle the other side need a third; seed laws of joined groups only."
+commits = ["d0f74400a"]
+items = [
+  "tests of fuzz/tests: - SeedOfThe28th.test_the_judge_forgets_before_each_network",
+]
+
+[[loosened]]
 from = "beside"
 items = [
+  "agreement/lineage.toml: [[arcs_read]]: + given_to=networkx information_centrality_weighted, lineage=networkx cut_measures, lineage=networkx cut_measures_overlap, lineage=networkx cut_measures_weighted, lineage=networkx gm_fiedler_value, lineage=networkx gm_fiedler_value_normalized_weighted and 10 more (33ab1e7943)",
+  "agreement/lineage.toml: [[reviewed]]: + area=core imports=[\"scipy\", \"scipy.sparse.csgraph.dijkstra\", \"scipy.sparse.csr_matrix\"], area=rem imports=[\"numpy.linalg.inv\", \"numpy.linalg.solve\", \"scipy\", \"... (15813aeeec), area=roles imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh\", \"num... (73f5da8ba7), area=topography imports=[\"numpy.linalg.eig\", \"numpy.linalg.eigh\", \"num... (34a501d136)",
+  "agreement/lineage.toml: [[unsettled]]: + area=roles on=directed bridging_centrality, area=roles on=directed bridging_coefficient",
+  "agreement/no_second_source.toml: [[entry]]: + entry=conn_st_edge_cut kind=one_of_many, entry=flow_gomory_hu_tree kind=one_of_many",
+  "answers/families/no_ties_trivial.toml: cyc_girth on empty: the answer: [-2] -> [\"inf\"]",
+  "answers/families/no_ties_trivial.toml: cyc_girth on pair: the answer: [-2] -> [\"inf\"]",
+  "conn_st_edge_cut/networkx: differs_when: + directed, undirected",
+  "conn_st_edge_cut/pyigraph: differs_when: + directed, undirected",
+  "core_periphery_minres_vs_cpnet/cpnet: undefined_on: + star8",
+  "flow_gomory_hu_tree/networkx: differs_when: + undirected",
+  "flow_gomory_hu_tree/pyigraph: differs_when: + undirected",
+  "fuzz/known/loose.tsv: rows of eigenvector: + eigenvector / igraph / O15 / tool:percent_one",
+  "fuzz/known/open_pairs.tsv: rows of betweenness: + betweenness / bct / * / untested / 370",
+  "fuzz/known/open_pairs.tsv: rows of betweenness_normalized: + betweenness_normalized / networkx / * / untested / 370",
+  "fuzz/known/open_pairs.tsv: rows of betweenness_weighted: + betweenness_weighted / bct / * / untested / 201, betweenness_weighted / bctpy / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of bonacich_weighted: + bonacich_weighted / definition / igraph / unjudged / 701",
+  "fuzz/known/open_pairs.tsv: rows of bonacich_weighted_negative: + bonacich_weighted_negative / definition / igraph / unjudged / 701",
+  "fuzz/known/open_pairs.tsv: rows of bonacich_weighted_rescale: + bonacich_weighted_rescale / definition / igraph / unjudged / 701",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 10",
+  "fuzz/known/open_pairs.tsv: rows of leiden_cpm_quality: + leiden_cpm_quality / igraph / leidenalg / unjudged / 0, leiden_cpm_quality / leidenalg / igraph / unjudged / 0",
+  "fuzz/known/open_pairs.tsv: rows of leiden_seeds: + leiden_seeds / leidenalg / * / unjudged / 0, leiden_seeds / networkit / * / unjudged / 0, leiden_seeds / pyigraph / * / unjudged / 0",
+  "fuzz/known/open_pairs.tsv: rows of leiden_seeds_cpm: + leiden_seeds_cpm / leidenalg / * / unjudged / 0, leiden_seeds_cpm / pyigraph / * / unjudged / 0",
+  "fuzz/known/silent.tsv: rows of signnet: + signnet / pn_centrality / two_nodes,pair_sums_below_0 / 0",
   "fuzz/known/stops.tsv: rows of approximation_networkx_oracle.py: + approximation_networkx_oracle.py / RecursionError / clique_and_indepen... (b814b128c2)",
+  "fuzz/known/stops.tsv: rows of centrality_extra_definition_oracle.py: + centrality_extra_definition_oracle.py / ^declined: a cycle of length 0... (661c4090f5), centrality_extra_definition_oracle.py / ^declined: more shortest paths... (ec1e7451e5), centrality_extra_definition_oracle.py / ^declined: more shortest paths... (f32ffdc9bf)",
+  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / ^declined: more than 6000000000 ste... (30231ad002), communities_definition_oracle.py / time limit: walktrap_cut2; from 16100 ties / / 0",
+  "fuzz/known/stops.tsv: rows of core_definition_oracle.py: + core_definition_oracle.py / ^declined: more shortest paths over length... (4108fc9831), core_definition_oracle.py / ^declined: more than 200000000 ties at the... (89741e6588), core_definition_oracle.py / ^declined: more than 25000000 nodes betwee... (f20f1d661d)",
   "fuzz/known/stops.tsv: rows of graph_matrices_definition_oracle.py: + graph_matrices_definition_oracle.py / time limit: gm_aperiodic / / 194",
+  "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (db9a82bd0b)",
   "fuzz/known/stops.tsv: rows of graphblas_oracle.py: + graphblas_oracle.py / ^refused: \\S*PowerIterationFailedConvergence: .*... (e45559c2ae)",
+  "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (0bb9e633d9)",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / time limit: vf2pp_iso_labels / isolates_change_parity / 0",
+  "fuzz/known/stops.tsv: rows of graphtool_search_oracle.py: + graphtool_search_oracle.py / time limit: motif_census_4_directed; from 23800 ties / / 0",
   "fuzz/known/stops.tsv: rows of jgrapht_oracle.py: + jgrapht_oracle.py / time limit: - / degeneracy_over_60,directed / 0",
+  "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / ^refused: MemoryError(: std::bad_alloc)?$; of cl... (52e25d9659)",
+  "fuzz/known/stops.tsv: rows of nx_order_definition_oracle.py: + nx_order_definition_oracle.py / ^declined: more shortest paths over le... (5a08d92b8e)",
   "fuzz/known/stops.tsv: rows of pyigraph_oracle.py: + pyigraph_oracle.py / time limit: kpp_distance_fragmentation_optimum_k2... (fb0325fedb)",
   "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; of rem_inertia_type1,rem_transiti... (f6b6d0188a), r_rem.R / ^refused: std::bad_alloc$; of rem_inertia_type1,rem_transiti... (89d37fb2ba)",
+  "fuzz/known/stops.tsv: rows of r_signed.R: + r_signed.R / ^refused: Lapack routine dgesv: system is exactly singula... (8d3812b02c)",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: (memory exhausted$|.*Out of memory); of max_... (b541df8c72)",
+  "fuzz/known/stops.tsv: rows of readings_definition_oracle.py: + readings_definition_oracle.py / ^declined: more than 25000000 nodes be... (d688841d6d)",
+  "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: -; from 8700 ties / / 0",
+  "fuzz/known/stops.tsv: rows of resilience_definition_oracle.py: + resilience_definition_oracle.py / ^declined: more shortest paths over ... (93eed420be)",
+  "fuzz/known/stops.tsv: rows of roles_definition_oracle.py: + roles_definition_oracle.py / ^declined: a negative weight: a node's co... (7c31a54927), roles_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, roles_definition_oracle.py / ^declined: more than 25000000 arcs on the... (3386a51281)",
   "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, topography_definition_oracle.py / ^declined: more than 25000000 nodes ... (d37572ba53), topography_definition_oracle.py / ^declined: more than 400 nodes$ / / 401",
+  "gb_broadcast_time/networkx: undefined_when: + null_graph",
+  "harness/constant_references.tsv: rows: + implicit_complete_bipartite_dir, implicit_de_bruijn, implicit_kautz, st_fill_valid",
+  "harness/golden_missing.tsv: rows of graphtool: + graphtool / empty / cyc_girth, graphtool / pair / cyc_girth, graphtool / path10 / cyc_girth, graphtool / real_small_glottolog_chibchan / cyc_girth, graphtool / real_small_go_slim / cyc_girth, graphtool / single_node / cyc_girth and 1 more (10c0cb5d97)",
+  "harness/inseparable.toml: [[equal]]: + blockmodel_least_generalized_k3, blockmodel_least_regular, blockmodel_least_structural, blockmodel_least_structural_k3, blockmodel_search_generalized_k3, blockmodel_search_regular and 2 more (fb2e112179)",
+  "harness/one_source.tsv: rows of cut_measures: + cut_measures / single",
+  "harness/one_source.tsv: rows of cut_measures_overlap: + cut_measures_overlap / single",
+  "harness/one_source.tsv: rows of cut_measures_weighted: + cut_measures_weighted / single",
+  "harness/one_source.tsv: rows of gm_fiedler_value: + gm_fiedler_value / single",
+  "harness/one_source.tsv: rows of gm_fiedler_value_normalized_weighted: + gm_fiedler_value_normalized_weighted / single",
+  "harness/one_source.tsv: rows of node_redundancy: + node_redundancy / single",
+  "harness/one_source.tsv: rows of projection_count: + projection_count / single",
+  "harness/one_source.tsv: rows of projection_jaccard: + projection_jaccard / single",
+  "harness/one_source.tsv: rows of projection_min: + projection_min / single",
+  "harness/one_source.tsv: rows of projection_newman: + projection_newman / single",
+  "harness/one_source.tsv: rows of st_regular: + st_regular / single",
+  "harness/tool_arithmetic.tsv: rows of communities_pyigraph_oracle.py: + communities_pyigraph_oracle.py / asked.append(before + (d - before) / 2) / input / -",
+  "harness/tool_arithmetic.tsv: rows of graphtool_centrality_oracle.py: + graphtool_centrality_oracle.py / states = g.new_vp(\"double\", vals=[(37... (bbf8874917)",
+  "harness/tool_arithmetic.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / 1 - area / (n * total) if total else ma... (6a62ef36b0), graphtool_everyday_oracle.py / area += c * (2 * below + c * d) / formula / -, graphtool_everyday_oracle.py / below += c * d / formula / -, graphtool_everyday_oracle.py / count = gt.distance_histogram(g, bins=n... (22b38853d0), graphtool_everyday_oracle.py / count = gt.vertex_hist(g, \"total\" if mo... (789a500dd2), graphtool_everyday_oracle.py / if method == \"nmi\" and math.isnan(value): / input / - and 8 more (c5871b8913)",
+  "harness/tool_arithmetic.tsv: rows of nauty_reduce.py: + nauty_reduce.py / join(v, len(near) - 1) / input / -, nauty_reduce.py / order *= len(moved) / formula / -, nauty_reduce.py / order *= more / formula / -, nauty_reduce.py / order *= size ** len(copies) * math.factorial(len(copies)) / formula / -",
+  "harness/trivial_references.tsv: rows of construct_empty: + construct_empty / nodes / right",
+  "harness/zero_division.tsv: rows of number: + number / paths_simple_cutoff4 / without repeated nodes",
+  "harness/zero_division.tsv: rows of skipped: + skipped / along_exact._along / Fraction(y, whole), skipped / centrality_extra.load / flow[w] / len(preds[w]), skipped / partitions_exact.voronoi / Fraction(universe[limit]) / one",
+  "infomap_quality/igraph: undefined_on: + cut_node_multi, multi_loops_und, twomode_split",
+  "infomap_quality/igraph: undefined_when: + multi_edges",
+  "known key cx_bc_sampled_weighted/pyigraph/O46 (2): + known",
+  "known key eigenvector/igraph/O15 (3): + known",
   "known key eigenvector_weighted/*/C64: + known",
+  "leiden_cpm/leidenalg: compare: none -> ge",
+  "leiden_cpm/pyigraph: compare: none -> ge",
+  "leiden_modularity/leidenalg: compare: none -> ge",
+  "leiden_modularity/networkit: compare: none -> ge",
+  "leiden_modularity/pyigraph: compare: none -> ge",
+  "leiden_modularity_weighted/leidenalg: compare: none -> ge",
+  "leiden_modularity_weighted/networkit: compare: none -> ge",
+  "leiden_modularity_weighted/pyigraph: compare: none -> ge",
+  "louvain_modularity_resolution/definition: only_on: - cut_node_multi, gnp_und_dense, real_small_senate_month, twomode_random",
+  "louvain_modularity_resolution/networkx: only_on: - cut_node_multi, gnp_und_dense, real_small_senate_month, twomode_random",
+  "lr_qap_p: tolerance abs: 0.1 -> 0.112",
+  "lr_qap_p_netlogit: tolerance abs: 0.1 -> 0.112",
+  "lr_qap_y_p: tolerance abs: 0.1 -> 0.112",
+  "lr_qap_y_p_netlogit: tolerance abs: 0.1 -> 0.112",
+  "nxo_prominent_group_options/networkx: differs_when: + directed, undirected",
+  "nxo_prominent_group_options/networkx: undefined_on: + real_weights_dir, real_weights_und",
+  "rich_club_normalized/pyigraph: undefined_when: + loops",
+  "runner/catalog/outside_domain.tsv: rows of rst_valid_weighted: + rst_valid_weighted / graphtool / real_small_senate_month",
+  "small_world_sigma: tolerance rel: 0 -> 1e-09",
+  "spinglass_energy/pyigraph: compare: none -> le",
+  "spinglass_energy_simple/pyigraph: compare: none -> le",
 ]
+
+[[corrected]]
+item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
+said = "the same"
+lets_pass = "more"
+why = "The body was as before, but the mark lets the rule stand in for a third side (fuzz/triage.py blame): graph-tool beside NetworkX beyond 200 nodes was open, or contradicted by a side that agrees with graph-tool, and is borne out since."
