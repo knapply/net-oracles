@@ -322,27 +322,27 @@ says = "-0.0 as {0}), so any change"
 record = "zero, which is one number with either sign"
 
 [[number]]
-says = "Of {1,919} of the 119,137 files the run"
+says = "Of {2,121} of the 119,118 files the run"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
 [[number]]
-says = "Of 1,919 of the {119,137} files the run"
+says = "Of 2,121 of the {119,118} files the run"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tvalue files$'
 
 [[number]]
-says = "{8,857} files were written in"
+says = "{8,817} files were written in"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\twritten by a job that failed$'
 
 [[number]]
-says = "For {2,101} the last job"
+says = "For {2,099} the last job"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tcomputed again last by a job that failed$'
 
 [[number]]
-says = "{2,059} of them were written by a job that succeeded"
+says = "{2,057} of them were written by a job that succeeded"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, written by a job that succeeded$'
 
@@ -352,7 +352,7 @@ file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
 
 [[number]]
-says = "are among the {1,919}, so that"
+says = "are among the {2,121}, so that"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
@@ -367,7 +367,7 @@ file = ".github/workflows/oracles.yml"
 pattern = 'name: oracles-\$\{\{ matrix.group \}\}\n +path: out/\n +retention-days: (\d+)$'
 
 [[number]]
-says = "and {8,857} of these were computed again"
+says = "and {8,817} of these were computed again"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again by a job that succeeded$'
 
@@ -377,7 +377,7 @@ file = "runner/garbage.py"
 pattern = '^MAX_NODES = (\d+)$'
 
 [[number]]
-says = "They are {1,666} of the"
+says = "They are {1,668} of the"
 file = "runner/garbage.tsv"
 pattern = '^# (\d+) of \d+ cells asked'
 
@@ -387,7 +387,7 @@ file = "runner/garbage.tsv"
 pattern = '^# \d+ of (\d+) cells asked'
 
 [[number]]
-says = "{1,055} have values and no two independent sources that agree on one"
+says = "{1,057} have values and no two independent sources that agree on one"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) one_source_differs\b'
 
@@ -1058,3 +1058,21 @@ page = "runner/JUDGE_YOUR_LIBRARY.md"
 starts = "The last line is `randomized passes`"
 numbers = "0 1"
 record = "what main of runner/randomized.py returns: 0 where every measure passed, else 1"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "the measures mapped times the networks asked"
+numbers = "15 34"
+record = "measured once, on 30 December 2026, the peak memory of runs with every measure mapped; the way was not kept"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "took 125 MB, one over the three largest"
+numbers = "125 130 140 200 2.0 41"
+record = "measured once, on 30 December 2026, the peak memory of runs with every measure mapped; the way was not kept"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "passed 5.7 GB and was stopped"
+numbers = "5.7"
+record = "measured once, on 30 December 2026, the peak memory of runs with every measure mapped; the way was not kept"
