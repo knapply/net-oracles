@@ -19,11 +19,11 @@ computes = "How many other nodes are at most 2 steps away, for every node. Paths
 returns = "A list of n numbers, one per node in the order of the node numbers; NaN on a network of one node."
 
 [reach_weighted]
-computes = "How many other nodes are at a distance of at most 3, for every node. Paths leave the node and follow the arcs on a directed network. An edge is as long as its weight, 0 and negative weights included; of parallel edges the shortest counts; loops do not matter. Not asked where a cycle has a negative length. The node itself is not counted."
+computes = "How many other nodes are at a distance of at most 3, for every node. Paths leave the node and follow the arcs on a directed network. An edge is as long as its weight, 0 and negative weights included; of parallel edges the shortest counts; loops do not matter. Not asked where a cycle has a negative length; on an undirected network every edge of negative weight that is no loop is such a cycle, walked there and back. The node itself is not counted."
 returns = "A list of n numbers, one per node in the order of the node numbers."
 
 [reach_weighted_strength]
-computes = "How many other nodes are at a distance of at most 1.5, for every node. Paths leave the node and follow the arcs on a directed network. An edge of weight w is 1 / w long, also where w is negative; an edge of weight 0 is left out; of parallel edges the shortest counts; loops do not matter. Not asked where a cycle has a negative length. The node itself is not counted."
+computes = "How many other nodes are at a distance of at most 1.5, for every node. Paths leave the node and follow the arcs on a directed network. An edge of weight w is 1 / w long, also where w is negative; an edge of weight 0 is left out; of parallel edges the shortest counts; loops do not matter. Not asked where a cycle has a negative length; on an undirected network every edge of negative weight (its length 1 / w is negative) that is no loop is such a cycle, walked there and back. The node itself is not counted."
 returns = "A list of n numbers, one per node in the order of the node numbers."
 
 [proximity_prestige]
@@ -43,7 +43,7 @@ computes = "The betweenness of every edge. For an ordered pair of different node
 returns = "A list of numbers, one per edge in the order in which the network lists them; an empty list without edges."
 
 [edge_betweenness_weighted]
-computes = "The betweenness of every edge. For an ordered pair of different nodes s and t take the share of the shortest paths from s to t that use the edge; a pair without a path adds 0. The value is the sum of these shares over all ordered pairs, on an undirected network divided by 2. Paths follow the arcs on a directed network. An edge is as long as its weight; lengths of 0 or below are taken as they are, and a path visits no node twice. Not asked where a cycle has a negative length. Paths that use different parallel edges are different paths, so parallel edges of one length share evenly. A loop is on no shortest path and has the value 0."
+computes = "The betweenness of every edge. For an ordered pair of different nodes s and t take the share of the shortest paths from s to t that use the edge; a pair without a path adds 0. The value is the sum of these shares over all ordered pairs, on an undirected network divided by 2. Paths follow the arcs on a directed network. An edge is as long as its weight; lengths of 0 or below are taken as they are, and a path visits no node twice. Not asked where a cycle has a negative length; on an undirected network every edge of negative weight that is no loop is such a cycle, walked there and back. It is not asked on a network where so many nodes lie at distance 0 from each other, in both directions, that the shortest paths between them are too many to list. Paths that use different parallel edges are different paths, so parallel edges of one length share evenly. A loop is on no shortest path and has the value 0."
 returns = "A list of numbers, one per edge in the order in which the network lists them; an empty list without edges."
 
 [edge_betweenness_weighted_strength]
@@ -127,7 +127,7 @@ computes = "How much of the distances two dimensions of classical scaling (Torge
 returns = "A list of 2 numbers in this order."
 
 [classical_mds_stress]
-computes = "Kruskal's stress (stress-1) of the two-dimensional classical scaling (Torgerson) of the distances. D holds the distances in steps with directions, weights, loops and parallel edges ignored; two nodes without a path get the largest finite distance in the network plus 1 (1 on a network without edges). B = -1/2 J D2 J, with D2 the squared distances and J = I - 1/n (each entry of the identity matrix less 1 / n). Asked on networks of three nodes or more. The points are Y = V sqrt(L), with L the two largest eigenvalues of B, those not above 0 left out, and V their eigenvectors of length 1. With e_ij the Euclidean distance of the points i and j, the value is the square root of the sum of (e_ij - D_ij)^2 divided by the sum of e_ij^2, both over the pairs i < j. Not asked where the second and the third eigenvalue are equal, since the points are then not settled."
+computes = "Kruskal's stress (stress-1) of the two-dimensional classical scaling (Torgerson) of the distances. D holds the distances in steps with directions, weights, loops and parallel edges ignored; two nodes without a path get the largest finite distance in the network plus 1 (1 on a network without edges). B = -1/2 J D2 J, with D2 the squared distances and J = I - 1/n (each entry of the identity matrix less 1 / n). Asked on networks of three nodes or more. The points are Y = V sqrt(L), with L the two largest eigenvalues of B, those not above 0 left out, and V their eigenvectors of length 1. With e_ij the Euclidean distance of the points i and j, the value is the square root of the sum of (e_ij - D_ij)^2 divided by the sum of e_ij^2, both over the pairs i < j. Not asked where the second and the third eigenvalue are equal and above 0, since the points are then not settled; where both are 0 they are left out, the points are settled and there is a value (0 on a path)."
 returns = "One number."
 
 [edge_lengths_lonlat]

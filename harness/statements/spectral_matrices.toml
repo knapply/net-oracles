@@ -3,7 +3,7 @@ computes = "The adjacency matrix a. a_uv is the number of edges from u to v; wei
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_adjacency_weighted]
-computes = "The adjacency matrix a. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop counts 1 in a_uu, undirected too."
+computes = "The adjacency matrix a. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop adds its weight once to a_uu, not twice, undirected too."
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_laplacian]
@@ -11,7 +11,7 @@ computes = "The Laplacian matrix L = D - a, with the d_u on the diagonal of D. a
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_laplacian_weighted]
-computes = "The Laplacian matrix L = D - a, with the d_u on the diagonal of D. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop counts 1 in a_uu, undirected too. d_u is the sum of the row u of a, so on a directed network only the arcs that leave u count. A loop therefore cancels out."
+computes = "The Laplacian matrix L = D - a, with the d_u on the diagonal of D. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop adds its weight once to a_uu, not twice, undirected too. d_u is the sum of the row u of a, so on a directed network only the arcs that leave u count. A loop therefore cancels out."
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_normalized_laplacian]
@@ -19,7 +19,7 @@ computes = "The normalized Laplacian matrix N. a_uv is the number of edges from 
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_normalized_laplacian_weighted]
-computes = "The normalized Laplacian matrix N. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop counts 1 in a_uu, undirected too. d_u is the sum of the row u of a, so on a directed network only the arcs that leave u count. N_uu = (d_u - a_uu) / d_u and, for two different nodes, N_uv = -a_uv / sqrt(d_u d_v). Where d_u or d_v is 0 the value is 0, on the diagonal too. It is asked only where no weight is negative."
+computes = "The normalized Laplacian matrix N. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop adds its weight once to a_uu, not twice, undirected too. d_u is the sum of the row u of a, so on a directed network only the arcs that leave u count. N_uu = (d_u - a_uu) / d_u and, for two different nodes, N_uv = -a_uv / sqrt(d_u d_v). Where d_u or d_v is 0 the value is 0, on the diagonal too. It is asked only where no weight is negative."
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_incidence]
@@ -35,7 +35,7 @@ computes = "The modularity matrix B_uv = a_uv - k_u l_v / S. a_uv is the number 
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers; all NaN on a network without edges."
 
 [gmx_modularity_weighted]
-computes = "The modularity matrix B_uv = a_uv - k_u l_v / S. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop counts 1 in a_uu, undirected too. k_u is the sum of the row u of a, l_v the sum of the column v (the same as k_v on an undirected network), and S the sum of all a_uv."
+computes = "The modularity matrix B_uv = a_uv - k_u l_v / S. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop adds its weight once to a_uu, not twice, undirected too. k_u is the sum of the row u of a, l_v the sum of the column v (the same as k_v on an undirected network), and S the sum of all a_uv."
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers; all NaN on a network without edges."
 
 [gmx_signless]
@@ -43,7 +43,7 @@ computes = "The signless Laplacian matrix Q = D + a, with the d_u on the diagona
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_signless_weighted]
-computes = "The signless Laplacian matrix Q = D + a, with the d_u on the diagonal of D. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop counts 1 in a_uu, undirected too. d_u is the sum of the row u of a, so on a directed network only the arcs that leave u count. A loop therefore adds 2 to Q_uu."
+computes = "The signless Laplacian matrix Q = D + a, with the d_u on the diagonal of D. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop adds its weight once to a_uu, not twice, undirected too. d_u is the sum of the row u of a, so on a directed network only the arcs that leave u count. A loop therefore adds twice its weight to Q_uu."
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_transition]
@@ -71,7 +71,7 @@ computes = "The eigenvalues of the Laplacian matrix L = D - a, with the d_u on t
 returns = "A list of n numbers: the eigenvalues in increasing order."
 
 [gsp_laplacian_weighted]
-computes = "The eigenvalues of the Laplacian matrix L = D - a, with the d_u on the diagonal of D. a_uv is the sum of the weights of all edges between u and v; a loop counts 1 in a_uu. d_u is the sum of the row u of a. A loop therefore cancels out."
+computes = "The eigenvalues of the Laplacian matrix L = D - a, with the d_u on the diagonal of D. a_uv is the sum of the weights of all edges between u and v; a loop adds its weight once to a_uu. d_u is the sum of the row u of a. A loop therefore cancels out."
 returns = "A list of n numbers: the eigenvalues in increasing order."
 
 [gsp_normalized_laplacian]

@@ -47,7 +47,7 @@ computes = "The number of simple cycles, each being a closed sequence of differe
 returns = "One number: the count; 0 without a cycle."
 
 [gb_mcb_weight]
-computes = "The total weight of a minimum cycle basis of an undirected network: a smallest set of cycles from which every cycle can be made by symmetric difference of the edge sets, with the least sum of the weights of the cycles. The weight of a cycle is the sum of its edges' weights; a loop is a cycle by itself and always in the basis. Edges of a network without weights weigh 1. It is asked only on networks without parallel edges."
+computes = "The total weight of a minimum cycle basis of an undirected network: a smallest set of cycles from which every cycle can be made by symmetric difference of the edge sets, with the least sum of the weights of the cycles. The weight of a cycle is the sum of its edges' weights; a loop is a cycle by itself and always in the basis. Edges of a network without weights weigh 1. It is asked only on networks without parallel edges and where no weight is negative."
 returns = "One number: the total weight; 0 without a cycle."
 
 [gb_edge_disjoint]
@@ -83,7 +83,7 @@ computes = "The number of walks of length 2 from every node to every node: the w
 returns = "A list of numbers, n^2 of them, one row after another: the counts from 0 to 0, 1, ..., n - 1, then from 1, and so on."
 
 [gb_chain_count]
-computes = "The number of chains in a chain decomposition of an undirected network (Schmidt): one for every edge that a depth-first search does not use for its forest. It is the same for every search, m - n + c, where c is the number of connected parts and m the number of edges with parallel ones counted once and a loop as one edge. Weights are ignored."
+computes = "The number of chains in a chain decomposition of an undirected network (Schmidt): one for every edge that a depth-first search does not use for its forest. It is the same for every search, m - n + c, where c is the number of connected parts and m the number of edges with parallel ones counted once and all the loops of one node as one edge. Weights are ignored."
 returns = "One number: the count; 0 without a cycle."
 
 [gb_broadcast_time]
