@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # oracle-env: graph-tool
 # oracle-entries: graphtool in construct bipartite_nx groups linkpred communities planarity structure_nx descriptive_more traversal_b trees_random nx_order
-"""Golden values from graph-tool (Peixoto 2014, `peixoto2014graphtool`) for everyday functions beside its centralities
+"""Golden values from graph-tool for everyday functions beside its centralities
 and searches: complete graphs, rings and lattices, line graphs, set operations on two graphs, simple paths, planarity, the two
 sides of a bipartite graph and its projection on one of them, biconnected components, similarities of node pairs, the
 information two partitions share, histograms of degrees and distances, the number of circuits, and random spanning trees. graph-tool is run as a black box
@@ -194,7 +194,9 @@ def compactness(fx):
 def random_trees(fx, weighted):
     """Fifty trees, seeds 1 to 50, and the first five drawn again: the positions of the edges of each. Both generators
     are seeded, graph-tool's and NumPy's, as in the examples of its documentation: with its own alone the trees of a
-    seed are not the same again."""
+    seed are not the same again unless a root is given."""
+    if weighted and min(fx.weights) < 0:          # asked with such weights, graph-tool does not return (senate_month, 60 s)
+        raise unit.Declined("a weight below 0 is no conductance")
     g = graph_of(fx.n, list(zip(fx.src, fx.tgt)), False, w=fx.weights if weighted else None)
     out = []
     for seed in [*range(1, 51), *range(1, 6)]:
