@@ -5,7 +5,7 @@ import tomllib
 import unittest
 from unittest import mock
 
-from runner import randomized, references as refs, verify
+from runner import randomized, readings, references as refs, verify
 from runner.judge import Row
 from runner.schema import Outcome
 from runner.tests.first_run_world import ADAPTER, REFS, run, write
@@ -101,6 +101,24 @@ class WhereItFails(unittest.TestCase):
         _code, lines, _s, _o = run(cand, "--fixtures", "karate,kite,multi_loops_und,multi_loops_dir,cut_node_multi,gnp_dir_sparse")
         (wrong,) = [x for x in lines if x.startswith("WRONG degree_all")]
         self.assertRegex(wrong, r"All 3 graphs it fails on are with loops or .*, and none of the 3 on which it agrees is\.")
+
+
+class Shapes(unittest.TestCase):
+    def test_the_shape_expected_and_the_one_given_are_told_as_the_author_writes_them(self):
+        given = r"3 numbers \(a list of one number is read as the number, .*\): return the form \[\[(\d), \1, 1\]\], not \[\1, \1, 1\]"
+        for shape in ("columns", "flat"):
+            code, lines, _s, _o = run(write(f'[verify]\nmatching_max = {{fn = "matching", shape = "{shape}"}}\n'), "--fixtures", "kite,complete6")
+            self.assertEqual(code, 1)
+            (wrong,) = [x for x in lines if x.startswith("WRONG")]
+            self.assertRegex(wrong, "the reference is 1 list of 3 numbers, and you returned " + given)
+
+    def test_plain_lists_and_lists_of_other_lengths(self):
+        inf = float("-inf")
+        self.assertEqual(readings.told_shape([1.0, 2.0], [1.0, 2.0, 3.0, 4.0], 4), "the reference is 4 numbers, one per node, and you returned "
+                         "2 numbers: return the form [1, 2, 3, ...], not [1, 2]")
+        self.assertIn("the reference is lists of 1, 2 numbers, and you returned lists of 2, 1 numbers",
+                      readings.told_shape([inf, 2, 2, 5.0, 6.0, 1, 7.0], [inf, 2, 1, 5.0, 2, 6.0, 7.0]))
+        self.assertIn("you returned 0 numbers", readings.told_shape([], [1.0]))
 
 
 class Conventions(unittest.TestCase):

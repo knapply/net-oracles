@@ -2915,6 +2915,8 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         elif r.info["class"] == OWN_TESTED:
             r.detail += own_note(b, m)
         by_summary(r, m, ours, tol, b)
+        if r.outcome == Outcome.mismatch_shape and m["decl"] != "subspace" and not m.get("object") and m.get("summary") is None:
+            r.detail = readmod.told_shape(ours, ref, b.spec["graphs"][m["fixture"]]["n"])
         if m.get("one_source") and not r.id.startswith("canary-"):
             not_established(r, m)
         if needs_pin(m, ours, ref):
