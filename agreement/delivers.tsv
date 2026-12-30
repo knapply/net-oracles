@@ -1430,11 +1430,14 @@ hopcroft_karp	networkx	value	-
 implicit_circulant	networkx	value	-
 implicit_complete_bipartite	networkx	value	-
 implicit_complete_bipartite_dir	networkx	steps	the undirected graph; the direction of every edge is the script's
+implicit_complete_bipartite_dir	pyigraph	value	-
 implicit_complete_multipartite	networkx	value	-
 implicit_de_bruijn	networkx	steps	the line graph, applied again and again; the words and the numbering of the nodes are the script's
+implicit_de_bruijn	pyigraph	value	-
 implicit_hypercube	networkx	value	-
 implicit_hypercube_q0	pyigraph	value	-
 implicit_kautz	networkx	steps	the line graph, applied again and again; the words and the numbering of the nodes are the script's
+implicit_kautz	pyigraph	value	-
 implicit_path	networkx	value	-
 implicit_path_dir	networkx	value	-
 implicit_star	networkx	value	-

@@ -528,6 +528,36 @@ class LeastBlockmodel(Base):
             self.assertEqual(asked, specs["blockmodel_search_" + kind]["params"])
 
 
+class WordGraphs(Base):
+    """The de Bruijn and Kautz graphs and the arcs of a complete bipartite network, against lists written out by hand."""
+
+    LISTS = {
+        # the words 00, 01, 10, 11 are 0 to 3: drop the first letter, append any
+        ("de_bruijn", (2, 2)): (4, [(0, 0), (0, 1), (1, 2), (1, 3), (2, 0), (2, 1), (3, 2), (3, 3)]),
+        # the words 01, 02, 10, 12, 20, 21 are 0 to 5: append a letter that is not the last one
+        ("kautz", (2, 1)): (6, [(0, 2), (0, 3), (1, 4), (1, 5), (2, 0), (2, 1), (3, 4), (3, 5), (4, 0), (4, 1), (5, 2), (5, 3)]),
+        ("complete_bipartite", (2, 3)): (5, [(0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4)]),
+    }
+
+    def blocks(self, family, values):
+        """{case: (nodes, arcs)} of the packed lines."""
+        from derived import implicit
+        rows, out = [tuple(int(x) for x in row) for row in values], {}
+        for case in implicit.cases(family):
+            nodes, size = rows.pop(0)
+            out[case], rows = (nodes, rows[:size]), rows[size:]
+        self.assertEqual(rows, [])
+        return out
+
+    def test_the_lists(self):
+        for (family, case), (nodes, arcs) in self.LISTS.items():
+            entry = "implicit_" + family + ("_dir" if family == "complete_bipartite" else "")
+            got = self.blocks(family, value("implicit", entry, common.load_fixture("pair")))[case]
+            self.assertEqual((got[0], sorted(got[1])), (nodes, arcs), entry)
+            for wrong in ([(b, a) for a, b in arcs], arcs[:-1], [(a, b) for a, b in arcs if a != b][1:]):
+                self.assertNotEqual(sorted(got[1]), sorted(wrong), entry)      # against the arrows; one arc short; without a first arc or the loops
+
+
 class ToolProcedures(Base):
     def test_load_splits_forward(self):
         """0 -> 1, 0 -> 2, 1 -> 3, 1 -> 4, 2 -> 3, 3 -> 5, 4 -> 5. Of the unit from 0 to 5 half goes to 1 and half to 2, and node

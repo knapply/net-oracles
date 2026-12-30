@@ -467,6 +467,22 @@ def hypercube_q0():
     return D.pack(g.vcount(), D.normalize(g.get_edgelist(), False))
 
 
+IMPLICIT = {"implicit_complete_bipartite_dir": lambda a, b: ig.Graph.Full_Bipartite(a, b, directed=True, mode="out"),
+            "implicit_de_bruijn": ig.Graph.De_Bruijn, "implicit_kautz": ig.Graph.Kautz}
+
+
+def implicit_cases(variant):
+    """igraph's own generators on the fixed cases of derived/implicit.py. The nodes keep the numbers igraph gives them:
+    nothing is renumbered, so a reference that numbered the words in another way would differ."""
+    from derived import implicit as D
+    family = variant.removeprefix("implicit_").removesuffix("_dir")
+    out = []
+    for case in D.cases(family):
+        g = IMPLICIT[variant](*case)
+        out += D.pack(g.vcount(), sorted(g.get_edgelist()))
+    return out
+
+
 def generator_cases(variant):
     """The fixed cases of derived/generators_ext.py through python-igraph:
     is_bigraphical (simple), Graph.Full_Citation, and
@@ -526,6 +542,9 @@ def compute(variant: str, spec: dict, fx):
     if variant == "implicit_hypercube_q0":
         only = spec["oracles"][ORACLE].get("only_on", [])
         return hypercube_q0() if fx.name in only else None
+    if variant in IMPLICIT:
+        only = spec["oracles"][ORACLE].get("only_on", [])
+        return implicit_cases(variant) if fx.name in only else None
     if variant == "op_complement_loops":
         only = spec["oracles"][ORACLE].get("only_on", [])
         return complement_loops() if fx.name in only else None

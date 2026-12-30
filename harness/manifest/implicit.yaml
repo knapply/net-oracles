@@ -13,7 +13,8 @@
 # hypercube nodes are the tuples read as integers (first coordinate the most
 # significant bit); de Bruijn and Kautz nodes are numbered by the rule in
 # derived/implicit.py (NetworkX has no generator for them; its oracle builds
-# them as iterated line digraphs and maps the words to that numbering). The
+# them as iterated line digraphs and maps the words to that numbering;
+# igraph has one for each, and its own numbering is the same). The
 # hypercube of dimension 0 is one node (NetworkX returns the null graph), so
 # it has its own entry, checked against python-igraph's Graph.Hypercube(0). A
 # wheel needs n >= 4, a Kautz graph a word length of at least 2.
@@ -46,6 +47,10 @@ implicit_complete_bipartite_dir:
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
     networkx:
       call: "nx.complete_bipartite_graph(a, b), oriented from the first part"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "Graph.Full_Bipartite(a, b, directed = True, mode = 'out')"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 implicit_complete_multipartite:
@@ -152,6 +157,10 @@ implicit_de_bruijn:
       call: "iterated nx.line_graph of the complete digraph with loops"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "Graph.De_Bruijn(k, n), its own numbering of the words"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 implicit_kautz:
   params: {fn: implicit_family, family: kautz}
   applies_to: any
@@ -163,6 +172,10 @@ implicit_kautz:
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
     networkx:
       call: "iterated nx.line_graph of the complete digraph"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    pyigraph:
+      call: "Graph.Kautz(m, d), its own numbering of the words"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 implicit_hypercube_q0:
