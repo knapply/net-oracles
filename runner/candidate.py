@@ -209,9 +209,10 @@ def is_planted(tool):
 
 def runner_variables():
     """The variables of a child that the runner answers for: a candidate that set them would run every "N threads" row with
-    a number of its own, or put another module in the place of the runner's."""
+    a number of its own, or put another module in the place of the runner's. LC_ALL is not one of them: the runner's "C" is a
+    default, and a library whose files are UTF-8 (R reads them in the locale it runs in) has to name another."""
     c = config.load()["children"]
-    return {"PYTHONPATH", *c.get("env", {}), *c.get("env_x86_64", {}), *c["thread_vars"]["names"]}
+    return {"PYTHONPATH", *c.get("env", {}), *c.get("env_x86_64", {}), *c["thread_vars"]["names"]} - {"LC_ALL"}
 
 
 def load(path):

@@ -1608,7 +1608,7 @@ runner/candidate.py	load()	9148911d3ea0
 runner/candidate.py	load_budget()	effb65bbc1c2
 runner/candidate.py	not_started()	b594f719a393
 runner/candidate.py	reading()	8d21114468e3
-runner/candidate.py	runner_variables()	2b54e295eb9d
+runner/candidate.py	runner_variables()	24191e3eec0b
 runner/cells.py	FORMAT_FILE	af4c11367446
 runner/cells.py	INF	bfa350687931
 runner/cells.py	KINDS	570f30f6ac72
