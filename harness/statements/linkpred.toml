@@ -1,0 +1,95 @@
+[lp_common_neighbors_non_edges]
+computes = "A score for every pair of different nodes u < v that have no edge between them: the number of common neighbors of u and v, u and v themselves left out (a loop on one of them changes nothing). The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty where every pair is tied or there is one node."
+
+[lp_common_neighbors_all]
+computes = "A score for every pair of nodes u < v, tied or not: the number of common neighbors of u and v, u and v themselves left out (a loop on one of them changes nothing). The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty with one node."
+
+[lp_jaccard_non_edges]
+computes = "A score for every pair of different nodes u < v that have no edge between them: the Jaccard coefficient |CN| / |N(u) or N(v)|. CN is the set of common neighbors of u and v, u and v themselves left out; the union below holds every node that is a neighbor of u or of v, u and v included where they are neighbors of each other or have a loop. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are. A node with a loop is its own neighbor."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. The score is NaN where neither node has a neighbor (0 / 0). It is empty where every pair is tied or there is one node."
+
+[lp_jaccard_all]
+computes = "A score for every pair of nodes u < v, tied or not: the Jaccard coefficient |CN| / |N(u) or N(v)|. CN is the set of common neighbors of u and v, u and v themselves left out; the union below holds every node that is a neighbor of u or of v, u and v included where they are neighbors of each other or have a loop. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are. A node with a loop is its own neighbor."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. The score is NaN where neither node has a neighbor (0 / 0). It is empty with one node."
+
+[lp_adamic_adar_non_edges]
+computes = "A score for every pair of different nodes u < v that have no edge between them: the Adamic-Adar index: the sum over the nodes w in CN of 1 / ln(k_w), k_w being the degree of w. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are. A node with a loop is its own neighbor and its loop adds 2 to its degree k."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty where every pair is tied or there is one node."
+
+[lp_adamic_adar_all]
+computes = "A score for every pair of nodes u < v, tied or not: the Adamic-Adar index: the sum over the nodes w in CN of 1 / ln(k_w), k_w being the degree of w. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are. A node with a loop is its own neighbor and its loop adds 2 to its degree k."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty with one node."
+
+[lp_resource_allocation_non_edges]
+computes = "A score for every pair of different nodes u < v that have no edge between them: the resource allocation index: the sum over the nodes w in CN of 1 / k_w, k_w being the degree of w. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are. A node with a loop is its own neighbor and its loop adds 2 to its degree k."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty where every pair is tied or there is one node."
+
+[lp_resource_allocation_all]
+computes = "A score for every pair of nodes u < v, tied or not: the resource allocation index: the sum over the nodes w in CN of 1 / k_w, k_w being the degree of w. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are. A node with a loop is its own neighbor and its loop adds 2 to its degree k."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty with one node."
+
+[lp_preferential_attachment_non_edges]
+computes = "A score for every pair of different nodes u < v that have no edge between them: the preferential attachment score k_u k_v, the product of the two degrees. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are. A node with a loop is its own neighbor and its loop adds 2 to its degree k."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty where every pair is tied or there is one node."
+
+[lp_preferential_attachment_all]
+computes = "A score for every pair of nodes u < v, tied or not: the preferential attachment score k_u k_v, the product of the two degrees. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are. A node with a loop is its own neighbor and its loop adds 2 to its degree k."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty with one node."
+
+[lp_cnc_non_edges]
+computes = "A score for every pair of different nodes u < v that have no edge between them: the common neighbor centrality alpha |CN| + (1 - alpha) n / d(u, v) with alpha = 0.8, n the number of nodes and d(u, v) the number of edges of a shortest path; the second term is 0 where no path joins u and v. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty where every pair is tied or there is one node."
+
+[lp_cnc_all]
+computes = "A score for every pair of nodes u < v, tied or not: the common neighbor centrality alpha |CN| + (1 - alpha) n / d(u, v) with alpha = 0.8, n the number of nodes and d(u, v) the number of edges of a shortest path; the second term is 0 where no path joins u and v. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty with one node."
+
+[lp_cn_sh_non_edges]
+computes = "A score for every pair of different nodes u < v that have no edge between them: |CN|, plus, where u and v are in the same community, the number of nodes in CN that are in it too (Soundarajan and Hopcroft); where they are in different communities, just |CN|. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty where every pair is tied or there is one node."
+input = "The network with a community for every node: node v is in community v mod 3."
+
+[lp_cn_sh_all]
+computes = "A score for every pair of nodes u < v, tied or not: |CN|, plus, where u and v are in the same community, the number of nodes in CN that are in it too (Soundarajan and Hopcroft); where they are in different communities, just |CN|. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty with one node."
+input = "The network with a community for every node: node v is in community v mod 3."
+
+[lp_ra_sh_non_edges]
+computes = "A score for every pair of different nodes u < v that have no edge between them: the resource allocation index within communities (Soundarajan and Hopcroft): where u and v are in the same community, the sum of 1 / k_w over the nodes w in CN of that community, k_w being the degree of w; 0 where they are in different ones. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are. A node with a loop is its own neighbor and its loop adds 2 to its degree k."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty where every pair is tied or there is one node."
+input = "The network with a community for every node: node v is in community v mod 3."
+
+[lp_ra_sh_all]
+computes = "A score for every pair of nodes u < v, tied or not: the resource allocation index within communities (Soundarajan and Hopcroft): where u and v are in the same community, the sum of 1 / k_w over the nodes w in CN of that community, k_w being the degree of w; 0 where they are in different ones. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are. A node with a loop is its own neighbor and its loop adds 2 to its degree k."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty with one node."
+input = "The network with a community for every node: node v is in community v mod 3."
+
+[lp_wic_non_edges]
+computes = "A score for every pair of different nodes u < v that have no edge between them: the within- and inter-cluster measure |W| / (|CN| - |W| + delta) with delta = 0.001, where W holds the nodes of CN in the community of u and v; it is 0 where u and v are in different communities. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty where every pair is tied or there is one node."
+input = "The network with a community for every node: node v is in community v mod 3."
+
+[lp_wic_all]
+computes = "A score for every pair of nodes u < v, tied or not: the within- and inter-cluster measure |W| / (|CN| - |W| + delta) with delta = 0.001, where W holds the nodes of CN in the community of u and v; it is 0 where u and v are in different communities. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty with one node."
+input = "The network with a community for every node: node v is in community v mod 3."
+
+[lp_cnc_non_edges_alpha_030]
+computes = "A score for every pair of different nodes u < v that have no edge between them: the common neighbor centrality alpha |CN| + (1 - alpha) n / d(u, v) with alpha = 0.3, n the number of nodes and d(u, v) the number of edges of a shortest path; the second term is 0 where no path joins u and v. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty where every pair is tied or there is one node."
+
+[lp_cnc_all_alpha_095]
+computes = "A score for every pair of nodes u < v, tied or not: the common neighbor centrality alpha |CN| + (1 - alpha) n / d(u, v) with alpha = 0.95, n the number of nodes and d(u, v) the number of edges of a shortest path; the second term is 0 where no path joins u and v. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty with one node."
+
+[lp_wic_non_edges_delta_05]
+computes = "A score for every pair of different nodes u < v that have no edge between them: the within- and inter-cluster measure |W| / (|CN| - |W| + delta) with delta = 0.5, where W holds the nodes of CN in the community of u and v; it is 0 where u and v are in different communities. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty where every pair is tied or there is one node."
+input = "The network with a community for every node: node v is in community v mod 3."
+
+[lp_wic_all_delta_002]
+computes = "A score for every pair of nodes u < v, tied or not: the within- and inter-cluster measure |W| / (|CN| - |W| + delta) with delta = 0.02, where W holds the nodes of CN in the community of u and v; it is 0 where u and v are in different communities. CN is the set of common neighbors of u and v, u and v themselves left out. The network is read as undirected and simple, weights ignored: a and b are neighbors where there is an edge between them in either direction, once however many there are."
+returns = "A list of lists of 3 numbers [u, v, score], one per pair, ordered by u and then by v. It is empty with one node."
+input = "The network with a community for every node: node v is in community v mod 3."

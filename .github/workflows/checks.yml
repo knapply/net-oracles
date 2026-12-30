@@ -163,6 +163,9 @@ jobs:
       - name: Every number of README.md is read from the tree or stands in a dated record (plants in scripts/tests/test_prose_numbers.py)
         if: ${{ !cancelled() }}
         run: python scripts/prose_numbers.py check
+      - name: Every entry says in words what it computes, on what and in which form (plants in scripts/tests/test_statements.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/statements.py check
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py nonnumbers

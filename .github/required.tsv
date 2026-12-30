@@ -67,6 +67,7 @@ checks.yml	checks	push,workflow_dispatch	python scripts/provenance.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/reproductions.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/separation.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/standings.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/statements.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/sweeps.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/tool_arithmetic.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/unsaid.py check
