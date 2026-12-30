@@ -1,0 +1,27 @@
+[pn_centrality]
+computes = "The tie from i to j is positive, negative or absent: it is the sign of the sum of the weights of all parallel ties from i to j, and a sum of 0 is no tie; on a network without weights every tie is positive. The size of a weight plays no other part, loops are left out, and an undirected tie counts both ways. Let A be the n by n matrix with 1 for a positive tie from i (row) to j (column), -2 for a negative one and 0 for none, and c = 1 / (2 n - 2). The answer is the vector x that solves x = 1 + c A x, that is x = (I - c A)^-1 1 with 1 the vector of ones: on a directed network the value of a node comes from the ties it sends. Where the system has no single solution every value is NaN; a network of one node has no value (2 n - 2 is 0)."
+returns = "A list of n numbers, one per node in node order."
+
+[pn_centrality_signed]
+computes = "Weights are not used: the tie from i to j (numbers from 0) is negative if (i + j) mod 3 = 0 and positive otherwise. Parallel ties count once, loops are left out, and an undirected tie counts both ways. Let A be the n by n matrix with 1 for a positive tie from i (row) to j (column), -2 for a negative one and 0 for none, and c = 1 / (2 n - 2). The answer is the vector x that solves x = 1 + c A x, that is x = (I - c A)^-1 1 with 1 the vector of ones: on a directed network the value of a node comes from the ties it sends. Where the system has no single solution every value is NaN; a network of one node has no value (2 n - 2 is 0)."
+returns = "A list of n numbers, one per node in node order."
+
+[pn_centrality_signed_in]
+computes = "Weights are not used: the tie from i to j (numbers from 0) is negative if (i + j) mod 3 = 0 and positive otherwise. Parallel ties count once, loops are left out, and an undirected tie counts both ways. Let A be the n by n matrix with 1 for a positive tie from i (row) to j (column), -2 for a negative one and 0 for none, and c = 1 / (2 n - 2). The answer is the vector x that solves x = 1 + c A' x, with A' the transpose of A and 1 the vector of ones: the value of a node comes from the ties it receives. Where the system has no single solution every value is NaN; a network of one node has no value (2 n - 2 is 0)."
+returns = "A list of n numbers, one per node in node order."
+
+[pn_centrality_coupled]
+computes = "The tie from i to j is positive, negative or absent: it is the sign of the sum of the weights of all parallel ties from i to j, and a sum of 0 is no tie; on a network without weights every tie is positive. The size of a weight plays no other part, loops are left out, and an undirected tie counts both ways. Let A be the n by n matrix with 1 for a positive tie from i (row) to j (column), -2 for a negative one and 0 for none, and c = 1 / (2 n - 2). Two vectors are solved together, x (sent) and y (received): x = 1 + c A y and y = 1 + c A' x, with A' the transpose of A and 1 the vector of ones; the answer is x. This is the reading of one tool for directed networks; it is not x = 1 + c A x. Where the system has no single solution every value is NaN; a network of one node has no value (2 n - 2 is 0)."
+returns = "A list of n numbers, one per node in node order."
+
+[pn_centrality_signed_coupled]
+computes = "Weights are not used: the tie from i to j (numbers from 0) is negative if (i + j) mod 3 = 0 and positive otherwise. Parallel ties count once, loops are left out, and an undirected tie counts both ways. Let A be the n by n matrix with 1 for a positive tie from i (row) to j (column), -2 for a negative one and 0 for none, and c = 1 / (2 n - 2). Two vectors are solved together, x (sent) and y (received): x = 1 + c A y and y = 1 + c A' x, with A' the transpose of A and 1 the vector of ones; the answer is x. This is the reading of one tool for directed networks; it is not x = 1 + c A x. Where the system has no single solution every value is NaN; a network of one node has no value (2 n - 2 is 0)."
+returns = "A list of n numbers, one per node in node order."
+
+[pn_centrality_signed_in_coupled]
+computes = "Weights are not used: the tie from i to j (numbers from 0) is negative if (i + j) mod 3 = 0 and positive otherwise. Parallel ties count once, loops are left out, and an undirected tie counts both ways. Let A be the n by n matrix with 1 for a positive tie from i (row) to j (column), -2 for a negative one and 0 for none, and c = 1 / (2 n - 2). Two vectors are solved together, x (sent) and y (received): x = 1 + c A y and y = 1 + c A' x, with A' the transpose of A and 1 the vector of ones; the answer is y. This is the reading of one tool for directed networks; it is not x = 1 + c A x. Where the system has no single solution every value is NaN; a network of one node has no value (2 n - 2 is 0)."
+returns = "A list of n numbers, one per node in node order."
+
+[balanced_triads]
+computes = "Signs and weights are not used, loops are left out and parallel ties count once. The answer is a number of sets of three different nodes. On an undirected network a set counts if exactly 1 or exactly 3 of its three pairs are joined. On a directed network it counts if either all three pairs are joined by arcs both ways, or exactly one pair is joined by arcs both ways and the other two pairs have no arc at all; a set with any pair joined in one direction only does not count."
+returns = "A list of one whole number."
