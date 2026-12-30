@@ -51,6 +51,7 @@ harness/oracles/steiner_exact.py	milp	scaled	the tree of the dynamic programme i
 runner/again.py	eigh, eigvals, eigvalsh	scaled	each bound on an eigenvalue or a residual is in proportion to the matrix; the exponential is of a 0/1 matrix
 runner/eigen_space.py	eig, eigh, eigvals	scaled	two eigenvalues are looked at within 1e-8 of the largest, and a repetition is proved in fractions
 runner/hits_spectrum.py	svd	scaled	the singular values of a block are compared in proportion to the largest
+runner/proven.py	eigvalsh, solve	scaled	the matrix of Katz is over twice its leading eigenvalue, those of the walks have the transition probabilities, and the matrix of Kemeny's constant is over the strengths of both ends: a factor on every weight falls out
 runner/tool_rules.py	eigvals	scaled	an eigenvalue counts as as large as the leading one within a part of the 2-norm of the matrix
 runner/in_words.py	eigvals, svd	scaled	each bound is in proportion to the 2-norm of the matrix, or to the largest eigenvalue
 runner/leading_eigen.py	eigh	scaled	each bound is in proportion to the mean absolute row sum of the matrix of the group; igraph's own step of 1e-8 is a step of the tool (F457)

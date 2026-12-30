@@ -158,7 +158,6 @@ GUARDED = {
         "period_iterate", "stable_cpm_laws", "strengths_cancel", "weights_above_2_53")},
     "fuzz/compare.py _nx_power_bound": OWN, "runner/at_least.py gephi_iterate": OWN, "runner/perron.py _cycle_scale": OWN,
     "fuzz/causes.py seed_laws_near_of_many_groups": FINITE,
-    "runner/proven.py value": OWN,
     "runner/at_least.py quality": FINITE, "runner/at_least.py rule": FINITE, "runner/at_least.py triples_with_parallels": FINITE,
     "runner/eigen_space.py check": FINITE, "runner/objects.py _christofides": FINITE, "runner/objects.py _stated_tours": FINITE,
     "scripts/answer_bounds.py own_problem": FINITE, "scripts/key_teeth.py defect_plants": FINITE,
