@@ -27,14 +27,16 @@ from __future__ import annotations
 import itertools
 import math
 import sys
+from collections import Counter
 
 import graph_tool.all as gt
 import numpy as np
 
 from tool_common import cell_of, weights  # noqa: I001  (puts the harness on the path)
-from common import NA, load_manifest_by_area  # noqa: E402
+from common import NA, load_manifest_by_area, sets_digest  # noqa: E402
 from graphtool_search_oracle import colouring, component_labels  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "graphtool"
 AREA = ("paths", "connectivity", "cores", "isomorphism", "walks", "matching", "distance_measures", "cycles")
@@ -506,8 +508,27 @@ def walks(e, fx):
 
 # ------------------------------------------------------------------ matching
 
+def independent_set(fx):
+    """A maximal independent set that holds the first node without a loop, as the entry asks: that node, and
+    graph-tool's set of the graph without it and its neighbours (graph-tool takes no node to start from)."""
+    pairs = simple_pairs(fx, directed=False)
+    looped = {a for a, b in zip(fx.src, fx.tgt) if a == b}
+    start = [v for v in range(fx.n) if v not in looped][:1]
+    out = set(start) | {b for p in pairs for a, b in (p, p[::-1]) if a in start}
+    rest = [v for v in range(fx.n) if v not in out]
+    if not rest:
+        return start
+    at = {v: i for i, v in enumerate(rest)}
+    g = graph_of(len(rest), [(at[a], at[b]) for a, b in pairs if a in at and b in at], False)
+    gt.seed_rng(11)
+    chosen = gt.maximal_independent_vertex_set(g)
+    return sorted(start + [v for v, i in at.items() if chosen.a[i]])
+
+
 def matching(e, fx):
     fn = e["fn"]
+    if fn == "mis_check":
+        return independent_set(fx)
     if fn == "greedy_color" and not fx.directed and e["strategy"] in (
             "largest_first", "connected_sequential_bfs", "connected_sequential_dfs"):
         return colouring(fx, e["strategy"]) if fx.n else []
@@ -592,8 +613,33 @@ def distance_measures(e, fx):
 
 # ------------------------------------------------------------------ cycles
 
+def canonical(cycle, directed):
+    """From its lowest node, an undirected one towards the lower of that node's two neighbours."""
+    i = cycle.index(min(cycle))
+    c = cycle[i:] + cycle[:i]
+    return tuple(c if directed or len(c) < 3 or c[1] < c[-1] else c[:1] + c[:0:-1])
+
+
+def circuits(fx, longest=0):
+    """graph-tool's circuits (of at most `longest` nodes, 0: of any length), each once as its nodes. graph-tool gives a
+    circuit for each choice among parallel edges, so it is asked for the graph with every edge once, loops kept, and
+    then for the undirected pairs that parallel edges join, two edges each, which are the cycles of two nodes."""
+    ties = [(a, b) if fx.directed else (min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)]
+    times = Counter(ties)
+    once = list(times)
+    twice = [] if fx.directed else [p for p in once if p[0] != p[1] and times[p] > 1]
+    found = [c for pairs, most in ((once, longest), (twice * 2, 2)) if pairs
+             for c in gt.all_circuits(graph_of(fx.n, pairs, fx.directed), max_length=most)]
+    return sorted({canonical([int(v) for v in c], fx.directed) for c in found})
+
+
 def cycles(e, fx):
     fn = e["fn"]
+    if fn == "simple_cycles":
+        if fx.name in e.get("skip", ()):
+            raise unit.Declined("too many cycles to list")
+        found = circuits(fx, e.get("length_bound", 0))
+        return sets_digest(found) if e.get("form") == "sets_digest" else found
     if fn == "girth":
         # the multigraph: a self-loop is a cycle of length 1, parallel edges one of length 2
         g = graph_of(fx.n, list(zip(fx.src, fx.tgt)), fx.directed)
@@ -610,7 +656,8 @@ def compute(variant, spec, fx):
     e = spec["params"]
     if e["fn"].startswith("paths_"):
         return paths(e, fx)
-    return AREA_FN[AREA_OF[variant]](e, fx)
+    values = AREA_FN[AREA_OF[variant]](e, fx)
+    return objects.of_fixture(spec, fx, values) if spec.get("object") and values is not None else values
 
 
 def version() -> str:
