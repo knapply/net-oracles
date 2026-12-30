@@ -46,9 +46,7 @@ Family: [Roles and positions](index.html). Subfamily: Scaling and clustering. Co
 
 ## Cognitive social structures with accuracy measures {#css_accuracy}
 
-**Not established for every form.** `css_accuracy_central`, `css_accuracy_las_intersection`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
-
-**One source on some networks:** `css_consensus_central` on 1 of 41, `css_consensus_las_intersection` on 1 of 41, `css_consensus_las_union` on 1 of 41, `css_consensus_or_col` on 1 of 41, `css_consensus_or_row` on 1 of 41, `css_consensus_romney_batchelder` on 7 of 39.
+**One source on some networks:** `css_accuracy_central` on 36 of 41, `css_accuracy_las_intersection` on 37 of 41, `css_consensus_central` on 1 of 41, `css_consensus_las_intersection` on 1 of 41, `css_consensus_las_union` on 1 of 41, `css_consensus_or_col` on 1 of 41, `css_consensus_or_row` on 1 of 41, `css_consensus_romney_batchelder` on 7 of 39.
 
 Measure id: `css_accuracy`. Original family: Roles and positions.
 

@@ -46,9 +46,9 @@ The maximum flow between other pairs of nodes that passes through a node (Freema
 
 ## Flow betweenness {#flow_betweenness}
 
-**Not established for every form.** `flow_betweenness_all_pairs`: no tool returns this value: the tools give parts of it, and a script written here computes the rest. `flow_betweenness_max`: the reading or the scale is sna's own, which the reference restates.
+**Not established for every form.** `flow_betweenness_max`: the reading or the scale is sna's own, which the reference restates.
 
-**One source on some networks:** `flow_betweenness` on 4 of 41, `flow_betweenness_capacity` on 1 of 13, `flow_betweenness_fractional` on 4 of 41, `flow_betweenness_normalized` on 6 of 41.
+**One source on some networks:** `flow_betweenness` on 4 of 41, `flow_betweenness_all_pairs` on 35 of 41, `flow_betweenness_capacity` on 1 of 13, `flow_betweenness_fractional` on 4 of 41, `flow_betweenness_normalized` on 6 of 41.
 
 Measure id: `flow_betweenness`. Original family: Centrality.
 

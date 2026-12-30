@@ -41,9 +41,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `gra
 
 ## Graph spectrum (eigenvalues of a graph matrix) {#graph_spectrum}
 
-**Not established for every form.** `gsp_signless_laplacian`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
-
-**One source on some networks:** `gsp_modularity` on 3 of 23.
+**One source on some networks:** `gsp_modularity` on 3 of 23, `gsp_signless_laplacian` on 20 of 24.
 
 Measure id: `graph_spectrum`. Original family: Matrices and spectra.
 

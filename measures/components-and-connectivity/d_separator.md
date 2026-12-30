@@ -10,7 +10,7 @@ nav_exclude: true
 
 # D-separators {#concept-top}
 
-**Not established: the comparison checks nothing.** [D separated](#gb_d_separated): see the first lines there.
+**Not established: no reference value.** [D separated](#gb_d_separated): see the first lines there.
 
 Family: [Components and connectivity](index.html). Subfamily: Cuts and separators. Concept id: `d_separator`. 3 measures.
 
@@ -44,7 +44,7 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 ## D separated {#gb_d_separated}
 
-**Not established: the comparison checks nothing.** The reference is the same on every network, so a match says nothing about the tool (`gb_d_separated`).
+**Not established: no reference value.** A value of it is still to be written by the next run of the tools (`gb_d_separated_sets`). The reference is the same on every network, so a match says nothing about the tool (`gb_d_separated`).
 
 Measure id: `gb_d_separated`. Original family: Traversal, trees and DAGs.
 
@@ -54,9 +54,9 @@ Measure id: `gb_d_separated`. Original family: Traversal, trees and DAGs.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it agrees only where neither side has a value. <a href="#why-gb_d_separated-networkx">details</a></td><td><code>is_d_separator</code></td><td></td></tr></tbody></table></div>
 
-<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
 <ul>
-<li>NetworkX: <code>gb_d_separated</code></li>
+<li>NetworkX: <code>gb_d_separated</code>, <code>gb_d_separated_sets</code></li>
 </ul>
 </details>
 
