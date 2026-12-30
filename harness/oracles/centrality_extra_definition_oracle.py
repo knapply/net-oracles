@@ -485,7 +485,8 @@ def load(fx, e):
     """The load of Goh, Kahng and Kim (2001): every node sends one unit to every other node it reaches
     (within the cutoff) along the shortest paths, split in equal parts at every node among the next
     nodes, and a node's load is what passes through it. Computed on the network with its arcs turned
-    round, where the unit from the target goes back over the nodes just before."""
+    round, where the unit from the target goes back over the nodes just before. The units of one source are taken together: at every
+    node they are split in the same parts, so what passes is the sum of what each would give."""
     n = fx.n
     back = copy.copy(fx)
     back.src, back.tgt = fx.tgt, fx.src
@@ -501,19 +502,14 @@ def load(fx, e):
         reach = [v for v in range(n) if p.d[s][v] is not None and (lim is None or p.d[s][v] <= lim)]
         inside = set(reach)
         preds = {v: [u for u in p.preds(s, v) if u in inside] for v in reach}
-        for t in reach:
-            if t == s:
-                continue
-            flow = {t: Fraction(1)}
-            for w in reversed([v for v in p.order[s] if p.on_path(s, v, t)]):
-                f = flow.get(w, Fraction(0))
-                if w == s or f == 0:
-                    continue
+        flow = dict.fromkeys(reach, Fraction(1))            # each its own unit, and those that pass
+        for w in reversed(p.order[s]):
+            if w != s and w in inside:
                 for u in preds[w]:
-                    flow[u] = flow.get(u, Fraction(0)) + f / len(preds[w])
-            for v, f in flow.items():
-                if v not in (s, t):
-                    vals[v] += f
+                    flow[u] += flow[w] / len(preds[w])
+        for v in reach:
+            if v != s:
+                vals[v] += flow[v] - 1
     if e.get("normalized"):
         if n < 3:
             # 0 / 0: no pair of other nodes; `below: zero` is a tool's reading

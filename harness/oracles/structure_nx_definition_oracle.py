@@ -23,6 +23,7 @@ Inputs and encodings: manifest/structure_nx.yaml.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from collections import deque
 from fractions import Fraction
@@ -732,19 +733,35 @@ def triad_type(arc, a, b, c):
 
 @measure("st_triads")
 def _triads(fx, e):
+    """The triads with a node in the subset, by type. Those with two tied pairs or three are met at each node with two
+    neighbours (three tied pairs at three nodes: counted at the least) and typed one by one. With one tied pair, the third node is any that
+    neither end is tied to; the type is that of the pair. The rest of all triads have no tie."""
     arcs = {(a, b) for a, b in zip(fx.src, fx.tgt) if a != b}
+    near = [set() for _ in range(fx.n)]
+    for a, b in arcs:
+        near[a].add(b)
+        near[b].add(a)
 
     def arc(x, y):
         return (x, y) in arcs
 
-    out = []
-    for subset in (set(range(fx.n)), {v for v in range(fx.n) if v % 2 == 0}, {0} & set(range(fx.n))):
-        counts = dict.fromkeys(TRIADS, 0)
-        for t in itertools.combinations(range(fx.n), 3):
-            if subset & set(t):
-                counts[triad_type(arc, *t)] += 1
-        out += [counts[t] for t in TRIADS]
-    return out
+    subsets = [set(range(fx.n)), {v for v in range(fx.n) if v % 2 == 0}, {0} & set(range(fx.n))]
+    out = [dict.fromkeys(TRIADS, 0) for _ in subsets]
+    for v in range(fx.n):
+        for x, y in itertools.combinations(sorted(near[v]), 2):
+            if v < x or y not in near[x]:
+                kind = triad_type(arc, v, x, y)
+                for subset, counts in zip(subsets, out):
+                    counts[kind] += not subset.isdisjoint((v, x, y))
+        for x in near[v]:
+            if v < x:
+                kind, either = "102" if arc(v, x) and arc(x, v) else "012", near[v] | near[x]
+                for subset, counts in zip(subsets, out):
+                    counts[kind] += (fx.n if v in subset or x in subset else len(subset)) \
+                        - (len(either) if v in subset or x in subset else len(either & subset))
+    for subset, counts in zip(subsets, out):
+        counts["003"] = math.comb(fx.n, 3) - math.comb(fx.n - len(subset), 3) - sum(counts.values())
+    return [counts[t] for counts in out for t in TRIADS]
 
 
 def _rank(n, edges):
