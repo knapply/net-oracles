@@ -409,6 +409,7 @@ CONDITIONS = {
     "not_from_basal_weighted": lambda g: g.directed and not_from_basal(g, True),
     "returned_arc": lambda g: g.directed and bool({(b, a) for a, b, _w in g.ties} & {(a, b) for a, b, _w in g.ties}),
     "one_path": one_path,
+    "over_1500_isolates": lambda g: g.n - len({v for e in g.edges for v in e}) > 1500,     # nodes at no edge, not even a loop
     "one_arc": one_arc,
     "one_ring": one_ring,
     "arcs_in_tell_more": arcs_in_tell_more,
