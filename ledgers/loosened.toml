@@ -7531,6 +7531,14 @@ items = [
 
 [[loosened]]
 from = "commit"
+why = "The bench's tests know the modules of harness/ by their folder, and its publishing job installs what a pack is opened with. The page build reads runner/, which imports a module as harness.NAME: the test took that for a package that nobody installs. The one real gap it named is zstandard, imported where a pack is opened. The build opens none; the job installs it all the same, from the lock of runner/."
+commits = ["64f2fb2ff"]
+items = [
+  "bench.yml: commands: - python harness/tools/pip_lock.py install harness/tools/locks/main.txt numpy PyYAML",
+]
+
+[[loosened]]
+from = "commit"
 why = "The register of computing lines follows the exact test of separation and graph-tool's order from the largest number."
 commits = ["c02630aa7"]
 items = [
