@@ -367,6 +367,7 @@ The forms that need a word more than the manifest's line, each with an answer th
 | `pl_outerplanar_valid` | `0-1 0-2 0-3 1-2 1-3 2-3 3-4` | `[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]`: the edges of a subdivision of K4 or K2,3 |
 | `st_asteroidal_valid` | `0-1 1-2 0-3 3-4 0-5 5-6` | `[2, 4, 6]`: three nodes, any two joined by a path that keeps away from the third and its neighbours |
 | `ap_tw_min_degree_valid` | `0-1 1-2 2-3 3-0` | `[2, [0, 1, 2], [0, 2, 3], [-1, 0, 1]]`: the width, the bags, then `-1` and two bags for each tie of the tree |
+| `st_fill_valid` | `0-1 1-2 2-3 3-0` | `[1, [0, 2]]`: how many edges are added, then each; `[0]` where none is needed |
 | `st_junction_valid` | `0-1 1-2 2-3 3-0` | `[[0, 0, 1, 2], [0, 0, 2, 3], [1, 0, 2], [-1, 0, 2], [-1, 2, 1]]`: `0` and a clique or `1` and a separator, then `-1` and two of these sets for each tie |
 | `st_tsp_valid` | `0-1 1-2` | `[5, 0, 1, 2, 1, 0, 5, 1, 0, 1, 2, 1, 3, 0, 1, 2]`: two closed walks and an open one, each along edges of the network and past every node, each after its length |
 | `st_mwm_pairs_valid` | `0-1 1-2 2-3` | `[2, 0, 1, 2, 3, 2, 0, 1, 2, 3, 2, 0, 1, 2, 3]`: three matchings (the heaviest; the heaviest and the lightest of those with the most pairs), each its number of pairs and their nodes |

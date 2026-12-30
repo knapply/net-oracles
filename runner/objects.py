@@ -2689,6 +2689,52 @@ def _junction_tree_parts(g, params, lines):
             b(_connected_bags(sets, got[1]))]
 
 
+def _chordal(adj):
+    """Whether every cycle of four nodes or more has a chord. The nodes are met by maximum cardinality search, each time one with
+    most neighbours met before; the graph is chordal exactly when the neighbours each node had then are pairwise adjacent, for
+    which it is enough that all are adjacent to the one of them met last, or are it (Tarjan and Yannakakis 1984)."""
+    met, count = {}, dict.fromkeys(adj, 0)
+    while count:
+        v = max(count, key=count.get)
+        del count[v]
+        before = [w for w in adj[v] if w in met]
+        if before:
+            last = max(before, key=met.get)
+            if not set(before) - {last} <= adj[last]:
+                return False
+        met[v] = len(met)
+        for w in adj[v]:
+            if w in count:
+                count[w] += 1
+    return True
+
+
+@check("minimal_fill")
+def _minimal_fill(g, params, lines):
+    """[the graph with the stated pairs added is chordal; the pairs are distinct, no edges of the graph, and none of them can be
+    left out] of a minimal triangulation. A chordal graph loses the edge a, c and stays chordal exactly when the nodes adjacent to
+    both are pairwise adjacent; and a triangulation that loses none of its added edges alone loses no set of them either
+    (Rose, Tarjan and Lueker 1976). Object: the number of added pairs, then a line per pair, its two nodes."""
+    if not lines or len(group(lines[0])) != 1 or any(len(group(ln)) != 2 for ln in lines[1:]):
+        raise ObjectError("the number of added pairs is due, then two nodes per line")
+    adj = g.simple_adj()
+    ends = [[node(g, x) for x in group(ln)] for ln in lines[1:]]
+    if any(None in e for e in ends):
+        return [0.0, 0.0]
+    pairs = {(min(e), max(e)) for e in ends}
+    new = group(lines[0])[0] == len(ends) == len(pairs) and all(a != c and c not in adj[a] for a, c in pairs)
+    for a, c in pairs:
+        if a != c:
+            adj[a].add(c)
+            adj[c].add(a)
+
+    def needed(a, c):
+        both = adj[a] & adj[c]
+        return any(not both - {v} <= adj[v] for v in both)
+    whole = _chordal(adj)
+    return [b(whole), b(whole and new and all(needed(a, c) for a, c in pairs))]
+
+
 def _walks(g, lines):
     """Three walks, each its number of nodes and then the nodes."""
     return _rings(lines, 3, lambda x: node(g, x))

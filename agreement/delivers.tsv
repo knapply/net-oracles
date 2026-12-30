@@ -237,6 +237,10 @@ block_fit	stats	value	stats::lm
 blockmodel_criterion_generalized	blockmodeling	value	-
 blockmodel_criterion_regular	blockmodeling	value	-
 blockmodel_criterion_structural	blockmodeling	value	-
+blockmodel_least_generalized_k3	blockmodeling	value	-
+blockmodel_least_regular	blockmodeling	value	-
+blockmodel_least_structural	blockmodeling	value	-
+blockmodel_least_structural_k3	blockmodeling	value	-
 blockmodel_search_generalized_k3	blockmodeling	value	-
 blockmodel_search_regular	blockmodeling	value	-
 blockmodel_search_structural	blockmodeling	value	-
@@ -2305,6 +2309,7 @@ st_edge_cover	networkx	value	-
 st_embedding	networkx	value	-
 st_embedding_euler	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_fill	networkx	value	-
+st_fill_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_hampath	networkx	value	-
 st_hampath_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_intersection	networkx	value	-

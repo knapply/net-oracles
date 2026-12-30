@@ -121,6 +121,9 @@ def answers(check, g, params):
                 "junction_tree": [("one clique of all nodes", [(0, *alone)])],
                 "walks_that_meet_every_node": [("index order", [n + 1, *alone, 0] * 2 + [n, *alone]), ("empty lists", [0] * 3), none],
                 "best_cycle": [("the first edge", [0, 0]), none]}[check]
+    if check == "minimal_fill":
+        apart = [(a, c) for a in alone for c in range(a + 1, n) if not any({a, c} == {x, y} for x, y, _w in g.edges)]
+        return [("nothing added", [0]), ("every pair", [len(apart), *apart])]
     if check == "three_bmatchings":
         return [("empty lists", [0] * 3), ("every edge", [m, *range(m)] * 3)]
     if check == "three_best_matchings":

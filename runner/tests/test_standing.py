@@ -181,6 +181,8 @@ class Right:
                        for a, x, c in ((0, 1, 2), (0, 2, 1), (1, 2, 0)))
         if check in ("tree_decomposition", "junction_tree"):
             return self.complete
+        if check == "minimal_fill":
+            return nx.is_chordal(self.simple()) if name == "nothing added" else self.complete
         if check == "walks_that_meet_every_node":
             return self.parts > 1 or n < 2 if name == "none" else self.along_the_index()
         if check == "best_cycle":

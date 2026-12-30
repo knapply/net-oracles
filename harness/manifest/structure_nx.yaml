@@ -160,6 +160,19 @@ st_fill:
     networkx:
       call: "nx.complete_to_chordal_graph(G): [fill edges, alpha of each node]"
 
+st_fill_valid:
+  params: {fn: st_fill_valid}
+  applies_to: undirected
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: minimal_fill
+    lines: "the number of edges added, then a line per added edge, its two nodes"
+  oracles:
+    definition:
+      call: "[1, 1]: the network with the added edges is chordal, and none of them can be left out (a minimal triangulation, which the search gives whatever its ties; the network itself where it is chordal)"
+    networkx:
+      call: "the same checks on the edges that nx.complete_to_chordal_graph(G) adds"
+
 # Planarity: the left-right test (de Fraysseix and Rosenstiehl 1982,
 # `defraysseix1982depth`; de Fraysseix, Ossona de Mendez and
 # Rosenstiehl 2006, `defraysseix2006tremaux`; Brandes's write-up,

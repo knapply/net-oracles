@@ -826,6 +826,13 @@ def _asteroidal_valid(fx, e):
 
 
 
+@measure("st_fill_valid")
+def _fill_valid(fx, e):
+    # Every network has a minimal triangulation (take the edges between all pairs and leave out, one by one,
+    # each whose loss keeps it chordal), and one that is chordal has itself alone: both checks hold for each.
+    return [1, 1]
+
+
 @measure("st_junction_valid")
 def _junction_valid(fx, e):
     # A junction tree of a chordal completion is a clique tree: its cliques
