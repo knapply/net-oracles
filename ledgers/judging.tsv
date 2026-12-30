@@ -2282,7 +2282,7 @@ runner/objects.py	_matchings_told()	742934a1cc7a
 runner/objects.py	_max_weight_clique()	4ea992a66a15
 runner/objects.py	_maximal_cliques()	e908ba53286b
 runner/objects.py	_maximal_matching()	ab464d81def1
-runner/objects.py	_maximum_flow()	c069f558d715
+runner/objects.py	_maximum_flow()	30fee8863644
 runner/objects.py	_merge_optimum()	c6870df2a3d9
 runner/objects.py	_minimal_fill()	675ec81b6210
 runner/objects.py	_minimal_filling()	9f2c09f26a91
@@ -2356,7 +2356,7 @@ runner/objects.py	connected()	5c49011071b0
 runner/objects.py	cycle_ratio_pattern()	4e31b9cb7673
 runner/objects.py	degeneracy()	7aad04237360
 runner/objects.py	degree_readings()	0cab8ef97292
-runner/objects.py	divisions()	4b193e059362
+runner/objects.py	divisions()	fe7fcd3e585c
 runner/objects.py	edge_betweenness()	fe6aa3e900b1
 runner/objects.py	evaluate()	f574763e5ca7
 runner/objects.py	fewest_arcs()	4d63c2095288
@@ -3077,6 +3077,12 @@ runner/store.py	class Store	f865256c77f3
 runner/store.py	class StoreLocked	6a74f1f7036b
 runner/store.py	read_blob_file()	c8fba9434a55
 runner/store.py	read_record_file()	eb53a7fc6e4b
+runner/told.py	WORDS	a55affe64c13
+runner/told.py	_names_in()	0d3aa5f5daa0
+runner/told.py	given()	8dece43d69ef
+runner/told.py	naming()	296092094eec
+runner/told.py	problems()	13ab38e391ee
+runner/told.py	tables()	99be67ba0f3b
 runner/tool_rules.py	AGAIN	7e0e2650a01e
 runner/tool_rules.py	Rounded.__new__()	07b655214c7a
 runner/tool_rules.py	_ends()	515c3a488e64
@@ -3118,7 +3124,7 @@ runner/verify.py	AS_DECLARED	74c989d1819d
 runner/verify.py	BOUNDED	7c086a4a675f
 runner/verify.py	BY_DIRECTION	6c6c3a8a016a
 runner/verify.py	BY_SUMMARY	55e23cc3c6a5
-runner/verify.py	Built.__init__()	07f24d578dc1
+runner/verify.py	Built.__init__()	15ec196fb4f6
 runner/verify.py	Built.leave_out()	9d6e2735f2d7
 runner/verify.py	CANARIES	aec23257e087
 runner/verify.py	CANNOT_FAIL	0ced38620ae9
@@ -3140,6 +3146,7 @@ runner/verify.py	IN_WORDS	7b49c241d6cc
 runner/verify.py	MATCH_CONSTANT	b06534812892
 runner/verify.py	MORE_DRAWS	9599fb7c5eea
 runner/verify.py	MUTATIONS	fe9352000180
+runner/verify.py	NOT_ASKED	95691a24718b
 runner/verify.py	NOT_COMPUTED	9bef7c8c1150
 runner/verify.py	NOT_DEFINED_FOR	21137eaba7a8
 runner/verify.py	NOT_JUDGED_ORDER	783ae92e800d
@@ -3213,12 +3220,12 @@ runner/verify.py	_weights_of()	5ad2fde2fd98
 runner/verify.py	_whole_number()	f22ed27a3833
 runner/verify.py	_write_jsonl()	8650189f530f
 runner/verify.py	applies()	a432b01abb51
-runner/verify.py	asks_again()	cb24c309c476
+runner/verify.py	asks_again()	d98ca8210710
 runner/verify.py	beside()	b7867d93da11
 runner/verify.py	better()	24746d1c2df7
 runner/verify.py	bound_class()	50fe15553154
 runner/verify.py	broke_text()	ebe9bac7c239
-runner/verify.py	build()	b8b4ff7786b3
+runner/verify.py	build()	f33cadb69dec
 runner/verify.py	build_sized()	11450d1b04ac
 runner/verify.py	by_one_source()	f6725c7b2e53
 runner/verify.py	by_summary()	be54ab3a417e
@@ -3274,7 +3281,7 @@ runner/verify.py	load_relabel()	cf28abb6bc32
 runner/verify.py	load_sampling()	aabf57d4f5f5
 runner/verify.py	load_spread()	07e2245666f0
 runner/verify.py	load_totals()	b18a03eb2a88
-runner/verify.py	main()	d12461e3e9b5
+runner/verify.py	main()	07c0ce6c9b6f
 runner/verify.py	make_plan()	5cfcb94dfa5f
 runner/verify.py	mapped_share()	88dac054659d
 runner/verify.py	memory_limit_mb()	1ddaed779776
@@ -3319,7 +3326,7 @@ runner/verify.py	run_canaries()	3ee7012c42c6
 runner/verify.py	run_fresh()	f5a2fba2205c
 runner/verify.py	run_memory_limit_mb()	34259d0012a7
 runner/verify.py	run_relabel()	65388d831655
-runner/verify.py	run_verify()	46c839536f37
+runner/verify.py	run_verify()	ffec0359ff27
 runner/verify.py	same_as_pin()	2c5b3d24d7e7
 runner/verify.py	sampling_of()	012ffd9ade79
 runner/verify.py	settle()	248be6dffb59
@@ -3329,6 +3336,7 @@ runner/verify.py	shape_problems()	0181642918f5
 runner/verify.py	shape_text()	e7492bbdd4a6
 runner/verify.py	share_text()	eaafdd1316df
 runner/verify.py	side_tolerance()	68d6ddd7fed8
+runner/verify.py	silent()	fcc21d372712
 runner/verify.py	sized_outcome()	cb50955c1acc
 runner/verify.py	sized_output()	21f6b70cd30e
 runner/verify.py	sized_record()	a3a7eb6ac724
@@ -4086,10 +4094,11 @@ scripts/refpack.py	RUNNER_FROM	f98b0eb8657f
 scripts/refpack.py	RUNNER_PATHS	c3cd14608187
 scripts/refpack.py	SIZED_TIERS	8adda77a8d5a
 scripts/refpack.py	SOURCES	d8503fae0153
+scripts/refpack.py	TEXTS	737ca10a9c53
 scripts/refpack.py	_GEN	4ce27a028d6b
 scripts/refpack.py	_LIC	c782c8ec8fbb
 scripts/refpack.py	applies()	e19a6efc2c46
-scripts/refpack.py	build()	99624638f945
+scripts/refpack.py	build()	708b1623e614
 scripts/refpack.py	check_listing()	c8fd1d1c1f0f
 scripts/refpack.py	edge_weights()	469d46264640
 scripts/refpack.py	expect_toml()	077a87853113
@@ -4105,6 +4114,7 @@ scripts/refpack.py	is_complete()	0da2dcc8d197
 scripts/refpack.py	main()	9daffce4c5e0
 scripts/refpack.py	manifest()	bb3c1bd3f9a6
 scripts/refpack.py	over_limit()	e8eb2b025347
+scripts/refpack.py	pack_dirs()	00270454ab06
 scripts/refpack.py	read_tar_zst()	616deaed688a
 scripts/refpack.py	real_pack_problem()	bdc3614e37d2
 scripts/refpack.py	rows()	15f19497b415
@@ -4121,7 +4131,7 @@ scripts/refpack.py	tree_digest()	bb3ac36ad1ee
 scripts/refpack.py	tree_files()	cc280c8e7ae6
 scripts/refpack.py	unreferenced()	14e3932d69dc
 scripts/refpack.py	unreferenced_problem()	0a1dc0d280ac
-scripts/refpack.py	verify()	0b2b8381a857
+scripts/refpack.py	verify()	95707f5f0a68
 scripts/refpack.py	verify_runner()	dd03f7fe9e18
 scripts/refpack.py	version_key()	139bc5dd701e
 scripts/refpack.py	write_tar_zst()	fd41a305e0a3

@@ -436,8 +436,9 @@ sha256, and whose they are: the candidate's own unless `--held-by WHO` names
 the party that keeps them (the first base, budget and pins of a candidate are
 its author's, and nothing in a run can show otherwise). What the manifest lists
 and the plan gives no row (a measure not meant for that kind of graph, a reference
-tool not run at that size) is counted by reason in the line "listed by the manifest
-and given no row" and in `summary.json` (`unplanned`).
+tool not run at that size, a measure on a network where no source has a value, which
+is therefore not asked) is counted by reason in the line "listed by the manifest
+and given no row" and in `summary.json` (`unplanned`, `not_asked`).
 
 How much a candidate that knows nothing can hold is measured: `python3 -m
 runner.garbage` answers every small cell (a network of at most 60 nodes and a measure)

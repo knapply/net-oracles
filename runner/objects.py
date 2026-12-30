@@ -2047,6 +2047,8 @@ def _maximum_flow(g, params, lines):
         raise ObjectError(f"expected the value and one flow per edge, {1 + len(g.edges)} lines, not {len(lines)}")
     value, *flow = [one(x) for x in lines]
     k = 2 if params.get("multi") else 1
+    if g.n < k:
+        raise NotDecided(f"a network of {g.n} nodes has not the {k} sources and {k} sinks of the problem")
     sources, sinks = list(range(k)), list(range(g.n - k, g.n))
     net, through, room = [0.0] * g.n, [0.0] * g.n, [0.0] * g.n
     if not all(math.isfinite(f) for f in flow) or not math.isfinite(value):
@@ -2297,6 +2299,8 @@ def divisions(adj, levels=None, count=None, want=None):
     first = pieces(adj)
     if count is None:
         due = min(levels, len(adj) - len(first))
+    else:
+        count = min(count, len(adj))    # no more groups than nodes: with fewer nodes the removals end at one group a node
     stack = [(frozenset((u, v) for u in adj for v in adj[u] if u < v), first, ())]
     seen, given, work = set(), set(), 0
     while stack:
@@ -2318,6 +2322,8 @@ def divisions(adj, levels=None, count=None, want=None):
             rows[u].add(v)
             rows[v].add(u)
         eb = edge_betweenness(rows)
+        if not eb:                      # no edge is left to remove and the outcome is not reached: this run gives none
+            continue
         most = max(eb.values())
         for (u, v), x in eb.items():
             if x != most:
