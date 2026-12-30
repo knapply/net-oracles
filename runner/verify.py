@@ -117,7 +117,10 @@ what holds them (cell_states): a cell that no row holds to a value is not judged
 not_computed: the value exists and the search was not run, runner/catalog/not_computed.tsv;
 outside_domain: the stated domain leaves the graph out and nothing shows the measure has no value
 there, runner/catalog/outside_domain.tsv;
-one_sided; cannot_tell; a declaration held by its pin). Beside it the run prints the share of the
+one_sided; cannot_tell; a declaration held by its pin). A cell of which no source has a value at all (every row only_on,
+not_computed or outside_domain, and no reference kept: silent) is not asked: no answer could be judged there, and it is
+counted with what the manifest lists and the plan leaves out (summary.json `not_asked`). What an entry's params say of a
+network by its name, which no candidate is told, goes into the call (settings.given, runner/told.py). Beside it the run prints the share of the
 manifest the candidate maps, by area (mapped_share), and the budget, pins, declarations and base it
 is held to with their sha256 and whose they are (held_to).
 
@@ -164,6 +167,7 @@ from runner import renamed  # noqa: E402
 from runner import proven, words  # noqa: E402
 from runner import emit as emitmod  # noqa: E402
 from runner import scaled  # noqa: E402
+from runner import told as toldmod  # noqa: E402
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -285,6 +289,7 @@ class Built:
         self.declined = []        # the entries of expect/declined.toml (runner.declined)
         self.manifest = []
         self.by_seeds = []        # rows not built: the randomized lane judges the seeds themselves
+        self.not_asked = []       # cells (fixture/entry) not asked: no source has a value there (silent)
         self.unplanned = {}       # {why: number} of what the manifest lists and the plan leaves out (leave_out)
         self.size_limited = []    # sized rows planned but not run: {id, graph, entry, oracle, detail}
         self.sized_refused = []   # goldens of pairs the admission rule does not admit (never compared)
@@ -595,6 +600,9 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
             if not applies(spec, g) or not spec["oracles"]:
                 b.leave_out(NOT_DEFINED_FOR, len(spec["oracles"] or ()))
                 continue
+            first_row = len(b.spec["rows"])
+            # what the entry's params say of this network by its name, which no candidate is told (runner/told.py)
+            given = toldmod.given(spec.get("params"), gid, catalog)
             tags = set(g["tags"]) | {"directed" if g["directed"] else "undirected"}
             for oracle, os_ in spec["oracles"].items():
                 if "/" in oracle and gid not in os_["only_on"]:
@@ -710,7 +718,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                     ref = {"value": []}
                 b.spec["rows"].append({
                     "id": rid, "tool": SUBJECT, "graph": gid, "entry": key,
-                    "settings": {"call": call, "mode": mode, "fixture": gid, "fixture_meta": g["meta_sha256"]},
+                    "settings": {"call": call, "mode": mode, "fixture": gid, "fixture_meta": g["meta_sha256"],
+                                 **({"given": given} if given else {})},
                     "lane": "verify", "judge": "verify", "overlay": area == refs.OVERLAY_AREA,
                     "tol": {"abs": abs_, "rel": rel}, "documented": documented, "undefined": decl == "undefined",
                     "limits": {"wall_s": wall_for("small")}})
@@ -734,7 +743,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "has_golden": raw is not None, "pin_id": rid,
                                "one_source": None if area == refs.OVERLAY_AREA else load_one_source().get((key, gid)),
                                "constant": gvar in b.constant, "object": spec.get("object"),
-                               "params": spec.get("params") or {},
+                               "params": spec.get("params") or {}, "given": given,
                                "sampled_reference": sampling_of(sampling, gvar, src), "total": gvar in totals,
                                "promised": promised.get((key, oracle)),
                                "estimate": est, "exact_room": room,
@@ -744,6 +753,14 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                    "rel": rel, "abs": abs_, "golden_cell": golden_cell},
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
                                                                          "rel": float(other.get("rel", 0))}}
+            rows = b.spec["rows"][first_row:]
+            if rows and all(silent(b.meta[x["id"]]) for x in rows):
+                # no source has a value on this network: whatever the candidate answered, no row could say anything of it
+                del b.spec["rows"][first_row:]
+                for x in rows:
+                    del b.meta[x["id"]]
+                b.leave_out(NOT_ASKED, len(rows))
+                b.not_asked.append(f"{gid}/{key}")
     if fixtures:
         have = set(catalog)
         for sdir in sized or ():
@@ -771,6 +788,18 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
 NOT_COMPUTED = "not_computed"
 ONLY_ON = "only_on"
 OUTSIDE_DOMAIN = "outside_domain"
+
+
+NOT_ASKED = "no source has a value on that network, so the measure is not asked there"
+
+
+def silent(meta):
+    """Whether a row can say nothing of any answer: its source has no value on the network because it was not run there
+    (a check of other networks, a search not made at that size, an input outside the stated domain), and no reference
+    is kept. A source that says the measure has no value there is not silent: an answer of "none" is held to it. A cell
+    whose every row is silent is not asked (build), and the summary counts it (`not_asked`)."""
+    return (meta["decl"] == "undefined" and meta["why"] in (NOT_COMPUTED, ONLY_ON, OUTSIDE_DOMAIN) and not meta["has_golden"]
+            and meta["ref"] == {"value": []} and not meta["overlay"])
 
 
 CATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog")
@@ -1325,7 +1354,7 @@ def asks_again(rules, r, m):
     """Whether the measure of a row can be asked on a network with other nodes, as far as the row itself says: a planned row of the
     small corpus, no parameter that names nodes, and an entry of runner/catalog/renaming.tsv or an object whose check does not
     read the numbering. The one rule of both probes: the renamed inputs (relabel_kind) and the networks made in the run (fresh_asked)."""
-    return not (m.get("overlay") or r.canary or m.get("sized") or set(m.get("params") or {}) & rules["excluded_params"]
+    return not (m.get("overlay") or r.canary or m.get("sized") or set(m.get("params") or {}) & rules["excluded_params"] or m.get("given")
                 or (m["object"]["check"] in rules["excluded_checks"] if m.get("object") else m["entry"] not in rules["kinds"]))
 
 
@@ -3191,6 +3220,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         summary["not_started"] = candmod.not_started(r for r in final.rows if not r.canary and r.info.get("class") != SIZE_LIMITED)
         summary["judged_by_seeds"] = list(b.by_seeds)
         summary["unplanned"] = dict(sorted(b.unplanned.items()))
+        summary["not_asked"] = {"cells": len(b.not_asked), "rows": b.unplanned.get(NOT_ASKED, 0)}
         summary["platform"] = {"os": portable.OS, "limitations": portable.limitations()}
         summary["mapped"] = mapped_share(b, refs_dir)
         summary["held_to"] = held_to(cand, getattr(cand, "anchored", None), held_by)
@@ -4427,6 +4457,9 @@ def main(argv=None):
     left = summary.get("unplanned") or {}
     print(f"listed by the manifest and given no row: {sum(left.values())}"
           + (" (" + ", ".join(f"{n} {why}" for why, n in left.items()) + ")" if left else ""))
+    na = summary.get("not_asked") or {}
+    if na.get("cells"):
+        print(f"not asked: {na['cells']} measures on a network ({na['rows']} of the rows above) where no source has a value, so that no answer could be judged")
     print(f"required {verdict.required}, judged {verdict.judged} (canaries apart)")
     print("scope: " + share_text(summary["mapped"]))
     print(held_text(summary["held_to"]))

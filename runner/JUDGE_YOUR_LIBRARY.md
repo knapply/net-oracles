@@ -113,13 +113,21 @@ you can name are the keys of `harness/manifest/*.yaml`. [Names and manifest keys
 people use, with the parameters, what to return (shown on one small network) and whether the value is established; in the
 checkout, `grep -i "k-core" data/keys.csv` finds `coreness_all`. In the manifest (format: `harness/README.md`) each entry
 says which function and options it means (`params`) and how answers are compared (`compare`, values if absent). What it
-computes and what it returns is written out in words under its key in `harness/statements/AREA.toml` (`computes`, `returns`, and
-`input` where it is asked of something made from the network), AREA being the `area` column of `data/keys.csv`. An entry is
+computes and what it returns is written out in words under its key in `harness/statements/`, in the file `AREA.toml` (`computes`, `returns`, and
+`input` where it is asked of something made from the network), AREA being the `area` column of `data/keys.csv`. These texts
+are in the reference pack (`statements/`, from 2026.12.6 on) and are all an answer needs: where the manifest or a comment
+names a file of `harness/derived/` for how an input is made from the network (`derived/nx_shims.py` and others), that file
+is the reference tools' program for the rule the `input` text gives in full, in the harness archive and not in the pack, and
+you need not read it. An entry is
 a measure with its parameters, so one measure can have several; where this page and the reports say "measure", they mean the
 entry you named. Start with a few. If your library is imported from the
 adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the
 adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weighted` and, on a network of two modes,
-`type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. After the run your
+`type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. Where an entry's `params`
+give a value for each network by its name (`nodes` of `ergm_fit_exact5_dir_stars`: the five nodes the model is fitted on), the call
+gives the one of the network at hand: `settings["given"]["nodes"]`. A measure is not asked on a network where no source has a value
+(the search was not made at that size, or the source is a check of other networks): no answer could be judged there, and the report counts
+these under `not asked`. After the run your
 library is asked again on copies of some of them whose nodes are renamed. That finds an answer kept by a network's file, its order or
 the names of its nodes. It is then asked on up to four small networks that the run makes (9 to 12 nodes, connected, no
 loops or parallel edges), from a seed drawn in the run, each measure it had right for which there is a definition script; what is due there is computed by the definition scripts of this
@@ -203,6 +211,13 @@ the measure states. Where that does not show that the method in the measure's na
 A cell is a measure on a graph. A row is one comparison: a cell and one source of the right answer, so a cell often has several rows. The verdict
 leads with the cells, and in both counts the parts named add up to the total. All rows are in
 `mylib-out/rows.jsonl`. `--fixtures karate,kite` and `--entries REGEX` narrow a run.
+
+Memory: the runner keeps the reference values of every network of a run until its end, so what it needs grows with
+the measures mapped times the networks asked. With every measure mapped, one run over two networks of 15 and 34 nodes
+took 125 MB, one over the three largest of the small corpus (130, 140 and 200 nodes) 2.0 GB, and one over all 42 at once
+passed 5.7 GB and was stopped. A library that maps many measures is judged network by network, a few to a run
+(`--fixtures A,B --out DIR-1`, then the next), each run with its own verdict and its own `rows.jsonl`; a run narrowed
+so is no gate, and the gate of section 8, which takes the whole corpus in one run, needs that memory.
 
 The library printed above has one finding, on every undirected graph: its betweenness counts each pair of nodes
 twice, once from either end. The output puts it as "All equal 2 times the reference" and adds how many of the rows equal `bct`
@@ -530,7 +545,7 @@ ends the cell as `blocked:garbage`, with the name of the field. Further fields a
 |---|---|---|---|
 | `hello`, first | `op` | `tool` and `version` (text), `pid` and `threads` (whole numbers) | `build` (text, step 5) |
 | `load`, next | `path` of the CSV file, `n`, `directed`, `weighted` (true or false), `format`, and `type` on a network of two modes | `loaded_n`, `loaded_m` (whole numbers), `degree_digest`, `edge_digest` (text), `seconds` (a number) | |
-| `call`, once per measure | `entry` (the measure), `settings` (`call`: what `entries.toml` says; `mode`: how answers are compared), `loops` | `inner_s`: a list, the seconds of each of the `loops` repeats; `token`: a text of your choice that names the answer | |
+| `call`, once per measure | `entry` (the measure), `settings` (`call`: what `entries.toml` says; `mode`: how answers are compared; `given`, only where the entry's `params` give a value by network: that of this network), `loops` | `inner_s`: a list, the seconds of each of the `loops` repeats; `token`: a text of your choice that names the answer | |
 | `fetch`, after each `call` | `token`, `file` | `len`, a whole number, and `values`, a flat list of `len` numbers | `file` in place of `values` |
 
 - `values` is one list of numbers, for a node measure one per node 0 .. n - 1, for a partition any label per node. `null` is "no value";
