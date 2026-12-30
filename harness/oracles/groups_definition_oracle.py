@@ -48,7 +48,8 @@ How each is computed:
   minimizing the MINRES residual sum_{i != j} (a_ij - c_i c_j)^2 over
   c >= 0.
 - Compactness (Borgatti 2006): all-pairs distances by Floyd-Warshall in
-  exact arithmetic.
+  exact arithmetic (exact_lengths.py), and the reciprocals added up exactly
+  and rounded once (reciprocal_sum).
 - Small-world inputs: transitivity by counting triangles and connected
   triples directly, mean local clustering from the same counts, and mean
   distance over connected pairs.
@@ -72,6 +73,7 @@ from scipy.optimize import minimize, nnls
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import exact_lengths  # noqa: E402
 import unit  # noqa: E402
 from eigen_check import rises, sharp_leading  # noqa: E402
 
@@ -921,41 +923,45 @@ def continuous_cp(fx, weighted):
 
 # ---- Compactness and small worlds ------------------------------------------
 
+def reciprocal_sum(counts: dict):
+    """(p, q) with p / q = sum of c / d over {d: c}, d whole and not 0, exactly and not in lowest terms. The fractions are added
+    in pairs, and the sums in pairs again, so that the long products are few and of numbers of equal length; added one
+    after another, each step reduced to lowest terms, the 71,556 unlike distances of a ring of 268 nodes with
+    weights of six decimals (a denominator of some 3 million bits) take minutes."""
+    terms = [(c, d) for d, c in counts.items()] or [(0, 1)]
+    while len(terms) > 1:
+        pairs = [(a * d + c * b, b * d) for (a, b), (c, d) in zip(terms[::2], terms[1::2])]
+        terms = pairs + terms[2 * len(pairs):]
+    return terms[0]
+
+
 def compactness(fx, weighted):
+    """The mean of 1 / d over the ordered pairs, d infinite without a path. The distances are whole numbers D = d * scale (a double is
+    a whole number over a power of 2, so there is such a scale), and the mean is scale * sum(1 / D) / (n (n - 1)). Python divides two
+    whole numbers of any length with one rounding, to the nearest double, whether or not they are in lowest terms."""
     n = fx.n
     if n < 2:
         return [math.nan]
-    inf = None
-    d = [[Fraction(0) if i == j else inf for j in range(n)] for i in range(n)]
-    for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
-        if s == t:
-            continue
-        w = Fraction(fx.weights[i]) if weighted else Fraction(1)
-        for x, y in ((s, t),) if fx.directed else ((s, t), (t, s)):
-            if d[x][y] is None or w < d[x][y]:
-                d[x][y] = w
-    for m in range(n):
-        for i in range(n):
-            if d[i][m] is None:
-                continue
-            for j in range(n):
-                if d[m][j] is not None:
-                    alt = d[i][m] + d[m][j]
-                    if d[i][j] is None or alt < d[i][j]:
-                        d[i][j] = alt
+    arcs = []
+    for s, t, w in zip(fx.src, fx.tgt, fx.weights if weighted else [1] * len(fx.src)):
+        arcs += [(s, t, Fraction(w))] if fx.directed else [(s, t, Fraction(w)), (t, s, Fraction(w))]
+    scale, d = exact_lengths.whole_distances(n, arcs)
     # A cycle of negative length (a negative loop, or a node whose distance to itself comes
     # out negative) leaves shortest distances undefined: Floyd-Warshall's numbers then depend
     # on its order of updates, so the value is nan. Two distinct nodes at distance 0 (zero
     # weights) have no 1 / d: the oracle gives no value there, as before (the manifest
     # declares the real networks with zero weights).
-    negative_loop = weighted and any(s == t and w < 0 for s, t, w in zip(fx.src, fx.tgt, fx.weights))
-    if negative_loop or any(d[v][v] < 0 for v in range(n)):
+    if any(s == t and w < 0 for s, t, w in arcs) or any(d[v][v] < 0 for v in range(n)):
         return [math.nan]
-    if any(d[i][j] == 0 for i in range(n) for j in range(n) if i != j and d[i][j] is not None):
+    counts: dict = {}
+    for i, row in enumerate(d):
+        for j, x in enumerate(row):
+            if i != j and x is not None:
+                counts[x] = counts.get(x, 0) + 1
+    if 0 in counts:
         return unit.nothing("two nodes at distance 0: no reciprocal")
-    total = sum(1 / d[i][j] for i in range(n) for j in range(n)
-                if i != j and d[i][j] is not None)
-    return [float(Fraction(total) / (n * (n - 1)))]
+    p, q = reciprocal_sum(counts)
+    return [scale * p / (q * n * (n - 1)) if p else 0.0]        # distances below 0 can cancel: 0 over a q below 0 would be -0.0
 
 
 def small_world_observed(fx, local):
