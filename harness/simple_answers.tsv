@@ -1,0 +1,53 @@
+# The entries that a simple answer meets on every network of the corpus, or on every undirected or directed one (scripts/simple_answers.py,
+# which finds them and reads this file). outcome: right (the answer is the measure, by its definition or a theorem) or made (a network
+# drawn in the run tells the two apart, runner/fresh.py PARTING).
+entry	networks	answer	outcome	why
+automorphic_equivalence	all	refinement, parallel edges	made	two cycles of different lengths have one class of refinement; no permutation takes a node of one to a node of the other
+automorphism_count	all	refinement: symmetries	made	on a union of cycles of different lengths every node has one class of refinement, and the lengths are the orbits; a loop alone tells one of two equal cycles from the other
+automorphism_count_colored	all	refinement: symmetries, coloured	made	on a union of cycles of different lengths every node has one class of refinement, and the lengths are the orbits; a loop alone tells one of two equal cycles from the other
+automorphism_count_multi	all	refinement: symmetries, parallel edges	made	on a union of cycles of different lengths every node has one class of refinement, and the lengths are the orbits; a loop alone tells one of two equal cycles from the other
+automorphism_generators	all	refinement: symmetries	made	on a union of cycles of different lengths every node has one class of refinement, and the lengths are the orbits; a loop alone tells one of two equal cycles from the other
+automorphism_orbits	all	refinement	made	on a union of cycles of different lengths every node has one class of refinement, and the lengths are the orbits; a loop alone tells one of two equal cycles from the other
+automorphism_orbits_colored	all	refinement, coloured	made	on a union of cycles of different lengths every node has one class of refinement, and the lengths are the orbits; a loop alone tells one of two equal cycles from the other
+automorphism_orbits_multi	all	refinement, parallel edges	made	on a union of cycles of different lengths every node has one class of refinement, and the lengths are the orbits; a loop alone tells one of two equal cycles from the other
+automorphism_order	all	refinement: symmetries	made	on a union of cycles of different lengths every node has one class of refinement, and the lengths are the orbits; a loop alone tells one of two equal cycles from the other
+automorphism_order_colored	all	refinement: symmetries, coloured	made	on a union of cycles of different lengths every node has one class of refinement, and the lengths are the orbits; a loop alone tells one of two equal cycles from the other
+automorphism_order_multi	all	refinement: symmetries, parallel edges	made	on a union of cycles of different lengths every node has one class of refinement, and the lengths are the orbits; a loop alone tells one of two equal cycles from the other
+blockmodel_least_generalized_k3	undirected	0 on every line	right	a theorem for symmetric ties: S a largest set without ties inside, the other nodes split into those with a neighbour among themselves and those without, or S or the others split at will where one part is empty, are three groups whose blocks are null or regular; directed networks give other values
+blockmodel_least_regular	undirected	0 on every line	made	every undirected network of 3 to 12 nodes in the corpus has two regular roles; a cycle of 5, 7 or 11 nodes has none
+blockmodel_search_generalized_k3	undirected	0 on every line	right	a theorem for symmetric ties: S a largest set without ties inside, the other nodes split into those with a neighbour among themselves and those without, or S or the others split at will where one part is empty, are three groups whose blocks are null or regular; directed networks give other values
+canonical_pairs	all	refinement: two networks	made	moving an edge turns two short cycles beside a long one into a long one crossed by a tie: refinement sees no difference, and the two networks are not isomorphic
+canonical_pairs_colored	all	refinement: two networks	made	moving an edge turns two short cycles beside a long one into a long one crossed by a tie: refinement sees no difference, and the two networks are not isomorphic
+canonical_pairs_multi	all	refinement: two networks, parallel edges	made	moving an edge turns two short cycles beside a long one into a long one crossed by a tie: refinement sees no difference, and the two networks are not isomorphic
+centralization_degree_sna	undirected	centralization of the degree simple	right	the definition: Freeman's sum over (n - 1)(n - 2), which directed networks have another divisor for
+centralization_degree_ucinet	undirected	centralization of the degree simple	right	the definition: Freeman's sum over (n - 1)(n - 2), which directed networks have another divisor for
+core_corona_k1	all	the nodes of degree 1	right	a theorem: every node with a tie is in the 1-core, and has one neighbour there exactly where it has one at all
+core_corona_k1_as_networkx	undirected	the nodes of degree 1	right	a theorem: every node with a tie is in the 1-core, and has one neighbour there exactly where it has one at all
+dag_is_dag	undirected	0 on every line	right	the convention: an undirected network is never called an acyclic directed one
+degree_all	all	degree	right	the definition: the measure is this count of the ends of edges
+degree_all_noloops	all	degree without loops	right	the definition: the measure is this count of the ends of edges
+degree_all_noloops_as_bct	all	degree simple	right	the definition: the measure is this count of the ends of edges
+degree_in	all	in-degree	right	the definition: the measure is this count of the ends of edges
+degree_in_as_bct	all	in-degree simple	right	the definition: the measure is this count of the ends of edges
+degree_in_as_sna	all	in-degree without loops	right	the definition: the measure is this count of the ends of edges
+degree_out	all	out-degree	right	the definition: the measure is this count of the ends of edges
+degree_out_as_bct	all	out-degree simple	right	the definition: the measure is this count of the ends of edges
+degree_out_as_sna	all	out-degree without loops	right	the definition: the measure is this count of the ends of edges
+degree_sna	all	degree simple	right	the definition: the measure is this count of the ends of edges
+density	all	2 m (without loops) / n (n - 1); m (without loops) / n (n - 1)	right	the definition: edges present over the pairs that could be
+density_as_igraph	all	2 m / n (n - 1); m / n (n - 1)	right	the definition: edges present over the pairs that could be
+density_loops	directed	m / n^2	right	the definition: edges present over the pairs that could be
+density_simple	all	2 m (simple) / n (n - 1); m (simple) / n (n - 1)	right	the definition: edges present over the pairs that could be
+ego_size	all	degree simple, undirected + 1	right	the definition: a node and its neighbours
+ego_size_in	all	in-degree simple + 1	right	the definition: a node and its neighbours
+ego_size_out	all	out-degree simple + 1	right	the definition: a node and its neighbours
+gb_is_eulerian	undirected	0 on every line	made	no undirected network of the corpus with two nodes or more has a closed walk over every edge; cycles through one node have
+gb_isolates	all	the nodes of degree 0	right	the definition: the nodes without an edge
+gt_diversity	all	a function of the degrees	right	a theorem: the entropy of equal shares over its largest possible value is 1, and a node with fewer than two edges has none
+krackhardt_lubness	undirected	1 on every line	right	a theorem: two nodes of one component have each other above them, so no pair lacks an upper bound
+krackhardt_lubness_as_sna	undirected	1 on every line	right	a theorem: two nodes of one component have each other above them, so no pair lacks an upper bound
+matching_check_candidate	directed	0 on every line	made	in no directed network of the corpus is every second arc of the file a matching; along a path it is one
+regular_equivalence	undirected	degree over 0	right	a theorem: with symmetric ties the coarsest regular equivalence parts the nodes with a tie from those without
+strength_all	all	strength	right	the definition: the measure is this sum of the weights of the ends of edges
+strength_all_as_tnet	all	strength without loops	right	the definition: the measure is this sum of the weights of the ends of edges
+twomode_degree_raw	all	degree simple	right	the definition: the measure is this count of the ends of edges

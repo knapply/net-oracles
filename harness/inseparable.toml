@@ -35,7 +35,27 @@
 # become one edge, a path of four nodes with a loop at either end, and no network of the corpus has such a swap.
 # 68 to 67: the orbits and the communicability betweenness part on one node, where the second has no value.
 # 67 to 63: the two planar embeddings are in harness/trivial_references.tsv now; again no pair is parted that was not.
-open_pairs = 63
+# 63 to 64, a rise: the least criterion of a structural blockmodel has its first values, on networks of at most 12 nodes. The
+# one of them with weights and arcs is repeated_arc_dir, where NetworkX's reading of the minimal branching is 5 as well.
+open_pairs = 64
+
+# ------------------------------------------------------------------ one least criterion
+
+[[equal]]
+entries = ["blockmodel_least_structural", "blockmodel_search_structural"]
+reason = "One quantity: the smallest criterion over every partition. The first is held to it as a value, on the networks where every partition is recounted; the second holds the answer of a search to it as a limit."
+
+[[equal]]
+entries = ["blockmodel_least_regular", "blockmodel_search_regular"]
+reason = "One quantity: the smallest criterion over every partition. The first is held to it as a value, on the networks where every partition is recounted; the second holds the answer of a search to it as a limit."
+
+[[equal]]
+entries = ["blockmodel_least_structural_k3", "blockmodel_search_structural_k3"]
+reason = "One quantity: the smallest criterion over every partition. The first is held to it as a value, on the networks where every partition is recounted; the second holds the answer of a search to it as a limit."
+
+[[equal]]
+entries = ["blockmodel_least_generalized_k3", "blockmodel_search_generalized_k3"]
+reason = "One quantity: the smallest criterion over every partition. The first is held to it as a value, on the networks where every partition is recounted; the second holds the answer of a search to it as a limit."
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -740,7 +760,7 @@ reason = "The tool's iteration stops in a mixture where the two leading singular
 
 [[open]]
 entries = ["tree_minimal_branching_as_networkx"]
-with = ["factions_errors_k2", "factions_errors_k3"]
+with = ["blockmodel_least_structural", "factions_errors_k2", "factions_errors_k3"]
 reason = "A count of ties out of place and a sum of weights: a second directed network that both cover."
 
 [[open]]

@@ -220,6 +220,9 @@ jobs:
       - name: An entry whose reference is a trivial answer everywhere is listed with the reason (plants in scripts/tests/test_trivial_references.py)
         if: ${{ !cancelled() }}
         run: python scripts/trivial_references.py check
+      - name: An entry that a simple answer meets on every network is right to, or a network drawn in the run parts the two (plants in scripts/tests/test_simple_answers.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/simple_answers.py check
       - name: Every sized pair without a value says why (the values kept without recomputation may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py sized
