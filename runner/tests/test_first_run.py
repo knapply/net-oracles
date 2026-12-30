@@ -1,5 +1,7 @@
 """What an author sees who follows runner/JUDGE_YOUR_LIBRARY.md for the first time (runner/tests/first_run_world.py): each
 test is a run of a small candidate, right or with one slip, and what the run says of it."""
+import contextlib
+import io
 import os
 import tomllib
 import unittest
@@ -190,6 +192,18 @@ class RandomizedPlants(unittest.TestCase):
         rows = self.rows("determinism", "dominant", "dist:definition", worst_of=False)
         self.assertEqual(self.left(rows), {"RQ", "RWORST"})                  # the other five are owed: a hole each
         self.assertEqual(self.left(self.rows("determinism", "recompute", "dominant", "dist:x", worst_of=True)), set())
+
+    def test_jobs_is_taken_as_verify_takes_it(self):
+        cand, asked = write('[randomized]\nlabel_prop_seeds = {fn = "x"}\n'), []
+
+        def lane(_cand, _refs, cfg, *_a, **_k):
+            asked.append(cfg["pool"]["jobs"])
+            raise KeyboardInterrupt
+        with mock.patch.object(randomized, "run_lane", lane):
+            for n in ("1", "3"):
+                with self.assertRaises(KeyboardInterrupt), contextlib.redirect_stdout(io.StringIO()):
+                    randomized.main(["--candidate", cand, "--jobs", n])
+        self.assertEqual(asked, [1, 3])
 
     def test_a_narrowed_run_owes_none(self):
         rows = self.rows("determinism", "dominant", "dist:definition", worst_of=False)
