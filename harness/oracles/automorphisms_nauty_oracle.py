@@ -5,16 +5,13 @@
 the automorphism measures: group order, orbits, and canonical-form
 self-consistency.
 
-nauty takes simple coloured graphs, so each fixture is reduced as in
-aut_reduce.py: self-loops become part of the node colour, and under
-`multiplicity` each pair is subdivided by a node coloured by the number of
-parallel edges (the group order and the orbits of the original nodes are
-those of the multigraph). pynauty reports the group size as a double
-(mantissa and exponent), so the exact order comes from the generators
-by orbit-stabilizer: nauty's orbits of the graph, then of the graph with the
-first node of the first non-trivial orbit given its own colour, and so on; the
-order is the product of the orbit sizes met. The orbits are those of `pynauty.autgrp`, restricted
-to the original nodes.
+nauty takes simple coloured graphs; nauty_reduce.py says what each fixture is given as and why the
+answers are those of the fixture. Self-loops become part of the node colour: whether a node has one, and
+under `multiplicity` how many. Parallel ties are one tie, and under `multiplicity` a node
+coloured by their number between the two ends. pynauty reports the group size as a double
+(mantissa and exponent), so the exact order comes from its orbits by orbit-stabilizer: the
+orbits of the graph, then of the graph with a node of a non-trivial orbit given its own
+colour, and so on; the order is the product of the orbit sizes met.
 
 Canonical forms: for each of 8 seeded relabelings, and for rev(fixture) and
 perturbed(fixture), whether the certificate of `pynauty.certificate` and the
@@ -32,10 +29,9 @@ import pynauty
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from aut_reduce import (color_ids, first_appearance, limbs16, perturbed_pairs,  # noqa: E402
-                        reduce_graph, relabeled, rev_pairs, user_colors)
+from aut_reduce import first_appearance, limbs16, perturbed_pairs, relabeled, rev_pairs, user_colors  # noqa: E402
 import unit  # noqa: E402
-from nauty_limit import call  # noqa: E402
+import nauty_reduce  # noqa: E402
 
 ORACLE = "nauty"
 AREA = "automorphisms"
@@ -43,39 +39,18 @@ RELABELINGS = 8
 FACTS: dict = {}
 
 
-def nauty_graph(n_nodes, edges, directed, colors):
-    adjacency = {v: [] for v in range(n_nodes)}
-    for a, b in edges:
-        adjacency[a].append(b)
-        if not directed:
-            adjacency[b].append(a)
-    cells = [{v for v in range(n_nodes) if colors[v] == c} for c in sorted(set(colors))]
-    return pynauty.Graph(n_nodes, directed=directed, adjacency_dict=adjacency,
-                         vertex_coloring=cells)
-
-
-def group_facts(n_nodes, edges, directed, colors, n_original, key):
-    graph = nauty_graph(n_nodes, edges, directed, colors)
-    _, _, _, orbits, _ = call("autgrp", graph, key)
-    first = first_appearance(orbits[:n_original])
-    order, colors = 1, list(colors)
-    while True:
-        sizes: dict = {}
-        for rep in orbits:
-            sizes[rep] = sizes.get(rep, 0) + 1
-        pending = [v for v in range(n_nodes) if sizes[orbits[v]] > 1]
-        if not pending:
-            return order, first
-        node = pending[0]
-        order *= sizes[orbits[node]]
-        colors[node] = max(colors) + 1
-        _, _, _, orbits, _ = call("autgrp", nauty_graph(n_nodes, edges, directed, colors), key)
-
-
-def canonical_key(n_nodes, edges, directed, colors, key):
-    graph = nauty_graph(n_nodes, edges, directed, colors)
-    return (n_nodes, call("certificate", graph, key),
-            tuple(colors[v] for v in call("canon_label", graph, key)))
+def network(n, pairs, directed, base, mode):
+    """(n, the colour of each node with its loops, {(a, b): ties}, directed), as nauty_reduce takes them."""
+    loops, ties = [0] * n, {}
+    for a, b in pairs:
+        if a == b:
+            loops[a] += 1
+        else:
+            pair = (a, b) if directed or a < b else (b, a)
+            ties[pair] = ties.get(pair, 0) + 1
+    if mode != "multiplicity":
+        loops, ties = [min(k, 1) for k in loops], dict.fromkeys(ties, 1)
+    return n, list(zip(base, loops)), ties, directed
 
 
 def compute(fx, spec):
@@ -84,22 +59,19 @@ def compute(fx, spec):
     kind, mode = e.get("colors", "none"), e.get("edges", "simple")
     base = user_colors(fx.n, kind)
     cache = (fx.name, kind, mode)
-    n_nodes, edges, tuples, n_original = reduce_graph(fx.n, pairs, fx.directed, base, mode)
+    given = network(fx.n, pairs, fx.directed, base, mode)
     if e["fn"] == "automorphism":
         if cache not in FACTS:
-            (colors,) = color_ids(tuples)
-            FACTS[cache] = group_facts(n_nodes, edges, fx.directed, colors, n_original, cache)
-        order, labels = FACTS[cache]
-        return labels if e["output"] == "orbits" else limbs16(order)
+            FACTS[cache] = nauty_reduce.group(*given, cache)
+        order, orbits = FACTS[cache]
+        return first_appearance(orbits) if e["output"] == "orbits" else limbs16(order)
+    mine = nauty_reduce.form(*given, cache)
 
     def same(perm, other_pairs):
         moved = [0] * fx.n
         for v in range(fx.n):
             moved[perm[v]] = base[v]
-        o_nodes, o_edges, o_tuples, _ = reduce_graph(fx.n, other_pairs, fx.directed, moved, mode)
-        mine, theirs = color_ids(tuples, o_tuples)
-        return (canonical_key(n_nodes, edges, fx.directed, mine, cache)
-                == canonical_key(o_nodes, o_edges, fx.directed, theirs, cache))
+        return mine == nauty_reduce.form(*network(fx.n, other_pairs, fx.directed, moved, mode), cache)
     if e["check"] == "relabelings":
         return [sum(same(*relabeled(fx.n, pairs, fx.directed, f"nauty-{fx.name}-{s}"))
                     for s in range(RELABELINGS))]
@@ -117,8 +89,6 @@ def version() -> str:
 def cell(variant, spec, fx):
     if fx.n == 0:
         return None
-    if fx.directed and spec["params"].get("edges") == "multiplicity":
-        return None  # pynauty does not return on these (undefined_when: directed)
     return compute(fx, spec)
 
 
