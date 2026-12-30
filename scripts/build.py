@@ -1639,6 +1639,7 @@ def main(argv):
         return 1
     files = build(d)
     perrs = check_pages(d, files) + check_open(d, files) + check_steps(d, files) + not_there(files["data.md"]) + unlisted(files)
+    perrs += start_here.broken_links(("start.md", "index.md"), files)
     perrs += left_out_rows.unprinted(left_out_rows.rows(Path(ROOT)), files, code, esc)
     if perrs:
         print("page validation failed:")

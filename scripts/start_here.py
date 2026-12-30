@@ -46,6 +46,10 @@ def hold(ok, said):
     if not ok: raise Unheld("start.md would say what the files do not hold: " + said)
 
 
+def read(fp):
+    with open(fp, encoding="utf-8") as f: return f.read()
+
+
 def edges(root=ROOT):
     with open(os.path.join(root, "harness", "fixtures", NETWORK, "edges.csv"), newline="", encoding="utf-8") as f:
         return [(int(r["from"]), int(r["to"])) for r in csv.DictReader(f)]
@@ -55,7 +59,7 @@ def golden(tool, entry=ENTRY, root=ROOT):
     """The numbers of one reference output, as exact fractions of what is printed; None where there is no such file."""
     fp = os.path.join(root, "harness", "golden", tool, NETWORK, entry + ".csv")
     if not os.path.exists(fp): return None
-    lines = open(fp, encoding="utf-8").read().split("\n")
+    lines = read(fp).split("\n")
     hold(lines[0].strip() == "value", "%s begins with the header `value`" % fp)
     return [Fraction(x.strip()) for x in lines[1:] if x.strip()]
 
@@ -148,7 +152,7 @@ def words(method_text):
 
 def record(root=ROOT):
     """The lines of the recorded verdict: WRONG, one FAIL, and the last line."""
-    lines = [x for x in open(os.path.join(root, RECORD), encoding="utf-8").read().split("\n") if x and not x.startswith("#")]
+    lines = [x for x in read(os.path.join(root, RECORD)).split("\n") if x and not x.startswith("#")]
     hold(len(lines) == 3 and lines[0].startswith("WRONG ") and lines[1].startswith("FAIL ") and lines[2].startswith("verify "),
          RECORD + " holds a WRONG line, a FAIL line and the last line of the run")
     return lines
@@ -201,7 +205,7 @@ def page(d, h, method_text, root=ROOT):
     printed, normal = golden("published", NORMALIZED, root), golden("definition", NORMALIZED, root)
     hold(len(printed) == n and all(round(a, 3) == round(b, 3) for a, b in zip(printed, normal)) and any(printed),
          "every printed number is the reference value rounded to three decimals")
-    summary = json.load(open(os.path.join(root, "data", "agreement", "summary.json"), encoding="utf-8"))
+    summary = json.loads(read(os.path.join(root, "data", "agreement", "summary.json")))
     plants = summary["canaries"]
     hold(plants and all(p["ok"] for p in plants), "every planted fault of the last judgement came out as planted")
     wrong, fail, last = record(root)
@@ -313,10 +317,45 @@ These pages use some words in a narrow sense. The sentences are those of [the fu
 """
 
 
+# ---------------------------------------------------------------- the links
+def anchors(text):
+    """The places of a page that a link can name: {#id} of a heading, id="..." of an element, and the theme's id of a plain heading."""
+    out = set(re.findall(r"\{#([^}]+)\}", text)) | set(re.findall(r'\bid="([^"]+)"', text))
+    for head in re.findall(r"^#{1,6} (.*?)(?:\s*\{#[^}]*\})?\s*$", text, re.M):
+        out.add(re.sub(r"[^a-z0-9 -]", "", re.sub(r"[`*\\]", "", head).lower()).strip().replace(" ", "-"))
+    return out
+
+
+def broken_links(pages, files, root=ROOT):
+    """The links of the pages `pages` (start.md, index.md) that lead nowhere: a page of the site that is not generated, an
+    anchor that its page does not hold, a file or folder of the repository that is not in the tree, a section that the guide
+    does not have. Links to other sites are not followed."""
+    errs = []
+    for page_ in pages:
+        text = files[page_]
+        for href in sorted(set(re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'href="([^"]+)"', text))):
+            target, _, frag = href.partition("#")
+            if target.startswith((REPO, TREE)):
+                rel = target[len(REPO if target.startswith(REPO) else TREE):]
+                fp = os.path.join(root, rel)
+                if not os.path.exists(fp): errs.append("%s links to %s, which is not in the tree" % (page_, rel))
+                elif frag and frag not in anchors(read(fp)): errs.append("%s links to #%s of %s, which has no such heading" % (page_, frag, rel))
+                continue
+            if re.match(r"[a-z]+:", target): continue
+            md = (page_ if target in ("", "./") and page_ == "index.md" else "index.md" if target == "./" else page_ if not target
+                  else target + "index.md" if target.endswith("/") else re.sub(r"\.html$", ".md", target))
+            held = files[md] if md in files else read(os.path.join(root, md)) if os.path.isfile(os.path.join(root, md)) else None
+            if held is None:
+                errs.append("%s links to %s, which is no page of the site" % (page_, target))
+            elif frag and frag not in anchors(held):
+                errs.append("%s links to #%s of %s, which has no such place" % (page_, frag, md))
+    return errs
+
+
 # ---------------------------------------------------------------- the recorded verdict
 def printed_library(to, root=ROOT):
     """The files that the guide prints, written into the directory `to`."""
-    text = open(os.path.join(root, GUIDE), encoding="utf-8").read()
+    text = read(os.path.join(root, GUIDE))
     names = []
     for _lang, body in re.findall(r"^```(\w+)\n(.*?)^```$", text, re.M | re.S):
         m = re.match(r"# file: (\S+)\n", body)
