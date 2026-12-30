@@ -326,8 +326,11 @@ def screen(items, b, refs_dir):
     own = {it["entry"] for it in main if it.get("area") == refs.OVERLAY_AREA}
     lines.append(first_line({k: its for k, its in by.items() if k not in own}, set(wrong) - own, halted - own, b.meta))
     if own:
-        lines.append(f"OWN OVERLAY: {_count(sum(len(by[k]) for k in own), 'row')} of {', '.join(sorted(own))}, held to a tool's output "
-                     "that the candidate chose: no agreement with an established answer, and counted apart")
+        its = [it for k in own for it in by[k]]
+        free = sum(it["klass"] == "pass" and it["class"] not in ("match", "match_summary") for it in its)
+        lines.append(f"OWN OVERLAY: {_count(len(its), 'row')} of {', '.join(sorted(own))}, held to a tool's output "
+                     "that the candidate chose: no agreement with an established answer, and counted apart"
+                     + (f"; {free} of them {'is' if free == 1 else 'are'} not held to it by value" if free else ""))
     if broken:
         lines.append(f"ANSWERED WHERE DECLINED: {_count(len(broken), 'row')} of {', '.join(sorted({i['entry'] for i in broken}))}: "
                      "expect/declined.toml promises a refusal there; refuse, or drop the entry")
