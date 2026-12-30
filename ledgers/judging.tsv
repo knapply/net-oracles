@@ -712,6 +712,7 @@ fuzz/leiden_runs.py	_settle()	7e96257d5005
 fuzz/leiden_runs.py	_sizes()	f8aa5d91be0b
 fuzz/leiden_runs.py	_start()	5783988c3614
 fuzz/leiden_runs.py	class _Level	f865256c77f3
+fuzz/leiden_runs.py	forget()	6601e0e7fc68
 fuzz/leiden_runs.py	networkx_rows()	f35a855d8b1f
 fuzz/leiden_runs.py	on_a_path()	daede181ef96
 fuzz/leiden_runs.py	quality()	01c4a6055b36
@@ -893,7 +894,7 @@ fuzz/triage.py	free_of()	4cfeebd9d95d
 fuzz/triage.py	gives()	8b3f34bace94
 fuzz/triage.py	graph_of()	fcf6cd01e111
 fuzz/triage.py	judge_cell()	9fb8cd4c3223
-fuzz/triage.py	judge_graph()	5bcec32d9e36
+fuzz/triage.py	judge_graph()	d50d384bcb4c
 fuzz/triage.py	judge_graphs()	f56724febbf7
 fuzz/triage.py	judges_away()	30b725470625
 fuzz/triage.py	labels()	ff272bb3bcea
