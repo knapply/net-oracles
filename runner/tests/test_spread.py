@@ -46,9 +46,11 @@ def judged(entry, oracle, network, x):
 
 
 TOOLS = {k: r for k, r in TABLE.items() if k[1] != spread.PROGRAM}
-# leidenalg's lines are read from its committed seed samples, which the lane does not hold for this network
-# (it has a weight below 0): there its row keeps its one committed draw until the tool is drawn (search-spread.yml)
-NOT_SAMPLED = {("leiden_modularity", "leidenalg"): {"real_small_senate_month"}, ("leiden_cpm", "leidenalg"): {"real_small_senate_month"}}
+# Rows that keep their one committed value. leidenalg's lines are read from its committed seed samples, which the lane does
+# not hold for real_small_senate_month (it has a weight below 0), until the tool is drawn (search-spread.yml). One node has one
+# partition, and there is no search to draw.
+NOT_SAMPLED = {("leiden_modularity", "leidenalg"): {"real_small_senate_month"}, ("leiden_cpm", "leidenalg"): {"real_small_senate_month"},
+               ("spinglass_energy", "pyigraph"): {"single_node"}, ("spinglass_energy_simple", "pyigraph"): {"single_node"}}
 
 
 def greedy(fx, weighted):
@@ -89,7 +91,7 @@ class Spread(unittest.TestCase):
 
     def test_the_program_from_the_statement_is_drawn_beside_every_line_of_a_tool_and_nowhere_else(self):
         for entry in sorted({e for e, o, _n in TABLE if o == spread.PROGRAM and "object" not in MANIFEST[e]}):
-            beside = {n for e, o, n in TOOLS if e == entry} | {n for (e, _o), ns in NOT_SAMPLED.items() if e == entry for n in ns}
+            beside = {n for e, o, n in TOOLS if e == entry} | {n for (e, o), ns in NOT_SAMPLED.items() if (e, o) == (entry, "leidenalg") for n in ns}
             self.assertEqual({n for e, o, n in TABLE if (e, o) == (entry, spread.PROGRAM)}, beside, entry)
             self.assertIsNone(spread.lines_for(TABLE, entry, spread.PROGRAM, sorted(beside)[0]))
 
@@ -121,7 +123,8 @@ class Spread(unittest.TestCase):
                 x, = value(entry, oracle, network)
                 self.assertIsNone(spread.lines_for(TABLE, entry, oracle, network))
                 self.assertEqual(judged(entry, oracle, network, x), Outcome.match)
-                self.assertEqual(judged(entry, oracle, network, x - 1e-6), Outcome.mismatch_value)
+                worse = -1e-6 if side(entry, oracle)[0] == "ge" else 1e-6
+                self.assertEqual(judged(entry, oracle, network, x + worse), Outcome.mismatch_value)
 
     def test_another_draw_of_the_tool_passes_and_one_past_the_bound_fails(self):
         for (entry, oracle, network), r in TOOLS.items():
