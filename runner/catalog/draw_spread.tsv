@@ -4,8 +4,10 @@
 # with python-igraph 1.0.0, 20,000 rewired networks a network for the rich club (2,000 on real_small_senate_month) and
 # 4,000 rounds for sigma (400 on real_small_senate_month, where the value is 0 whatever is drawn); sigma of
 # real_small_activsg200, where python-igraph's side has no value, with NetworkX 3.7: 4,000 rounds made of 2,000 of its
-# references. Linux x86-64, 30 December 2026, the seed in the tool. pairs, beyond: of that many pairs of right answers
-# drawn from the measured draws, those that lay beyond the room.
+# references. pairs, beyond: of that many pairs of right answers drawn from the measured draws, those that lay beyond
+# the room.
+# Where they were drawn: on a development machine (Linux x86-64, 30 December 2026), with the seed in the tool, and not on
+# a hosted runner as the reference values are. The tool is in the repository and draws them again; a hosted redraw is to follow.
 # A network of an entry without lines here is held as an exact value (sigma of path10 is NaN on every draw).
 # entry	network	index	scale	per	draws	mean	sd	range	rule	by	pairs	beyond
 rich_club_normalized	complete6	0	reciprocal	200	20000	1.0	0.0	0.0	bounded	pyigraph	200000	0

@@ -119,10 +119,22 @@ def on_scale(rec, x):
     return None if x == 0 else 1.0 / x
 
 
+def undrawn(rec, x):
+    """Whether x is what a ratio of means gives when the network itself stands for every drawn one: 1 to SURE, where the
+    draws have a spread. Sigma only (rule `normal`): a mean of rounds lands within 1e-9 of 1 in fewer than one of 10 million answers
+    at the narrowest line (karate), while the rich club at a low k is 1 in most right answers (one rewiring in 2,000
+    changes it on real_small_senate_month). Without this an answer of 1 lay within the room of florentine, 0.29 around
+    1.25. A program that adds noise to 1 is not refused by this, only by the room."""
+    return rec["rule"] == "normal" and rec["scale"] == "value" and rec["sd"] > 0 and abs(x - 1.0) <= SURE
+
+
 def unlike(ours, ref, recs):
     """Why the answer `ours` is no draw of the law behind the reference `ref`, or "": the first value beyond its room.
     The two vectors and the lines have one length (the caller sees to it)."""
     for i, (x, r, rec) in enumerate(zip(ours, ref, recs)):
+        if undrawn(rec, x) and not undrawn(rec, r):
+            return (f"index {i}: {x!r} is the ratio of the network to itself, the answer of a program that draws no network; "
+                    f"the draws of a right answer spread by {rec['sd'] / math.sqrt(rec['per']):.3g} and do not land on it")
         if x == r or (x != x and r != r):
             continue
         a, b = on_scale(rec, x), on_scale(rec, r)

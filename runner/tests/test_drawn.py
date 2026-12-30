@@ -185,16 +185,16 @@ ALL_RICH = ["complete6", "florentine", "karate", "kite", "path10", "real_small_a
             "two_cliques", "two_triangles_isolate", "twomode_split"]
 SAME = ["complete6", "two_triangles_isolate"]       # phi(k) is the same number on every network with these degrees
 # (entry, method): the networks where it fails against every side, and those where it passes against one. What passes
-# is said here and not hidden: a mean of ratios and one trial a tie lie within the draws of a right answer on most networks, and
-# sigma of florentine has a room of 0.29 around 1.25, in which 1 lies.
+# is said here and not hidden: a mean of ratios and one trial a tie lie within the draws of a right answer on most networks.
+# Sigma of florentine has a room of 0.29 around 1.25, in which 1 lies: the answer 1 itself is refused as that of no draw.
 FAILS_ON = {
     ("rich_club_normalized", "plain"): ([n for n in ALL_RICH if n != "complete6"], ["complete6"]),
     ("rich_club_normalized", "unrewired"): ([n for n in ALL_RICH if n not in SAME], SAME),
     ("rich_club_normalized", "density"): ([n for n in ALL_RICH if n not in SAME], SAME),
     ("rich_club_normalized", "one_trial"): (["kite", "two_cliques"], [n for n in ALL_RICH if n not in ("kite", "two_cliques")]),
     ("rich_club_normalized", "mean_of_ratios"): ([], ALL_RICH),
-    ("small_world_sigma", "unrewired"): (["cut_node_multi", "karate", "kite", "real_small_activsg200",
-                                          "real_small_senate_month", "two_cliques"], ["complete6", "florentine", "path10"]),
+    ("small_world_sigma", "unrewired"): (["cut_node_multi", "florentine", "karate", "kite", "real_small_activsg200",
+                                          "real_small_senate_month", "two_cliques"], ["complete6", "path10"]),
     ("small_world_sigma", "local_clustering"): (["cut_node_multi", "karate", "two_cliques"],
                                                  ["complete6", "florentine", "kite", "path10", "real_small_senate_month"]),
     ("small_world_sigma", "one_trial"): (["two_cliques"], ["complete6", "cut_node_multi", "florentine", "karate", "kite",

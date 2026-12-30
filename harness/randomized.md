@@ -52,6 +52,26 @@ of a part rejects only what the whole run rejects, and its passing rows read `pa
 whole run may still reject them. Before this the family was the run's own tests, and one sample
 failed in a two-fixture run (threshold 0.001 / 8) and passed in the whole run (0.001 / 128).
 
+### A law that fails once
+
+A library whose law is that of a reference fails the family of an entry with a probability of at most 0.001 (Holm at
+`alpha`). There are ten such entries, so a run of all of them fails one by chance in up to 1 run of 100, by design: a
+level far below that would let a law pass that differs a little. The lane does not ask a second time by itself. A second
+sample is the run over again, and a run that repeats whatever failed until it passes is a search for a pass. To ask a
+law again, with seeds that no answer was drawn with before:
+
+    python3 -m runner randomized --candidate mylib --entries louvain_seeds --first-seed 20001
+
+The seeds are then 20001 to 20200 in place of 10001 to 10200. No digest is pinned for them, so the `determinism` rows
+hold within that run alone, and a fault that found no place is only named, as in every narrowed run.
+
+What the second sample says. If the same rows fail again, the law differs: two independent failures of a right law
+have a probability of at most one in a million. They are not quite independent, since both samples stand beside the
+same reference sample of 200 seeds, and a reference sample that is itself far out fails both; `--references` (the
+screen below) shows such a sample by the fresh blocks of the same tool. If the second sample passes, the first failure
+was the one in a thousand: report both runs, the failed one too. One repeat, decided before its result is seen, is
+a test; the best of several is not.
+
 ### Repeated answers
 
 A sample of 200 seeds that holds 100 answers twice has the right law and half the draws. Two tests of one network look for it

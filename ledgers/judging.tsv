@@ -1704,7 +1704,8 @@ runner/drawn.py	load()	b0b843b45264
 runner/drawn.py	on_scale()	53d1505f27a9
 runner/drawn.py	reach()	5136a8825fac
 runner/drawn.py	room()	bf4f70800361
-runner/drawn.py	unlike()	3f43812f15a8
+runner/drawn.py	undrawn()	825d403cb3c8
+runner/drawn.py	unlike()	ae244ce21c2d
 runner/eigen_space.py	(KIND, PAIRS)	b6d5aba2ec6e
 runner/eigen_space.py	FUNCTIONS	edbe1d9b799c
 runner/eigen_space.py	Slots.summary()	80f7644c00d6
@@ -2647,7 +2648,7 @@ runner/randomized.py	_graph()	68904bc168c6
 runner/randomized.py	_level_z()	50e433192168
 runner/randomized.py	_report()	ce64b05cb138
 runner/randomized.py	block_size()	d225e998301e
-runner/randomized.py	build_spec()	3be8e32c092d
+runner/randomized.py	build_spec()	7107bdaf9a00
 runner/randomized.py	declared_away()	76fc81f6459f
 runner/randomized.py	entries()	4d59f3ce3f90
 runner/randomized.py	execute()	6cd85c3548f3
@@ -2663,7 +2664,7 @@ runner/randomized.py	least_mixture_pooled()	7ce2f212e31a
 runner/randomized.py	libraries()	612daadc8e2f
 runner/randomized.py	load_pins()	6e3333dede48
 runner/randomized.py	longest_cycle()	9270869d77ee
-runner/randomized.py	main()	1b360f5b3b84
+runner/randomized.py	main()	018f20bfafca
 runner/randomized.py	mutation_survivors()	a94cae65c1bd
 runner/randomized.py	not_here_of()	4d1e89b05644
 runner/randomized.py	not_multiple()	be603baf36a9
@@ -2676,7 +2677,7 @@ runner/randomized.py	rare()	4a1f6a9c01f1
 runner/randomized.py	reference_blocks()	1c6f70e5369c
 runner/randomized.py	reference_rows()	f354fc44965c
 runner/randomized.py	reference_sample()	f66529b23828
-runner/randomized.py	run_lane()	4911ec36eae6
+runner/randomized.py	run_lane()	15c5be568712
 runner/randomized.py	seed_pair()	9c81a834b44b
 runner/randomized.py	seeds_entry()	6e8c3a8afb70
 runner/randomized.py	seeds_side()	55c8dc227328
