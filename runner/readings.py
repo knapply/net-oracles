@@ -373,9 +373,18 @@ def _place(it):
     return f"{it['fixture']} against {it['oracle']}" + (f" ({it['detail']})" if it["detail"] else "")
 
 
+def _lists(vals):
+    """emit.unflatten, or None where the vector says it holds lists and breaks off within one."""
+    rows = emitmod.unflatten(vals)
+    kinds = {isinstance(r, tuple) for r in rows}
+    return None if len(kinds) == 2 or kinds == {False} and list(vals[:1]) == [float("-inf")] else rows
+
+
 def _shape(vals, n=None):
     """What a flat vector is, in the words of an author: `3 numbers`, `1 list of 3 numbers`, `3 lists of 1 to 4 numbers`."""
-    rows = emitmod.unflatten(vals)
+    rows = _lists(vals)
+    if rows is None:
+        return "lists of which one breaks off before its length"
     if not any(isinstance(r, tuple) for r in rows) and list(vals[:1]) != [float("-inf")]:
         return _count(len(vals), "number") + (", one per node" if n is not None and len(vals) == n and n > 1 else "")
     if not rows:
@@ -387,7 +396,7 @@ def _shape(vals, n=None):
 def _written(vals):
     """The beginning of a flat vector as its author would return it from the adapter."""
     show = lambda xs: ", ".join(cells.format_cell(x) if x == x else "None" if cells.is_na(x) else "nan" for x in xs[:3]) + (", ..." if len(xs) > 3 else "")
-    rows = emitmod.unflatten(vals)
+    rows = _lists(vals)
     if rows and all(isinstance(r, tuple) for r in rows):
         return "[" + ", ".join(f"[{show(r)}]" for r in rows[:3]) + (", ..." if len(rows) > 3 else "") + "]"
     return f"[{show(vals)}]"
@@ -396,7 +405,7 @@ def _written(vals):
 def told_shape(ours, ref, n=None):
     """What a mismatch of shape is: the shape that was expected and the one that was given, and the same numbers written so."""
     want, have = _shape(ref, n), _shape(ours, n)
-    if want == have:                         # lists of other lengths, one by one
+    if want == have and all(v and isinstance(v[0], tuple) for v in (_lists(ref), _lists(ours))):         # lists of other lengths, one by one
         want, have = (f"lists of {', '.join(str(len(r)) for r in emitmod.unflatten(v)[:8])} numbers" for v in (ref, ours))
     if "list" in want and "list" not in have:
         have += " (a list of one number is read as the number, so [[a], [b]] is [a, b])"

@@ -122,6 +122,16 @@ class Shapes(unittest.TestCase):
                       readings.told_shape([inf, 2, 2, 5.0, 6.0, 1, 7.0], [inf, 2, 1, 5.0, 2, 6.0, 7.0]))
         self.assertIn("you returned 0 numbers", readings.told_shape([], [1.0]))
 
+    def test_no_vector_breaks_the_words(self):
+        """The plant that drops the last value leaves a list that breaks off, and a candidate of any language can send one."""
+        inf, nan = float("-inf"), float("nan")
+        whole = [inf, 2.0, 2.0, 5.0, 6.0, 1.0, 7.0]
+        some = [whole[:k] for k in range(len(whole) + 1)] + [[inf, nan], [inf, -1.0], [inf, 1.0, 9.0, 1.0], [inf, 0.5, 1.0], [nan], [1.0, inf]]
+        for ours in some:
+            for ref in some:
+                self.assertIn("the reference is ", readings.told_shape(ours, ref, 3), (ours, ref))
+        self.assertIn("you returned lists of which one breaks off before its length", readings.told_shape(whole[:-1], whole))
+
 
 class WhatIsNotJudged(unittest.TestCase):
     def test_the_true_reasons_stand_without_a_pin_and_a_number_for_no_value_is_apart(self):

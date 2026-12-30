@@ -2706,7 +2706,7 @@ runner/readings.py	screen()	954f95253bfa
 runner/readings.py	shared_kinds()	72a89d4af30a
 runner/readings.py	shown_only()	a1cb8ed983a8
 runner/readings.py	times()	7652cdd8f094
-runner/readings.py	told_kinds()	d49c22299dbe
+runner/readings.py	told_kinds()	4b7bab1b14fd
 runner/readings.py	told_options()	48db7123719c
 runner/readings.py	told_shape()	875f002d55d9
 runner/readings.py	tool_note()	d72d35960209
