@@ -95,7 +95,7 @@ test_sized_hold.py	0
 test_sized_modes.py	0
 test_standing_pages.py	7
 test_standings.py	11
-test_statements.py	4
+test_statements.py	20
 test_third_party.py	0
 test_tie_choices.py	11
 test_tool_arithmetic.py	8

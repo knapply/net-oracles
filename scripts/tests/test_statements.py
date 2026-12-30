@@ -138,6 +138,19 @@ class Areas(unittest.TestCase):
             (where / "core.toml").rename(where / "other.toml")
             self.assertIn("other: no area of the manifest", st.problems(self.MANIFEST, {"core"}, where))
 
+    def test_a_reading_has_the_input_of_its_entry(self):
+        areas = {"core": {"deg_even": spec()}, "readings": {"deg_even_as_x": spec(params={"fn": "reading", "of": "deg_even"})}}
+        base = '[deg_even]\ncomputes = "The number of edges at each node of the input."\nreturns = "A list of numbers, one per node."\n'
+        with tempfile.TemporaryDirectory() as d:
+            where = Path(d)
+            (where / "readings.toml").write_text(base.replace("[deg_even]", "[deg_even_as_x]"))
+            (where / "core.toml").write_text(base)
+            self.assertEqual(st.problems(areas, set(), where), [])
+            (where / "core.toml").write_text(base + 'input = "The even-numbered edges on the same nodes."\n')
+            alarm = ["readings: deg_even_as_x: deg_even is asked on an input of its own, and this reading of it names none"]
+            self.assertEqual(st.problems(areas, set(), where), alarm)
+            self.assertEqual(st.problems(areas, set(), where, only=["readings"]), alarm)
+
     def test_the_references_of_an_entry(self):
         with tempfile.TemporaryDirectory() as d:
             golden = Path(d)

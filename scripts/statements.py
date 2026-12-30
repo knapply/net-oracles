@@ -135,6 +135,11 @@ def nodes(network: str) -> int:
     return common.load_fixture(network).n
 
 
+@lru_cache(maxsize=None)
+def networks_of(folder: Path) -> tuple[str, ...]:
+    return tuple(sorted(p.name for p in folder.iterdir() if p.is_dir())) if folder.is_dir() else ()
+
+
 def references(area_entry: str, spec: dict, golden: Path | None = None) -> dict[str, list[list]]:
     """{network: the lines of the reference, each the list of its cells as written}: the definition's, or, where the entry has
     none, those of the first tool that states the entry's own value and has one."""
@@ -144,9 +149,10 @@ def references(area_entry: str, spec: dict, golden: Path | None = None) -> dict[
     out: dict[str, list[list]] = {}
     for side in ["definition"] if "definition" in sides else plain or list(sides):
         tool, name = common.golden_source(side, area_entry)
-        for path in sorted((golden / tool).glob(f"*/{name}.csv")) if (golden / tool).is_dir() else ():
-            if path.parent.name not in out:
-                out[path.parent.name] = [line.split() for line in path.read_text().split("\n")[1:-1]]
+        for network in networks_of(golden / tool):
+            path = golden / tool / network / f"{name}.csv"
+            if network not in out and path.is_file():
+                out[network] = [line.split() for line in path.read_text().split("\n")[1:-1]]
     if spec.get("compare") == "distribution":      # after the sample itself stand the draws it was screened on
         out = {name: lines[:spec["params"]["seeds"]] for name, lines in out.items()}
     return out
@@ -274,6 +280,13 @@ def area_problems(area: str, manifest: dict, stated: dict, names: set[str], refs
     return out
 
 
+def without_input(manifest: dict, stated: dict, asked: set[str]) -> list[str]:
+    """Readings (`of` another entry) without an input, though their entry has one: `asked` is the entries that have."""
+    return [f"{key}: {spec['params']['of']} is asked on an input of its own, and this reading of it names none"
+            for key, spec in manifest.items()
+            if (spec.get("params") or {}).get("of") in asked and isinstance(stated.get(key), dict) and "input" not in stated[key]]
+
+
 def read(area: str, where: Path | None = None) -> dict:
     return tomllib.loads(((where or DIR) / f"{area}.toml").read_text(encoding="utf-8"))
 
@@ -285,18 +298,22 @@ def problems(areas: dict[str, dict], waiting: set[str], where: Path | None = Non
     out = [f"{a}: listed as waiting, and the manifest has no such area" for a in sorted(waiting - set(areas))]
     out += [f"{p}: no area of the manifest" for p in sorted(files - set(areas))]
     out += [f"{a}: has its statements: take it out of WAITING" for a in sorted(waiting & files)]
+    texts = {}
+    for area in sorted(files & set(areas)):
+        try:
+            texts[area] = read(area, where)
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+            out += [f"{area}: cannot be read: {e}"] if not only or area in only else []
+    asked = {k for stated in texts.values() for k, said in stated.items() if isinstance(said, dict) and "input" in said}
     for area, manifest in areas.items():
         if (only and area not in only) or (not only and area in waiting):
             continue
         if area not in files:
             out.append(f"{area}: no statements ({area}.toml is missing)")
             continue
-        try:
-            stated = read(area, where)
-        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
-            out.append(f"{area}: cannot be read: {e}")
-            continue
-        out += area_problems(area, manifest, stated, names, references)
+        if area in texts:
+            out += area_problems(area, manifest, texts[area], names, references)
+            out += [f"{area}: {why}" for why in without_input(manifest, texts[area], asked)]
     return out
 
 
