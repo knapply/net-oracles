@@ -5992,6 +5992,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "What the search for stable Leiden divisions has proved is forgotten before each network. Kept from one network to the next, a proof made for one could have let a pair pass on the same network under another name, and whether it did would have hung on which process judged which."
+items = [
+  "fuzz/triage.py: judge_graph(): does 5bcec32d9e36 -> d50d384bcb4c",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "fuzz/known/open_pairs.tsv: rows of betweenness_weighted_strength: + betweenness_weighted_strength / networkx / * / untested / 1449",
