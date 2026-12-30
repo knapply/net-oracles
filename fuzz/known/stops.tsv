@@ -281,6 +281,7 @@ roles_definition_oracle.py	^declined: more than 2000000 pairs of contacts of one
 roles_definition_oracle.py	^declined: more than 600 nodes$		601	size limit of the script: one dense inverse
 roles_definition_oracle.py	^declined: more than 8 nodes$		9	size limit of the script: every relabeling of the nodes is tried
 roles_definition_oracle.py	^declined: a negative weight: the tie values of a node add up to 0, and it has no shares of them$	negative_weights	0	a negative weight makes a tie value 0 where the definition divides by it
+roles_definition_oracle.py	^declined: a negative weight: a node's constraint by each of its contacts is 0, and its hierarchy 0/0$	negative_weights	0	the indirect share cancels the direct one at every contact, and the definition divides by the mean constraint
 roles_definition_oracle.py	^declined: no value by the definition$		0	a quotient 0 / 0
 roles_definition_oracle.py	^declined: the inverse is not determined in double precision$		0	the answer is rounding alone
 roles_definition_oracle.py	^declined: the largest eigenvalue is repeated: not unique$		0	the definition leaves several answers, and the tools choose by their own order
