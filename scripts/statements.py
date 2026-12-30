@@ -67,7 +67,6 @@ WAITING = {
     "distance_measures",
     "ergm",
     "flow",
-    "generators_ext",
     "graph_matrices",
     "graph_theory",
     "groups",
