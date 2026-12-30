@@ -115,6 +115,20 @@ class Procedures(unittest.TestCase):
             for three in combinations(range(n), 3):
                 self.assertAlmostEqual(got[three], float(again.of_group(paths, set(three), True)), 9)
 
+    def test_an_estimate_of_the_current_flow_is_held_to_its_error(self):
+        """cx_cfb_approx_exact asks for an estimate within 0.05 of the exact value: another draw of pairs is as right as NetworkX's.
+        Every sampled answer was called wrong against the definition, at 1e-12."""
+        from runner import judge
+        entry = "cx_cfb_approx_exact"
+        spec = {k: s for _a, k, s in references.load_manifest(REFS)}[entry]
+        tol = {**judge.DEFAULT_TOL, **spec["tolerance"], **(spec["oracles"]["definition"].get("tolerance") or {})}
+        for fx in ("karate", "kite", "les_miserables"):
+            exact, drawn = (references.parse_golden(os.path.join(REFS, "golden", tool, fx, entry + ".csv")) for tool in ("definition", "networkx"))
+            self.assertNotEqual(exact, drawn)
+            for said, right in ((exact, True), (drawn, True), ([x + 0.049 for x in exact], True), ([x + 0.051 for x in exact], False),
+                                ([0.0] * len(exact), False), ([x * 2 for x in exact], False)):
+                self.assertEqual(str(judge.compare(said, exact, [], tol)[0]) == "match", right, fx)
+
     def test_pairs_betweenness(self):
         """Against the count by definition: every shortest path of every pair, one by one."""
         from itertools import combinations

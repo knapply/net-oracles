@@ -892,13 +892,14 @@ cx_cfb_approx_exact:
   non_numbers: [nan]
   params: {fn: cx_current_flow_approx, seed: 1, epsilon: 0.05, against: exact}
   applies_to: undirected
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # An estimate from drawn pairs is asked for, so every answer is held to the exact value within epsilon: Brandes and
+  # Fleischer (2005), theorem 3: with that many pairs the error is at most epsilon with high probability. The exact value itself is cx_cfb.
+  tolerance: {rel: 0, abs: 0.05}
   oracles:
     definition:
       call: "the exact measure: throughput summed over all pairs, currents from the Laplacian pseudo-inverse (numpy), over (n - 1)(n - 2) / 2; no pair is drawn; no value below three nodes, 0 / 0"
     networkx:
       call: "nx.approximate_current_flow_betweenness_centrality(G, epsilon = 0.05, seed = 1), held to the exact value within epsilon, the absolute error its documentation promises"
-      tolerance: {rel: 0, abs: 0.05}   # Brandes and Fleischer (2005), theorem 3: with that many pairs the error is at most epsilon with high probability
       undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error otherwise
