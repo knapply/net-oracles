@@ -421,7 +421,9 @@ these sizes, so a row counts as agreed only where two libraries that share no co
 on the cell; beside one alone it is `one_source`, not judged. A row the oracle skipped (timeout, rejection), or
 one over the candidate's own budget (`entries.toml [sized]`, a size per cost
 class: `linear = 40000` covers n + m up to 40,000), is `size_limited`: planned,
-not run, and capped by `expect/budget.toml [verify] size_limited`. A candidate
+not run, and capped by `expect/budget.toml [verify] size_limited`. The rows that the
+candidate's own limit leaves out count as declined by it, are named with their measures in the report, and
+are among the declined rows that may be no more than half of a run that passes. A candidate
 cell's wall limit follows its fixture's tier (600 s on the small corpus and the
 mid tier, 1800 s on the large tier; `runner/verify.py` WALL_S), never the
 candidate's own files. It applies to the call and again to the fetch (each

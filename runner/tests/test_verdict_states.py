@@ -9,8 +9,9 @@ and strongly connected components without the on-stack test (some nodes answer 0
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
 
-from runner import judge, verify
+from runner import judge, readings, verify
 from runner.judge import Row
 from runner.schema import Outcome
 
@@ -543,6 +544,31 @@ class ExitCode(unittest.TestCase):
 
     def test_the_codes_are_distinct(self):
         self.assertEqual(len({verify.EXIT_PASS, verify.EXIT_FAIL, verify.EXIT_INFRA, verify.EXIT_UNVERIFIED}), 4)
+
+
+class OwnSizeLimit(unittest.TestCase):
+    """A row that the candidate's own [sized] table leaves out was once `not_judged` like one the reference does not have, and any number
+    of them passed."""
+
+    def test_it_counts_as_declined_and_half_of_a_run_is_too_many(self):
+        own, theirs = f"{verify.OWN_LIMIT} linear 9 over 1", "size-limited by the reference: igraph timeout"
+        self.assertEqual(verify.row_group(verify.SIZE_LIMITED, {}, own), ("declined", "own_size_limit"))
+        self.assertEqual(verify.row_group(verify.SIZE_LIMITED, {}, theirs), ("not_judged", verify.SIZE_LIMITED))
+        rows = lambda n, detail: SimpleNamespace(rows=[  # noqa: E731
+            SimpleNamespace(id=f"r{i}", canary=False, klass="pass", outcome="match", detail="", info={"class": "match"}) for i in range(4)] + [
+            SimpleNamespace(id=f"s{i}", canary=False, klass="pass", outcome="documented", detail=detail, info={"class": verify.SIZE_LIMITED}) for i in range(n)])
+        why = lambda n, detail: verify.not_a_pass(verify.verdict_groups(rows(n, detail), SimpleNamespace(meta={})))  # noqa: E731
+        self.assertEqual((why(4, own), why(9, theirs)), ([], []))
+        self.assertIn("declined 5 of 9 rows", why(5, own)[0])
+
+    def test_the_report_names_what_was_left_out(self):
+        item = lambda key, cls, group: {"id": f"g/{key}/o", "canary": False, "entry": key, "fixture": "g", "oracle": "o", "class": cls,  # noqa: E731
+                                        "klass": "pass", "outcome": "match", "detail": "", "group": group, "reason": group}
+        items = [item("harmonic", "match", "agreed"), item("harmonic", verify.SIZE_LIMITED, "declined"),
+                 item("closeness", verify.SIZE_LIMITED, "declined")]
+        said = readings.first_line({k: [it for it in items if it["entry"] == k] for k in ("harmonic", "closeness")}, {}, {}, {})
+        self.assertIn("1 measure judged", said)
+        self.assertIn("1 not judged because the library declines every input (closeness)", said)
 
 
 class Survivors(unittest.TestCase):

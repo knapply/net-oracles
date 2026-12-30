@@ -282,7 +282,7 @@ def first_line(by, wrong, halted, meta):
                 groups.setdefault(why if group in ("not_judged", "manifest", "in_part", "estimate") else group, group)
         if key in wrong or groups.keys() & {"agreed", "summary", "own_tested"} or groups.get("tested") == "manifest":
             held.add(key)
-        elif groups and all(it["class"] == "declined" for it in its):
+        elif groups and set(groups) == {"declined"}:
             declined.add(key)
         elif key not in halted:
             loose[key] = " and ".join(sorted(WHY_LOOSE.get(w, w.replace("_", " ")) for w in groups))
@@ -391,6 +391,14 @@ def screen(items, b, refs_dir):
     for said_why, its in sorted(declined.items()):
         lines.append(f"DECLINED: {_count(len(its), 'row')} of {', '.join(sorted({i['entry'] for i in its}))}, as "
                      f"expect/declined.toml says ({said_why})")
+    limited, ran = [it for it in main if it["class"] == "size_limited" and it.get("group") == "declined"], set()
+    if limited:
+        from runner import verify               # verify imports this module
+        ran = {it["entry"] for it in main if (b.meta.get(it["id"]) or {}).get("sized") and it["class"] != verify.SIZE_LIMITED}
+        never = sorted({it["entry"] for it in limited} - ran)
+        lines.append(f"LEFT OUT BY THE LIBRARY'S OWN LIMIT: {_count(len(limited), 'row')} on {len({it['fixture'] for it in limited})} large networks "
+                     "(entries.toml [sized]), counted as declined: nothing is said of its answers there"
+                     + (f"; of {_names(never)} no large network was asked" if never else ""))
     for cls, head, what in (
             ("valid_only", "VALID ONLY", "whose answer has the property asked for, as one that takes no work has too, and is "
              "not shown to be better: not counted as agreed"),

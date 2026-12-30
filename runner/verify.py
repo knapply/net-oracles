@@ -1020,7 +1020,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                 else:
                     mine = sizedmod.candidate_admission(caps, limits, spec, g["n"], g["m"])
                     if mine is not None:
-                        limited = f"size-limited by the candidate: {mine}"
+                        limited = f"{OWN_LIMIT} {mine}"
                 if limited is not None:
                     b.size_limited.append({"id": rid, "graph": gid, "entry": key, "oracle": oracle, "sized": True,
                                            "detail": limited})
@@ -2233,6 +2233,7 @@ VALUE_CLASSES = ("match",)                 # equality within tolerance at every 
 # statistic, every sampled value and every weighted sum agree, and an error of one value as large as the row says can pass
 BY_SUMMARY = "match_summary"
 ONE_SIDED = "one_sided"                    # a ge/le row within its bound: a bound, not a value
+OWN_LIMIT = "size-limited by the candidate:"      # how the detail of such a row begins where the candidate's own [sized] leaves it out
 SIZE_LIMITED = "size_limited"              # a sized row not run: the reference or the candidate is size-limited
 # a match on an entry whose every reference output is one constant (refs.constant_references): a
 # candidate that returns the constant without computing anything matches it, so it is no value check
@@ -3043,6 +3044,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         summary["relabel"], summary["fresh"] = relabel_info, fresh_info
         summary["sized"] = {"sources": list(b.sized_labels), "rows": b.counts["sized_rows"] + len(b.size_limited),
                             "size_limited": len(b.size_limited), "refused": list(b.sized_refused),
+                            "own_limit": sum(x["detail"].startswith(OWN_LIMIT) for x in b.size_limited),
                             "refused_in_assets": list(b.sized_stale), "pins_unchecked": len(unchecked_pins),
                             "sized_jobs": getattr(ex, "sized_jobs_chosen", None)}
         if mutate:
@@ -3608,6 +3610,8 @@ def _row_group(cls, meta, detail):
         return "coarse", "rounded" if "rounded" in detail else cls
     if cls == declinedmod.DECLINED:
         return "declined", str(meta.get("declined", "")).split(":")[0] or cls
+    if cls == SIZE_LIMITED and detail.startswith(OWN_LIMIT):         # its own choice, as a refusal is
+        return "declined", "own_size_limit"
     if cls == OWN_TESTED:
         return "own_tested", cls
     if cls in (OWN_UNTESTED, OWN_UNLISTED):
@@ -3793,7 +3797,7 @@ def not_a_pass(groups):
     if not agreed:
         out.append("no row agreed with an established answer")
     if n["declined"] > DECLINED_SHARE * every:
-        out.append(f"the candidate declined {n['declined']} of {every} rows, more than {DECLINED_SHARE:.0%}")
+        out.append(f"the candidate declined {n['declined']} of {every} rows (refusals and its own size limits), more than {DECLINED_SHARE:.0%}")
     return out
 
 
@@ -4115,7 +4119,8 @@ def main(argv=None):
         print(f"FAIL {p}")
     sz = summary.get("sized") or {}
     if sz.get("sources"):
-        print(f"sized: {', '.join(sz['sources'])}: {sz['rows']} rows, {sz['size_limited']} size_limited (not run)")
+        print(f"sized: {', '.join(sz['sources'])}: {sz['rows']} rows, {sz['size_limited']} size_limited (not run)"
+              + (f": {sz['own_limit']} by the candidate's own limit" if sz.get("own_limit") else ""))
         # always printed, zero included: goldens the admission rule refuses are stale in the asset
         print(f"sized goldens refused by the admission rule: {len(sz['refused_in_assets'])} in the assets, "
               f"{len(sz['refused'])} on rows of this candidate")
