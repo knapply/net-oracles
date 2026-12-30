@@ -6000,6 +6000,14 @@ items = [
 ]
 
 [[loosened]]
+from = "commit"
+why = "The key of igraph's vector of another pair names the definition too, whose value its cause judges; rem_shared_in_binary_decay counts nodes and is no name."
+commits = ["9c3faf827"]
+items = [
+  "harness/labels.toml: numbers: + rem_shared_in_binary_decay",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "fuzz/known/open_pairs.tsv: rows of betweenness_weighted_strength: + betweenness_weighted_strength / networkx / * / untested / 1449",
