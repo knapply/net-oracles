@@ -7010,6 +7010,42 @@ items = [
   "known key eigenvector/igraph/O15 (3): + known",
 ]
 
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "graph-tool answers more entries here (hits, spanning forests, orders and generations of an acyclic network, biconnected components, percolation centrality and others). The calls of the entries it already answered are as they were, so none of their values is held to less."
+items = [
+  "harness/oracles/graphtool_centrality_oracle.py: the file: does 9edcbe9b3a24 -> 9c843d6e1460",
+  "harness/oracles/graphtool_core_oracle.py: the file: does 85d176d5a420 -> a5e5b406e942",
+  "harness/oracles/graphtool_more_oracle.py: the file: does 650edaf1f0c0 -> 77c043f9de7a",
+]
+
+[[loosened]]
+from = "item"
+why = "graph-tool lists circuits only on the networks where the other tools of these entries do, for the number of circuits elsewhere is beyond what is counted: the value exists and is said to be not computed. The two lines of the map name the measures that the other tools of the same entries already have there."
+items = [
+  "agreement/map.toml: [[map]]: + entry=pl_planar measure=st_planar tool=graphtool, entry=tree_mst_forest measure=spanning_weight tool=graphtool",
+  "runner/catalog/not_computed.tsv: rows of cyc_simple: + cyc_simple / graphtool / davis_twomode, cyc_simple / graphtool / gnp_dir_dense, cyc_simple / graphtool / gnp_dir_sparse, cyc_simple / graphtool / gnp_und_dense, cyc_simple / graphtool / gnp_und_sparse, cyc_simple / graphtool / karate and 14 more (36a7037ca5)",
+  "runner/catalog/not_computed.tsv: rows of cyc_simple_bound4: + cyc_simple_bound4 / graphtool / real_small_bea_use71, cyc_simple_bound4 / graphtool / real_small_senate_month, cyc_simple_bound4 / graphtool / real_small_state_migration",
+  "runner/catalog/not_computed.tsv: rows of gb_cycle_count: + gb_cycle_count / graphtool / davis_twomode, gb_cycle_count / graphtool / florentine, gb_cycle_count / graphtool / gnp_dir_dense, gb_cycle_count / graphtool / gnp_dir_sparse, gb_cycle_count / graphtool / gnp_und_dense, gb_cycle_count / graphtool / gnp_und_sparse and 21 more (ac511b26f0)",
+]
+
+[[loosened]]
+from = "item"
+why = "The new calls of graph-tool give it an attribute, a weight by the place of an edge or doubled edges, which no printed value contains, and bring the vectors of hits to a positive sum and to the scale of the entry, which each block says in its call and the pages print."
+items = [
+  "harness/tool_arithmetic.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / key[i] = float(place + 1) / input / -, graphtool_core_oracle.py / return [float(v) for v in x / (x.max() if e... (d643a9a18b), graphtool_core_oracle.py / x = -x if x.sum() < 0 else x / scale / hits... (88f4b9e8bc)",
+  "harness/tool_arithmetic.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / found = [c for pairs, most in ((once, longe... (0c7eeffff0)",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "harness/tool_arithmetic.tsv: rows of graphtool_centrality_oracle.py: + graphtool_centrality_oracle.py / states = g.new_vp(\"double\", vals=[(37... (bbf8874917)",
+  "harness/tool_arithmetic.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / 1 - area / (n * total) if total else ma... (6a62ef36b0), graphtool_everyday_oracle.py / area += c * (2 * below + c * d) / formula / -, graphtool_everyday_oracle.py / below += c * d / formula / -, graphtool_everyday_oracle.py / count = gt.distance_histogram(g, bins=n... (22b38853d0), graphtool_everyday_oracle.py / count = gt.vertex_hist(g, \"total\" if mo... (789a500dd2), graphtool_everyday_oracle.py / if method == \"nmi\" and math.isnan(value): / input / - and 8 more (c5871b8913)",
+  "runner/catalog/outside_domain.tsv: rows of rst_valid_weighted: + rst_valid_weighted / graphtool / real_small_senate_month",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"
