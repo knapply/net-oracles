@@ -112,7 +112,8 @@ def holes(fx, weighted: bool, which: str) -> list:
             es, others = Fraction(len(c)), set(c)
             for j in c if total[i] else []:         # 1 less the sum over the other contacts q of p_iq z_jq / largest_j
                 shared = [z[i][q] * x for q, x in z[j].items() if q in others]
-                es -= Fraction(sum(shared), total[i] * largest[j]) if shared else 0
+                if shared:
+                    es -= Fraction(sum(shared), total[i] * largest[j])
             out.append(float(es) if which == "effective_size" else float(es / len(c)))
     return out
 

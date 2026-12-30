@@ -5783,7 +5783,7 @@ why = "The definitions answer beyond 200 nodes wherever their cost lets them, so
 items = [
   "harness/oracles/core_definition_oracle.py: the file: does 7334e0f3b174 -> e1429861f818",
   "harness/oracles/paths_definition_oracle.py: the file: does 5fdfad9781a8 -> ab33deb9961a",
-  "harness/oracles/positions_definition_oracle.py: the file: does 3a40ba182662 -> 18062f8667ff",
+  "harness/oracles/positions_definition_oracle.py: the file: does 3a40ba182662 -> 6eff36afe6c8",
   "harness/oracles/roles_definition_oracle.py: the file: does 143276579e6b -> 9c3eb4f2bb1f",
   "harness/oracles/spatial_definition_oracle.py: the file: does bed047df2ef5 -> 147cbd892fef",
 ]
@@ -5862,6 +5862,8 @@ items = [
   "fuzz/nightly.tsv: rows: + 52299900474, 52318506162, 52377686242",
   "harness/platforms/reasons.tsv: rows of macos: + macos / graphtool / cx_cbc, macos / graphtool / sbm_fit_dc_vs_graphtool, macos / graphtool / sbm_fit_vs_graphtool, macos / graphtool / sbm_posterior, macos / graphtool / sbm_posterior_dc, macos / graphtool / sbm_posterior_tempered and 17 more (c06e7c885e)",
   "harness/platforms/reasons.tsv: rows of windows: + windows / networkit / leiden_seeds, windows / networkit / leiden_seeds_weighted, windows / psych / core_periphery_minres, windows / script:graphtool_centrality_oracle.py / *, windows / script:graphtool_matrices_oracle.py / *, windows / script:graphtool_more_oracle.py / * and 1 more (e1172c7809)",
+  "harness/zero_division.tsv: rows of site: + site / positions.holes / len(row) < n - 1 -> 0",
+  "harness/zero_division.tsv: rows of skipped: + skipped / paths.relax / Fraction(x) / scale, skipped / positions.holes / Fraction(sum(shared), total[i] * largest[j])",
   "known key core_periphery_correlation/stats/H28 (2): + known",
   "known key dm_periphery_reachable_weighted/graphtool/C63: + known",
   "known key dm_periphery_weighted/graphtool/C63: + known",

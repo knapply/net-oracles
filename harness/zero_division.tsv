@@ -59,7 +59,6 @@ number	effective_size	Burt's formula	one contact: it is redundant with no other,
 number	efficiency	divided by the number of contacts	one contact: an effective size of 1 over 1
 number	ergm_sim_undirected	exact expectation	one node has one graph, without a tie: the counts of that graph are 0
 number	group_shares	nan where the denominator is 0	the numbers are the counts; every share over 0 is nan
-number	mean_distance_connected	infinite if some node does not reach every other	a mean with an infinite distance in it is infinite; without a pair it is nan
 number	motif_census_3	every 3-subset	a count over the sets of three nodes: there is none
 number	motif_census_3_directed	every 3-subset	a count over the sets of three nodes: there is none
 number	network_autocorrelation_covariance	no value at a lag without pairs	lag 0 pairs every node with itself: the variance, 0 for one node; every lag without a pair is nan
@@ -134,9 +133,8 @@ site	partitions_exact.voronoi	inside + boundary == 0 -> 0	the density only order
 site	partitions_exact.voronoi	lo <= 1 -> 0	the length of an edge with an end of degree 1: its clustering coefficient is without bound
 site	partitions_exact._walktrap	count -> 1	the weight of the loop the method adds to a node without ties: a unit weight
 site	positions.exact_correlation	sxy -> 0	a covariance of 0 over a variance that is not 0
-site	positions.holes	total[i] -> 0	the shares of a node without contacts; its value is nan
+site	positions.holes	len(row) < n - 1 -> 0	the cell of a node that is no contact: 0 is its value, one of those the largest is of
 site	resilience.every_set	measure == 'distance_fragmentation' -> 1	the weight of a pair at distance r: 1 / r in distance fragmentation, 1 in fragmentation, where r is counted from 1 and no divisor is 0
-site	roles.hierarchy	tot[i] -> 0	the shares of a node without contacts; its value is nan
 site	spatial.to_distance	key -> 0	a key of 0 is a distance of 0: the root of 0
 site	spectral_matrices.dense	i == j -> 0	an entry off the diagonal
 site	structure_nx.edge_program	most -> 1	every cost is 0, so the factor that brings the costs to one size for the solver may be any number: it is not in the answer
@@ -240,11 +238,12 @@ skipped	partitions_exact._walktrap	total / count	no two communities are joined: 
 skipped	partitions_exact._walktrap	room / number(min(deg))	the room between two costs, asked only above 40 nodes, where the costs are worked out in digits first; the least strength is above 0, for a node of strength 0 is refused before
 skipped	partitions_exact.walktrap	Decimal(q.numerator) / Decimal(q.denominator)	a fraction written in digits, only above 40 nodes; the denominator of a fraction is 1 or more
 skipped	paths.edge_lengths	1 / Fraction(x)	no edge: no length to take
+skipped	paths.relax	Fraction(x) / scale	the unit of the whole numbers, never 0; a node that is not reached has no distance to turn back
 skipped	positions.exact_correlation	Fraction(m * sum((u * u for u in x)) - sx * sx, m)	nan where a profile does not vary
 skipped	positions.exact_correlation	Fraction(m * sum((u * v for u, v in zip(x, y))) - sx * sy, m)	nan where a profile does not vary
 skipped	positions.exact_correlation	Fraction(m * sum((v * v for v in y)) - sy * sy, m)	nan where a profile does not vary
 skipped	positions.exact_correlation	float(sxy) / math.sqrt(float(sxx * syy))	nan where a profile does not vary
-skipped	positions.holes	p[i][q] * z[j][q] / mx	a single contact has no other contact to be redundant with: a sum without a term
+skipped	positions.holes	Fraction(sum(shared), total[i] * largest[j])	a single contact has no other contact to be redundant with: a sum without a term
 skipped	resilience.flow_table	raw[v] / denom	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
 skipped	resilience.flow_table	x / largest	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry
 skipped	resilience.flow_table	x / total	the value is nan where this divisor is 0; the numbers beside it are other outputs of the entry

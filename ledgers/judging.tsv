@@ -1165,7 +1165,7 @@ harness/oracles/paths_pyigraph_oracle.py	the file	562afafc17df
 harness/oracles/planarity_boost_oracle.py	the file	9c448474ae5a
 harness/oracles/planarity_definition_oracle.py	the file	42e2a21df9d4
 harness/oracles/planarity_networkx_oracle.py	the file	ae10137a4d67
-harness/oracles/positions_definition_oracle.py	the file	18062f8667ff
+harness/oracles/positions_definition_oracle.py	the file	6eff36afe6c8
 harness/oracles/positions_networkx_oracle.py	the file	0286e8974787
 harness/oracles/published_oracle.py	the file	e1b022fcfdc2
 harness/oracles/pyigraph_oracle.py	the file	39f3f6965879
