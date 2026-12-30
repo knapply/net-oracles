@@ -542,7 +542,7 @@ idom,graphtool,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 idom,networkx,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 implicit_family,networkx,checked-agrees,8,0,0,0,0,0,0,0,0,0,0,3,0,440,0,0,0,0,0,0
 implicit_family,pyigraph,not-judged,1,0,0,0,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0
-infomap,igraph,not-judged,0,0,0,2,0,0,0,0,24,0,0,0,0,0,0,0,0,0,0,0
+infomap,igraph,checked-defect,0,0,0,2,0,0,0,0,24,0,0,0,0,0,0,0,0,0,0,0
 infomap,infomap,checked-convention,50,8,0,6,0,0,0,0,82,0,40,0,30,17,0,0,0,0,0,0
 information_centrality,netrankr,checked-agrees,19,0,0,0,0,0,0,0,0,0,0,0,0,22,0,0,0,0,0,0
 information_centrality,networkx,checked-agrees,45,0,0,0,0,0,0,0,0,0,0,0,0,11,0,0,0,0,0,0

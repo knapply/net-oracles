@@ -29679,16 +29679,32 @@
  {
   "measure": "infomap",
   "tool": "igraph",
-  "state": "not-judged",
-  "why": "It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more.",
-  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
+  "state": "checked-defect",
+  "reason": "igraph (R) gives a wrong result on some inputs. cluster_infomap states a codelength that no partition has where two ties join a pair of nodes (F489). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: cluster_infomap states a codelength that no partition has where two ties join a pair of nodes (F489).",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
+  "observed": "F489: 2.309 bits on a network of six nodes in which one pair is joined by two ties.",
+  "expected": "F489: At least 2.5103 bits, the codelength of the shortest of all 203 partitions of the six nodes, each worked out by the map equation with every tie walked in both directions and a jump to a random node, counted, with probability 0.15: the flow with which igraph's codelength is the exact one, to 1e-8 bits, on networks without parallel ties. No reading of the two loops brings the least below that.",
+  "findings": [
+   "F489"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more."
+  "beside": {
+   "state": "not-judged",
+   "why": "It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more.",
+   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
+   "reason_incomplete": false,
+   "tool_version": "2.3.4",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more."
+  }
  },
  {
   "measure": "infomap",

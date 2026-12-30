@@ -1212,7 +1212,7 @@ def max_flow(cap, s, t):
 
 def least_cuts(g):
     """{(u, v): the least capacity of a cut between u and v}, u < v: a tie's weight is its capacity either way, parallel ties
-    add up. n - 1 maximum flows (Gusfield 1990, equivalent flow tree), in whole numbers. Returns (cuts, the scale of the numbers)."""
+    add up. n - 1 maximum flows, in whole numbers. Returns (cuts, the scale of the numbers)."""
     scale = math.lcm(1, *(written(w).denominator for *_e, w in g.edges))
     cap = [{} for _ in range(g.n)]
     for a, c, w in g.edges:
