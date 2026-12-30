@@ -280,6 +280,37 @@ class Again(unittest.TestCase):
         self.assertTrue(proven.AGAIN["eig_laplacian_weighted"](g, [*right[:4], 0, *right[5:]]))
 
 
+class GirthOfAnArcAndItsReturn(unittest.TestCase):
+    """A digraph of 300 nodes with every arc 0 -> v, v -> v + 1 and one return, 7 -> 6 (seed 20261230400, l001_gnp_dense: 204 nodes and
+    33,185 arcs, where the rule gave up and the definition's 2 stood unjudged). The search for each arc is too much work there, and the
+    answer needs none: without a loop no cycle is shorter than two arcs."""
+
+    def graph(self, back=True, loop=False):
+        n = 300
+        arcs = {(a, b) for a in range(n) for b in range(a + 1, n)}
+        arcs |= {(7, 6)} if back else set()
+        arcs |= {(9, 9)} if loop else set()
+        return objects.Graph(n, True, [(a, b, 1.0) for a, b in sorted(arcs)])
+
+    def test_two_at_any_size(self):
+        rule = proven.AGAIN["cyc_girth"]
+        self.assertEqual(rule(self.graph(), [2.0]), "")
+        for bad in (3.0, 1.0, -2.0, 0.0, math.nan, math.inf):
+            self.assertTrue(rule(self.graph(), [bad]), bad)
+        self.assertEqual(rule(self.graph(loop=True), [1.0]), "")
+        self.assertTrue(rule(self.graph(loop=True), [2.0]))
+
+    def test_without_the_return_the_rule_does_not_reach(self):
+        self.assertIsNone(proven.AGAIN["cyc_girth"](self.graph(back=False), [-2.0]))
+
+    def test_two_arcs_the_same_way_are_no_cycle(self):
+        g = objects.Graph(3, True, [(0, 1, 1.0), (0, 1, 1.0), (1, 2, 1.0)])
+        self.assertEqual(proven.AGAIN["cyc_girth"](g, [-2.0]), "")
+        self.assertTrue(proven.AGAIN["cyc_girth"](g, [2.0]))
+        g = objects.Graph(3, False, [(0, 1, 1.0), (0, 1, 1.0), (1, 2, 1.0)])
+        self.assertEqual(proven.AGAIN["cyc_girth"](g, [2.0]), "")
+
+
 class SwapOfThreeArcs(unittest.TestCase):
     """Where the entry's move a -> b -> c -> d to a -> c -> b -> d has a place in a digraph, by making every one of them."""
 

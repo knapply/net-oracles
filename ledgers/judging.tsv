@@ -1440,7 +1440,7 @@ runner/again.py	edit_distance()	046b0f1f5aac
 runner/again.py	effective()	aaa2053d5ef0
 runner/again.py	even()	fbbf06c57b36
 runner/again.py	fiedler_of_two()	9ec93a52b19a
-runner/again.py	girth()	bf8b51a00fd6
+runner/again.py	girth()	b04715e5dcc8
 runner/again.py	given_modularity()	b787044e9341
 runner/again.py	greedy()	95224fdea2e7
 runner/again.py	greedy_ends()	6db481cf92e2
