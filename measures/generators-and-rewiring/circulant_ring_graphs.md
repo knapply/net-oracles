@@ -174,8 +174,6 @@ Measure id: `cat_harary_hnm`. Original family: Generators and rewiring.
 
 ## Implicit family {#implicit_family}
 
-**Not established for every form.** `implicit_complete_bipartite_dir`, `implicit_de_bruijn`, `implicit_kautz`: a value of it is still to be written by the next run of the tools.
-
 Measure id: `implicit_family`. Original family: Graph theory and combinatorics.
 
 **Not written out:** this measure is known only by its name in the documentation of the tools below.

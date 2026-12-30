@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Direct blockmodel search {#concept-top}
 
-**Not established: limit established.** [Direct blockmodel search (structural, regular, generalised block types)](#blockmodel_search): see the first lines there.
-
 Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `blockmodel_search`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -49,7 +47,7 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 ## Direct blockmodel search (structural, regular, generalised block types) {#blockmodel_search}
 
-**Not established: limit established.** A value of it is still to be written by the next run of the tools (`blockmodel_least_generalized_k3`, `blockmodel_least_regular`, `blockmodel_least_structural`, `blockmodel_least_structural_k3`). Only a limit is compared, and two independent sources give the same one (`blockmodel_search_generalized_k3`, `blockmodel_search_regular`, `blockmodel_search_structural`, `blockmodel_search_structural_k3`).
+**Not established for every form.** `blockmodel_search_generalized_k3`, `blockmodel_search_regular`, `blockmodel_search_structural`, `blockmodel_search_structural_k3`: only a limit is compared, and two independent sources give the same one.
 
 Measure id: `blockmodel_search`. Original family: Roles and positions.
 

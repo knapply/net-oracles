@@ -40,6 +40,8 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Girth {#girth}
 
+**One source on some networks:** `cyc_girth` on 1 of 41.
+
 Measure id: `girth`. Original family: Graph theory and combinatorics.
 
 <p><strong>Definition.</strong> The shortest cycle length; an acyclic graph has no finite girth.</p>

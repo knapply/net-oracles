@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Bridging coefficient {#concept-top}
 
+**Not established for directed networks.** [Bridging coefficient](#bridging_coefficient): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Local and structural scores. Concept id: `bridging_coefficient`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -40,7 +42,9 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Bridging coefficient {#bridging_coefficient}
 
-**One source on some networks:** `bridging_coefficient` on 28 of 41.
+**Not established for directed networks.** The coefficient is a ratio of degrees of an undirected network; on a directed one we take every node joined by an arc in either direction as a neighbour, once, while the betweenness beside it follows the arcs, and no tool here has a coefficient of its own to hold that to. What would settle it: a published definition of the bridging coefficient for directed networks that says which degree and which neighbours count, or a second tool that computes it there.
+
+**One source on some networks:** `bridging_coefficient` on 33 of 41.
 
 Measure id: `bridging_coefficient`. Original family: Roles and positions.
 

@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Chordal graphs {#concept-top}
 
-**Not established: no reference value.** [Fill](#st_fill): see the first lines there.
-
 Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfect and special graph classes. Concept id: `chordal_graphs`. 4 measures.
 
 ## Notation {#concept-notation}
@@ -128,7 +126,7 @@ Measure id: `chordal`. Original family: Graph theory and combinatorics.
 
 ## Fill {#st_fill}
 
-**Not established: no reference value.** A value of it is still to be written by the next run of the tools (`st_fill_valid`). Sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool (`st_fill`).
+**Not established for every form.** `st_fill`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
 
 Measure id: `st_fill`. Original family: Graph theory and combinatorics.
 

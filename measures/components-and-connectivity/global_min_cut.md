@@ -49,7 +49,7 @@ The smallest total weight of edges whose removal splits the network in two parts
 
 ## Cut measures {#cut_measures}
 
-**One source on some networks:** `cut_measures_overlap` on 14 of 41, `mixing_expansion_weighted` on 13 of 15.
+**One source on some networks:** `cut_measures` on 16 of 41, `cut_measures_overlap` on 16 of 41, `cut_measures_weighted` on 6 of 15, `mixing_expansion_weighted` on 13 of 15.
 
 Measure id: `cut_measures`. Original family: Components and connectivity.
 
