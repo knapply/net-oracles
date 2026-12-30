@@ -71,7 +71,6 @@ WAITING = {
     "graph_theory",
     "groups",
     "implicit",
-    "inference",
     "io_formats",
     "isomorphism",
     "latent_space",
@@ -115,7 +114,7 @@ WAITING = {
 
 # Areas every entry of which is asked on something made from the network (or on cases of its own), and, in the other
 # areas, the settings (params) that name such a thing. A setting is named with the values that need it, or None for all.
-INPUT_AREAS = {"construct", "generators_ext", "implicit", "io_formats", "nx_shims", "rem", "sbm", "temporal", "latent_space"}
+INPUT_AREAS = {"construct", "generators_ext", "implicit", "inference", "io_formats", "nx_shims", "rem", "sbm", "temporal", "latent_space"}
 INPUT_PARAMS: dict[str, tuple | None] = {
     "colors": ("parity",),
 }
