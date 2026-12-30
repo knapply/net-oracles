@@ -65,8 +65,6 @@ WAITING = {
     "descriptive",
     "descriptive_more",
     "distance_measures",
-    "eigenvectors",
-    "epidemics",
     "ergm",
     "flow",
     "generators_ext",
