@@ -68,6 +68,9 @@ WITHIN |= {("leiden_modularity", "pyigraph"): at_least.bounded(at_least.of_group
            ("leiden_cpm", "pyigraph"): at_least.bounded(at_least.of_groups(0.1, True)),
            ("spinglass_energy", "pyigraph"): at_least.bounded(at_least.energy(False)),
            ("spinglass_energy_simple", "pyigraph"): at_least.bounded(at_least.energy(True))}
+# The other tools' sides of the same searches, which hold an answer from one side only (`compare: ge`, `le`): the same rules
+WITHIN |= {("leiden_modularity", side): at_least.bounded(at_least.of_groups()) for side in ("leidenalg", "networkit")}
+WITHIN |= {("leiden_cpm", "leidenalg"): at_least.bounded(at_least.of_groups(0.1, True))}
 WIDE = 1e-3                     # a distance of more than this share of the largest value is a window, and no test of the value
 WALKTRAP = {"walktrap": False, "walktrap_steps2": False, "walktrap_weighted": True}         # entry: weighted
 
@@ -160,6 +163,18 @@ def within(entry, side, g, values, forms) -> tuple[str | None, str]:
 
 
 WINDOW = "inside a declared window"
+
+
+def one_sided(entry, side, g, values) -> str | None:
+    """What is wrong with an answer that a row holds from one side only, the result of a search: within the bound it can still be
+    the quality or the energy of no division into groups (the rules of WITHIN). None: nothing found, or no rule."""
+    rule = WITHIN.get((entry, side))
+    if rule is None or g is None:
+        return None
+    try:
+        return rule(g, [float(x) for x in values]) or None
+    except (TypeError, ValueError):
+        return "no list of numbers"
 
 
 def judged(entry, side, table=None) -> str:

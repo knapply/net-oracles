@@ -1981,6 +1981,11 @@ def row_raw(meta, ours, ref, tol):
         out = raw_outcome(meta["special"], ours, ref, tol, meta.get("other_side"), meta.get("spread"))
         if out[0] == Outcome.mismatch_value and meta["special"] is None and better(ours, ref, meta.get("most")):
             out = Outcome.match, ""
+        if out[0] == Outcome.match and meta["special"] in ("ge", "le") and meta.get("graph") is not None:
+            # inside a bound that leaves room: the value must still be one that some division into groups has
+            said = words.one_sided(meta.get("entry"), meta.get("oracle"), meta["graph"], ours)
+            if said:
+                out = Outcome.mismatch_value, f"within the bound, and no answer of the method: {said}"
         fin = [v for v in ref if math.isfinite(v)]
         lo, hi = (min(fin), max(fin)) if fin else (None, None)
     if out[0] == Outcome.match and meta["special"] is None and meta.get("mode", "values") in ("values", "sorted"):
@@ -2743,6 +2748,13 @@ def graph_of(b, gid):
     return b.object_graphs[gid]
 
 
+def with_network(b, m):
+    """The network, for a row that holds a search's result from one side and has a rule of what such a result can be at all
+    (runner/words.py one_sided)."""
+    if m["special"] in ("ge", "le") and (m["entry"], m["oracle"]) in words.WITHIN:
+        m["graph"] = graph_of(b, m["fixture"])
+
+
 def object_checks(b, meta, ours):
     """What the runner finds of the candidate's object (runner/objects.py judged_and_told), in a process of its own with
     a limit on time and memory (runner/guarded.py): {"values": the checks as a flat vector in the entry's
@@ -2883,6 +2895,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             if declmod.reads_network(m.get("own_reading") or m.get("expect")) or not m.get("own_reading") and not m.get("expect") \
                     and m["waiver"] != "file" and (m["entry"], m["oracle"]) in words.OWN:
                 m["graph"] = graph_of(b, m["fixture"])
+        with_network(b, m)
         if m.get("waiver") == "file" or m.get("wide_held"):
             m["known_values"] = () if m.get("value_side") or m.get("object") else known_values(
                 sides.get((m["fixture"], m["entry"]), ()), records, blobs)

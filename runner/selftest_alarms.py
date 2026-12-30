@@ -487,6 +487,7 @@ def draws_plants():
     with tempfile.TemporaryDirectory(prefix="runner-draws-") as tmp:
         plan = draws_world(tmp, table)
         said = plan(sbm_posterior=4000, rw_end=20000, ergm_sim_undirected=4000)
+        verify.graph_of(said, GAINED)           # read while the world stands: DGQ and DGW ask it of the row
         silent = plan()
         try:
             plan(ergm_sim_undirected=3999)
@@ -494,9 +495,12 @@ def draws_plants():
         except refsmod.ReferenceError_ as e:
             few = str(e)
 
-    def judged(b, net, entry, oracle, ours):
+    def judged(b, net, entry, oracle, ours, network=False):
         rid = f"{net}/{entry}/{oracle}"
         m, tol = b.meta[rid], next(r["tol"] for r in b.spec["rows"] if r["id"] == rid)
+        if network:                 # as the runner reads it before it judges the row (verify.settle_rows)
+            m = dict(m)
+            verify.with_network(b, m)
         return verify.settle(m, ours, b.flats[m["ref"]["cell"]], tol, None, None)[0]
 
     def plant(pid, expect, note, net, entry, oracle, ours, b=said):
@@ -525,6 +529,11 @@ def draws_plants():
     gain("DGO", wrong, least - 1e-6, "a quality just below the bound of both")
     gain("DGB", right, min(1.0, tool["best"] + 0.05), "a quality above every draw: a better search is not refused")
     gain("DGS", wrong, 2.5, "a quality above 1, on the open side")
+    # inside the bound a value must still be the quality of some groups of the network: here a path of six nodes, whose
+    # modularities are whole hundredths
+    for pid, expect, x, note in (("DGQ", wrong, 0.401234, "a quality inside the bound that no groups of the network have"),
+                                 ("DGW", right, 0.4, "a quality inside the bound that groups of the network can have")):
+        out.append(_row(pid, expect, judged(said, GAINED, "leiden_modularity", "pyigraph", [x], network=True), note))
     lines = {o: table["leiden_modularity", o, OTHER_TOOL] for o in ("networkit", "pyigraph", "definition")}
     low = {o: 2 * r["worst"] - r["median"] for o, r in lines.items()}
     assert low["pyigraph"] < min(low["networkit"], low["definition"]), low

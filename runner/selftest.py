@@ -175,7 +175,7 @@ PLANTS = (
     "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
     "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
     "ZGL", "ZGP", "ZGH", "ZGC", "ZGN", "ZGS", "ZUR",
-    "DWH", "DWO", "DWF", "DWS", "DWX", "DWE", "DWR", "DGH", "DGP", "DGO", "DGB", "DGS", "DGT", "DGA", "DLO", "DLT", "DLI", "DLN", "DMH", "DMO", "DML", "DMN",
+    "DWH", "DWO", "DWF", "DWS", "DWX", "DWE", "DWR", "DGH", "DGP", "DGO", "DGB", "DGS", "DGQ", "DGW", "DGT", "DGA", "DLO", "DLT", "DLI", "DLN", "DMH", "DMO", "DML", "DMN",
     "DSH", "DSO", "DSI", "DSR", "DSX", "DSU", "DSE", "DSB", "DEH", "DEO", "DEU", "DEF",
 )
 
