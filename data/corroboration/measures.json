@@ -3421,10 +3421,17 @@
  },
  {
   "measure": "gomory_hu",
-  "state": "established",
-  "established_entries": 1,
+  "state": "no_reference",
+  "established_entries": 0,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+    "entries": [
+     "flow_gomory_hu_tree"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -6564,10 +6571,17 @@
  },
  {
   "measure": "st_edge_cut",
-  "state": "established",
-  "established_entries": 1,
+  "state": "no_reference",
+  "established_entries": 0,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+    "entries": [
+     "conn_st_edge_cut"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },

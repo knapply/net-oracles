@@ -741,7 +741,9 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "sampled_reference": sampling_of(sampling, gvar, src), "total": gvar in totals,
                                "promised": promised.get((key, oracle)),
                                "estimate": est, "exact_room": room,
-                               "coarse": coarse_side(rounded.get((key, oracle)), otol, tol, est, special),
+                               "coarse": coarse_side(rounded.get((key, oracle)), otol, tol, est, special) or next(
+                                   (f"the entry asks for an estimate within {x:g} of the exact value"
+                                    for (e, _side), x in promised.items() if e == key and special is None), ""),
                                "subspace": None if decl != "subspace" and not (decl is None and spec.get("uniqueness") in numod.BESIDE) else {
                                    "dir": os.path.dirname(g["path"]), "uniqueness": spec["uniqueness"],
                                    "rel": rel, "abs": abs_, "golden_cell": golden_cell},
@@ -3065,13 +3067,14 @@ def by_one_source(m) -> bool:
 def not_established(r, m):
     """A row of a cell with one source (ONE_SOURCE): what compares the candidate's value with that source's is not
     judged. What holds without it stays: a bound, a check of the candidate's own object or of a value that is not
-    unique, a pin, and an answer that is none (blocked, garbage)."""
+    unique, a pin, and an answer that is none (blocked, garbage). The source's values in another order are as little wrong as other values:
+    where its answer hangs on the numbers of the nodes, that is what the same method gives with the nodes numbered otherwise."""
     if not by_one_source(m):
         return
     cls, src = r.info["class"], m["one_source"].replace(";", ", ")
     if cls in ("match", BY_SUMMARY):
         r.info["class"], r.detail = ONE_SOURCE, f"equals the only source ({src}), which establishes no answer"
-    elif r.outcome in (Outcome.mismatch_value, Outcome.mismatch_shape):
+    elif r.outcome in (Outcome.mismatch_value, Outcome.mismatch_shape, Outcome.mismatch_permuted):
         r.outcome, r.info["class"] = Outcome.not_judged, ONE_SOURCE_DIFFERS
         r.detail = f"differs from {m['oracle']} ({r.detail}), and no two sources agree on a value here ({src})"
 

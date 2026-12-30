@@ -33,7 +33,8 @@ with). The entries that report the value of one seeded heuristic run (Leiden's m
 quality, the spinglass energy, Infomap's codelength) have no value of that run here: the
 definition writes the exact optimum of the objective over every partition on the small graphs
 where every partition can be listed (partitions_exact.objective_optimum), which the manifest
-compares as a bound on any tool's answer.
+compares as a bound on any tool's answer. The mean codelength of seeded runs over links in both
+directions (infomap_quality) has the same bound, the least over every partition of that directed flow.
 
     python3 oracles/communities_definition_oracle.py
 """
@@ -50,6 +51,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
+import codelength_exact  # noqa: E402  (the shortest codelength of any partition)
 import partitions_exact  # noqa: E402  (Walktrap, Voronoi, exact modularity, comparison)
 
 ORACLE = "definition"
@@ -201,7 +203,13 @@ def cell(variant, v, fx):
         if not fx.n:
             raise unit.Declined("no nodes")
         return [1.0]
-    values = partitions_exact.compute(e, fx)
+    if e.get("fn") == "infomap" and e.get("output") == "quality":
+        # the network the entry asks about: every link in both directions, the walk that teleports
+        got = codelength_exact.shortest(fx.n, [link for a, b in zip(fx.src, fx.tgt)
+                                               for link in ((a, b, Fraction(1)), (b, a, Fraction(1)))], True)
+        values = None if got is None else [got[0]]
+    else:
+        values = partitions_exact.compute(e, fx)
     if values is None:
         raise unit.Declined("no partition to score: no edges, or none that the search may list")
     # a value that is not defined: the entry's non-number where it declares one; an entry that

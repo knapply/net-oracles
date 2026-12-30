@@ -511,6 +511,47 @@ class ShortestCodelength(unittest.TestCase):
             self.assertIsNone(codelength_exact.shortest(n, links, False))
 
 
+class ShortestCodelengthBothWays(unittest.TestCase):
+    """infomap_quality: every link walked in both directions, with jumps. igraph's codelength is that of its partition on networks
+    without parallel links, and of none with them (F489): there the least over every partition is the reference."""
+
+    def least(self, fx):
+        import communities_definition_oracle as cd
+        return cd.cell("infomap_quality", MANIFEST["infomap_quality"], fx)[0]
+
+    def test_two_nodes_need_one_bit_however_many_links_join_them(self):
+        spec = {**MANIFEST["infomap_quality"], "oracles": {"definition": {}}}
+        import communities_definition_oracle as cd
+        for links in (1, 2, 3):                         # igraph: 1, 0.5252, 1
+            self.assertAlmostEqual(cd.cell("infomap_quality", spec, graph(2, [(0, 1)] * links))[0], 1.0, delta=1e-14)
+
+    def test_igraph_reaches_it_where_no_links_are_parallel(self):
+        sides, seen = MANIFEST["infomap_quality"]["oracles"], 0
+        for name in sides["definition"]["only_on"]:
+            fx = common.load_fixture(name)
+            if "multi_edges" not in fx.tags:
+                self.assertAlmostEqual(common.read_values("igraph", name, "infomap_quality")[0], self.least(fx), delta=1e-8)
+                seen += 1
+        self.assertEqual(seen, 6)
+
+    def test_the_bound_takes_a_right_length_and_neither_of_igraphs(self):
+        from runner import verify
+        spec, fx = MANIFEST["infomap_quality"], common.load_fixture("twomode_split")
+        side, least = spec["oracles"]["definition"], self.least(fx)
+        said = lambda x: str(verify.ordered_outcome(spec["compare"], [x], [least], spec["tolerance"], side["other_side"])[0])  # noqa: E731
+        self.assertAlmostEqual(least, 2.576343555514188, delta=1e-12)
+        self.assertEqual([said(x) for x in (least, least + 0.019)], ["match"] * 2)
+        # igraph's length with the parallel link; the one of one module; 1e-6 below the least; the walk without jumps
+        self.assertEqual([said(x) for x in (2.9496102234629107, 3.17, least - 0.021, 2.1258145836939115)], ["mismatch.value"] * 4)
+
+    def test_igraph_has_no_value_on_any_network_with_parallel_links(self):
+        for name in common.fixture_names():
+            fx = common.load_fixture(name)
+            if not fx.directed and "multi_edges" in fx.tags:
+                self.assertIn(name, MANIFEST["infomap_quality"]["oracles"]["igraph"]["undefined_on"])
+                self.assertIsNone(common.read_values("igraph", name, "infomap_quality"), name)
+
+
 class SteinerOptimum(unittest.TestCase):
     """steiner_exact.py: a dynamic programme and an integer programme, in whole numbers."""
     #  0 - 1 - 2 the terminals around node 3: the star (3 x 2) beats two sides (4 + 4)

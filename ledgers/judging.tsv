@@ -1093,7 +1093,7 @@ harness/oracles/centrality_extra_networkx_oracle.py	the file	435dafcdff1c
 harness/oracles/codelength_exact.py	the file	d43aeeaa028f
 harness/oracles/combinatorial_definition_oracle.py	the file	88b5a8d45eb7
 harness/oracles/combinatorial_networkx_oracle.py	the file	3ba289d841de
-harness/oracles/communities_definition_oracle.py	the file	753b8df53616
+harness/oracles/communities_definition_oracle.py	the file	6190f08ffa5e
 harness/oracles/communities_leidenalg_oracle.py	the file	2ac0b23df047
 harness/oracles/communities_networkit_oracle.py	the file	413574e0c714
 harness/oracles/communities_networkx_oracle.py	the file	dff6facdd1b4
@@ -1669,7 +1669,7 @@ runner/declared.py	constants()	23b24860fc6a
 runner/declared.py	difference_tags()	9de19ae69d9c
 runner/declared.py	forms_on()	4f778054cd89
 runner/declared.py	groups_of()	715ce9aede76
-runner/declared.py	has_property()	938924080738
+runner/declared.py	has_property()	245f254b8514
 runner/declared.py	holding()	51469f3ec3d7
 runner/declared.py	holds()	b1fb47fc987c
 runner/declared.py	holds_alone()	c557cfef8221
@@ -1680,7 +1680,7 @@ runner/declared.py	networks()	06523a237b6f
 runner/declared.py	on_network()	0d66e8e06dbe
 runner/declared.py	one_sided()	b26113344dc6
 runner/declared.py	placed()	ddf999d93286
-runner/declared.py	problems()	13d989b2828c
+runner/declared.py	problems()	a3d6366de284
 runner/declared.py	property_of()	3fdf947cc783
 runner/declared.py	ranged()	f537d2141df1
 runner/declared.py	reads_network()	806f0071dc95
@@ -2940,6 +2940,14 @@ runner/schema.py	values_digest()	4cfe5a69fa8d
 runner/schema.py	values_from_text()	ed911d9febac
 runner/schema.py	values_pieces()	3e449cf19290
 runner/schema.py	values_text()	fee0f198b882
+runner/several.py	_cut_tree()	40965987f759
+runner/several.py	_prominent_three()	02c4009a1498
+runner/several.py	_st_edge_cut()	61db7dde128b
+runner/several.py	judged()	679a2e255c4e
+runner/several.py	least_cuts()	a8683c20b9d1
+runner/several.py	max_flow()	ac8d9cdd3156
+runner/several.py	narrowest()	160673f7cd51
+runner/several.py	triples_betweenness()	b6ec767ec651
 runner/sized.py	FIXTURES	6d07d0d866ce
 runner/sized.py	GENERATED	7d29b013adf8
 runner/sized.py	GOLDEN	555bd739cde2
@@ -3210,7 +3218,7 @@ runner/verify.py	beside()	b7867d93da11
 runner/verify.py	better()	24746d1c2df7
 runner/verify.py	bound_class()	50fe15553154
 runner/verify.py	broke_text()	ebe9bac7c239
-runner/verify.py	build()	23a642be7ebd
+runner/verify.py	build()	b8b4ff7786b3
 runner/verify.py	build_sized()	11450d1b04ac
 runner/verify.py	by_one_source()	f6725c7b2e53
 runner/verify.py	by_summary()	be54ab3a417e
@@ -3276,7 +3284,7 @@ runner/verify.py	named_output()	aa85e8703983
 runner/verify.py	needs_pin()	ed82271a26f2
 runner/verify.py	no_information()	933878da7900
 runner/verify.py	not_a_pass()	ff4a574bcb04
-runner/verify.py	not_established()	c57751272f8f
+runner/verify.py	not_established()	86fade9f2410
 runner/verify.py	object_checks()	027b4ab24994
 runner/verify.py	object_on()	a6e2aeb16c84
 runner/verify.py	open_sized()	b7334e6278e7
@@ -3796,7 +3804,7 @@ scripts/golden_audit.py	load_constant()	914487b6bb44
 scripts/golden_audit.py	load_inband()	47b5504479db
 scripts/golden_audit.py	load_missing()	9d4aa3cba235
 scripts/golden_audit.py	load_ranges()	65edcddb8990
-scripts/golden_audit.py	main()	d5be2d8a8219
+scripts/golden_audit.py	main()	c2782a229500
 scripts/golden_audit.py	marker_refused()	9a01358a2b58
 scripts/golden_audit.py	missing()	b4cc4569c0f9
 scripts/golden_audit.py	nonnumber_problems()	2ca0bea36eec
@@ -4128,8 +4136,8 @@ scripts/renaming.py	kind_of()	a0ca4e4ce62a
 scripts/renaming.py	kinds()	7baa44d661a3
 scripts/renaming.py	load()	ba242c2bbe84
 scripts/renaming.py	main()	51b080e11a69
-scripts/renaming.py	measure()	deb80b77c332
-scripts/renaming.py	rename_network()	53538863db33
+scripts/renaming.py	measure()	699e8c765b7d
+scripts/renaming.py	rename_network()	0641604f6742
 scripts/renaming.py	sys.path[:0]	e4cdc4f1fe22
 scripts/renaming.py	the lines outside every function	e3e8158c5b6c
 scripts/renaming.py	tolerance()	6ec5bf3ae1dc
@@ -4317,6 +4325,15 @@ scripts/start_here.py	sides()	b805ffd97a23
 scripts/start_here.py	stale()	9737a5b0d01b
 scripts/start_here.py	the lines outside every function	76ff516174b0
 scripts/start_here.py	words()	7a9c6b2b2967
+scripts/tool_order.py	NETWORKS	57684fbd6a4f
+scripts/tool_order.py	ROOT	105d73ed2ade
+scripts/tool_order.py	TOOLS	375c1f3fd498
+scripts/tool_order.py	listed()	efaf0bbf319f
+scripts/tool_order.py	made_of_it()	04412efaa35a
+scripts/tool_order.py	main()	ccd642e83983
+scripts/tool_order.py	moved()	07ece100c725
+scripts/tool_order.py	sys.path[:0]	e4cdc4f1fe22
+scripts/tool_order.py	the lines outside every function	e3e8158c5b6c
 scripts/trivial_references.py	HARNESS	1a2c50fa513c
 scripts/trivial_references.py	LIST	50064536f097
 scripts/trivial_references.py	NUMBER	2fa521fb09c0
