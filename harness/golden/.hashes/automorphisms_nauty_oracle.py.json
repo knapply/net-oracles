@@ -1,14 +1,14 @@
 {
- "inputs": "2cf34961888254e77600c7eec8130576ddba5a0bd8e7fb4ba014a215e8b711c3",
+ "inputs": "71a17ca206c12190ffbcbd0d251fbb2195df495d04714cc7a97da3e185b103a9",
  "oracles": [
   "nauty"
  ],
  "parts": {
-  "script": "1287836e1696c61ff5f74b0947b99baba7892252adc3f59add841eb1d993b4f9",
-  "helpers": "fb5acb26bcdef2af3835ab2244e633b90885a44fca5a553c67533acbc1538c72",
+  "script": "6873dd05572a3aa8fd5fc7d2d098ee49a6d16e1db7f3cda346abf1f2b2d06a10",
+  "helpers": "b795ae8e602f4df5d571d074b1947a9b83c4003b0fa288ae2e67c5ca5b44422a",
   "lock": "e909baeeaaaa58999d3748deea6eda4a0e754c6531e35e63a218015bbaffb1a1",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "cc6ae957f43e3fb4b6139d7413120136e1d28a511c7713f06b7dec5b8123a231"
+  "manifest": "32eeb04630eb5745ffa73d0e8553171a49cd9648db5177a4258d66a31c13d550"
  },
  "tools": [
   "pynauty==2.8.8.1"
