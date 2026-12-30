@@ -389,9 +389,9 @@ def betweenness(fx, e):
     if p.negative_cycle:
         return [UNDEFINED] * (len(fx.src) if e.get("output", "nodes") == "edges" else n)
     if p.too_many:
-        raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one")
+        raise unit.Declined("more shortest paths over lengths of 0 or below than are listed one by one")
     if p.cyclic and e.get("edge_split") == "networkx":
-        raise unit.Declined("lengths of 0 in a cycle of predecessors, which NetworkX's split walks without an end")
+        raise unit.Declined("a cycle of length 0 among the predecessors, which NetworkX's split walks without an end")
     sampled = None
     if "sample" in e:
         k = min(int(e["sample"]), n)
@@ -460,7 +460,7 @@ def percolation(fx, e):
     if p.negative_cycle:
         return [UNDEFINED] * n
     if p.too_many:
-        raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one")
+        raise unit.Declined("more shortest paths over lengths of 0 or below than are listed one by one")
     x = [Fraction(v).limit_denominator(1000) for v in states(n)]
     total = sum(x)
     out = []

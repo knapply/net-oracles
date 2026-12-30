@@ -210,6 +210,16 @@ class ToolsAsCalled(unittest.TestCase):
             self.assertLess(max(abs(x - y) for x, y in zip(got, want)), 1e-10)
         self.assertEqual(r.gephi_eigenvector(common.load_fixture("empty"), params), [0.0] * 5)
 
+    def test_gephi_eigenvector_where_another_node_takes_the_largest_sum(self):
+        """On borders_europe, directions left out, the largest sum changes hands at step 281,954. Without halving the block about it the
+        values are 4.2e-12 off a million single steps; Gephi's own are 8.7e-14 off."""
+        name, params = "real_small_borders_europe", common.load_area("readings")["eigenvector_undirected_as_gephi"]["params"]
+        want = common.read_values("gephi", name, "eigenvector_undirected")
+        off = lambda: max(abs(x - y) for x, y in zip(r.gephi_eigenvector(common.load_fixture(name), params), want))    # noqa: E731
+        self.assertLess(off(), 5e-13)
+        with unittest.mock.patch.object(r, "SAME", 1.0):                # any node may be the largest: no block is halved
+            self.assertGreater(off(), 2e-12)
+
     def test_networkx_counts_an_arc_out_of_both_sets_twice(self):
         """S the even nodes, T the nodes v with v % 3 = 1: node 4 is in both (F340)."""
         import cut_measures_networkx_oracle as nxo

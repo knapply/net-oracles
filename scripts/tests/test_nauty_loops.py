@@ -1,6 +1,7 @@
 """nauty asks for its option `digraph` where a graph has a loop (F462). Our scripts gave it undirected networks with loops
-without, and its orbits were wrong. What they hand to pynauty is read here off a stand-in, as pynauty is not installed beside
-the tests, and the guard of nauty_limit.call is planted with such a graph."""
+without, and its orbits were wrong. Now a loop is part of the colour of its node (nauty_reduce.py), and no graph with one is handed over. What the
+scripts hand to pynauty is read here off a stand-in, as pynauty is not installed beside the tests, and the guard of
+nauty_limit.call is planted with such a graph."""
 import ast
 import importlib
 import sys
@@ -42,7 +43,7 @@ class Loops(unittest.TestCase):
         mods = mock.patch.dict(sys.modules, {"pynauty": fake})
         mods.start()
         self.addCleanup(mods.stop)
-        for name in ("nauty_limit", "nauty_oracle", "automorphisms_nauty_oracle"):
+        for name in ("nauty_limit", "nauty_reduce", "nauty_oracle", "automorphisms_nauty_oracle"):
             sys.modules.pop(name, None)
         self.limit = importlib.import_module("nauty_limit")
         self.fx = importlib.import_module("common").Fixture
@@ -51,16 +52,20 @@ class Loops(unittest.TestCase):
         tags = ["loops"] * any(a == b for a, b in edges) + ["directed"] * directed
         return self.fx("karate", n, directed, False, tags, [a for a, _b in edges], [b for _a, b in edges], [1.0] * len(edges))
 
-    def test_a_network_with_a_loop_is_given_as_directed(self):
+    def test_a_loop_is_a_colour_and_an_arc_has_a_direction(self):
         oracle = importlib.import_module("nauty_oracle")
         for variant in ("automorphic_equivalence", "vf2pp_iso", "vf2pp_iso_labels"):
-            for edges, due in (([(0, 1), (2, 2)], True), ([(0, 1), (1, 2)], False)):
-                self.asked.clear()
-                self.assertIsNotNone(oracle.cell(variant, {"params": {}}, self.network(edges)))
-                self.assertTrue(self.asked)
-                for g in self.asked:
-                    self.assertEqual(g.directed, due, (variant, edges))
-                    self.assertTrue(all(v in g.adjacency_dict[w] for v, near in g.adjacency_dict.items() for w in near), "every edge both ways")
+            for directed in (False, True):
+                seen = []
+                for edges in ([(0, 1), (2, 2)], [(0, 1), (3, 3)], [(1, 0), (2, 2)], [(0, 1)]):
+                    self.asked.clear()
+                    self.assertIsNotNone(oracle.cell(variant, {"params": {}}, self.network(edges, directed)))
+                    self.assertTrue(self.asked)
+                    for g in self.asked:
+                        self.assertFalse(g.directed or self.limit.looped(g.adjacency_dict))
+                        self.assertTrue(all(v in g.adjacency_dict[w] for v, near in g.adjacency_dict.items() for w in near), "every edge both ways")
+                    seen.append(str((self.asked[0].adjacency_dict, self.asked[0].vertex_coloring)))
+                self.assertEqual(len(set(seen)), 4 if directed else 3, (variant, directed))      # 0 - 1 and 1 - 0 are one tie, not one arc
 
     def test_loops_are_colours_in_the_automorphism_entries(self):
         oracle = importlib.import_module("automorphisms_nauty_oracle")

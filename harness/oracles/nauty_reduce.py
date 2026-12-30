@@ -13,13 +13,14 @@ undirected); a loop is part of the colour. Two steps, each exact:
    time, going through all the nodes for each: 4.4 s for 1,821 nodes without an edge, and without an end in sight for all pairs of 180
    nodes. On networks of up to WHOLE nodes classes of up to MANY stay as they are, so that on all but such networks the search is nauty's
    own; on larger ones every class is one node (a tree of 730 nodes: 0.1 s for 5). Two isomorphic networks have the same rule.
-2. Directions. nauty sorts the nodes by the arcs out of them alone, so on a digraph those that only the arcs into them tell
-   apart are tried one after another, on a tree of 71 nodes without an end. A digraph is therefore given as an undirected graph: three
-   nodes for each node v, v, v' and v'', of three kinds of colour, with the edges v - v' and v - v'', and for each arc u -> v the edge
-   u' - v''. An automorphism of it keeps the kinds; v' is the one node of its kind tied to v, and v'' likewise, so it
-   is given by what it does to the nodes v, and it keeps the edges u' - v'' exactly where it keeps the arcs. (With two
+2. Directions and parallel ties. nauty sorts the nodes by the arcs out of them alone, so on a digraph those that only the arcs into
+   them tell apart are tried one after another, on a tree of 71 nodes without an end. A digraph is therefore given as an undirected
+   graph: beside each node v a node v' for its arcs out and a node v'' for those in, tied to v, of two colours of their own, and
+   for each arc u -> v the edge u' - v''. An automorphism of it keeps the colours, and v' is the one node of its colour tied to v, and
+   v'' likewise, so it is given by what it does to the nodes v, and it keeps the edges u' - v'' exactly where it keeps the arcs. (With two
    nodes for each, v' - v'', these edges could be exchanged with those of the arcs: a directed cycle would turn round.)
-   m > 1 parallel ties are a node of colour m between the two ends, which its ends determine.
+   m > 1 parallel ties go between ends of a colour for that m; undirected, both are of one. A node without a tie of a kind has no
+   end of it, which its ties tell.
 
 The nodes of the smaller network come first in the graph, so nauty's orbits of them are read off its answer. The order of the group is
 the product of the sizes of the orbits met while one node after another is given a colour of its own (orbit and stabilizer).
@@ -74,32 +75,29 @@ def smaller(n: int, colours, ties: dict, directed: bool, many: int | None = None
 
 def drawn(marks: list, ties: dict, directed: bool):
     """(the neighbours of each node of the undirected simple graph, its colours)"""
-    n = len(marks)
     colours = [(0, m) for m in marks]
-    near: list = [[] for _ in range(n)]
-    out_of = into = range(n)
-
-    def node(colour):
-        colours.append(colour)
-        near.append([])
-        return len(near) - 1
+    near: list = [[] for _ in marks]
+    ends: dict = {}
 
     def join(a, b):
         near[a].append(b)
         near[b].append(a)
-    if directed:
-        out_of = [node((1, ())) for _ in range(n)]
-        into = [node((2, ())) for _ in range(n)]
-        for v in range(n):
-            join(v, out_of[v])
-            join(v, into[v])
+
+    def end(v, kind):
+        """The node for v's ties of a kind, made with the first of them."""
+        if (v, kind) not in ends:
+            ends[v, kind] = len(near)
+            colours.append(kind)
+            near.append([])
+            join(v, len(near) - 1)
+        return ends[v, kind]
     for (a, b), m in sorted(ties.items()):
-        if m == 1:
-            join(out_of[a], into[b])
+        if directed:
+            join(end(a, (1, m)), end(b, (2, m)))
+        elif m == 1:
+            join(a, b)
         else:
-            between = node((3, m))
-            join(out_of[a], between)
-            join(between, into[b])
+            join(end(a, (3, m)), end(b, (3, m)))
     return near, colours
 
 
