@@ -2090,7 +2090,8 @@ def _missed_leading(c, weighted) -> bool:
     three nodes, a loop among them, with three real eigenvalues and the second at least 2/5 of the leading one's size (seen, not derived:
     on 163 of 7,133 random networks of three nodes, from 0.43 on, the same in every call; on none of 26,588 of four to nine whose
     second is below 19/20), the real part of
-    an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
+    an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), that real part with its values below 0 set to 0
+    (_positive_part_of_another, every element to 1e-8), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
     x a^T x is r within a thousandth (1.00003 for 1)."""
     import numpy as np
     x, a = np.array(c.flat(c.t), dtype=float), _matrix(c, weighted)
@@ -2104,7 +2105,34 @@ def _missed_leading(c, weighted) -> bool:
     x = x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
         return bool(abs(x @ a.T @ x - root) <= 1e-3 * size[-1])
-    return _of_another_eigenvalue(a, [(y,) for y in (x if x.sum() >= 0 else -x)], 1e-3)
+    return _of_another_eigenvalue(a, [(y,) for y in (x if x.sum() >= 0 else -x)], 1e-3) or _positive_part_of_another(a, x, root, size[-1])
+
+
+def _positive_part_of_another(a, x, root, size) -> bool:
+    """x, at its own scale, is what R igraph makes of a converged eigenvector y of a^T whose eigenvalue z is not the leading one r: the real
+    part of y, its values below 0 set to 0 (on 65 nodes with the eigenvalues 1.365, 1.203 and 0.505 + 1.074 i, 1.187 in size, the vector of
+    the third, 0 at 49 nodes of which 20 have a score). z is an eigenvalue with one vector, at least a thousandth of the largest size from r
+    and a millionth from every other but its conjugate; the turn of y in the complex plane (for a real z its sign) is fitted to the elements
+    of x above 0, which have to be more than the numbers fitted, and every element of x is then the one worked out to 1e-8 of the largest."""
+    import numpy as np
+    top = float(x.max())
+    if not top > 0 or x.min() < 0:
+        return False
+    x, on = x / top, x > 0
+    values, vectors = np.linalg.eig(a.T)
+    for k, z in enumerate(values):
+        if z.imag < 0 or abs(z - root) <= 1e-3 * size:
+            continue
+        if any(abs(z - y) <= 1e-6 * size for j, y in enumerate(values) if j != k):
+            continue
+        y = vectors[:, k]
+        parts = np.c_[y.real, -y.imag] if z.imag > 1e-6 * size else y.real[:, None]
+        if on.sum() <= parts.shape[1]:
+            continue
+        due = np.maximum(parts @ np.linalg.lstsq(parts[on], x[on], rcond=None)[0], 0)
+        if np.abs(due - x).max() <= 1e-8:
+            return True
+    return False
 
 
 @cause

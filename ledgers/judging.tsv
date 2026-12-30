@@ -143,7 +143,7 @@ fuzz/causes.py	_lost_ties()	1969e8440fd8
 fuzz/causes.py	_matrix()	f4361ff9d48f
 fuzz/causes.py	_maximal_blocks()	a5e88de928ba
 fuzz/causes.py	_mean_within_slack()	4cdb4f16d7f7
-fuzz/causes.py	_missed_leading()	bbcff88e715d
+fuzz/causes.py	_missed_leading()	03df0f4ff82b
 fuzz/causes.py	_modularity()	2741a2a91d3d
 fuzz/causes.py	_modularity_of_no_division()	7214517cc7f3
 fuzz/causes.py	_named_first()	994f3552e4ea
@@ -176,6 +176,7 @@ fuzz/causes.py	_paths_listed()	a2162d20ceda
 fuzz/causes.py	_pattern()	352270b40a6c
 fuzz/causes.py	_perron_in_digits()	234daf4457a1
 fuzz/causes.py	_plain_edges()	dec85fdeb879
+fuzz/causes.py	_positive_part_of_another()	429fe9eb092b
 fuzz/causes.py	_power_law_distances()	47aa232c1f65
 fuzz/causes.py	_power_law_fit()	d4449aad196e
 fuzz/causes.py	_profile()	302ee630dc8f
@@ -4221,6 +4222,38 @@ scripts/sized_agreement.py	summary_keys()	93d5f22cb9e3
 scripts/sized_agreement.py	summary_within()	6ebb44bf4e7e
 scripts/sized_agreement.py	the lines outside every function	5cd4069d3273
 scripts/sized_agreement.py	within_bounds()	80da772ab1c8
+scripts/start_here.py	(NETWORK, ENTRY, NORMALIZED, MEASURE, DIFFERENT)	8bc45854fb6f
+scripts/start_here.py	COMMAND	cd0dc7aa299f
+scripts/start_here.py	GUIDE	1c6a524f4a10
+scripts/start_here.py	HEAD	0fd2924e2f30
+scripts/start_here.py	LAYOUT	87aec06e1891
+scripts/start_here.py	RECORD	0ee22924f3f8
+scripts/start_here.py	REPO	cbc38d3e6e21
+scripts/start_here.py	ROOT	8e499f2fcc95
+scripts/start_here.py	TREE	ac458f9aeb1c
+scripts/start_here.py	WORDS	15d43c87f533
+scripts/start_here.py	anchors()	471c179bc1f7
+scripts/start_here.py	arrow()	4236cc09bbd2
+scripts/start_here.py	box()	d2f7a5f8573f
+scripts/start_here.py	broken_links()	bb9d219752b3
+scripts/start_here.py	class Unheld	ca6dae1d1e36
+scripts/start_here.py	edges()	0079fce191be
+scripts/start_here.py	golden()	905b0a3b9a29
+scripts/start_here.py	hold()	bd35448793e5
+scripts/start_here.py	main()	561d9e2122b4
+scripts/start_here.py	near()	beff09a5d58d
+scripts/start_here.py	num()	1b58c52b71e1
+scripts/start_here.py	page()	cbc3c4cfb071
+scripts/start_here.py	parts_map()	930bf83d817d
+scripts/start_here.py	picture()	645bd58679d2
+scripts/start_here.py	printed_library()	3910408e18ae
+scripts/start_here.py	read()	f9d5543aedf5
+scripts/start_here.py	record()	335984015911
+scripts/start_here.py	run()	8fadddf64b9a
+scripts/start_here.py	sides()	b805ffd97a23
+scripts/start_here.py	stale()	9737a5b0d01b
+scripts/start_here.py	the lines outside every function	76ff516174b0
+scripts/start_here.py	words()	7a9c6b2b2967
 scripts/trivial_references.py	HARNESS	1a2c50fa513c
 scripts/trivial_references.py	LIST	50064536f097
 scripts/trivial_references.py	OUTCOMES	042717be64d2
