@@ -2,6 +2,7 @@
 holds for the answer the reference tool gives on every small network, and fails for one that breaks a single part."""
 import json
 import math
+import glob
 import os
 import unittest
 
@@ -46,6 +47,15 @@ class Procedures(unittest.TestCase):
                 self.assertIsNot(has(check, g, flat), False, (entry, fx))
                 seen += 1
             self.assertGreater(seen, 10, entry)
+
+    def test_the_tools_own_cut_trees_have_it(self):
+        seen = 0
+        for tool in ("networkx", "pyigraph"):
+            for path in glob.glob(os.path.join(REFS, "golden", tool, "*", "flow_gomory_hu_tree.csv")):
+                fx = os.path.basename(os.path.dirname(path))
+                self.assertIs(has("cut_tree_valid", graph_of(fx), references.flatten(references.parse_golden(path))), True, (tool, fx))
+                seen += 1
+        self.assertGreater(seen, 40)
 
     def test_the_tools_own_threes_have_it(self):
         for fx in THREES:
@@ -114,6 +124,34 @@ class Procedures(unittest.TestCase):
             got, paths = objects.triples_betweenness(g), again.Paths(g, "weights", distinct=False)
             for three in combinations(range(n), 3):
                 self.assertAlmostEqual(got[three], float(again.of_group(paths, set(three), True)), 9)
+
+    def test_cut_trees(self):
+        """Any Gomory-Hu tree is right, not only the one that follows from the order 0, 1, 2, ... of the nodes."""
+        #  0 -3- 1 -1- 2 -2- 3, and 0 -1- 3: two ties or more to cut everywhere
+        g = objects.Graph(4, False, [(0, 1, 3.0), (1, 2, 1.0), (2, 3, 1.5), (0, 3, 1.0), (2, 3, 0.5), (1, 1, 9.0)], True)
+        own = [(0, 1, 4), (0, 2, 2), (2, 3, 3)]
+        flat = lambda rows: references.flatten([tuple(map(float, x)) for x in rows])  # noqa: E731
+        for rows in (own, [(2, 1, 2), (3, 2, 3), (1, 0, 4)], [(1, 3, 2), (2, 3, 3), (0, 1, 4)]):
+            self.assertIs(has("cut_tree_valid", g, flat(rows)), True, rows)
+        for rows in ([(0, 1, 4), (0, 2, 2), (0, 3, 3)], [(0, 1, 4), (0, 2, 2), (2, 3, 2.9)], own[:2], own + [(1, 3, 2)],
+                     [(0, 1, 4), (0, 1, 4), (2, 3, 3)], [(0, 1, 4), (0, 2, 2), (2, 4, 3)], [(0, 1, 0)] * 3):
+            self.assertIs(has("cut_tree_valid", g, flat(rows)), False, rows)
+        self.assertIsNone(has("cut_tree_valid", objects.Graph(2, False, [(0, 1, -1.0)], True), flat([(0, 1, -1)])))
+
+    def test_least_cuts(self):
+        """Against every division of the nodes, listed; and the tie's ends are not taken for its weight."""
+        import random
+        rng = random.Random(3)
+        for _ in range(40):
+            n = rng.randrange(2, 7)
+            ties = [(rng.randrange(n), rng.randrange(n), rng.choice((1.0, 2.0, 0.1, 0.7))) for _ in range(rng.randrange(12))]
+            cuts, scale = objects.least_cuts(objects.Graph(n, False, ties, True))
+            for (u, v), got in cuts.items():
+                least = min(sum(objects.written(w) for a, c, w in ties if (s >> a & 1) != (s >> c & 1))
+                            for s in range(2 ** n) if s >> u & 1 and not s >> v & 1)
+                self.assertEqual(got, least * scale)
+        spec = {k: s for _a, k, s in references.load_manifest(REFS)}["flow_gomory_hu_tree"]
+        self.assertNotEqual(*(references.mode_values([(0.0, *x)], spec.get("compare", "values")) for x in ((5.0, 4.0), (4.0, 5.0))))
 
     def test_an_estimate_of_the_current_flow_is_held_to_its_error(self):
         """cx_cfb_approx_exact asks for an estimate within 0.05 of the exact value: another draw of pairs is as right as NetworkX's.

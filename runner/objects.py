@@ -1182,6 +1182,87 @@ def _prominent_pair(g, params, lines):
     return [1.0, b(abs(flat[0] - own) <= 0.005 + 1e-9), b(max(by.values()) / pairs - own <= 1e-9)]
 
 
+# Capacities the least cuts of a network are worked out for: nodes times ties, a few seconds.
+CUT_WORK = 400_000
+
+
+def least_cuts(g):
+    """{(u, v): the least capacity of a cut between u and v}, u < v: a tie's weight is its capacity either way, parallel ties
+    add up. n - 1 maximum flows (Gusfield 1990, equivalent flow tree), in whole numbers. Returns (cuts, the scale of the numbers)."""
+    scale = math.lcm(1, *(written(w).denominator for *_e, w in g.edges))
+    cap = [{} for _ in range(g.n)]
+    for a, c, w in g.edges:
+        if a != c:
+            cap[a][c] = cap[c][a] = cap[a].get(c, 0) + int(written(w) * scale)
+    parent, value = [0] * g.n, [0] * g.n
+    for s in range(1, g.n):
+        t, left, flow = parent[s], [dict(x) for x in cap], 0
+        while True:
+            came, queue = {s: None}, [s]
+            for v in queue:
+                for w, x in left[v].items():
+                    if x > 0 and w not in came:
+                        came[w] = v
+                        queue.append(w)
+            if t not in came:
+                break
+            path, v = [], t
+            while came[v] is not None:
+                path.append((came[v], v))
+                v = came[v]
+            by = min(left[a][c] for a, c in path)
+            for a, c in path:
+                left[a][c] -= by
+                left[c][a] += by
+            flow += by
+        value[s] = flow
+        for v in range(s + 1, g.n):
+            if parent[v] == t and v in came:
+                parent[v] = s
+    return narrowest(g.n, [(s, parent[s], value[s]) for s in range(1, g.n)]), scale
+
+
+def narrowest(n, ties):
+    """{(u, v): the smallest weight on the path between u and v}, u < v, of a tree on n nodes; None where the ties are no such tree."""
+    near = [[] for _ in range(n)]
+    for a, c, w in ties:
+        near[a].append((c, w))
+        near[c].append((a, w))
+    out = {}
+    for s in range(n):
+        least, stack = {s: math.inf}, [s]
+        while stack:
+            v = stack.pop()
+            for w, x in near[v]:
+                if w not in least:
+                    least[w] = min(least[v], x)
+                    stack.append(w)
+        if len(least) < n or len(ties) != n - 1:
+            return None
+        out.update({(s, v): x for v, x in least.items() if v > s})
+    return out
+
+
+@check("cut_tree_valid")
+def _cut_tree(g, params, lines):
+    """[the ties are a tree on all nodes; for every two nodes the smallest weight on the tree's path between them is the least
+    capacity of a cut that separates them]: what NetworkX and igraph both document of a Gomory-Hu tree. Several trees have it, and
+    which one a tool builds follows the order in which it takes the nodes. Object: a line u, v, weight per tie of the tree.
+    Not decided on a negative weight, or where the flows are too many to work out here."""
+    rows = [group(ln) for ln in lines]
+    if any(len(r) != 3 or node(g, r[0]) is None or node(g, r[1]) is None or not math.isfinite(r[2]) for r in rows):
+        return [0.0, 0.0]
+    if any(w < 0 for *_e, w in g.edges) or g.n * len(g.edges) > CUT_WORK:
+        raise NotDecided("a negative capacity, or a network too large to cut between all its nodes here")
+    got = narrowest(g.n, [(int(a), int(c), w) for a, c, w in rows])
+    if got is None:
+        return [0.0, 0.0]
+    if "cuts" not in g.found:
+        g.found["cuts"] = least_cuts(g)
+    due, scale = g.found["cuts"]
+    return [1.0, b(all(no_more(x, float(Fraction(due[e], scale))) and no_more(float(Fraction(due[e], scale)), x) for e, x in got.items()))]
+
+
 def triples_betweenness(g):
     """{(a, c, e): the sum over the ordered pairs s != t of all nodes of the share of the shortest s-t paths, by weight, that meet
     a, c or e}, a < c < e, the ends of a path counted. Of the shortest paths through x and then z those with y between them are the share
