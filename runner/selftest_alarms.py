@@ -134,7 +134,7 @@ def verdict_plants():
 
     def code(**kw):
         groups = dict({g: {} for g in verify.GROUPS + ("failed",)}, **{g: {"x": n} for g, n in kw.items()})
-        return verify.exit_code(True, True, groups)
+        return verify.exit_code(True, groups)
     out.append(_row("JGO", "0, 3", f"{code(agreed=90, own_tested=10)}, {code(agreed=89, own_tested=11)}",
                     "the candidate's own conventions on a tenth of the rows, and on more"))
     out.append(_row("JGW", "3", code(agreed=99, own_untested=1), "one row on its author's word"))

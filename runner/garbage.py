@@ -200,7 +200,7 @@ def survey(refs_dir, fixtures=None):
         if _worth(r, b2.meta[r.id]) <= _worth(first[r.id], b.meta[r.id]):
             r.outcome, r.detail, r.info = first[r.id].outcome, first[r.id].detail, first[r.id].info
             b2.meta[r.id] = b.meta[r.id]
-    states = verify.cell_states(second, b2)
+    states = {c: "not_judged:undefined" if s == verify.NUMBER_NO_VALUE else s for c, s in verify.cell_states(second, b2).items()}
     word = {(b2.meta[r.id]["fixture"], b2.meta[r.id]["entry"]) for r in second.rows if _worth(r, b2.meta[r.id]) < 2}
     return {c: s for c, s in states.items() if c not in word}, len(states)
 

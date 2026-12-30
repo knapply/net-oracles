@@ -72,10 +72,10 @@ class Run(unittest.TestCase):
         n = sum(r["outcome"] == "declined" for r in rows)
         self.assertEqual(summary["verdict"]["declined"], {"directed": n})
         self.assertEqual(sum(summary["verdict"]["agreed"].values()) + sum(summary["verdict"]["in_part"].values())
-                         + sum(summary["verdict"]["not_judged"].values())
+                         + sum(summary["verdict"]["not_judged"].values()) + sum(summary["verdict"]["no_source"].values())
                          + sum(summary["verdict"]["manifest"].values()) + n, summary["required"])
         self.assertEqual(summary["cells"]["declined"], 1)
-        self.assertRegex(text, rf"{n} declined by the candidate \([\d.]+% of the rows: {n} directed\)")
+        self.assertRegex(text, rf"{n} declined by the candidate \([\d.]+% of the rows planned: {n} directed\)")
         self.assertIn(f"DECLINED: {n} rows of degree_all, as expect/declined.toml says (directed: no notion of an arc)", text)
         dec = [r for r in rows if r["canary"] and r["id"].startswith("canary-DEC/")]
         self.assertEqual([r["outcome"] for r in dec], ["answered_where_declined"])   # the planted answer is caught

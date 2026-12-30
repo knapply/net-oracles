@@ -157,7 +157,7 @@ class Gate(unittest.TestCase):
         rc, text = self.gate(DECLINES, ["degree"], declined)
         self.assertEqual(rc, 1, text)
         self.assertRegex(text, r"FAIL the candidate declares \d+ of its \d+ rows unsupported, more than 50%")
-        self.assertRegex(text, r"gate fails: 1 of the candidate's \d+ rows agree with a known answer, \d+ are not checked")
+        self.assertRegex(text, r"gate fails: 1 problem beside the rows, the first: the candidate declares \d+ of its \d+ rows unsupported, .*; 1 of the candidate's \d+ rows agree with a known answer, \d+ are not checked")
 
     def test_the_same_library_answering_every_row_passes(self):
         rc, text = self.gate(FROM_FILE, ["degree"])

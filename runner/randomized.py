@@ -714,7 +714,8 @@ def load_pins(cand):
         for line in f:
             if line.startswith("#") or not line.strip():
                 continue
-            key, gid, digest = line.rstrip("\n").split("\t")
+            with candmod.reading(path):
+                key, gid, digest = line.rstrip("\n").split("\t")
             out[(key, gid)] = digest
     return out
 
@@ -790,11 +791,13 @@ def run_lane(cand, refs_dir, cfg=None, out_dir=None, only=None, fixtures=None, s
 def plant_rows(cand, refs_dir, cfg, out_dir, quiet, targets, seeds=None, threads=None):
     """The plants around the candidate, each on the (entry, fixture) `targets` names for it ({pid:
     (entry, fixture)}, plant_targets): canary rows, each passing only when a row of the layer its
-    fault targets fails. A plant with no target is a harness hole."""
+    fault targets fails. A plant whose target is None is a harness hole; one that `targets` does not name is left out (not_planted)."""
     out = []
     specs = {k: s for _a, k, s in entries(refs_dir)}
     for pid, fault, layers_hit in PLANTS:
-        if targets.get(pid) is None:
+        if pid not in targets:
+            continue
+        if targets[pid] is None:
             out.append(judgemod.Row(f"canary-{pid}", "plant", str(Outcome.harness_hole),
                                     "not planted: no entry and fixture of this run has a passing "
                                     + " or ".join(layers_hit) + " row to plant on", canary=True, expect=FAIL))
@@ -837,6 +840,29 @@ def plant_targets(rows):
         cands = [k for x in layers_hit for k in order if ok[k].get(x) is not None and ok[k][x].outcome == MATCH
                  and (pid != "RWORST" or ok[k]["dist"].info.get("worst_of", True))]
         out[pid] = cands[0] if cands else None          # the first layer named first (connected before dominant)
+    return out
+
+
+def not_planted(targets, rows, whole):
+    """{pid: why} of the plants without a target that are no hole. A plant is owed where the run could carry it: in a whole run
+    (every entry, network and seed of the lane), on a network where the answers are reproducible and a row of a layer the plant
+    targets passes. A run in which no such row passes has nothing to plant on (a method that reports no quality has none to
+    falsify), and a narrowed one may hold none that is suited."""
+    held, out = {}, {}
+    for r in rows:
+        parts = r.id.split("/")
+        if len(parts) >= 4 and not r.canary and r.outcome == MATCH:
+            held.setdefault((parts[1], parts[2]), {})[parts[3].split(":")[0]] = r
+    for pid, _fault, layers_hit in PLANTS:
+        if targets.get(pid) is not None:
+            continue
+        names = [x for x in layers_hit if any("determinism" in have and x in have and (
+            pid != "RWORST" or have[x].info.get("worst_of", True)) for have in held.values())]
+        if not names:
+            out[pid] = f"no {' or '.join(layers_hit)} row passes in this run" + (
+                " for a method that reports the quality of its answers" if pid == "RWORST" else "")
+        elif not whole:
+            out[pid] = f"no network of this narrowed run is suited (its {names[0]} rows)"
     return out
 
 
@@ -1011,6 +1037,7 @@ def main(argv=None):
     ap.add_argument("--entries", help="comma-separated entry keys (default: every randomized entry)")
     ap.add_argument("--fixtures", help="comma-separated fixtures (default: every fixture of the lane)")
     ap.add_argument("--seeds", type=int, help="seeds per answer (default: each entry's own; fewer is a quick run)")
+    ap.add_argument("--jobs", type=int, default=0, help="networks at once, as in verify (default: config pool.jobs)")
     ap.add_argument("--references", action="store_true", help="the reference tools' samples against each other")
     ap.add_argument("--write-expect", action="store_true", help="write the candidate's expect/randomized.tsv")
     ap.add_argument("--base", default=None,
@@ -1023,6 +1050,7 @@ def main(argv=None):
     ap.add_argument("--mutate", nargs="?", const="all", choices=sorted(MUTATIONS))
     ap.add_argument("-q", "--quiet", action="store_true")
     args = ap.parse_args(argv)
+    from runner import verify
     t0 = time.monotonic()
     refs_dir = args.refs
     if args.pack:
@@ -1068,9 +1096,15 @@ def main(argv=None):
     if anchor:
         for p in anchor:
             print(f"FAIL {p}")
-        print("gate fails")
+        print(f"randomized fails: {len(anchor)} files the run is held to differ from the protected copy")
         return 1
     cfg = config.load()
+    if args.jobs:
+        cfg["pool"]["jobs"] = args.jobs
+    bad = verify.pool_problems(cfg)
+    if bad:
+        print(f"INFRA randomized: {bad[0]}")
+        return 2
     out_dir = args.out or tempfile.mkdtemp(prefix="runner-randomized-")
     if args.write_expect:
         rows, digests = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, quiet=args.quiet)
@@ -1078,7 +1112,7 @@ def main(argv=None):
         for r in bad:
             print(f"FAIL {r.id}: {r.detail}")
         if bad:
-            print("not written: the answers are not reproducible within this run")
+            print(f"randomized fails: nothing written, the answers of {len(bad)} rows are not reproducible within this run")
             return 1
         write_pins(cand, digests)
         print(f"wrote {cand.expect_path(EXPECT)} ({len(digests)} digests)")
@@ -1096,12 +1130,22 @@ def main(argv=None):
         for rid, _w in unexplained:
             print(f"UNEXPLAINED survivor {rid}")
         failing = sum(1 for r in rows if r.klass != "pass")
+        if unexplained or not failing:
+            print("mutation run fails: " + (f"{len(unexplained)} changed answers still pass, unexplained" if unexplained else
+                                            "no row failed" if rows else "no row was run"))
         return 1 if unexplained or not rows or not failing else 0
-    pins = load_pins(cand) if (fixtures is None and args.seeds is None) else None
+    try:
+        pins = load_pins(cand) if (fixtures is None and args.seeds is None) else None
+    except candmod.CandidateError as e:
+        print(f"INFRA randomized: {e}")
+        return 2
     rows, _ = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, pins=pins, quiet=args.quiet)
+    left = {}
     if not args.no_canaries and rows:
-        rows += plant_rows(cand, refs_dir, cfg, out_dir, args.quiet, plant_targets(rows), seeds=args.seeds)
-    return _report(rows, t0)
+        targets = plant_targets(rows)
+        left = not_planted(targets, rows, only is None and fixtures is None and args.seeds is None)
+        rows += plant_rows(cand, refs_dir, cfg, out_dir, args.quiet, {p: t for p, t in targets.items() if p not in left}, seeds=args.seeds)
+    return _report(rows, t0, left)
 
 
 def told_of_rounding(rows):
@@ -1152,17 +1196,24 @@ def told_of_reach(rows):
     return out
 
 
-def _report(rows, t0):
+def _report(rows, t0, left=None):
+    """Prints the run and returns its exit code. `left`: the plants not planted, with why (not_planted)."""
     counts = {}
+    plants = [r for r in rows if r.canary]
     for r in rows:
-        counts[str(r.outcome)] = counts.get(str(r.outcome), 0) + 1
+        if not r.canary:
+            counts[str(r.outcome)] = counts.get(str(r.outcome), 0) + 1
     for r in rows:
         if r.canary:
             print(f"plant {r.id}: {'flagged' if r.klass == 'pass' else 'MISSED'} ({r.detail})")
         elif r.klass != "pass":
             print(f"{r.klass} {r.id}: {r.outcome} {r.detail}")
-    passed = bool(rows) and all(r.klass == "pass" for r in rows)
-    print(f"randomized: {len(rows)} rows (" + ", ".join(f"{n} {o}" for o, n in sorted(counts.items())) + ")")
+    for pid, why in (left or {}).items():
+        print(f"plant canary-{pid}: not planted ({why}), so its alarm is not proved here")
+    failed = [r for r in rows if r.klass != "pass"]
+    passed = bool(rows) and not failed
+    print(f"randomized: {len(rows) - len(plants)} rows (" + ", ".join(f"{n} {o}" for o, n in sorted(counts.items())) + ")"
+          + (f"; planted wrong answers flagged {sum(r.klass == 'pass' for r in plants)} of {len(plants)}" if plants else ""))
     part = sum(1 for r in rows if r.info.get("partial_family"))
     if part:
         print(f"partial family: {part} distribution rows pass a part of their entry's tests (some fixtures were not "
@@ -1171,7 +1222,15 @@ def _report(rows, t0):
         print(line)
     for line in told_of_reach(rows):
         print(line)
-    print(("passed" if passed else "FAILED") + f"  ({time.monotonic() - t0:.0f} s)")
+    mine, holes = [r for r in failed if not r.canary], [r.id.split("/")[0] for r in failed if r.canary]
+    why = ([f"{len(mine)} rows failed, the first: {mine[0].id} {mine[0].outcome}"] if mine else []) + (
+        [f"{len(holes)} planted wrong answers were not flagged or found no place ({', '.join(holes)})"] if holes else []) or [
+        "no row was run: entries.toml [randomized] names no measure of this run"]
+    never = candmod.not_started(r for r in rows if not r.canary)
+    why = [candmod.NOT_STARTED + never] if never else why
+    print(("randomized passes" if passed else "randomized fails: " + "; ".join(why)) + f"  ({time.monotonic() - t0:.0f} s)")
+    if never:
+        return 2
     return 0 if passed else 1
 
 

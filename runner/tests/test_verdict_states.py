@@ -8,6 +8,7 @@ and strongly connected components without the on-stack test (some nodes answer 0
 """
 import math
 import os
+import re
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -215,19 +216,45 @@ class VerdictLine(unittest.TestCase):
     def test_a_pass_names_the_three_numbers(self):
         line = verify.verdict_line("gate", True, self.groups(agreed={"match": 10}, manifest={"tested": 2, "pinned": 1, "window": 4},
                                                              not_judged={"only_on": 4, "one_sided": 1}))
-        self.assertTrue(line.startswith("gate passes with 10 rows agreed with the established answer"), line)
-        for part in ("7 differ as the manifest documents (2 of them tested against its stated form, 4 inside a stated window", "0 differ by the candidate's own tested "
-                     "declaration", "0 unverified by its author's word", "5 not judged (4 only_on, 1 one_sided)"):
-            self.assertIn(part, line)
+        self.assertEqual(line, "gate passes: of 22 rows (such a cell against one source) 10 agreed with the established answer, 7 differ as the manifest "
+                               "documents (2 of them tested against its stated form, 4 inside a stated window, which is no test of the value), "
+                               "5 not judged (4 only_on, 1 one_sided)")
+
+    def test_the_cells_lead_and_every_part_adds_up(self):
+        """Every group of rows and every state of a cell is in one number, and a part without any is not named."""
+        g = {k: {k: i + 1} for i, k in enumerate(verify.GROUPS + ("failed", verify.CHECK_FAILED))}
+        g["estimate"] = {verify.OWN_DRAWS: 3}
+        cells = {"value": 40, "summary": 1, "reading": 2, "bounded": 3, "no_value": 4, "failed": 5, verify.CHECK_FAILED: 6, "estimate:own_draws": 7,
+                 "coarse:rounded": 8, verify.NUMBER_NO_VALUE: 9, "not_judged:only_on": 10, "declined": 11, "overlay": 12}
+        text, rows = verify.cells_text(cells), verify.rows_text(g)
+        parts = lambda s: [int(x) for x in re.findall(r"(?:^|, )(\d+) (?=[a-z])", re.sub(r"\([^()]*(\([^()]*\))?[^()]*\)", "()", s))]
+        self.assertTrue(text.startswith("50 of 106 cells (a measure on a network) held to a value (40 by the established value, 1 by every number"), text)
+        self.assertEqual(sum(parts(text)), 106)
+        head, rest = re.match(r"of (\d+) rows \(such a cell against one source\) (.*?);", rows).groups()
+        apart = sum(sum(g[k].values()) for k in (verify.NO_SOURCE, "overlay"))
+        self.assertEqual((sum(parts(rest)), int(head)), (int(head), sum(sum(d.values()) for d in g.values()) - apart))
+        self.assertIn(f"; {sum(g[verify.NO_SOURCE].values())} more have a source without a value on that network", rows)
+        line = verify.verdict_line("verify", True, self.groups(agreed={"match": 1}), {"value": 1})
+        self.assertEqual(line, "verify passes with 1 of 1 cells (a measure on a network) held to a value; of 1 rows (such a cell against one source) "
+                               "1 agreed with the established answer")
+
+    def test_a_source_without_a_value_there_is_no_row_of_the_count(self):
+        none = meta(decl="undefined", why=verify.ONLY_ON, has_golden=False)
+        for cls in ("undefined", verify.UNPINNED):
+            self.assertEqual(verify.row_group(cls, dict(none, unpinned_why=verify.ONLY_ON)), (verify.NO_SOURCE, verify.ONLY_ON))
+            self.assertEqual(verify.row_group(cls, dict(none, has_golden=True, unpinned_why=verify.ONLY_ON))[0], "not_judged")
+        # and it stays among the rows of which a candidate may decline half: the rule of a pass is as it was
+        g = self.groups(agreed={"match": 2}, declined={"directed": 3}, no_source={"only_on": 1})
+        self.assertEqual(verify.not_a_pass(g), [])
 
     def test_a_failure_is_a_failure(self):
         self.assertEqual(verify.verdict_line("gate", False, self.groups(failed={"mismatch.value": 2})),
-                         "gate fails: 2 rows failed; of the rows that did not fail 0 agreed with the established answer and 0 were not judged")
+                         "gate fails: 2 rows failed; of 2 rows (such a cell against one source) 2 failed")
 
     def test_a_failure_names_what_nothing_judged(self):
         line = verify.verdict_line("gate", False, self.groups(failed={"mismatch.value": 2}, agreed={"match": 10}, not_judged={"only_on": 4, "one_sided": 1}))
-        self.assertEqual(line, "gate fails: 2 rows failed; of the rows that did not fail 10 agreed with the established answer and "
-                               "5 were not judged (4 only_on, 1 one_sided)")
+        self.assertEqual(line, "gate fails: 2 rows failed; of 17 rows (such a cell against one source) 2 failed, 10 agreed with the "
+                               "established answer, 5 not judged (4 only_on, 1 one_sided)")
 
     def test_held_to_names_digests_and_whose_they_are(self):
         d = tempfile.mkdtemp()
@@ -378,7 +405,7 @@ class Cells(unittest.TestCase):
     def test_only_undefined_rows(self):
         self.assertEqual(self.state(self.und(verify.ONLY_ON)), "not_judged:only_on")
         self.assertEqual(self.state(self.und(verify.NOT_COMPUTED)), "not_judged:not_computed")
-        self.assertEqual(self.state(self.und("undefined")), "not_judged:undefined")
+        self.assertEqual(self.state(self.und("undefined", [])), "no_value")
         self.assertEqual(self.state(self.und(verify.NOT_COMPUTED), self.und("undefined")), "not_judged:not_computed")
 
     def test_no_value_where_the_measure_has_none(self):
@@ -393,6 +420,26 @@ class Cells(unittest.TestCase):
                          verify.OUTSIDE_DOMAIN)
         # a search that was not run has a value: NaN is no certificate there
         self.assertEqual(self.state(self.und(verify.NOT_COMPUTED, [nan])), "not_judged:not_computed")
+
+    def test_a_number_where_every_source_says_there_is_none_is_apart(self):
+        """Neither right nor wrong, and not the same as a cell that no source covers: the manifest speaks of it."""
+        none, nan = self.und("undefined", [0.5, 1.0]), float("nan")
+        self.assertEqual(self.state(none), verify.NUMBER_NO_VALUE)
+        self.assertEqual(self.state(none, self.und(verify.ONLY_ON, [0.5, 1.0])), verify.NUMBER_NO_VALUE)
+        self.assertEqual(self.state(self.und("undefined", [nan, 1.0])), verify.NUMBER_NO_VALUE)
+        self.assertEqual(self.state(none, self.und(verify.NOT_COMPUTED)), "not_judged:not_computed")     # there is a value, and no source gives it
+        self.assertEqual(self.state(none, (Outcome.match, "match", meta(), {})), "value")
+        # a tool that departs where the definition has no value says nothing of a value; without the definition's word it may
+        departs = (Outcome.documented, "documented", meta(decl="differs", waiver="tag"), {})
+        says = self.und("undefined", [0.5])
+        says[2]["oracle"] = "igraph"
+        self.assertEqual(self.state(departs, says), "not_judged:pinned")
+        says[2]["oracle"] = "definition"
+        self.assertEqual(self.state(departs, says), verify.NUMBER_NO_VALUE)
+        checked = self.und("undefined", [1.0])
+        checked[2]["object"] = {"check": "x"}
+        self.assertEqual(self.state(checked), "not_judged:undefined")                                    # an object is no number
+        self.assertNotIn(verify.NUMBER_NO_VALUE, verify.CELL_HELD)
 
     def test_a_value_row_holds_the_cell(self):
         self.assertEqual(self.state(self.und("undefined"), (Outcome.match, "match", meta(), {})), "value")
@@ -423,8 +470,8 @@ class Cells(unittest.TestCase):
         groups = {g: {} for g in verify.GROUPS}
         groups[verify.row_group(cls, m)[0]][cls] = 1
         line = verify.verdict_line("run", True, groups)
-        self.assertIn("0 rows agreed", line)
-        self.assertIn(" 0 agree in part", line)
+        self.assertNotIn("agreed with the established answer", line)
+        self.assertNotIn("agree in part", line)
         self.assertIn("1 repeat a tool's value where the manifest documents that it departs", line)
 
     def test_a_failed_row_fails_the_cell(self):
@@ -538,9 +585,9 @@ class ExitCode(unittest.TestCase):
         self.assertEqual(rc, 1, text)
         self.assertIn("gate fails", text)
 
-    def test_outside_the_gate_the_line_says_it_and_the_code_is_0(self):
+    def test_outside_the_gate_the_code_says_what_the_line_says(self):
         rc, text, _ = self.run_gate([self.AGREE, self.WORD], gate=False)
-        self.assertEqual(rc, 0, text)
+        self.assertEqual(rc, 3, text)
         self.assertIn("verify does not pass", text)
 
     def test_the_codes_are_distinct(self):
@@ -556,7 +603,8 @@ class PinnedWrong(unittest.TestCase):
                 "established": None, "decl_reason": "", "entry": "x", "oracle": "o", "fixture": "g"}
         ours, ref, tol = [math.nan, math.nan], [0.0, 0.0], {"abs": 0.0, "rel": 1e-9}
         _o, detail, cls = verify.first_look(meta, ours, ref, tol, None)
-        self.assertEqual(verify.row_group(cls, meta, detail), ("not_judged", verify.UNPINNED))
+        self.assertEqual(verify.row_group(cls, meta, detail), ("not_judged", "untested"))       # the reason is the same before the pin
+        self.assertIn("states no form that your value could be tested against", detail)
         out, detail, cls = verify.settle(meta, ours, ref, tol, {"relation": "differs", "values": ours}, None)
         self.assertEqual((out, verify.row_group(cls, meta, detail)), (Outcome.documented, ("not_judged", "untested")))
 

@@ -66,6 +66,7 @@ above 2^53 must be sent as a double, or the cell is garbage).
 The subject key of a candidate's cells covers its build id and every file of the directory
 but expect/, so editing the adapter or the entry map never reuses an old record.
 """
+import contextlib
 import difflib
 import hashlib
 import json
@@ -92,13 +93,37 @@ class CandidateError(ValueError):
     pass
 
 
+@contextlib.contextmanager
+def reading(path, whose=None):
+    """What goes wrong while the candidate's file `path` is read is a matter of that file: a CandidateError with its name, never a
+    traceback that reads as an error of the runner. A file that is not there is the caller's to judge."""
+    try:
+        yield
+    except (FileNotFoundError, CandidateError):
+        raise
+    except KeyError as e:
+        raise CandidateError(f"{path}: an entry has no {e.args[0]!r}") from None
+    except (ValueError, TypeError, AttributeError, LookupError, OSError) as e:
+        raise CandidateError(f"{path}: {e}") from None
+
+
+def not_started(rows):
+    """Why the candidate never ran, None where it did: every row of its own ended before the adapter could be asked anything (a module
+    that is not installed, a cmd that is no program, another build than the one asked for)."""
+    rows = list(rows)
+    if rows and all(r.outcome == schema.blocked(schema.Status.missing_tool) for r in rows):
+        return rows[0].detail
+    return None
+
+
+NOT_STARTED = "the candidate could not be started, which is a matter of its own files (cmd in candidate.toml, the adapter, what it imports): "
+
+
 class Candidate:
     def __init__(self, path):
         self.dir = os.path.abspath(path)
-        try:
-            with open(os.path.join(self.dir, "candidate.toml"), "rb") as f:
-                meta = tomllib.load(f)
-        except FileNotFoundError:
+        meta = _toml(os.path.join(self.dir, "candidate.toml"))
+        if meta is None:
             raise CandidateError(f"{self.dir}: no candidate.toml")
         if meta.get("protocol") != PROTOCOL:
             raise CandidateError(f"candidate.toml: protocol {meta.get('protocol')!r}, this runner speaks {PROTOCOL}")
@@ -114,25 +139,21 @@ class Candidate:
             raise CandidateError(f"candidate.toml: env sets {', '.join(ours)}, which the runner sets itself (the number of threads a "
                                  "row asks for, and where its own modules stand)")
         self.threads = meta.get("threads", [1])
-        try:
-            with open(os.path.join(self.dir, "entries.toml"), "rb") as f:
-                ent = tomllib.load(f)
-        except FileNotFoundError:
-            ent = {}
-        self.verify_entries = dict(ent.get("verify", {}))
-        self.known_entries = dict(ent.get("known", {}))
-        self.randomized_entries = dict(ent.get("randomized", {}))
-        self.estimates = dict(ent.get("estimates", {}))
+        ent = _toml(os.path.join(self.dir, "entries.toml")) or {}
+        self._map(ent)
         self.sized_caps = _sized_caps(ent)
         self.expect = os.path.join(self.dir, "expect")
         self.overlay = os.path.join(self.dir, OVERLAY)
-        try:
-            with open(os.path.join(self.dir, "pin.toml"), "rb") as f:
-                self.pin = tomllib.load(f)
-        except FileNotFoundError:
-            self.pin = None
+        self.pin = _toml(os.path.join(self.dir, "pin.toml"))
         self.subject_key = schema.digest_of(["candidate", self.name, self.build, self._files_digest()])
         self.anchored = None
+
+    def _map(self, ent):
+        for name in ("verify", "known", "randomized", "estimates"):
+            if not isinstance(ent.get(name, {}), dict):
+                raise CandidateError(f"entries.toml: [{name}] is a table of measure = call")
+        self.verify_entries, self.known_entries = dict(ent.get("verify", {})), dict(ent.get("known", {}))
+        self.randomized_entries, self.estimates = dict(ent.get("randomized", {})), dict(ent.get("estimates", {}))
 
     def _files_digest(self):
         out = []
@@ -156,10 +177,7 @@ class Candidate:
         base = os.path.abspath(base)
         self.anchored = base
         ent = _toml(os.path.join(base, "entries.toml")) or {}
-        self.verify_entries = dict(ent.get("verify", {}))
-        self.known_entries = dict(ent.get("known", {}))
-        self.randomized_entries = dict(ent.get("randomized", {}))
-        self.estimates = dict(ent.get("estimates", {}))
+        self._map(ent)
         self.sized_caps = _sized_caps(ent)
         self.pin = _toml(os.path.join(base, "pin.toml"))
         self.expect = os.path.join(base, "expect")
@@ -221,7 +239,7 @@ def _sized_caps(ent):
 
 def _toml(path):
     try:
-        with open(path, "rb") as f:
+        with reading(path), open(path, "rb") as f:
             return tomllib.load(f)
     except FileNotFoundError:
         return None
@@ -300,7 +318,8 @@ def load_budget(cand):
     b = _toml(cand.expect_path(BUDGET_FILE))
     if b is None:
         return None
-    return {lane: {str(k): int(v) for k, v in b[lane].items()} for lane in ("verify", "known") if lane in b}
+    with reading(cand.expect_path(BUDGET_FILE)):
+        return {lane: {str(k): int(v) for k, v in b[lane].items()} for lane in ("verify", "known") if lane in b}
 
 
 def budget_problems(budget, lane, counts, required=True):

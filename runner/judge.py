@@ -71,8 +71,18 @@ class Verdict:
             out.append(f"canaries at their planted outcome {exact} of {len(canaries)}"
                        + (f", {nothing} on a row whose own answer is wrong" if nothing else ""))
         out.append(f"required {self.required}, judged {self.judged}")
-        out.append("gate " + ("passes" if self.passed else "fails"))
+        out.append("gate passes" if self.passed else "gate fails: " + self.why())
         return out
+
+    def why(self):
+        """Why the verdict is no pass, in a few words."""
+        failed = [r for r in self.rows if r.klass != "pass"]
+        out = [f"{len(failed)} rows failed, the first: {failed[0].id} {failed[0].outcome}"] if failed else []
+        if not self.required:
+            out.append("no row was planned")
+        elif self.required != self.judged:
+            out.append(f"{self.required - self.judged} of {self.required} planned rows were not judged")
+        return "; ".join(out)
 
 
 # ------------------------------------------------------------- comparison
