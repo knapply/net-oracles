@@ -7539,6 +7539,8 @@ items = [
 
 [[loosened]]
 from = "commit"
+why = "Known differences after the changed rules of judging: graph-tool among the tools they speak of, a recorded network for each, NA for no array. graph-tool answers the hits entries now, so the seven keys of igraph, python-igraph and scikit-network there (O27, O31, H31) name it in against: a pair of the wrong tool with graph-tool is known only where the cause computes what the wrong tool gives, as with the definition."
+commits = ["2a03dd8e9"]
 items = [
   "known key hits_authorities/igraph/O27: against: [\"definition\"] -> [\"definition\", \"graphtool\"]",
   "known key hits_authorities/pyigraph/O27: against: [\"definition\"] -> [\"definition\", \"graphtool\"]",
