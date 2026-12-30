@@ -345,7 +345,7 @@
   "partial": [
    {
     "entry": "automorphic_equivalence",
-    "one_source": 5,
+    "one_source": 4,
     "of": 41
    }
   ],
@@ -608,19 +608,10 @@
  },
  {
   "measure": "blockmodel_search",
-  "state": "limit_established",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 4,
   "waits": false,
   "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "blockmodel_least_generalized_k3",
-     "blockmodel_least_regular",
-     "blockmodel_least_structural",
-     "blockmodel_least_structural_k3"
-    ]
-   },
    {
     "why": "only a limit is compared, and two independent sources give the same one",
     "entries": [
@@ -2911,16 +2902,10 @@
  },
  {
   "measure": "gb_d_separated",
-  "state": "no_reference",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 1,
   "waits": false,
   "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "gb_d_separated_sets"
-    ]
-   },
    {
     "why": "the reference is the same on every network, so a match says nothing about the tool",
     "entries": [
@@ -3398,10 +3383,17 @@
  },
  {
   "measure": "gomory_hu",
-  "state": "established",
-  "established_entries": 1,
+  "state": "no_reference",
+  "established_entries": 0,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+    "entries": [
+     "flow_gomory_hu_tree"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -3623,18 +3615,9 @@
  {
   "measure": "implicit_family",
   "state": "established",
-  "established_entries": 9,
+  "established_entries": 12,
   "waits": false,
-  "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "implicit_complete_bipartite_dir",
-     "implicit_de_bruijn",
-     "implicit_kautz"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [],
   "unsettled": []
  },
@@ -6523,10 +6506,17 @@
  },
  {
   "measure": "st_edge_cut",
-  "state": "established",
-  "established_entries": 1,
+  "state": "no_reference",
+  "established_entries": 0,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+    "entries": [
+     "conn_st_edge_cut"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -6558,16 +6548,10 @@
  },
  {
   "measure": "st_fill",
-  "state": "no_reference",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 1,
   "waits": false,
   "open": [
-   {
-    "why": "a value of it is still to be written by the next run of the tools",
-    "entries": [
-     "st_fill_valid"
-    ]
-   },
    {
     "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
     "entries": [

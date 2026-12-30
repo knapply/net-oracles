@@ -2,25 +2,25 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 88,
-  "no_reference_entries": 38,
-  "uncorroborated_rows": 6421,
-  "unexplained_entries": 9,
-  "constant_entries": 102,
+  "uncorroborated_entries": 84,
+  "no_reference_entries": 35,
+  "uncorroborated_rows": 6411,
+  "unexplained_entries": 0,
+  "constant_entries": 103,
   "limit_entries": 10,
   "trivial_entries": 9
  },
  "pin": {
-  "uncorroborated_entries": 88,
-  "no_reference_entries": 38,
-  "uncorroborated_rows": 6421,
-  "unexplained_entries": 9,
-  "constant_entries": 102,
+  "uncorroborated_entries": 84,
+  "no_reference_entries": 35,
+  "uncorroborated_rows": 6411,
+  "unexplained_entries": 0,
+  "constant_entries": 103,
   "limit_entries": 10,
   "trivial_entries": 9
  },
  "raise": {
-  "rows": 2282,
+  "rows": 2281,
   "entries": 3,
   "scope": [
    "cut_node_multi",
@@ -37,30 +37,30 @@
   ]
  },
  "entries": {
-  "constant": 102,
-  "corroborated": 873,
+  "constant": 103,
+  "corroborated": 879,
   "limit-established": 10,
-  "no-reference": 38,
+  "no-reference": 35,
   "partial": 415,
   "reading": 250,
   "trivial": 9,
-  "uncorroborated": 88
+  "uncorroborated": 84
  },
- "constant_entries_checked_on_the_object": 57,
+ "constant_entries_checked_on_the_object": 58,
  "rows": {
-  "constant": 2942,
-  "corroborated": 31876,
-  "no_value": 356,
+  "constant": 2966,
+  "corroborated": 31905,
+  "no_value": 358,
   "reading": 6785,
-  "single": 5662,
+  "single": 5652,
   "split": 759,
-  "unchecked": 9019
+  "unchecked": 8974
  },
  "corroborated_by": {
-  "value_checked_rows": 38297,
-  "corroborated_rows": 31876,
-  "two_tools": 12278,
-  "definition_tool": 18500,
+  "value_checked_rows": 38316,
+  "corroborated_rows": 31905,
+  "two_tools": 12260,
+  "definition_tool": 18547,
   "tool_answer": 285,
   "definition_answer": 813,
   "definition_tool_in_tool_area": 2195,
@@ -109,13 +109,13 @@
  },
  "corroborated_rows_of_markers": {
   "answer": 361,
-  "nan_or_empty": 947,
+  "nan_or_empty": 939,
   "number": 48,
   "refused": 157
  },
  "told_apart": {
-  "corroborated_entries": 873,
-  "counted_once": 797
+  "corroborated_entries": 879,
+  "counted_once": 803
  },
  "repeats": [
   [
@@ -174,6 +174,22 @@
   [
    "betweenness_networkx",
    "twomode_betweenness_raw"
+  ],
+  [
+   "blockmodel_least_generalized_k3",
+   "blockmodel_search_generalized_k3"
+  ],
+  [
+   "blockmodel_least_regular",
+   "blockmodel_search_regular"
+  ],
+  [
+   "blockmodel_least_structural",
+   "blockmodel_search_structural"
+  ],
+  [
+   "blockmodel_least_structural_k3",
+   "blockmodel_search_structural_k3"
   ],
   [
    "bmatching_greedy_half",
@@ -1893,13 +1909,13 @@
   ]
  },
  "vectors": {
-  "value": 98358,
-  "uncorroborated": 11769,
+  "value": 98489,
+  "uncorroborated": 11756,
   "uncorroborated_by_oracle": {
-   "definition": 6244,
-   "networkx": 2649,
+   "definition": 6241,
+   "networkx": 2640,
    "scipy": 736,
-   "pyigraph": 527,
+   "pyigraph": 526,
    "tsna": 308,
    "sna": 219,
    "remstats": 185,
@@ -1948,9 +1964,8 @@
    "partial": 6
   },
   "blockmodels": {
-   "corroborated": 3,
-   "limit-established": 4,
-   "no-reference": 4
+   "corroborated": 7,
+   "limit-established": 4
   },
   "bmatching": {
    "constant": 1,
@@ -1984,7 +1999,8 @@
    "partial": 4
   },
   "connectivity": {
-   "corroborated": 24
+   "corroborated": 23,
+   "no-reference": 1
   },
   "construct": {
    "corroborated": 22
@@ -2040,7 +2056,8 @@
    "uncorroborated": 8
   },
   "flow": {
-   "corroborated": 10,
+   "corroborated": 9,
+   "no-reference": 1,
    "partial": 2
   },
   "generators_ext": {
@@ -2065,8 +2082,8 @@
    "uncorroborated": 1
   },
   "implicit": {
-   "corroborated": 9,
-   "uncorroborated": 4
+   "corroborated": 12,
+   "uncorroborated": 1
   },
   "inference": {
    "corroborated": 3,
@@ -2112,10 +2129,10 @@
   },
   "nx_order": {
    "corroborated": 8,
-   "no-reference": 1,
+   "no-reference": 2,
    "partial": 7,
    "reading": 2,
-   "uncorroborated": 4
+   "uncorroborated": 3
   },
   "nx_power": {
    "corroborated": 5,
@@ -2212,9 +2229,9 @@
    "partial": 2
   },
   "structure_nx": {
-   "constant": 14,
+   "constant": 15,
    "corroborated": 14,
-   "no-reference": 2,
+   "no-reference": 1,
    "partial": 5,
    "trivial": 1
   },
@@ -2237,8 +2254,7 @@
   },
   "traversal_b": {
    "constant": 2,
-   "corroborated": 23,
-   "no-reference": 1,
+   "corroborated": 24,
    "partial": 2,
    "uncorroborated": 1
   },
@@ -2267,7 +2283,7 @@
   "N11a": 37,
   "N11b": 74,
   "N11c": 125,
-  "N11d": 314
+  "N11d": 307
  },
  "no_second_source": {
   "kinds": {
@@ -2360,6 +2376,10 @@
     "kind": "restated",
     "reason": "greedy procedures whose result is fixed by the order used: the tests on the maximal matching NetworkX's edge order gives (whether it is perfect depends on it), the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (matching_maximal: a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
    },
+   "conn_st_edge_cut": {
+    "kind": "one_of_many",
+    "reason": "Several sets of ties can be a smallest cut between two nodes, and every one of them is right. NetworkX and the script on python-igraph's flow both give the cut nearest to the second node, which no rule of the measure singles out; a search from the first node finds another. The answer is checked by what every smallest cut has (property st_edge_cut_valid): ties of the network, as many as the largest flow, and no path without them. conn_local_edge has their number, from several sources."
+   },
    "core_periphery_minres_vs_cpnet": {
     "kind": "covered",
     "reason": "The smallest residual that cpnet's continuous searches find: a limit that an answer must stay under. The smallest residual itself is what the measure asks for and has an entry of its own.",
@@ -2444,6 +2464,10 @@
     "kind": "restated",
     "reason": "the scalings are options of sna's flowbet and are not in Freeman, Borgatti and White (1991); the flows under them are maximum flows, computed here from the definition What would corroborate it: the same scalings applied to igraph's maximum flows, which corroborate the rows they answer; the unscaled flow_betweenness"
    },
+   "flow_gomory_hu_tree": {
+    "kind": "one_of_many",
+    "reason": "A network has several Gomory-Hu trees. NetworkX and python-igraph give the same one because both take the nodes in the order of their numbers; the same tool gives another on the same network numbered otherwise. The answer is checked by what every such tree has (property cut_tree_valid): the smallest weight on the path between two nodes is the least capacity of a cut between them. flow_gomory_hu_values has those capacities, from several sources."
+   },
    "gb_dedensify": {
     "kind": "restated",
     "reason": "no published count is known here to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where the paper's count says it saves edges; on an undirected network it can add edges (F432), and the number is then that of NetworkX's function alone What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
@@ -2526,7 +2550,7 @@
    },
    "infomap_quality": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: igraph (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), igraph (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on. The definition's is the least codelength of any partition, on seven networks of at most ten nodes; igraph's is its mean over five runs, on the networks without parallel links, where the length that it states is that of its partition (finding F489)."
    },
    "io_invalid": {
     "kind": "refusal",
@@ -2612,7 +2636,7 @@
    },
    "nxo_prominent_group_options": {
     "kind": "tool_order",
-    "reason": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers and the graph is undirected; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate).",
+    "reason": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them; an answer is checked by the property (prominent_three_valid) and not by that order. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers and the graph is undirected; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate).",
     "values_in": "nxo_prominent_value_options"
    },
    "nxs_colliders_order": {
@@ -2841,17 +2865,7 @@
     "reason": "networkx gives the closeness of every node in every world; mean, deviation and quantiles over the worlds are the script's (numpy)"
    }
   },
-  "unexplained": [
-   "blockmodel_least_generalized_k3",
-   "blockmodel_least_regular",
-   "blockmodel_least_structural",
-   "blockmodel_least_structural_k3",
-   "gb_d_separated_sets",
-   "implicit_complete_bipartite_dir",
-   "implicit_de_bruijn",
-   "implicit_kautz",
-   "st_fill_valid"
-  ]
+  "unexplained": []
  },
  "restated": {
   "entries": 156,
@@ -82986,7 +83000,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "8fa82895b81482fa1f57270ebdb352f2f6c29d9dc1540faeeebe8076cad529df",
+   "sha256": "d6250de1b098bb4bf4f672a2382dd60d748a5ceb4e03eb2bd02b69acb6247366",
    "lines": 57399
   }
  }
