@@ -1,0 +1,125 @@
+[paths_sssp_unweighted]
+computes = "The length of a path is its number of ties; weights are not used. On a directed network paths follow the arcs. The distance from i to j is the length of a shortest path from i to j. The answer is the distance for every ordered pair of nodes."
+returns = "A list of n lists of n numbers: row i holds the distances from node i to the nodes 0 to n - 1, 0 for i itself, and infinity where no path leads from i to j."
+
+[paths_sssp_unweighted_in]
+computes = "The length of a path is its number of ties; weights are not used. Paths are followed against the direction of the arcs. The answer for i and j is the length of a shortest path that starts at i and goes along arcs from target to source until j, which is the distance from j to i along the arcs."
+returns = "A list of n lists of n numbers: row i holds the number for i and each of the nodes j = 0 to n - 1, 0 for i itself, and infinity where no path leads from j to i along the arcs."
+
+[paths_sssp_unweighted_all]
+computes = "The length of a path is its number of ties; weights are not used. The direction of the arcs is ignored: every arc can be followed both ways. The distance from i to j is the length of a shortest path from i to j. The answer is the distance for every ordered pair of nodes."
+returns = "A list of n lists of n numbers: row i holds the distances from node i to the nodes 0 to n - 1, 0 for i itself, and infinity where no path leads from i to j."
+
+[paths_sssp_weighted]
+computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. The distance from i to j is the length of a shortest path from i to j. The answer is the distance for every ordered pair of nodes. Lengths below 0 are taken as they are; where a cycle has a negative length, as one tie of negative weight walked to and fro on an undirected network, there are no shortest paths and no answer."
+returns = "A list of n lists of n numbers: row i holds the distances from node i to the nodes 0 to n - 1, 0 for i itself, and infinity where no path leads from i to j."
+
+[paths_sssp_strength]
+computes = "Weights are strengths: the length of a tie is 1 / weight, a tie of weight 0 is on no path, and the length of a path is the sum over its ties. Of parallel ties the shortest counts. On a directed network paths follow the arcs. The distance from i to j is the length of a shortest path from i to j. The answer is the distance for every ordered pair of nodes. Lengths below 0 are taken as they are; where a cycle has a negative length, as one tie of negative weight walked to and fro on an undirected network, there are no shortest paths and no answer."
+returns = "A list of n lists of n numbers: row i holds the distances from node i to the nodes 0 to n - 1, 0 for i itself, and infinity where no path leads from i to j."
+
+[paths_sssp_cutoff_unweighted]
+computes = "The length of a path is its number of ties; weights are not used. On a directed network paths follow the arcs. The distance from i to j is the length of a shortest path from i to j. The answer is the distance for every ordered pair of nodes if it is at most 2. A distance above 2 is written as infinity, as if there were no path; a distance of exactly 2 stays."
+returns = "A list of n lists of n numbers. Row i holds the distances from node i to the nodes 0 to n - 1, 0 for i itself, and infinity where no path leads from i to j or the distance is above 2."
+
+[paths_sssp_cutoff_weighted]
+computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. The distance from i to j is the length of a shortest path from i to j. The answer is the distance for every ordered pair of nodes if it is at most 2.5. A distance above 2.5 is written as infinity, as if there were no path; a distance of exactly 2.5 stays. Lengths below 0 are taken as they are; where a cycle has a negative length, as one tie of negative weight walked to and fro on an undirected network, there are no shortest paths and no answer."
+returns = "A list of n lists of n numbers. Row i holds the distances from node i to the nodes 0 to n - 1, 0 for i itself, and infinity where no path leads from i to j or the distance is above 2.5."
+
+[paths_multi_source_unweighted]
+computes = "The length of a path is its number of ties; weights are not used. On a directed network paths follow the arcs. The answer for a node v is the smaller of the distance from node 0 to v and the distance from node n - 1 to v, paths starting at those two nodes. Both of them have 0 themselves."
+returns = "A list of n numbers, one per node in node order; infinity for a node that neither of the two reaches."
+
+[paths_multi_source_weighted]
+computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. The answer for a node v is the smaller of the distance from node 0 to v and the distance from node n - 1 to v, paths starting at those two nodes. Both of them have 0 themselves, or less where a path of negative length leads there. Lengths below 0 are taken as they are; where a cycle has a negative length, as one tie of negative weight walked to and fro on an undirected network, there are no shortest paths and no answer."
+returns = "A list of n numbers, one per node in node order; infinity for a node that neither of the two reaches."
+
+[paths_predecessors_unweighted]
+computes = "The length of a path is its number of ties; weights are not used. On a directed network paths follow the arcs. A node u is a predecessor of v if some shortest path from node 0 to v ends with a tie from u to v, that is if u is one step nearer to node 0 and has a tie to v. The answer lists the predecessors of every node, each once also with parallel ties. Node 0 and the nodes it does not reach have none."
+returns = "A list of n lists, one per node v in node order, each the numbers v (n + 1) + u for the predecessors u of v in any order; a node without predecessors has the one number v (n + 1) + n."
+
+[paths_predecessors_weighted]
+computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. A node u is a predecessor of v if some shortest path (one that visits no node twice) from node 0 to v ends with a tie from u to v; distances are compared exactly, as the numbers the weights stand for and without rounding. With ties of length 0 it is not enough that the distance of u plus the length of the tie is the distance of v: a shortest path to u that does not pass v must exist too. The answer lists the predecessors of every node, each once; node 0 and the nodes it does not reach have none. Where a cycle has a negative length, as one tie of negative weight walked to and fro on an undirected network, there are no shortest paths and no answer."
+returns = "A list of n lists, one per node v in node order, each the numbers v (n + 1) + u for the predecessors u of v in any order; a node without predecessors has the one number v (n + 1) + n."
+
+[paths_predecessors_weighted_tight]
+computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. Let d(v) be the distance from node 0 to v. A node u is a predecessor of v if node 0 reaches u and there is a tie from u to v with d(u) + length = d(v), compared exactly, as the numbers the weights stand for and without rounding. Nothing else is asked, so with ties of length 0 u can be a predecessor though no shortest path to v ends with this tie: node 0 can have predecessors, two nodes can precede each other, and a node with a loop of length 0 precedes itself. Where a cycle has a negative length, as one tie of negative weight walked to and fro on an undirected network, there are no shortest paths and no answer."
+returns = "A list of n lists, one per node v in node order, each the numbers v (n + 1) + u for the predecessors u of v in any order; a node without predecessors has the one number v (n + 1) + n."
+
+[paths_predecessors_weighted_no_source]
+computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. Let d(v) be the distance from node 0 to v. A node u is a predecessor of v if node 0 reaches u and there is a tie from u to v with d(u) + length = d(v), compared exactly, as the numbers the weights stand for and without rounding. Node 0 alone is given none, whatever its ties; for the other nodes nothing else is asked, so with ties of length 0 two nodes can precede each other, and a node with a loop of length 0 precedes itself. Where a cycle has a negative length, as one tie of negative weight walked to and fro on an undirected network, there are no shortest paths and no answer."
+returns = "A list of n lists, one per node v in node order, each the numbers v (n + 1) + u for the predecessors u of v in any order; a node without predecessors has the one number v (n + 1) + n."
+
+[paths_bellman_ford_potential]
+computes = "On a directed network paths follow the arcs. The length of a path is the sum over its ties, of parallel ties the shortest counts. The answer for a node v is the length of a shortest path from node 0 to v under the lengths given, some of which are below 0."
+returns = "A list of n numbers, one per node in node order, 0 for node 0 and infinity for a node it does not reach."
+input = "The arcs of the network with new lengths: the arc from u to v has the length w + (u mod 5) - (v mod 5), with w its weight (1 on a network without weights). A cycle keeps the sum of its weights, so new lengths below 0 make no negative cycle."
+
+[paths_goldberg_radzik_potential]
+computes = "On a directed network paths follow the arcs. The length of a path is the sum over its ties, of parallel ties the shortest counts. The answer for a node v is the length of a shortest path from node 0 to v under the lengths given, some of which are below 0."
+returns = "A list of n numbers, one per node in node order, 0 for node 0 and infinity for a node it does not reach."
+input = "The arcs of the network with new lengths: the arc from u to v has the length w + (u mod 5) - (v mod 5), with w its weight (1 on a network without weights). A cycle keeps the sum of its weights, so new lengths below 0 make no negative cycle."
+
+[paths_bellman_ford_shift]
+computes = "On a directed network paths follow the arcs. The length of a path is the sum over its ties, of parallel ties the shortest counts. A cycle of negative length can be any closed walk along the ties: a loop of negative length is one, and so is a tie of negative length on an undirected network, walked to and fro. If node 0 reaches a cycle of negative length there are no shortest paths, and that is the answer; negative cycles it does not reach do not matter. Otherwise the answer for a node v is the length of a shortest path from node 0 to v."
+returns = "A list of n numbers, one per node in node order, 0 for node 0 and infinity for a node it does not reach; None alone if node 0 reaches a cycle of negative length."
+input = "The ties of the network with new lengths: the tie at position e of the edge list, counted from 0, has the length w - 1.5 if e is a multiple of 3 and w if not, with w its weight (1 on a network without weights)."
+
+[paths_goldberg_radzik_shift]
+computes = "On a directed network paths follow the arcs. The length of a path is the sum over its ties, of parallel ties the shortest counts. A cycle of negative length can be any closed walk along the ties: a loop of negative length is one, and so is a tie of negative length on an undirected network, walked to and fro. If node 0 reaches a cycle of negative length there are no shortest paths, and that is the answer; negative cycles it does not reach do not matter. Otherwise the answer for a node v is the length of a shortest path from node 0 to v."
+returns = "A list of n numbers, one per node in node order, 0 for node 0 and infinity for a node it does not reach; None alone if node 0 reaches a cycle of negative length."
+input = "The ties of the network with new lengths: the tie at position e of the edge list, counted from 0, has the length w - 1.5 if e is a multiple of 3 and w if not, with w its weight (1 on a network without weights)."
+
+[paths_negative_cycle_shift]
+computes = "A cycle of negative length can be any closed walk along the ties: a loop of negative length is one, and so is a tie of negative length on an undirected network, walked to and fro. On a directed network cycles follow the arcs. The answer is 1 if the network has a cycle of negative length anywhere, and 0 if not."
+returns = "One number, 1 or 0."
+input = "The ties of the network with new lengths: the tie at position e of the edge list, counted from 0, has the length w - 1.5 if e is a multiple of 3 and w if not, with w its weight (1 on a network without weights)."
+
+[paths_negative_cycle_potential]
+computes = "The answer is 1 if the network has a cycle along its arcs whose lengths add up to less than 0, anywhere, and 0 if not; a loop of negative length is such a cycle. The lengths given leave the length of every cycle as it is with the weights, so it is 1 only where the weights themselves make a negative cycle."
+returns = "One number, 1 or 0."
+input = "The arcs of the network with new lengths: the arc from u to v has the length w + (u mod 5) - (v mod 5), with w its weight (1 on a network without weights). A cycle keeps the sum of its weights, so new lengths below 0 make no negative cycle."
+
+[paths_johnson_potential]
+computes = "On a directed network paths follow the arcs. The length of a path is the sum over its ties, of parallel ties the shortest counts. The distance from i to j is the length of a shortest path from i to j. The answer is the distance for every ordered pair of nodes under the lengths given, some of which are below 0."
+returns = "A list of n lists of n numbers: row i holds the distances from node i to the nodes 0 to n - 1, 0 for i itself, and infinity where no path leads from i to j."
+input = "The arcs of the network with new lengths: the arc from u to v has the length w + (u mod 5) - (v mod 5), with w its weight (1 on a network without weights). A cycle keeps the sum of its weights, so new lengths below 0 make no negative cycle."
+
+[paths_johnson_shift]
+computes = "On a directed network paths follow the arcs. The length of a path is the sum over its ties, of parallel ties the shortest counts. A cycle of negative length can be any closed walk along the ties: a loop of negative length is one, and so is a tie of negative length on an undirected network, walked to and fro. If the network has a cycle of negative length anywhere there is no answer for any pair. Otherwise the answer is the distance for every ordered pair of nodes, the length of a shortest path from i to j."
+returns = "A list of n lists of n numbers: row i holds the distances from node i to the nodes 0 to n - 1, 0 for i itself, and infinity where no path leads from i to j; None alone if there is a cycle of negative length."
+input = "The ties of the network with new lengths: the tie at position e of the edge list, counted from 0, has the length w - 1.5 if e is a multiple of 3 and w if not, with w its weight (1 on a network without weights)."
+
+[paths_floyd_warshall_shift]
+computes = "On a directed network paths follow the arcs. The length of a path is the sum over its ties, of parallel ties the shortest counts. A cycle of negative length can be any closed walk along the ties: a loop of negative length is one, and so is a tie of negative length on an undirected network, walked to and fro. If the network has a cycle of negative length anywhere there is no answer for any pair. Otherwise the answer is the distance for every ordered pair of nodes, the length of a shortest path from i to j."
+returns = "A list of n lists of n numbers: row i holds the distances from node i to the nodes 0 to n - 1, 0 for i itself, and infinity where no path leads from i to j; None alone if there is a cycle of negative length."
+input = "The ties of the network with new lengths: the tie at position e of the edge list, counted from 0, has the length w - 1.5 if e is a multiple of 3 and w if not, with w its weight (1 on a network without weights)."
+
+[paths_floyd_warshall_potential]
+computes = "On a directed network paths follow the arcs. The length of a path is the sum over its ties, of parallel ties the shortest counts. The distance from i to j is the length of a shortest path from i to j. The answer is the distance for every ordered pair of nodes under the lengths given, some of which are below 0."
+returns = "A list of n lists of n numbers: row i holds the distances from node i to the nodes 0 to n - 1, 0 for i itself, and infinity where no path leads from i to j."
+input = "The arcs of the network with new lengths: the arc from u to v has the length w + (u mod 5) - (v mod 5), with w its weight (1 on a network without weights). A cycle keeps the sum of its weights, so new lengths below 0 make no negative cycle."
+
+[paths_count_unweighted]
+computes = "The length of a path is its number of ties; weights are not used. On a directed network paths follow the arcs. The answer for a node v is the number of shortest paths from node 0 to v. Paths are told apart by the nodes they pass, so parallel ties do not make several paths, and loops are on none. Node 0 has 1, the path without a tie."
+returns = "A list of n numbers, one per node in node order; 0 for a node that node 0 does not reach."
+
+[paths_count_weighted]
+computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. The answer for a node v is the number of shortest paths from node 0 to v. Paths are told apart by the nodes they pass, so parallel ties do not make several paths. A path visits no node twice, which matters where ties of length 0 close a cycle, and lengths are compared exactly, as the numbers the weights stand for and without rounding; node 0 has 1, the path without a tie. Where a cycle has a negative length, as one tie of negative weight walked to and fro on an undirected network, there are no shortest paths and no answer."
+returns = "A list of n numbers, one per node in node order; 0 for a node that node 0 does not reach."
+
+[paths_all_shortest_unweighted]
+computes = "The length of a path is its number of ties; weights are not used. On a directed network paths follow the arcs. The answer is the list of all shortest paths from node 0 to node n - 1. Paths are told apart by the nodes they pass, so parallel ties do not make several paths, and loops are on none."
+returns = "A list of lists, one per path in any order: the numbers i n + v for the node v at place i of the path, i counted from 0 (node 0 at place 0). An empty list if there is no path; on a network of one node the one path is [0]."
+
+[paths_all_shortest_weighted]
+computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. The answer is the list of all shortest paths from node 0 to node n - 1. Paths are told apart by the nodes they pass, so parallel ties do not make several paths. A path visits no node twice, which matters where ties of length 0 close a cycle, and lengths are compared exactly, as the numbers the weights stand for and without rounding. Where a cycle has a negative length, as one tie of negative weight walked to and fro on an undirected network, there are no shortest paths and no answer."
+returns = "A list of lists, one per path in any order: the numbers i n + v for the node v at place i of the path, i counted from 0 (node 0 at place 0). An empty list if there is no path; on a network of one node the one path is [0]."
+
+[paths_k_shortest_unweighted]
+computes = "The length of a path is its number of ties; weights are not used. On a directed network paths follow the arcs. Take all paths from node 0 to node n - 1 that visit no node twice, told apart by the nodes they pass; parallel ties do not make several paths, and loops are on none. The answer is the lengths of the 10 shortest, equal lengths repeated. On a network of one node the only path has length 0."
+returns = "A list of numbers, the shortest first: 10 of them, or as many as there are paths; an empty list if there is no path."
+
+[paths_k_shortest_weighted]
+computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. Take all paths from node 0 to node n - 1 that visit no node twice, told apart by the nodes they pass; parallel ties do not make several paths, and loops are on none. The answer is the lengths of the 10 shortest, equal lengths repeated. On a network of one node the only path has length 0."
+returns = "A list of numbers, the shortest first: 10 of them, or as many as there are paths; an empty list if there is no path."
