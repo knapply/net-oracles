@@ -146,12 +146,13 @@ lrqap_cells <- function(fx) {
 # cross products of the distinct rows are all there is to try, in whole numbers.
 no_maximum <- function(x, y) {
   if (qr(x)$rank < ncol(x)) return(TRUE)
-  s <- unique(x * (2 * y - 1))
+  s <- x * (2 * y - 1)
+  if (nrow(s) > 64) s <- unique(s)      # the same rows need no second look; on few rows finding them costs more than it saves
   if (nrow(s) < 2) return(TRUE)
   if (6 * max(abs(s))^3 >= 2^53) stop("the cross products of the rows are not whole numbers in double precision")
-  ij <- utils::combn(nrow(s), 2)
-  a <- s[ij[1, ], , drop = FALSE]
-  b <- s[ij[2, ], , drop = FALSE]
+  ij <- which(upper.tri(diag(nrow(s))), arr.ind = TRUE)      # every two rows once
+  a <- s[ij[, 1], , drop = FALSE]
+  b <- s[ij[, 2], , drop = FALSE]
   v <- cbind(a[, 2] * b[, 3] - a[, 3] * b[, 2], a[, 3] * b[, 1] - a[, 1] * b[, 3], a[, 1] * b[, 2] - a[, 2] * b[, 1]) %*% t(s)
   any((rowSums(v >= 0) == ncol(v) | rowSums(v <= 0) == ncol(v)) & rowSums(v != 0) > 0)
 }
