@@ -68,6 +68,7 @@ betweenness_weighted	igraph	networkx	unjudged	1391	the formula has no one value 
 betweenness_weighted	networkit	*	words	122	its words have a rule (runner/in_words.py), which does not decide there: more than 3,000,000 nodes times arcs
 betweenness_weighted	networkx	*	words	122	its words have a rule (runner/in_words.py), which does not decide there: more than 3,000,000 nodes times arcs
 betweenness_weighted	pyigraph	networkx	unjudged	1391	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
+betweenness_weighted_strength	networkx	*	untested	1449	the reading searches from every node in double precision, 18 s on 1,449 nodes, and has 20 s: whether it ends there depends on the machine
 betweenness_weighted_strength	tnet	*	untested	2979	tnet's rule (runner/tool_rules.py) takes more than its 180 s of processor time there; tnet's values are igraph's to the last place, which O46 explains beside graph-tool and NetworkX (F100)
 bipartite_modularity	networkx	definition	untested	0-0	the reading is not worked out for a network without nodes, where NetworkX gives 0 and the definition no value
 bonacich_weighted	definition	igraph	unjudged	7	the third side, sna, has no value on some networks (one with isolates among them, or weights so far apart that its solver takes the matrix for singular), and the entry has no formula worked out a second time
@@ -141,30 +142,20 @@ cyc_basis_check	networkx	*	untested	1391	the reading has no value on a network o
 cyc_girth	graphtool	pyigraph	unjudged	63	the formula worked out a second time does not reach a network of that size
 cyc_min_basis_weights	definition	networkx	unjudged	97	the formula worked out a second time does not reach a network of that size
 cyc_min_basis_weights	networkx	definition	untested	1082	the reading has no value on a network of that size: the time of the script is up
-degree_all	sna	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
 degree_all	sna	gephi	untested	730	the reading has no value on a network of that size: the time of the script is up
 degree_all	sna	graphtool	untested	730	the reading has no value on a network of that size: the time of the script is up
 degree_all	sna	igraph	untested	730	the reading has no value on a network of that size: the time of the script is up
 degree_all	sna	networkit	untested	730	the reading has no value on a network of that size: the time of the script is up
 degree_all	sna	networkx	untested	730	the reading has no value on a network of that size: the time of the script is up
 degree_all	sna	pyigraph	untested	730	the reading has no value on a network of that size: the time of the script is up
-degree_all_noloops	bct	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
-degree_in	bct	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
-degree_in	sna	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
-degree_out	bct	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
-degree_out	sna	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
-density	ergm	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
 density	ergm	gephi	untested	1082	the reading has no value on a network of that size: the time of the script is up
 density	ergm	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 density	ergm	networkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
 density	ergm	sna	untested	1082	the reading has no value on a network of that size: the time of the script is up
-density	gephi	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
 density	gephi	ergm	untested	730	the reading has no value on a network of that size: the time of the script is up
 density	gephi	sna	untested	730	the reading has no value on a network of that size: the time of the script is up
-density	igraph	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
 density	igraph	ergm	untested	730	the reading has no value on a network of that size: the time of the script is up
 density	igraph	sna	untested	730	the reading has no value on a network of that size: the time of the script is up
-density	networkx	*	untested	201	the definition of degree and density is written out, and so its reading for loops, on networks of up to 200 nodes
 density	networkx	ergm	untested	730	the reading has no value on a network of that size: the time of the script is up
 density	networkx	sna	untested	730	the reading has no value on a network of that size: the time of the script is up
 diameter	bctpy	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
@@ -240,7 +231,7 @@ eigenvector_weighted	pyigraph	*	words	0	its words have a rule (runner/in_words.p
 eigenvector_weighted	pyigraph	gephi	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 eigenvector_weighted	pyigraph	graphtool	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 eigenvector_weighted_networkx	graphtool	*	words	0	its words have a rule (runner/in_words.py), which does not decide there: with weights below 0 a complex pair can lead, which has no real vector; more than 400 nodes
-eigenvector_weighted_networkx	rustworkx	graphtool	unjudged	187	no cycle (a star whose arcs all leave the hub), so that 0 is the only eigenvalue and every vector that is 0 at the hub belongs to it: none is the answer; the two are 1e-9 apart
+eigenvector_weighted_networkx	rustworkx	graphtool	unjudged	151	no cycle, so that 0 is the only eigenvalue and the measure has no value. A star whose arcs all leave the hub: every vector that is 0 at the hub belongs to 0, and the two are 1e-9 apart. A path: its one vector is 1 at the last node and 0 elsewhere, graph-tool's to 7e-15; rustworkx has 0.0039 at the node before the last (m001_path of seed 20261230200), where x + A x, each time divided by its length, comes to rest in doubles: the first node's 3e-323 divided by 1.031 is rounded to itself, and is passed on without end
 epi_sir_continuous	definition	igraph	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 epi_sir_continuous	igraph	*	words	0	the block has no form: the manifest gives the reason in words
 ergm_terms_change_sums_bipartite	definition	ergm	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time

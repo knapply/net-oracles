@@ -31,7 +31,10 @@ open_silences = 0
 # ties can have few of them
 # 33 to 35 (seed 20261229000): the modularity of R igraph, one line of two entries, where the cliques listed before it have taken the memory (124,766 arcs), and
 # python-igraph's 3-cliques, whose number the ties alone do not tell (135 nodes, 740 arcs)
-sometimes_silences = 35
+# 35 to 38 (seed 20261230200): nauty on a digraph whose nodes only the arcs into them tell apart (two scripts), of which it answers two of six; they
+# take the place of two lines that spoke of every network of 88 nodes and more. And sna's load of a digraph with a single arc, which gives a
+# value in some runs and ends R in others (F101)
+sometimes_silences = 38
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
@@ -96,4 +99,8 @@ loose_keys = 43
 # leading vector to 1e-14; NetworkX's Laplacian centrality on 1,449 nodes is the exact value; an eigenvector where there is no cycle;
 # and tnet's betweenness, whose rule runs out of its 180 s: asked to its end it differs at 1,448 nodes, for tnet computes with igraph and gives its
 # values to the last place, which O46 explains (F100, lengths within 1e-10 taken for equal)
-open_pairs = 387
+# 387 to 377: the ten lines of degree and density from 201 nodes are gone. The definition gives both on a network of any size (each is a count over
+# the edges), so the reading that a tool names is worked out there too and each tool is held to it
+# 377 to 378: NetworkX's betweenness with weights as strengths on 1,449 nodes. Its reading was lost there with the whole script, at 600 s, which the
+# triage counts apart; now that the script comes to its end, the reading's own 20 s are what it runs out of
+open_pairs = 378

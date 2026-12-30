@@ -55,15 +55,15 @@ class Readings(unittest.TestCase):
 
     def test_sums_over_totals(self):
         """Whole numbers give the sums that fractions give, also where the common unit is too long to be carried in full."""
-        z = [[Fraction(0), Fraction("0.1"), Fraction(3)], [Fraction("0.1"), Fraction(2), Fraction(1, 7)], [Fraction(3), Fraction(1, 7), Fraction(0)]]
-        total = [sum(row) for row in z]
-        want = [[sum(z[i][q] * z[q][j] / total[q] for q in range(3)) for j in range(3)] for i in range(3)]
+        z = [{1: Fraction("0.1"), 2: Fraction(3)}, {0: Fraction("0.1"), 1: Fraction(2), 2: Fraction(1, 7)}, {0: Fraction(3), 1: Fraction(1, 7)}]
+        total = [sum(row.values()) for row in z]
+        want = [{j: sum(z[i][q] * z[q].get(j, 0) / total[q] for q in z[i]) for j in z[i]} for i in range(3)]        # the cells of the rows alone
         self.assertEqual(r.over_totals(z, total), want)
         with unittest.mock.patch.object(r.exact_lengths, "MOST_BITS", 0):
             got = r.over_totals(z, total)
         self.assertNotEqual(got, want)
-        self.assertEqual([[float(x) for x in row] for row in got], [[float(x) for x in row] for row in want])
-        self.assertEqual(r.over_totals([[Fraction(0)]], [Fraction(0)]), [[0]])
+        self.assertEqual([{j: float(x) for j, x in row.items()} for row in got], [{j: float(x) for j, x in row.items()} for row in want])
+        self.assertEqual(r.over_totals([{0: Fraction(0)}], [Fraction(0)]), [{0: 0}])
 
     def test_steps(self):
         fx = net([(0, 1, 2), (1, 0, 3), (1, 1, 5), (2, 3, 0)])

@@ -1760,3 +1760,29 @@ when = ["disconnected"]
 within = {abs = 2.0, nonfinite = "any"}
 cause = "copies_of_zero_missed"
 what = "Spectral leaves out copies of the eigenvalue 0 on a network of several parts (F460): on 63 nodes in three parts it gives 0.12584 and 0.13481 for the second and third eigenvalue, which are both 0"
+
+# Hosted fuzz of seed 20261230200 (m004_clique); fuzz.md, O68.
+[[key]]
+entry = "rem_shared_in_binary_decay"
+tool = "remstats"
+class = "oracle_bug"
+group = "O68"
+against = ["definition"]
+# a share of the largest number of the definition; the cause computes both sides
+within = {peak = 1.0}
+cause = "old_events_forgotten"
+what = "remstats' count of shared partners with any past event leaves out those of events more than 5,376 time units back, whose weight, half of itself every 5 units, is no double above 0 (F107): on 56 nodes and 6,159 events the 5,380th event has 50 shared partners and all pairs together 154,082, for which remstats gives 153,980"
+
+# Hosted fuzz of seed 20261230200 (s023_clique); fuzz.md, O15.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["definition", "pyigraph"]
+when = ["negative_weights"]
+# two vectors whose largest element is 1 in size
+within = {abs = 2.0}
+cause = "plane_of_another_pair"
+outside = true
+what = "On 5 nodes with weights below 0 the eigenvalue of largest real part is 2.143 +- 1.230i, so there is no leading eigenvector in real numbers (C62). python-igraph gives a vector of the plane of that pair and R igraph one of the plane of -1.713 +- 2.711i, the pair of smallest real part and largest size (F470); version 1.6.0 gives python-igraph's in each of 400 calls"

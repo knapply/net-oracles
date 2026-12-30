@@ -167,7 +167,11 @@ class Teeth(unittest.TestCase):
 
     def test_small_errors(self):
         got = dict(kt.small_plants([(0.0,), (0.5,), (0.25,)], "values"))
-        self.assertEqual(tuple(sorted(got)), tuple(sorted(kt.SMALL)))
+        beside = dict(kt.small_plants([(0.5,), (-math.inf,), (0.25,)], "values"))       # a side that has an infinity
+        self.assertEqual(set(beside) - set(got), {"inf_turned", "inf_gone"})
+        self.assertEqual(set(got) | set(beside), set(kt.SMALL))
+        self.assertEqual([got["inf_one"], got["neg_inf_one"]], [[(x,), (0.5,), (0.25,)] for x in (math.inf, -math.inf)])
+        self.assertEqual([beside["inf_turned"], beside["inf_gone"]], [[(0.5,), (x,), (0.25,)] for x in (math.inf, 0.75)])
         self.assertTrue(math.isnan(got["nan_one"][0][0]) and got["nan_one"][1:] == [(0.5,), (0.25,)])
         self.assertEqual((got["mean"], got["scaled"]), ([(0.25,)] * 3, [(0.0,), (0.75,), (0.375,)]))
         self.assertEqual((got["percent_one"][1:], got["exchanged"]), ([(0.505,), (0.25,)], [(0.5,), (0.0,), (0.25,)]))

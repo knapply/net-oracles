@@ -30905,95 +30905,111 @@
  {
   "measure": "katz",
   "tool": "graphtool",
-  "state": "checked-convention",
-  "why": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way.",
-  "why_from": "manifest",
-  "reason_incomplete": true,
-  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
-  "variants": [
-   {
-    "variant": "katz",
-    "outcome": "differs",
-    "reason": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way.",
-    "tolerance": {
-     "abs": 1e-11,
-     "rel": 1e-09
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "cut_node_multi",
-      "multi_loops_und"
-     ]
-    }
-   },
-   {
-    "variant": "katz_alpha_010",
-    "outcome": "differs",
-    "reason": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way.",
-    "tolerance": {
-     "abs": 1e-11,
-     "rel": 1e-09
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "cut_node_multi",
-      "multi_loops_und"
-     ]
-    }
-   },
-   {
-    "variant": "katz_alpha_080_weighted",
-    "outcome": "differs",
-    "reason": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way.",
-    "tolerance": {
-     "abs": 1e-11,
-     "rel": 1e-09
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "cut_node_multi"
-     ]
-    }
-   },
-   {
-    "variant": "katz_weighted",
-    "outcome": "differs",
-    "reason": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way.",
-    "tolerance": {
-     "abs": 1e-11,
-     "rel": 1e-09
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "cut_node_multi"
-     ]
-    }
-   }
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "cut_node_multi",
-     "multi_loops_und"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
+  "state": "checked-defect",
+  "reason": "graph-tool gives a wrong result on some inputs. katz refuses, as diverging, a directed network without a cycle whose scores are finite (F488). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.6 was run for the comparisons. Of 190 comparisons with the reference value 184 agree and 6 differ.",
+  "short": "Wrong on some inputs: katz refuses, as diverging, a directed network without a cycle whose scores are finite (F488).",
+  "reason_incomplete": false,
   "tool_version": "4.6",
+  "observed": "F488: On the directed path whose arcs weigh 3, with alpha 0.5, the right scores up to 30 nodes and an exception from 31 nodes on: 'the Katz centrality diverges: alpha must be smaller than the inverse of the largest eigenvalue of the adjacency matrix'.",
+  "expected": "F488: A network without a cycle has the eigenvalue 0 alone, so every alpha meets the condition that the documentation sets, 'smaller than the inverse of the largest eigenvalue'. No walk is longer than n - 1 arcs, so the sum of the walks ends: 1 at the first node, and 1.5 times the score before it and 1 more at each later one.",
+  "findings": [
+   "F488"
+  ],
   "comparisons": {
    "agreeing": 184,
    "differing": 6
   },
-  "reason": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way. graph-tool 4.6 was run. Of 190 comparisons with the reference value 184 agree and 6 differ, on cut_node_multi and multi_loops_und.",
-  "short": "Different convention (not named): The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop)."
+  "beside": {
+   "state": "checked-convention",
+   "why": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way.",
+   "why_from": "manifest",
+   "reason_incomplete": true,
+   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+   "variants": [
+    {
+     "variant": "katz",
+     "outcome": "differs",
+     "reason": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way.",
+     "tolerance": {
+      "abs": 1e-11,
+      "rel": 1e-09
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "cut_node_multi",
+       "multi_loops_und"
+      ]
+     }
+    },
+    {
+     "variant": "katz_alpha_010",
+     "outcome": "differs",
+     "reason": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way.",
+     "tolerance": {
+      "abs": 1e-11,
+      "rel": 1e-09
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "cut_node_multi",
+       "multi_loops_und"
+      ]
+     }
+    },
+    {
+     "variant": "katz_alpha_080_weighted",
+     "outcome": "differs",
+     "reason": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way.",
+     "tolerance": {
+      "abs": 1e-11,
+      "rel": 1e-09
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "cut_node_multi"
+      ]
+     }
+    },
+    {
+     "variant": "katz_weighted",
+     "outcome": "differs",
+     "reason": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way.",
+     "tolerance": {
+      "abs": 1e-11,
+      "rel": 1e-09
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "cut_node_multi"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "differs": {
+     "tags": [],
+     "named": [
+      "cut_node_multi",
+      "multi_loops_und"
+     ]
+    },
+    "no_value": {
+     "tags": [],
+     "named": []
+    }
+   },
+   "tool_version": "4.6",
+   "comparisons": {
+    "agreeing": 184,
+    "differing": 6
+   },
+   "reason": "The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it agrees there with the definition of the twice-counting entry (or, for Katz, which has none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once either way. graph-tool 4.6 was run. Of 190 comparisons with the reference value 184 agree and 6 differ, on cut_node_multi and multi_loops_und.",
+   "short": "Different convention (not named): The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop)."
+  }
  },
  {
   "measure": "katz",

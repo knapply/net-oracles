@@ -9,7 +9,7 @@ boost	layout_random_properties	never	0	positions drawn at random from committed 
 cdlib	modularity	edgeless	0	cdlib divides by the number of edges, 0
 gephi	eigenvector	sometimes	40	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
 gephi	eigenvector_undirected	sometimes	54	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
-gephi	eigenvector_weighted	sometimes	60	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
+gephi	eigenvector_weighted	sometimes	56	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
 gephi	louvain_quality	never	0	oracles/gephi_oracle.py leaves Louvain out on generated graphs: a draw that no seed fixes (F015), of a search that sometimes does not return (F016)
 gephi	louvain_quality_weighted	never	0	oracles/gephi_oracle.py leaves Louvain out on generated graphs: a draw that no seed fixes (F015), of a search that sometimes does not return (F016)
 gephi	pagerank	sometimes	100	Gephi's PageRank does not end on some graphs of more than 100 nodes at the epsilon asked for, 1e-14 (as on real_small_senate_month within 300 s); the driver gives it 20 s on a generated graph

@@ -264,7 +264,7 @@ def own_problem(entry, side, fx, spec, v, tol):
     best, bound = own_maximum(fx, spec, v)
     if not bound.max() < 1e-8:
         return "no maximum of its own likelihood was found, so it is not shown to stop early"
-    if np.all(np.abs(v - best) - bound <= tol[1] + tol[0] * np.abs(v)):
+    if np.isfinite(v).all() and np.all(np.abs(v - best) - bound <= tol[1] + tol[0] * np.abs(v)):
         return "it is within its tolerance of the maximum of its own likelihood"
     return None
 
@@ -456,7 +456,7 @@ def problems(entries=None):
     for (entry, fixture), got in tool.items():
         if len(got) == 2 and all(s == "compared" for _, _, s in got.values()):
             (sa, (a, ba, _)), (sb, (c, bc, _)) = got.items()
-            if np.any(np.abs(a - c) > ba + bc):
+            if not np.all((a == c) | (np.abs(a - c) <= ba + bc)):
                 out.append(f"{entry}: {fixture}: {sa} and {sb} are farther apart than their two bounds allow")
     return out
 

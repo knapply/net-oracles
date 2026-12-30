@@ -128,7 +128,7 @@ def within_bounds(spec: dict, a, b, tol: dict, cond: list[float]) -> str:
     if not len(x) == len(y) == len(at):
         return f"length {len(x)} against {len(y)}"
     for i, p, q in zip(at, x, y):
-        if not close(p, q, tol) and not (p is not None and q is not None and abs(p - q) <= cond[i]):
+        if not close(p, q, tol) and not (p is not None and q is not None and abs(p - q) <= cond[i] and math.isfinite(p) and math.isfinite(q)):
             return f"index {i}: {p!r} against {q!r}, bound {cond[i]:.3g}"
     oc, detail = compare(spec, a, b, dict(tol, abs=tol["abs"] + max(cond, default=0.0)))
     return detail if oc == "differs" else ""

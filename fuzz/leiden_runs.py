@@ -330,6 +330,13 @@ def stable_span(n, edges, objective, work=600_000) -> tuple[float, float] | None
 PROVED: dict = {}         # by network and objective: the rows that a division with every guarantee was found for, and those looked for in vain
 
 
+def forget() -> None:
+    """Forgets what the searches have proved. The judge does so before each network, so that no verdict rests on which others, perhaps the
+    same one under another name, the same process has judged before."""
+    PROVED.clear()
+    unseen.cache_clear()
+
+
 @lru_cache(maxsize=32)
 def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     """Those of `rows` (quality, groups) for which the search found no division of the network with every guarantee of a

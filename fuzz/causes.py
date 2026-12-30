@@ -73,14 +73,13 @@ def per_graph(fn):
 class Case:
     """One graph and the two values of a pair on it."""
 
-    def __init__(self, n, edges, directed, t, o, rel=0.0, abs_=0.0, room=0.0, other=""):
+    def __init__(self, n, edges, directed, t, o, rel=0.0, abs_=0.0, room=0.0):
         self.n, self.directed = n, directed
         self.edges = [(int(u), int(v), float(w)) for u, v, w in edges]
         self._t = [x if isinstance(x, tuple) else (x,) for x in t]
         self._o = [x if isinstance(x, tuple) else (x,) for x in o]
         self.rel, self.abs = rel, abs_
         self.room = room        # how far the other side may lie from the right value: 0 but for a tool that keys hold to a bound
-        self.other = other      # the name of the other side, where the caller says it
         self.read, self.allowed = False, None       # what the rule looked at: the values, the rows it lets differ
 
     @property
@@ -153,10 +152,10 @@ def absent(name: str, n, edges, directed, v, rel=0.0, abs_=0.0) -> bool | None:
     return None if c.read else not r
 
 
-def holds(name: str, n, edges, directed, t, o, rel=0.0, abs_=0.0, room=0.0, other="") -> bool:
+def holds(name: str, n, edges, directed, t, o, rel=0.0, abs_=0.0, room=0.0) -> bool:
     """Whether the cause `name` holds; a value of another shape than the rule reads is not the defect's."""
     try:
-        return bool(CAUSES[name](Case(n, edges, directed, t, o, rel, abs_, room, other)))
+        return bool(CAUSES[name](Case(n, edges, directed, t, o, rel, abs_, room)))
     except (IndexError, ValueError, OverflowError):
         return False
 
@@ -401,7 +400,7 @@ def zero_tie_kemeny(c) -> bool:
         return abs(t[0]) >= 1 / (16 * c.n * 2.0 ** -52)
     r = np.array([1 / math.sqrt(x) if x else 0.0 for x in d])
     want = float((1 / (1 - np.sort(np.linalg.eigvalsh(r[:, None] * a * r))[:-1])).sum())
-    return abs(t[0] - want) <= 1e-9 * abs(want)
+    return abs(t[0] - want) <= 1e-9 * abs(want) < math.inf
 
 
 def zero_length_cycle(c) -> bool:
@@ -969,10 +968,25 @@ def loads_of_sna(c) -> bool:
     return tool is not None and right is not None and _is(c, tool) and _is(c, right, c.o)
 
 
+def _number_over_no_strength(c, i: int, nbrs: list[set]) -> float | None:
+    """What Barrat's quotient over a strength of exactly 0 comes to at node i, the zero being +0 as a sum that cancels is:
+    an infinity with the sign of the sum over the triangles, nan where that is 0 too. None where the network does not
+    say: a loop or parallel ties at the node or a neighbour, which the tools count in ways of their own, or weights that
+    are not whole, whose sum can leave a rounding of either sign."""
+    near = nbrs[i] | {i}
+    pairs = [(min(u, v), max(u, v)) for u, v, _w in c.edges if u in near or v in near]
+    mine = {u + v - i: w for u, v, w in c.ties if i in (u, v)}
+    if any(u == v for u, v in pairs) or len(set(pairs)) < len(pairs) or any(w != int(w) or abs(w) > 2 ** 40 for w in mine.values()):
+        return None
+    top = sum(mine[j] + mine[h] for j in mine for h in nbrs[j] if h in mine)
+    return math.copysign(math.inf, top) if top else math.nan
+
+
 @cause
 def zero_strength_or_no_pair(c) -> bool:
     """Per node: the nodes differ whose tie weights cancel to 0 (a ratio over the strength), neither side having a number
-    there, and beside them those with fewer than two neighbours, where one side writes 0 and the other no number."""
+    there, and an infinity having the sign of the sum it is made of (_number_over_no_strength); beside them those with
+    fewer than two neighbours, where one side writes 0 and the other no number."""
     nbrs = c.nbrs(c.ties, False)
     lone = {x for x in range(c.n) if len(nbrs[x]) < 2}
     s, a = [0.0] * c.n, [0.0] * c.n
@@ -982,6 +996,8 @@ def zero_strength_or_no_pair(c) -> bool:
             a[x] += abs(w)
     odd = {x for x in range(c.n) if a[x] > 0 and abs(s[x]) <= 1e-12 * a[x]} - lone
     if not odd or not c.rows(odd | lone) or any(map(math.isfinite, (y for i in odd for y in c.t[i] + c.o[i]))):
+        return False
+    if any(math.isinf(y) and y != due for i in odd if (due := _number_over_no_strength(c, i, nbrs)) is not None for y in c.t[i] + c.o[i]):
         return False
     differ = [(t, o) for t, o in ((c.t[i][0], c.o[i][0]) for i in lone) if (t == t) != (o == o)]
     return all(math.isnan(t) or math.isnan(o) or t == o for t, o in ((c.t[i][0], c.o[i][0]) for i in lone)) \
@@ -1133,6 +1149,8 @@ def _current_of_loops_at(c, subset, nodes) -> bool:
             total = np.sort(r, axis=1) @ (2 * np.arange(c.n) - c.n + 1.0)
         carried[:, v if nodes else i] += total
     t, o = np.array(c.flat(c.t)), np.array(c.flat(c.o))
+    if not np.isfinite(t).all() or not np.isfinite(o).all():
+        return False
     right = _unit_currents(c, m, nodes, even if subset else None, third)
     for scale in (1 / pairs,) if subset else (1.0, 2 / pairs):
         want = o + carried * scale * (1 if nodes else 0.5)
@@ -1306,7 +1324,7 @@ def strengths_cancel(c) -> bool:
         return False
     for number in (Fraction, lambda w: Fraction(repr(w))):
         a, b, d = _newman_terms(_tie_strengths(c.n, c.edges, number))
-        if abs(c.o[0][0] - float((a - b) / (d - b))) <= 1e-8 * abs(c.o[0][0]) + 1e-12:
+        if abs(c.o[0][0] - float((a - b) / (d - b))) <= 1e-8 * abs(c.o[0][0]) + 1e-12 < math.inf:
             return True
     return False
 
@@ -1388,7 +1406,7 @@ def _residue_over_nothing(c, arcs, values, constant=False) -> bool:
             or not _rounding_of_nothing(c, _residue_most(arcs, len(values))) or len(c.t) != 1:
         return False
     want, got = _networkx_mixing(arcs, values), c.t[0][0]
-    return got == want or math.isfinite(want) and abs(got - want) <= 1e-9 * abs(want)
+    return got == want or abs(got - want) <= 1e-9 * abs(want) < math.inf
 
 
 def _cancellation(c, arcs, values, counted=None) -> bool:
@@ -1898,35 +1916,55 @@ def other_is_perron_loops_twice_unweighted(c) -> bool:
     return not c.directed and _is_perron(a + np.diag(np.diag(a)), c.o)
 
 
+def _complex_pairs(c):
+    """(a, the eigenvalues of the weight matrix a of a digraph, the largest of them in size, z): z the one of largest real part, one of a
+    complex pair and of no other's real part. None where it is real, where another shares it, or where the spectrum is not known to 1e-7."""
+    if not c.directed or not 1 < c.n <= 200 or all(w >= 0 for *_e, w in c.edges):
+        return None
+    a = _matrix(c, True)
+    from runner import perron
+    known = perron.values(a)
+    if known is None or known[1] > 1e-7 * abs(known[0]).max():
+        return None
+    values = known[0]
+    z = max(values, key=lambda y: (y.real, y.imag))
+    size = abs(values).max()
+    if abs(z.imag) <= 1e-6 * size or sum(abs(y.real - z.real) <= 1e-6 * size for y in values) != 2:
+        return None
+    return a, values, size, z
+
+
+def _in_plane(a, rows, z, size) -> bool:
+    """Whether the values, their element of largest size 1, are a vector x of the real plane that belongs to the complex pair of z:
+    a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0, and no eigenvector of a^T."""
+    import numpy as np
+    x = np.array([r[0] for r in rows])
+    if len(x) != len(a) or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9 or x.min() < -1 - 1e-9:
+        return False
+    x = x / np.linalg.norm(x)
+    one = a.T @ x
+    return bool(np.abs(a.T @ one - 2 * z.real * one + abs(z) ** 2 * x).max() <= 1e-9 * size ** 2 and np.linalg.norm(one - (x @ one) * x) > 1e-6 * size)
+
+
 @cause
 def plane_of_a_complex_pair(c) -> bool:
     """The eigenvalue z of largest real part of the weight matrix a of a digraph is one of a complex pair, so there is no
     leading eigenvector in real numbers. Both sides give a vector of the real plane that belongs to the pair:
     a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0, its element of largest size 1, and neither is an eigenvector of a^T. Only with a weight below 0 (Perron and
     Frobenius: without one the root is real)."""
-    import numpy as np
-    if not c.directed or not 1 < c.n <= 200 or all(w >= 0 for *_e, w in c.edges):
+    known = _complex_pairs(c)
+    return known is not None and all(_in_plane(known[0], rows, known[3], known[2]) for rows in (c.t, c.o))
+
+
+@both
+def plane_of_another_pair(c) -> bool:
+    """As plane_of_a_complex_pair, but the tool's vector is of the plane of another complex pair of eigenvalues, whose real part is
+    smaller; the other side's is of the pair of largest real part."""
+    known = _complex_pairs(c)
+    if known is None:
         return False
-    a = _matrix(c, True)
-    from runner import perron
-    known = perron.values(a)
-    if known is None or known[1] > 1e-7 * abs(known[0]).max():
-        return False
-    values = known[0]
-    z = max(values, key=lambda y: (y.real, y.imag))
-    size = abs(values).max()
-    if abs(z.imag) <= 1e-6 * size or sum(abs(y.real - z.real) <= 1e-6 * size for y in values) != 2:
-        return False
-    for rows in (c.t, c.o):
-        x = np.array([r[0] for r in rows])
-        if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9 or x.min() < -1 - 1e-9:
-            return False
-        x = x / np.linalg.norm(x)
-        one = a.T @ x
-        if np.abs(a.T @ one - 2 * z.real * one + abs(z) ** 2 * x).max() > 1e-9 * size ** 2 \
-                or np.linalg.norm(one - (x @ one) * x) <= 1e-6 * size:
-            return False
-    return True
+    a, values, size, z = known
+    return _in_plane(a, c.o, z, size) and any(y.imag > 1e-6 * size and y.real < z.real - 1e-6 * size and _in_plane(a, c.t, y, size) for y in values)
 
 
 @cause
@@ -2610,7 +2648,7 @@ def _from_one(c, strength: bool, value) -> bool:
 
 
 def _near_each(a, want) -> bool:
-    return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * abs(y) for x, y in zip(a, want))
+    return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * abs(y) < math.inf for x, y in zip(a, want))
 
 
 def _closeness_of(d) -> float:
@@ -2675,7 +2713,7 @@ def modularity_in_doubles(c) -> bool:
         right = a_uv - k_u * k_v / exact
         may = {float(right)} | {e - q for e in sums(cell) for k in sums(out) for h in sums(into) for m in total
                                 for q in (k * h / m, k * (h / m), k / m * h, k * h * (1 / m), 1 / m * k * h, 1 / m * h * k)}
-        if any(min(abs(z - m) for m in may) > 1e-12 * abs(z) for z in (x, y)):
+        if any(not min(abs(z - m) for m in may) <= 1e-12 * abs(z) < math.inf for z in (x, y)):
             return False
     return True
 
@@ -3302,7 +3340,7 @@ def other_is_communicability_betweenness(c) -> bool:
 def _is(c, want, rows=None) -> bool:
     """Whether the tool's value (or the rows given) is `want`, to nine digits."""
     a = c.flat(c.t if rows is None else rows)
-    return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * max(1.0, abs(y)) for x, y in zip(a, want))
+    return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * max(1.0, abs(y)) < math.inf for x, y in zip(a, want))
 
 
 def _simple(c) -> set:
@@ -3829,31 +3867,6 @@ def _named_first(c, weighted: bool, hubs: bool) -> bool:
     return _second_leads(c, weighted, hubs) is not None and _is(c, [1.0, 0.0]) and _is(c, [0.0, 1.0], c.o)
 
 
-@both
-def barrat_infinite_beside_a_loop(c) -> bool:
-    """R igraph divides by s (k - 1) at a node of one tie too: 0 over 0 is no number, and where the neighbour has a loop the sum
-    above is positive, so the value is infinite. Every other value is the one the manifest declares for igraph
-    (runner/tool_rules.py barrat_igraph). The other side has Barrat's coefficient without the loops, worked out here, no
-    number at a node of fewer than two neighbours (graph-tool: 0), or what the manifest declares for python-igraph (barrat_pyigraph)."""
-    from runner import tool_rules
-    if c.directed or any(w <= 0 for _u, _v, w in c.edges):
-        return False
-    ends = tool_rules._ends(c)
-    beside = {i for i, mine in enumerate(ends) if len(mine) == 1 and any(h == mine[0][0] for h, _w in ends[mine[0][0]])}
-    right = [math.inf if i in beside else x for i, x in enumerate(tool_rules.barrat_igraph(c))]
-    t, o = c.flat(c.t), c.flat(c.o)
-    if not beside or not len(t) == len(o) == c.n or not all(c.same(x, y) for x, y in zip(right, t)):
-        return False
-    near: list[dict] = [{} for _ in range(c.n)]
-    for u, v, w in c.edges:
-        if u != v:
-            near[u][v] = near[v][u] = near[u].get(v, 0) + Fraction(w)
-    may = [math.nan if len(mine) < 2 else float(sum((a + b) / 2 for j, a in mine.items() for h, b in mine.items() if h in near[j])
-                                                / (sum(mine.values()) * (len(mine) - 1))) for mine in near]
-    return any(all(c.same(x, y) for x, y in zip(want, o))
-               for want in ([[0.0 if math.isnan(x) else x for x in may]] if c.other == "graphtool" else [may, tool_rules.barrat_pyigraph(c)]))
-
-
 @cause
 def eigenvector_of_node_0(c) -> bool:
     """Two nodes that no edge joins, node 1 with the more loops: the vector is node 1's alone, and the tool names node 0."""
@@ -4023,7 +4036,7 @@ def _profile(c, rows, model, near) -> bool:
         if var <= 0:
             continue
         ll = logdet - c.n / 2 * (math.log(2 * math.pi * var) + 1)
-        if all(abs(p - q) <= near * max(abs(p), abs(q), 0.01)
+        if all(abs(p - q) <= near * max(abs(p), abs(q), 0.01) < math.inf
                for p, q in zip([*beta, sigma, like], [*rows[0], math.sqrt(var), ll])):
             return True
     return False
@@ -4926,7 +4939,7 @@ def _strength_betweenness(c, edges) -> bool:
                                                               for i, (x, a) in enumerate(zip(v, absent[0]))]):
             return "absent"
         like = len(v) == len(steady) and all(
-            abs(x - y) <= 1e-9 * max(1.0, y) if same else 0 <= x < math.inf for x, y, same in zip(v, infinite[0], steady))
+            abs(x - y) <= 1e-9 * max(1.0, y) < math.inf if same else 0 <= x < math.inf for x, y, same in zip(v, infinite[0], steady))
         return "infinite" if like else None
     a, b = reading(c.t), reading(c.o)
     return None not in (a, b) and "absent" in (a, b)
@@ -4991,7 +5004,7 @@ def information_of_part(c) -> bool:
 
 
 def _is_near(a, b) -> bool:
-    return len(a) == len(b) and all(abs(x - y) <= 1e-10 * max(1.0, abs(y)) for x, y in zip(a, b))
+    return len(a) == len(b) and all(x == y or abs(x - y) <= 1e-10 * max(1.0, abs(y)) < math.inf for x, y in zip(a, b))
 
 
 def _digest(groups) -> list[float]:
@@ -5936,7 +5949,7 @@ def bound_for_no_largest_mean(c) -> bool:
 
 def _is_ratio(value: float, due: float) -> bool:
     """Whether the definition's cycle ratio is the one due: it is worked out in whole numbers (the tolerance of cycle_ratio.yaml)."""
-    return abs(value - due) <= 1e-12 * abs(due) + 1e-14
+    return value == due or abs(value - due) <= 1e-12 * abs(due) + 1e-14 < math.inf
 
 
 def _other_is_ratio_of_loop(c, costs, times, least) -> bool:
@@ -6553,7 +6566,7 @@ def communicability_leaks(c) -> bool:
     for i, (part, _w, _v) in enumerate(parts):
         if i == lead:
             t, o = (np.array(x, dtype=float)[np.ix_(part, part)] for x in (c.t, c.o))
-            if not (np.abs(t - o) <= c.abs + c.rel * np.maximum(np.abs(t), np.abs(o))).all():
+            if not (np.isfinite(t) & np.isfinite(o) & (np.abs(t - o) <= c.abs + c.rel * np.maximum(np.abs(t), np.abs(o)))).all():
                 return False
         elif not (_leaks(c, c.t, i) and _leaks(c, c.o, i)):
             return False
@@ -7780,3 +7793,55 @@ def group_updated_twice(c) -> bool:
     named, true = _greedy_by_networkx(c, k, [int(v) for v in t[1:]]), _greedy(c, k)
     return named is not None and true is not None and true[0] == o[1:] \
         and abs(t[0] - named[1] / div) <= 0.005 + 1e-9 and abs(o[0] - true[1] / div) <= 1e-9
+
+
+def _events(c) -> list[tuple[int, int]]:
+    """(sender, receiver) of the events that the event entries make of a network's edges, the k-th of them at time k + 1, as the
+    entries' own description says (harness/derived/rem.py): a loop makes none; edge e happens 1 + (7 e + 3) mod 3 times, the j-th time
+    from its second end to its first where (5 e + 3 j) mod 4 = 3; and all are put in the order of (131 e + 71 j + 17) 2654435761 mod 2^32."""
+    out = []
+    for e, (u, v, _w) in enumerate(c.edges):
+        if u != v:
+            out += [((131 * e + 71 * j + 17) * 2654435761 % 2 ** 32, e, j, *((v, u) if (5 * e + 3 * j) % 4 == 3 else (u, v)))
+                    for j in range(1 + (7 * e + 3) % 3)]
+    return [x[3:] for x in sorted(out)]
+
+
+def _shared_senders(n, events, age) -> list[tuple[int, int, int]]:
+    """For each event s -> r, of the pairs (a, b) of two nodes the number of other nodes that sent to both a and b before it, `age` time
+    units back at most (None: ever): that of (s, r), the sum over all pairs, and the sum of the squares."""
+    import numpy as np
+    sent, shared = np.zeros((n, n), dtype=np.int64), np.zeros((n, n), dtype=np.int64)
+    total = squares = 0
+    last, out = {}, []
+
+    def turn(h, a, by):
+        nonlocal total, squares
+        to = np.flatnonzero(sent[h])
+        to = to[to != a]
+        old = shared[a, to]
+        total += 2 * by * len(to)
+        squares += 2 * int((2 * by * old + 1).sum())
+        shared[a, to] += by
+        shared[to, a] += by
+        sent[h, a] = by > 0
+    for t, (s, r) in enumerate(events):
+        if age is not None and t - 1 - age >= 0 and last[events[t - 1 - age]] == t - 1 - age:
+            turn(*events[t - 1 - age], -1)
+        out.append((int(shared[s, r]), total, squares))
+        if not sent[s, r]:
+            turn(s, r, 1)
+        last[s, r] = t
+    return out
+
+
+@both
+def old_events_forgotten(c) -> bool:
+    """The nodes that sent to both of two nodes, whenever they did: weights that halve every 5 time units stay above 0. The tool counts an
+    event only while the double of 2^(-(t - 1 - t_e) / 5) is above 0, for 5,376 time units (F107); the other side counts all."""
+    age = 5 * 1075 + 1          # t - 1 - t_e of the first that is lost: 2^-1074 is the least double, and what lies below 2^-1075 rounds to 0
+    events = _events(c)
+    if c.n > 200 or not age < len(events) <= 100_000 or len(c.t) != len(events) or len(c.o) != len(events):
+        return False
+    right, short = _shared_senders(c.n, events, None), _shared_senders(c.n, events, age)
+    return right != short and all(len(x) == len(y) == 3 and all(map(c.same, x, y)) for x, y in [*zip(c.o, right), *zip(c.t, short)])

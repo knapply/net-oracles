@@ -388,20 +388,33 @@ def networkx_cd_index(fx, e):
     return out
 
 
+def tie_rows(fx, weighted, loop=0):
+    """Row i of z = A + A^T as {j: z_ij}, the cells of the edges alone (a sum of weights can be 0), in fractions: an edge between
+    two nodes once in a digraph and twice in an undirected network, a loop `loop` times."""
+    z = [{} for _ in range(fx.n)]
+    for s, t, w in edges_of(fx):
+        w = Fraction(w) if weighted else Fraction(1)
+        if s == t:
+            if loop:
+                z[s][s] = z[s].get(s, 0) + loop * w
+            continue
+        for a, b in ((s, t), (t, s)):
+            z[a][b] = z[a].get(b, 0) + (w if fx.directed else 2 * w)
+    return z
+
+
 def over_totals(z, total):
-    """sum over q of z[i][q] z[q][j] / total[q] for all i and j, a node q of total 0 left out (a caller for
-    whom it counts divides by 0), in whole numbers of one unit (in fractions each of the n^3 terms would be
+    """sum over q of z[i][q] z[q][j] / total[q] for all i and every j of row i, a node q of total 0 left out (a caller for
+    whom it counts divides by 0), in whole numbers of one unit (in fractions each of the terms would be
     brought to a common denominator by itself)."""
-    n = len(z)
-    a = [[Fraction(x) for x in r] for r in z]
-    b = [[x / total[q] for x in a[q]] if total[q] else [Fraction(0)] * n for q in range(n)]
-    ua = math.lcm(1, *{x.denominator for r in a for x in r})
-    ub = math.lcm(1, *{x.denominator for r in b for x in r})
+    b = [{j: x / total[q] for j, x in r.items()} if total[q] else {} for q, r in enumerate(z)]
+    ua = math.lcm(1, *{x.denominator for r in z for x in r.values()})
+    ub = math.lcm(1, *{x.denominator for r in b for x in r.values()})
     if ub.bit_length() > exact_lengths.MOST_BITS:       # weights with many digits: 256 bits behind the point are kept, of
         ub = 2 ** 256                                   # which a value in doubles shows 53
-    left = np.array([[x.numerator * (ua // x.denominator) for x in r] for r in a], dtype=object).reshape(n, n)
-    right = np.array([[x.numerator * ub // x.denominator for x in r] for r in b], dtype=object).reshape(n, n)
-    return [[Fraction(x, ua * ub) for x in r] for r in (left @ right).tolist()] if n else []
+    left = [{q: x.numerator * (ua // x.denominator) for q, x in r.items()} for r in z]
+    right = [{j: x.numerator * ub // x.denominator for j, x in r.items()} for r in b]
+    return [{j: Fraction(sum(x * right[q].get(j, 0) for q, x in r.items()), ua * ub) for j in r} for r in left]
 
 
 @rule("networkx_holes", "source")
@@ -418,35 +431,27 @@ def networkx_holes(fx, e):
     p = base_params(e)
     n = fx.n
     holes = p["fn"] != "constraint"
-    a = [[Fraction(0)] * n for _ in range(n)]
-    joined = [set() for _ in range(n)]
-    for s, t, w in edges_of(fx):
-        w = Fraction(w) if p["weighted"] else Fraction(1)
-        joined[s].add(t)
-        joined[t].add(s)
-        a[s][t] += w / 2 if holes and s == t else w
-        if not fx.directed and s != t:
-            a[t][s] += w
-    z = [[a[i][j] + a[j][i] for j in range(n)] for i in range(n)]
-    total, top = [sum(r, Fraction(0)) for r in z], [max(r) for r in z]
+    z = tie_rows(fx, p["weighted"], 1 if holes else 2)
+    total = [sum(r.values(), Fraction(0)) for r in z]
+    top = [max([*r.values(), *([0] if len(r) < n else [])]) for r in z]        # one of the cells of 0 where some node is no neighbour
     out = []
-    scale = exact_lengths.scale_of(x for r in z for x in r)
-    row = [[exact_lengths.whole(x, scale) for x in r] for r in z] if holes else []
+    scale = exact_lengths.scale_of(x for r in z for x in r.values())
+    row = [{j: exact_lengths.whole(x, scale) for j, x in r.items()} for r in z] if holes else []
     through = [] if holes else over_totals(z, total)
     for i in range(n):
-        ties = sorted(joined[i])
+        ties = sorted(z[i])
         others = [j for j in ties if j != i]
-        if (not others) if holes else (total[i] == 0 or total[i] ** 2 == 2 * z[i][i]):
+        if (not others) if holes else (total[i] == 0 or total[i] ** 2 == 2 * z[i].get(i, 0)):
             out.append(math.nan)
             continue
         share = {q: z[i][q] / total[i] for q in ties if z[i][q] != 0}
         value = Fraction(0)
         if holes:
             for j in ties:                  # 1 - the sum of share[q] z[j][q] / top[j]
-                value += 1 - (Fraction(sum(row[i][q] * row[j][q] for q in share)) / (total[i] * scale) / (top[j] * scale)
+                value += 1 - (Fraction(sum(row[i][q] * row[j].get(q, 0) for q in share)) / (total[i] * scale) / (top[j] * scale)
                               if share else 0)
         else:
-            if any(x > 0 for x in z[i]) and not all(total[q] for q in share):
+            if any(x > 0 for x in z[i].values()) and not all(total[q] for q in share):
                 raise ZeroDivisionError
             for j in ties:
                 if z[i][j] > 0:
@@ -928,16 +933,16 @@ def fagiolo(fx, e):
     """BCT's directed coefficients (Fagiolo 2007) on the binary matrix without loops: t_i =
     (A + A^T)^3_ii / 2 over d_i (d_i - 1) - 2 b_i. The mean of t_i / that (0 where it is 0), and
     for the transitivity the ratio of the two sums."""
-    a = spectral_definition_oracle.adjacency(fx, simple=True).astype(int)
-    s = a + a.T
-    tri = np.diagonal(s @ s @ s)
-    both = np.diagonal(a @ a)
+    a = spectral_definition_oracle.adjacency(fx, simple=True).astype(float)     # counts, exact in doubles below 2^53
+    s = a if not fx.directed else a + a.T
+    tri = ((s @ s) * s.T).sum(axis=1).astype(int)       # the diagonal of s s s
+    both = (a * a.T).sum(axis=1).astype(int)
     if not fx.directed:                    # a, not a + a^T, and every ordered pair of neighbours
-        tri = 2 * np.diagonal(a @ a @ a)
-        d = a.sum(axis=1)
+        tri = 2 * tri
+        d = a.sum(axis=1).astype(int)
         pairs = d * (d - 1)
     else:
-        d = s.sum(axis=1)
+        d = s.sum(axis=1).astype(int)
         pairs = d * (d - 1) - 2 * both
     if base_params(e)["fn"] == "transitivity":
         total = int(pairs.sum())
@@ -1916,15 +1921,9 @@ def igraph_constraint(fx, e):
     """igraph's weighted constraint, fitted to its output: Burt's formula with a neighbour joined only by ties of
     weight 0 kept as a contact, and 0 for a node whose only ties are loops. A node whose ties all weigh 0 has shares 0 / 0,
     and so no number (nan) goes to every node joined to it and to a contact of it."""
-    n = fx.n
-    a = positions_definition_oracle.tie_matrix(fx, True)
-    contacts, loop = [set() for _ in range(n)], {s for s, t in zip(fx.src, fx.tgt) if s == t}
-    for s, t in zip(fx.src, fx.tgt):
-        if s != t:
-            contacts[s].add(t)
-            contacts[t].add(s)
-    z = [[a[i][j] + a[j][i] for j in range(n)] for i in range(n)]
-    total, out = [sum(r) for r in z], []
+    n, loop, z = fx.n, {s for s, t in zip(fx.src, fx.tgt) if s == t}, tie_rows(fx, True)
+    contacts = [set(r) for r in z]
+    total, out = [sum(r.values()) for r in z], []
     through = over_totals(z, total)
     for i in range(n):
         if not contacts[i] or not total[i]:

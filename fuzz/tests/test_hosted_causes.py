@@ -1,6 +1,7 @@
 """The causes and bounds of the hosted fuzz of seed 20261226000 and of the round of seed 20270120333 (fuzz.md, H12, H24, O13,
 O46, O60, O63 to O65, C39, C52): each holds the answer it was written for and refuses it with a small fault put in, on the
 tool's side and on the other."""
+import inspect
 import math
 import json
 import random
@@ -636,7 +637,17 @@ class SeedOfThe28th(Held):
                     leiden_runs.unseen(n, edges, ("cpm", 0.2), true)
                 with self.assertRaises(AssertionError):
                     leiden_runs.unseen(n, edges[1:], cpm, true)
+            leiden_runs.forget()                                                # as before each network: the search is made anew
+            self.assertEqual(leiden_runs.PROVED, {})
+            with unittest.mock.patch.object(leiden_runs, "_settle", side_effect=AssertionError("searched again")), self.assertRaises(AssertionError):
+                leiden_runs.unseen(n, edges, cpm, true)
             leiden_runs.unseen.cache_clear()
+
+    def test_the_judge_forgets_before_each_network(self):
+        from fuzz import leiden_runs
+        import triage
+        with unittest.mock.patch.object(leiden_runs, "forget", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+            triage.judge_graph(*[None] * len(inspect.signature(triage.judge_graph).parameters))
 
     def test_walktrap_beyond_the_search(self):
         from runner import again, in_words
@@ -662,6 +673,77 @@ class SeedOfThe28th(Held):
             finally:
                 in_words.TRIES, in_words.LARGE = kept
                 in_words._search.cache_clear()
+
+
+class SeedOfThe30th(Held):
+    """The hosted fuzz of seed 20261230200 (fuzz.md, O15 and O68)."""
+
+    def test_a_vector_of_another_pair(self):
+        """Two rings of three nodes with a weight below 0, the second a third as large again and moved to the left by its loops, and one tie."""
+        import numpy as np
+        arcs = [(0, 1, 1.0), (1, 2, 1.0), (2, 0, -1.0), *((v, v, 2.0) for v in range(3)),
+                (3, 4, 4.0), (4, 5, 4.0), (5, 3, -4.0), *((v, v, -4.0) for v in range(3, 6)), (2, 3, 0.5), (3, 0, 0.25)]
+        a = np.zeros((6, 6))
+        for u, v, w in arcs:
+            a[u, v] += w
+        values, vectors = np.linalg.eig(a.T)
+        up = [k for k in range(6) if values[k].imag > 0.1]
+        first = max(up, key=lambda k: values[k].real)
+        other = max((k for k in up if k != first), key=lambda k: abs(values[k]))
+        self.assertGreater(abs(values[other]), abs(values[first]))
+
+        def turned(k, by):
+            x = (vectors[:, k] * complex(math.cos(by), math.sin(by))).real
+            return list(x / (x.max() if x.max() > -x.min() else x.min()))
+        right, wrong = turned(first, 0.3), turned(other, 0.4)
+        moved = lambda x: [y + 1e-6 * (abs(y) < 1) * (i == 1) for i, y in enumerate(x)]  # noqa: E731
+        self.assertNotEqual(moved(right), right)
+        self.assertNotEqual(moved(wrong), wrong)
+        self.both("plane_of_another_pair", 6, arcs, wrong, right, [right, turned(first, 1.1), moved(wrong), [0.0] * 6, [math.nan] * 6],
+                  [wrong, turned(other, 1.0), moved(right), [0.0] * 6, [math.nan] * 6], directed=True)
+        self.assertFalse(holds("plane_of_another_pair", 6, [(u, v, abs(w)) for u, v, w in arcs], wrong, right, True))
+        self.assertFalse(holds("plane_of_a_complex_pair", 6, arcs, wrong, right, True))
+
+    def test_events_that_grew_old(self):
+        """Four nodes: 0 -> 1 and 3 -> 2 by turns, and one event 0 -> 2 near the start alone."""
+        sys.path.insert(0, str(ROOT / "harness"))
+        from types import SimpleNamespace
+        from derived.rem import event_stream
+        edges = [(0, 1, 1.0), (0, 2, 1.0), (1, 1, 1.0)] + [((0, 1, 1.0), (1, 2, 1.0))[k % 2] for k in range(3000)]
+        s, r, *_ = event_stream(SimpleNamespace(src=[e[0] for e in edges], tgt=[e[1] for e in edges], weights=None))
+        self.assertEqual(causes._events(causes.Case(3, edges, True, [], [])), list(zip(s, r)))
+        few = [(4, 0, 1.0), (0, 1, 1.0), (1, 2, 1.0), (2, 2, 1.0), (3, 1, 1.0), (4, 1, 1.0), (4, 2, 1.0)] * 3
+
+        def counted(n, events, age):            # from the whole history at every event
+            out = []
+            for t, (a, b) in enumerate(events):
+                past = {e for i, e in enumerate(events[:t]) if age is None or t - 1 - i < age}
+                n_ab = [[sum((h, x) in past and (h, y) in past for h in range(n) if h not in (x, y)) for y in range(n)] for x in range(n)]
+                cells = [n_ab[x][y] for x in range(n) for y in range(n) if x != y]
+                out.append((n_ab[a][b], sum(cells), sum(c * c for c in cells)))
+            return out
+        events = causes._events(causes.Case(5, few, True, [], []))
+        for age in (None, 1, 4, 9):
+            self.assertEqual(causes._shared_senders(5, events, age), counted(5, events, age), age)
+        # a stream of more than 5,376 events: a wheel of arcs used all along, and one arc at the start alone
+        n, many = 4, [((0, 1, 1.0), (3, 2, 1.0))[k % 2] for k in range(3200)]
+        named = causes._events(causes.Case(6400, [(2 * k, 2 * k + 1, 1.0) for k in range(3200)], True, [], []))
+        many[next(a // 2 for a, b in named if a < b and named.count((a, b)) == 1 and (b, a) not in named)] = (0, 2, 1.0)
+        events = causes._events(causes.Case(n, many, True, [], []))
+        right, tool = causes._shared_senders(n, events, None), causes._shared_senders(n, events, 5 * 1075 + 1)
+        at = next(i for i, (x, y) in enumerate(zip(right, tool)) if x != y)
+        self.assertGreater(at, 5376)
+
+        def moved(rows, i, c):
+            return [tuple(x + (j == c) for j, x in enumerate(row)) if k == i else row for k, row in enumerate(rows)]
+        name = "old_events_forgotten"
+        faults = [(i, c) for i in (0, at, len(right) - 1) for c in range(3)]
+        self.assertTrue(causes.holds(name, n, many, True, tool, right))
+        for bad in [right, tool[:-1], [(math.nan,) * 3] * len(tool), causes._shared_senders(n, events, 5 * 1075), *(moved(tool, *f) for f in faults)]:
+            self.assertFalse(causes.holds(name, n, many, True, bad, right))
+        for bad in [tool, right[:-1], [(0, 0, 0)] * len(right), *(moved(right, *f) for f in faults)]:
+            self.assertFalse(causes.holds(name, n, many, True, tool, bad))
+        self.assertFalse(causes.holds(name, n, many[:2000], True, right[:3000], right[:3000]))
 
 
 if __name__ == "__main__":

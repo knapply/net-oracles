@@ -53,6 +53,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import sys
 import time
@@ -422,7 +423,7 @@ def betweenness(g):
         values, pairs = accumulate(g)
     rtol = rounding(g.n, len(g.head))
     got = held(values, g.sources)
-    if not abs(got["sum"] - pairs) <= rtol * pairs:  # also when not a number
+    if not abs(got["sum"] - pairs) <= rtol * pairs < math.inf:  # also when not a number
         return None
     return {"pairs": got | {"sum": pairs, "rtol": rtol}}
 

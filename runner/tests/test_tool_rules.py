@@ -1,18 +1,21 @@
 """The rules of runner/tool_rules.py against values that the tools gave. What each was tried on, with the tool itself or
 the values of nightly runs: python-igraph 1.0.0 on 4,000 random networks (loops, parallel edges, weights of 0) and
 NetworKit 11.3 on 3,000, each without a difference; R igraph 2.3.4 on 106 networks of a night, NetworKit on 29, tnet on
-52 and NetworkX on 9, again without one; centiserve on 74, of which 70 agree within 1e-8 and three hold the rounding of
+52 and NetworkX on 9, again without one; R igraph 1.6.0 on 3,000 of up to 8 nodes with loops, a third each with weights of
+0 and with weights below 0, without one (594 of them have an infinite value); centiserve on 74, of which 70 agree within 1e-8 and three hold the rounding of
 its exponential (key O9 of fuzz/known), and one has more nodes than the rule is worked out for."""
 import math
 import unittest
 
 from runner import objects, tool_rules
 
-nan = math.nan
+nan, inf = math.nan, math.inf
 LOOPS = (6, "4,4,0 0,5,1 2,1,2 4,3,2 5,5,0 3,2,1 1,0,1")
 # rule: [((nodes, edges[, weights]), what the tool gave)]
 GAVE = {
-    "barrat_igraph": [(LOOPS, [1.0, 0, 0, 1.3333333333333333, 0.75, 0.75])],
+    "barrat_igraph": [(LOOPS, [1.0, 0, 0, 1.3333333333333333, 0.75, 0.75]),
+                      ((4, "0,1,1 1,1,1 2,3,1"), [inf, 7 / 6, nan, nan]),               # one tie, beside a loop and not
+                      ((3, "0,1,-1 1,1,-2 1,2,3"), [inf, 11 / 6, inf])],
     "barrat_pyigraph": [(LOOPS, [0, 0, 0, 0, 0, 0])],
     "disparity_networkit": [
         (LOOPS, [1.0, 0.0, 0.33333333333333337, 0.0, 1.0, 0.6666666666666667, 0.5]), ((2, "0,1,1 0,1,3"), [0.5, 0.5]),
@@ -59,6 +62,25 @@ class Rules(unittest.TestCase):
                     if w == gave:           # 1 - x of a half
                         continue
                     self.assertFalse(verdict(name, network(*g), w), (name, g, w))
+
+    def test_plants_an_infinity_is_no_number_and_no_other_infinity(self):
+        infinite = 0
+        for name, cases in GAVE.items():
+            for g, gave in cases:
+                for i, x in enumerate(gave):
+                    infinite += math.isinf(x)
+                    for y in (-x, 0.75, 1e300, nan) if math.isinf(x) else (inf, -inf):
+                        self.assertFalse(verdict(name, network(*g), [*gave[:i], y, *gave[i + 1:]]), (name, g, i, y))
+        g = network(4, "0,1,1 1,1,1 2,3,1")
+        self.assertTrue(verdict("barrat_igraph", g, [inf, 7 / 6, nan, nan]))
+        for wrong in ([-inf, 7 / 6, nan, nan], [0.75, 7 / 6, nan, nan], [inf, inf, nan, nan], [inf, -inf, nan, nan], [inf, 7 / 6, inf, nan]):
+            self.assertFalse(verdict("barrat_igraph", g, wrong), wrong)
+
+    def test_weights_beyond_the_range_are_not_decided(self):
+        for name in ("barrat_igraph", "barrat_pyigraph"):
+            for w in ("1e308", "-1.7e308"):
+                with self.assertRaises(objects.NotDecided):
+                    verdict(name, network(4, f"0,1,{w} 1,2,{w} 2,0,{w} 0,3,{w}"), [1.0] * 4)
 
     def test_a_network_beyond_the_rule_is_not_decided(self):
         n = tool_rules.MOST_WALKS + 1

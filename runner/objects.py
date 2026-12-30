@@ -1796,7 +1796,7 @@ def _by_rule(name):
         got = [one(x) for x in lines]
         if len(got) != len(due):
             raise ObjectError(f"{len(got)} numbers where the rule gives {len(due)}")
-        return [b((x != x) == (y != y) and (x != x or x == y or abs(x - y) <= abs_ + rel * max(abs(x), abs(y))))
+        return [b((x != x) == (y != y) and (x != x or x == y or abs(x - y) <= abs_ + rel * max(abs(x), abs(y)) < math.inf))      # an infinity is itself alone
                 for x, y in zip(got, due)]
     return held
 
@@ -2426,7 +2426,7 @@ def _classical_scaling(g, params, lines):
 
 def stated(value, due):
     """1 where the value a tool states is the one its own answer has, to 1e-9."""
-    return b(math.isfinite(value) and abs(value - due) <= 1e-9 * max(1.0, abs(due)))
+    return b(math.isfinite(value) and abs(value - due) <= 1e-9 * max(1.0, abs(due)) < math.inf)
 
 
 def value_and_labels(g, lines):

@@ -626,7 +626,7 @@ def twins(cells: dict) -> dict:
         return isinstance(x, float) and math.isnan(x)
 
     def alike(a, b):
-        return a == b or isinstance(a, float) and isinstance(b, float) and abs(a - b) <= 1e-9 * max(abs(a), abs(b))
+        return a == b or isinstance(a, float) and isinstance(b, float) and abs(a - b) <= 1e-9 * max(abs(a), abs(b)) < math.inf
 
     def constant_gap(a, b):
         gaps, agree = [], 0

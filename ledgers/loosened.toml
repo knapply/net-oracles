@@ -5855,3 +5855,182 @@ from = "beside"
 items = [
   "fuzz/nightly.tsv: rows: + 52535240179",
 ]
+
+[[loosened]]
+from = "item"
+why = "Lines that begin at the fewest nodes on which the limit was met in seed 20261228000: Gephi's million steps at 54 nodes in place of 60, and the search through every group of three nodes at 53 in place of 58. What meets the limit there is time, and no value is excused."
+items = [
+  "fuzz/known/silent.tsv: rows of gephi: + gephi / eigenvector_weighted / sometimes / 56",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Its two steps, the pairs of complex eigenvalues and whether a vector lies in the plane of one, became functions of their own, because the new cause plane_of_another_pair asks the same of another pair. What it holds true of the two sides, and the bounds, are as before: its tests and its key's recorded networks give the same verdicts."
+items = [
+  "fuzz/causes.py: plane_of_a_complex_pair(): does 34fbc6a8b346 -> 8017fad10ea6",
+]
+
+[[loosened]]
+from = "item"
+why = "33 to 35: the modularity of R igraph where the cliques listed before it have taken the memory, and python-igraph's 3-cliques, whose number the ties alone do not tell. 35 to 38: nauty's search in two scripts on digraphs whose nodes only the arcs into them tell apart, some of which it answers in time, in place of two lines without a condition that spoke of every network of 88 nodes and more; and sna's load on a single arc, which gives a value in some runs and ends R in others."
+items = [
+  "fuzz/known/pins.toml: sometimes_silences: 35 -> 38",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The definitions answer beyond 200 nodes wherever their cost lets them, so that tools are held to them where nothing was said before; each other limit is one of the work, told before it begins. Up to 200 nodes every value is as it was: on the 41 fixtures and on random networks with loops, parallel arcs and weights of 0 and below old and new gave the same digits, and the holes, the hierarchy, the clustering, reachability, components and brokerage are held there to their formulas written out. Where a negative weight leaves a share of 0 the holes and the hierarchy are declined with that reason; before, they ended in a division by 0. With such weights a tie of no investment adds its limit, 0, to the hierarchy, where the logarithm of 0 ended the script."
+items = [
+  "harness/oracles/distance_measures_definition_oracle.py: the file: does 50ea48bd95b0 -> fb8872b7adea",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An infinity equals itself alone. A bound that grows with the values compared is infinite beside one, so |x - y| <= bound let any number pass for an infinity, and an infinity for any number; every such comparison now asks that its bound be finite, or that both values are. No pair that these causes and rules explained on the recorded networks changes. The cause of a node whose weights cancel also holds an infinity to the sign of the sum it is made of. scripts/key_teeth.py plants infinities in every pair that a key explains, and scripts/tests/test_an_infinity_is_itself.py tries every comparison and finds a new one. A sum of weights beyond the range of doubles is no longer an error of Barrat's rules but not decided."
+items = [
+  "fuzz/causes.py: _current_of_loops_at(): does 5d24127c8ed7 -> 24321b148258",
+  "fuzz/causes.py: _is(): does d0875dfb4abb -> bd6048e6967b",
+  "fuzz/causes.py: _is_near(): does 42feb2507bea -> d843fb8b3361",
+  "fuzz/causes.py: _is_ratio(): does ead5481bf040 -> 9e2f7cda4a56",
+  "fuzz/causes.py: _near_each(): does fb3b6d15dad1 -> 573a682751c1",
+  "fuzz/causes.py: _profile(): does 7ad03c1299d2 -> 302ee630dc8f",
+  "fuzz/causes.py: _strength_betweenness(): does eb05ed4273a0 -> 30751d83203e",
+  "fuzz/causes.py: strengths_cancel(): does 47397a5779cf -> 64ed60318e24",
+  "fuzz/causes.py: zero_strength_or_no_pair(): does 1228afd5b659 -> efea1480bd2f",
+  "fuzz/causes.py: zero_tie_kemeny(): does 0652b6f1deb7 -> 4235432c04ee",
+  "fuzz/left_out.py: alike(): does 6caa914bd7ff -> 8d921d61e5cf",
+  "runner/hits_spectrum.py: _same_cell(): does cb5450e085e8 -> ddc0d1b31e2e",
+  "runner/leading_eigen.py: check(): does c6c36cee8eeb -> c0e5134914c0",
+  "runner/objects.py: _by_rule(): does eb77ab158da6 -> a513809f7596",
+  "runner/objects.py: stated(): does b3f2533e2bb0 -> 9df06d7ec886",
+  "runner/tool_rules.py: barrat_pyigraph(): does 0fd3f08fdf04 -> 5a46e0df634b",
+  "runner/verify.py: other_total(): does e8bca8ea102e -> b629c0c28939",
+  "scripts/answer_bounds.py: own_problem(): does aa213e8c55b9 -> 0137cc182c97",
+  "scripts/answer_bounds.py: problems(): does 829fd844c779 -> 0b2b66dee739",
+  "scripts/corroboration.py: limit_state(): does 942017cd2584 -> 72f9d58cb5aa",
+  "scripts/sized_agreement.py: within_bounds(): does 444a42aee9fa -> 80da772ab1c8",
+  "scripts/zero_division.py: twins(): does 144594159d4d -> 9d2302046057",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A node of one tie is worked out as R igraph does it: a number over 0 is an infinity with the sign of both, and 0 over 0 no number. The rule gave no value there before, and a key let any infinity beside a loop pass; the key is gone. An answer is held to the infinity of the rule, its sign and its place, since the comparison no longer takes any number beside an infinity. On 3,000 random networks run through R igraph 1.6.0 the rule gives its value at every node, 594 of them with an infinite one. Weights whose sums pass the range of doubles are not decided."
+items = [
+  "runner/tool_rules.py: _ratio(): does c0b0dfa85f81 -> dba45a372688",
+  "runner/tool_rules.py: barrat_igraph(): does 32f86ce5b018 -> c210bd1bcbd9",
+]
+
+[[loosened]]
+from = "item"
+why = "The keys excuse what they excused: where the walk counts lie below the rounding of the exponential the bound is infinite and any value of the tool passes. The planted errors now have two infinities among them (scripts/key_teeth.py small_plants), which pass there as every other plant does, and are named in the row."
+items = [
+  "fuzz/known/loose.tsv: rows of cx_cbc: + cx_cbc / * / O9 / other:agreeing_moved,other:big,other:defect_moved,ot... (afb22860db), cx_cbc / centiserve / O9 / other:defect_moved,other:far,other:ones,oth... (33f5e51481), cx_cbc / graphtool / O9 / other:agreeing_moved,other:defect_moved,othe... (47af471cd9), cx_cbc / networkx / O9 / other:defect_moved,other:far,other:ones,other... (a8b9d9a556)",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An infinity equals itself alone. A bound that grows with the values compared is infinite beside one, so |x - y| <= bound let any number pass for an infinity, and an infinity for any number; every such comparison now asks that its bound be finite, or that both values are. No pair that these causes and rules explained on the recorded networks changes. The cause of a node whose weights cancel also holds an infinity to the sign of the sum it is made of. scripts/key_teeth.py plants infinities in every pair that a key explains, and scripts/tests/test_an_infinity_is_itself.py tries every comparison and finds a new one. A sum of weights beyond the range of doubles is no longer an error of Barrat's rules but not decided."
+items = [
+  "fuzz/causes.py: _residue_over_nothing(): does 86f3edb46f05 -> 9b77cd26fd5b",
+  "fuzz/causes.py: communicability_leaks(): does cbe5a3f201f3 -> 0dc61f0b57c0",
+  "fuzz/causes.py: modularity_in_doubles(): does 0f1ca6cd8d8b -> ba6c95e42022",
+  "scripts/key_teeth.py: SMALL: does caa1b237c4ec -> 59144ddd0f4e",
+  "scripts/key_teeth.py: small_plants(): does 29472df4e7c6 -> bee4b7f3463b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The definitions answer beyond 200 nodes wherever their cost lets them, so that tools are held to them where nothing was said before; each other limit is one of the work, told before it begins. Up to 200 nodes every value is as it was: on the 41 fixtures and on random networks with loops, parallel arcs and weights of 0 and below old and new gave the same digits, and the holes, the hierarchy, the clustering, reachability, components and brokerage are held there to their formulas written out. Where a negative weight leaves a share of 0 the holes and the hierarchy are declined with that reason; before, they ended in a division by 0. With such weights a tie of no investment adds its limit, 0, to the hierarchy, where the logarithm of 0 ended the script."
+items = [
+  "harness/oracles/core_definition_oracle.py: the file: does 7334e0f3b174 -> e1429861f818",
+  "harness/oracles/descriptive_definition_oracle.py: the file: does f2e43176ebb0 -> 6e0ca15f37a3",
+  "harness/oracles/paths_definition_oracle.py: the file: does 5fdfad9781a8 -> ab33deb9961a",
+  "harness/oracles/positions_definition_oracle.py: the file: does 3a40ba182662 -> 6eff36afe6c8",
+  "harness/oracles/readings_definition_oracle.py: the file: does c9af2fe85b50 -> 78ad65fa28e0",
+  "harness/oracles/roles_definition_oracle.py: the file: does 143276579e6b -> 9c3eb4f2bb1f",
+  "harness/oracles/spatial_definition_oracle.py: the file: does bed047df2ef5 -> 147cbd892fef",
+  "harness/oracles/topography_definition_oracle.py: the file: does e1bddf4099f4 -> bd09f90728b9",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "R igraph's Barrat coefficient at a node of one tie is worked out by the rule of the tool (0 over 0, or infinite beside a loop), so the key that stood in for it is gone, and with it its cause, its test and the name of the other side, which that cause alone asked for: these functions are again what they were before it. An infinite coefficient that the rule does not give is now wrong."
+items = [
+  "fuzz/causes.py: Case.__init__(): does ea51818bdec8 -> 3537161e9bc1",
+  "fuzz/causes.py: barrat_infinite_beside_a_loop(): does bd295a30e368 -> gone",
+  "fuzz/causes.py: holds(): does 6b5a3b10b3b0 -> 7633192a1cfa",
+  "fuzz/triage.py: within_fn(): does d646a36233ff -> 7ebc2853277c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Five conditions were added, each for lines that name what it asks. one_arc: for sna's load, which ends R on a single arc. one_ring: for the exact compactness and Voronoi search on a directed ring. arcs_in_tell_more and over_1500_isolates: for nauty's search, in place of a line that let it be silent on every network of 88 nodes and more. attenuated_walks_grow: for graph-tool's Katz scores, refused where they are finite (F488)."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does a4308d7cc1d6 -> d81559884bfd",
+]
+
+[[loosened]]
+from = "item"
+why = "R igraph's Barrat coefficient at a node of one tie is worked out by the rule of the tool (0 over 0, or infinite beside a loop), so the key that stood in for it is gone, and with it its cause, its test and the name of the other side, which that cause alone asked for: these functions are again what they were before it. An infinite coefficient that the rule does not give is now wrong."
+items = [
+  "tests of fuzz/tests: - BarratBesideALoop.test_the_other_side_at_a_node_with_a_pair",
+]
+
+[[loosened]]
+from = "item"
+why = "R igraph's Barrat coefficient at a node of one tie is worked out by the rule of the tool (0 over 0, or infinite beside a loop), so the key that stood in for it is gone, and with it its cause, its test and the name of the other side, which that cause alone asked for: these functions are again what they were before it. An infinite coefficient that the rule does not give is now wrong."
+items = [
+  "tests of fuzz/tests: - BarratBesideALoop.test_values_of_igraph",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "What the search for stable Leiden divisions has proved is forgotten before each network. Kept from one network to the next, a proof made for one could have let a pair pass on the same network under another name, and whether it did would have hung on which process judged which."
+items = [
+  "fuzz/triage.py: judge_graph(): does 5bcec32d9e36 -> d50d384bcb4c",
+]
+
+[[loosened]]
+from = "commit"
+why = "The key of igraph's vector of another pair names the definition too, whose value its cause judges; rem_shared_in_binary_decay counts nodes and is no name."
+commits = ["9c3faf827"]
+items = [
+  "harness/labels.toml: numbers: + rem_shared_in_binary_decay",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/known/open_pairs.tsv: rows of betweenness_weighted_strength: + betweenness_weighted_strength / networkx / * / untested / 1449",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted_networkx: + eigenvector_weighted_networkx / rustworkx / graphtool / unjudged / 151",
+  "fuzz/known/stops.tsv: rows of automorphisms_nauty_oracle.py: + automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (c59f2c5e50), automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (536eb10a04)",
+  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: voronoi_weighted / one_ring / 124",
+  "fuzz/known/stops.tsv: rows of core_definition_oracle.py: + core_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, core_definition_oracle.py / ^declined: more than 4000000 nodes on the ... (78891ac2ef), core_definition_oracle.py / ^declined: more than 4000000 steps along a... (48e10eab41), core_definition_oracle.py / ^declined: more than 4000000 triples with a tied pair$ / / 201, core_definition_oracle.py / ^declined: more than 6000000000 steps to a... (d269de8789)",
+  "fuzz/known/stops.tsv: rows of descriptive_definition_oracle.py: + descriptive_definition_oracle.py / ^declined: more than 12000000 pairs... (09e954ea40), descriptive_definition_oracle.py / ^declined: more than 2000000 pairs ... (b4b843581b), descriptive_definition_oracle.py / ^declined: more than 3000 nodes$ / / 3001, descriptive_definition_oracle.py / ^declined: more than 36000000 steps... (78872f7bac)",
+  "fuzz/known/stops.tsv: rows of distance_measures_definition_oracle.py: + distance_measures_definition_oracle.py / ^declined: more than 8000000 ... (f1ccdb8453)",
+  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (cc86ffcaa3)",
+  "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: compactness_weighted / fract... (1334e369ad)",
+  "fuzz/known/stops.tsv: rows of nauty_oracle.py: + nauty_oracle.py / ^refused: pynauty's search did not return within \\d+... (6423deeef5), nauty_oracle.py / ^refused: pynauty's search did not return within \\d+... (9379103421)",
+  "fuzz/known/stops.tsv: rows of paths_definition_oracle.py: + paths_definition_oracle.py / ^declined: more than 100000 shortest path... (00ecae9df2), paths_definition_oracle.py / ^declined: more than 2000000 steps to lis... (287afcd5bf), paths_definition_oracle.py / ^declined: more than 3000000 nodes on the... (eeabfb2dad), paths_definition_oracle.py / ^declined: more than 8000000 steps along ... (8f7d7c9107)",
+  "fuzz/known/stops.tsv: rows of positions_definition_oracle.py: + positions_definition_oracle.py / ^declined: a negative weight: the lar... (2080d705f4), positions_definition_oracle.py / ^declined: more than 2000000 pairs of... (dbd237a9fe), positions_definition_oracle.py / ^declined: more than 9000000 pairs of... (d166c14280)",
+  "fuzz/known/stops.tsv: rows of r_centrality_extra.R: + r_centrality_extra.R / An irrecoverable exception occurred\\. R is abor... (cee2b3e4ae)",
+  "fuzz/known/stops.tsv: rows of r_inference.R: + r_inference.R / ^refused: cannot allocate vector of size .*$; of lr_qa... (42b04aa16f)",
+  "fuzz/known/stops.tsv: rows of r_temporal.R: + r_temporal.R / time limit: -,temporal_earliest_arrival,temporal_earlie... (7aedcce889)",
+  "fuzz/known/stops.tsv: rows of readings_definition_oracle.py: + readings_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, readings_definition_oracle.py / ^declined: more than 4000000 nodes on ... (2865ea2941), readings_definition_oracle.py / ^declined: more than 4000000 steps alo... (c51abedfa0), readings_definition_oracle.py / ^declined: more than 6000000000 steps ... (b5e3d2f23b)",
+  "fuzz/known/stops.tsv: rows of roles_definition_oracle.py: + roles_definition_oracle.py / ^declined: a negative weight: the tie val... (e022f1e50b), roles_definition_oracle.py / ^declined: more than 2000000 pairs of con... (1815d591f2)",
+  "fuzz/known/stops.tsv: rows of spatial_definition_oracle.py: + spatial_definition_oracle.py / ^declined: more than 25000 edges$ / / 201, spatial_definition_oracle.py / ^declined: more than 25000 nodes$ / / 25001",
+  "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 5000 nodes$ / / 5001",
+  "harness/zero_division.tsv: rows of site: + site / positions.holes / len(row) < n - 1 -> 0",
+  "harness/zero_division.tsv: rows of skipped: + skipped / paths.relax / Fraction(x) / scale, skipped / positions.holes / Fraction(sum(shared), total[i] * largest[j])",
+  "known key eigenvector_weighted/igraph/O15 (3): + known",
+  "known key rem_shared_in_binary_decay/remstats/O68: + known",
+]

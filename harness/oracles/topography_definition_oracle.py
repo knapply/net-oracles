@@ -31,13 +31,15 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+from closure import closure, mutual  # noqa: E402
 import exact_lengths  # noqa: E402
 import unit  # noqa: E402
 from eigen_check import exact_vector  # noqa: E402
 
 ORACLE = "definition"
 AREA = "topography"
-MAX_NODES = 200
+MAX_NODES = 200         # distances over all triples of nodes, betweenness pair by pair, a dense eigenvector proved exactly
+MAX_NODES_CLOSURE = 5000                # components and fragmentation: n^2 operations on rows of n bits, 2 s on 3,000 nodes
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INF = None  # no path
 
@@ -185,41 +187,23 @@ def harmonic(n, d, normalized, und=None):
 
 # ---- Components from the transitive closure ---------------------------------
 
-def closure(n, arc_list):
-    reach = [[i == j for j in range(n)] for i in range(n)]
-    for a, b, _ in arc_list:
-        reach[a][b] = True
-    for k in range(n):
-        for i in range(n):
-            if reach[i][k]:
-                ri, rk = reach[i], reach[k]
-                for j in range(n):
-                    if rk[j]:
-                        ri[j] = True
-    return reach
-
-
 def same_component(fx, kind):
-    n = fx.n
+    """Row i: the nodes of the component of i, as the bits of a number (closure.py)."""
     if kind == "weak" or not fx.directed:
-        r = closure(n, arcs(fx, symmetrize=True))
-        return [[r[i][j] for j in range(n)] for i in range(n)]
-    r = closure(n, arcs(fx))
-    return [[r[i][j] and r[j][i] for j in range(n)] for i in range(n)]
+        return closure(fx.n, [(a, b) for a, b, _ in arcs(fx, symmetrize=True)])
+    return mutual(fx.n, zip(fx.src, fx.tgt))
 
 
 def membership(fx, kind):
-    same = same_component(fx, kind)
-    # Label each node by the lowest-numbered node in its component.
-    return [float(min(j for j in range(fx.n) if same[i][j])) for i in range(fx.n)]
+    # Label each node by the lowest-numbered node in its component: the lowest bit of its row.
+    return [float((row & -row).bit_length() - 1) for row in same_component(fx, kind)]
 
 
 def fragmentation(fx, kind):
     n = fx.n
     if n < 2:
         return UNDEFINED
-    same = same_component(fx, kind)
-    apart = sum(1 for i in range(n) for j in range(n) if i != j and not same[i][j])
+    apart = sum(n - row.bit_count() for row in same_component(fx, kind))
     return float(Fraction(apart, n * (n - 1)))
 
 
@@ -611,8 +595,16 @@ def version() -> str:
 ZERO = "distances of 0 (weights of 0 or below): no reciprocal"
 
 
+def one_pass(e):
+    """Whether the entry is a count over the edges, which no size of network makes dear."""
+    return e["fn"] in ("density", "degree_simple") or e["fn"] == "centralization" and e["measure"] == "degree"
+
+
 def cell(variant, v, fx):
-    unit.within(fx.n, MAX_NODES)
+    if v["params"]["fn"] in ("components", "fragmentation"):
+        unit.within(fx.n, MAX_NODES_CLOSURE)
+    elif not one_pass(v["params"]):
+        unit.within(fx.n, MAX_NODES)
     values = compute(fx, v["params"])
     if values is None and not unit.WHY:         # else the function that has none gave its reason
         raise unit.Declined(ZERO)

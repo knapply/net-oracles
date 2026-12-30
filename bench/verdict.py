@@ -420,7 +420,7 @@ def timing_flags(cell, job=None, meas=None):
 
 def close(x, y, rtol):
     try:
-        return abs(float(x) - float(y)) <= rtol * max(abs(float(x)), abs(float(y)), 1e-300)
+        return x == y or abs(float(x) - float(y)) <= rtol * max(abs(float(x)), abs(float(y)), 1e-300) < math.inf    # an infinity is itself alone
     except (TypeError, ValueError):
         return x == y
 
@@ -428,7 +428,7 @@ def close(x, y, rtol):
 def within(a, b, rtol, atol):
     if isinstance(a, bool) or not isinstance(a, (int, float)):
         return False
-    return abs(a - b) <= rtol * abs(b) + atol
+    return a == b or abs(a - b) <= rtol * abs(b) + atol < math.inf         # an infinity is itself alone
 
 
 def reference_flag(cell, meas):

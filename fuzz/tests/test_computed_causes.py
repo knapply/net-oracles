@@ -77,20 +77,35 @@ class EdgeCases(unittest.TestCase):
             self.assertFalse(holds(name, 3, [(0, 1, 1e7), (1, 2, 1e7)], column([sign * 2e7]), nan, True))   # no rounding
 
     def test_a_strength_of_nothing(self):
-        edges = [(0, 1, 1.0), (0, 2, -1.0), (1, 2, 2.0)]        # node 0 has the strength 0, node 2 the strength 1
-        tool, right = column([math.inf, 0.5, 0.5]), column([math.nan, 0.5, 0.5])
-        self.assertTrue(holds("zero_strength_or_no_pair", 3, edges, tool, right))
+        edges = [(0, 1, 1.0), (0, 2, 2.0), (0, 3, -3.0), (1, 2, 5.0)]       # node 0 has the strength 0, and one triangle: 3 / 0
+        def held(tool, right, edges=edges, n=4):
+            return holds("zero_strength_or_no_pair", n, edges, column(tool), column(right))
+        inf, nan = math.inf, math.nan
+        tool, right = [inf, 0.5, 0.5, nan], [nan, 0.5, 0.5, nan]
+        self.assertTrue(held(tool, right))
         for i in (1, 2):
-            self.assertFalse(holds("zero_strength_or_no_pair", 3, edges, [*tool[:i], (math.inf,), *tool[i + 1:]], right))
-            self.assertFalse(holds("zero_strength_or_no_pair", 3, edges, tool, [*right[:i], (0.7,), *right[i + 1:]]))
-        self.assertFalse(holds("zero_strength_or_no_pair", 3, edges, column([0.25, 0.5, 0.5]), right))
-        # node 3 has one neighbour, node 4 none: 0 by the tool, no value by the other side, and no other number
-        more, inf, nan = [*edges, (1, 3, 1.0)], math.inf, math.nan
-        tool, right = [inf, 0.5, 0.5, 0, 0], [nan, 0.5, 0.5, nan, nan]
-        for t, o, may in ((tool, right, True), (right, tool, True), ([inf, 0.5, 0.5, 1, 0], right, False),
-                          ([inf, 0.5, 0.5, nan, 0], [nan, 0.5, 0.5, 0, nan], False),
-                          ([nan, 0.5, 0.5, 0, 0], [nan, 0.5, 0.5, 1, 1], False), ([inf, 0.5, 0, 0, 0], right, False)):
-            self.assertEqual(holds("zero_strength_or_no_pair", 5, more, column(t), column(o)), may, (t, o))
+            self.assertFalse(held([*tool[:i], inf, *tool[i + 1:]], right))
+            self.assertFalse(held(tool, [*right[:i], 0.7, *right[i + 1:]]))
+        self.assertFalse(held([0.25, 0.5, 0.5, nan], right))
+        # the sign is that of the sum over the triangles; two ties that cancel make that 0 too, and 0 / 0 is no infinity
+        self.assertFalse(held([-inf, *tool[1:]], right))
+        turned = [(u, v, -w if u == 0 else w) for u, v, w in edges]
+        self.assertTrue(held([-inf, *tool[1:]], right, turned))
+        self.assertFalse(held(tool, right, turned))
+        pair = [(0, 1, 1.0), (0, 2, -1.0), (1, 2, 2.0)]
+        for y in (inf, -inf):
+            self.assertFalse(held([y, 0.5, 0.5], [nan, 0.5, 0.5], pair, 3))
+        # weights that are not whole can leave a rounding of either sign, and a loop is counted by each tool in its own way
+        for free in ([(u, v, w / 10) for u, v, w in edges], [*edges, (0, 0, 0.0)]):
+            for y in (inf, -inf):
+                self.assertTrue(held([y, *tool[1:]], right, free))
+        # node 4 has one neighbour, node 5 none: 0 by the tool, no value by the other side, and no other number
+        more = [*edges, (1, 4, 1.0)]
+        tool, right = [inf, 0.5, 0.5, 0, 0, 0], [nan, 0.5, 0.5, nan, nan, nan]
+        for t, o, may in ((tool, right, True), (right, tool, True), ([inf, 0.5, 0.5, 0, 1, 0], right, False),
+                          ([inf, 0.5, 0.5, 0, nan, 0], [nan, 0.5, 0.5, nan, 0, nan], False),
+                          ([nan, 0.5, 0.5, 0, 0, 0], [nan, 0.5, 0.5, 1, 1, 1], False), ([inf, 0.5, 0, 0, 0, 0], right, False)):
+            self.assertEqual(held(t, o, more, 6), may, (t, o))
 
     def test_nobody_away(self):
         edges = [(0, 1, 0.0), (2, 3, 2.0)]
@@ -206,32 +221,6 @@ class RunsOnAForest(unittest.TestCase):
     def test_no_forest(self):
         self.assertFalse(holds(self.NAME, 3, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)], [0.0], [0.0]))
         self.assertFalse(holds(self.NAME, 3, [(0, 1, 1.0), (1, 2, 1.0), (1, 2, 1.0)], [0.0], [0.0]))
-
-
-class BarratBesideALoop(unittest.TestCase):
-    """igraph 1.6.0 in R on ties 0-1, 1-1 and 2-3: Inf, 7/6, NaN, NaN (fuzz.md, C21)."""
-
-    def test_values_of_igraph(self):
-        name, edges, nan = "barrat_infinite_beside_a_loop", [(0, 1, 1.0), (1, 1, 1.0), (2, 3, 1.0)], math.nan
-        for gave, may in (([math.inf, 7 / 6, nan, nan], True), ([nan, 7 / 6, nan, nan], False), ([math.inf, 1.0, nan, nan], False),
-                          ([math.inf, 7 / 6, math.inf, nan], False), ([-math.inf, 7 / 6, nan, nan], False)):
-            self.assertEqual(holds(name, 4, edges, gave, [nan, nan, nan, nan]), may, gave)
-        self.assertFalse(holds(name, 4, edges[::2], [nan] * 4, [nan] * 4))              # no loop: nothing to explain
-        for other, may in (([0.0] * 4, False), ([1.0, nan, nan, nan], False), ([nan, 7 / 6, nan, nan], False), ([math.inf, nan, nan, nan], False)):
-            self.assertEqual(holds(name, 4, edges, [math.inf, 7 / 6, nan, nan], other), may, other)
-
-    def test_the_other_side_at_a_node_with_a_pair(self):
-        # a triangle 0-1-2 and node 3 at node 0, which has a loop: node 1 has the coefficient (3 + 5) / 2 * 2 / (8 * 1) = 1
-        edges = [(0, 1, 3.0), (1, 2, 5.0), (0, 2, 2.0), (0, 3, 4.0), (0, 0, 1.0)]
-        from runner import tool_rules
-        case = causes.Case(4, edges, False, [], [])
-        tool = [*tool_rules.barrat_igraph(case)[:3], math.inf]
-        right = [(3 + 2) / (9 * 2), 1.0, 1.0, math.nan]                         # node 0: (3 + 2) / 2 for each order of 1 and 2
-        for other, may in ((right, True), ([*right[:3], 0.0], False), (tool_rules.barrat_pyigraph(case), True), (right[::-1], False),
-                           ([right[0], 1.0, 1.001, math.nan], False), ([0.0] * 4, False)):
-            self.assertEqual(holds("barrat_infinite_beside_a_loop", 4, edges, tool, other), may, other)
-        for other, may in (([*right[:3], 0.0], True), (right, False), ([0.0] * 4, False), ([right[0], 1.0, 1.001, 0.0], False)):
-            self.assertEqual(causes.holds("barrat_infinite_beside_a_loop", 4, edges, False, tool, other, 1e-12, 1e-14, other="graphtool"), may, other)
 
 
 class LeidenLaws(unittest.TestCase):
