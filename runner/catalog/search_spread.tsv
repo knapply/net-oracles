@@ -169,7 +169,8 @@ sbm_fit_vs_graphtool	graphtool	weighted_und	200	431.54039371879804	431.540393718
 # leiden_seeds, leiden_seeds_weighted and leiden_seeds_cpm: the first 200 lines of their committed seed samples, the seeds 0 to 199 of
 # the same calls (search_spread.py samples; `check` makes them again). On the other networks python-igraph 1.0.0 and NetworKit 11.3
 # were drawn on a Linux machine that is not the hosted runner, with the pinned versions (their draws of the sampled networks came
-# out as the committed samples, digit for digit); leidenalg was not, so its side is held to its one committed draw there.
+# out as the committed samples, digit for digit). Drawn again on the hosted runner, run 52790241776, 30 December 2026: every line of these
+# tools, of the program, of infomap and of graph-tool came out the same to the last digit; leidenalg's two of real_small_senate_month are from there.
 # definition: the program written from the statements (harness/oracles/search_definition.py), draw d with random.Random(d), on every
 # network where a tool has a side; whole numbers, so any machine gives these lines. Its lines widen the bound of a tool's row and
 # make none of their own (runner/spread.py lines_for).
@@ -211,6 +212,7 @@ leiden_cpm	leidenalg	two_triangles_isolate	200	0.8416666666666668	0.841666666666
 leiden_cpm	leidenalg	twomode_random	200	0.5089743589743589	0.5089743589743589	0.46025641025641023
 leiden_cpm	leidenalg	twomode_weighted	200	0.6055555555555555	0.6055555555555555	0.5833333333333334
 leiden_cpm	leidenalg	uniform_weights	200	0.42747252747252745	0.4252747252747252	0.39560439560439553
+leiden_cpm	leidenalg	real_small_senate_month	200	0.7032246506628448	0.7032246506628448	0.7032246506628448
 leiden_cpm	pyigraph	complete6	200	0.88	0.88	0.88
 leiden_cpm	pyigraph	cut_node_multi	200	0.8363636363636363	0.8363636363636363	0.8363636363636363
 leiden_cpm	pyigraph	davis_twomode	200	0.547191011235955	0.547191011235955	0.5269662921348315
@@ -260,6 +262,7 @@ leiden_modularity	leidenalg	star8	200	0.0	0.0	0.0
 leiden_modularity	leidenalg	two_triangles_isolate	200	0.5	0.5	0.5
 leiden_modularity	leidenalg	twomode_random	200	0.3145956607495069	0.31459566074950684	0.2705456936226167
 leiden_modularity	leidenalg	twomode_weighted	200	0.22359396433470508	0.22016460905349794	0.19204389574759942
+leiden_modularity	leidenalg	real_small_senate_month	200	0.005915261485033853	0.005915261485033853	0.005915261485033853
 leiden_modularity	networkit	complete6	200	0.0	0.0	0.0
 leiden_modularity	networkit	florentine	200	0.39874999999999994	0.39749999999999996	0.39749999999999996
 leiden_modularity	networkit	karate	200	0.41978961209730437	0.41978961209730437	0.39809335963182113

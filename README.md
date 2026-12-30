@@ -209,7 +209,7 @@ python3 scripts/provenance.py where networkx/karate/betweenness
 
 Two exceptions, counted in `harness/provenance/summary.tsv`:
 
-- Of 1,911 of the 121,119 files the run that wrote the bytes is not known: they are older than these records
+- Of 1,911 of the 121,117 files the run that wrote the bytes is not known: they are older than these records
   (`made` is `-`). A recorded run has computed each of them again and found the same value within the tolerance of a rerun.
 - Some jobs named here failed. A job runs many scripts, goes on after one that fails, and the
   update takes what the others wrote; a sized job also fails when one of its values moved. 8,817 files were written in
