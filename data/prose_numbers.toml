@@ -397,7 +397,7 @@ file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) undefined\b'
 
 [[number]]
-says = "{1} were not computed by any source"
+says = "{1} was not computed by any source"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) not_computed\b'
 
@@ -415,11 +415,6 @@ pattern = '^# \d+ of \d+ cells asked:.* (\d+) pinned\b'
 says = "{20} have a declared difference that nothing tests there"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) untested\b'
-
-[[number]]
-says = "{2} have one tool with a value and another that has none"
-file = "runner/garbage.tsv"
-pattern = '^# \d+ of \d+ cells asked:.* (\d+) one_sided\b'
 
 [[number]]
 says = "{1} is held to a property alone"

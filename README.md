@@ -449,11 +449,11 @@ failing row are listed by name in `runner/garbage.tsv`, and a new one fails. The
 because no source gives an established value to hold it to, so no answer there is
 counted as agreed: it is counted as not judged. By reason: 1,040 have values and no two
 independent sources that agree on one (`one_source_differs`); 380 are declared undefined
-(`undefined`); 1 were not computed by any source (`not_computed`); 26 belong to a
+(`undefined`); 1 was not computed by any source (`not_computed`); 26 belong to a
 measure that a tool answers on other networks alone (`only_on`); 18 have sources that
 each document their answer as their own (`pinned`); 20 have a declared difference that
-nothing tests there (`untested`); 2 have one tool with a value and another that has none
-(`one_sided`); 1 is held to a property alone (`property`). The last line of every
+nothing tests there (`untested`);
+1 is held to a property alone (`property`). The last line of every
 `verify` run, passed or failed, says the same of the run itself: how many
 of its cells were held to a value and how many were not judged, with the reasons
 in brackets, and then how many rows agreed with the established answer.
