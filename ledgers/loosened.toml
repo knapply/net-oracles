@@ -6086,7 +6086,7 @@ lets_pass = "the same"
 why = "What the report says of the rows and not what a row is held to: no reading is offered from a source that the same answer was just found wrong against, nor for an estimate that failed the noise of its own draws, and the first line counts a measure as judged only where a row of it was held to a value."
 items = [
   "runner/readings.py: explain(): does 7263580f3290 -> 40e7a66689df",
-  "runner/readings.py: screen(): does 5a84c5b34cfb -> 3652128f1e99",
+  "runner/readings.py: screen(): does 5a84c5b34cfb -> ea7d6f8934fb",
 ]
 
 [[loosened]]
