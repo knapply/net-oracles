@@ -8,8 +8,8 @@ of three programs agree does not show it: on cut_node_multi at resolution 1/2 a 
 equal rises always ends at 1/2, and one that draws among them ends at 125/242 in one run of twenty (`witness`).
 
 `ends` follows every run. A state is a partition of the nodes of the current network; from it any node may move next,
-to any of the neighbouring groups where the quality rises most (Blondel et al. 2008: the rise must be above that of
-staying). The runs of a real program, which takes the nodes in shuffled sweeps, are among these sequences. Where no
+to any of the neighbouring groups where the quality rises most (as the statement of the entry has it: the rise must be above
+that of staying). The runs of a real program, which takes the nodes in shuffled sweeps, are among these sequences. Where no
 node can move, the groups become the nodes of the next network, and so on until a network on which nothing moves.
 All comparisons are of whole numbers. A network of more than NODES nodes, or whose states pass LIMIT, is not decided,
 and holds no value.
