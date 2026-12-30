@@ -87,13 +87,10 @@ WAITING = {
     "resilience",
     "rewiring",
     "roles",
-    "sbm",
     "signed",
-    "similarity",
     "spatial",
     "spectral",
     "spectral_matrices",
-    "steiner",
     "structure_nx",
     "subgroups",
     "temporal",
@@ -104,7 +101,6 @@ WAITING = {
     "trees_random",
     "twomode",
     "walks",
-    "worlds",
 }
 
 # Areas every entry of which is asked on something made from the network (or on cases of its own), and, in the other
@@ -112,6 +108,10 @@ WAITING = {
 INPUT_AREAS = {"construct", "generators_ext", "implicit", "inference", "io_formats", "nx_shims", "rem", "sbm", "temporal", "latent_space"}
 INPUT_PARAMS: dict[str, tuple | None] = {
     "method": ("cn_sh", "ra_sh", "wic"),
+    "node_labels": (True,),
+    "edge_labels": (True,),
+    "labels": ("nodes", "both"),
+    "worlds": None,
     "colors": ("parity",),
 }
 # Entries of INPUT_AREAS that are asked on the network itself
