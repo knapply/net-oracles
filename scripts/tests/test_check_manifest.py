@@ -4,6 +4,7 @@ judge reads and the checker used to refuse as an unknown key."""
 import copy
 import sys
 import unittest
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -366,6 +367,16 @@ class PowerTolerances(unittest.TestCase):
                     self.assertLessEqual(abs(x - y), tol["abs"] + tol["rel"] * abs(y), (key, o, d.name))
                     worst = max(worst, abs(x - y) - tol["rel"] * abs(y))
         self.assertGreater(worst, 0)
+
+
+class Format(unittest.TestCase):
+    def test_every_key_of_the_format_is_in_the_readme(self):
+        """harness/README.md, which the manifest names as its documentation, has a line for each key and each comparison, and no other."""
+        entry, source = (ROOT / "harness/README.md").read_text().split("\n## An entry\n")[1].split("\n## A source\n")
+        entry, compare = entry.split("\n| `compare` | two answers")
+        named = lambda text: [k for row in re.findall(r"^\| (`.*?) \|", text, re.M) for k in re.findall(r"`(\w+)`", row)]
+        for text, keys in ((entry, cm.ENTRY_KEYS), (compare, cm.COMPARE_MODES), (source, cm.ORACLE_KEYS)):
+            self.assertEqual(sorted(named(text)), sorted(keys))
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 # Judge your own library
 
 You have a library that computes network measures and want to know which of its answers are right. You write three
-small files outside this repository; the runner starts your library, gives it 41 graphs, and compares every answer
-with those of established tools, published tables and direct evaluations of the definitions. Nothing is installed
+small files outside this repository; the runner starts your library, gives it those of 41 graphs that each measure
+applies to, and compares the answers with those of established tools, published tables and direct evaluations of the definitions. Nothing is installed
 into your library and nothing is published.
 
 You need a checkout of this repository and Python 3.12 or later:
@@ -109,19 +109,23 @@ betweenness = {fn = "betweenness"}
 ```
 
 `measure` returns a number, a list with one value per node, or a list of lists; `None` is "no value". The measures
-you can name are the keys of `harness/manifest/*.yaml`; each says which function and options it means (`params`) and
-how answers are compared (`compare`, values if absent). Start with a few. If your library is imported from the
+you can name are the keys of `harness/manifest/*.yaml`. [Names and manifest keys](../keys.md) leads to them from the names
+people use, with the parameters, what to return (shown on one small network) and whether the value is established; in the
+checkout, `grep -i "k-core" data/keys.csv` finds `coreness_all`. In the manifest (format: `harness/README.md`) each entry
+says which function and options it means (`params`) and how answers are compared (`compare`, values if absent). An entry is
+a measure with its parameters, so one measure can have several; where this page and the reports say "measure", they mean the
+entry you named. Start with a few. If your library is imported from the
 adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the
 adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weighted` and, on a network of two modes,
 `type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. After the run your
 library is asked again on copies of some of them whose nodes are renamed. That finds an answer kept by a network's file, its order or
 the names of its nodes. It is then asked on up to four small networks that the run makes (9 to 12 nodes, connected, no
-loops or parallel edges), from a seed that nobody can give or know beforehand, each measure it had right against the definition; what is due there is computed by the definition scripts of this
-repository after your library has answered. That finds a table of the public answers, however the network is looked up. The networks are left in
+loops or parallel edges), from a seed drawn in the run, each measure it had right for which there is a definition script; what is due there is computed by the definition scripts of this
+repository after your library has answered. For these measures a table of the public answers does not pass. The networks are left in
 the run's output (`fresh/und.csv` and the like), so that a wrong answer can be looked into. The report's line
 `networks made in this run` counts the measures asked so and names why others were not; from the runner archive alone, which has no
 definition scripts, none is. It is still no proof that every answer was computed: a library that looked up the public networks and computed
-on all others would pass. A pass says that the answers are right and that there is code behind the measures asked.
+on all others would pass. A pass says that the answers compared were right within their tolerances, on these networks.
 Some measures ask for an object, a tour or an embedding, instead of a value: section 7
 says how to write one down. Where a measure of yours refuses a graph (negative weights,
 say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They fail the run until
@@ -129,8 +133,8 @@ you declare that kind of input (step 4).
 
 ## 2. Run it
 
-From the checkout (`--out` is any directory of yours, a new temporary one if you leave it out; one measure takes
-about a second):
+From the checkout (`--out` is any directory of yours, a new temporary one if you leave it out; the three
+measures above take some seconds):
 
 ```sh
 python3 -m runner verify --candidate mylib --out mylib-out
@@ -352,12 +356,43 @@ many times, on larger graphs, with the clock inside your process. An adapter for
 | `call` answers | `inner_s`, `token` | `status`, `seconds` (a list, one per repeat, or one number, their mean), `threads`, `handle` when `keep` is set |
 | `fetch` answers | the whole answer | a `digest` with the measure's `check` keys (`bench/measures.yaml`), the proof that equal work was done; without one the cell is flagged `work-unproven` and gets no ratio |
 
+From the beginning to the end:
+
+1. Copy `bench/example_candidate/` to a directory of yours, here `mytimed/`. Put `name = "mylib"` into its `candidate.toml` and into
+   the answer to `hello` in `candidate.py`; `read_graph` builds your library's graph, and the table `fn` in `main` holds the call for each
+   measure. Remove what your library does not have, there and from `entries` in the answer to `hello`. What `fetch` answers must be worked out from
+   your library's own result. `[work]` in `candidate.toml` says what work each call does; change it where yours does other work.
+2. Choose a tool that does the same work, because a ratio is taken only within one class of work. NetworkX, which `runner/requirements.txt`
+   installs, does the work of the example in `bfs`, `pagerank`, `triangles`, `betweenness`, `closeness` and `triad_census`. In `components` it
+   does not: it counts them, and the example labels every node. `bench/README.md` has the tools of each class.
+3. Run both on one graph, on one thread, then read the records:
+
 ```sh
-python3 bench/rounds.py --graphs kron10 --tools networkx --candidate DIR --out cells.jsonl
-python3 bench/verdict.py report cells.jsonl
+python3 bench/rounds.py --graphs kron10 --tools networkx --candidate mytimed --threads 1 --out cells.jsonl
+python3 bench/verdict.py report cells.jsonl --csv ratios.csv --page page.md
 ```
 
-A machine that is busy with something else is refused (exit code 3), not timed. A directory made for judging is not one for
+`--threads 1` holds every program to one processor; `--threads 0`, which is also what you get without the option, offers all of them, and there a ratio
+is given only between programs that used several. `--measures bfs,triangles` asks for some measures only. `--out` appends, so take a
+new file for a new run. The report has a line for each graph and measure of your library:
+
+```text
+JOB adhoc one: band 10%, A/A 1 pairs, 1 hold 1, 0 called; busy cells 1 of 5 measured; load before 0.04
+CANDIDATE mylib adhoc one kron10 bfs: median 2.4 ms (2.35 to 2.45, 7 rounds); memory 41 MB before the graph, at the
+    peak 4.2 MB more; ratio to networkx 1.6 [1.58, 1.62]: slower
+CANDIDATE mylib adhoc one kron10 components: no ratio: over-budget (60 s per call)
+CANDIDATE mylib adhoc one urand10 bfs: median 7 ms (6.86 to 7.14, 7 rounds); memory 41 MB before the graph, at the
+    peak 4.2 MB more; no ratio: busy-machine (0.57 cores of other work)
+```
+
+The times and sizes in this sample are made up: a test makes the records and holds the lines. In them stand the median of the timed calls with the
+fastest and the slowest, the memory of the process before it read the graph, what the peak of one call was above that, and the
+ratio of your median to that of the tool named, with an interval. Above one is slower. `slower` and `faster` are said only where the whole
+interval lies outside the band, which the `JOB` line gives; `bench/PROTOCOL.md` explains the words after `no ratio`. `ratios.csv` has the
+same as a table with a row for each program, `page.md` as a page.
+
+A machine that is busy with something else is refused (exit code 3), not timed. With `--allow-busy` it is timed all the same, and what was measured under
+load gets no ratio: enough to see that your program answers. A directory made for judging is not one for
 timing: its `cmd` holds `{python}` and `{dir}`, which only the judge fills in.
 
 ## 7. Answers that are objects
@@ -368,7 +403,7 @@ is read as an object and fails. The manifest says for each such measure what to 
 per line, or a list of numbers where a line holds several. Nodes and edges are counted from 0, an edge's position is its
 place in the graph file, and a set, a list or a walk whose length can vary is preceded by its length where several follow
 one another. Return `None` alone for "there is none" (a network that is not planar has no planar embedding): the runner
-searches for itself, and `None` is wrong where there is one.
+searches for itself, and `None` is wrong where it finds one; where its search stops at a limit the row is `undecided`.
 
 The forms that need a word more than the manifest's line, each with an answer that is right (a test runs them):
 
@@ -395,13 +430,13 @@ The forms that need a word more than the manifest's line, each with an answer th
 ## 8. Hold every release to it: the gate
 
 A run as in step 2 judges by the references of the checkout, says what it finds and lets you narrow it. `--gate` is the form for a
-release: the references come from one archive that is named by its sha256, nothing can be left out, and what your library is
-held to is read from a copy that the change under test cannot touch. It asks for four things more.
+release: the references come from one archive that is named by its sha256, no option can narrow the run, and what your library is
+held to is read from a copy that you keep apart from the change under test. It says nothing of the measures your `entries.toml` does not name. It asks for four things more.
 
 The library printed above does not pass as it is: its betweenness on undirected graphs differs from the definition, and declaring that would
 explain more than a tenth of its rows. Halve it first (`return total if g["directed"] else [x / 2 for x in total]`).
 
-1. A reference pack, and which one it is. Build it from the commit of this repository you mean to be held to (some minutes; the published
+1. A reference pack, and which one it is. Build it from the commit of this repository you mean to be held to (many minutes on one core; the published
    packs up to 2026.12.5 are in an older format, which this runner refuses). `TAG` is a version of your choice in the form `2026.12.7`.
 
    ```sh
@@ -498,6 +533,14 @@ For the undirected graph of the three nodes 0, 1, 2 and the one edge 0-1 without
 | `loaded_n`, `loaded_m` | 3, 1 |
 | `degree_digest` | `45adb8cb9992e0cbf88fa58318655bf3eff7d9c673c95a075084019c7bd36483` |
 | `edge_digest` | `ba5df2df50fe0da0c64812ef15bc68c04dc53d792e16495b34db8034a84d16af` |
+
+Two more on the same three nodes: a directed network with the edges 2->0 and 0->1, and an undirected one with 2-1 of weight 0.5 and 0-1 of weight 2:
+
+| | directed | weighted |
+|---|---|---|
+| `loaded_n`, `loaded_m` | 3, 2 | 3, 2 |
+| `degree_digest` | `6262c97b9d5012bb62acb236d2f7bc008e5a44085b357d45671b93dc7d573670` | `6262c97b9d5012bb62acb236d2f7bc008e5a44085b357d45671b93dc7d573670` |
+| `edge_digest` | `fa98c1cfe9c606f6072c6dc40f5f51227a4f4d549417665f8415eb70362581df` | `2ed57985c4a6d2c9c34dd3c8cd9f2763f1b4f1adf76ac828b7f64adf17ed8d2b` |
 
 A complete adapter, with Node.js 18 or later and nothing installed (a test runs these files):
 

@@ -3831,6 +3831,25 @@ scripts/key_teeth.py	text_of()	cf50adb388d9
 scripts/key_teeth.py	the lines outside every function	e3e8158c5b6c
 scripts/key_teeth.py	undeclared()	66606f415cdf
 scripts/key_teeth.py	with_readings()	a0ef313e9131
+scripts/keys.py	COLUMNS	73d25f4d7487
+scripts/keys.py	OUT	7cd9c33fcbef
+scripts/keys.py	ROOT	105d73ed2ade
+scripts/keys.py	SAMPLE	0a886c635032
+scripts/keys.py	answer()	4fad530947cc
+scripts/keys.py	entries()	ef4c5639e0e9
+scripts/keys.py	flat()	51c7f1e25ebe
+scripts/keys.py	form()	8b4521648e97
+scripts/keys.py	literal()	55baf72584ac
+scripts/keys.py	main()	87cf55b8eb18
+scripts/keys.py	number()	cde3d294250f
+scripts/keys.py	rows()	174c79309c6b
+scripts/keys.py	shown()	9984be960871
+scripts/keys.py	standing()	b6968df3242b
+scripts/keys.py	sys.path[:0]	246c75410e64
+scripts/keys.py	table()	0598326a25e1
+scripts/keys.py	text()	b311fd4e6533
+scripts/keys.py	the lines outside every function	d10a203784c1
+scripts/keys.py	widths()	006aeb9e2556
 scripts/labels.py	GOLDEN	4150570c5bec
 scripts/labels.py	ROOT	105d73ed2ade
 scripts/labels.py	SIZED	24bf1ca1f9b4

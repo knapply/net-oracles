@@ -41,6 +41,7 @@ test_input_records.py	3
 test_judging.py	8
 test_kernels.py	110
 test_key_teeth.py	0
+test_keys.py	30
 test_known_bugs.py	0
 test_labels.py	50
 test_laplacian.py	1

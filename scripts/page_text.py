@@ -13,9 +13,12 @@ import re
 import bib
 
 # Where a reference value comes from. The one sentence for it: every page that says it prints this.
-REFERENCE = ("The reference value is the value of the published definition, worked out by a direct evaluation that shares "
-             "no code with any tool, on every network where such an evaluation exists; on the others the values of tools "
-             "from other libraries stand in for it, which shows agreement and not correctness.")
+# scripts/tests/test_page_text.py holds what it says of the imports to the scripts.
+REFERENCE = ("The reference value is the value of the published definition, worked out by a direct evaluation written for this "
+             "survey, on every network where such an evaluation exists. These programs compute with NumPy and SciPy (linear algebra, "
+             "optimization, one search for shortest paths whose result is proved afterwards), which several of the tools use too. Of the "
+             "tools compared they import one, in one place: NetworkX, for the order in which its own random draw numbers the nodes. "
+             "On the other networks the values of tools from other libraries stand in for the evaluation, which shows agreement and not correctness.")
 
 AGREES_AFTER = "checked, agrees after a step"
 

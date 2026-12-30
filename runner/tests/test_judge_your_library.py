@@ -213,6 +213,9 @@ class OtherLanguage(unittest.TestCase):
         d = graphio.describe(3, [(0, 1)])
         self.assertIn(f"| `degree_digest` | `{d['degree_digest']}` |", text)
         self.assertIn(f"| `edge_digest` | `{d['edge_digest']}` |", text)
+        two = graphio.describe(3, [(2, 0), (0, 1)], True), graphio.describe(3, [(2, 1, 0.5), (0, 1, 2.0)], False, True)
+        for k in ("degree_digest", "edge_digest"):
+            self.assertIn(f"| `{k}` | `{two[0][k]}` | `{two[1][k]}` |", text)
         self.assertIn(f"An answer has {config.load()['limits']['wall_s']:g} seconds", text)
 
 
