@@ -19,7 +19,16 @@ What it lets pass: a search somewhat worse than the tool's own. It says that a c
 than the tool can, never that it found the best; where the best is known (the definition's side: every
 partition listed) that side decides, to 1e-9. A side without a line in the table keeps its one draw, and so
 does one whose committed draw is not among the draws of its line (`holds`): that line is of another call,
-another network or another release of the tool, and widens nothing."""
+another network or another release of the tool, and widens nothing.
+
+A search for the most (`compare: ge`: a quality no smaller than the tool's) reads the same lines the other way
+round: there the worst draw is the smallest, and the bound lies below it.
+
+Several programs can stand behind one bound. A line whose oracle is `definition` holds the draws of a program
+written from the entry's statement alone (harness/oracles/search_definition.py), and it joins the bound of
+every tool's row of that entry on that network: what a right program reaches is what any of them reaches, so
+the row accepts up to the loosest of the two bounds (`loosest`). The definition's own row is a proven optimum
+and takes no draws."""
 import math
 import os
 
@@ -52,11 +61,28 @@ def load(path=TABLE):
 
 
 def holds(rec, x):
-    """Whether the committed draw `x` of a search for the least is among the draws of `rec` (to 1e-9)."""
+    """Whether the committed draw `x` of a search is among the draws of `rec` (to 1e-9)."""
     slack = 1e-9 * max(1.0, abs(x))
-    return rec["best"] - slack <= x <= rec["worst"] + slack
+    return min(rec["best"], rec["worst"]) - slack <= x <= max(rec["best"], rec["worst"]) + slack
 
 
 def bound(rec):
     """The worst result accepted beside the draws of `rec`."""
     return 2 * rec["worst"] - rec["median"]
+
+
+PROGRAM = "definition"   # the oracle of a line drawn by the program written from the statement
+
+
+def lines_for(table, entry, oracle, network):
+    """The lines behind the bound of one row: the tool's own and, beside it, the definition program's. None without
+    the tool's own line, and for the definition's row, which is a proven bound."""
+    own = table.get((entry, oracle, network))
+    if own is None or oracle == PROGRAM:
+        return None
+    return [own] + [r for r in (table.get((entry, PROGRAM, network)),) if r is not None]
+
+
+def loosest(mode, recs):
+    """The bound of a `le` (the largest accepted) or `ge` (the smallest accepted) row over its lines."""
+    return (max if mode == "le" else min)(bound(r) for r in recs)

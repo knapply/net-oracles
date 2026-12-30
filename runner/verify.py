@@ -723,7 +723,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "why": undefined_why(os_, gid, key, oracle) if decl == "undefined" else None,
                                "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
-                               "spread": load_spread().get((key, oracle, gid)) if special == "le" else None,
+                               "spread": spreadmod.lines_for(load_spread(), key, oracle, gid) if special in ("ge", "le") else None,
                                "most": None if "most" not in spec else named_output(
                                    refs_dir, spec["most"], key, gid, manifest_entries, golden_cache, mode),
                                **held_forms(spec, os_, key, gid, declared_on(declared, (gid, key, oracle), g), decl, waiver, special,
@@ -1933,17 +1933,21 @@ def partial_outcome(ours, ref, tol):
 
 
 def raw_outcome(special, ours, ref, tol, other=None, spread=None):
-    """The comparison of the two vectors by the row's rule, before any declaration. `spread`: the draws of the
-    tool's own search on this network; the candidate is held to what they reach, not to the one draw committed."""
+    """The comparison of the two vectors by the row's rule, before any declaration. `spread`: the lines of draws behind
+    the row's bound (spread.lines_for: the tool's own search on this network, and a program written from the statement);
+    the candidate is held to what they reach, not to the one draw committed."""
     if special == "partial":
         return partial_outcome(ours, ref, tol)
     if special in ("ge", "le"):
         out = ordered_outcome(special, ours, ref, tol, other)
-        if special == "le" and spread and out[0] == Outcome.mismatch_value and len(ref) == 1 and spreadmod.holds(spread, ref[0]):
-            most = spreadmod.bound(spread)
-            again = ordered_outcome(special, ours, [max(ref[0], most)], tol, other)
+        if (spread and out[0] == Outcome.mismatch_value and len(ref) == 1 and spreadmod.holds(spread[0], ref[0])
+                and ordered_outcome(special, ours, ref, tol)[0] == Outcome.mismatch_value):
+            # worse than the committed draw: held to what the draws reach instead (the open side lies behind the reference)
+            most = spreadmod.loosest(special, spread)
+            again = ordered_outcome(special, ours, [max(ref[0], most) if special == "le" else min(ref[0], most)], tol)
+            who = "the tool's own search" + (" and of a program written from the statement" if len(spread) > 1 else "")
             return again if again[0] == Outcome.match else (
-                out[0], f"{again[1]}, the bound of {spread['draws']} draws of the tool's own search (runner/spread.py)")
+                out[0], f"{again[1]}, the bound of {spread[0]['draws']} draws of {who} (runner/spread.py)")
         return out
     return judgemod.compare(ours, ref, [], dict(judgemod.DEFAULT_TOL, **tol))
 

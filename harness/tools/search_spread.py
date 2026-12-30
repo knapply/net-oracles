@@ -5,15 +5,28 @@ that compare a candidate with the best result of another tool's search (runner/s
     python3 harness/tools/search_spread.py draw TOOL [--part I/K] [--only ENTRY/NETWORK] > draws.tsv
     python3 harness/tools/search_spread.py table draws.tsv [...] > runner/catalog/search_spread.tsv
 
-`draw` runs in the environment of TOOL (infomap, graphtool or gephi) and prints `entry, oracle, network,
-draw, value`, one line each. One draw is the whole of the entry's own call, its restarts included, and no
-two draws share a seed:
+    python3 harness/tools/search_spread.py samples > draws.tsv
+    python3 harness/tools/search_spread.py check
+
+`draw` runs in the environment of TOOL (infomap, graphtool, gephi, pyigraph; `definition` needs none) and prints
+`entry, oracle, network, draw, value`, one line each. One draw is the whole of the entry's own call, its restarts
+included, and no two draws share a seed:
 
 - infomap: the entry's Infomap(num_trials = 10, seed = s) runs the trials of the seeds s to s + 9 (the
   best of the ten single trials, on 400 of 400 seeds on each of four networks), so draw d has the seed
   1 + 10 d. The seeds 1 to 200 in a row would be some 20 independent draws and not 200;
 - graphtool: the entry is the least of 10 runs, seeded 1000 to 1009; draw d has the seeds 1000 + 10 d on;
-- gephi: the entry is the mean of 20 runs and has no seed; draw d is the runs 20 d to 20 d + 19 of one JVM.
+- gephi: the entry is the mean of 20 runs and has no seed; draw d is the runs 20 d to 20 d + 19 of one JVM;
+- pyigraph: the spinglass entries return the energy of one run; draw d is community_spinglass after
+  random.seed(d), the energy computed as communities_pyigraph_oracle.py computes it;
+- definition: the program written from the entry's statement alone (harness/oracles/search_definition.py),
+  draw d with random.Random(d): Leiden's quality of one run, the energy of one annealing. Its lines join the
+  bound of every tool's row of the entry (runner/spread.py).
+
+`samples` needs no tool: the Leiden entries return the quality of one run, and the committed seed samples of
+leiden_seeds, leiden_seeds_weighted and leiden_seeds_cpm are 200 such runs of the same call for each of
+python-igraph, leidenalg and NetworKit (their first 200 lines, the seeds 0 to 199). `check` makes these lines
+again and fails where the table holds another.
 
 Draw 0 is thus the entry's own value. `--part I/K` takes the draws whose number is I modulo K, so that a
 slow tool can be drawn on several machines (not for gephi, whose runs hang on those before). A network
@@ -31,12 +44,18 @@ HARNESS = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(HARNESS), str(HARNESS / "oracles")]
 
 DRAWS = 200
+LEIDEN = {"leiden_modularity": "leiden_seeds", "leiden_modularity_weighted": "leiden_seeds_weighted",
+          "leiden_cpm": "leiden_seeds_cpm"}          # the entry of one run's quality: the seed sample of the same call
+SPINGLASS = ("spinglass_energy", "spinglass_energy_simple")
 ENTRIES = {
     "infomap": ("infomap_native", "infomap_native_weighted", "infomap_partition", "infomap_partition_weighted"),
     "graphtool": ("sbm_fit_vs_graphtool", "sbm_fit_dc_vs_graphtool"),
     "gephi": ("louvain_quality",),
+    "pyigraph": SPINGLASS,
+    "definition": tuple(LEIDEN) + SPINGLASS,
 }
-MOST_IS_BEST = {"louvain_quality"}          # a modularity; the others are lengths
+SAMPLED = ("pyigraph", "leidenalg", "networkit")
+MOST_IS_BEST = {"louvain_quality", *LEIDEN}          # a modularity or a quality; the others are lengths and energies
 GEPHI_SECONDS = 30          # without an answer of one run, as Oracle.java waits: the run does not return (F016)
 HEAD = ["entry", "oracle", "network", "draws", "best", "median", "worst"]
 
@@ -92,7 +111,90 @@ def gephi_draws(entry, spec, fx, wanted):
             yield i, sum(runs[20 * i:20 * i + 20]) / 20
 
 
-DRAWN = {"infomap": infomap_draws, "graphtool": graphtool_draws, "gephi": gephi_draws}
+def pyigraph_draws(entry, spec, fx, wanted):
+    import random
+    from collections import Counter
+
+    import igraph as ig
+    e = spec["params"]
+    g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False).simplify()
+    if fx.n < 2 or not g.is_connected():
+        return
+    m, gamma = g.ecount(), float(e.get("gamma", 1.0))
+    p, sq = 2.0 * m / (fx.n * (fx.n - 1)), sum(k * k for k in g.degree())
+    for d in wanted:
+        random.seed(d)
+        if e.get("null_model") == "simple":
+            memb = g.community_spinglass(update_rule="simple", gamma=gamma).membership
+            inside = sum(1 for a, b in g.get_edgelist() if memb[a] == memb[b])
+            yield d, -(inside - gamma * p * sum(c * (c - 1) / 2 for c in Counter(memb).values()))
+        else:
+            memb = g.community_spinglass(gamma=gamma).membership
+            yield d, -(m * g.modularity(memb) + sq / (4.0 * m))
+
+
+def definition_draws(entry, spec, fx, wanted):
+    import random
+    from fractions import Fraction
+
+    import search_definition as sd
+    e = spec["params"]
+    if e["fn"] == "spinglass":
+        kind = "simple" if e.get("null_model") == "simple" else "degrees"
+        ties = [(a, b, 1) for a, b in zip(fx.src, fx.tgt)]
+        nb = sd.neighbours(fx.n, ties)
+        pull, den = sd.null_model(nb, kind)
+        if fx.n < 2 or den == 0:
+            return
+        for d in wanted:
+            yield d, float(sd.energy(nb, pull, den, sd.anneal(fx.n, ties, kind, random.Random(d))))
+        return
+    weights = sd.whole([repr(w) for w in fx.weights])[0] if e.get("weighted") else [1] * len(fx.src)
+    if not weights or min(weights) < 0:
+        return
+    ties, kind = list(zip(fx.src, fx.tgt, weights)), e["objective"]
+    res = Fraction(str(e.get("resolution", 1)))
+    for d in wanted:
+        yield d, float(sd.quality(fx.n, ties, kind, sd.leiden(fx.n, ties, kind, random.Random(d), res), res))
+
+
+DRAWN = {"infomap": infomap_draws, "graphtool": graphtool_draws, "gephi": gephi_draws, "pyigraph": pyigraph_draws,
+         "definition": definition_draws}
+
+
+def has_side(entry, name):
+    """Whether a tool's side of the entry holds a value on the network: the definition program is drawn beside those."""
+    import common
+    return any((common.GOLDEN / t / name / f"{entry}.csv").is_file() for t in SAMPLED)
+
+
+def samples():
+    """The lines of `draw` for the Leiden entries, read from the committed seed samples of the same calls."""
+    import common
+    for entry, sample in LEIDEN.items():
+        for tool in SAMPLED:
+            for name in common.fixture_names():
+                f, own = common.GOLDEN / tool / name / f"{sample}.csv", common.GOLDEN / tool / name / f"{entry}.csv"
+                if f.is_file() and own.is_file():
+                    rows = f.read_text().splitlines()[1:1 + DRAWS]
+                    for d, row in enumerate(rows):
+                        yield "\t".join((entry, tool, name, str(d), repr(float(row.split()[0]))))
+
+
+def check():
+    """The lines of the table that `samples` gives, made again: 0, or 1 with the lines that differ."""
+    made = {tuple(r[:3]): r for r in table(samples())}
+    held = {}
+    for line in (HARNESS.parent / "runner" / "catalog" / "search_spread.tsv").read_text().splitlines():
+        c = line.split("\t")
+        if len(c) == len(HEAD) and c[0] in LEIDEN and c[1] in SAMPLED:
+            held[tuple(c[:3])] = c
+    bad = sorted(k for k in set(made) | set(held) if made.get(k) != held.get(k))
+    for k in bad:
+        print(" ".join(k) + ": the table has " + ("no line" if k not in held else " ".join(held[k][3:]))
+              + ", the committed sample gives " + ("none" if k not in made else " ".join(made[k][3:])))
+    print(f"{len(made)} lines of the Leiden entries made again from the committed seed samples, {len(bad)} differ")
+    return 1 if bad else 0
 
 
 def draw(tool, part, only):
@@ -104,8 +206,8 @@ def draw(tool, part, only):
     for name in common.fixture_names():
         fx = common.load_fixture(name)
         for entry in ENTRIES[tool]:
-            if only and only != f"{entry}/{name}" or not (common.GOLDEN / tool / name / f"{entry}.csv").is_file() \
-                    or not common.applies(manifest[entry], fx):
+            if only and only != f"{entry}/{name}" or not common.applies(manifest[entry], fx) or not (
+                    has_side(entry, name) if tool == "definition" else (common.GOLDEN / tool / name / f"{entry}.csv").is_file()):
                 continue
             wanted = range(i, DRAWS, k)
             got = 0
@@ -143,7 +245,13 @@ def main():
     d.add_argument("--part", default="0/1")
     d.add_argument("--only", default="")
     sub.add_parser("table").add_argument("files", nargs="+", type=Path)
+    sub.add_parser("samples")
+    sub.add_parser("check")
     a = ap.parse_args()
+    if a.cmd == "samples":
+        return print("\n".join(samples()))
+    if a.cmd == "check":
+        return sys.exit(check())
     if a.cmd == "draw":
         i, k = map(int, a.part.split("/"))
         return draw(a.tool, (i, k), a.only)
