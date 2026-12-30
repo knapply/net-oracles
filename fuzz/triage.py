@@ -125,10 +125,14 @@ alone where it answered, else every side that is not of the library of x or y (S
                                           else only where its `alone` names y, the sides it was triaged against with
                                           nobody else to ask
 
-Two sides whose difference a key names none of (`tool = "*"`) and whose `against` lists them both count as agreeing
+Two sides whose difference a key names none of (`tool = "*"`, its cause no rule of rows) and whose `against` lists them both count as agreeing
 here: where the laws of two libraries' seed samples differ though each answer of both is a correct one, both bear out
 that a third library's sample is short of them. A side that agrees with one of the pair outright and differs from the
 other counts for the first alone, whatever a key says of that difference.
+
+A key whose cause holds a side by the rows of its sample alone (fuzz/causes.py ROWS: a row is one that a stable division has, which
+says little of the division returned) stands only where a third side bears it out: for `tool = "*"` a library of neither side's that
+agrees outright with each of the two. Where nobody does, the pair is neither known nor unknown: it is `other_unjudged`, an open pair.
 
 Two tools that are each off the definition by a key of their own, with a cause that computes the value, are known by the
 two keys together (each_known): each value is judged against the definition, so nothing but the two reasons is left.
@@ -1264,8 +1268,18 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                         status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
                         for k in (k for k in beside_others(detail, outcomes) if status == "unknown" and not torn(outcomes, *k)):
                             status, recs = resolve(known, entry, *k, outcomes, st, tags, size(*k), size)
+                            if status == "in part":     # said of the other pair alone
+                                status = "unknown"
                             if status != "unknown":
                                 break
+                        if status == "in part":
+                            # no difference that is explained and none that is not: the rows say too little of the divisions
+                            left = [by_rows_alone(r, a, b, outcomes, [o for o, s in st.items() if isinstance(s, list)]) for r in recs]
+                            row["open"] = [("unjudged", min(left, key=len))]
+                            out.counts[oc] -= 1
+                            oc = row["outcome"] = pmod.OTHER_UNJUDGED
+                            out.counts[oc] += 1
+                            status, recs, detail = "-", [], f"{UNJUDGED}{' and '.join(min(left, key=len))}; {ROWS_ALONE}; {detail}"[:400]
                         if status == "unknown":
                             lost = unread(known, entry, (a, b), named_fn(vdir, g, entry, st, files=files))
                             if lost:
@@ -1604,9 +1618,11 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
     pair's (rel, abs) tolerance; `equals`: equals_fn, without which no key with a `same_as` fits. `memo`: a dict
     kept for the entry on this graph, in which a cause already judged on the same two lists is looked up, and `bounds` one
     kept for the graph, for the `derived` sizes. `leaves`: the conditioned bound of each element for the pair, where the
-    entry has one: a `derived` size is what the blamed tool's defect adds to it."""
+    entry has one: a `derived` size is what the blamed tool's defect adds to it. `fits.held(key)`, after fits(key): the causes
+    that hold, without a rule other_is_* that a documented reading of the other side stood in for: that side has no right answer."""
     memo, bounds = {} if memo is None else memo, {} if bounds is None else bounds
     sizes: dict[tuple[float, bool], dict] = {}
+    read: dict[int, list] = {}      # by key: its causes other_is_* that did not hold, the other side having its own documented reading
 
     def bound(name: str) -> float:
         if graph and ("derived", name) not in bounds:
@@ -1650,7 +1666,12 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
 
         def reading_of_its_own():       # the other side is a tool with the same defect, and gives what its own key says
             return equals is not None and any(equals(x, o) for x in r.get("others", {}).get(names[1 - i], ()))
-        return all(held_by(c) or c.startswith("other_is_") and reading_of_its_own() for c in cause_names(r))
+        for c in cause_names(r):
+            if not held_by(c):
+                if not (c.startswith("other_is_") and reading_of_its_own()):
+                    return False
+                read.setdefault(id(r), []).append(c)
+        return True
 
     def near_reading(r: dict) -> bool:
         want = equals.named(r["reading"]) if equals is not None else None
@@ -1699,18 +1720,36 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         unit = top if w.get("weighted") else 1.0
         flat = sum(float(w.get(k, 0)) * n ** p for p, k in enumerate(("abs", "nodes", "pairs", "cubes")))
         return d["excess"] <= (tol[1] if bare else flat * unit + float(w.get("peak", 0)) * peak)
-    return lambda r: fits(r) and reasons(r)
+
+    def both(r: dict) -> bool:
+        read.pop(id(r), None)
+        return fits(r) and reasons(r)
+    both.held = lambda r: [c for c in cause_names(r) if c not in read.get(id(r), ())]
+    return both
 
 
 def one_library(a: str, b: str) -> bool:
     return any({a, b} <= lib for lib in SAME_LIBRARY)
 
 
-def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambda x, y: False) -> str:
+def by_rows_alone(r: dict, a: str, b: str, outcomes: dict, witnesses: list[str]) -> list[str]:
+    """The sides of the pair that a key with a rule of rows (causes.ROWS) leaves unjudged: of a key of one tool the other side; of a
+    key of any side each whose value no library agrees with outright that is not of either side's. NetworkX's one iteration bears out
+    no sample of stable divisions, and its own needs nobody where the rule makes it seed by seed."""
+    if r["tool"] != ANY:
+        return [b if r["tool"] == a else a]
+    asked = [w for w in witnesses if w not in (a, b, cmod.ONE_ITERATION) and not one_library(w, a) and not one_library(w, b)]
+    made = {cmod.ONE_ITERATION} if "one_iteration_among_stable" in cause_names(r) else set()
+    return [s for s in (a, b) if s not in made
+            and not any(outcomes.get(tuple(sorted((w, s))), ("",))[0] in (*pmod.SAME, "subspace") for w in asked)]
+
+
+def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambda x, y: False, held=None) -> str:
     """Whether a third side bears out that the key's tool is at fault on this pair and not `other`:
     `borne out`, `contradicted` or `open` (the module docstring). `alike(x, y)`: whether a key that names no
-    side, but these two, explains their difference."""
-    t = r["tool"]
+    side, but these two, explains their difference. `held`: the causes that hold there (within_fn), all where not said.
+    A key of any side with a rule of rows is not for this function (by_rows_alone)."""
+    t, held = r["tool"], cause_names(r) if held is None else held
     if t == ANY or other == DEFINITION:
         return "borne out"
     if DEFINITION in witnesses and t != DEFINITION:
@@ -1734,18 +1773,19 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambd
     votes = {vote(w) for w in asked}
     if (True, False) in votes:
         # a tool with the fault of t is no witness against a right answer, which a cause of the key found in `other`
-        return "borne out" if asked != [DEFINITION] and cmod.computes_other(cause_names(r)) else "contradicted"
+        return "borne out" if asked != [DEFINITION] and cmod.computes_other(held) else "contradicted"
     if (False, True) in votes or (asked == [DEFINITION] and t != DEFINITION and (True, True) not in votes):
         return "borne out"
-    return "borne out" if other in r.get("alone", ()) or cmod.computes_other(cause_names(r)) else "open"
+    return "borne out" if other in r.get("alone", ()) or cmod.computes_other(held) else "open"
 
 
 def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None, fits_of=None) -> tuple[str, list[dict]]:
     """(status, the known keys that explain the pair) for a disagreement. `fits(key)` says
-    whether the pair's values lie within the key's `within`; `fits_of(x, y)` is that function for another pair."""
+    whether the pair's values lie within the key's `within`; `fits_of(x, y)` is that function for another pair.
+    `in part`, where the keys that fit hold a side by the rows of its sample alone and no third side bears it out."""
     def alike(x, y):
         return fits_of is not None and any(
-            {x, y} <= set(r.get("against", ())) and not ("when" in r and not set(r["when"]) & set(tags)) and fits_of(x, y)(r)
+            {x, y} <= set(r.get("against", ())) and not cmod.held_by_rows(cause_names(r)) and not ("when" in r and not set(r["when"]) & set(tags)) and fits_of(x, y)(r)
             for r in known.get((entry, ANY), []))
     recs = []
     for side, other in ((a, b), (b, a), (ANY, None)):
@@ -1760,14 +1800,22 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None, fits_
             if against is None or ({a, b} <= set(against) if side == ANY else other in against):
                 recs.append(r)
     witnesses = [o for o, s in st.items() if isinstance(s, list)]
-    said = [(r, blame(r, b if r["tool"] == a else a, outcomes, witnesses, alike)) for r in recs]
+
+    def stands(r):
+        if r["tool"] == ANY and cmod.held_by_rows(cause_names(r)):
+            return "open" if by_rows_alone(r, a, b, outcomes, witnesses) else "borne out"
+        return blame(r, b if r["tool"] == a else a, outcomes, witnesses, alike, fits.held(r) if hasattr(fits, "held") else None)
+    said = [(r, stands(r)) for r in recs]
     standing = [r for r, how in said if how == "borne out"]
     if standing:
         return "known", standing
     if said and all(how == "contradicted" for _r, how in said):
         return "changed", recs
     both = each_known(known, entry, a, b, outcomes, st, tags, fits_of)
-    return ("known", both) if both else ("unknown", [])
+    if both:
+        return "known", both
+    rows = [r for r, how in said if how == "open" and cmod.held_by_rows(cause_names(r))]
+    return ("in part", rows) if rows else ("unknown", [])
 
 
 def not_judgeable(known: dict, entry: str, pair, st: dict, n: int, graph, tol) -> dict | None:
@@ -2068,6 +2116,7 @@ def summary(res: dict) -> str:
 OPEN_COLS = ("entry", "side", "against", "kind", "min_n", "reason")
 OPEN_KINDS = ("words", "untested", "unjudged")
 UNJUDGED = "nothing here judges the value of "
+ROWS_ALONE = "each row of its sample is one that a stable division has, and no third library has the same law"
 NO_BOUND = "the condition number of the network leaves it no bound"
 
 

@@ -40,6 +40,11 @@ CAUSES: dict = {}
 BOTH: set[str] = set()
 DEFINED: set[str] = set()
 PART: set[str] = set()
+# Of these, the rules that hold a sample of the Leiden method by its rows alone, (quality, number of groups): such a row is one that a
+# stable division has, and the library may have returned another division with it (fuzz/leiden_runs.py unseen, with the rates measured).
+# fuzz/triage.py asks a third side beside them, for a key of any side too, and leaves the pair open where there is none.
+ROWS: set[str] = set()
+ONE_ITERATION = "networkx"          # it ends after one iteration, and is no witness that another library's divisions are stable
 
 
 def cause(fn):
@@ -68,6 +73,17 @@ def in_part(fn):
     bear it out, and one that agrees with the blamed tool contradicts it (fuzz/triage.py blame)."""
     PART.add(fn.__name__)
     return cause(fn)
+
+
+def by_rows(fn):
+    """As `in_part`, of rows (ROWS)."""
+    ROWS.add(fn.__name__)
+    return in_part(fn)
+
+
+def held_by_rows(names) -> bool:
+    """Whether a key's causes hold a side by the rows of its sample and by nothing more."""
+    return any(c in ROWS for c in names) and not computes_other(names)
 
 
 def computes_other(names) -> bool:
@@ -5598,7 +5614,7 @@ def cut_tie_lost_multi(c) -> bool:
 
 
 def _plain_edges(c):
-    """The edges in their order, each of weight 1, None where the network is no plain one with an edge: loops, parallel
+    """The edges in their order (NetworkX's runs hang on it), each of weight 1, None where the network is no plain one with an edge: loops, parallel
     edges, or arcs."""
     if c.directed or not c.edges or len(_simple(c)) != len(c.edges):
         return None
@@ -5630,12 +5646,12 @@ def one_iteration_of_leiden(c) -> bool:
     return all(_cpm_of_connected(c, *r) for r in set(c.o)) and _of_one_iteration(c, c.t)
 
 
-@defined
+@by_rows
 def one_iteration_beside_stable(c) -> bool:
     """Seed samples of (CPM quality at 0.1, number of groups). The tool's row for every seed is the one of a single iteration of
     the Leiden method as NetworkX makes it (_of_one_iteration), and one of them at least is of a division that a further iteration
-    changes. Every row of the other side is that of a division with each guarantee of a stable one (_come_upon),
-    all that the method promises, whichever mean is the higher one: it may stop more often at the lower of two stable divisions."""
+    changes. Every row of the other side is one that a division with each guarantee of a stable one has (_come_upon),
+    whichever mean is the higher one: it may stop more often at the lower of two stable divisions."""
     from fuzz import leiden_runs
     e, cpm = _plain_edges(c), ("cpm", 0.1)
     if e is None or not _samples(c) or not all(_cpm_of_connected(c, *r) for r in {*c.o, *c.t}):
@@ -5645,7 +5661,8 @@ def one_iteration_beside_stable(c) -> bool:
 
 def _stable_rows(c, objective) -> bool:
     """Every (quality, number of groups) of either side is that of a division that has each guarantee of a stable iteration of the
-    Leiden method (_come_upon). Of a method without them hardly a row is. Each side is asked about by itself, so whether a library's
+    Leiden method (_come_upon). Of a method without them two rows in five are too, and one sample in five
+    whole, on networks of 30 to 62 nodes (unseen), so this says little of the divisions behind the rows. Each side is asked about by itself, so whether a library's
     sample is one of stable divisions hangs on the network and that sample, and not on the library beside it."""
     e = _plain_edges(c)
     if e is None or not _samples(c):
@@ -5673,25 +5690,25 @@ def _come_upon(c, e, objective, side) -> bool:
     return not leiden_runs.unseen(c.n, e, objective, rows)
 
 
-@defined
+@by_rows
 def one_iteration_short_of_stable(c) -> bool:
-    """As one_iteration_of_leiden, and the other side is held by itself: each of its rows is that of a division with every guarantee
-    of a stable iteration (_stable_rows). For a network on which a third library's sample happens to look like NetworkX's."""
+    """As one_iteration_of_leiden, and the other side is held by itself: each of its rows is one that a division with every guarantee
+    of a stable iteration has (_come_upon). For a network on which a third library's sample happens to look like NetworkX's."""
     return one_iteration_of_leiden(c) and _come_upon(c, _plain_edges(c), ("cpm", 0.1), c.o)
 
 
-@cause
+@by_rows
 def stable_divisions(c) -> bool:
-    """Two samples of (modularity, number of groups), each row that of a stable division (_stable_rows): the two sides
-    differ only in how often they stop at which."""
+    """Two samples of (modularity, number of groups), each row one that a stable division has (_stable_rows): as far as the rows
+    tell, the two sides differ only in how often they stop at which."""
     return _stable_rows(c, ("modularity", 1.0))
 
 
-@cause
+@by_rows
 def one_iteration_of_leiden_modularity(c) -> bool:
     """As one_iteration_of_leiden, of (modularity, number of groups), the weights not read: the tool's row for every seed is
-    that of one iteration as NetworkX makes it. The other side, whose mean is the higher one, stopped at divisions with every
-    guarantee of a stable iteration (_stable_rows); on more than 400 nodes, where these are too many to come upon, every one of its
+    that of one iteration as NetworkX makes it. The other side, whose mean is the higher one, has rows that divisions with every
+    guarantee of a stable iteration have (_come_upon); on more than 400 nodes, where these are too many to come upon, every one of its
     rows is above the tool's row for the same rank and within what that many connected groups can have: with c components k groups cut
     k - c edges at least, and the squares of their degrees are least where these are equal, so q <= 1 - (k - c) / m - 1 / k. The rule
     says no more of that side: a third one has to bear it out."""
@@ -5711,28 +5728,28 @@ def one_iteration_of_leiden_modularity(c) -> bool:
     return _come_upon(c, e, objective, c.o)
 
 
-@cause
+@by_rows
 def stable_divisions_cpm(c) -> bool:
     """As stable_divisions, of (CPM quality at 0.1, number of groups)."""
     return _stable_rows(c, ("cpm", 0.1))
 
 
-@cause
+@by_rows
 def one_iteration_among_stable(c) -> bool:
     """One side's row for every seed is that of a single iteration as NetworkX makes it (_of_one_iteration), and here that
-    iteration returns rows of stable divisions only: every row of both samples is that of a division with each guarantee
-    (_stable_rows). The two sides differ in no more than how often each stops at which, whichever mean is the higher one,
-    so no third sample can say which of them is wrong."""
+    iteration returns rows of stable divisions only: every row of both samples is one that a division with each guarantee has
+    (_stable_rows). As far as the rows tell, the two sides differ in no more than how often each stops at which, whichever mean is
+    the higher one. The sample of one iteration is known seed by seed, the other by its rows alone: that one needs a third side."""
     return c.t != c.o and _stable_rows(c, ("cpm", 0.1)) and any(_of_one_iteration(c, s) for s in (c.t, c.o))
 
 
-@in_part
+@by_rows
 def means_of_stable_divisions_cpm(c) -> bool:
     """The mean CPM quality at 0.1 of 20 seeds, of two libraries that both iterate the Leiden method until nothing changes. Each stops
     at stable divisions, at each at a rate of its own, and here these differ in quality by more than the two means do: both means
     lie between the lowest and the highest that a search of our own finds (fuzz/leiden_runs.py stable_span), and each is one of 20
     divisions, a whole number of 1 / 400 m. Not checked: how often a library stops at which, so a
-    mean that is wrong and still between the two passes. The divisions themselves are judged seed by seed in leiden_seeds_cpm."""
+    mean that is wrong and still between the two passes. The rows of the seeds are asked about one by one in leiden_seeds_cpm."""
     from fuzz import leiden_runs
     e, v = _plain_edges(c), [*c.flat(c.t), *c.flat(c.o)]
     if e is None or not e or len(c.t) != 1 or len(c.o) != 1 or not all(map(math.isfinite, v)) or any(w != 1 for *_e, w in e):
