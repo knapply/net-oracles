@@ -1013,8 +1013,10 @@ def build(d):
     cards_html = '<nav class="cards" aria-label="Sections">' + "".join('<a class="card" href="%s"><strong>%s</strong><span>%s</span></a>' % c for c in cards) + "</nav>"
     cov = page_text.coverage(meas, concepts, d["definitions"], d["capabilities"])
     share = lambda k: "%d (%d%%)" % (cov[k], round(100 * cov[k] / cov["measures"]))
+    asked = len({r["measure"] for r in d["entries"]})
     cov_rows = [["Measures listed", str(cov["measures"]), "One for each function of a tool or published quantity, in %d concepts." % len(concepts)],
                 ["With a definition written out", share("defined"), "The formula or rule stands on its page. The others are known by a name only."],
+                ["Asked by the harness", "%d (%d%%)" % (asked, round(100 * asked / len(meas))), "`harness/manifest/` has at least one entry for it, a measure with its parameters. It has %d entries, because one measure can have several." % len(d["corroboration"])],
                 ["With a tool run and checked", share("checked"), "At least one tool's values were compared and judged (%d of the %d tool-by-measure entries)." % (n_checked, len(d["capabilities"]))],
                 ["Run, but not judged", share("not_judged"), "A tool was run, and nothing settles whether its value is right."],
                 ["Listed only", share("listed"), "Taken from the documentation of tools; nothing was run."],
@@ -1022,7 +1024,7 @@ def build(d):
     if cov["unknown"]: cov_rows.append(["Of unknown meaning", share("unknown"), "Names that a tool lists without saying what they compute, or that are no measure."])
     body = f"""{hero}
 
-A neutral survey of network-analysis software: which tool implements which measure, where their answers differ and why, and which bugs were found. It is unfinished: most measures are listed and not yet checked, and [the table below](#coverage) says how many. Every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
+A survey of network-analysis software: which tool implements which measure, where their answers differ and why, and which bugs were found. It is unfinished: most measures are listed and not yet checked, and [the table below](#coverage) says how many. Every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
 
 **{len(tools) - 1} tools** ({ncheck_t} run, {ncomp_t} of them with at least one entry compared), **{len(meas)} measures** grouped into {len(concepts)} concepts in {len(families)} families, **{len(d['capabilities'])} tool-by-measure entries** ({n_checked} checked by running the tool), **{len(d['findings'])} findings** about the behaviour of the surveyed tools.
 
@@ -1052,7 +1054,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
 
     # data page
     listed = [
-        ("tools.json", "Tools: id, name, language, version tested, license, homepage, citation key, role, how it was run."),
+        ("tools.json", "Tools: id, name, language, version tested, license, homepage, citation key, role, how it was run. One record more than there are tools: `definition` (role `reference`) is our own evaluation of the definitions."),
         ("measures.json", "Measures: id, name, original family, concept, variant label, definition, citation keys."),
         ("concepts.json", "Concepts: id, name, family, subfamily, definition, citation keys. A concept groups measures that are the same quantity, alternative algorithms, options or one tool's function for it."),
         ("aliases.csv", "Old measure id to concept page and anchor (generated). Join key: `measure`."),
@@ -1294,6 +1296,9 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     sized = [t["pairs"] for t in load_json("agreement/sized-summary.json")["tiers"].values()]
     unasked = sum(p.get("not_judged", 0) for p in sized)
     mtxt = mtxt.replace("{{SIZED_NOT_JUDGED}}", f"Of the {unasked + sum(p.get('documented', 0) for p in sized):,} pairs that differ on these networks beside a declaration, {unasked:,}")
+    sides = [t["sides"] for t in load_json("agreement/sized-summary.json")["tiers"].values()]
+    mtxt = mtxt.replace("{{SIZED_ALONE}}", "%s of the %s values" % tuple(format(sum(sum(s.get(k, 0) for k in ks) for s in sides), ",") for ks in (("alone",), ("alone", "compared"))))
+    mtxt = mtxt.replace("{{MEASURES}}", "%d, and %d of them have an entry" % (len(meas), len({r["measure"] for r in d["entries"]}))).replace("{{ENTRIES}}", str(len(d["corroboration"])))
     mtxt = mtxt.replace("{{EXCUSES}}", excuses_table()).replace("{{WORDS}}", words_table()).replace("{{WINDOWS}}", windows_table())
     mtxt += ("\n## Values without a measure {#without-a-measure}\n\nEvery value computed here is on the page of its measure. These belong to none: the list of measures lacks "
              "the one they are evidence for, or they are a bound, a helper, a check of a file format or a record without a value.\n\n"
@@ -1401,7 +1406,7 @@ OTHER_FILES = [
     ("citations.tsv", "what was opened of each work that a source file names by author and year. Columns: file, citation, opened (paper, abstract, record, second or none), where, holds (what of the file's words stands there)."),
     ("citations_unread.tsv", "the works named before citations.tsv was kept, whose reading nobody recorded, with the files that name them; its number may only fall (scripts/citations.py)."),
     ("file_facts.toml", "sentences of the manifest and of the data that state a fact about our own reference outputs, each with the test that holds it to them (scripts/file_facts.py)."),
-    ("prose_numbers.toml", "where every number of README.md, bench/README.md and runner/JUDGE_YOUR_LIBRARY.md comes from (scripts/prose_numbers.py)."),
+    ("prose_numbers.toml", "where every number of README.md, bench/README.md, runner/JUDGE_YOUR_LIBRARY.md and data/method.md comes from (scripts/prose_numbers.py)."),
     ("imported.json", "the hash of the checked rows of capabilities.csv, so that a row edited by hand is refused (schema data/schema/imported.schema.json)."),
     ("method.md", "the hand-written part of method.md: how entries are compared and labelled."),
 ]
@@ -1435,9 +1440,9 @@ def llms(d, families):
     n_checked = sum(1 for r in d["capabilities"] if r["state"].startswith("checked"))
     return f"""# net-oracles
 
-A neutral survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), defects, conventions and limitations found in them, how tools were benchmarked, and the papers the measures come from.
+A survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), defects, conventions and limitations found in them, how tools were benchmarked, and the papers the measures come from.
 
-Counts: {len(d['tools'])} tool records, {len(d['measures'])} measures grouped into {len(d['concepts'])} concepts in {len(families)} families, {len(d['capabilities'])} measure-by-tool entries ({n_checked} checked by running the tool), {len(d['conventions'])} convention records, {len(d['findings'])} findings, {len(d['hosted'])} benchmark rows.
+Counts: {len(d['tools']) - 1} tools (tools.json has {len(d['tools'])} records: the one more, `definition`, is our own evaluation of the definitions), {len(d['measures'])} measures grouped into {len(d['concepts'])} concepts in {len(families)} families, {len(d['corroboration'])} entries of the manifest (a measure with its parameters; one measure can have several, most have none), {len(d['capabilities'])} measure-by-tool entries ({n_checked} checked by running the tool), {len(d['conventions'])} convention records, {len(d['findings'])} findings, {len(d['hosted'])} benchmark rows.
 
 Source of truth is data/. Pages are generated from it by scripts/build.py (python3, standard library only). Raw base: https://raw.githubusercontent.com/knapply/net-oracles/main/ ; site: https://knapply.github.io/net-oracles/
 

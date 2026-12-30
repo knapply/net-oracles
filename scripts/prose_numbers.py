@@ -5,7 +5,7 @@
     python3 scripts/prose_numbers.py write     # put the numbers of the tree into the pages and into the table
     python3 scripts/prose_numbers.py list      # every number and its page
 
-README.md, runner/JUDGE_YOUR_LIBRARY.md and bench/README.md (PAGES) are written by hand and read by people alone, so a wrong
+README.md, runner/JUDGE_YOUR_LIBRARY.md, bench/README.md and data/method.md (PAGES) are written by hand and read by people alone, so a wrong
 number in them was seen by nobody. Each number of their text needs a line of data/prose_numbers.toml:
 
     [[number]]
@@ -40,7 +40,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "data/prose_numbers.toml"
 PAGE = "README.md"
-PAGES = (PAGE, "runner/JUDGE_YOUR_LIBRARY.md", "bench/README.md")
+PAGES = ("README.md", "runner/JUDGE_YOUR_LIBRARY.md", "bench/README.md", "data/method.md")
 COMMIT = r"\b[0-9a-f]{40}\b"             # held as a number is
 PLAIN = r"\d(?:[\d.,]*\d)?"
 NUMBER = re.compile(rf"{COMMIT}|(?<![\w.^/-]){PLAIN}(?![\w])")

@@ -1,4 +1,4 @@
-# Where every number of README.md, bench/README.md and runner/JUDGE_YOUR_LIBRARY.md comes from (scripts/prose_numbers.py says what a line holds).
+# Where every number of README.md, bench/README.md, runner/JUDGE_YOUR_LIBRARY.md and data/method.md comes from (scripts/prose_numbers.py says what a line holds).
 
 # The row of badges, as it stands in README.md: its numbers (the ORCID, the codes of the addresses) are no prose,
 # and a wrong one breaks an image or names another person.
@@ -655,7 +655,7 @@ record = "an example of the option, seven rounds"
 
 [[number]]
 page = "runner/JUDGE_YOUR_LIBRARY.md"
-says = "gives it {41} graphs"
+says = "gives it those of {41} graphs"
 file = "data/fixtures.json"
 count = '"tier": "small"'
 
@@ -955,7 +955,7 @@ record = "the example whose digests stand below, held by a test"
 
 [[passage]]
 page = "runner/JUDGE_YOUR_LIBRARY.md"
-starts = "| `loaded_n`, `loaded_m` |"
+starts = "| `loaded_n`, `loaded_m` | 3, 1"
 numbers = "3 1"
 record = "the example whose digests stand below, held by a test"
 
@@ -963,3 +963,86 @@ record = "the example whose digests stand below, held by a test"
 page = "runner/JUDGE_YOUR_LIBRARY.md"
 says = "with Node.js {18} or later"
 record = "the oldest version whose modules the printed adapter imports; tested with the one of the test machine alone"
+
+# data/method.md
+
+[[number]]
+page = "data/method.md"
+says = "A vector of more than {1,000} values is stored"
+file = "runner/sized.py"
+pattern = '^FULL_MAX = (\d+)$'
+
+[[number]]
+page = "data/method.md"
+says = "deciles, {256} sampled positions"
+file = "runner/sized.py"
+pattern = '^SAMPLE = (\d+)$'
+
+[[number]]
+page = "data/method.md"
+says = "vectors, {128} block projections"
+record = "two sums (PROJ_K) over each of 64 blocks (PROJ_BLOCKS), runner/sized.py"
+
+[[number]]
+page = "data/method.md"
+says = "it halves, subtracts {1}, divides"
+record = "the step of our scripts that takes a node itself out of a count"
+
+[[number]]
+page = "data/method.md"
+says = "(#fixtures): {41} small graphs"
+file = "data/fixtures.json"
+count = '"tier": "small"'
+
+[[number]]
+page = "data/method.md"
+says = "no result within {180} s"
+record = "an example of the form of a reason"
+
+[[passage]]
+page = "data/method.md"
+starts = "A formula can meet a divisor of 0"
+numbers = "0"
+record = "the divisor the section is about"
+
+[[passage]]
+page = "data/method.md"
+starts = "A convention is shared in the sense"
+numbers = "0 0 0"
+record = "the zeros of the formula of betweenness below three nodes, and what the tools named write there (harness/zero_division.tsv)"
+
+[[passage]]
+page = "data/method.md"
+starts = "What a single tool writes there"
+numbers = "0 1"
+record = "the zeros and the one of the formulas named"
+
+[[passage]]
+page = "data/method.md"
+starts = "The tolerance of every record is stored"
+numbers = "0"
+record = "the tolerance that asks for equality"
+
+[[passage]]
+page = "data/method.md"
+starts = "- exact (0, 0) where"
+numbers = "0 0"
+record = "the tolerance that asks for equality"
+
+[[passage]]
+page = "data/method.md"
+starts = "- for values that solve a linear system"
+numbers = "1 2 1 1"
+record = "the constants of the formulas of this rule, fuzz/compare.py conditioned_bound"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "| `loaded_n`, `loaded_m` | 3, 2"
+numbers = "3 2 3 2"
+record = "the examples whose digests stand below, held by a test"
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "Two more on the same three nodes"
+numbers = "2 0 0 1 2 0.5 0 2"
+record = "the examples whose digests stand below, held by a test"

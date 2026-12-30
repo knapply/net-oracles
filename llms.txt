@@ -1,8 +1,8 @@
 # net-oracles
 
-A neutral survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), defects, conventions and limitations found in them, how tools were benchmarked, and the papers the measures come from.
+A survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), defects, conventions and limitations found in them, how tools were benchmarked, and the papers the measures come from.
 
-Counts: 54 tool records, 1648 measures grouped into 714 concepts in 21 families, 2722 measure-by-tool entries (869 checked by running the tool), 1612 convention records, 239 findings, 2342 benchmark rows.
+Counts: 53 tools (tools.json has 54 records: the one more, `definition`, is our own evaluation of the definitions), 1648 measures grouped into 714 concepts in 21 families, 1785 entries of the manifest (a measure with its parameters; one measure can have several, most have none), 2722 measure-by-tool entries (869 checked by running the tool), 1612 convention records, 239 findings, 2342 benchmark rows.
 
 Source of truth is data/. Pages are generated from it by scripts/build.py (python3, standard library only). Raw base: https://raw.githubusercontent.com/knapply/net-oracles/main/ ; site: https://knapply.github.io/net-oracles/
 
@@ -45,7 +45,7 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/citations.tsv: what was opened of each work that a source file names by author and year. Columns: file, citation, opened (paper, abstract, record, second or none), where, holds (what of the file's words stands there).
 - data/citations_unread.tsv: the works named before citations.tsv was kept, whose reading nobody recorded, with the files that name them; its number may only fall (scripts/citations.py).
 - data/file_facts.toml: sentences of the manifest and of the data that state a fact about our own reference outputs, each with the test that holds it to them (scripts/file_facts.py).
-- data/prose_numbers.toml: where every number of README.md, bench/README.md and runner/JUDGE_YOUR_LIBRARY.md comes from (scripts/prose_numbers.py).
+- data/prose_numbers.toml: where every number of README.md, bench/README.md, runner/JUDGE_YOUR_LIBRARY.md and data/method.md comes from (scripts/prose_numbers.py).
 - data/imported.json: the hash of the checked rows of capabilities.csv, so that a row edited by hand is refused (schema data/schema/imported.schema.json).
 - data/method.md: the hand-written part of method.md: how entries are compared and labelled.
 
@@ -55,7 +55,7 @@ reasons.measure/tool -> capabilities.measure/tool; measures.concept -> concepts.
 
 ## Conventions of the data
 
-Edge ends are called source and target. The reference value is the value of the published definition, worked out by a direct evaluation that shares no code with any tool, on every network where such an evaluation exists; on the others the values of tools from other libraries stand in for it, which shows agreement and not correctness. Every state other than checked-agrees has a reason in data/reasons.json. UCINET is documented-only: it was never run. Tool versions are those tested; findings may not hold in later versions.
+Edge ends are called source and target. The reference value is the value of the published definition, worked out by a direct evaluation written for this survey, on every network where such an evaluation exists. These programs compute with NumPy and SciPy (linear algebra, optimization, one search for shortest paths whose result is proved afterwards), which several of the tools use too. Of the tools compared they import one, in one place: NetworkX, for the order in which its own random draw numbers the nodes. On the other networks the values of tools from other libraries stand in for the evaluation, which shows agreement and not correctness. Every state other than checked-agrees has a reason in data/reasons.json. UCINET is documented-only: it was never run. Tool versions are those tested; findings may not hold in later versions.
 
 ## Oracle harness (harness/)
 

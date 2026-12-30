@@ -2,7 +2,7 @@
 
 [![pages](https://github.com/knapply/net-oracles/actions/workflows/pages.yml/badge.svg)](https://github.com/knapply/net-oracles/actions/workflows/pages.yml) [![website](https://img.shields.io/badge/website-knapply.github.io%2Fnet--oracles-2340c8)](https://knapply.github.io/net-oracles/) [![license: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](LICENSE) [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--3284--4972-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0003-3284-4972) [![last commit](https://img.shields.io/github/last-commit/knapply/net-oracles)](https://github.com/knapply/net-oracles/commits/main) [![visitors](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fnet-oracles.goatcounter.com%2Fcounter%2FTOTAL.json&query=%24.count&label=visitors&color=2340c8)](https://knapply.github.io/net-oracles/) [![data: JSON + CSV](https://img.shields.io/badge/data-JSON%20%2B%20CSV-0b8a82)](llms.txt)
 
-A neutral survey of network-analysis software: which tool implements which measure, how their conventions differ (normalization, direction, weights, self-loops, ties, defaults, tolerances) and which bugs and disagreements were found. It is unfinished: most measures are listed from the documentation of the tools and not yet checked, and many have no written definition or cited paper. The [home page](https://knapply.github.io/net-oracles/#coverage) counts how many do.
+A survey of network-analysis software: which tool implements which measure, how their conventions differ (normalization, direction, weights, self-loops, ties, defaults, tolerances) and which bugs and disagreements were found. It is unfinished: most measures are listed from the documentation of the tools and not yet checked, and many have no written definition or cited paper. The [home page](https://knapply.github.io/net-oracles/#coverage) counts how many do.
 
 To judge a library of your own, in any language, start with [Judge your own library](runner/JUDGE_YOUR_LIBRARY.md): three small files and one command.
 
@@ -10,7 +10,7 @@ Browse it at <https://knapply.github.io/net-oracles/>. Programs can load the dat
 
 ## What this is for
 
-This repository is a ruler: a neutral public instrument that settles the correct answer for every network measure and then measures any tool against it. Every change to it is judged by five aims:
+This repository is meant to become a ruler: a neutral public instrument that settles the correct answer for every network measure and then measures any tool against it. It is not there yet: the [home page](https://knapply.github.io/net-oracles/#coverage) counts the measures whose tools were checked, and `not-established.md` lists the values that one source alone gives. Five aims, by which a change is judged:
 
 1. Establish the right answers: run every established tool on a catalogue of graphs, from small known cases to large real networks; cross-check the tools against each other and against exact known answers; explain every disagreement as a convention, a tool's bug, or a value that is not uniquely defined. A value with one source is not yet an established answer.
 2. Judge any candidate, including tools not yet tracked, plugged in once through the adapter protocol with no knowledge of any particular candidate: each row agrees within an honest tolerance, differs for a documented reason, or is wrong.
@@ -21,12 +21,13 @@ This repository is a ruler: a neutral public instrument that settles the correct
 ## How to navigate
 
 - `data/` is the source of truth (JSON and CSV only, with a JSON Schema per file in `data/schema/`):
-  - `tools.json`: tools, versions tested, licenses, how each was run.
+  - `tools.json`: tools, versions tested, licenses, how each was run. Its record `definition` is no tool but our own evaluation of the definitions.
   - `measures.json`: measures (one per tool function or published quantity), each with a concept, a variant label, a definition (for most only the name again; the written definitions are in `definitions/`) and, where a paper is known, its citation keys.
   - `concepts.json`: concepts that group measures (the same quantity, alternative algorithms, options, one tool's function for it), arranged in families and subfamilies; grouping rules in `data/README.md`.
   - `aliases.csv`: every measure id mapped to its concept page and anchor (generated).
   - `capabilities.csv`: measure by tool, with a documented state vocabulary.
   - `conventions.json`: per measure, variant and tool: scope, call, outcome, conventions involved, tolerance.
+  - `keys.csv`: from the names of a measure to the manifest key a library is judged by, with what to return (the page `keys.md`). A manifest *entry* is a measure with its parameters, so one measure can have several entries, and most listed measures have none.
   - `findings.json`: defects, conventions and limitations found in the surveyed tools, told apart by the rule in
     `findings_rule.md`; `findings_withdrawn.json` and `findings_history.json` keep what left or was reworded.
   - `benchmarks/`: `method.md`, `hosted.csv` (first timings of the surveyed tools; the `flag` of a row says what was wrong with its run, and a row without a memory figure did not finish, is a fit or the building of a network, for which none is taken, or has a figure that the kernel's own counts do not bear out) and `results.csv`, which is withdrawn (`method.md` says why).
@@ -195,7 +196,7 @@ with an error. But it does stop it: this repository keeps copies of the source n
 own values and scripts (the packs), not of the tools. Who meets such an error in two years can look for
 the same file elsewhere, and its sha256 in the lock proves it is the same; can move that one lock to the
 nearest version still served and rerun the scripts it touches, which gives a comparison across versions
-and not a reproduction; or can judge against the published pack, which needs none of the tools. To rebuild
+and not a reproduction; or can judge against a pack, which needs none of the tools (a published one with the runner of its own release). To rebuild
 everything without the indexes, these would have to be kept (sizes of 25 December 2026):
 
 | What | Files | Size |
@@ -218,7 +219,7 @@ image, which GitHub retires. Nothing of this is mirrored today.
 ## Reference packs
 
 The reference outputs are also published as versioned release assets, cut by
-tag (`YYYY.MM.N`) and never rebuilt: `refpack-TAG.tar.zst` (test graphs,
+tag (`YYYY.MM.N`): `refpack-TAG.tar.zst` (test graphs,
 manifests, goldens, `rows.tsv` with one line per fixture, entry and oracle,
 `expect.toml` with row counts, `PACK.json`, `FILES.sha256`) and
 `harness-TAG.tar.zst` (the oracle scripts of the same tree), each with a

@@ -1,8 +1,8 @@
 # Judge your own library
 
 You have a library that computes network measures and want to know which of its answers are right. You write three
-small files outside this repository; the runner starts your library, gives it 41 graphs, and compares every answer
-with those of established tools, published tables and direct evaluations of the definitions. Nothing is installed
+small files outside this repository; the runner starts your library, gives it those of 41 graphs that each measure
+applies to, and compares the answers with those of established tools, published tables and direct evaluations of the definitions. Nothing is installed
 into your library and nothing is published.
 
 You need a checkout of this repository and Python 3.12 or later:
@@ -112,19 +112,20 @@ betweenness = {fn = "betweenness"}
 you can name are the keys of `harness/manifest/*.yaml`. [Names and manifest keys](../keys.md) leads to them from the names
 people use, with the parameters, what to return (shown on one small network) and whether the value is established; in the
 checkout, `grep -i "k-core" data/keys.csv` finds `coreness_all`. In the manifest (format: `harness/README.md`) each entry
-says which function and options it means (`params`) and how answers are compared (`compare`, values if absent). Start with
-a few. If your library is imported from the
+says which function and options it means (`params`) and how answers are compared (`compare`, values if absent). An entry is
+a measure with its parameters, so one measure can have several; where this page and the reports say "measure", they mean the
+entry you named. Start with a few. If your library is imported from the
 adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the
 adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weighted` and, on a network of two modes,
 `type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. After the run your
 library is asked again on copies of some of them whose nodes are renamed. That finds an answer kept by a network's file, its order or
 the names of its nodes. It is then asked on up to four small networks that the run makes (9 to 12 nodes, connected, no
-loops or parallel edges), from a seed that nobody can give or know beforehand, each measure it had right against the definition; what is due there is computed by the definition scripts of this
-repository after your library has answered. That finds a table of the public answers, however the network is looked up. The networks are left in
+loops or parallel edges), from a seed drawn in the run, each measure it had right for which there is a definition script; what is due there is computed by the definition scripts of this
+repository after your library has answered. For these measures a table of the public answers does not pass. The networks are left in
 the run's output (`fresh/und.csv` and the like), so that a wrong answer can be looked into. The report's line
 `networks made in this run` counts the measures asked so and names why others were not; from the runner archive alone, which has no
 definition scripts, none is. It is still no proof that every answer was computed: a library that looked up the public networks and computed
-on all others would pass. A pass says that the answers are right and that there is code behind the measures asked.
+on all others would pass. A pass says that the answers compared were right within their tolerances, on these networks.
 Some measures ask for an object, a tour or an embedding, instead of a value: section 7
 says how to write one down. Where a measure of yours refuses a graph (negative weights,
 say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They fail the run until
@@ -132,8 +133,8 @@ you declare that kind of input (step 4).
 
 ## 2. Run it
 
-From the checkout (`--out` is any directory of yours, a new temporary one if you leave it out; one measure takes
-about a second):
+From the checkout (`--out` is any directory of yours, a new temporary one if you leave it out; the three
+measures above take some seconds):
 
 ```sh
 python3 -m runner verify --candidate mylib --out mylib-out
@@ -402,7 +403,7 @@ is read as an object and fails. The manifest says for each such measure what to 
 per line, or a list of numbers where a line holds several. Nodes and edges are counted from 0, an edge's position is its
 place in the graph file, and a set, a list or a walk whose length can vary is preceded by its length where several follow
 one another. Return `None` alone for "there is none" (a network that is not planar has no planar embedding): the runner
-searches for itself, and `None` is wrong where there is one.
+searches for itself, and `None` is wrong where it finds one; where its search stops at a limit the row is `undecided`.
 
 The forms that need a word more than the manifest's line, each with an answer that is right (a test runs them):
 
@@ -429,8 +430,8 @@ The forms that need a word more than the manifest's line, each with an answer th
 ## 8. Hold every release to it: the gate
 
 A run as in step 2 judges by the references of the checkout, says what it finds and lets you narrow it. `--gate` is the form for a
-release: the references come from one archive that is named by its sha256, nothing can be left out, and what your library is
-held to is read from a copy that the change under test cannot touch. It asks for four things more.
+release: the references come from one archive that is named by its sha256, no option can narrow the run, and what your library is
+held to is read from a copy that you keep apart from the change under test. It says nothing of the measures your `entries.toml` does not name. It asks for four things more.
 
 The library printed above does not pass as it is: its betweenness on undirected graphs differs from the definition, and declaring that would
 explain more than a tenth of its rows. Halve it first (`return total if g["directed"] else [x / 2 for x in total]`).
@@ -532,6 +533,14 @@ For the undirected graph of the three nodes 0, 1, 2 and the one edge 0-1 without
 | `loaded_n`, `loaded_m` | 3, 1 |
 | `degree_digest` | `45adb8cb9992e0cbf88fa58318655bf3eff7d9c673c95a075084019c7bd36483` |
 | `edge_digest` | `ba5df2df50fe0da0c64812ef15bc68c04dc53d792e16495b34db8034a84d16af` |
+
+Two more on the same three nodes: a directed network with the edges 2->0 and 0->1, and an undirected one with 2-1 of weight 0.5 and 0-1 of weight 2:
+
+| | directed | weighted |
+|---|---|---|
+| `loaded_n`, `loaded_m` | 3, 2 | 3, 2 |
+| `degree_digest` | `6262c97b9d5012bb62acb236d2f7bc008e5a44085b357d45671b93dc7d573670` | `6262c97b9d5012bb62acb236d2f7bc008e5a44085b357d45671b93dc7d573670` |
+| `edge_digest` | `fa98c1cfe9c606f6072c6dc40f5f51227a4f4d549417665f8415eb70362581df` | `2ed57985c4a6d2c9c34dd3c8cd9f2763f1b4f1adf76ac828b7f64adf17ed8d2b` |
 
 A complete adapter, with Node.js 18 or later and nothing installed (a test runs these files):
 
