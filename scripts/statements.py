@@ -69,7 +69,6 @@ WAITING = {
     "flow",
     "graph_matrices",
     "graph_theory",
-    "groups",
     "implicit",
     "io_formats",
     "isomorphism",
