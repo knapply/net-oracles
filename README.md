@@ -209,12 +209,12 @@ python3 scripts/provenance.py where networkx/karate/betweenness
 
 Two exceptions, counted in `harness/provenance/summary.tsv`:
 
-- Of 2,121 of the 119,118 files the run that wrote the bytes is not known: they are older than these records
+- Of 1,911 of the 121,119 files the run that wrote the bytes is not known: they are older than these records
   (`made` is `-`). A recorded run has computed each of them again and found the same value within the tolerance of a rerun.
 - Some jobs named here failed. A job runs many scripts, goes on after one that fails, and the
   update takes what the others wrote; a sized job also fails when one of its values moved. 8,817 files were written in
-  such a job, and 8,817 of these were computed again by a job that succeeded. For 2,099 the last job to compute them again failed:
-  2,057 of them were written by a job that succeeded, and the other 42 are among the 2,121, so that for these 42
+  such a job, and 8,817 of these were computed again by a job that succeeded. For 1,277 the last job to compute them again failed:
+  1,253 of them were written by a job that succeeded, and the other 24 are among the 1,911, so that for these 24
   only their own script is known to have ended well. The check refuses a value of a failed job where neither holds.
 
 The artifacts of a run, with the files as its jobs wrote them, are kept for 14 days, and GitHub drops the log some time
