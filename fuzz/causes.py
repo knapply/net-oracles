@@ -6872,17 +6872,19 @@ def _digits_lost(kind, fn, method=None):
     return bound
 
 
-_information_digits = _digits_lost("closeness", "information_centrality")       # sna's, by another method
+def _inverted_ties(n: int, directed: bool, edges) -> list | None:
+    """The ties of the matrix that information centrality inverts, without directions: on a directed network the larger direction of each pair."""
+    import numpy as np
+    from fuzz import compare
+    c = compare._closeness_conductances(n, edges, directed, {"fn": "information_centrality", "weighted": True})
+    return None if c is None else [(int(i), int(j), float(c[i, j])) for i, j in zip(*np.nonzero(np.triu(c, 1)))]
 
 
 def information_digits(n: int, directed: bool, edges) -> float:
-    """What sna's information centrality may lose: the bound of its condition number, and where that leaves none, what its method loses,
-    measured (lost_in_doubles)."""
-    from fuzz import compare
-    usual = _information_digits(n, directed, edges)
-    if usual or compare.conditioned_bound("closeness", n, edges, directed, {"fn": "information_centrality", "weighted": True}) is not None:
-        return usual
-    return lost_in_doubles("information_inverse", n, directed, edges)
+    """What sna's information centrality may lose: the bound of its condition number, and where that leaves none, or one of more than
+    MOST_LOST of the largest value, which would excuse any answer, what its method loses, measured (lost_in_doubles)."""
+    ties = _inverted_ties(n, directed, edges)
+    return 0.0 if ties is None else _digits_lost("closeness", "information_centrality", "information_inverse")(n, False, ties)
 
 
 def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
@@ -6897,8 +6899,11 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
     e_k C_kk for the higher orders; C_kv = (R_kg + R_vg - R_kv) / 2, R the resistances, and the largest over g is taken, since the
     order that picks it is the tool's. The 3 n terms of S_v round by 4 (n + 4) u n max R. The value is n / S_v."""
     from fuzz import compare
-    usual = _information_digits(n, directed, edges)
-    if usual or not 2 < n <= compare.EXACT_INVERSE:
+    ties = _inverted_ties(n, directed, edges)
+    if ties is None or not 2 < n <= compare.EXACT_INVERSE:
+        return 0.0
+    usual, most = _digits_lost("closeness", "information_centrality")(n, False, ties), MOST_LOST * _largest("information", n, False, ties)
+    if 0 < usual <= most:
         return usual
     import numpy as np
     params = {"fn": "information_centrality", "weighted": True}
@@ -6909,7 +6914,7 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
         return 0.0
     if (c > 0).sum() != 2 * (n - 1):
         # on a directed network the larger direction of each pair, the matrix that both sides invert: undirected as it stands
-        return lost_in_doubles("information", n, False, [(int(i), int(j), float(c[i, j])) for i, j in zip(*np.nonzero(np.triu(c, 1)))])
+        return lost_in_doubles("information", n, False, ties)
     y = compare._exact_pseudo_inverse(c)
     r = np.maximum(np.diag(y)[:, None] + np.diag(y)[None, :] - y - y.T, 0.0)
     e = 8 * compare.U * ((c > 0).sum(axis=1) + 2) * c.sum(axis=1)
@@ -6921,10 +6926,10 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
     s = r.sum(axis=1)
     if order < 0.5:
         ds = ds / (1 - order) + 4 * (n + 4) * compare.U * n * float(r.max())
-        if (ds < 0.5 * s).all():
-            return float((n / s * ds / (s - ds)).max())
+        if (ds < 0.5 * s).all() and (worst := float((n / s * ds / (s - ds)).max())) <= most:
+            return worst
     # too many ties for the worst case to stay below the values: what the method loses
-    return lost_in_doubles("information", n, False, [(int(i), int(j), float(c[i, j])) for i, j in zip(*np.nonzero(np.triu(c, 1)))])
+    return lost_in_doubles("information", n, False, ties)
 
 
 def paths_listed_again(n: int, directed: bool, edges) -> float:
@@ -7389,8 +7394,9 @@ def kemeny_grounded_digits(n: int, directed: bool, edges) -> float:
     The factors of the matrix M that is left satisfy M + E with |E| <= g |L| |D| |L'|, at most g (|m_ij| + 2 sqrt(m_ii
     m_jj)) an element, g = 4 n u for the factors, the solves and the sums of weights on the diagonal; C moves by C E C and
     K by the sum over i, j of E_ij times (C diag(d) C - (C d)(C d)' / sum d)_ij, over 1 - ||E C|| for the higher orders; the
-    two sums round by g of their size. Where ||E C|| is not below 1/2, what the method loses, measured (lost_in_doubles), but 0, no
-    bound, on a network with a self-loop."""
+    two sums round by g of their size. Where ||E C|| is not below 1/2, or this worst case is more than MOST_LOST of K and would excuse
+    any answer (64 in 100 of K, on 11 nodes whose weights span fourteen powers of ten, where the method loses 7 in 10,000), what the
+    method loses, measured (lost_in_doubles), but 0, no bound, on a network with a self-loop."""
     import numpy as np
     if directed or n < 2:
         return 0.0
@@ -7409,13 +7415,15 @@ def kemeny_grounded_digits(n: int, directed: bool, edges) -> float:
     g = 4 * n * 2.0 ** -53
     e = g * (np.abs(m) + 2 * np.sqrt(np.outer(np.diag(m), np.diag(m))))
     lost = float(np.linalg.norm(e @ np.abs(c), 2))
+    measured = lambda: 0.0 if any(u == v for u, v, _w in edges) else lost_in_doubles("kemeny_grounded", n, directed, edges)  # noqa: E731
     if not lost < 0.5:
-        return 0.0 if any(u == v for u, v, _w in edges) else lost_in_doubles("kemeny_grounded", n, directed, edges)
+        return measured()
     r = d[1:]
     rows = c @ r
     moved = np.abs(c @ (r[:, None] * c) - np.outer(rows, rows) / d.sum())
-    sums = float(r @ np.diag(c)) + float(r @ rows) / float(d.sum())
-    return float((e * moved).sum()) / (1 - lost) + g * sums
+    each, all_ = float(r @ np.diag(c)), float(r @ rows) / float(d.sum())
+    bound = float((e * moved).sum()) / (1 - lost) + g * (each + all_)
+    return bound if bound <= MOST_LOST * (each - all_) else measured()
 
 
 def smallest_tie_digits(n: int, directed: bool, edges) -> float:

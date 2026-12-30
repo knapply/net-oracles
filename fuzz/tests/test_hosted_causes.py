@@ -392,6 +392,9 @@ class SeedOfThe27th(Held):
                   [tool, [*right[:2], 0.0698537]], directed=True)
         self.assertFalse(holds("weights_above_2_53", 3, [(0, 1, 3.0), (0, 2, 6.0), (2, 1, 1e15)], tool, right, True))
         self.assertFalse(holds("weights_above_2_53", 3, arcs, tool, right))                      # its undirected form is another
+        for i in range(3):                                                                       # no number is no answer of either side
+            for t, o in ((tool, [*right[:i], math.nan, *right[i + 1:]]), ([*tool[:i], math.nan, *tool[i + 1:]], right)):
+                self.assertFalse(holds("weights_above_2_53", 3, arcs, t, o, True))
 
     def test_reciprocals_added_into_one_double(self):
         """A star of 401 nodes with ties of length 0.7, so nearly every term is 1 / 1.4 and most roundings go one way."""

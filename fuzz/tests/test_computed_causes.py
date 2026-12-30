@@ -1615,6 +1615,10 @@ class RoundOfSeed20261229000(unittest.TestCase):
         far = [(x + (1e-7 if k == 21 else 0),) for k, (x,) in enumerate(right)]
         self.assertFalse(held(off(1), far) or held(far, right) or held(off(1), [(2 * x,) for (x,) in right]) or held([(2 * x,) for (x,) in right], right))
         self.assertFalse(held(off(1), [(1 / n,)] * n) or held(off(1), right[:-1]) or held([(math.nan,)] * n, right))
+        # two arcs: the hubs are in a leading space as well, and are not the answer of this entry
+        arcs, two = [(0, 1, 1.0), (2, 3, 1.0)], lambda i, x: [(0.0,)] * i + [(x,), (0.0,), (1 - x,)] + [(0.0,)] * (1 - i)         # noqa: E731
+        for i in (0, 1):
+            self.assertEqual(causes.holds("tied_singular_vector", 4, arcs, True, two(i, 0.3), two(i, 0.5)), i == 1)
         path = edges[1:]                                     # no longer a cycle: whether or not repeated, these are not its vectors
         self.assertFalse(causes.holds("tied_singular_vector", n, path, False, off(1), right))
 

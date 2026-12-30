@@ -7,6 +7,7 @@ out by hand, and not on a value that is wrong in another way.
 import csv
 import json
 import math
+import random
 import sys
 import unittest
 from fractions import Fraction
@@ -204,6 +205,24 @@ class Systems(unittest.TestCase):
         # two parts have no constant, and an edge of weight 1e-20 beside one of 1 no bound
         self.assertEqual(causes.derived("kemeny_grounded_digits", 4, [(0, 1, 1.0), (2, 3, 1.0)], False), 0.0)
         self.assertEqual(causes.derived("kemeny_grounded_digits", 3, [(0, 1, 1e-20), (1, 2, 1.0)], False), 0.0)
+
+    def test_no_worst_case_as_large_as_the_answer(self):
+        """Trees with a few more ties, weights over 14 powers of ten: the bounds from the condition number came to 0.64 of Kemeny's
+        constant and to 3.4 times the largest information centrality, so that half the right answer, or none of it, passed."""
+        rng, seen = random.Random(4), 0
+        for _ in range(250):
+            n = rng.randrange(3, 14)
+            w = lambda: 10 ** rng.uniform(-7, 7)                                                      # noqa: E731
+            edges = [(i, rng.randrange(i), w()) for i in range(1, n)] + [(a, b, w()) for a in range(n) for b in range(a) if rng.random() < 0.15]
+            arcs = [(b, a, x) for a, b, x in edges]
+            for name, method in (("kemeny_grounded_digits", "kemeny_grounded"), ("information_digits", "information_inverse"),
+                                 ("information_digits_of_a_tree", "information")):
+                most = causes._largest(method, n, False, edges)
+                for ties, directed in ((edges, False), (arcs, True))[:1 if name.startswith("kemeny") else 2]:
+                    room = causes.derived(name, n, ties, directed)
+                    seen += room > 0
+                    self.assertLessEqual(room, causes.MOST_LOST * most, (name, n, ties))
+        self.assertGreater(seen, 400)
 
     def test_a_cycle_whose_weights_leave_no_worst_case(self):
         """m002_cycle of seed 20261228000: 135 nodes, weights from 1.3e-6 to 8.5e5. What the two methods lose is measured: it holds the tools' values, and
