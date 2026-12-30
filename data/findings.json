@@ -5077,5 +5077,28 @@
    "version": "4.6",
    "date": "2026-12-30"
   }
+ },
+ {
+  "id": "F489",
+  "tool": "igraph",
+  "version": "2.3.4",
+  "measure": "infomap",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "cluster_infomap states a codelength that no partition has where two ties join a pair of nodes",
+  "affected_if": "you use cluster_infomap of R igraph on a network with parallel edges and read or compare its codelength",
+  "reproduction": "library(igraph)\n# six nodes; the tie 1-4 is there twice, and node 3 has two loops\nties <- c(1,4, 1,4, 3,3, 3,2, 4,3, 2,1, 3,3, 6,5, 1,6, 4,2, 5,1)\ng <- make_graph(ties, directed = FALSE)\nf <- function(x) ifelse(x > 0, x * log2(pmax(x, 1e-300)), 0)\ntau <- 0.15\nflow <- function(loop) {              # every tie both ways; parallel ties add up; a loop counts 0, 1 or 2\n  a <- matrix(0, 6, 6)\n  for (e in split(ties, rep(1:11, each = 2)))\n    if (e[1] == e[2]) a[e[1], e[1]] <- a[e[1], e[1]] + loop\n    else { a[e[1], e[2]] <- a[e[1], e[2]] + 1; a[e[2], e[1]] <- a[e[2], e[1]] + 1 }\n  s <- (1 - tau) * a / rowSums(a)\n  p <- rep(1 / 6, 6)\n  for (i in 1:1000) p <- as.vector(p %*% s) + tau / 6\n  list(p = p, move = p * s)\n}\nbits <- function(w, group) {          # the map equation of Rosvall and Bergstrom (2008), jumps recorded\n  away <- outer(group, group, \"!=\")\n  leave <- rowSums(w$move * away) + tau * w$p * rowSums(away) / 6\n  q <- tapply(leave, group, sum)\n  f(sum(q)) - 2 * sum(f(q)) - sum(f(w$p)) + sum(f(q + tapply(w$p, group, sum)))\n}\ngroups <- list(1)                     # all 203 ways to put six nodes in groups\nfor (i in 2:6) groups <- unlist(lapply(groups, function(x) lapply(1:(max(x) + 1), function(k) c(x, k))), FALSE)\nstated <- mean(sapply(1:5, function(s) { set.seed(s); cluster_infomap(g, nb.trials = 10)$codelength }))\ncat(\"cluster_infomap:\", round(stated, 4), \"bits\\n\")\nfor (loop in 0:2) {\n  w <- flow(loop)\n  cat(\"loops counted\", loop, \"times: the shortest of\", length(groups), \"partitions has\",\n      round(min(sapply(groups, function(x) bits(w, x))), 4), \"bits\\n\")\n}",
+  "reproduction_env": "r",
+  "reproduction_output": "cluster_infomap: 2.309 bits\nloops counted 0 times: the shortest of 203 partitions has 2.5103 bits\nloops counted 1 times: the shortest of 203 partitions has 2.5311 bits\nloops counted 2 times: the shortest of 203 partitions has 2.5178 bits",
+  "observed": "2.309 bits on a network of six nodes in which one pair is joined by two ties.",
+  "expected": "At least 2.5103 bits, the codelength of the shortest of all 203 partitions of the six nodes, each worked out by the map equation of Rosvall and Bergstrom (2008) with every tie walked in both directions and a jump to a random node, counted, with probability 0.15: the flow with which igraph's codelength is the exact one, to 1e-8 bits, on networks without parallel ties. No reading of the two loops brings the least below that.",
+  "evidence": "The smallest case is two nodes joined by two ties: 0.5252 bits, where both nodes are visited equally often and one module needs 1 bit. With one tie, or with three to eight, it gives 1. The order of the ties matters: with weights 1 and 3 for the two ties of one pair, beside a third node, the length is right, and with 3 and 1 it is not. Directed networks with a repeated arc have the same fault. The stated length can also be too long: 2.9496 bits on a network of nine nodes in two parts, where one module for each part needs 2.5763. With each group of parallel ties merged into one tie whose weight is their sum the codelength is again that of the partition returned, so simplify() with the weights added up avoids it. The documentation does not exclude parallel edges. python-igraph 1.0.0, whose community_infomap takes the undirected flow without jumps, gives the length of its partition with parallel ties as without. The smallest case, the order and the merging were tried with version 1.6.0, which gives the same lengths as 2.3.4 on the networks of six and nine nodes. The cause is not known: the tool was run as a black box.",
+  "references": [
+   "rosvall2008maps"
+  ],
+  "last_tested": {
+   "version": "2.3.4",
+   "date": "2026-12-27"
+  }
  }
 ]
