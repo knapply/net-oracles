@@ -31,7 +31,7 @@ computes = "The strong components of the network: two nodes are in the same one 
 returns = "A list of n numbers: the component of every node, in the order of the nodes. The labels are free: only which nodes share a label counts."
 
 [fragmentation]
-computes = "The fragmentation of the network (Borgatti 2006): the share of the n (n - 1) ordered pairs of different nodes that no path joins, the direction of the arcs being ignored. It is 1 - (sum over the components of s (s - 1)) / (n (n - 1)), with s the number of nodes of a component. Weights, loops and parallel edges do not matter."
+computes = "The fragmentation of the network: the share of the n (n - 1) ordered pairs of different nodes that no path joins, the direction of the arcs being ignored. It is 1 - (sum over the components of s (s - 1)) / (n (n - 1)), with s the number of nodes of a component. Weights, loops and parallel edges do not matter."
 returns = "One number: the share; NaN with one node."
 
 [fragmentation_strong]

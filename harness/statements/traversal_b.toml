@@ -99,7 +99,7 @@ computes = "The node boundary of the set S = {0, 1, 2} (of those that exist): th
 returns = "A list of numbers: these nodes in ascending order, each once. It is empty where there is none."
 
 [gb_dedensify]
-computes = "The number of compressor nodes that dedensification (Maccioni and Abadi 2016) adds at threshold 2, as NetworkX reads it. A node is high if its in-degree is above 2 (in an undirected network its degree, a loop counting twice; parallel edges all count). The nodes with the same non-empty set H of high successors (neighbors, in an undirected network; a node with a loop is its own) form a group L, and the group gets a compressor if that saves edges: |H| |L| > |H| + |L|. Weights are ignored."
+computes = "The number of compressor nodes that dedensification adds at threshold 2, as NetworkX reads it. A node is high if its in-degree is above 2 (in an undirected network its degree, a loop counting twice; parallel edges all count). The nodes with the same non-empty set H of high successors (neighbors, in an undirected network; a node with a loop is its own) form a group L, and the group gets a compressor if that saves edges: |H| |L| > |H| + |L|. Weights are ignored."
 returns = "One number: how many groups get a compressor; 0 where none does."
 
 [gb_snap_groups]
