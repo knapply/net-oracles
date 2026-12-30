@@ -996,8 +996,8 @@ hits_authorities:
         the definition.
     graphtool:
       call: >-
-        gt.hits(g, epsilon = 1e-15, max_iter = 200000), authority vector, scaled to largest 1
-        (graphtool_core_oracle.py)
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), authority vector, signed to a positive sum and
+        scaled to largest 1 (graphtool_core_oracle.py)
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
         twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
@@ -1124,8 +1124,8 @@ hits_hubs:
         the definition.
     graphtool:
       call: >-
-        gt.hits(g, epsilon = 1e-15, max_iter = 200000), hub vector, scaled to largest 1
-        (graphtool_core_oracle.py)
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), hub vector, signed to a positive sum and scaled to
+        largest 1 (graphtool_core_oracle.py)
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
         twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
@@ -1305,8 +1305,8 @@ hits_authorities_networkx:
         (0/0).
     graphtool:
       call: >-
-        gt.hits(g, epsilon = 1e-15, max_iter = 200000), authority vector, scaled to sum 1; an undirected
-        network as arcs, a loop once (graphtool_core_oracle.py)
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), authority vector, signed to a positive sum and
+        scaled to sum 1; an undirected network as arcs, a loop once (graphtool_core_oracle.py)
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
         twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
@@ -1486,8 +1486,8 @@ hits_hubs_networkx:
         (0/0).
     graphtool:
       call: >-
-        gt.hits(g, epsilon = 1e-15, max_iter = 200000), hub vector, scaled to sum 1; an undirected network
-        as arcs, a loop once (graphtool_core_oracle.py)
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), hub vector, signed to a positive sum and scaled to
+        sum 1; an undirected network as arcs, a loop once (graphtool_core_oracle.py)
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
         twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
