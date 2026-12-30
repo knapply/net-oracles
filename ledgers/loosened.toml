@@ -5860,7 +5860,7 @@ items = [
 from = "item"
 why = "Lines that begin at the fewest nodes on which the limit was met in seed 20261228000: Gephi's million steps at 54 nodes in place of 60, and the search through every group of three nodes at 53 in place of 58. What meets the limit there is time, and no value is excused."
 items = [
-  "fuzz/known/silent.tsv: rows of gephi: + gephi / eigenvector_weighted / sometimes / 56",
+  "fuzz/known/silent.tsv: rows of gephi: + gephi / eigenvector_undirected / sometimes / 48, gephi / eigenvector_weighted / sometimes / 56",
 ]
 
 [[loosened]]
@@ -5971,14 +5971,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "Five conditions were added, each for lines that name what it asks. one_arc: for sna's load, which ends R on a single arc. one_ring: for the exact compactness and Voronoi search on a directed ring. arcs_in_tell_more and over_1500_isolates: for nauty's search, in place of a line that let it be silent on every network of 88 nodes and more. attenuated_walks_grow: for graph-tool's Katz scores, refused where they are finite (F488)."
-items = [
-  "fuzz/conditions.py: CONDITIONS: does a4308d7cc1d6 -> d81559884bfd",
-]
-
-[[loosened]]
-from = "item"
 why = "R igraph's Barrat coefficient at a node of one tie is worked out by the rule of the tool (0 over 0, or infinite beside a loop), so the key that stood in for it is gone, and with it its cause, its test and the name of the other side, which that cause alone asked for: these functions are again what they were before it. An infinite coefficient that the rule does not give is now wrong."
 items = [
   "tests of fuzz/tests: - BarratBesideALoop.test_the_other_side_at_a_node_with_a_pair",
@@ -6000,29 +5992,95 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Eight conditions were added, each for lines that name what it asks. one_arc: for sna's load, which ends R on a single arc. one_ring: for the exact compactness and Voronoi search on a directed ring. arcs_in_tell_more and over_1500_isolates: for nauty's search, in place of a line that let it be silent on every network of 88 nodes and more. attenuated_walks_grow: for graph-tool's Katz scores, refused where they are finite (F488). pair_sums_below_0: for signnet's index on two nodes, in place of a condition that also held where it answers. cliques_of_120_million_members: for the lists of maximal cliques that fill the memory limit, counted here without listing them. isolates_change_parity: for graph-tool's search for a mapping that cannot exist, on networks where nodes without an edge can be tried in a thousand million ways or more."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does a4308d7cc1d6 -> 692c6f68d9eb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The rule that finds both ends of the search for the largest core and periphery correlation goes to 130 nodes in place of 60, up to which stats has a value. On 124 nodes stats ends at a lesser maximum, 0.1349436 for 0.1370316, and the greater one was worked out to be reached, in fractions. It still asks that the definition's value is the best end and that the tool's is another end, each found here again."
+items = [
+  "fuzz/causes.py: stopped_at_a_lesser_maximum(): does d1f12b65b226 -> 9b6157443d8b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Four entries have their formula worked out a second time from the network alone: Kemeny's constant with weights, and Bonacich's power with weights, for a negative attenuation and rescaled. A definition or a tool that is not what the formula gives now differs, where it passed as judged by nothing. The rules were held to the committed values of the definition and to those of 208 networks of a night, and agree with all."
+items = [
+  "runner/again.py: AGAIN: does 823c673e07e3 -> 228887230c06",
+  "runner/again.py: kemeny(): does fbd83ed77daa -> 50167522e858",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The runs of the best mergers are followed on networks of up to 6 million nodes times ties in place of 4 million: a run on 209 nodes with 19,500 ties takes 0.4 s. So the modularity of the greedy division is judged there, where nothing judged it."
+items = [
+  "runner/again.py: greedy_ends(): does 6db481cf92e2 -> ea23be36293f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The tail of the binomial is added up until its terms no longer count, and not to its last term, so the likelihood filter is judged on dense networks of whole weights that add up to at most 70,000, where nothing judged it. The terms that are left out are below 1e-20 of the sum."
+items = [
+  "runner/again.py: likelihood(): does f5f8953629b5 -> 5a46933de6da",
+]
+
+[[loosened]]
+from = "item"
+why = "On a path of 115 nodes the first number of igraph's vector that is not 0 is 6.2e-8, and one hundredth of it, 6e-10, is less than igraph's own numbers are off the vector that the cause works out (3e-9). No rule can see that planted error. Every other plant on that network is refused."
+items = [
+  "fuzz/known/pins.toml: loose_keys: 43 -> 44",
+]
+
+[[loosened]]
 from = "beside"
 items = [
+  "fuzz/known/loose.tsv: rows of eigenvector: + eigenvector / igraph / O15 / tool:percent_one",
+  "fuzz/known/open_pairs.tsv: rows of bb_disparity_directed: + bb_disparity_directed / backbone / * / untested / 155",
   "fuzz/known/open_pairs.tsv: rows of betweenness_weighted_strength: + betweenness_weighted_strength / networkx / * / untested / 1449",
+  "fuzz/known/open_pairs.tsv: rows of bonacich_weighted: + bonacich_weighted / definition / igraph / unjudged / 701",
+  "fuzz/known/open_pairs.tsv: rows of bonacich_weighted_negative: + bonacich_weighted_negative / definition / igraph / unjudged / 701",
+  "fuzz/known/open_pairs.tsv: rows of bonacich_weighted_rescale: + bonacich_weighted_rescale / definition / igraph / unjudged / 701",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 10",
   "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted_networkx: + eigenvector_weighted_networkx / rustworkx / graphtool / unjudged / 151",
-  "fuzz/known/stops.tsv: rows of automorphisms_nauty_oracle.py: + automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (c59f2c5e50), automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (536eb10a04)",
-  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: voronoi_weighted / one_ring / 124",
+  "fuzz/known/open_pairs.tsv: rows of information_centrality_weighted: + information_centrality_weighted / sna / networkx / untested / 1326",
+  "fuzz/known/silent.tsv: rows of signnet: + signnet / pn_centrality / two_nodes,pair_sums_below_0 / 0",
+  "fuzz/known/stops.tsv: rows of automorphisms_nauty_oracle.py: + automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (c59f2c5e50), automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (536eb10a04), automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (44f886c5ca)",
+  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: voronoi_weighted / one_ring / 124, communities_definition_oracle.py / time limit: walktrap_cut2; from 16100 ties / / 0",
   "fuzz/known/stops.tsv: rows of core_definition_oracle.py: + core_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, core_definition_oracle.py / ^declined: more than 4000000 nodes on the ... (78891ac2ef), core_definition_oracle.py / ^declined: more than 4000000 steps along a... (48e10eab41), core_definition_oracle.py / ^declined: more than 4000000 triples with a tied pair$ / / 201, core_definition_oracle.py / ^declined: more than 6000000000 steps to a... (d269de8789)",
   "fuzz/known/stops.tsv: rows of descriptive_definition_oracle.py: + descriptive_definition_oracle.py / ^declined: more than 12000000 pairs... (09e954ea40), descriptive_definition_oracle.py / ^declined: more than 2000000 pairs ... (b4b843581b), descriptive_definition_oracle.py / ^declined: more than 3000 nodes$ / / 3001, descriptive_definition_oracle.py / ^declined: more than 36000000 steps... (78872f7bac)",
   "fuzz/known/stops.tsv: rows of distance_measures_definition_oracle.py: + distance_measures_definition_oracle.py / ^declined: more than 8000000 ... (f1ccdb8453)",
+  "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (02040a2796)",
   "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (cc86ffcaa3)",
+  "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (0bb9e633d9)",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / time limit: vf2pp_iso_labels / isolates_change_parity / 0",
+  "fuzz/known/stops.tsv: rows of graphtool_search_oracle.py: + graphtool_search_oracle.py / time limit: motif_census_4_directed; from 23800 ties / / 0",
   "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: compactness_weighted / fract... (1334e369ad)",
   "fuzz/known/stops.tsv: rows of nauty_oracle.py: + nauty_oracle.py / ^refused: pynauty's search did not return within \\d+... (6423deeef5), nauty_oracle.py / ^refused: pynauty's search did not return within \\d+... (9379103421)",
+  "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / ^refused: MemoryError(: std::bad_alloc)?$; of cl... (52e25d9659)",
   "fuzz/known/stops.tsv: rows of paths_definition_oracle.py: + paths_definition_oracle.py / ^declined: more than 100000 shortest path... (00ecae9df2), paths_definition_oracle.py / ^declined: more than 2000000 steps to lis... (287afcd5bf), paths_definition_oracle.py / ^declined: more than 3000000 nodes on the... (eeabfb2dad), paths_definition_oracle.py / ^declined: more than 8000000 steps along ... (8f7d7c9107)",
   "fuzz/known/stops.tsv: rows of positions_definition_oracle.py: + positions_definition_oracle.py / ^declined: a negative weight: the lar... (2080d705f4), positions_definition_oracle.py / ^declined: more than 2000000 pairs of... (dbd237a9fe), positions_definition_oracle.py / ^declined: more than 9000000 pairs of... (d166c14280)",
   "fuzz/known/stops.tsv: rows of r_centrality_extra.R: + r_centrality_extra.R / An irrecoverable exception occurred\\. R is abor... (cee2b3e4ae)",
   "fuzz/known/stops.tsv: rows of r_inference.R: + r_inference.R / ^refused: cannot allocate vector of size .*$; of lr_qa... (42b04aa16f)",
+  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; of rem_inertia_type1,rem_transiti... (89d37fb2ba)",
+  "fuzz/known/stops.tsv: rows of r_signed.R: + r_signed.R / ^refused: Lapack routine dgesv: system is exactly singula... (8d3812b02c)",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: (memory exhausted$|.*Out of memory); of max_... (b541df8c72)",
   "fuzz/known/stops.tsv: rows of r_temporal.R: + r_temporal.R / time limit: -,temporal_earliest_arrival,temporal_earlie... (7aedcce889)",
   "fuzz/known/stops.tsv: rows of readings_definition_oracle.py: + readings_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, readings_definition_oracle.py / ^declined: more than 4000000 nodes on ... (2865ea2941), readings_definition_oracle.py / ^declined: more than 4000000 steps alo... (c51abedfa0), readings_definition_oracle.py / ^declined: more than 6000000000 steps ... (b5e3d2f23b)",
+  "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: -; from 8700 ties / / 0",
   "fuzz/known/stops.tsv: rows of roles_definition_oracle.py: + roles_definition_oracle.py / ^declined: a negative weight: the tie val... (e022f1e50b), roles_definition_oracle.py / ^declined: more than 2000000 pairs of con... (1815d591f2)",
   "fuzz/known/stops.tsv: rows of spatial_definition_oracle.py: + spatial_definition_oracle.py / ^declined: more than 25000 edges$ / / 201, spatial_definition_oracle.py / ^declined: more than 25000 nodes$ / / 25001",
   "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 5000 nodes$ / / 5001",
   "harness/zero_division.tsv: rows of site: + site / positions.holes / len(row) < n - 1 -> 0",
   "harness/zero_division.tsv: rows of skipped: + skipped / paths.relax / Fraction(x) / scale, skipped / positions.holes / Fraction(sum(shared), total[i] * largest[j])",
+  "known key eigenvector/igraph/O15 (3): + known",
   "known key eigenvector_weighted/igraph/O15 (3): + known",
   "known key rem_shared_in_binary_decay/remstats/O68: + known",
 ]
