@@ -18,6 +18,9 @@ candmod.OWN_SHARE, not_a_pass): the rows it declares unsupported or waives are c
 allows, and a canary that a row it maps could carry must have been planted. A canary that lands where the
 candidate's own answer is wrong says nothing of the harness: it is named as not decided, and the wrong row fails.
 
+The graphs and their answers stand in the catalog, so a library that looks them up passes this lane: it shows that the
+answers are right, not that they were computed. `verify` asks on renamed networks and on networks made in the run.
+
 `--base DIR` anchors what the lane is held to (expect/known.toml, expect/known_rows.toml,
 expect/budget.toml, entries.toml) to a protected copy, as in `verify --gate`."""
 import hashlib

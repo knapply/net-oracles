@@ -115,9 +115,12 @@ adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__f
 adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weighted` and, on a network of two modes,
 `type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. After the run your
 library is asked again on copies of some of them whose nodes are renamed. That finds an answer kept by a network's file, its order or
-the names of its nodes. It is no proof that an answer was computed: the networks and their reference values are public, one number for a
-whole network is the same under any names, so a table by the numbers of nodes and edges and the degrees still gives it, and a value per node can be
-matched by structure. A pass says that the answers are right; that they were worked out, only a reading of the code shows.
+the names of its nodes. It is then asked on up to four small networks that the run makes from its seed (9 to 12 nodes, connected, no
+loops or parallel edges), each measure it had right against the definition; what is due there is computed by the definition scripts of this
+repository after your library has answered. That finds a table of the public answers, however the network is looked up. The report's line
+`networks made in this run` counts the measures asked so and names why others were not; from the runner archive alone, which has no
+definition scripts, none is. It is still no proof that every answer was computed: a library that looked up the public networks and computed
+on all others would pass. A pass says that the answers are right and that there is code behind the measures asked.
 Some measures ask for an object, a tour or an embedding, instead of a value: section 7
 says how to write one down. Where a measure of yours refuses a graph (negative weights,
 say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They fail the run until
@@ -134,7 +137,10 @@ python3 -m runner verify --candidate mylib --out mylib-out
 
 ## 3. Read the answer
 
-The first lines are your library by measure:
+The first line counts your measures. `judged` are those with at least one row on which your value was compared with an
+established one (or fits a reading that you declared and the runner tested); they have no wrong row or some. Apart from
+them, by name, stand the measures that your library declines on every input and those that no row held to a value, each with what its rows
+were instead (no value there, a bound, one source, an estimate). Then your library by measure:
 
 - `WRONG` names a measure, how many of its rows failed and on how many graphs, and what your value turned out to be.
   "All equal n times the reference" or "All equal bct (its reason)" is a convention you follow and have not
@@ -152,11 +158,15 @@ library), and there your row is under `ONE SOURCE` below, matched or not. A matc
 that library give the same number. If both follow the same convention or make the same mistake, it does not show, so the
 match is no agreement with an established answer and is not counted as one.
 
-The references of more than 1,000 values are kept as summaries: 256 of the values,
-the extremes, the order statistics and sums over blocks of the rest. There a row that agrees can hide one value that is
-off by a little more than the tolerance. At a tolerance of 1e-9 on 5,000 nodes, an error of 1e-8 in one value that is not
-among the 256 passed 200 times of 200, one of 1e-7 126 times, one of 1e-6 3 times, and one of 1e-5 never. The small
-networks are compared value by value.
+The references of more than 1,000 values are kept as summaries: 256 of the values one by one, the extremes, the order
+statistics, the places of NaN and infinities, and 128 weighted sums over blocks of the rest. A row that agrees with all of
+them has the class `match_summary` and is counted apart from `match`, because one wrong value that is not among the 256 can
+hide in the sum of its block. Its `detail` says how large that error can be for your vector and that tolerance, if the
+values beside it are exact, and `reach` in `rows.jsonl` holds the numbers. At a tolerance of 1e-9 on 5,000 nodes with values
+of very different size, an error of 1e-8 in one such value passed 200 times of 200, one of 1e-7 126 times, one of 1e-6 3
+times, and one of 1e-5 never. A right library can fail such a sum by chance: at most 1 in 10,000 runs of 10,000 such rows.
+Where the reference is made of whole numbers its SHA-256 decides instead: every value is held to the tolerance, and the row
+is a `match`. The small networks are compared value by value.
 
 A row that agrees on an object (a partition, a tour, a colouring) says that yours is a valid answer with the property
 the measure states. Where that does not show that the method in the measure's name made it, the row's `detail` says so.
@@ -186,6 +196,7 @@ Below the lines by measure stand `outcomes` and `classes`: every row under one w
 | class | the row |
 |---|---|
 | `match` | your value is the established one, within the tolerance |
+| `match_summary` | your value agrees with every number of the summary that is kept of a long reference; the row says how large an error of one value that can miss |
 | `mismatch.value`, `mismatch.shape` | your value is another, or has another length: the row fails |
 | `documented` | this source differs from the established value here, as the manifest says; your value was held to what the manifest says of it |
 | `undefined` | the measure, or this source, has no value here |
@@ -440,7 +451,8 @@ python3 -m runner verify --candidate mylib --gate --base mylib-base --pack dist/
 ```
 
 `gate-out` has to be new or empty, and takes about 1 GB, most of it the pack unpacked (`gate-out/pack`, which can be deleted afterwards). `--fixtures`, `--entries`, `--no-canaries`, `--pin` and `--write-expect` are refused here. Wrong answers planted by
-the runner itself have to come out as planted ("canaries at their planted outcome 13 of 13"). The exit codes are those of step 4; the gate passes on 0 alone, as it does
+the runner itself have to come out as planted ("canaries at their planted outcome 13 of 13", and more where the run has large networks, rows of your own, declined inputs or measures that ask
+for an object: each of these kinds has a wrong answer of its own). The exit codes are those of step 4; the gate passes on 0 alone, as it does
 for the library above once these four things are there.
 
 ## 9. A program in another language

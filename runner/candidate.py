@@ -6,7 +6,8 @@
                      also judges the candidate on (runner.sized; verify --sized)
     candidate.toml   name, protocol = 1, cmd = [...], optional version (a pin the
                      adapter's hello must report), build (an id hello must report
-                     as `build`), env (extra variables for the child), threads
+                     as `build`), env (extra variables for the child; not those that the runner sets
+                     itself, runner_variables), threads
     entries.toml     [verify]: manifest entry key -> call spec the adapter understands
                      [known]:  known-answer entry -> call spec
                      [randomized]: manifest entry with a seed sample -> call spec (runner.randomized:
@@ -72,7 +73,7 @@ import os
 import sys
 import tomllib
 
-from runner import schema
+from runner import config, schema
 
 PROTOCOL = 1
 
@@ -108,6 +109,10 @@ class Candidate:
         self.version = meta.get("version")
         self.build = meta.get("build")
         self.env = {str(k): str(v) for k, v in (meta.get("env") or {}).items()}
+        ours = sorted(k for k in self.env if k.upper() in runner_variables())
+        if ours:
+            raise CandidateError(f"candidate.toml: env sets {', '.join(ours)}, which the runner sets itself (the number of threads a "
+                                 "row asks for, and where its own modules stand)")
         self.threads = meta.get("threads", [1])
         try:
             with open(os.path.join(self.dir, "entries.toml"), "rb") as f:
@@ -173,14 +178,22 @@ class Candidate:
     def fault_tool(self, fault, build=None):
         """The candidate behind runner.adapters.fault_proxy planting `fault` ({"fault": ...})."""
         t = self.tool(build)
-        t["cmd"] = [sys.executable, "-P", "-m", "runner.adapters.fault_proxy", "--fault",
-                    json.dumps(fault, sort_keys=True), "--"] + list(self.cmd)
+        t["cmd"] = [sys.executable, "-P", "-m", "runner.adapters.fault_proxy", "--fault", json.dumps(fault, sort_keys=True),
+                    *(["--env", json.dumps(self.env, sort_keys=True)] if self.env else []), "--"] + list(self.cmd)
+        t["env"] = {}                       # the proxy is the runner's own process: the candidate's variables go to its child alone
         return t
 
 
 def is_planted(tool):
     """Whether a tool of a plan is a candidate behind the fault proxy (Candidate.fault_tool)."""
     return "runner.adapters.fault_proxy" in (tool.get("cmd") or ())
+
+
+def runner_variables():
+    """The variables of a child that the runner answers for: a candidate that set them would run every "N threads" row with
+    a number of its own, or put another module in the place of the runner's."""
+    c = config.load()["children"]
+    return {"PYTHONPATH", *c.get("env", {}), *c.get("env_x86_64", {}), *c["thread_vars"]["names"]}
 
 
 def load(path):

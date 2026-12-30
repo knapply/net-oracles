@@ -166,15 +166,18 @@ def explain(items, b, refs_dir):
         if fn:
             by_fn.setdefault(fn, []).append(k)
     tols = {r["id"]: r["tol"] for r in b.spec["rows"]}
+    wrong = {it["id"] for it in items if not it["canary"] and it["outcome"] in VALUE_OUTCOMES}
     cache, named, out = {}, {}, {}
     for it in rows:
         key, fx = it["entry"], it["fixture"]
-        if b.meta.get(it["id"], {}).get("summary") is not None or b.meta.get(it["id"], {}).get("object"):
-            continue
+        if b.meta.get(it["id"], {}).get("summary") is not None or b.meta.get(it["id"], {}).get("object") \
+                or (b.meta.get(it["id"], {}).get("estimate") or {}).get("draws"):
+            continue            # an estimate that failed the noise of its own draws lies within the entry's wider tolerance of anything near
         if (key, fx) not in named:
             named[key, fx] = {x: output(refs_dir, x, key, fx, specs, cache) for x in names_for(key, specs, by_fn)}
-        out[it["id"]] = (fits(it["ours_full"], it["ref_full"], tols[it["id"]], b.meta[it["id"]].get("mode", "values"),
-                              b.catalog[fx]["n"], named[key, fx])
+        # no reading by a source against which the same answer is wrong: a row's own bound (of declared draws) can be narrower
+        out[it["id"]] = ([(label, r) for label, r in fits(it["ours_full"], it["ref_full"], tols[it["id"]], b.meta[it["id"]].get("mode", "values"),
+                                                          b.catalog[fx]["n"], named[key, fx]) if f"{fx}/{key}/{label}" not in wrong]
                          or as_a_tool(it, specs[key], b.meta, tols))
     return out, specs
 
@@ -254,10 +257,55 @@ def declarable(it, label, found, spec):
     return label, dict(fit)[label], False
 
 
+NAMED = 8              # measures that the first line names before it counts the rest
+
+
+def _names(keys, words=None):
+    keys = sorted(keys)
+    return ", ".join(k + (f": {words[k]}" if words else "") for k in keys[:NAMED]) + (
+        f" and {len(keys) - NAMED} more" if len(keys) > NAMED else "")
+
+
+def first_line(by, wrong, halted, meta):
+    """The measures of a run (`by`: {measure: its rows}) in one line. Judged is a measure with a wrong row, or with at least
+    one row on which a value was held: it agrees with the established answer, or fits a reading that the runner tested
+    (verify.row_group). A measure that the candidate declined on every input, and one whose every row holds less than a value
+    (a bound, an estimate, no reference, one source), are no such measures: each kind has its number and its names."""
+    from runner import verify               # verify imports this module
+    held, declined, loose = set(wrong), set(), {}
+    for key, its in by.items():
+        groups = {}
+        for it in its:
+            if it["klass"] == "pass":
+                group, why = (it["group"], it["reason"]) if "group" in it else verify.row_group(
+                    it["class"], meta.get(it.get("id")) or {}, it["detail"] or "")
+                groups.setdefault(why if group in ("not_judged", "manifest", "in_part", "estimate") else group, group)
+        if key in wrong or groups.keys() & {"agreed", "summary", "own_tested"} or groups.get("tested") == "manifest":
+            held.add(key)
+        elif groups and set(groups) == {"declined"}:
+            declined.add(key)
+        elif key not in halted:
+            loose[key] = " and ".join(sorted(WHY_LOOSE.get(w, w.replace("_", " ")) for w in groups))
+    return (f"{_count(len(held), 'measure')} judged, each with at least one row held to a value: {len(held - set(wrong))} with no wrong row, "
+            f"{len(wrong)} with wrong rows. {len(declined)} not judged because the library declines every input"
+            + (f" ({_names(declined)})" if declined else "")
+            + f"; {len(loose)} with no row held to a value" + (f" ({_names(loose, loose)})" if loose else "")
+            + f"; {len(halted)} with rows that gave no answer or one where the library declines")
+
+
+WHY_LOOSE = {"only_on": "the source is compared on other networks", "undefined": "no value there", "unpinned": "no reference and no pin",
+             "one_source": "one source", "one_source_differs": "one source", "one_sided": "a bound on one side",
+             "bounded": "a bound on both sides", "tool_draws": "an estimate", "own_draws": "an estimate", "no_exact_side": "an estimate",
+             "match_constant": "a constant", "vacuous": "nothing to compare", "size_limited": "not run at that size",
+             "not_computed": "not computed there", "outside_domain": "outside the domain", "cannot_tell": "a tolerance as wide as the values",
+             "cannot_fail": "no answer could fail", "pinned": "held by its pin alone", "coarse": "a rounded reference"}
+
+
 def screen(items, b, refs_dir):
     """(lines, declarations) of a run by measure. `declarations`: the rows an author could declare, as
     dicts of expect/documented.toml."""
     main = [it for it in items if not it["canary"] and it.get("entry")]
+    meta = b.meta if b is not None else {}
     found, specs = explain(items, b, refs_dir)
     by = {}
     for it in main:
@@ -276,13 +324,14 @@ def screen(items, b, refs_dir):
             else:
                 wrong.setdefault(key, []).append(it)
     halted = {it["entry"] for its in stopped.values() for it in its} | {it["entry"] for it in broken}
-    right = [k for k in by if k not in wrong and k not in halted]
     own = {it["entry"] for it in main if it.get("area") == refs.OVERLAY_AREA}
-    lines.append(f"{_count(len(set(by) - own), 'measure')} judged: {len(set(right) - own)} with no wrong row, {len(set(wrong) - own)} with wrong rows, "
-                 f"{len(halted - own)} with rows that gave no answer or one where the library declines")
+    lines.append(first_line({k: its for k, its in by.items() if k not in own}, set(wrong) - own, halted - own, meta))
     if own:
-        lines.append(f"OWN OVERLAY: {_count(sum(len(by[k]) for k in own), 'row')} of {', '.join(sorted(own))}, held to a tool's output "
-                     "that the candidate chose: no agreement with an established answer, and counted apart")
+        its = [it for k in own for it in by[k]]
+        free = sum(it["klass"] == "pass" and it["class"] not in ("match", "match_summary") for it in its)
+        lines.append(f"OWN OVERLAY: {_count(len(its), 'row')} of {', '.join(sorted(own))}, held to a tool's output "
+                     "that the candidate chose: no agreement with an established answer, and counted apart"
+                     + (f"; {free} of them {'is' if free == 1 else 'are'} not held to it by value" if free else ""))
     if broken:
         lines.append(f"ANSWERED WHERE DECLINED: {_count(len(broken), 'row')} of {', '.join(sorted({i['entry'] for i in broken}))}: "
                      "expect/declined.toml promises a refusal there; refuse, or drop the entry")
@@ -309,7 +358,7 @@ def screen(items, b, refs_dir):
                 said.append(f"{text} hold {label}: a numbering or a swap, not a convention; the smallest is "
                             + _place(it))
                 continue
-            note = why(label, key, specs, fit, b.meta)
+            note = why(label, key, specs, fit, meta)
             if label.startswith(NOTHING):
                 said.append(f"{text} {'give' if len(fit) != 1 or text == 'all' else 'gives'} no value where there is one, as "
                             f"{label.removeprefix(NOTHING)} does" + (f" ({note})" if note else ""))
@@ -329,7 +378,7 @@ def screen(items, b, refs_dir):
                 declare.append({"fixture": it["fixture"], "measure": key, "oracle": it["oracle"], "reading": reading,
                                 "label": shown, "known": known})
             for name in dict.fromkeys(x for x in offered if x and x != label):
-                note = why(name, key, specs, [it for it, x in zip(fit, offered) if x == name], b.meta)
+                note = why(name, key, specs, [it for it, x in zip(fit, offered) if x == name], meta)
                 said.append(f"{offered.count(name)} of them equal {name} too, a reading the manifest knows for this measure"
                             + (f" ({note})" if note else ""))
         if left:
@@ -346,6 +395,14 @@ def screen(items, b, refs_dir):
     for said_why, its in sorted(declined.items()):
         lines.append(f"DECLINED: {_count(len(its), 'row')} of {', '.join(sorted({i['entry'] for i in its}))}, as "
                      f"expect/declined.toml says ({said_why})")
+    limited, ran = [it for it in main if it["class"] == "size_limited" and it.get("group") == "declined"], set()
+    if limited:
+        from runner import verify               # verify imports this module
+        ran = {it["entry"] for it in main if (meta.get(it["id"]) or {}).get("sized") and it["class"] != verify.SIZE_LIMITED}
+        never = sorted({it["entry"] for it in limited} - ran)
+        lines.append(f"LEFT OUT BY THE LIBRARY'S OWN LIMIT: {_count(len(limited), 'row')} on {len({it['fixture'] for it in limited})} large networks "
+                     "(entries.toml [sized]), counted as declined: nothing is said of its answers there"
+                     + (f"; of {_names(never)} no large network was asked" if never else ""))
     for cls, head, what in (
             ("valid_only", "VALID ONLY", "whose answer has the property asked for, as one that takes no work has too, and is "
              "not shown to be better: not counted as agreed"),

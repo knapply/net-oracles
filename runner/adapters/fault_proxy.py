@@ -1,6 +1,6 @@
 """Plants a fault around any adapter process (the canaries and the mutation run).
 
-    python -m runner.adapters.fault_proxy --fault JSON -- CMD...
+    python -m runner.adapters.fault_proxy --fault JSON [--env JSON] -- CMD...
 
 Starts CMD, passes every request line to it unchanged and every response line
 back, perturbing what the adapter answers. Faults ({"fault": ...}):
@@ -32,6 +32,7 @@ request; `objective`, `resolution` and `weighted` say how a changed partition's 
            entry whose properties name neither connected nor dominant, a group cut in two whose merge
            back gains (not merge-optimal) instead
     RCONST every seed answered with the first seed's answer (a degenerate distribution)
+    RTURN  the answers of the first half of the seeds given again for the second half (each right, half as many draws)
     RUNIF  every answer's labels drawn uniformly among its groups (a generator seeded by the block)
     RWORST every seed answered with the worst of 20 answers (its own and those of the next 19 seeds): each a
            partition the method gives, so only the law of the quality shows the worse search
@@ -52,7 +53,7 @@ from pathlib import Path
 
 if str(Path(__file__).resolve().parents[2]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from runner import cells, references  # noqa: E402
+from runner import cells, config, references  # noqa: E402
 
 
 _FETCHES = [0]
@@ -92,7 +93,7 @@ def perturb(fault, vals):
     return vals
 
 
-RANDOMIZED = ("RQ", "RDIS", "RCONST", "RUNIF", "RNOND", "RWORST", "RCUT")
+RANDOMIZED = ("RQ", "RDIS", "RCONST", "RTURN", "RUNIF", "RNOND", "RWORST", "RCUT")
 WORST_OF = 20
 _GRAPH = {}
 
@@ -198,6 +199,8 @@ def perturb_blocks(fault, vals):
     n = _GRAPH["graph"].n if "graph" in _GRAPH else None
     if f == "RCONST":
         bs = [list(bs[0]) for _ in bs] if bs else bs
+    elif f == "RTURN":
+        bs = [list(bs[i % max(1, len(bs) // 2)]) for i in range(len(bs))]
     elif f == "RWORST" and n is not None:
         bs = _worst(bs, n)
     elif f == "RNOND" and len(bs) > 1:
@@ -292,9 +295,11 @@ def main(argv=None):
     i = argv.index("--")
     ap = argparse.ArgumentParser()
     ap.add_argument("--fault", required=True)
+    ap.add_argument("--env", default="{}", help="variables for CMD alone, as a JSON object")
     args = ap.parse_args(argv[:i])
     fault = json.loads(args.fault)
-    child = subprocess.Popen(argv[i + 1:], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    child = subprocess.Popen(argv[i + 1:], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             env=config.with_variables(json.loads(args.env)))
     out = sys.stdout.buffer
     for line in sys.stdin.buffer:
         try:

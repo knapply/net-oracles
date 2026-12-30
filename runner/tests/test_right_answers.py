@@ -254,10 +254,11 @@ class Trees(unittest.TestCase):
         mostly = [trees[0]] * 40 + trees[1:11]                              # eleven trees, one of them 40 times
         self.assertEqual(self.sample(ring, mostly)[0], [1.0, 0.0])
 
-    def test_a_triangle_shows_nothing_of_two_trees(self):
+    def test_two_of_the_three_trees_of_a_triangle(self):
+        """Each has one chance in three, and 50 draws leave one out in 5e-9 of all samples (runner/tree_law.py)."""
         three = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)])
         self.assertEqual(self.sample(three, [(0, 1), (1, 2), (0, 2)]), ([1.0, 1.0], ""))
-        self.assertEqual(self.sample(three, [(0, 1), (1, 2)])[0], [1.0, 1.0])
+        self.assertEqual(self.sample(three, [(0, 1), (1, 2)])[0], [1.0, 0.0])
 
     def test_fair_samples_are_accepted(self):
         rng = random.Random(12)

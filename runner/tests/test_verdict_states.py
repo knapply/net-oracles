@@ -6,11 +6,13 @@ The three mistakes planted here are those of a trial library whose author declar
 stale predecessors (values of no fixed ratio to the answer), a triad census with two types swapped,
 and strongly connected components without the on-stack test (some nodes answer 0).
 """
+import math
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
 
-from runner import judge, verify
+from runner import judge, readings, verify
 from runner.judge import Row
 from runner.schema import Outcome
 
@@ -178,7 +180,7 @@ class DocumentedRows(unittest.TestCase):
                          ("manifest", "tested"))
         # the named output is missing: the row is untested, and never pinned
         self.assertEqual(self.row([5.0], [0.0], [{"same_as": "x"}], (True, "definition"), named={"x": None})[1],
-                         ("manifest", "untested"))
+                         ("not_judged", "untested"))
 
     def test_without_one_a_form_that_reads_the_tool_alone_tests_nothing(self):
         nan = float("nan")
@@ -186,15 +188,15 @@ class DocumentedRows(unittest.TestCase):
                                   ([{"values": {"is": [0, "nan"], "at": [0, 1, 2]}}], [0.0, nan, 0.0], [5.0, 1e9, -3.0]),
                                   ([{"same_as": "x"}], [1.0], [7.0]), ([{"within": {"abs": 1}}], [0.5], [0.9])):
             got = self.row(ours, ref, expect, named={"x": [1.0]}, range=(0.0, 1.0) if ref == [0.5] else None)
-            self.assertEqual(got[1], ("manifest", "untested"), expect)
+            self.assertEqual(got[1], ("not_judged", "untested"), expect)
         # a constant due where there is no value: an answer with a number there is wrong
-        self.assertEqual(self.row([nan, 2.0], [0.0, 2.0], [{"values": [0]}])[1], ("manifest", "untested"))
+        self.assertEqual(self.row([nan, 2.0], [0.0, 2.0], [{"values": [0]}])[1], ("not_judged", "untested"))
         self.assertEqual(self.row([5.0, 2.0], [0.0, 2.0], [{"values": [0]}])[0], Outcome.mismatch_value)
         self.assertEqual(self.row([1.0, 2.0], [2.0, 4.0], [{"scale": 2}])[1], ("manifest", "tested"))
         self.assertEqual(self.row([1.0, 4.0, 3.0], [2.0, 4.0, 6.0], [{"scale": 2}])[0], Outcome.mismatch_value)
         self.assertEqual(self.row([1e12], [1.0], [{"le": True}])[1], ("manifest", "direction"))
-        self.assertEqual(self.row([0.0], [1.0], [{"ge": True}], range=(0.0, 1.0))[1], ("manifest", "untested"))
-        self.assertEqual(self.row([-9.0], [1.0], None)[1], ("manifest", "pinned"))
+        self.assertEqual(self.row([0.0], [1.0], [{"ge": True}], range=(0.0, 1.0))[1], ("not_judged", "untested"))
+        self.assertEqual(self.row([-9.0], [1.0], None)[1], ("not_judged", "pinned"))
 
     def test_a_property_is_asked_of_the_candidate(self):
         from runner import objects
@@ -543,6 +545,45 @@ class ExitCode(unittest.TestCase):
 
     def test_the_codes_are_distinct(self):
         self.assertEqual(len({verify.EXIT_PASS, verify.EXIT_FAIL, verify.EXIT_INFRA, verify.EXIT_UNVERIFIED}), 4)
+
+
+class PinnedWrong(unittest.TestCase):
+    """--pin writes whatever the candidate answers. On a row that nothing else holds, a wrong value counted as `differs as the manifest
+    documents` once it was pinned; without the pin it was not judged."""
+
+    def test_a_pin_moves_no_row_out_of_not_judged(self):
+        meta = {"special": None, "decl": "differs", "waiver": "manifest", "mode": "values", "has_golden": True, "expect": [{"values": [0]}],
+                "established": None, "decl_reason": "", "entry": "x", "oracle": "o", "fixture": "g"}
+        ours, ref, tol = [math.nan, math.nan], [0.0, 0.0], {"abs": 0.0, "rel": 1e-9}
+        _o, detail, cls = verify.first_look(meta, ours, ref, tol, None)
+        self.assertEqual(verify.row_group(cls, meta, detail), ("not_judged", verify.UNPINNED))
+        out, detail, cls = verify.settle(meta, ours, ref, tol, {"relation": "differs", "values": ours}, None)
+        self.assertEqual((out, verify.row_group(cls, meta, detail)), (Outcome.documented, ("not_judged", "untested")))
+
+
+class OwnSizeLimit(unittest.TestCase):
+    """A row that the candidate's own [sized] table leaves out was once `not_judged` like one the reference does not have, and any number
+    of them passed."""
+
+    def test_it_counts_as_declined_and_half_of_a_run_is_too_many(self):
+        own, theirs = f"{verify.OWN_LIMIT} linear 9 over 1", "size-limited by the reference: igraph timeout"
+        self.assertEqual(verify.row_group(verify.SIZE_LIMITED, {}, own), ("declined", "own_size_limit"))
+        self.assertEqual(verify.row_group(verify.SIZE_LIMITED, {}, theirs), ("not_judged", verify.SIZE_LIMITED))
+        rows = lambda n, detail: SimpleNamespace(rows=[  # noqa: E731
+            SimpleNamespace(id=f"r{i}", canary=False, klass="pass", outcome="match", detail="", info={"class": "match"}) for i in range(4)] + [
+            SimpleNamespace(id=f"s{i}", canary=False, klass="pass", outcome="documented", detail=detail, info={"class": verify.SIZE_LIMITED}) for i in range(n)])
+        why = lambda n, detail: verify.not_a_pass(verify.verdict_groups(rows(n, detail), SimpleNamespace(meta={})))  # noqa: E731
+        self.assertEqual((why(4, own), why(9, theirs)), ([], []))
+        self.assertIn("declined 5 of 9 rows", why(5, own)[0])
+
+    def test_the_report_names_what_was_left_out(self):
+        item = lambda key, cls, group: {"id": f"g/{key}/o", "canary": False, "entry": key, "fixture": "g", "oracle": "o", "class": cls,  # noqa: E731
+                                        "klass": "pass", "outcome": "match", "detail": "", "group": group, "reason": group}
+        items = [item("harmonic", "match", "agreed"), item("harmonic", verify.SIZE_LIMITED, "declined"),
+                 item("closeness", verify.SIZE_LIMITED, "declined")]
+        said = readings.first_line({k: [it for it in items if it["entry"] == k] for k in ("harmonic", "closeness")}, {}, {}, {})
+        self.assertIn("1 measure judged", said)
+        self.assertIn("1 not judged because the library declines every input (closeness)", said)
 
 
 class Survivors(unittest.TestCase):

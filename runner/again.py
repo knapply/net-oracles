@@ -2473,7 +2473,7 @@ def greedy_group(g, v, rel=0.0, _abs=0.0):
     group's without endpoints over (n - 3)(n - 4)."""
     if g.n < 5:
         return compared([NAN] * len(v), v) or ("" if v else "no value is due")
-    if len(v) != 4 or not all(x == int(x) and 0 <= x < g.n for x in v[1:] if x == x) or any(x != x for x in v):
+    if len(v) != 4 or any(x != x for x in v) or not all(float(x).is_integer() and 0 <= x < g.n for x in v[1:]):
         return "a value and three nodes are due"
     if 3 * g.n * g.n * (len(g.edges) + g.n) > WORK:
         return None
@@ -2494,7 +2494,7 @@ def best_pair(g, v, rel=0.0, _abs=0.0):
     """The largest group betweenness of two nodes over (n - 2)(n - 3), and two nodes that have it."""
     if g.n < 4:
         return compared([NAN] * len(v), v) or ("" if v else "no value is due")
-    if len(v) != 3 or not all(x == x and x == int(x) and 0 <= x < g.n for x in v[1:]) or v[1] >= v[2]:
+    if len(v) != 3 or not all(float(x).is_integer() and 0 <= x < g.n for x in v[1:]) or v[1] >= v[2]:
         return "a value and two nodes in order are due"
     try:
         top = best_group(2)(g)

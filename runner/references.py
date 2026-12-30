@@ -233,7 +233,7 @@ OVERLAY_AREA = "overlay"
 # judged; any other word (`draws`, `precision`, `randomized`, ...) has to stand in the manifest's entry the same.
 OVERLAY_ENTRY = {"compare", "tolerance", "other_side", "scaled", "params", "oracles", "applies_to", "requires_weights", "most", "object", "uniqueness"}
 OVERLAY_BLOCK = {"compare", "tolerance", "other_side", "partial", "lines", "only_on", "undefined_on", "undefined_when", "undefined_reason",
-                 "differs_on", "differs_when", "pending_on", "reason", "call"}
+                 "reason", "call"}
 
 
 def overlay_problem(refs, spec, block, tool, entry, source):
@@ -276,7 +276,8 @@ def overlay_problem(refs, spec, block, tool, entry, source):
             return f"`{k}`, which the manifest does not say of it"
     if ("object" in spec or "uniqueness" in spec) and spec.get("params") != source.get("params"):
         return "`params` other than the manifest's, by which the runner checks the answer"
-    left = set(block.get("undefined_on", []))
+    if "lines" in block and not block["lines"]:
+        return "`lines` names none, so nothing would be compared"
     for fx in block["only_on"]:
         with open(os.path.join(refs, "fixtures", str(fx), "meta.json")) as f:
             meta = json.load(f)
@@ -285,9 +286,11 @@ def overlay_problem(refs, spec, block, tool, entry, source):
             return f"on {fx!r} the manifest says that {tool} differs from the established value"
         if fx in side.get("pending_on", []):
             return f"on {fx!r} the manifest has {tool}'s value under review"
-        if fx not in left and (fx in side.get("undefined_on", []) or tags & set(side.get("undefined_when", []))
-                               or fx not in side.get("only_on", [fx])):
+        none = lambda b: fx in b.get("undefined_on", []) or bool(tags & set(b.get("undefined_when", [])))  # noqa: E731
+        if not none(block) and (none(side) or fx not in side.get("only_on", [fx])):
             return f"on {fx!r} the manifest says that {tool} gives no value"
+        if none(block) and not none(side) and fx in side.get("only_on", [fx]):
+            return f"undefined on {fx!r}, where the manifest does not say that {tool} gives no value"
     return None
 
 
@@ -299,8 +302,8 @@ def load_overlay(refs, path, public, refused=None):
     on a fixture of its `only_on`. The candidate chooses which tool's output such a row reads, so
     the row is held to that output as the manifest holds it (overlay_problem): no wider tolerance,
     no open side that the manifest limits, no way past the comparison (`most`, `object`, `uniqueness`)
-    that the manifest does not give, no other comparison or reading, and no fixture where the manifest says that the tool differs or has no
-    value. `public` maps a manifest's keys to its entries; a set asks for the keys alone. `refused`: a
+    that the manifest does not give, no other comparison or reading, no fixture where the manifest says that the tool differs or has no
+    value, and no word of the candidate's own that it differs, is under review or has no value. `public` maps a manifest's keys to its entries; a set asks for the keys alone. `refused`: a
     list that takes the refusals which a reference directory causes (a fixture or golden it does not
     have, a source its manifest does not hold so), and the entry is left out: how a plan on a
     changed tree says which rows are lost (verify --tree-plan). Without it the first one ends the run."""

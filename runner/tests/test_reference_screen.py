@@ -217,7 +217,8 @@ class Family(unittest.TestCase):
         fixtures = sorted(randomized.lane_fixtures(HARNESS, spec))
         self.assertGreaterEqual(len(fixtures), 5)
         family = randomized.family_size(HARNESS, key, spec, corpus, {})
-        self.assertEqual(family, len(fixtures) * 2 * 2 * 2)          # fixtures x oracles x statistics x tests
+        # fixtures x oracles x (statistics x tests + the two for repeated answers), and a statistic over all fixtures together
+        self.assertEqual(family, len(fixtures) * 2 * (2 * 2 + 2) + 2)
         own = {g: randomized.reference_blocks(HARNESS, "networkx", g, key, size) for g in fixtures}
         # the candidate: NetworkX's own first fresh block on every fixture (another draw of a source's law)
         samples = {g: {"quality": [t[0] for t in own[g][1]], "groups": [t[1] for t in own[g][1]]} for g in fixtures}
@@ -253,6 +254,101 @@ class Family(unittest.TestCase):
         const = {s: [v[0]] * size for s, v in samples[target].items()}
         self.assertEqual(verdict(fixtures, const).outcome, FAIL)
         self.assertEqual(verdict([target], const).outcome, FAIL)
+
+
+class RepeatedAndPooled(unittest.TestCase):
+    """A sample of 100 answers given twice passed, and so did one with a tenth of its answers from a worse search, and nothing said it."""
+
+    @classmethod
+    def setUpClass(cls):
+        from runner import verify
+        cls.specs = {k: s for _a, k, s in refs.load_manifest(HARNESS)}
+        cls.corpus = verify.corpus(HARNESS)
+
+    def sample(self, key, oracle, block, change=None):
+        spec, out = self.specs[key], {}
+        for g in randomized.lane_fixtures(HARNESS, spec):
+            t = randomized.reference_blocks(HARNESS, oracle, g, key, randomized.block_size(spec))[block]
+            t = change(t) if change else t
+            out[g] = {s: [x[i] for x in t] for i, s in enumerate(spec["randomized"]["statistics"])}
+        return out
+
+    def rows(self, key, oracle, block, change=None, only=None):
+        smp = self.sample(key, oracle, block, change)
+        return randomized.judge_distributions(HARNESS, key, self.specs[key], {g: v for g, v in smp.items() if not only or g in only},
+                                              self.corpus)
+
+    def test_a_cycle_of_the_seeds_is_refused_and_a_fresh_sample_is_not(self):
+        key = "louvain_seeds_weighted"
+        for block in (1, 2):
+            self.assertEqual({r.outcome for r in self.rows(key, "networkx", block)}, {MATCH})
+        for turn in (150, 100, 50):
+            bad = [r for r in self.rows(key, "networkx", 1, lambda t: [t[i % turn] for i in range(len(t))]) if r.outcome == FAIL]
+            self.assertGreaterEqual(len(bad), 8, turn)
+            self.assertTrue(all("repeated pairs" in r.detail or "cycle of seeds" in r.detail for r in bad))
+
+    def test_repeats_in_no_order_are_seen_where_the_law_has_many_outcomes(self):
+        import random
+        rng = random.Random(3)
+        b, a = ([rng.randrange(1000) for _ in range(200)] for _ in range(2))
+        self.assertGreater(min(p for _t, _x, p in layers.repeats(a, b)), 0.05)
+        again = {t: p for t, _x, p in layers.repeats([a[rng.randrange(60)] for _ in a], b)}
+        self.assertLess(again["repeated pairs"], 1e-12)
+        self.assertGreater(again["cycle of seeds"], 0.01)
+
+    def test_what_the_row_says_of_a_cycle_is_so(self):
+        key = "louvain_seeds_weighted"
+        for r in self.rows(key, "networkx", 1):
+            n = r.info.get("least_cycle")
+            if n:
+                g, o = r.id.split("/")[2], r.id.split(":")[1]
+                again = self.rows(key, "networkx", 1, lambda t: [t[i % n] for i in range(len(t))])
+                self.assertEqual([x.outcome for x in again if x.id == r.id], [FAIL], (g, o, n))
+                break
+        else:
+            self.fail("no row sees a cycle")
+
+    def test_the_repeat_tests_hold_their_level_whatever_the_law(self):
+        """Two samples of one law, 400 times, on laws from one answer to a new one each time: at a level of 0.05 the share refused
+        stays below it."""
+        import random
+        rng = random.Random(8)
+        for draw in (lambda: 0, lambda: rng.randrange(2), lambda: rng.randrange(20), lambda: rng.randrange(3000), rng.random,
+                     lambda: 0 if rng.random() < 0.7 else rng.random()):
+            low = [min(1.0, 2 * min(p for _t, _x, p in layers.repeats([draw() for _ in range(80)], [draw() for _ in range(80)])))
+                   for _ in range(400)]
+            self.assertLessEqual(sum(p <= 0.05 for p in low), 20)
+
+    def test_a_worse_search_in_a_part_of_the_answers_is_seen_over_all_networks(self):
+        key = "louvain_seeds_resolution"
+
+        def worse(t):
+            return [min((t[(i + 7 * j + 1) % len(t)] for j in range(20)), key=lambda x: x[0]) if i % 8 == 0 else x for i, x in enumerate(t)]
+        rows = {r.id.split("/", 2)[2]: r for r in self.rows(key, "networkx", 1, worse)}
+        self.assertEqual(rows["all/pooled:quality"].outcome, FAIL)
+        one = [r for k, r in rows.items() if "dist:" in k and r.outcome == FAIL]
+        self.assertLess(len(one), 6)                                 # and on few of the 36 rows by itself
+        honest = {r.id.split("/", 2)[2]: r for r in self.rows(key, "networkx", 1)}["all/pooled:quality"]
+        self.assertEqual(honest.outcome, MATCH)
+        self.assertLess(honest.info["least_share"], 0.125)
+        self.assertIn("of answers from a worse search", honest.detail)
+
+    def test_an_established_tool_is_not_refused_for_standing_where_another_does_not(self):
+        """leidenalg and igraph differ by some three standard deviations over all networks."""
+        for oracle in ("leidenalg", "pyigraph"):
+            for block in (0, 1, 2):
+                got = [r for r in self.rows("leiden_seeds_cpm", oracle, block) if "pooled" in r.id]
+                self.assertEqual([r.outcome for r in got], [MATCH, MATCH], (oracle, block))
+
+    def test_a_part_of_the_networks_has_no_row_of_them_all(self):
+        rows = self.rows("louvain_seeds_weighted", "networkx", 1, only={"karate"} | set(sorted(self.corpus)[:0]))
+        self.assertFalse(any("pooled" in r.id for r in rows))
+
+    def test_the_run_says_what_its_pass_can_miss(self):
+        lines = randomized.told_of_reach(self.rows("louvain_seeds_weighted", "networkx", 1))
+        self.assertEqual(len(lines), 1)
+        self.assertRegex(lines[0], r"a pass of louvain_seeds_weighted can miss: a worse search .* in less than \d+% of the answers of every network, "
+                                   r"or less than \d+% on one network alone .*; and repeated answers, but for \d+ to \d+ or fewer given in turn on \d+ of \d+ rows")
 
 
 if __name__ == "__main__":

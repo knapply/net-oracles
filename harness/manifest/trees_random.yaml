@@ -24,7 +24,8 @@
 #
 # rst_valid and rst_valid_weighted are answered with the trees themselves (the
 # entry's `object`): the runner checks them, so an answer that draws nothing or
-# draws a cycle fails (runner/tests/test_objects.py plants both).
+# draws a cycle fails (runner/tests/test_objects.py plants both), and so does one that
+# draws from a law far enough from the right one (runner/tests/test_tree_law.py).
 
 rst_valid:
   non_numbers: [NA]
@@ -36,7 +37,7 @@ rst_valid:
     lines: "one line per drawn tree, the input positions of its n - 1 edges: the trees of 50 seeds, then the first five seeds drawn again; NA NA where the network has no spanning tree"
   oracles:
     definition:
-      call: "the runner's checks of the answered trees (runner/objects.py spanning_trees_valid): every draw is a spanning tree (n - 1 distinct edge positions, acyclic); equal seeds give equal trees, and the fifty have neither so few different trees nor one tree so often that the chance is below 1e-12; the oracle writes two ones, and NA on a disconnected network, which has no spanning tree"
+      call: "the runner's checks of the answered trees (runner/objects.py spanning_trees_valid): every draw is a spanning tree (n - 1 distinct edge positions, acyclic); equal seeds give equal trees, and the fifty can be a sample of the law (runner/tree_law.py): neither so few different trees nor one tree so often that the chance is below 1e-12, every edge in as many trees as its exact probability by Kirchhoff allows, all edges together too, and on networks of at most 3000 trees every tree and every shape of tree as often as its exact probability allows; a right sampler is refused anywhere in a run with a chance of at most 1 in 10,000, and what fifty trees cannot tell apart passes; the oracle writes two ones, and NA on a disconnected network, which has no spanning tree"
     networkx:
       call: "our two checks on 50 draws of nx.random_spanning_tree(G, weight = None, seed = k): each a spanning tree of G, and seeds 0..4 redrawn give the same trees (trees_random_networkx_oracle.py); the trees are NetworkX's, the checks ours"
       undefined_when: [disconnected]

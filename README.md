@@ -332,7 +332,8 @@ whichever side drew it, and says so where no side is exact. A row the
 manifest documents as a tool's departure is held to the established value where the
 corpus has one for that graph and measure; without one, to the documented form if
 that form reads the candidate's value; a form that reads only the tool, or that
-takes in every possible answer, tests nothing, and the row is said to be `untested`. A row is declined where the candidate refuses a kind of
+takes in every possible answer, tests nothing: the row is `untested` and counts as not judged, with
+or without a pin, for a pin holds a wrong value as well as a right one. A row is declined where the candidate refuses a kind of
 input that `expect/declined.toml` says it does not take, with its reason
 (`runner/declined.py`): a limitation, as for the tools compared here, so it fails
 nothing, and never an agreement, so its share of the rows is printed; a value or
@@ -413,14 +414,17 @@ where the admission rule of limits.yaml admits the (entry, oracle) pair at the
 fixture's size (a golden recorded for a pair it does not admit is refused and
 listed). A golden of at most 1,000 values is compared in full; a longer one is
 a summary (length, counts of NaN and infinities, sum, extremes, order
-statistics, top values and 256 values at seeded positions, within the row's
-tolerance; the sha256 of the canonical text where the tolerance is zero or the
-mode is partition or sets). No definition runs at
+statistics, top values, 256 values at seeded positions and 128 weighted sums of
+all values, within the row's tolerance; the sha256 of the canonical text where
+the values are whole numbers). A row held by the numbers and not by the sha256 is
+`match_summary`, counted apart from `match`: it says how large an error of one value can pass. No definition runs at
 these sizes, so a row counts as agreed only where two libraries that share no code agree
 on the cell; beside one alone it is `one_source`, not judged. A row the oracle skipped (timeout, rejection), or
 one over the candidate's own budget (`entries.toml [sized]`, a size per cost
 class: `linear = 40000` covers n + m up to 40,000), is `size_limited`: planned,
-not run, and capped by `expect/budget.toml [verify] size_limited`. A candidate
+not run, and capped by `expect/budget.toml [verify] size_limited`. The rows that the
+candidate's own limit leaves out count as declined by it, are named with their measures in the report, and
+are among the declined rows that may be no more than half of a run that passes. A candidate
 cell's wall limit follows its fixture's tier (600 s on the small corpus and the
 mid tier, 1800 s on the large tier; `runner/verify.py` WALL_S), never the
 candidate's own files. It applies to the call and again to the fetch (each
