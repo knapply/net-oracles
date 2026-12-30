@@ -1930,6 +1930,31 @@ def plane_of_a_complex_pair(c) -> bool:
     return known is not None and all(_in_plane(known[0], rows, known[3], known[2]) for rows in (c.t, c.o))
 
 
+def _near_vector_of_no_cycle(c, rows) -> bool:
+    """Whether the values, one a node and the largest 1, are the real part of an eigenvector of B + E, B the weights into each node, for an E of
+    2-norm n u ||B||_2 at most (_backward_error): what an iteration that has ended gives, whatever B is. The imaginary part is no longer than
+    the real one: B sends vectors to 0 here, and with a long one of them for the imaginary part any values would do. On a ring of nine nodes
+    with one tie of weight 0 the two elements before the largest may so be anything small (z and its square, z the number near 0 the
+    iteration ended at), and one moved by 1e-9 at a node that has a tie of weight 0 before it is refused."""
+    import numpy as np
+    x = np.array([r[0] for r in rows])
+    if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9:
+        return False
+    return min(_backward_error(_matrix(c, True).T, x / np.linalg.norm(x), 1.0)) <= c.n * 2.0 ** -53
+
+
+@cause
+def near_vectors_without_a_cycle_of_weight(c) -> bool:
+    """The ties of a digraph whose weight is not 0 close no cycle, so that every eigenvalue of the weight matrix is 0 and the measure has no value,
+    though the ties of weight 0 close one and a tool that looks for a cycle finds it. Rounding puts numbers that are no eigenvalues beside 0, of
+    size e^(1 / k) for an error e along k ties, and each side has ended at one of them, as it may: its vector, the largest element 1, is the real
+    part of an eigenvector of a matrix within n u ||B||_2 of the weight matrix (_near_vector_of_no_cycle). At which, the start of its iteration
+    decides. On a ring of 194 nodes with 37 ties of weight 0 and others below 0 both are so to 3e-16, with 0.29 and 0.71 at one node."""
+    if not c.directed or not 1 < c.n <= 1000 or _with_a_cycle(Case(c.n, [e for e in c.edges if e[2] != 0], True, [], [])) or not _with_a_cycle(c):
+        return False
+    return all(_near_vector_of_no_cycle(c, rows) for rows in (c.t, c.o))
+
+
 @defined
 def plane_of_another_pair(c) -> bool:
     """As plane_of_a_complex_pair, but the tool's vector is of the plane of another complex pair of eigenvalues, whose real part is
@@ -2037,10 +2062,12 @@ def other_is_perron_in_digits(c) -> bool:
     return got is not None and max(abs(a - b) for a, b in zip(got[0], y)) <= 1e-7
 
 
-def _backward_error(m, x) -> list[float]:
+def _backward_error(m, x, most=math.inf) -> list[float]:
     """e: x is the real part of an eigenvector of m + E, E of 2-norm e ||m||_2 and no less; for a real eigenvalue, and
     for a complex one where there is one. With x + i y, z + i b and what is left over of
-    the equation, p = m x - z x + b y and q = m y - z y - b x, the least E (complex, if need be) has the 2-norm |p + i q| / |x + i y|; y, z and b are fitted by least squares (Gauss-Newton)."""
+    the equation, p = m x - z x + b y and q = m y - z y - b x, the least E (complex, if need be) has the 2-norm |p + i q| / |x + i y|; y, z and b are fitted by least squares (Gauss-Newton).
+    `most`: the largest |y| that counts, x being of length 1. Without it a matrix that sends some k to 0 makes every x such a real part, of
+    x + i K k for a K large enough, and the number says nothing."""
     import numpy as np
     n, size, one = len(x), float(np.linalg.norm(m, 2)), m @ x
     z = float(x @ one)
@@ -2053,7 +2080,8 @@ def _backward_error(m, x) -> list[float]:
     y = (z * x - one) / b
     for _ in range(12):
         left = np.r_[one - z * x + b * y, m @ y - z * y - b * x]
-        best = min(best, float(np.linalg.norm(left)) / math.sqrt(1 + y @ y) / size)
+        if y @ y <= most ** 2:
+            best = min(best, float(np.linalg.norm(left)) / math.sqrt(1 + y @ y) / size)
         move = np.linalg.lstsq(np.block([[b * eye, -x[:, None], y[:, None]], [m - z * eye, -y[:, None], -x[:, None]]]), -left, rcond=None)[0]
         y, z, b = y + move[:n], z + move[n], b + move[n + 1]
         if not (np.isfinite(y).all() and b > 0):

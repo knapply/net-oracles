@@ -30,7 +30,7 @@ fuzz/causes.py	_arborescence()	d1cbbd3aac35
 fuzz/causes.py	_arcs_and_reverses()	d51170faefea
 fuzz/causes.py	_authorities_of_node_0()	f4241e3d2025
 fuzz/causes.py	_backbone()	1547d65ade11
-fuzz/causes.py	_backward_error()	f1987c0cf6ee
+fuzz/causes.py	_backward_error()	6d023745cbaa
 fuzz/causes.py	_both_loads()	7c6cb72f2b8d
 fuzz/causes.py	_both_ways()	c8469f23dd0b
 fuzz/causes.py	_bound_returned()	6f0fb705a3ad
@@ -148,6 +148,7 @@ fuzz/causes.py	_modularity()	2741a2a91d3d
 fuzz/causes.py	_modularity_of_no_division()	7214517cc7f3
 fuzz/causes.py	_named_first()	994f3552e4ea
 fuzz/causes.py	_near_each()	573a682751c1
+fuzz/causes.py	_near_vector_of_no_cycle()	9e62138eb4e8
 fuzz/causes.py	_negative_cycle()	e37692085fd0
 fuzz/causes.py	_networkx_mixing()	cd9095d17d5d
 fuzz/causes.py	_newman_in_doubles()	91a9ac4ce41a
@@ -399,6 +400,7 @@ fuzz/causes.py	modularity_in_doubles()	ba6c95e42022
 fuzz/causes.py	modularity_over_zero()	d2040b96d008
 fuzz/causes.py	move_short_of_the_loops()	38e7edfbd387
 fuzz/causes.py	near_best_partition()	1d11fbbc3966
+fuzz/causes.py	near_vectors_without_a_cycle_of_weight()	dd85fd05eea9
 fuzz/causes.py	negative_cycle()	7fbe6cc5bf7d
 fuzz/causes.py	negative_loop_unreached()	847449e78d97
 fuzz/causes.py	new_group_passed_over()	7c793e911f8b
