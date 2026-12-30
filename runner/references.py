@@ -378,11 +378,8 @@ def parse_golden(path, fmt=None):
     except (FileNotFoundError, NotADirectoryError):      # no such file, or a parent is a file
         return None
     if fmt is None:
-        fmt = _format_of(cells.golden_dir_of(path))
+        fmt = cells.format_of(cells.golden_dir_of(path))
     return parse_golden_text(text, fmt)
-
-
-_FORMATS = {}
 
 
 def read_reference(path, spec=None):
@@ -391,7 +388,7 @@ def read_reference(path, spec=None):
     NA) that the manifest entry `spec` does not list in `non_numbers` (NaN is an answer only where
     the entry says so). A format-1 directory predates the declarations and is read as it is."""
     try:
-        fmt = _format_of(cells.golden_dir_of(path))
+        fmt = cells.format_of(cells.golden_dir_of(path))
         values = parse_golden(path, fmt)
     except cells.CellError as e:
         return None, str(e)
@@ -402,12 +399,6 @@ def read_reference(path, spec=None):
         return None, ("holds " + ", ".join(sorted(extra)) + ", which the entry does not declare "
                       "(manifest non_numbers)")
     return values, None
-
-
-def _format_of(golden_dir):
-    if golden_dir not in _FORMATS:
-        _FORMATS[golden_dir] = cells.format_of(golden_dir)
-    return _FORMATS[golden_dir]
 
 
 def parse_golden_text(text, fmt=cells.FORMAT):

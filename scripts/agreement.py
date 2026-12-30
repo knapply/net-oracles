@@ -373,16 +373,6 @@ def base(oracle: str) -> str:
     return oracle.split("/", 1)[0]
 
 
-_CONSTANT: dict = {}
-
-
-def constant_names(refs_dir: str) -> set:
-    """The golden names of the pack whose every reference output is one constant (read once)."""
-    if refs_dir not in _CONSTANT:
-        _CONSTANT[refs_dir] = set(refs.classed_constant(refs_dir))
-    return _CONSTANT[refs_dir]
-
-
 def side_values(refs_dir: str, row: dict, spec: dict, cache: dict):
     """The side's flat vector in the entry's mode, or None (no golden). A side declared undefined
     is read too: a value where the definition declares none is a convention (settle_unit)."""
@@ -747,7 +737,7 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
         by[(r["fixture"], r["entry"])][r["oracle"]] = r
     cache: dict = {}
     pairs, sides = [], {}
-    constant = constant_names(refs_dir)
+    constant = set(refs.classed_constant(refs_dir))      # the golden names whose every reference output is one constant
     at = None
     for (g, e), group in sorted(by.items()):
         if g != at:                 # the parsed files of one fixture at a time, and no vector kept past its pairs

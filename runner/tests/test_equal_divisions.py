@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 
 from runner import equal_divisions as eq  # noqa: E402
-from runner import candidate, references, verify  # noqa: E402
+from runner import candidate, eigen_space, hits_spectrum, leading_eigen, references, verify  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
 
 EDGES = [(7, 9), (1, 2), (7, 4), (6, 7), (9, 10), (8, 3), (8, 7), (9, 4), (10, 1), (7, 1), (6, 0), (8, 1), (0, 9), (2, 10),
@@ -25,6 +25,47 @@ SECOND = (0, 1, 2, 2, 3, 4, 3, 3, 2, 1, 1)
 LOWER = (0, 1, 2, 2, 1, 3, 1, 1, 2, 1, 1)         # between the two in the same run: 0.1032
 
 OUTSIDE = (0, 1, 1, 0, 2, 0, 0, 2, 1, 2, 2)       # 17/126 as well, but no partition of the run
+
+
+class KeptByContents(unittest.TestCase):
+    def test_a_directory_written_again_is_another_network(self):
+        """What the readers of a fixture directory keep is kept by the contents of its files: two networks under one name, each judged
+        after the other, have the answers that each has alone."""
+        square = [(0, 1), (1, 2), (2, 3), (3, 0)]
+        two, cycle = [(0, 1), (1, 0), (2, 3), (3, 2)], [(0, 1), (1, 0), (1, 2), (1, 3)]
+        asks = [(False, square, [(0, 1)], lambda d: eq.not_unique(PARAMS, d)),
+                (False, [(0, 1), (2, 3)], [(0, 1), (1, 2), (0, 2)], lambda d: hits_spectrum.not_unique({"uniqueness": "hits", "params": {"fn": "hits"}}, d)),
+                (True, two, cycle, lambda d: eigen_space.not_unique({"fn": "eigenvector"}, d)),
+                (False, [(0, 1), (1, 2), (2, 3), (3, 4)], [(a, b) for a in range(5) for b in range(a)],
+                 lambda d: leading_eigen.not_unique({"fn": "leading_eigen", "output": "membership"}, d))]
+        for i, (directed, one, other, ask) in enumerate(asks):
+            with tempfile.TemporaryDirectory() as d:
+                def write(edges):
+                    with open(os.path.join(d, "meta.json"), "w") as f:                              # noqa: B023
+                        json.dump({"n": 1 + max(map(max, one)), "directed": directed}, f)                          # noqa: B023
+                    with open(os.path.join(d, "edges.csv"), "w") as f:                              # noqa: B023
+                        f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in edges))
+                write(one)
+                first = ask(d)
+                write(other)
+                self.assertNotEqual(first is None, ask(d) is None, i)
+                write(one)
+                self.assertEqual(first is None, ask(d) is None, i)
+
+    def test_the_format_and_the_weights_of_a_file_written_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            golden, edges = os.path.join(d, "golden", "o", "g", "e.csv"), os.path.join(d, "edges.csv")
+            os.makedirs(os.path.dirname(golden))
+            with open(golden, "w") as f:
+                f.write("NA\n")
+            self.assertIsNone(references.read_reference(golden, {})[1])
+            with open(os.path.join(d, "golden", "FORMAT"), "w") as f:
+                f.write("9\n")
+            self.assertIn("unknown reference format", references.read_reference(golden, {})[1])
+            for w in (2.0, 3.0):
+                with open(edges, "w") as f:
+                    f.write(f"from,to,weight\n0,1,{w}\n")
+                self.assertEqual(verify._weights(edges), [w])
 
 
 class EqualDivisions(unittest.TestCase):
@@ -60,7 +101,7 @@ class EqualDivisions(unittest.TestCase):
             meta = {"decl": None, "special": None, "mode": "partition", "fixture": "g", "params": PARAMS,
                     "subspace": {"dir": d, "uniqueness": "girvan_newman", "rel": 0.0, "abs": 0.0, "golden_cell": None}}
             real = eq.of_graph
-            with mock.patch.object(eq, "of_graph", lambda p, n, e, w: real(p, n, e, w, states, work)):
+            with mock.patch.object(eq, "of_graph", lambda p, n, e, w: real(p, n, e, w, states, work)), mock.patch.dict(eq._CACHE, clear=True):
                 return verify.settle(meta, [float(x) for x in ours], [float(x) for x in FIRST],
                                      {"abs": 0.0, "rel": 0.0}, None, None)
 
@@ -73,6 +114,14 @@ class EqualDivisions(unittest.TestCase):
     def test_a_planted_partition_of_lower_modularity_fails(self):
         for bad in (LOWER, OUTSIDE, (0,) * 11, tuple(range(11)), (float("nan"),) * 11, (1,) + FIRST[1:]):
             self.assertIn(self.settle(bad)[0], (Outcome.mismatch_value, Outcome.mismatch_shape), bad)
+
+    def test_an_answer_judged_before_leaves_no_more_room(self):
+        """What the search for one answer has worked out is kept, and counted again for the next."""
+        for work, says in ((1400, None), (1600, True)):
+            found = eq.of_graph(PARAMS, 11, EDGES, False, work=work)
+            for _ in range(2):
+                self.assertIs(found.settle(SECOND)[0], says, work)
+                self.assertFalse(found.settle(LOWER)[0], work)
 
     def test_runs_too_long_to_follow_leave_it_undecided(self):
         self.assertEqual(self.settle(SECOND, work=100)[0], Outcome.undecided)

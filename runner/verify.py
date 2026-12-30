@@ -810,7 +810,14 @@ def listed_reading(form, spec):
     return form in known or form.get("same_as") in set(blocks) | set(declmod.same_as(known))
 
 
-_weights = functools.lru_cache(maxsize=8)(ranges.file_weights)
+@functools.lru_cache(maxsize=8)
+def _weights_of(path, _digest):
+    return ranges.file_weights(path)
+
+
+def _weights(path):
+    """ranges.file_weights, kept for the last files by their contents."""
+    return _weights_of(path, refs.file_digest(path))
 
 
 def held_forms(spec, os_, key, gid, declaration, decl, waiver, special, tags, g, named):
