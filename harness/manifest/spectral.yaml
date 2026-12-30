@@ -1910,7 +1910,7 @@ ei_index_group_homophily:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "the homophily package's group index, restated: (E_g - I_g) / (E_g + I_g) with I_g the ties among members and E_g read from row g of the package's mixing table (folded into the upper triangle when undirected, ties sent when directed); not Krackhardt and Stern's group index, which is ei_index_group"
+      call: "the homophily package's group index, restated: (E_g - I_g) / (E_g + I_g) with I_g the ties among members and E_g read from row g of the package's mixing table (the ties from g to the groups after it; an undirected tie stands in the row of its lower group); not Krackhardt and Stern's group index, which is ei_index_group"
       note: >-
         A tool's function, named for the tool, and the definition here follows the tool: it has
         the tool's lineage and is no independent source. Krackhardt and Stern's (1988) index of
