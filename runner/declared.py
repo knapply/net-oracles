@@ -74,6 +74,38 @@ FORMS_OF = {"values": FORMS, "ge": FORMS, "le": FORMS,
 ONE_SIDED = ("ge", "le")
 
 
+# The factors that depend on the network, as a candidate may write them (`scale = "n"`) and as a run names them: a
+# normalization is a count of nodes, ties or pairs, or one over it. Spaces are free. n: nodes; m: edges as the file lists them.
+_COUNTS = (("n", "1/n", lambda n, m: n), ("n - 1", "1/(n - 1)", lambda n, m: n - 1), ("m", "1/m", lambda n, m: m),
+           ("2m", "1/(2m)", lambda n, m: 2 * m), ("n(n - 1)", "1/(n(n - 1))", lambda n, m: n * (n - 1)),
+           ("n(n - 1)/2", "2/(n(n - 1))", lambda n, m: n * (n - 1) / 2),
+           ("(n - 1)(n - 2)", "1/((n - 1)(n - 2))", lambda n, m: (n - 1) * (n - 2)),
+           ("(n - 1)(n - 2)/2", "2/((n - 1)(n - 2))", lambda n, m: (n - 1) * (n - 2) / 2))
+SIZES = {name: f for up, down, count in _COUNTS
+         for name, f in ((up, lambda n, m, c=count: float(c(n, m))), (down, lambda n, m, c=count: 1.0 / c(n, m) if c(n, m) else 0.0))}
+INVERSE = {"2": "1/2", "1/2": "2", **{a: b for up, down, _c in _COUNTS for a, b in ((up, down), (down, up))}}
+_SPELLED = {name.replace(" ", ""): name for name in SIZES}
+
+
+def size_named(v):
+    """The name in SIZES that a factor written as a word stands for, or None."""
+    return _SPELLED.get("".join(v.split())) if isinstance(v, str) else None
+
+
+def on_network(reading, n, m):
+    """A candidate's reading with the factors of SIZES as numbers on a network of `n` nodes and `m` edges. A form whose factor
+    is 0 or 1 there says nothing and is left out."""
+    if not isinstance(reading, list):
+        return reading
+    out = []
+    for f in reading:
+        name = size_named(f.get("scale")) if isinstance(f, dict) else None
+        k = SIZES[name](n, m) if name else None
+        if name is None or k not in (0.0, 1.0):
+            out.append(f if name is None else {"scale": k})
+    return out
+
+
 def _number(x):
     """A YAML scalar as a float: a number, or one of nan, inf, -inf written as a word."""
     if isinstance(x, bool):

@@ -14,6 +14,7 @@ like every row that is not value-checked by expect/budget.toml. A value in place
 import os
 import tomllib
 
+from runner import candidate
 from runner.schema import Outcome, Status
 
 FILE = "declined.toml"
@@ -28,8 +29,11 @@ def load(path):
     """The entries of the file, [] when there is none."""
     if not os.path.exists(path):
         return []
-    with open(path, "rb") as f:
-        return tomllib.load(f).get("declined", [])
+    with candidate.reading(path), open(path, "rb") as f:
+        rows = tomllib.load(f).get("declined", [])
+        if not isinstance(rows, list) or not all(isinstance(e, dict) for e in rows):
+            raise ValueError("declined is a list of tables, [[declined]]")
+        return rows
 
 
 def problems(entries, mapped):
