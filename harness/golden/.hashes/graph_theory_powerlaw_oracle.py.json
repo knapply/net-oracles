@@ -1,13 +1,13 @@
 {
- "inputs": "b38da4dd29bbff89f3dfe2b0e33af856817221351044eff80ffb668e060b6ced",
+ "inputs": "6567d43038fb70ee59f822191854e6ce84e07a6fef44ce9d57d46461eb616603",
  "oracles": [
   "powerlaw"
  ],
  "parts": {
   "script": "4a588b3d378cfe911fd5aa5e7bb94cb5b23bc3d31755873f2890d19c747ef5fa",
-  "helpers": "9024234e8c405682a0c628da1237fa5b4692a7a0482d74cf52ba2757815cf1e4",
+  "helpers": "33e3910e0aeeb31e550b0b2ee12885669faf6b32e274824277fb88b1395524fa",
   "lock": "4772f4bce852b633e4963d631779b3c449e7aba73d58a21dc31b3d155ea8beb8",
-  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
+  "fixtures": "d6cea1e0bafa024d6be46b8c8525ccad186b687787d04846cb40b3afb7ade635",
   "manifest": "ec8591e146a4378e135ab36ce97bd9931e321dfaf754d65254fc8159e6aa83b3"
  },
  "tools": [
