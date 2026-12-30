@@ -4080,6 +4080,27 @@
   "measure": "centralization:betweenness",
   "variant": "centralization_betweenness",
   "manifest": "manifest.d/topography.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "gt.central_point_dominance(g, gt.betweenness(g, norm = True)[0]): the mean of max - x over the other nodes (graphtool_core_oracle.py)",
+  "outcome": "differs",
+  "differs_when": [
+   "two_nodes"
+  ],
+  "undefined_when": [],
+  "only_on": [],
+  "dimensions": [],
+  "note": "Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0.",
+  "tolerance": {
+   "rel": 1e-10,
+   "abs": 1e-12
+  }
+ },
+ {
+  "measure": "centralization:betweenness",
+  "variant": "centralization_betweenness",
+  "manifest": "manifest.d/topography.yaml",
   "tool": "igraph",
   "scope": "any",
   "weights_required": false,
@@ -6702,6 +6723,31 @@
   "measure": "compare_partitions",
   "variant": "compare_adjusted_rand",
   "manifest": "manifest.d/communities.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "gt.rand_index(a, b, adjusted = True) (graphtool_everyday_oracle.py)",
+  "outcome": "differs",
+  "differs_when": [
+   "one_node",
+   "two_nodes",
+   "three_nodes"
+  ],
+  "undefined_when": [
+   "null_graph"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0, which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer than two nodes and where the denominator vanishes.",
+  "tolerance": {
+   "rel": 1e-12,
+   "abs": 1e-14
+  }
+ },
+ {
+  "measure": "compare_partitions",
+  "variant": "compare_adjusted_rand",
+  "manifest": "manifest.d/communities.yaml",
   "tool": "igraph",
   "scope": "any",
   "weights_required": false,
@@ -6801,6 +6847,29 @@
   "only_on": [],
   "dimensions": [],
   "note": "",
+  "tolerance": {
+   "rel": 1e-12,
+   "abs": 1e-14
+  }
+ },
+ {
+  "measure": "compare_partitions",
+  "variant": "compare_rand",
+  "manifest": "manifest.d/communities.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "gt.rand_index(a, b) (graphtool_everyday_oracle.py)",
+  "outcome": "differs",
+  "differs_when": [
+   "one_node"
+  ],
+  "undefined_when": [
+   "null_graph"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "graph-tool defines the index as one for fewer than two nodes (its documentation), where no pair is and the entry has no value (0 / 0).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -11574,6 +11643,27 @@
   "only_on": [],
   "dimensions": [],
   "note": "",
+  "tolerance": {
+   "rel": 0.0,
+   "abs": 0.0
+  }
+ },
+ {
+  "measure": "deterministic_generators",
+  "variant": "construct_cycle",
+  "manifest": "manifest.d/construct.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "gt.circular_graph(n) (graphtool_everyday_oracle.py)",
+  "outcome": "differs",
+  "differs_when": [
+   "one_node"
+  ],
+  "undefined_when": [],
+  "only_on": [],
+  "dimensions": [],
+  "note": "gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring of one node has no edge; the entry closes it to a loop, as NetworkX does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
