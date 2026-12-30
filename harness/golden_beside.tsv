@@ -258,6 +258,12 @@ harness/golden/igraph/multi_loops_und/girvan_newman_cut3.csv	undefined_when
 harness/golden/igraph/pair/eigenvector.csv	undefined_on
 harness/golden/igraph/path10/hits_authorities.csv	undefined_on
 harness/golden/igraph/path10/hits_hubs.csv	undefined_on
+harness/golden/igraph/real_small_bea_use71/bonacich_weighted.csv	undefined_when
+harness/golden/igraph/real_small_bea_use71/bonacich_weighted_negative.csv	undefined_when
+harness/golden/igraph/real_small_bea_use71/bonacich_weighted_rescale.csv	undefined_when
+harness/golden/igraph/real_small_senate_month/bonacich_weighted.csv	undefined_when
+harness/golden/igraph/real_small_senate_month/bonacich_weighted_negative.csv	undefined_when
+harness/golden/igraph/real_small_senate_month/bonacich_weighted_rescale.csv	undefined_when
 harness/golden/igraph/single_node/bonacich.csv	undefined_on
 harness/golden/igraph/single_node/bonacich_negative.csv	undefined_on
 harness/golden/igraph/single_node/bonacich_rescale.csv	undefined_on
