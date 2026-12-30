@@ -71,6 +71,18 @@ class World(unittest.TestCase):
             self.assertTrue(any(x.startswith("ONE SOURCE: 1 row") for x in s["screen"]), s["screen"])
             self.assertIn(cls, verify.NOT_VALUE_CHECKED)     # so the candidate's budget caps it
 
+    def test_the_only_sources_values_in_another_order_are_not_wrong(self):
+        """The current flow through pairs of nodes drawn by their numbers (cx_cfb_approx) on a complete network: the same draws with the
+        nodes numbered backwards give the same values at other nodes. It was called wrong, where any other value was not judged."""
+        from runner import judge
+        ours, ref = [0.19, 0.15, 0.22], [0.22, 0.15, 0.19]
+        outcome, detail = judge.compare(ours, ref, [], judge.DEFAULT_TOL)
+        self.assertEqual(outcome, Outcome.mismatch_permuted)
+        for alone, klass in (("networkx", "pass"), (None, "FAIL")):       # beside a second source it is still wrong
+            r = judge.Row("g/e/o", "verify", outcome, detail, info={"class": str(outcome)})
+            verify.not_established(r, {"one_source": alone, "oracle": "networkx"})
+            self.assertEqual(r.klass, klass)
+
     def test_a_bound_and_an_object_hold_without_a_second_source(self):
         from runner.judge import Row
         for m in ({"special": "ge"}, {"object": {"check": "x"}}, {"decl": "subspace"}):
