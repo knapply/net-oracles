@@ -17,7 +17,8 @@ open_cases = 1
 # 18 to 17: H4 of centralization_eigenvector went for a bound computed from the network
 # 17 to 12: five keys whose cause works out the right value of the other side (other_is_*) need no third side to say it
 # 12 to 11: O6 of cx_cbc works out the right value of the other side
-alone_keys = 11
+# 11 to 9: C9 of steiner_mehlhorn and steiner_mehlhorn_weighted went, whose trees are judged by what every right one has
+alone_keys = 9
 # 296 to 0 (silence-trace): every script says why it gives no value, one line of stops.tsv per reason
 open_silences = 0
 # lines of silent.tsv and stops.tsv marked `sometimes`: the tool answers on some of the networks they are of, and nothing that the
