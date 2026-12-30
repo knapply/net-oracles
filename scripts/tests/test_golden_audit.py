@@ -342,6 +342,46 @@ class Audit(unittest.TestCase):
         self.assertIn("golden_audit.py unwritten --groups", wf)
         self.assertNotIn("github.event.inputs.groups == ''", wf)
 
+    def test_a_file_where_the_manifest_holds_no_value_is_listed_with_the_key_that_says_so(self):
+        """The files `orphans` does not see: the measure, the oracle and the network are there, and the oracle's block
+        holds no value on the network. A second reader of the file (an entry `a/b`) that plans it takes it off."""
+        entries = {"cut": {"applies_to": "undirected", "oracles": {
+                       "networkx": {}, "graphtool": {"undefined_when": ["disconnected"]},
+                       "igraph": {"undefined_on": ["karate"]}, "definition": {"only_on": ["karate"]},
+                       "sna": {"pending_on": ["parts"]}}},
+                   "cut_read": {"oracles": {"igraph/cut": {}}},
+                   "weights": {"requires_weights": True, "oracles": {"networkx": {}}},
+                   "named": {"oracles": {"networkx": {"undefined_on": ["parts"]}}},
+                   "names": {"oracles": {"igraph": {"expect": [{"same_as": "networkx/named"}]}}}}
+        metas = {"karate": {"directed": False, "tags": []}, "parts": {"directed": False, "tags": ["disconnected"]},
+                 "arcs": {"directed": True, "tags": []}}
+        want = {}
+        for oracle, fixture, name, why in (
+                ("networkx", "parts", "cut", None), ("graphtool", "parts", "cut", "undefined_when"),
+                ("graphtool", "karate", "cut", None), ("igraph", "karate", "cut", None),      # read by cut_read
+                ("definition", "parts", "cut", "only_on"), ("sna", "parts", "cut", None),       # waits for a finding
+                ("networkx", "arcs", "cut", "applies_to"), ("networkx", "karate", "weights", "requires_weights"),
+                ("networkx", "parts", "named", "undefined_on; named by another entry"),
+                ("networkx", "sized_net", "cut", None), ("pyigraph", "karate", "cut", None)):  # a sized network; an orphan
+            path = self.put(oracle, fixture, name + ".csv")
+            if why:
+                want[path] = why
+        self.assertEqual(dict(ga.beside(self.root, entries, metas)), want)
+        text = ga.beside_text(ga.beside(self.root, entries, metas))
+        self.assertEqual(len([x for x in text.splitlines() if x.startswith("harness/golden/")]), len(want))
+
+    def test_the_repository_lists_every_file_that_is_no_reference(self):
+        """Planted, the five the rule had to find without being told: graph-tool's node cuts of networks in several parts."""
+        oj, entries, _ = ga._live()
+        if not entries:
+            self.skipTest("no PyYAML")
+        found = ga.beside(ga.ROOT, entries, ga.small_metas(ga.ROOT))
+        self.assertEqual((ga.ROOT / ga.BESIDE).read_text(), ga.beside_text(found))
+        listed = dict(found)
+        for net in ("empty", "two_triangles_isolate", "twomode_split", "multi_loops_und", "gnp_und_sparse"):
+            self.assertEqual(listed.get(f"harness/golden/graphtool/{net}/conn_node_cut_networkx.csv"), "undefined_when", net)
+        self.assertIn("golden_beside.tsv", (ga.ROOT / "harness" / "README.md").read_text())
+
     def test_the_repository_has_no_unlisted_orphan(self):
         oj, entries, fixtures = ga._live()
         if not entries:

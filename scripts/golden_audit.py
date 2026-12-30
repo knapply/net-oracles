@@ -10,6 +10,8 @@
     python3 scripts/golden_audit.py sized              # fail on a sized pair without a value or a reason, or a
                                                        # value kept without recomputation that is not listed
     python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
+    python3 scripts/golden_audit.py beside [--write]   # fail unless harness/golden_beside.tsv lists every committed file
+                                                       # on a network where the manifest holds no value of its source
     python3 scripts/golden_audit.py unwritten [--groups JSON] [--reports DIR] FILE...
                                                        # after a full run: fail on a read golden no script wrote
 
@@ -18,6 +20,14 @@ not list (the measure is gone or renamed, or the oracle left it), or of a fixtur
 exists. Nothing is packed for judging from it, yet it ships in the pack. Existing orphans are
 recorded, one line each with its reason, in harness/golden_orphans.tsv; the owner decides whether to
 delete them. A new orphan, and a line of the list that is no longer an orphan, fail `orphans`.
+
+`beside` is the third kind of file that is no reference, and the one `orphans` does not see: the measure and
+the oracle are in the manifest, the network exists, and the oracle's block says that it holds no value there
+(undefined_on, undefined_when, only_on, a size_limit, or the measure is not for that kind of network). The scripts
+run every pair of the older small networks whatever is declared, so a tool that answers another question there
+leaves a file. The verify lane reads it for one thing, the note of whether a candidate's pinned answer is the
+same; nothing is judged against it. harness/golden_beside.tsv lists each with the key that says so, and harness/README.md
+points to the list.
 
 `missing` is the other direction. The manifest plans a row for every measure, oracle and small
 fixture the measure applies to (`applies_to`, `requires_weights`), unless the oracle's block
@@ -275,6 +285,86 @@ def planned(spec: dict, ospec: dict, fixture: str, meta: dict) -> bool:
                 or n + m > sl.get("n_plus_m", inf)):
             return False
     return fixture not in (ospec.get("pending_on") or [])
+
+
+BESIDE = "harness/golden_beside.tsv"
+BESIDE_HEADER = "path\twhy"
+
+
+def not_planned(spec: dict, ospec: dict, fixture: str, meta: dict) -> str:
+    """The key of the manifest by which the oracle's block holds no value of the measure on the fixture, "" where
+    it holds one (`planned`, or a value that waits for a finding: pending_on)."""
+    kind = spec.get("applies_to", "any")
+    if (kind == "directed" and not meta.get("directed")) or (kind == "undirected" and meta.get("directed")):
+        return "applies_to"
+    if spec.get("requires_weights") and not meta.get("weighted"):
+        return "requires_weights"
+    tags = set(meta.get("tags", [])) | {"directed" if meta.get("directed") else "undirected"}
+    if fixture in (ospec.get("undefined_on") or []):
+        return "undefined_on"
+    if tags & set(ospec.get("undefined_when") or []):
+        return "undefined_when"
+    if "only_on" in ospec and fixture not in ospec["only_on"]:
+        return "only_on"
+    return "" if planned(spec, ospec, fixture, meta) or fixture in (ospec.get("pending_on") or []) else "size_limit"
+
+
+def _named(entries: dict) -> set[tuple[str, str]]:
+    """(oracle, measure) of the files that an entry names beside its own rows: the reading another side is held to
+    (expect: same_as), the sample of seeds behind a mean (seed_sample) and the value a mean may pass (most)."""
+    out = set()
+    for key, spec in entries.items():
+        for oracle, ospec in ((spec or {}).get("oracles") or {}).items():
+            if not isinstance(ospec, dict):
+                continue
+            for form in ospec.get("expect") or []:
+                name = form.get("same_as") if isinstance(form, dict) else None
+                if isinstance(name, str):
+                    out.add(tuple(name.split("/", 1)) if "/" in name else (name, key))
+            if isinstance(ospec.get("seed_sample"), str) and "/" in ospec["seed_sample"]:
+                e, o = ospec["seed_sample"].split("/", 1)
+                out.add((o, e))
+        if isinstance((spec or {}).get("most"), str) and "/" in spec["most"]:
+            a, b = spec["most"].split("/", 1)
+            out |= {(a, b), (b, a)}
+    return out
+
+
+def beside(root: Path, entries: dict, metas: dict[str, dict]) -> list[tuple[str, str]]:
+    """[(path, why)] of the committed reference outputs on a network where every row of the manifest that could
+    read the file says that its source holds no value there. Such a file is what the tool or the script gave when it
+    was run all the same (harness/unit.py runs every pair of the older small networks): no reference, and no row is
+    judged against it. `why` names the key that says so, with `; named by another entry` where an entry reads the
+    file beside its own rows (expect: same_as, seed_sample, most), which can make it a value there."""
+    readers = {}
+    for key, spec in entries.items():
+        for oracle, ospec in ((spec or {}).get("oracles") or {}).items():
+            base, name = oracle.split("/", 1) if "/" in oracle else (oracle, key)
+            readers.setdefault((base, name), []).append((spec, ospec if isinstance(ospec, dict) else {}))
+    named = _named(entries)
+    out = []
+    for path, oracle, fixture, name in golden_files(root):
+        if fixture not in metas or (oracle, name) not in readers:
+            continue                    # a sized network; or an orphan, which `orphans` lists
+        whys = [not_planned(spec, ospec, fixture, metas[fixture]) for spec, ospec in readers[oracle, name]]
+        if all(whys):
+            out.append((path, ", ".join(sorted(set(whys))) + ("; named by another entry" if (oracle, name) in named else "")))
+    return sorted(out)
+
+
+BESIDE_HEAD = """# Committed files under harness/golden that are no reference (scripts/golden_audit.py beside --write).
+# On each network listed, the manifest says that the source holds no value of the measure: the measure is not for
+# that kind of network (applies_to, requires_weights), the tool or the definition has no answer there or answers
+# another question (undefined_on, undefined_when, with the reason in the entry's block), the side is asked on other
+# networks only (only_on), or the tool is not run at that size (size_limit). The file is what came out when the
+# script was run there all the same. No row is judged against it: a candidate's answer on such a network is kept by
+# its pin, and the run only notes whether it is the same as the file's. A visitor must not take it for an answer.
+# `named by another entry`: an entry reads the file beside its own rows, which can make it a value there.
+# The list is checked against the files: a new one, or a line whose file is gone or read again, fails."""
+
+
+def beside_text(found: list[tuple[str, str]]) -> str:
+    return BESIDE_HEAD + "\n" + BESIDE_HEADER + "\n" + "".join(f"{p}\t{w}\n" for p, w in found)
 
 
 def missing(root: Path, entries: dict, metas: dict[str, dict]) -> list[tuple[str, str, str]]:
@@ -772,6 +862,20 @@ def main(argv: list[str]) -> int:
             print(b)
         print(f"{len(load_allow(ROOT / ALLOW))} allowed orphans, {len(bad)} problems")
         return 1 if bad else 0
+    if cmd == "beside":
+        text = beside_text(beside(ROOT, entries, small_metas(ROOT)))
+        if argv[1:2] == ["--write"]:
+            (ROOT / BESIDE).write_text(text)
+            return 0
+        have = (ROOT / BESIDE).read_text() if (ROOT / BESIDE).exists() else ""
+        want, got = set(text.splitlines()), set(have.splitlines())
+        for line in sorted(want - got):
+            print(f"not in {BESIDE}: {line}")
+        for line in sorted(got - want):
+            print(f"in {BESIDE} and no longer so: {line}")
+        print(f"{len(text.splitlines()) - BESIDE_HEAD.count(chr(10)) - 2} committed files where the manifest holds no value, "
+              f"{len(want ^ got)} problems")
+        return 1 if want != got else 0
     if cmd == "missing":
         allow = load_missing(ROOT / MISSING)
         bad = check_missing(ROOT, entries, small_metas(ROOT), allow)
