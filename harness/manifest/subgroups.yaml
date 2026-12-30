@@ -458,13 +458,18 @@ louvain_modularity:
       only_on: &louvain_unique [complete6, kite, single_node, star8, two_cliques,
                                   two_triangles_isolate, twomode_split]
       undefined_reason: &louvain_own_reason >-
-        Not unique elsewhere: on every other network the Louvain method's outcomes have
-        several modularities (100 seeds each of NetworkX 3.7 and python-igraph 1.0.0 reach
-        more than one on each of the other fixtures, and 30 of the definition's), so the
-        value of a seed-1 partition is one draw of one implementation's random stream. Where
-        it is unique (only_on) the seed-1 value is the reference. The modularity an answer
-        reports is recomputed from its own partition by layer (a) of the randomized lane,
-        for every seed, and its law is judged in louvain_seeds.
+        The value is that of the partition one seeded run finds, and it is held only where every
+        run of the method ends at one modularity, whatever the order of its nodes and whichever
+        of several equal rises it takes: the networks of only_on, where every run is followed to
+        its end in whole numbers (harness/tools/louvain_ends.py, at most 12 nodes). That seeded
+        runs agree does not show it: at resolution 1/2 on cut_node_multi the seed-1 runs of the
+        definition's program and of NetworkX 3.7 both end at 1/2, as does every run that takes
+        the first of several equal rises, and a run that draws among them ends at 125/242 in
+        one of twenty (its `witness`). On every other
+        network several ends are reached or the runs are too many to follow, so the value of a
+        seed-1 partition is one draw of one implementation's random stream and no reference. The
+        modularity an answer reports is recomputed from its own partition by layer (a) of the
+        randomized lane, for every seed, and its law is judged in louvain_seeds.
     networkx:
       call: "nx.community.modularity(G, louvain_communities(G, weight = None, seed = 1)) on the fixture's network (communities_networkx_oracle.py); 0 without edges"
       only_on: *louvain_unique
@@ -487,8 +492,8 @@ louvain_modularity_resolution:
   oracles:
     definition:
       call: "exact modularity (resolution 1/2) of the definition's Louvain partition at resolution 1/2 (groups_definition_oracle.py); NaN without edges"
-      only_on: &louvain_unique_half [complete6, cut_node_multi, gnp_und_dense, kite, real_small_senate_month, single_node, star8,
-                                     two_cliques, two_triangles_isolate, twomode_random, twomode_split]
+      only_on: &louvain_unique_half [complete6, kite, single_node, star8, two_cliques, two_triangles_isolate,
+                                     twomode_split]
       undefined_reason: *louvain_own_reason
     networkx:
       call: "nx.community.modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = 1), resolution = 0.5) (communities_networkx_oracle.py); 0 without edges"
@@ -547,6 +552,7 @@ louvain_quality_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 0, abs: 0.005}
+  most: definition/optimal_modularity_weighted
   note: >-
     The seeds of NetworkX and igraph are fixed, so their side is repeatable. Gephi has no seed:
     its statistic still follows the identity hash order of the objects it creates (also with

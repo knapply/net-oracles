@@ -17,16 +17,17 @@ included, and no two draws share a seed:
   1 + 10 d. The seeds 1 to 200 in a row would be some 20 independent draws and not 200;
 - graphtool: the entry is the least of 10 runs, seeded 1000 to 1009; draw d has the seeds 1000 + 10 d on;
 - gephi: the entry is the mean of 20 runs and has no seed; draw d is the runs 20 d to 20 d + 19 of one JVM;
-- pyigraph: the spinglass entries return the energy of one run; draw d is community_spinglass after
-  random.seed(d), the energy computed as communities_pyigraph_oracle.py computes it;
+- pyigraph, leidenalg, networkit: the Leiden and spinglass entries return the quality or the energy of one run;
+  draw d is the run of the seed d (random.seed(d), seed = d, setSeed(d, False)), the call and the value those
+  of the tool's oracle script;
 - definition: the program written from the entry's statement alone (harness/oracles/search_definition.py),
   draw d with random.Random(d): Leiden's quality of one run, the energy of one annealing. Its lines join the
   bound of every tool's row of the entry (runner/spread.py).
 
-`samples` needs no tool: the Leiden entries return the quality of one run, and the committed seed samples of
-leiden_seeds, leiden_seeds_weighted and leiden_seeds_cpm are 200 such runs of the same call for each of
-python-igraph, leidenalg and NetworKit (their first 200 lines, the seeds 0 to 199). `check` makes these lines
-again and fails where the table holds another.
+`samples` needs no tool: the committed seed samples of leiden_seeds, leiden_seeds_weighted and leiden_seeds_cpm
+are 200 runs of the same calls (their first 200 lines, the seeds 0 to 199) for each of python-igraph, leidenalg
+and NetworKit, on the networks of those entries. `check` makes the lines of these networks again from the samples
+and fails where the table holds another: a line drawn on another machine is held to the committed sample so.
 
 Draw 0 is thus the entry's own value. `--part I/K` takes the draws whose number is I modulo K, so that a
 slow tool can be drawn on several machines (not for gephi, whose runs hang on those before). A network
@@ -51,7 +52,9 @@ ENTRIES = {
     "infomap": ("infomap_native", "infomap_native_weighted", "infomap_partition", "infomap_partition_weighted"),
     "graphtool": ("sbm_fit_vs_graphtool", "sbm_fit_dc_vs_graphtool"),
     "gephi": ("louvain_quality",),
-    "pyigraph": SPINGLASS,
+    "pyigraph": tuple(LEIDEN) + SPINGLASS,
+    "leidenalg": tuple(LEIDEN),
+    "networkit": ("leiden_modularity", "leiden_modularity_weighted"),
     "definition": tuple(LEIDEN) + SPINGLASS,
 }
 SAMPLED = ("pyigraph", "leidenalg", "networkit")
@@ -117,6 +120,18 @@ def pyigraph_draws(entry, spec, fx, wanted):
 
     import igraph as ig
     e = spec["params"]
+    if e["fn"] == "leiden":
+        g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
+        w = list(fx.weights) if e.get("weighted") else None
+        for d in wanted:
+            random.seed(d)
+            if e["objective"] == "cpm":
+                yield d, g.community_leiden(objective_function="CPM", weights=w, n_iterations=-1,
+                                            resolution=float(e["resolution"])).quality
+            else:
+                cl = g.community_leiden(objective_function="modularity", weights=w, n_iterations=-1)
+                yield d, g.modularity(cl.membership, weights=w)
+        return
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False).simplify()
     if fx.n < 2 or not g.is_connected():
         return
@@ -131,6 +146,19 @@ def pyigraph_draws(entry, spec, fx, wanted):
         else:
             memb = g.community_spinglass(gamma=gamma).membership
             yield d, -(m * g.modularity(memb) + sq / (4.0 * m))
+
+
+def leidenalg_draws(entry, spec, fx, wanted):
+    import communities_leidenalg_oracle as unit_
+    for d, (q, _groups) in zip(wanted, unit_.partitions(spec["params"], fx, wanted)):
+        yield d, q
+
+
+def networkit_draws(entry, spec, fx, wanted):
+    import communities_networkit_oracle as unit_
+    g = unit_.lane_graph(fx, bool(spec["params"].get("weighted")))
+    for d, (q, _groups) in zip(wanted, unit_.runs(g, wanted)):
+        yield d, q
 
 
 def definition_draws(entry, spec, fx, wanted):
@@ -159,7 +187,7 @@ def definition_draws(entry, spec, fx, wanted):
 
 
 DRAWN = {"infomap": infomap_draws, "graphtool": graphtool_draws, "gephi": gephi_draws, "pyigraph": pyigraph_draws,
-         "definition": definition_draws}
+         "leidenalg": leidenalg_draws, "networkit": networkit_draws, "definition": definition_draws}
 
 
 def has_side(entry, name):
@@ -190,6 +218,7 @@ def check():
         if len(c) == len(HEAD) and c[0] in LEIDEN and c[1] in SAMPLED:
             held[tuple(c[:3])] = c
     bad = sorted(k for k in set(made) | set(held) if made.get(k) != held.get(k))
+    bad = [k for k in bad if k in made]          # a network without a committed sample has no line to make again
     for k in bad:
         print(" ".join(k) + ": the table has " + ("no line" if k not in held else " ".join(held[k][3:]))
               + ", the committed sample gives " + ("none" if k not in made else " ".join(made[k][3:])))

@@ -900,6 +900,8 @@ leiden_quality:
   params: {fn: leiden, objective: modularity, output: mean_quality, seeds: 20}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.03}
+  # a mean above a side's window is no error where it is not above the proven optimum (runner/verify.py better)
+  most: definition/optimal_modularity
   oracles:
     networkx:
       seed_sample: leiden_seeds/networkx
@@ -1034,6 +1036,8 @@ spinglass_quality:
   non_numbers: [nan]
   params: {fn: spinglass, output: quality, seeds: 10}
   applies_to: undirected
+  # a mean above the side's window is no error where it is not above the proven optimum (runner/verify.py better)
+  most: definition/optimal_modularity
   # The randomized lane (harness/randomized.md) on an answer's partitions seed by seed: (a) the
   # energy it reports is the Hamiltonian of the partition it returns, (b) a partition, (d) the same
   # bytes again. Simulated annealing guarantees no other property, and no second library's law yet.

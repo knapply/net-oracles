@@ -77,8 +77,8 @@ PROGRAM = "definition"   # the oracle of a line drawn by the program written fro
 def lines_for(table, entry, oracle, network):
     """The lines behind the bound of one row: the tool's own and, beside it, the definition program's. None without
     the tool's own line, and for the definition's row, which is a proven bound."""
-    own = table.get((entry, oracle, network))
-    if own is None or oracle == PROGRAM:
+    own = table.get((entry, oracle, network)) if oracle != PROGRAM else None
+    if own is None:
         return None
     return [own] + [r for r in (table.get((entry, PROGRAM, network)),) if r is not None]
 
