@@ -41,6 +41,7 @@ ORACLE = "definition"
 AREA = "topography"
 MAX_NODES = 200         # distances over all triples of nodes, a dense eigenvector proved exactly
 MAX_NODES_BETWEENNESS = 1000            # n matrices of n x n are compared: 3 s; and by the work, between_exact.py
+MAX_NODES_STEPS = 400                   # closeness centralization: distances in steps over all triples, 11 s on 400 nodes with half the arcs
 MAX_NODES_CLOSURE = 5000                # components and fragmentation: n^2 operations on rows of n bits, 2 s on 3,000 nodes
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INF = None  # no path
@@ -617,9 +618,16 @@ def betweenness_alone(e):
     return e["fn"] == "betweenness_simple" or e["fn"] == "centralization" and e["measure"] == "betweenness"
 
 
+def steps_alone(e):
+    """Whether the entry needs the distances in steps and nothing dearer."""
+    return e["fn"] == "centralization" and e["measure"] == "closeness"
+
+
 def cell(variant, v, fx):
     if v["params"]["fn"] in ("components", "fragmentation"):
         unit.within(fx.n, MAX_NODES_CLOSURE)
+    elif steps_alone(v["params"]):
+        unit.within(fx.n, MAX_NODES_STEPS)
     elif not one_pass(v["params"]) and not betweenness_alone(v["params"]):
         unit.within(fx.n, MAX_NODES)
     values = compute(fx, v["params"])

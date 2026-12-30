@@ -285,6 +285,7 @@ steiner_definition_oracle.py	^declined: Kou's construction gives \d+ different t
 structure_nx_definition_oracle.py	^declined: more than 16 nodes, not bipartite and no short odd hole found$		0	an odd hole or antihole of any length is searched for up to 16 nodes; above, the graph may be perfect or not
 topography_definition_oracle.py	^declined: distances of 0 \(weights of 0 or below\): no reciprocal$		0	the formula divides by the value or takes a shortest path that does not exist
 topography_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes, an eigenvector proved in exact numbers; degrees, density, betweenness and components go on
+topography_definition_oracle.py	^declined: more than 400 nodes$		401	size limit of closeness centralization: distances in steps over all triples of nodes, in exact numbers
 topography_definition_oracle.py	^declined: more than 25000000 nodes between the pairs on their shortest paths$		201	a limit of the script, by the work and not by the nodes, on networks of more than 200 nodes: every node between a pair of others is held and its share of the paths added up
 topography_definition_oracle.py	^declined: more than 1000 nodes$		1001	size limit of betweenness: as many tables of all pairs of nodes as there are nodes
 topography_definition_oracle.py	^declined: more than 5000 nodes$		5001	size limit of the script: components from the transitive closure, whose rows are as long as the network
