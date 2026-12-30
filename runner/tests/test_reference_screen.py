@@ -217,8 +217,8 @@ class Family(unittest.TestCase):
         fixtures = sorted(randomized.lane_fixtures(HARNESS, spec))
         self.assertGreaterEqual(len(fixtures), 5)
         family = randomized.family_size(HARNESS, key, spec, corpus, {})
-        # fixtures x oracles x (statistics x tests + the two for repeated answers), and a statistic over all fixtures together
-        self.assertEqual(family, len(fixtures) * 2 * (2 * 2 + 2) + 2)
+        # fixtures x oracles x (statistics x tests + the two for repeated answers), and over all fixtures together a statistic and answers given twice or three times
+        self.assertEqual(family, len(fixtures) * 2 * (2 * 2 + 2) + 4)
         own = {g: randomized.reference_blocks(HARNESS, "networkx", g, key, size) for g in fixtures}
         # the candidate: NetworkX's own first fresh block on every fixture (another draw of a source's law)
         samples = {g: {"quality": [t[0] for t in own[g][1]], "groups": [t[1] for t in own[g][1]]} for g in fixtures}
@@ -285,7 +285,7 @@ class RepeatedAndPooled(unittest.TestCase):
         for turn in (150, 100, 50):
             bad = [r for r in self.rows(key, "networkx", 1, lambda t: [t[i % turn] for i in range(len(t))]) if r.outcome == FAIL]
             self.assertGreaterEqual(len(bad), 8, turn)
-            self.assertTrue(all("repeated pairs" in r.detail or "cycle of seeds" in r.detail for r in bad))
+            self.assertTrue(all("repeated pairs" in r.detail or "cycle of seeds" in r.detail or "answers given" in r.detail for r in bad))
 
     def test_repeats_in_no_order_are_seen_where_the_law_has_many_outcomes(self):
         import random
@@ -295,6 +295,53 @@ class RepeatedAndPooled(unittest.TestCase):
         again = {t: p for t, _x, p in layers.repeats([a[rng.randrange(60)] for _ in a], b)}
         self.assertLess(again["repeated pairs"], 1e-12)
         self.assertGreater(again["cycle of seeds"], 0.01)
+
+    def test_answers_given_again_in_random_order_are_seen_over_all_networks(self):
+        """Half of the seeds answered and each answer given twice, a third three times, a tenth ten times, shuffled: the tests of one
+        network pass most of it on every network of these entries, and the count of the outcomes that come an odd number of times does not."""
+        import random
+        key, rng = "leiden_seeds_cpm", random.Random(12)
+
+        def again(times):
+            return lambda t: rng.sample((t[:-(-len(t) // times)] * times)[:len(t)], len(t))
+        for times in (2, 10):
+            rows = {r.id.split("/", 2)[2]: r for r in self.rows(key, "leidenalg", 1, again(times))}
+            self.assertEqual(rows["all/pooled:repeats"].outcome, FAIL, times)
+            self.assertIn("answers given twice", rows["all/pooled:repeats"].detail)
+            if times == 2:
+                self.assertFalse([k for k, r in rows.items() if r.outcome == FAIL and "repeated pairs" in r.detail])
+        rows = {r.id.split("/", 2)[2]: r for r in self.rows(key, "leidenalg", 1, again(3))}
+        self.assertEqual(rows["all/pooled:repeats"].outcome, FAIL)
+        self.assertIn("answers given three times", rows["all/pooled:repeats"].detail)
+
+    def test_no_established_tool_is_refused_for_answers_given_again(self):
+        for key, oracle in (("leiden_seeds_cpm", "pyigraph"), ("louvain_seeds_weighted", "networkx"), ("leiden_seeds", "leidenalg")):
+            for block in (1, 2):
+                r = next(r for r in self.rows(key, oracle, block) if r.id.endswith("/pooled:repeats"))
+                self.assertEqual(r.outcome, MATCH, (key, oracle, block))
+                self.assertIn("refused would be each answer given twice or three times, in any order", r.detail)
+                self.assertEqual(r.info["again"], ["twice", "three times"])
+
+    def test_the_law_of_answers_given_again_is_that_of_every_split(self):
+        """Counted out: over every split of nine answers into four and five; and at a level of 0.05 samples of one law are refused no more
+        often than that, whatever the law."""
+        import itertools
+        import random
+        from collections import Counter
+        both = [0, 0, 0, 1, 1, 2, 3, 3, 3]
+        for times in randomized.AGAIN:
+            count = Counter()
+            for pick in itertools.combinations(range(9), 4):
+                count[sum(c % times != 0 for c in Counter(both[i] for i in pick).values())] += 1
+            _k, law = randomized.not_multiple(both[:4], both[4:], times)
+            for i, p in enumerate(law):
+                self.assertAlmostEqual(p, count[i] / 126, places=12)
+        rng = random.Random(9)
+        for draw in (lambda: 0, lambda: rng.randrange(2), lambda: rng.randrange(20), lambda: rng.randrange(3000),
+                     lambda: 0 if rng.random() < 0.7 else rng.random()):
+            got = [randomized.given_again([([draw() for _ in range(40)], [draw() for _ in range(40)]) for _net in range(3)]) for _ in range(200)]
+            for times in randomized.AGAIN:
+                self.assertLessEqual(sum(x[times][1] <= 0.05 for x in got), 20, times)
 
     def test_what_the_row_says_of_a_cycle_is_so(self):
         key = "louvain_seeds_weighted"
@@ -338,7 +385,7 @@ class RepeatedAndPooled(unittest.TestCase):
         for oracle in ("leidenalg", "pyigraph"):
             for block in (0, 1, 2):
                 got = [r for r in self.rows("leiden_seeds_cpm", oracle, block) if "pooled" in r.id]
-                self.assertEqual([r.outcome for r in got], [MATCH, MATCH], (oracle, block))
+                self.assertEqual([r.outcome for r in got], [MATCH] * 3, (oracle, block))
 
     def test_a_part_of_the_networks_has_no_row_of_them_all(self):
         rows = self.rows("louvain_seeds_weighted", "networkx", 1, only={"karate"} | set(sorted(self.corpus)[:0]))

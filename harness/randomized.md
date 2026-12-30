@@ -46,7 +46,7 @@ declared on its oracle side (`differs_on`/`differs_when` with the reason) and re
 
 The family of layer (c) is fixed by the manifest: Holm runs over two tests per statistic and two for
 repeated answers for every lane fixture and reference of the entry that is not declared away, and one
-per statistic over all fixtures together (`family_size`), also when a run
+per statistic over all fixtures together, with two for answers given again on all of them (`family_size`), also when a run
 selects some fixtures only (`--fixtures`). Tests that were not run count as not rejected, so a run
 of a part rejects only what the whole run rejects, and its passing rows read `partial family`: the
 whole run may still reject them. Before this the family was the run's own tests, and one sample
@@ -54,14 +54,29 @@ failed in a two-fixture run (threshold 0.001 / 8) and passed in the whole run (0
 
 ### Repeated answers
 
-A sample of 200 seeds that holds 100 answers twice has the right law and half the draws. Two tests see it
+A sample of 200 seeds that holds 100 answers twice has the right law and half the draws. Two tests of one network look for it
 (`layers.repeats`). The pairs of seeds with one outcome are counted and held to the count that a random
 half of the candidate's and the reference's outcomes together would have, by a bound that needs nothing
 of the law (Chernoff). And for each lag, the pairs of seeds that far apart whose whole answers are the same are
 held to the share of equal outcomes among the reference's own pairs (Fisher's exact test, times the lags tried):
-this sees a cycle of the seeds also where the law has few outcomes. Repeats in no order are seen by the first test
-alone, which needs a law of many outcomes. On a network where nearly every
-seed gives one answer, repeats are what the law asks for and nothing can be seen.
+this sees a cycle of the seeds, or each answer given twice in a row, also where the law has few outcomes: 200 of 200 such samples
+on laws of 13 and 37 outcomes.
+
+In random order these two see little. Half of the seeds answered, each answer given twice and shuffled, passes every test of one
+network on 200 of 200 samples, on laws of 4, 13 and 37 outcomes (`leiden_seeds`, `louvain_seeds` on karate and on les_miserables); a tenth
+answered, each given ten times, is refused by them in 8 of 200 samples with 37 outcomes and in none with 13, and by the tests of
+the statistics in 199 and 111. What shows it is how often each outcome comes: answers that are all given twice come an even number of
+times each, where half of the outcomes of a right sample come an odd one. A whole run counts, over all networks together, the
+outcomes that come a number of times that is no multiple of 2, and of 3, and holds the count to its exact law over every split of the
+candidate's and the first reference's answers (`randomized.given_again`, the row `ENTRY/all/pooled:repeats`): nothing is assumed of
+the law of the measure. In 20 of 20 samples of each entry but one, half of the seeds answered twice and a tenth ten times are refused
+there, and none of the fresh blocks of the established tools. The one is `leiden_seeds_weighted`, with too few networks of
+too few outcomes: its row says so.
+
+What still passes: a part of the answers given again. Three quarters of the seeds answered and a quarter of these given twice is
+refused where the laws have many outcomes, and on `leiden_seeds_cpm` in none of 20 samples and on `louvain_seeds_weighted` in 2. And a
+run of some of the networks has no such row. On a network where nearly every seed gives one answer, repeats are what the law asks for
+and nothing can be seen.
 
 ### All networks together, and what a pass can miss
 

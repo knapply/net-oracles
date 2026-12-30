@@ -26,6 +26,7 @@ one thread, one thread again, and THREADS threads. Rows:
                                   fixture is `documented`, not tested
     ENTRY/all/pooled:STATISTIC    (c) all networks of a whole run together, in the same family: refused where the statistic
                                   lies further from every oracle than the oracles do from one another (pooled)
+    ENTRY/all/pooled:repeats      (c) the same for answers given twice or three times over, in any order (given_again)
     ENTRY/FIXTURE/law:STATISTIC   not_judged, in place of the statistic's tests: rounding decides its law on this
                                   network (runner/rounding.py, runner/catalog/last_place.tsv), so another processor
                                   gives another law and no candidate is held to it
@@ -50,6 +51,7 @@ system: each answer correct, the run not reproducible). Each must be flagged at 
 import argparse
 import hashlib
 import json
+import math
 import os
 import shutil
 import sys
@@ -405,7 +407,7 @@ def judged_statistics(key, spec, gid, path, laws):
 def family_size(refs_dir, key, spec, corpus, laws):
     """The number of tests of an entry's distribution family: two per judged statistic and two for repeated answers for every (lane
     fixture, oracle) with a reference sample that the manifest does not declare away, and one per statistic for all networks
-    together (where some reference sample of it varies). It is read
+    together (where some reference sample of it varies), with the two for answers given again on all of them (AGAIN). It is read
     from the manifest, the references and the last-place table alone, so it does not change with the fixtures a run
     selects or with what the candidate answers."""
     tests, seen = 0, {}
@@ -421,7 +423,8 @@ def family_size(refs_dir, key, spec, corpus, laws):
                     size = block_size(spec)
                     si = spec["randomized"]["statistics"].index(stat)
                     values.add(len({t[si] for t in reference_sample(refs_dir, oracle, gid, key, size) if len(t) > si}) > 1)
-    return tests + len({stat for (stat, _o), several in seen.items() if True in several})
+    varied = len({stat for (stat, _o), several in seen.items() if True in several})
+    return tests + varied + (len(AGAIN) if varied else 0)
 
 
 def not_here_of(row, spec):
@@ -465,6 +468,46 @@ def pooled(held, stats, blocks_of):
                 room = max(room, abs(sum(zs) / len(zs)) if zs else 0.0)
         if z:
             out.append((stat, z, room))
+    return out
+
+
+AGAIN = {2: "twice", 3: "three times"}       # how often each answer is given: the two tests of given_again
+
+
+def not_multiple(a, b, times):
+    """(the number of outcomes of sample a that come a number of times which is no multiple of `times`, the law of that number). Given the
+    samples a and b together and that both are of one law, every split of them is as likely, whatever the law: each outcome's share
+    in a is binomial with a fair coin, given that a has its size. No law is assumed, so P(number = i), the list returned, is exact."""
+    import numpy as np
+    n, count = len(a), {}
+    for side, sample in enumerate((a, b)):
+        for x in sample:
+            count.setdefault(x, [0, 0])[side] += 1
+    law = np.zeros((1, n + 1))                      # by the number so far, and by how much of a is given out
+    law[0, 0] = 1.0
+    for size in sorted(i + j for i, j in count.values()):
+        new = np.zeros((len(law) + 1, n + 1))
+        for i in range(min(size, n) + 1):
+            odd = int(i % times != 0)
+            new[odd:odd + len(law), i:] += math.exp(math.lgamma(size + 1) - math.lgamma(i + 1) - math.lgamma(size - i + 1)
+                                                    - size * math.log(2)) * law[:, :n + 1 - i]
+        law = new
+    return sum(i % times != 0 for i, _j in count.values()), law[:, n] / law[:, n].sum()
+
+
+def given_again(pairs):
+    """{times: (outcomes that come no multiple of `times`, p, the p of none at all)} over the networks of an entry together, `pairs`
+    the (sample, reference sample) of each, one hashable outcome per seed. A candidate that answers a part of its seeds and gives each
+    answer that many times has none, in whatever order it gives them, where of two samples of one law about half (two thirds) of the outcomes that
+    are seen more than once or twice have some. On one network of few outcomes chance does that too; over all of them it does not."""
+    import numpy as np
+    out = {}
+    for times in AGAIN:
+        seen, law = 0, np.ones(1)
+        for a, b in pairs:
+            k, own = not_multiple(a, b, times)
+            seen, law = seen + k, np.convolve(law, own)
+        out[times] = seen, min(1.0, float(law[:seen + 1].sum())), float(law[0])
     return out
 
 
@@ -546,7 +589,7 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, la
     since a row may pass here and fail in the whole run. A statistic that rounding decides on a network is
     not tested there: one not_judged row says so, and with none left the oracles have no row.
     Each dist row has the two tests of every statistic and the two for repeated answers (layers.repeats). A whole run also
-    has one row per statistic over all networks together (`pooled`). A row that passes says the least fault of two kinds that it would have refused."""
+    has one row per statistic over all networks together (`pooled`) and one for answers given again there (given_again). A row that passes says the least fault of two kinds that it would have refused."""
     r = spec["randomized"]
     tests, rows, held, level_rows = [], [], {}, []
     size = block_size(spec)
@@ -601,6 +644,17 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, la
                       f"stand up to {room:.1f} apart, p {pooled_p(z, room):.2g}", pooled_p(z, room)))
         rows.append(judgemod.Row(f"{prefix}/{key}/{ALL}/pooled:{stat}", LANE, MATCH, "", info={
             "judged": list(r["statistics"]), "last_place": True}))
+    again = {}
+    if together:
+        # beside one reference a network, the first: the test asks how often the outcomes come, and hardly of which law they are
+        beside = {gid: next(iter(sorted(refs_.items()))) for gid, (_s, _j, refs_) in held.items() if refs_}
+        again = given_again([(signature(held[gid][0], held[gid][1]), [tuple(t[r["statistics"].index(s)] for s in held[gid][1]) for t in ref])
+                             for gid, (_o, ref) in beside.items()])
+        for times, (seen, p, _none) in again.items():
+            tests.append((len(rows), f"answers given {AGAIN[times]}: {seen} outcomes on {len(beside)} networks come a number of times that is no "
+                          f"multiple of {times}, p {p:.2g}", p))
+        rows.append(judgemod.Row(f"{prefix}/{key}/{ALL}/pooled:repeats", LANE, MATCH, "", info={
+            "judged": list(r["statistics"]), "last_place": True}))
     rej = layers.holm([p for _k, _d, p in tests], float(r["alpha"]), family)
     for (k, d, _p), bad in zip(tests, rej):
         if bad:
@@ -628,6 +682,11 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, la
             sample["quality"], [t[r["statistics"].index("quality")] for t in refs_[oracle]], level)
         rows[k].detail += "; refused would be " + (f"{info['least_cycle']} or fewer answers given in turn" if info["least_cycle"] else
                                                    "no answers given in turn, however few") + ", and in half of the runs " + share_text(info["least_share"])
+    if again and rows[-1].outcome == MATCH:
+        seen = [AGAIN[times] for times, (_seen, _p, none) in again.items() if none <= level]
+        rows[-1].info["again"] = seen
+        rows[-1].detail += "; refused would be " + (f"each answer given {' or '.join(seen)}, in any order" if seen else
+                                                    "no answers given again in random order: too few outcomes")
     for stat, z, room in together:
         row = next(x for x in rows if x.id == f"{prefix}/{key}/{ALL}/pooled:{stat}")
         if stat == "quality" and row.outcome == MATCH:
@@ -1063,14 +1122,17 @@ def told_of_rounding(rows):
 
 def told_of_reach(rows):
     """What a pass of the distribution rows leaves open, in numbers, one line per entry: the least share of answers from a worse search
-    that would have been refused in half of the runs, on all networks together and on one, and how many answers given in turn."""
-    by, whole = {}, {}
+    that would have been refused in half of the runs, on all networks together and on one, how many answers given in turn, and
+    whether answers given again in any order."""
+    by, whole, again = {}, {}, {}
     for r in rows:
         parts = r.id.split("/")
         if r.canary or r.outcome != MATCH or len(parts) < 4:
             continue
         if "least_cycle" in r.info:
             by.setdefault(parts[1], []).append(r.info)
+        elif "again" in r.info:
+            again[parts[1]] = r.info["again"]
         elif parts[2] == ALL and "least_share" in r.info:
             whole[parts[1]] = r.info["least_share"]
     out = []
@@ -1082,7 +1144,8 @@ def told_of_reach(rows):
                    + (f", or less than {min(shares):.0%} on one network alone ({len(shares)} of {len(infos)} rows can see one at all)" if shares
                       else ", and any share on one network alone")
                    + (f"; and repeated answers, but for {min(cycles)} to {max(cycles)} or fewer given in turn on {len(cycles)} of {len(infos)} rows"
-                      if cycles else "; and repeated answers"))
+                      if cycles else "; and repeated answers") + (f"; each answer given {' or '.join(again[key])} in any order is refused"
+                                                                  if again.get(key) else ", and any given in random order" if cycles else ""))
     return out
 
 
