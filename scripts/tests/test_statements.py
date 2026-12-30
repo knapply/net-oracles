@@ -255,6 +255,14 @@ class Areas(unittest.TestCase):
         self.assertEqual(found, ["core: deg_in has the text of deg_all, and their references differ on ring"])
         self.assertEqual(self.of({"deg_all": said(), "deg_in": said(computes="The number of arcs into each node, loops once.")}, other), [])
 
+    def test_the_last_digit_is_no_other_value(self):
+        close, off = [["0.1", "2"], ["nan"]], [["0.10000000000000002", "2"], ["nan"]]
+        tol = {"tolerance": {"rel": 1e-9, "abs": 0}}
+        self.assertTrue(st.as_equal(close, off, tol, tol))
+        self.assertFalse(st.as_equal(close, off, tol, {}))                                   # one of the two asks for the very number
+        for wrong in ([["0.1000001", "2"], ["nan"]], [["0.1", "2"], ["NA"]], [["0.1", "2"]], [["0.1", "nan"], ["nan"]]):
+            self.assertFalse(st.as_equal(close, wrong, tol, tol), wrong)
+
     def test_the_files_and_the_waiting(self):
         with tempfile.TemporaryDirectory() as d:
             where = Path(d)

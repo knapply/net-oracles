@@ -1187,7 +1187,7 @@ def rewrite(items, now: list[dict], before: list[dict], origin: dict[str, str], 
     code = defaultdict(list)
     for i, (f, _w) in items.items():
         if CODE_IS in i and not any(i in g["items"] for g in old):
-            said_ = next((g["why"] for g in old if any(j.startswith(f + " ") for j in g["items"])), "")
+            said_ = next((g.get("why", "") for g in old if any(j.startswith(f + " ") for j in g["items"])), "")
             code["" if not said_ or said_.startswith("(") else f"(before: {said_})"].append(i)
     todo = {i: f for i, (f, _w) in items.items() if CODE_IS not in i and not any(i in g["items"] for g in old)}
     for g in old:

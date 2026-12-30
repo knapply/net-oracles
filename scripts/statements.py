@@ -322,6 +322,27 @@ def entry_problems(area: str, key: str, spec: dict, said, names: set[str], refs:
     return out + limit_problems(" ".join(v for v in said.values() if isinstance(v, str)), spec, fixtures)
 
 
+def as_equal(a: list[list], b: list[list], one: dict, two: dict) -> bool:
+    """Whether two references are one answer: the same cells, or numbers within the smaller of the two entries' tolerances. Two runs of one
+    script on different machines leave the last digit open (the same estimate, 6e-17 apart)."""
+    if a == b:
+        return True
+    if [len(x) for x in a] != [len(x) for x in b]:
+        return False
+    tol = [spec.get("tolerance") or {} for spec in (one, two)]
+    rel, abs_ = (min(float(t.get(k) or 0) for t in tol) for k in ("rel", "abs"))
+    for x, y in ((x, y) for p, q in zip(a, b) for x, y in zip(p, q)):
+        if x == y:
+            continue
+        try:
+            u, v = float(x), float(y)
+        except ValueError:
+            return False
+        if not abs(u - v) <= abs_ + rel * max(abs(u), abs(v)):
+            return False
+    return True
+
+
 def area_problems(area: str, manifest: dict, stated: dict, names: set[str], refs_of, size=None, fixtures=None) -> list[str]:
     """Problems of one area: `manifest` and `stated` by entry, `refs_of(key, spec)` the references."""
     out = [f"{area}: {k} has no statement" for k in manifest if k not in stated]
@@ -340,7 +361,8 @@ def area_problems(area: str, manifest: dict, stated: dict, names: set[str], refs
     for same in texts.values():
         first, refs = same[0]
         for key, other in same[1:]:
-            apart = next((name for name in sorted(set(refs) & set(other)) if refs[name] != other[name]), None)
+            apart = next((name for name in sorted(set(refs) & set(other))
+                          if not as_equal(refs[name], other[name], manifest[first], manifest[key])), None)
             if apart:
                 out.append(f"{area}: {key} has the text of {first}, and their references differ on {apart}")
     return out
