@@ -35,7 +35,7 @@ import heapq
 import math
 import random
 from fractions import Fraction
-from itertools import combinations, product
+from itertools import combinations, permutations, product
 
 from runner import cells, layers, optima, planarity, program, tool_rules, tree_law
 
@@ -1180,6 +1180,74 @@ def _prominent_pair(g, params, lines):
     by, pairs = pairs_betweenness(g), (g.n - 2) * (g.n - 3)
     own = by[tuple(sorted(pair))] / pairs
     return [1.0, b(abs(flat[0] - own) <= 0.005 + 1e-9), b(max(by.values()) / pairs - own <= 1e-9)]
+
+
+def triples_betweenness(g):
+    """{(a, c, e): the sum over the ordered pairs s != t of all nodes of the share of the shortest s-t paths, by weight, that meet
+    a, c or e}, a < c < e, the ends of a path counted. Of the shortest paths through x and then z those with y between them are the share
+    sigma(x, y) sigma(y, z) / sigma(x, z), whatever their ends, so tables over pairs of nodes are enough. Lengths are the weights as they
+    are written, in whole numbers; the caller sees that all are above 0 and no pair of nodes has two ties."""
+    n, scale = g.n, math.lcm(1, *(written(w).denominator for *_e, w in g.edges))
+    near = [{} for _ in range(n)]
+    for x, y, w in g.edges:
+        if x != y:
+            near[x][y] = int(written(w) * scale)
+            if not g.directed:
+                near[y][x] = near[x][y]
+    d, sigma, sent = [], [], []                      # sent[s][v]: the shares of s's paths, one for each node they end at, that meet v
+    for s in range(n):
+        dist, paths, order, best, queue = [-1] * n, [0] * n, [], {s: 0}, [(0, s)]
+        paths[s] = 1
+        while queue:
+            far, v = heapq.heappop(queue)
+            if dist[v] >= 0:
+                continue
+            dist[v] = far
+            order.append(v)
+            for w, x in near[v].items():
+                if dist[w] < 0 and far + x <= best.get(w, far + x):
+                    paths[w] = paths[v] + (paths[w] if best.get(w) == far + x else 0)
+                    best[w] = far + x
+                    heapq.heappush(queue, (far + x, w))
+        through = [float(x >= 0) for x in dist]
+        for v in reversed(order):
+            through[v] += sum(paths[v] / paths[w] * through[w] for w, x in near[v].items() if dist[w] == dist[v] + x)
+        through[s] = len(order) - 1.0                # every path that leaves s meets s; the one that stays is none
+        d.append(dist)
+        sigma.append(paths)
+        sent.append(through)
+
+    def share(x, y, z):
+        """Of the shortest x-z paths, those through y."""
+        on = d[x][y] >= 0 and d[y][z] >= 0 and d[x][y] + d[y][z] == d[x][z]
+        return sigma[x][y] * sigma[y][z] / sigma[x][z] if on else 0.0
+    one = [sum(sent[s][v] for s in range(n)) for v in range(n)]
+    two = [[sum(share(s, x, z) * sent[s][z] for s in range(n) if s != z) if x != z else 0.0 for z in range(n)] for x in range(n)]
+
+    def met(a, c, e):
+        return (one[a] + one[c] + one[e] - sum(two[x][z] for x in (a, c, e) for z in (a, c, e) if x != z)
+                + sum(two[x][z] * share(x, y, z) for x, y, z in permutations((a, c, e)) if two[x][z]))
+    return {three: met(*three) for three in combinations(range(n), 3)}
+
+
+@check("prominent_three_valid")
+def _prominent_three(g, params, lines):
+    """[three nodes; the value is the group betweenness of the three with the ends counted and the weights as lengths, not
+    divided, to two decimals; no three nodes have a larger one]: true of every group of three that may be called the most
+    prominent, in whichever order a search lists its members. An undirected pair counts once. Object: the value, then the three nodes.
+    Not decided where a length is 0 or below, or two ties join a pair: which paths are then the shortest is another choice."""
+    flat = [x for ln in lines for x in group(ln)]
+    three = node_set(g, flat[1:])
+    if g.n < 3 or three is None or len(three) != 3:
+        return [0.0] * 3
+    ties = [(x, y) if g.directed else (min(x, y), max(x, y)) for x, y, _w in g.edges if x != y]
+    if len(set(ties)) < len(ties) or any(w <= 0 for *_e, w in g.edges):
+        raise NotDecided("lengths of 0 or below, or parallel ties")
+    if "threes" not in g.found:
+        g.found["threes"] = triples_betweenness(g)
+    by, pairs = g.found["threes"], 1 if g.directed else 2
+    own, top = by[tuple(sorted(three))] / pairs, max(by.values()) / pairs
+    return [1.0, b(abs(flat[0] - own) <= 0.005 + 1e-9), b(top - own <= 1e-9 * max(1.0, top))]
 
 
 @check("steiner_mehlhorn_valid")

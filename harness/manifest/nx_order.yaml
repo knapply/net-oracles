@@ -488,8 +488,12 @@ nxo_prominent_group_options:
   oracles:
     networkx:
       call: "nx.prominent_group(G, 3, weight = 'weight', endpoints = True, normalized = False)"
-      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month, weighted_dir]
+      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month,
+                     real_weights_dir, real_weights_und, weighted_dir]
       undefined_reason: >-
+        On real_weights_dir and real_weights_und NetworkX returns the best group with a value that is not
+        that group's: 1178 for 1132 and 532.5 for 523, because it compares path lengths in floating point
+        (finding F001); nxo_prominent_value_options has the exact value of the best group there.
         NetworkX takes the smallest weight of parallel edges, another tool may read the
         first or the sum, a choice this entry does not make. senate_month: negative weights taken as
         path lengths. NetworkX's shortest-path routines are Dijkstra-based and need
@@ -508,6 +512,16 @@ nxo_prominent_group_options:
       note: >-
         On a directed graph the value can exceed the group betweenness of the best group, and of
         the group returned (F115, fuzz.md O23); nxo_prominent_value_options declares it.
+      expect: [{property: prominent_three_valid}]
+      everywhere: "the entry holds the group in the order NetworkX's search added its members, which no definition fixes"
+      differs_when: [directed, undirected]
+      reason: >-
+        The order of the three members is the path of NetworkX's branch and bound: its documentation says
+        nothing of it, and another search lists the same group in another order. The value is rounded to two
+        decimals. So the answer is not compared with NetworkX's; it is judged by the property: three
+        different nodes, the value is theirs to two decimals (the ends of a path counted, the weights as
+        lengths, not divided), and no three nodes have a larger one. nxo_prominent_value_options holds the
+        exact value against the definition.
 
 # The value of nxo_prominent_group_options alone, where a second source can reach it: the group
 # that entry lists is in the order NetworkX's branch-and-bound search took its members, which no
