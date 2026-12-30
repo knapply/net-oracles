@@ -3006,11 +3006,13 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         verdict = with_size_limited(verdict, b)
         n_main = len(verdict.rows)
         rows = list(verdict.rows)
-        not_planted = []
+        not_planted, holes = [], []
         if canaries:
+            planned_rows = {j.id: j for j in plan.judgements}
             canary_rows, not_planted = run_canaries(cfg, ex, plan, records, blobs, run_rows, b, gate, pins, reasons,
                                                     build_id)
             rows += canary_rows
+            holes = unproved(not_planted, run_rows, planned_rows, records, blobs, b)
         relabel_items, relabel_info, relabel_problems, fresh_info = [], None, [], None
         if canaries and not mutate:
             relabel_items, relabel_info, relabel_problems = run_relabel(
@@ -3032,7 +3034,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         items = _row_items(final, plan, records, blobs, b)
         _write_jsonl(os.path.join(out_dir, "rows.jsonl"), items)
         ex._write_records(list(records.values()))
-        problems = list(b.declared_problems) + relabel_problems
+        problems = holes + list(b.declared_problems) + relabel_problems
         problems += ["entries.toml: " + k + " is not in the manifest" for k in b.counts["entries_not_in_manifest"]]
         problems += stale_declarations(b.declared, items, planned)
         problems += [f"expect/{declinedmod.FILE}: {x}" for x in declined_bad]
@@ -3093,12 +3095,18 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                                   "declined": summary["classes"].get(declinedmod.DECLINED, 0)}
             summary["mutated"]["rows"] -= summary["mutated"]["declined"]
         summary["screen"] = [] if mutate else readmod.report(items, b, refs_dir, out_dir)
-        with open(os.path.join(out_dir, "summary.json"), "w") as f:
-            json.dump(summary, f, indent=1, sort_keys=True)
+        if not mutate:
+            conclude(summary, gate)
+        write_summary(out_dir, summary)
         return final, items, summary
     finally:
         ex.drop_held()
         shutil.rmtree(stage, ignore_errors=True)
+
+
+def write_summary(out_dir, summary):
+    with open(os.path.join(out_dir, "summary.json"), "w") as f:
+        json.dump(summary, f, indent=1, sort_keys=True)
 
 
 def with_size_limited(verdict, b):
@@ -3429,17 +3437,38 @@ def _fault_for(pid, kind, special, ours, ref, j):
         v = ours[0]
         new = 1.0 if (v != v or math.isinf(v)) else v + max(1.0, abs(v))
         return {"fault": "SET", "index": 0, "value": repr(float(new))}
-    if kind == "plain":
-        if any(v != v or math.isinf(v) for v in ours) or any(v != v or math.isinf(v) for v in ref):
-            return None
-        if pid == "P3" and len(ours) < 2:
-            return None
-        return {"fault": pid}
+    if kind == "plain":                      # a load report, or the last value dropped: whatever the values are
+        return None if pid == "P3" and len(ours) < 2 else {"fault": pid}
     i = next((k for k, x in enumerate(ref) if x == x and not math.isinf(x)), None)
     if i is None or len(ours) != len(ref):
         return None
     val = fault_value(pid, special, ref[i], _tol(j.tol))
     return {"fault": "SET", "index": i, "value": repr(float(val))}
+
+
+def carries_plants(m, tol, ref):
+    """Whether a matched row with this reference can carry every plant of CANARIES, as it is or judged under the rule of the
+    plant's kind (_pick_canary): a plain comparison of at least two finite numbers, not all zero. Read from the plan alone,
+    never from the class the run gave the row, so a class that goes astray does not take the plants with it unseen."""
+    return (m.get("special") is None and m.get("decl") is None and not any(
+        m.get(k) for k in ("sized", "constant", "coarse", "estimate", "object", "one_source", "declined", "subspace"))
+        and tol["rel"] < 0.1 and ref is not None and len(ref) > 1 and all(map(math.isfinite, ref)) and any(ref)
+        and not no_information(m, ref, tol))
+
+
+def unproved(missing, verdict, jmap, records, blobs, b):
+    """The problem of a run in which a plant of CANARIES could not be planted though a row that the run passed can carry it,
+    []: none. Where the candidate's selection has no such row the plant is `not planted`, which is said and fails nothing."""
+    missing = [p for p in missing if any(p == q for q, _k, _w in CANARIES)]
+    if not missing:
+        return []
+    for r in verdict.rows:
+        if r.id in jmap and r.klass == "pass" and b.meta.get(r.id):
+            j, ours, ref = _vectors(r, jmap, records, blobs)
+            if ours and carries_plants(b.meta[r.id], _tol(j.tol), ref):
+                return [f"planted wrong answers: {', '.join(missing)} planted nowhere, though the row {r.id} can carry them: the "
+                        "alarms are not proved in this run"]
+    return []
 
 
 def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=None, reasons=None, build_id=None):
@@ -3846,6 +3875,39 @@ def exit_code(gate, ok, groups):
     return EXIT_UNVERIFIED if gate and not_a_pass(groups) else EXIT_PASS
 
 
+WORDS = {EXIT_PASS: "passes", EXIT_FAIL: "fails", EXIT_INFRA: "fails", EXIT_UNVERIFIED: "does not pass"}
+
+
+def failures(verdict, problems):
+    """Why a run fails, each reason in a few words, from its rows (canaries among them) and its problems."""
+    failed = [r for r in verdict.rows if r.klass != "pass"]
+    main = [r for r in failed if not r.canary]
+    broke = sum(r.outcome == Outcome.check_failed for r in main)
+    out = [f"{len(main) - broke} rows failed"] if len(main) > broke else []
+    if broke:
+        out.append(f"the runner's own check broke on {broke} rows, an error of the runner that says nothing of the candidate")
+    holes = [r for r in failed if r.canary]
+    if holes:
+        out.append(f"{len(holes)} planted wrong answers did not come out as planted ({', '.join(r.id.split('/')[0] for r in holes)})")
+    if verdict.required != verdict.judged:
+        out.append(f"{verdict.required - verdict.judged} of {verdict.required} planned rows were not judged at all")
+    if not verdict.required:
+        out.append("no row was planned")
+    if problems:
+        out.append(f"{len(problems)} problem{'' if len(problems) == 1 else 's'} beside the rows, the first: {problems[0]}")
+    return out
+
+
+def conclude(summary, gate):
+    """What the run says of itself, once: the exit code, the word of the verdict line and `passed` of summary.json all follow
+    from it. Needs summary `rows_ok` and `why` (summarize) and the groups."""
+    code = exit_code(gate, summary["rows_ok"], summary["verdict"])
+    summary["exit"], summary["says"], summary["passed"] = code, WORDS[code], code == EXIT_PASS
+    if code == EXIT_UNVERIFIED:
+        summary["why"] = not_a_pass(summary["verdict"])
+    return code
+
+
 def estimate_parts(n):
     """{own_draws, tool_draws, no_exact_side: number} in words."""
     said = {OWN_DRAWS: "the candidate's own draws beside an exact value", TOOL_DRAWS: "a tool's draws, another side being exact",
@@ -3853,7 +3915,7 @@ def estimate_parts(n):
     return "; ".join(f"{v} {said[k]}" for k, v in n.items())
 
 
-def verdict_line(word, ok, groups, cells=None):
+def verdict_line(word, ok, groups, cells=None, why=()):
     """The verdict of a run in one line. A run that fails says so, and how many of its other rows agreed
     and how many nothing judged. A run whose every row passes says what the rows are: "passes" stands without a qualification only beside the numbers of the rows
     that did not agree with an established answer, and a run that leans on its author (not_a_pass) is
@@ -3861,11 +3923,8 @@ def verdict_line(word, ok, groups, cells=None):
     n = {g: sum(groups[g].values()) for g in groups}
     parts = lambda g: ", ".join(f"{v} {k}" for k, v in groups[g].items())
     if not ok:
-        why = [f"{n['failed']} rows failed"] if n.get("failed") else []
-        if n.get(CHECK_FAILED):
-            why.append(f"the runner's own check broke on {n[CHECK_FAILED]} rows, an error of the runner that says nothing "
-                       "of the candidate")
-        return (f"{word} fails" + (": " + "; ".join(why) if why else "") + f"; of the rows that did not fail {n.get('agreed', 0)} agreed "
+        why = list(why) or [f"{n['failed']} rows failed"]
+        return (f"{word} fails: " + "; ".join(why) + f"; of the rows that did not fail {n.get('agreed', 0)} agreed "
                 f"with the established answer and {n.get('not_judged', 0)} were not judged"
                 + (f" ({parts('not_judged')})" if n.get("not_judged") else ""))
     leans = not_a_pass(groups)
@@ -3914,7 +3973,8 @@ def summarize(verdict, n_main, t_start, b, pin, extra):
         classes[c] = classes.get(c, 0) + 1
     canaries = [r for r in verdict.rows if r.canary]
     return {"required": verdict.required, "judged": verdict.judged,
-            "passed": verdict.passed and not extra.get("problems"),
+            "rows_ok": verdict.passed and not extra.get("problems"),
+            "why": failures(verdict, extra.get("problems") or []),
             "outcomes": dict(sorted(counts.items())), "classes": dict(sorted(classes.items())),
             "canaries": len(canaries), "canaries_expected": sum(1 for r in canaries if r.klass == "pass"),
             "canaries_not_planted": list(extra.get("not_planted", [])), "problems": list(extra.get("problems", [])),
@@ -4047,7 +4107,7 @@ def main(argv=None):
         if anchor:
             for p in anchor:
                 print(f"FAIL {p}")
-            print("gate fails")
+            print(f"gate fails: {len(anchor)} files the gate is held to differ from the protected copy")
             return 1
         if args.gate:
             # the pack is held to the candidate's pin: its sha256 (given or taken from the pin), and
@@ -4089,7 +4149,7 @@ def main(argv=None):
         problems += refused
         for p in problems:
             print(f"FAIL plan: {p}")
-        print("tree plan fails" if problems else "tree plan holds every pinned row")
+        print(f"tree plan fails: {len(problems)} problems, the first: {problems[0]}" if problems else "tree plan holds every pinned row")
         return 1 if problems else 0
     if args.write_expect:
         if args.fixtures or args.entries:
@@ -4139,14 +4199,16 @@ def main(argv=None):
         for p in floor:
             print(f"FAIL {p}")
         print(f"survivors: {os.path.join(args.out, 'survivors.jsonl')}")
-        return 1 if bad or floor else 0
-    ok = summary["passed"] and (args.no_canaries or summary["canaries"] > 0)
-    code = exit_code(args.gate, ok, summary["verdict"])
-    summary["exit"] = code
+        code = EXIT_FAIL if bad or floor else EXIT_PASS
+        summary.update(exit=code, passed=code == EXIT_PASS, says=WORDS[code])
+        write_summary(args.out, summary)
+        if code:
+            print("mutation run fails: " + "; ".join(([f"{len(bad)} changed answers still pass, unexplained"] if bad else []) + floor))
+        return code
+    ok, code = summary["rows_ok"], conclude(summary, args.gate)
     if args.gate:
         summary["anchor"] = {"base": os.path.abspath(args.base), "accepted_change": bool(args.accept_expect_change)}
-        with open(os.path.join(args.out, "summary.json"), "w") as f:
-            json.dump(summary, f, indent=1, sort_keys=True)
+        write_summary(args.out, summary)
     # the run by measure first (runner/readings.py), then rows: all wanted under the gate, a few outside it
     for line in summary.get("screen", ()):
         print(line)
@@ -4180,7 +4242,7 @@ def main(argv=None):
           f"unique, in its leading singular subspace); not value-checked {sum(nv.values())}: "
           + (", ".join(f"{n} {c}" for c, n in sorted(nv.items())) or "none"))
     print(f"canaries at their planted outcome {summary['canaries_expected']} of {summary['canaries']}"
-          + (f"; not planted (no row of their kind in this selection): {', '.join(summary['canaries_not_planted'])}"
+          + (f"; not planted (no row of their kind agreed in this run, so their alarm is not proved here): {', '.join(summary['canaries_not_planted'])}"
              if summary["canaries_not_planted"] and not args.gate else ""))
     rl = summary.get("relabel")
     if rl:
@@ -4197,7 +4259,12 @@ def main(argv=None):
     print(f"required {verdict.required}, judged {verdict.judged} (canaries apart)")
     print("scope: " + share_text(summary["mapped"]))
     print(held_text(summary["held_to"]))
-    line = verdict_line("gate" if args.gate else "verify", ok, summary["verdict"], summary["cells"])
+    print(f"rows: {os.path.join(args.out, 'rows.jsonl')}  records: {os.path.join(args.out, 'records.jsonl')}")
+    others = sorted(set(cand.randomized_entries) - set(cand.verify_entries))
+    if others:
+        print(f"not judged by this command: {', '.join(others)} (drawn at random, entries.toml [randomized]): "
+              "python3 -m runner randomized --candidate DIR judges the law of the answers")
+    line = verdict_line("gate" if args.gate else "verify", ok, summary["verdict"], summary["cells"], summary["why"])
     if args.gate:
         print(line + (" (an accepted change to what the gate is held to: review the diff above)"
                       if args.accept_expect_change else ""))
@@ -4209,5 +4276,4 @@ def main(argv=None):
         scope = [x for x, on in (("--fixtures", args.fixtures), ("--entries", args.entries),
                                  ("--no-canaries", args.no_canaries), ("--pin", args.pin)) if on]
         print(line + " (not a gate run" + (": " + ", ".join(scope) if scope else "") + ")")
-    print(f"rows: {os.path.join(args.out, 'rows.jsonl')}  records: {os.path.join(args.out, 'records.jsonl')}")
     return code

@@ -216,6 +216,28 @@ class OtherLanguage(unittest.TestCase):
         self.assertIn(f"An answer has {config.load()['limits']['wall_s']:g} seconds", text)
 
 
+class DrawnAtRandom(unittest.TestCase):
+    """Section 10: the adapter and the entry as printed, on one network."""
+
+    def test_the_printed_files_pass(self):
+        from runner import randomized
+        d = tempfile.mkdtemp()
+        lib = os.path.join(d, "mylib")
+        os.makedirs(lib)
+        shown = {m[1]: b for _l, b in blocks() for m in [re.match(r"# random file: (\S+)\n", b)] if m}
+        self.assertEqual(sorted(shown), ["adapter.py", "entries.toml"])
+        toml = next(b for _l, b in blocks() if b.startswith("# file: candidate.toml"))
+        for name, body in {**shown, "candidate.toml": toml}.items():
+            with open(os.path.join(lib, name), "w") as f:
+                f.write(body)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            codes = [randomized.main(["--candidate", lib, "-q", "--fixtures", "karate", "--jobs", "1", *x]) for x in (["--write-expect"], [])]
+        last = out.getvalue().splitlines()[-1]
+        self.assertEqual((codes, last.split("  (")[0]), ([0, 0], "randomized passes"), out.getvalue())
+        self.assertIn("plant canary-RQ: not planted", out.getvalue())
+
+
 class OwnLabels(unittest.TestCase):
     def test_labels_and_order_are_the_candidates_own(self):
         self.assertEqual(refs.received([7.0, 7.0, 3.0], "partition"), [0.0, 0.0, 1.0])

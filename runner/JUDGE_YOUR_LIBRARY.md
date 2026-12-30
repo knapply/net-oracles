@@ -210,8 +210,14 @@ Below the lines by measure stand `outcomes` and `classes`: every row under one w
 | `own_untested` | you declared a difference without a reading: it rests on your word |
 | `partial` | the source holds a part of the answer, and yours agrees with that part |
 
-The last line is the verdict: `verify passes`, `verify fails`, or `verify does not pass` where no row failed and yet the
-run leans on your own word too much.
+The runner also plants wrong answers in rows of yours that agreed, and each has to come out as wrong; a failure to notice one fails the run. A
+plant that finds no agreed row of its kind (a run whose only measure asks for an object holds no plain list of numbers to
+falsify) is named as `not planted`: that alarm is not proved in this run, and it fails nothing by itself. Where a row that agreed could
+have carried it and it was planted nowhere, the run fails. The gate (section 8) is stricter: there every plant has to find its place.
+
+The last line is the verdict: `verify passes`, `verify fails: ` with the reason, or `verify does not pass: ` with the reason where no row
+failed and yet the run leans on your own word too much. The exit code (step 4) and `exit`, `says`, `why` and `passed` in `summary.json` say the same.
+A line `not judged by this command` before it names your measures that draw at random, which another command judges (section 10).
 
 ## 4. Change it or declare it
 
@@ -455,7 +461,8 @@ python3 -m runner verify --candidate mylib --gate --base mylib-base --pack dist/
 
 `gate-out` has to be new or empty, and takes about 1 GB, most of it the pack unpacked (`gate-out/pack`, which can be deleted afterwards). `--fixtures`, `--entries`, `--no-canaries`, `--pin` and `--write-expect` are refused here. Wrong answers planted by
 the runner itself have to come out as planted ("canaries at their planted outcome 13 of 13", and more where the run has large networks, rows of your own, declined inputs or measures that ask
-for an object: each of these kinds has a wrong answer of its own). The exit codes are those of step 4; the gate passes on 0 alone, as it does
+for an object: each of these kinds has a wrong answer of its own). A plant that finds no row of its kind fails the gate, so a library whose measures all return
+objects or lists of lists maps a plain one besides, `degree_all` for one. The exit codes are those of step 4; the gate passes on 0 alone, as it does
 for the library above once these four things are there.
 
 ## 9. A program in another language
@@ -613,3 +620,88 @@ python3 -m runner verify --candidate mynode --out mynode-out
 ```
 
 It ends with "verify passes with ...". The same directory with other measures in `measures` and `entries.toml` is all a larger library needs.
+
+## 10. Methods that draw at random
+
+Louvain, Leiden, label propagation and the like give another answer for every seed, and several are right. `verify` does not judge
+them; its report names yours and this command, which holds the law of many answers to the law of established tools:
+
+```sh
+python3 -m runner randomized --candidate mylib --write-expect
+python3 -m runner randomized --candidate mylib --jobs 1
+```
+
+The first writes the digests of your answers to `mylib/expect/randomized.tsv`; the second judges. Without the first every
+`determinism` row fails with "no pinned digest", for the same seeds have to give the same answers in every later run too. The measures are the
+entries of `harness/manifest/*.yaml` with a `randomized:` block (`compare: distribution`), and they are mapped in a table of their own; in `[verify]` they are refused:
+
+```toml
+# random file: entries.toml
+[randomized]
+label_prop_seeds = {fn = "label_propagation"}
+```
+
+`measure` finds the list of seeds in `settings["seeds"]` and returns one flat list: for every seed a block, which is the length of the
+rest of the block, then a label per node. An entry whose block says `returns: quality_labels` wants the quality that your library reports before the labels, and
+counts it in the length. For two seeds on three nodes `[3, 0, 0, 1, 3, 0, 0, 0]`, with a quality `[4, 0.12, 0, 0, 1, 4, 0.0, 0, 0, 0]`.
+
+```python
+# random file: adapter.py
+import csv
+import random
+
+NAME = "mylib"
+
+
+def version():
+    return "0.1"
+
+
+def prepare(graph):
+    with open(graph["path"], newline="") as f:
+        return {"n": graph["n"], "edges": [(int(r["from"]), int(r["to"]), float(r.get("weight") or 1)) for r in csv.DictReader(f)]}
+
+
+def describe(g):
+    return g
+
+
+def label_propagation(g, seed):          # until every node holds a label that is most frequent among its neighbours
+    rng = random.Random(seed)            # the seed alone decides the answer
+    near = [set() for _ in range(g["n"])]
+    for u, v, _w in g["edges"]:
+        if u != v:
+            near[u].add(v)
+            near[v].add(u)
+    label = list(range(g["n"]))
+
+    def heaviest(u):
+        held = [label[v] for v in near[u]]
+        top = max(map(held.count, held))
+        return sorted({x for x in held if held.count(x) == top})
+
+    while True:
+        order = [u for u in range(g["n"]) if near[u]]
+        rng.shuffle(order)
+        for u in order:
+            label[u] = rng.choice(heaviest(u))
+        if all(label[u] in heaviest(u) for u in order):
+            return label
+
+
+def measure(entry, settings, g):
+    out = []
+    for seed in settings["seeds"]:
+        block = globals()[settings["call"]["fn"]](g, seed)
+        out += [len(block)] + block
+    return out
+```
+
+What is asked of the answers: each is a partition with the properties the method promises; a reported quality is the exact one of the
+partition beside it; over 200 seeds the qualities and the numbers of groups follow the law of the established tools; and the same seeds give the same
+answers at one thread and at several. `harness/randomized.md` says how, and how small a fault a pass can miss.
+
+Then the runner plants faults in your answers, and each has to be found. A fault that has no place in your measures is reported as
+`not planted` and fails nothing: where no quality is reported none can be falsified. In a run of all networks and seeds one that a row
+of yours could carry and that found no place fails the run; a run narrowed by `--entries`, `--fixtures` or `--seeds` only names it.
+The last line is `randomized passes` or `randomized fails: ` with the reason, and the exit code 0 or 1.

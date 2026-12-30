@@ -369,7 +369,7 @@ def main(argv=None, out=None):
     if anchor:
         for p in anchor:
             print(f"FAIL {p}")
-        print("gate fails")
+        print(f"gate fails: {len(anchor)} files the gate is held to differ from the protected copy")
         return 1
     if args.write_expect:
         if cand is None:
@@ -400,6 +400,8 @@ def main(argv=None, out=None):
         # the floor: a mutation run judges values, so every candidate row must have answered
         if n == 0 or blocked:
             print(f"FAIL mutation: {n} candidate rows, {blocked} blocked; a mutation run must judge every row's value")
+        elif why.get("unexplained"):
+            print(f"mutation run fails: {why['unexplained']} changed answers still pass, unexplained")
         return 1 if why.get("unexplained") or n == 0 or blocked else 0
     problems = shape_problems(cand, build_spec(tools=(), cand=cand)) if cand is not None else []
     verdict, recs, counts, out_dir = run_known(out_dir=args.out, tools=[t for t in args.tools.split(",") if t],
@@ -413,15 +415,15 @@ def main(argv=None, out=None):
     for p in problems:
         print(f"FAIL {p}")
     if problems:
-        lines[-1] = "gate fails"
+        lines[-1] = "gate fails: " + "; ".join(x for x in (verdict.why(), f"{len(problems)} problems beside the rows, the first: {problems[0]}") if x)
     if cand is not None and lines[-1].startswith("gate"):
         # the rows held to the known answer first; those the candidate declares away are in no comparison
         skipped, mine = budget_counts(verdict), counts.get(SUBJECT, {})
-        word = "gate passes" if verdict.passed and not problems else "gate fails"
-        lines[-1] = (f"{word}: {checked_by_value(verdict)} of the candidate's {sum(mine.values())} rows agree with a known answer, "
+        word = "gate passes:" if verdict.passed and not problems else lines[-1] + ";"
+        lines[-1] = (f"{word} {checked_by_value(verdict)} of the candidate's {sum(mine.values())} rows agree with a known answer, "
                      f"{sum(skipped.values())} are not checked by value"
                      + (" (" + ", ".join(f"{n} {c}" for c, n in sorted(skipped.items())) + ")" if skipped else ""))
+    print(f"records: {os.path.join(out_dir, 'records.jsonl')}")
     for line in lines:
         print(line)
-    print(f"records: {os.path.join(out_dir, 'records.jsonl')}")
     return 0 if verdict.passed and not problems else 1
