@@ -6881,6 +6881,15 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "A cell that no source holds to a value can fail no answer, and is listed by name. Bridging centrality gains four small networks and the overlap of cuts two, all directed, where our reading of the arcs, or NetworkX's, is the only one since the reading is told; the homophily index of a node lost two, where answers worked by hand hold it now."
+items = [
+  "runner/garbage.tsv: rows of bridging_centrality: + bridging_centrality / one_source_differs / complete5_dir, cycle7_dir, ... (b53e6ec91f)",
+  "runner/garbage.tsv: rows of cut_measures_overlap: + cut_measures_overlap / one_source_differs / complete5_dir, cycle7_dir,... (af31b26c4e)",
+  "runner/garbage.tsv: rows of ei_index_node_homophily: + ei_index_node_homophily / one_source_differs / complete5_dir, cut_node... (dcaed70eae)",
+]
+
+[[loosened]]
 from = "commit"
 why = "Each seed sample of Leiden is searched for by itself, with no memory between calls; causes that do not settle the other side need a third; seed laws of joined groups only."
 commits = ["d0f74400a"]
@@ -6927,6 +6936,7 @@ items = [
   "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, topography_definition_oracle.py / ^declined: more than 25000000 nodes ... (d37572ba53)",
   "gb_broadcast_time/networkx: undefined_when: + null_graph",
   "harness/constant_references.tsv: rows: + implicit_complete_bipartite_dir, implicit_de_bruijn, implicit_kautz, st_fill_valid",
+  "harness/golden_missing.tsv: rows of graphtool: + graphtool / empty / cyc_girth, graphtool / pair / cyc_girth, graphtool / path10 / cyc_girth, graphtool / real_small_glottolog_chibchan / cyc_girth, graphtool / real_small_go_slim / cyc_girth, graphtool / single_node / cyc_girth and 1 more (10c0cb5d97)",
   "harness/inseparable.toml: [[equal]]: + blockmodel_least_generalized_k3, blockmodel_least_regular, blockmodel_least_structural, blockmodel_least_structural_k3, blockmodel_search_generalized_k3, blockmodel_search_regular and 2 more (fb2e112179)",
   "harness/one_source.tsv: rows of cut_measures: + cut_measures / single",
   "harness/one_source.tsv: rows of cut_measures_overlap: + cut_measures_overlap / single",
