@@ -863,7 +863,7 @@ def cliques_along_arcs(g, v):
                 open_.append(((*grown, c), then, before))
             elif not before:
                 due.append((*grown, c))
-    if any(x != int(x) for row in v for x in row):
+    if any(not float(x).is_integer() for row in v for x in row):
         return "no sets of nodes"
     got = sorted(tuple(sorted(int(x) for x in row)) for row in v)
     return "" if got == sorted(tuple(sorted(x)) for x in due) else f"{len(due)} other sets are found along the arcs"

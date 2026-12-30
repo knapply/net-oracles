@@ -2892,7 +2892,7 @@ def _counted_pairs(g, flat, at):
 
 def _count_of(flat, at):
     k = flat[at] if at < len(flat) else -1
-    if cells.is_na(k) or k != int(k) or k < 0 or at + 1 + 2 * int(k) > len(flat):
+    if not math.isfinite(k) or k != int(k) or k < 0 or at + 1 + 2 * int(k) > len(flat):
         raise ObjectError("a list of pairs is preceded by how many it holds")
     return int(k)
 
@@ -3092,10 +3092,10 @@ def _trees_told(g, params, lines, checks):
     if checks[1] == 1.0:
         laws = tree_laws(g, weighted)
         return laws[0][0].says(TREES_DRAWN) if laws else ""
-    trees = [sorted(int(x) for x in group(ln)) for ln in lines]
+    trees = [sorted(group(ln)) for ln in lines]
     if trees[TREES_DRAWN:] != trees[:TREES_AGAIN]:
         return "the trees drawn again with the first five seeds are not the first five"
-    return off_the_law(g, weighted, trees[:TREES_DRAWN]) or "too few different trees, or one of them too often"
+    return off_the_law(g, weighted, [[int(x) for x in t] for t in trees[:TREES_DRAWN]]) or "too few different trees, or one of them too often"
 
 
 # What the check of a network's answer can say beyond its ones and zeros, in the words of the row: check -> function of

@@ -2603,6 +2603,10 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         except declmod.CheckFailed as e:                     # of a declared property: the runner's error
             r.outcome, r.detail, r.info["class"] = Outcome.check_failed, str(e), CHECK_FAILED
             continue
+        except Exception as e:                               # a rule that breaks on one answer ends that row, not the run
+            r.outcome, r.info["class"] = Outcome.check_failed, CHECK_FAILED
+            r.detail = f"the runner's own rule broke on this answer, an error of the runner: {type(e).__name__}: {e}"
+            continue
         r.outcome, r.detail, r.info["class"] = out, detail, value_class(m, cls, ref)
         if only and r.info["class"] == OBJECT_CHECKED:
             r.outcome, r.detail, r.info["class"] = Outcome.valid_only, "valid only: " + only, VALID_ONLY
