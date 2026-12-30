@@ -8,8 +8,8 @@ Four tests, each against probabilities that are computed and never estimated:
 - sum: the chances of all drawn edges added up, so that many small shifts to likely or to unlikely edges count
   together. The chance of a sum as far out is bounded by Chernoff's inequality, whose moments Kirchhoff's determinant
   gives exactly: with every weight w turned into w exp(t c), the total weight of the trees over what it was is the
-  mean of exp(t times the sum of c over a tree). It is what refuses minimum spanning trees of random weights, which
-  no single edge shows.
+  mean of exp(t times the sum of c over a tree). It refuses minimum spanning trees of random weights, which no single edge
+  shows, on some networks of about 80 nodes and more; on smaller ones they pass (harness/manifest/trees_random.yaml).
 - trees: how often each spanning tree was drawn, where the network has at most MOST_TREES of them, which are then listed.
 - shapes: how often a tree of each shape was drawn (the sorted degrees of its nodes), on the same networks. A law can
   give every edge its probability and still be wrong: paths alone, on a complete network.
@@ -26,7 +26,7 @@ import math
 from runner import optima
 
 LEVEL = 1e-4             # the chance that a right library is refused anywhere in a run
-NETWORKS = 100           # the most answers of a run that are tested: two entries on 41 networks
+NETWORKS = 100           # more than the answers of a run that are tested: 24 undirected networks and 9 weighted ones, again renamed, and those made in the run
 MOST_TREES = 3000
 TESTS = ("edges", "sum", "trees", "shapes")
 
