@@ -2,5 +2,6 @@
  "class": "oracle_bug",
  "entry": "leiden_seeds_cpm",
  "group": "O42",
+ "open": "leidenalg and python-igraph differ in law there, and each is held to stable divisions by its rows alone",
  "tool": "networkx"
 }

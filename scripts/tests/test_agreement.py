@@ -77,6 +77,19 @@ class Pairs(unittest.TestCase):
         self.assertEqual(ag.known_for(known, "e", "x", "y", set(), large), [])
         self.assertEqual(ag.known_for(known, "e", "x", "y", set()), [])
 
+    def test_a_key_of_the_rows_of_a_leiden_sample_explains_nothing_without_a_third_side(self):
+        """On this tree a sample of one iteration has only rows that stable divisions have: the rule holds, and the fuzz leaves the pair open."""
+        from fuzz import leiden_runs
+        from runner import references as refs
+        ties = ((2, 0), (1, 2), (3, 2), (4, 2), (7, 4), (6, 7), (5, 3))
+        one = [tuple(map(float, r)) for r in leiden_runs.networkx_rows(8, tuple((*e, 1) for e in ties), ("cpm", 0.1), 200)]
+        flat = [refs.flatten(side) for side in (one, [min(one)] * 3 + [max(one)] * 197)]
+        key = {"entry": "e", "tool": "*", "class": "convention", "group": "C34", "within": {"abs": 200.0}, "against": ["x", "y"]}
+        graph = (8, 1.0, lambda: ([(*e, 1.0) for e in ties], False))
+        for cause, n in (("stable_divisions_cpm", 0), ("stable_cpm_laws", 1)):
+            got = ag.known_for({("e", "*"): [dict(key, cause=cause)]}, "e", "x", "y", set(), (*flat, False, False), graph=graph)
+            self.assertEqual(len(got), n, cause)
+
     def test_known_key_gives(self):
         # a key that blames the tool for a constant output does not explain another wrong output
         known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O9",

@@ -163,7 +163,8 @@ others decline the input) and that value is the case's `value`; `unstable` when 
 has a value and no other two sides, nor the tool beyond its key's `within`, disagree (the
 value is not unique, or the tool's answer is not reproducible, so the tools may or may not differ from run to run);
 `not_unique` when the entry declares `uniqueness` and every pair of sides on the
-graph is `subspace` (below). `settled` says how the cause of the case's disagreement was removed, on our side or in
+graph is `subspace` (below); `open` (why) when the tool's pairs come out open there because its key holds a side by the rows of a
+sample alone and no third library bears it out. `settled` says how the cause of the case's disagreement was removed, on our side or in
 the comparison: the case passes when no two sides differ any more, two of them having values or every one being
 declared undefined there, or the script of every one declining for the reason in `declined`. An unstable or not runnable case holds for the tool versions it was
 measured with (`versions`: {tool: the VERSION it wrote}): a new release may have fixed the bug or learned
@@ -1858,6 +1859,7 @@ def excuses(known: dict, silences: tuple[list, dict], cases: Path) -> dict[str, 
     specs = [load_case(p) for p in sorted(cases.glob("*/case.json"))]
     return {"unstable_cases": sum(1 for c in specs if c.get("unstable")),
             "not_runnable_cases": sum(1 for c in specs if c.get("not_runnable")),
+            "open_cases": sum(1 for c in specs if c.get("open")),
             "alone_keys": sum(1 for ks in known.values() for k in ks if k.get("alone")),
             "open_silences": sum(1 for ls in silences[1].values() for r in ls if r["reason"].startswith("open:")),
             "sometimes_silences": sum(r["sometimes"] for ls in (silences[0], *silences[1].values()) for r in ls)}
@@ -1925,7 +1927,7 @@ def load_case(path: Path) -> dict:
     if case.get("not_runnable") or case.get("unstable"):
         if not case.get("versions"):
             raise ValueError(f"{path.parent.name}: unstable or not runnable without `versions`")
-    if case.get("settled") and any(case.get(k) for k in ("not_runnable", "unstable", "not_unique")):
+    if case.get("settled") and any(case.get(k) for k in ("not_runnable", "unstable", "not_unique", "open")):
         raise ValueError(f"{path.parent.name}: a settled case has no other excuse")
     if case.get("not_runnable") and set(case.get("value", {})) != set(entries):
         raise ValueError(f"{path.parent.name}: not runnable without the `value` the tool gives on {entries}")
@@ -1987,6 +1989,9 @@ def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=N
             elif case.get("not_unique") and (subspace or {}).get((g, case["entry"]), 0) > 0 \
                     and all(theirs(r, case["tool"]) for r in rows):
                 res = "not unique: " + case["not_unique"]
+            elif case.get("open") and any(r["outcome"] == pmod.OTHER_UNJUDGED and ROWS_ALONE in r["detail"] for r in rows) \
+                    and not any(r["status"] in ("unknown", "changed") for r in rows):
+                res = "open: " + case["open"]
             elif rows:
                 res = "not reproduced: " + "; ".join(sorted({f"{r['a']}/{r['b']} {r['outcome']} {r['status']}"
                                                              for r in rows}))

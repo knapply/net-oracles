@@ -454,7 +454,7 @@ def graphs(path: str, text: str) -> dict[str, Fact]:
     return {path: Fact("shrinks", set())} | {f"{path}: {k}": Fact("held", v, path) for k, v in tomllib.loads(text).items()}
 
 
-EXCUSED = ("unstable", "not_runnable", "not_unique")            # why a case need not pass
+EXCUSED = ("unstable", "not_runnable", "not_unique", "open")            # why a case need not pass
 
 
 def networks(path: str, text: str) -> dict[str, Fact]:

@@ -371,7 +371,9 @@ def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list
                                 bool(oq.get("partial")), between_of(spec, g), triage.top_weight(g.path, g.meta, g.cache), g.meta["n"],
                                 g.edges, triage.pair_tolerance(here, here["oracles"][p] or {}, here["oracles"][q] or {}), triage.equals_fn(g.named.get, here),
                                 leaves=leaves_of(spec, g, p, q))
-    return triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits(a, b), fits)
+    status, recs = triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits(a, b), fits)
+    # a pair left open by a rule of rows fails no night either: an error that comes to it through the key is one that the key lets pass
+    return "known" if status == "in part" else status, recs
 
 
 def beneath(r: dict, spec: dict, g: Graph, o: str, was: list, w: list) -> bool:

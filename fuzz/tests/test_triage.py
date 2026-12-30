@@ -762,6 +762,19 @@ class HeldByRowsAlone(unittest.TestCase):
             got = committed("leiden_seeds_cpm", {"networkx": one, "pyigraph": right, "leidenalg": right[::-1]}, edges, 8, tags=("x",))
         self.assertEqual(set(got.values()), {"known"})
 
+    def test_a_case_marked_open_passes_while_its_pairs_are_open_for_that_reason(self):
+        g = "case-leiden_seeds_cpm--networkx--6b7bb219"
+        row = {"graph": g, "entry": "leiden_seeds_cpm", "a": "leidenalg", "b": "networkx", "outcome": "other_unjudged", "status": "-", "class": "-",
+               "group": "-", "detail": f"{triage.UNJUDGED}leidenalg; {triage.ROWS_ALONE}; ks 0.3"}
+
+        def result(*rows):
+            return triage.check_cases([g], {g: list(rows)}, {})[0]["result"]
+        self.assertTrue(result(row).startswith("open: "))
+        for bad in ([dict(row, detail="nothing here judges the value of leidenalg; no words")], [dict(row, outcome="differs", status="unknown")],
+                    [row, dict(row, a="networkx", b="pyigraph", outcome="differs", status="unknown")], []):
+            self.assertTrue(result(*bad).startswith("not reproduced"), bad)
+        self.assertEqual(result(dict(row, outcome="differs", status="known", blamed=["networkx"], **{"class": "oracle_bug"})), "reproduced")
+
 
 class CurrentsOfAStar(unittest.TestCase):
     """cx_cfb_weighted on a star of six nodes with weights from 0.0016 to 1.2e5 (O30): the leaves carry nothing and the centre

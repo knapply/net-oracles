@@ -286,6 +286,13 @@ katz_weighted	networkit	graphblas	unjudged	0	the formula has no one value there:
 katz_weighted	networkx	graphblas	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 krackhardt_lubness	definition	sna	unjudged	626	the formula worked out a second time does not reach a network of that size
 label_prop_fast_seeds	pyigraph	*	words	0	the block has no form: the manifest gives the reason in words
+leiden_cpm_quality	igraph	leidenalg	unjudged	0	its mean lies between the lowest and the highest quality of a stable division, and no third library that iterates has the entry
+leiden_cpm_quality	leidenalg	igraph	unjudged	0	its mean lies between the lowest and the highest quality of a stable division, and no third library that iterates has the entry
+leiden_seeds	leidenalg	*	unjudged	0	each row of its sample is one that a stable division has, which another division may share, and no third library that iterates has the same law (fuzz/causes.py ROWS)
+leiden_seeds	networkit	*	unjudged	0	each row of its sample is one that a stable division has, which another division may share, and no third library that iterates has the same law (fuzz/causes.py ROWS)
+leiden_seeds	pyigraph	*	unjudged	0	each row of its sample is one that a stable division has, which another division may share, and no third library that iterates has the same law (fuzz/causes.py ROWS)
+leiden_seeds_cpm	leidenalg	*	unjudged	0	each row of its sample is one that a stable division has, which another division may share, and no third library that iterates has the same law (fuzz/causes.py ROWS)
+leiden_seeds_cpm	pyigraph	*	unjudged	0	each row of its sample is one that a stable division has, which another division may share, and no third library that iterates has the same law (fuzz/causes.py ROWS)
 louvain_modularity	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 louvain_modularity_resolution	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 louvain_quality	gephi	*	words	0	the block has no form: the manifest gives the reason in words

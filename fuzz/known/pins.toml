@@ -5,6 +5,9 @@
 unstable_cases = 7
 # 3 to 0: neither side of the three cases of lr_qap gives a value any more, each for a reason its script decides
 not_runnable_cases = 0
+# 0 to 1 (30 December 2026): O42 on 194 nodes, where a rule of rows holds leidenalg and python-igraph and neither has the other's law. It was
+# known by that rule alone, which two rows in five of another method pass (fuzz/leiden_runs.py unseen)
+open_cases = 1
 # 22 and 17 on the two branches that met on 24 December 2026; the two louvain_quality_weighted keys (C33, C37) come
 # to the second with one key less for compare_adjusted_rand (C5): 18
 # 18 to 19 (silence-trace): igraph's cohesive blocks where the definition declines (O32: too many edges, or its time is up).
@@ -108,4 +111,6 @@ loose_keys = 44
 # triage counts apart; now that the script comes to its end, the reading's own 20 s are what it runs out of
 # the three lines of Bonacich's power with weights begin at 701 nodes in place of 7, for the formula is worked out a second time (runner/proven.py)
 # 378 to 376: edge betweenness has a value on dense networks of 195 nodes too: the two lines that stood for its time are gone
-open_pairs = 376
+# 376 to 383: samples of the Leiden method held by their rows alone, which had been known: each library that iterates, in leiden_seeds and
+# leiden_seeds_cpm, and igraph beside leidenalg in leiden_cpm_quality; five pairs on two networks of the night of 311
+open_pairs = 383
