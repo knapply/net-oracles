@@ -582,12 +582,13 @@ def summaries_agree(a: dict, b: dict, tol: dict, mode: str = "values") -> tuple[
         return ""
     if a["kind"] == "tuple" and a["members"] != b["members"]:
         return False, f"group members {a['members']} against {b['members']}"
-    if a["kind"] != "tuple":
-        for k in ("nan", "pinf", "ninf"):
-            if a[k] != b[k]:
-                return False, f"{k} count {a[k]} against {b[k]}"
-        if ("proj" in a and "proj" in b) and a.get("nonfin") != b.get("nonfin"):
-            return False, "the positions of NaN or infinite values differ"
+    if a["kind"] == "tuple" and "lens" in a and "lens" in b and a["lens"] != b["lens"]:
+        return False, "group sizes differ (sha256 of the sizes)"
+    for k in ("nan", "pinf", "ninf"):
+        if k in a and k in b and a[k] != b[k]:
+            return False, f"{k} count {a[k]} against {b[k]}"
+    if ("proj" in a and "proj" in b) and a.get("nonfin") != b.get("nonfin"):
+        return False, "the positions of NaN or infinite values differ"
     why = sample()
     if why:
         return False, why
@@ -599,25 +600,67 @@ def summaries_agree(a: dict, b: dict, tol: dict, mode: str = "values") -> tuple[
     count = a["members"] if a["kind"] == "tuple" else a["n"] - a["nan"] - a["pinf"] - a["ninf"]
     if abs(a["sum"] - b["sum"]) > tol["abs"] * count + max(tol["rel"], PROJ_ROUND) * max(a["sumabs"], b["sumabs"]):
         return False, f"sum {a['sum']!r} against {b['sum']!r}"
-    if a["kind"] == "tuple":
-        return True, ""
-    for name in ("min", "max"):
-        if not near(a[name], b[name], tol):
-            return False, f"{name} {a[name]!r} against {b[name]!r}"
-    for name in ("q", "top"):
-        for i, (x, y) in enumerate(zip(a[name], b[name])):
-            if not near(x, y, tol):
-                return False, f"{name}[{i}] {x!r} against {y!r}"
-    if "proj" in a and "proj" in b and 0 <= tol["rel"] < 1:
-        big = max((abs(v) for s in (a, b) for v in (s["min"], s["max"]) if v is not None), default=0.0)
-        total = max(a["sumabs"], b["sumabs"])
-        for k, (w, x, y) in enumerate(zip(block_weights(a["n"]), a["proj"]["dot"], b["proj"]["dot"])):
-            size = min(w * big, total)
-            allow = tol["abs"] * w + tol["rel"] * (size + tol["abs"] * w) / (1 - tol["rel"]) + 2 * PROJ_ROUND * size
-            if abs(x - y) > allow:
-                return False, (f"block {k // PROJ_K}, projection {k % PROJ_K}: {x!r} against {y!r}, further than "
-                               f"the tolerance allows ({allow:.3g})")
-    return True, ""
+    if a["kind"] != "tuple":
+        for name in ("min", "max"):
+            if not near(a[name], b[name], tol):
+                return False, f"{name} {a[name]!r} against {b[name]!r}"
+        for name in ("q", "top"):
+            for i, (x, y) in enumerate(zip(a[name], b[name])):
+                if not near(x, y, tol):
+                    return False, f"{name}[{i}] {x!r} against {y!r}"
+    why = projections_apart(a, b, tol)
+    return not why, why
+
+
+def projections_apart(a: dict, b: dict, tol: dict) -> str:
+    """The first projection in which two summaries of vectors that agree within `tol` could not differ so, "" where none is."""
+    if not ("proj" in a and "proj" in b and 0 <= tol["rel"] < 1):
+        return ""
+    # a summary of groups keeps no extremes of its members: the sum of the magnitudes alone bounds them
+    big = math.inf if a["kind"] == "tuple" else max((abs(v) for s in (a, b) for v in (s["min"], s["max"]) if v is not None), default=0.0)
+    total = max(a["sumabs"], b["sumabs"])
+    if len(a["proj"]["dot"]) != len(b["proj"]["dot"]):
+        return f"projections {len(a['proj']['dot'])} against {len(b['proj']['dot'])}"
+    for k, (w, x, y) in enumerate(zip(block_weights(a["members"] if a["kind"] == "tuple" else a["n"]), a["proj"]["dot"], b["proj"]["dot"])):
+        size = min(w * big, total) if w else 0.0
+        allow = tol["abs"] * w + tol["rel"] * (size + tol["abs"] * w) / (1 - tol["rel"]) + 2 * PROJ_ROUND * size
+        if abs(x - y) > allow:
+            return (f"block {k // PROJ_K}, projection {k % PROJ_K}: {x!r} against {y!r}, further than "
+                    f"the tolerance allows ({allow:.3g})")
+    return ""
+
+
+def filled_apart(a: dict, b: dict, tol: dict, c: float) -> str:
+    """What two summaries of numbers show against `b` being `a` with the constant `c` in places where `a` has no value, "" where
+    nothing: the length, the counts of NaN and infinities, the numbers drawn, the sum, the extremes, the largest values and, where c
+    is 0 or infinite (which a projection counts as 0), the projections. The deciles move with the constant and are not asked,
+    nor are the projections with another c: the places are not in a summary."""
+    if a["kind"] == "tuple" or b["kind"] == "tuple":
+        return "groups, and no vector of numbers"
+    if a["n"] != b["n"]:
+        return f"length {a['n']} against {b['n']}"
+    k = a["nan"] - b["nan"]
+    if k < 0:
+        return f"no value at {b['nan']} places against {a['nan']}"
+    for name, v in (("pinf", math.inf), ("ninf", -math.inf)):
+        if b[name] != a[name] + (k if c == v else 0):
+            return f"{name} count {b[name]} against {a[name]}" + (f" and {k} places filled" if c == v else "")
+    for i, x, y in zip(a["idx"], a["val"], b["val"]):
+        if not (near(x, y, tol) or x is None and y is not None and near(c, y, tol)):
+            return f"index {i}: {x!r} against {y!r} (sample)"
+    put = [c] * k if math.isfinite(c) else []
+    m = a["n"] - a["nan"] - a["pinf"] - a["ninf"] + len(put)
+    if not abs(a["sum"] + math.fsum(put) - b["sum"]) <= tol["abs"] * m + max(tol["rel"], PROJ_ROUND) * max(
+            a["sumabs"] + abs(math.fsum(put)), b["sumabs"]) < math.inf:
+        return f"sum {b['sum']!r} against {a['sum']!r}" + (f" and {k} times {c!r}" if put else "")
+    top = sorted(a["top"] + put[:TOP], reverse=True)[:TOP]
+    for i, (x, y) in enumerate(zip(top, b["top"])):
+        if not near(x, y, tol):
+            return f"the largest values: {y!r} against {x!r}"
+    low = min([v for v in (a["min"], *put[:1]) if v is not None], default=None)
+    if len(top) != len(b["top"]) or not near(low, b["min"], tol):
+        return f"min {b['min']!r} against {low!r}"
+    return projections_apart(a, b, tol) if c == 0 or not put else ""
 
 
 def unflatten(flat, mode):

@@ -30,16 +30,17 @@
     "no_value": 10,
     "vacuous": 201,
     "bound": 32,
-    "documented": 87,
-    "not_judged": 1111,
+    "documented": 113,
+    "not_judged": 1085,
     "explained": 16
    },
    "at_their_word": {
     "words_alone": 42,
     "reading_missing_tested_on_the_small": 1049,
     "reading_missing_tested_nowhere": 0,
-    "summary_shows_too_little": 33,
-    "pairs": 1111
+    "summary_shows_too_little": 5,
+    "other_side_held_to_nothing": 2,
+    "pairs": 1085
    }
   },
   "large": {
@@ -57,19 +58,20 @@
     "agree_full": 98,
     "agree_summary": 358,
     "vacuous": 3,
-    "documented": 6,
-    "not_judged": 98
+    "documented": 16,
+    "not_judged": 88
    },
    "at_their_word": {
     "words_alone": 4,
     "reading_missing_tested_on_the_small": 88,
     "reading_missing_tested_nowhere": 0,
-    "summary_shows_too_little": 11,
-    "pairs": 98
+    "summary_shows_too_little": 1,
+    "other_side_held_to_nothing": 0,
+    "pairs": 88
    }
   }
  },
- "known_keys_sha256": "07cd9cc955472c5438aa2921438b25b79beabeedaa3e1be16fd66ca231823cd1",
+ "known_keys_sha256": "0ad28912fe9d3f06b6637c48101d33844ece752d8e43689685c780b2d6127645",
  "plants": [
   {
    "plant": "full far",
@@ -122,7 +124,7 @@
   }
  ],
  "table": {
-  "sha256": "79b2c051ac361d7e1d67e2943c7c8496645cf68b56490190172b4ef572cd4044",
+  "sha256": "a2f58ed43f2f9f7ee0b7870aa33ecc693a8444b6648420e02dc7d2585f994a77",
   "lines": 11398
  }
 }

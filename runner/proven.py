@@ -226,7 +226,7 @@ def bonacich(share, rescale=False):
             whole = x.sum() if rescale else math.sqrt(float(x @ x) / g.n)
             return x / whole if whole and abs(whole) > 1e-3 * np.abs(x).max() else None
         x, y = scores(low), scores(high)
-        if x is None or y is None or np.abs(x - y).max() > 1e-10 * np.abs(x).max():
+        if x is None or y is None or not np.abs(x - y).max() <= 1e-10 * np.abs(x).max() < math.inf:
             return None
         return list((x + y) / 2)
     return value
