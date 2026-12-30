@@ -1923,7 +1923,7 @@ runner/in_words.py	greedy_igraph()	d839c52717c1
 runner/in_words.py	greedy_networkx()	237258f65277
 runner/in_words.py	information_sna()	3cb9008d7be7
 runner/in_words.py	krackhardt_sna()	233095cc9400
-runner/in_words.py	leading_eigenvector()	33686ba4cadc
+runner/in_words.py	leading_eigenvector()	05377773c0aa
 runner/in_words.py	one_a_pair()	b6d760ebdcae
 runner/in_words.py	passed()	4277433d2a92
 runner/in_words.py	power_iterate()	43608c3b86b3
