@@ -35,7 +35,7 @@ computes = "A is the n by n matrix whose entry A[i][j] is the number of the ties
 returns = "A list of numbers, n times n of them: the matrix row by row. A network without ties has no answer: None alone."
 
 [gm_bethe_hessian_weighted]
-computes = "A is the n by n matrix whose entry A[i][j] is the sum of the weights of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once also on an undirected network; weights keep their sign. D is the diagonal matrix of the row sums of A, so a loop counts once in it too. The answer is H = (r^2 - 1) I - r A + D with I the identity matrix. The number r = sqrt(sum of d^2 / sum of d - 1), sums over all nodes, comes from the degrees d without weights, and here an undirected loop counts twice in d and parallel ties count each time. (Taking r from the weights is another reading.)"
+computes = "A is the n by n matrix whose entry A[i][j] is the sum of the weights of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once also on an undirected network; weights keep their sign. D is the diagonal matrix of the row sums of A, so a loop counts once in it too. The answer is H = (r^2 - 1) I - r A + D with I the identity matrix. The number r = sqrt(sum of d^2 / sum of d - 1), sums over all nodes, comes from the degrees d without weights, and here an undirected loop counts twice in d and parallel ties count each time, a tie of weight 0 like any other. (Taking r from the weights is another reading.)"
 returns = "A list of numbers, n times n of them: the matrix row by row."
 
 [gm_modularity]

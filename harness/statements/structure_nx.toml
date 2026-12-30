@@ -15,7 +15,7 @@ computes = "Loops are left out, parallel ties count once and weights are not use
 returns = "A list of lists of 2 numbers, one per tie in sorted order: 1 if the tie is left for l = 2, else 0; the same for l = 3. An empty list without ties."
 
 [st_tournament]
-computes = "Loops are left out, parallel arcs count once and weights are not used; on an undirected network a tie is an arc both ways. The network is a tournament if every two nodes are joined by an arc in exactly one direction, and it is strongly connected if every node can reach every other along the arcs. A network of one node is a tournament and strongly connected."
+computes = "Loops are left out, parallel arcs count once and weights are not used; on an undirected network every tie is one arc, from the first to the second node of its line in the list of ties, so that two nodes have arcs both ways only if they are listed both ways. The network is a tournament if every two nodes are joined by an arc in exactly one direction, and it is strongly connected if every node can reach every other along the arcs. A network of one node is a tournament and strongly connected."
 returns = "A list of 2 numbers: 1 if the network is a tournament, else 0; then 1 if that tournament is strongly connected, else 0, and None in this place if the network is no tournament."
 
 [st_intersection]
