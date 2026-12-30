@@ -437,6 +437,17 @@ class SeedOfThe27th(Held):
                   [[tool], [right + 1e-6], [0.19], [1.0]], directed=True)
         self.assertFalse(holds("stopped_at_a_lesser_maximum", 54, edges[:-60], [tool], [right], True))
 
+    def test_a_lesser_maximum_on_more_than_60_nodes(self):
+        """A random digraph of 64 nodes. Of 150 searches by another program (L-BFGS-B of scipy) from starts of its own 3 end at the greater value, 97 at the
+        lesser one, and none above. Beyond 130 nodes the cause does not speak."""
+        r, n = random.Random(8), 64
+        arcs = [(a, b, 1.0) for a in range(n) for b in range(n) if a != b and r.random() < .045]
+        self.assertEqual(len(arcs), 185)
+        less, right = 0.17014555364, 0.173361859226
+        self.both("stopped_at_a_lesser_maximum", n, arcs, [less], [right], [[less - 1e-6], [less * 0.99], [right], [0.0]],
+                  [[less], [right + 1e-6], [right * 1.01], [1.0]], directed=True)
+        self.assertFalse(holds("stopped_at_a_lesser_maximum", 131, arcs, [less], [right], True))
+
     def test_the_vector_of_a_number_that_is_nearly_an_eigenvalue(self):
         """The path 0 -> 1 -> ... -> 114 with loops at 27 and 50: the eigenvalues are 0 and, twice, 1, whose one vector is 0 before node 50 and 1 from
         there on. For any z but those y_k = y_(k - 1) / z, over z - 1 at a loop, fails at node 0 alone, where 0 = z y_0: by 1e-16 of the length of y for z = 0.72 + 0.14 i."""

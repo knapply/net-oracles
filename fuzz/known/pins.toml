@@ -103,4 +103,7 @@ loose_keys = 43
 # the edges), so the reading that a tool names is worked out there too and each tool is held to it
 # 377 to 378: NetworkX's betweenness with weights as strengths on 1,449 nodes. Its reading was lost there with the whole script, at 600 s, which the
 # triage counts apart; now that the script comes to its end, the reading's own 20 s are what it runs out of
-open_pairs = 378
+# 378 to 380 (seed 20261230100): two readings that run out of their own 20 s, backbone's disparity on 155 nodes with 23,871 arcs and sna's information
+# with weights on 1,326 nodes; run to their end they are the tools' values to 2e-14 and 4e-15. The three lines of Bonacich's power with weights now
+# begin at 701 nodes in place of 7, for the formula is worked out a second time (runner/again.py)
+open_pairs = 380

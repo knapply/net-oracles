@@ -25,6 +25,7 @@ avg_nbr_deg_subset	networkx	*	untested	1391	the reading has no value on a networ
 avg_nbr_deg_weighted	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 bb_disparity	backbone	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 bb_disparity	backbone	networkit	unjudged	1391	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
+bb_disparity_directed	backbone	*	untested	155	the reading has no value there: it took 14 s here on 155 nodes and 23,871 arcs, near the 20 s that a reading has on a generated network (GENERATED_LIMIT), and was cut off on the hosted machine; run to its end it is backbone's value to 2e-14
 bb_mlf	definition	backbone	unjudged	136	the formula worked out a second time does not reach a network of that size
 bcapprox_all	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 bcapprox_all	networkx	pyigraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
@@ -277,6 +278,7 @@ infomap_quality	igraph	*	words	0	the block has no form: the manifest gives the r
 information_centrality	sna	*	words	0	its words have a rule (runner/in_words.py), which does not decide there: several parts with a tie, for which sna's documentation gives no formula, or more than 400 nodes
 information_centrality_weighted	definition	sna	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 information_centrality_weighted	networkx	sna	unjudged	409	the formula worked out a second time does not reach a network of that size
+information_centrality_weighted	sna	networkx	untested	1326	the reading has no value there: it took 13 s here on 1,326 nodes, near the 20 s that a reading has on a generated network (GENERATED_LIMIT), and was cut off on the hosted machine; run to its end it is sna's value to 4e-15
 katz	graphtool	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 katz	networkit	definition	untested	2517	the reading has no value on a network of that size: the time of the script is up
 katz	networkit	graphblas	untested	2517	the reading has no value on a network of that size: the time of the script is up
