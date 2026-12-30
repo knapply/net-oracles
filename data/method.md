@@ -100,7 +100,7 @@ The distribution of the tolerances used is in the [table below](#tolerance-table
 
 {{EXCUSES}}
 
-### Differences stated in words alone {#words}
+### Differences stated in words alone {#in-words}
 
 {{WORDS}}
 
