@@ -26,8 +26,29 @@ def value(entry, oracle, network):
 def held(entry, oracle, network, x, draws=True):
     """The outcome of the answer x beside the oracle's committed value."""
     meta = {"special": "le", "mode": "values", "other_side": {"abs": 0.0, "rel": 1.0},
-            "spread": TABLE[entry, oracle, network] if draws else None}
+            "spread": spread.lines_for(TABLE, entry, oracle, network) if draws else None}
     return verify.row_raw(meta, [x], value(entry, oracle, network), LE)[0]
+
+
+def side(entry, oracle):
+    """(compare mode, other_side) of a tool's side of an entry."""
+    spec = MANIFEST[entry]
+    block = spec["oracles"][oracle]
+    return block.get("compare", spec.get("compare")), block.get("other_side", spec.get("other_side"))
+
+
+def judged(entry, oracle, network, x):
+    """The outcome of the answer x on the row of a tool's side, as the manifest and the table of draws make it."""
+    mode, other = side(entry, oracle)
+    meta = {"special": mode, "mode": "values", "other_side": {k: float(v) for k, v in other.items()},
+            "spread": spread.lines_for(TABLE, entry, oracle, network)}
+    return verify.row_raw(meta, [x], value(entry, oracle, network), MANIFEST[entry]["tolerance"])[0]
+
+
+TOOLS = {k: r for k, r in TABLE.items() if k[1] != spread.PROGRAM}
+# leidenalg's lines are read from its committed seed samples, which the lane does not hold for this network
+# (it has a weight below 0): there its row keeps its one committed draw until the tool is drawn (search-spread.yml)
+NOT_SAMPLED = {("leiden_modularity", "leidenalg"): {"real_small_senate_month"}, ("leiden_cpm", "leidenalg"): {"real_small_senate_month"}}
 
 
 def greedy(fx, weighted):
@@ -50,7 +71,7 @@ def greedy(fx, weighted):
 class Spread(unittest.TestCase):
     def test_every_committed_draw_is_among_the_draws(self):
         """Draw 0 has the entry's own seed: a value outside its line says that the line is of another tool or call."""
-        for (entry, oracle, network), r in TABLE.items():
+        for (entry, oracle, network), r in TOOLS.items():
             with self.subTest(entry=entry, network=network):
                 x, = value(entry, oracle, network)
                 lo, hi = sorted((r["best"], r["worst"]))
@@ -58,12 +79,50 @@ class Spread(unittest.TestCase):
                 self.assertGreaterEqual(r["draws"], 200)
 
     def test_a_side_is_drawn_on_every_network_or_on_none(self):
-        for entry, oracle in sorted({k[:2] for k in TABLE}):
+        for entry, oracle in sorted({k[:2] for k in TOOLS}):
             have = {n for e, o, n in TABLE if (e, o) == (entry, oracle)}
-            self.assertEqual(have, {p.parent.name for p in (GOLDEN / oracle).glob(f"*/{entry}.csv")}, entry)
+            self.assertEqual(have | NOT_SAMPLED.get((entry, oracle), set()),
+                             {p.parent.name for p in (GOLDEN / oracle).glob(f"*/{entry}.csv")}, (entry, oracle))
+            self.assertFalse(have & NOT_SAMPLED.get((entry, oracle), set()), "drawn now: take it from NOT_SAMPLED")
+
+    def test_the_program_from_the_statement_is_drawn_beside_every_line_of_a_tool_and_nowhere_else(self):
+        for entry in sorted({e for e, o, _n in TABLE if o == spread.PROGRAM}):
+            beside = {n for e, o, n in TOOLS if e == entry} | {n for (e, _o), ns in NOT_SAMPLED.items() if e == entry for n in ns}
+            self.assertEqual({n for e, o, n in TABLE if (e, o) == (entry, spread.PROGRAM)}, beside, entry)
+            self.assertIsNone(spread.lines_for(TABLE, entry, spread.PROGRAM, sorted(beside)[0]))
+
+    def test_a_search_for_the_most_or_the_least_is_held_on_its_worse_side_only(self):
+        """Every side with a mode of its own (the Leiden qualities from below, the spinglass energies from above): the draws of
+        the tool and of the program pass, a result past the loosest bound fails, and a better one than any draw passes."""
+        seen = 0
+        for (entry, oracle, network), r in sorted(TOOLS.items()):
+            mode = MANIFEST[entry]["oracles"][oracle].get("compare")
+            if mode is None:
+                continue
+            lines = spread.lines_for(TABLE, entry, oracle, network)
+            limit = spread.loosest(mode, lines)
+            sign = 1 if mode == "le" else -1
+            with self.subTest(entry=entry, oracle=oracle, network=network):
+                for line in lines:
+                    for x in (line["best"], line["median"], line["worst"], limit):
+                        self.assertEqual(judged(entry, oracle, network, x), Outcome.match, x)
+                self.assertEqual(judged(entry, oracle, network, limit + sign * (1e-6 + 1e-6 * abs(limit))), Outcome.mismatch_value)
+                better = min(line["best"] for line in lines) - 0.5 if mode == "le" else min(1.0, max(line["best"] for line in lines) + 0.01)
+                self.assertEqual(judged(entry, oracle, network, better), Outcome.match, better)
+                self.assertEqual(judged(entry, oracle, network, 1e6 * -sign), Outcome.mismatch_value)       # outside the quantity's range
+                seen += 1
+        self.assertGreater(seen, 100)
+
+    def test_a_tool_without_a_line_keeps_its_one_draw_also_beside_the_program(self):
+        for (entry, oracle), networks in NOT_SAMPLED.items():
+            for network in networks:
+                x, = value(entry, oracle, network)
+                self.assertIsNone(spread.lines_for(TABLE, entry, oracle, network))
+                self.assertEqual(judged(entry, oracle, network, x), Outcome.match)
+                self.assertEqual(judged(entry, oracle, network, x - 1e-6), Outcome.mismatch_value)
 
     def test_another_draw_of_the_tool_passes_and_one_past_the_bound_fails(self):
-        for (entry, oracle, network), r in TABLE.items():
+        for (entry, oracle, network), r in TOOLS.items():
             if MANIFEST[entry].get("compare") != "le":
                 continue
             with self.subTest(entry=entry, network=network):
@@ -99,9 +158,9 @@ class Spread(unittest.TestCase):
         cell = "infomap_native", "infomap", "gnp_und_sparse"
         x, other = value(*cell)[0], TABLE["infomap_native", "infomap", "real_weights_und"]
         down = {"draws": 200, "best": 9.0, "median": 8.0, "worst": 1.0}
-        for r in (other, down):
-            self.assertFalse(spread.holds(r, x))
-            meta = {"special": "le", "mode": "values", "other_side": {"abs": 0.0, "rel": 1.0}, "spread": r}
+        self.assertFalse(spread.holds(other, x))
+        for r in (other, down):                 # a line of a search for the most has its bound on the other side, and widens nothing
+            meta = {"special": "le", "mode": "values", "other_side": {"abs": 0.0, "rel": 1.0}, "spread": [r]}
             self.assertEqual(verify.row_raw(meta, [x], [x], LE)[0], Outcome.match)
             self.assertEqual(verify.row_raw(meta, [x + 1e-6], [x], LE)[0], Outcome.mismatch_value)
 

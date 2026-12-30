@@ -781,7 +781,14 @@ leiden_modularity_weighted:
         is kept on uniform_weights or with negative weights: the oracle does not run them.
       compare: ge
       other_side: {abs: 1, rel: 1}
-      note: *search_rule
+      note: >-
+        Held from below only, by the rule written out for leiden_modularity's side of this tool.
+        On cut_node_multi, which has loops and parallel edges, this side is the only one and
+        nothing is held to it; its value there is no end of the method for the Q of this entry:
+        100/361 is the Q of the groups {0, 4, 5} and {1, 2, 3} alone, and moving node 1 to the
+        other group gives 104/361. The largest Q of the 203 partitions is 211/722, with node 2
+        alone (each partition listed, exact fractions). igraph's Leiden leaves loops out where
+        its modularity counts them (the note of leiden_connected).
       size_limit: {nodes: 500}
       size_reason: >-
         not unique on the sized tier, so the outcome most of 200 seeds reach is chance:

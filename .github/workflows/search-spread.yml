@@ -1,9 +1,10 @@
 name: search-spread
 
-# What the seeded searches of Infomap, graph-tool and Gephi reach over 200 independent draws of an entry's
-# own call: the bound of the rows that compare a candidate with such a search (runner/spread.py). Started by
+# What the seeded searches of Infomap, graph-tool, Gephi, python-igraph, leidenalg and NetworKit reach over 200
+# independent draws of an entry's own call, and what a program written from the statement reaches (definition):
+# the bound of the rows that compare a candidate with such a search (runner/spread.py). Started by
 # hand when one of these tools or its call changes; the table job's artifact replaces the lines of the tool in
-# runner/catalog/search_spread.tsv. graph-tool's draws are made in parts, for one takes minutes.
+# runner/catalog/search_spread.tsv. graph-tool's draws and the program's are made in parts, for one takes minutes.
 on:
   workflow_dispatch:
 
@@ -31,6 +32,13 @@ jobs:
         include:
           - {tool: infomap, part: 0/1}
           - {tool: gephi, part: 0/1}
+          - {tool: pyigraph, part: 0/1}
+          - {tool: leidenalg, part: 0/1}
+          - {tool: networkit, part: 0/1}
+          - {tool: definition, part: 0/4}
+          - {tool: definition, part: 1/4}
+          - {tool: definition, part: 2/4}
+          - {tool: definition, part: 3/4}
           - {tool: graphtool, part: 0/20}
           - {tool: graphtool, part: 1/20}
           - {tool: graphtool, part: 2/20}
@@ -60,6 +68,15 @@ jobs:
       - name: Install (Infomap)
         if: ${{ matrix.tool == 'infomap' }}
         run: bash harness/tools/oracle_envs.sh infomap
+      - name: Install (python-igraph, leidenalg, NetworKit)
+        if: ${{ contains(fromJSON('["pyigraph", "leidenalg", "networkit"]'), matrix.tool) }}
+        run: bash harness/tools/oracle_envs.sh "${{ matrix.tool }}"
+      - name: Install (the program from the statements needs no tool)
+        if: ${{ matrix.tool == 'definition' }}
+        run: |
+          mkdir -p "$NETORACLES_ORACLE_ENVS/definition/bin"
+          printf '#!/bin/sh\nexec "%s" "$@"\n' "$(command -v python)" > "$NETORACLES_ORACLE_ENVS/definition/bin/python"
+          chmod +x "$NETORACLES_ORACLE_ENVS/definition/bin/python"
       - name: Install (graph-tool, explicit conda lock)
         if: ${{ matrix.tool == 'graphtool' }}
         run: |

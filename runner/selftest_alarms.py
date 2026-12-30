@@ -390,6 +390,14 @@ infomap_native:
   oracles:
     definition: {other_side: {abs: 1.0e-9, rel: 1.0e-9}, only_on: [weighted_und]}
     infomap: {other_side: {abs: 0, rel: 1}}
+leiden_modularity:
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    pyigraph: {compare: ge, other_side: {abs: 1, rel: 1}}
+leiden_cpm:
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    networkit: {compare: ge, other_side: {abs: 1, rel: 1}}
 louvain_quality:
   tolerance: {rel: 0, abs: 0.02}
   most: definition/optimal_modularity
@@ -413,6 +421,7 @@ DRAWS_NODES = 6                         # 15 dyads: the definition enumerates th
 SEARCHED = "weighted_und"               # a network whose line of runner/catalog/search_spread.tsv has a spread
 OTHER_ENTRY = "real_small_borders_africa"       # a line with a spread for infomap_partition, none for infomap_native
 OTHER_CALL = "real_weights_und"         # its reference here is a value that is not among the draws of its line
+GAINED = "florentine"                   # a search for the most: the program written from the statement ends below the tool's draws
 SHARES = [0.5] * 6 + [0.01] + [0.2] * 5         # of a posterior: they need no sum
 WALK = [1 / 40] * 40                    # the ends of a walk: one node a draw
 MEAN = [4.0, 2.0]
@@ -424,11 +433,14 @@ def draws_world(tmp, table):
     candidate that maps its entries, as a function of the draws it declares."""
     from runner import candidate as candmod, verify
     refs_dir, cand = os.path.join(tmp, "refs"), os.path.join(tmp, "cand")
-    nets = [SEARCHED, OTHER_ENTRY, OTHER_CALL]
+    nets = [SEARCHED, OTHER_ENTRY, OTHER_CALL, GAINED]
     line = table["infomap_native", "infomap", SEARCHED]
     refs = {("infomap", SEARCHED, "infomap_native"): [line["median"]], ("definition", SEARCHED, "infomap_native"): [line["median"]],
             ("infomap", OTHER_ENTRY, "infomap_native"): [table["infomap_partition", "infomap", OTHER_ENTRY]["median"]],
             ("infomap", OTHER_CALL, "infomap_native"): [LENGTH],
+            ("pyigraph", GAINED, "leiden_modularity"): [table["leiden_modularity", "pyigraph", GAINED]["best"]],
+            # a side that has no line of its own (NetworKit's Leiden has no such quality), beside the program's
+            ("networkit", GAINED, "leiden_cpm"): [table["leiden_cpm", "definition", GAINED]["median"]],
             ("networkx", SEARCHED, "louvain_quality"): [QUALITY], ("networkx", OTHER_CALL, "louvain_quality"): [QUALITY],
             ("definition", SEARCHED, "optimal_modularity"): [TOP],
             ("definition", SEARCHED, "sbm_posterior"): SHARES, ("graphtool", SEARCHED, "sbm_posterior"): SHARES,
@@ -457,7 +469,7 @@ def draws_world(tmp, table):
     def plan(**draws):
         with open(os.path.join(cand, "entries.toml"), "w") as f:
             f.write("[verify]\n" + "".join(f'{e} = {{fn = "{e}"}}\n' for e in (
-                "infomap_native", "louvain_quality", "sbm_posterior", "rw_end", "ergm_sim_undirected"))
+                "infomap_native", "leiden_modularity", "leiden_cpm", "louvain_quality", "sbm_posterior", "rw_end", "ergm_sim_undirected"))
                 + "[estimates]\n" + "".join(f"{e} = {{draws = {n}}}\n" for e, n in draws.items()))
         return verify.build(candmod.load(cand), refs_dir, "selftest", {}, {}, emit=lambda s: None)
     return plan
@@ -501,6 +513,17 @@ def draws_plants():
            "no line for the network but another entry's", net=OTHER_ENTRY)
     search("DWR", wrong, table["infomap_native", "infomap", OTHER_CALL]["median"],
            "a line whose draws do not hold the reference", net=OTHER_CALL)
+    # a search for the most: held from below, by the draws of the tool and of the program written from the statement
+    tool, prog = table["leiden_modularity", "pyigraph", GAINED], table["leiden_modularity", "definition", GAINED]
+    least = min(2 * tool["worst"] - tool["median"], 2 * prog["worst"] - prog["median"])
+    gain = lambda pid, expect, x, note, entry="leiden_modularity", oracle="pyigraph": plant(pid, expect, note, GAINED, entry, oracle, [x])
+    gain("DGH", right, tool["worst"], "the worst of the tool's own draws of a search for the most")
+    gain("DGP", right, least, "the bound of the program written from the statement, below the tool's own")
+    gain("DGO", wrong, least - 1e-6, "a quality just below the bound of both")
+    gain("DGB", right, min(1.0, tool["best"] + 0.05), "a quality above every draw: a better search is not refused")
+    gain("DGS", wrong, 2.5, "a quality above 1, on the open side")
+    gain("DGA", wrong, table["leiden_cpm", "definition", GAINED]["worst"], "the program's draws where the tool has no line of its own",
+         entry="leiden_cpm", oracle="networkit")
     # a line of the table that cannot be one
     good = "e\to\tn\t200\t1.0\t2.0\t3.0\n"
     for pid, text, words, note in (
