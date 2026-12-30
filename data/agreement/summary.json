@@ -2,8 +2,8 @@
  "schema": 1,
  "pack": {
   "tag": "2026.12.6",
-  "commit": "b21a1020b81b34bc797611b7f3cc25002c6709bf",
-  "refpack_sha256": "1cf5312e2a0dcee576cb711d468c440ecf2946711d68276c75de2ea9c58f858e"
+  "commit": "89da8a5a4c0d5dfdc96c9cdd18ea3d37d365d1a8",
+  "refpack_sha256": "87adadde6e342fde5592ff1e73e98f3a6371c1139395c3880af07916650b5698"
  },
  "fixtures": 41,
  "fixtures_not_judged": [],
