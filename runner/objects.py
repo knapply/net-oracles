@@ -1186,6 +1186,30 @@ def _prominent_pair(g, params, lines):
 CUT_WORK = 400_000
 
 
+def max_flow(cap, s, t):
+    """(the largest flow from s to t, the nodes that s still reaches in what is left). `cap`: per node {node: capacity}, whole numbers;
+    every arc has its reverse in it, of capacity 0 where there is none."""
+    left, flow = [dict(x) for x in cap], 0
+    while True:
+        came, queue = {s: None}, [s]
+        for v in queue:
+            for w, x in left[v].items():
+                if x > 0 and w not in came:
+                    came[w] = v
+                    queue.append(w)
+        if t not in came:
+            return flow, set(came)
+        path, v = [], t
+        while came[v] is not None:
+            path.append((came[v], v))
+            v = came[v]
+        by = min(left[a][c] for a, c in path)
+        for a, c in path:
+            left[a][c] -= by
+            left[c][a] += by
+        flow += by
+
+
 def least_cuts(g):
     """{(u, v): the least capacity of a cut between u and v}, u < v: a tie's weight is its capacity either way, parallel ties
     add up. n - 1 maximum flows (Gusfield 1990, equivalent flow tree), in whole numbers. Returns (cuts, the scale of the numbers)."""
@@ -1196,28 +1220,10 @@ def least_cuts(g):
             cap[a][c] = cap[c][a] = cap[a].get(c, 0) + int(written(w) * scale)
     parent, value = [0] * g.n, [0] * g.n
     for s in range(1, g.n):
-        t, left, flow = parent[s], [dict(x) for x in cap], 0
-        while True:
-            came, queue = {s: None}, [s]
-            for v in queue:
-                for w, x in left[v].items():
-                    if x > 0 and w not in came:
-                        came[w] = v
-                        queue.append(w)
-            if t not in came:
-                break
-            path, v = [], t
-            while came[v] is not None:
-                path.append((came[v], v))
-                v = came[v]
-            by = min(left[a][c] for a, c in path)
-            for a, c in path:
-                left[a][c] -= by
-                left[c][a] += by
-            flow += by
-        value[s] = flow
+        t = parent[s]
+        value[s], side = max_flow(cap, s, t)
         for v in range(s + 1, g.n):
-            if parent[v] == t and v in came:
+            if parent[v] == t and v in side:
                 parent[v] = s
     return narrowest(g.n, [(s, parent[s], value[s]) for s in range(1, g.n)]), scale
 
@@ -1261,6 +1267,33 @@ def _cut_tree(g, params, lines):
         g.found["cuts"] = least_cuts(g)
     due, scale = g.found["cuts"]
     return [1.0, b(all(no_more(x, float(Fraction(due[e], scale))) and no_more(float(Fraction(due[e], scale)), x) for e, x in got.items()))]
+
+
+@check("st_edge_cut_valid")
+def _st_edge_cut(g, params, lines):
+    """[distinct ties of the simple network (its arcs, from tail to head, on a directed one), as many as the fewest whose removal leaves no
+    path from node 0 to node n - 1; without them no such path is left]: every smallest cut, on whichever side of the bottleneck
+    a tool reads it. Object: the two ends of a tie per line, none where no path leads there or the two are one node."""
+    ties = [tuple(node(g, x) for x in group(ln)) for ln in lines]
+    cap = [{} for _ in range(g.n)]
+    for a, c, _w in g.edges:
+        if a != c:
+            cap[a][c] = 1
+            cap[c].setdefault(a, 0)
+            if not g.directed:
+                cap[c][a] = 1
+    if any(len(e) != 2 or None in e or not cap[e[0]].get(e[1]) for e in ties):
+        return [0.0, 0.0]
+    if len({e if g.directed else frozenset(e) for e in ties}) != len(ties) or g.n < 2:
+        return [b(not ties)] * 2
+    if len(g.edges) * min(len(cap[0]), len(cap[-1])) > 50 * CUT_WORK:         # a search over the network for every unit of the flow
+        raise NotDecided("a network too large to cut here")
+    fewest = max_flow(cap, 0, g.n - 1)[0]
+    for a, c in ties:
+        cap[a][c] = 0
+        if not g.directed:
+            cap[c][a] = 0
+    return [b(len(ties) == fewest), b(max_flow(cap, 0, g.n - 1)[0] == 0)]
 
 
 def triples_betweenness(g):

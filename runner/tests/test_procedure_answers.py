@@ -48,14 +48,15 @@ class Procedures(unittest.TestCase):
                 seen += 1
             self.assertGreater(seen, 10, entry)
 
-    def test_the_tools_own_cut_trees_have_it(self):
-        seen = 0
-        for tool in ("networkx", "pyigraph"):
-            for path in glob.glob(os.path.join(REFS, "golden", tool, "*", "flow_gomory_hu_tree.csv")):
-                fx = os.path.basename(os.path.dirname(path))
-                self.assertIs(has("cut_tree_valid", graph_of(fx), references.flatten(references.parse_golden(path))), True, (tool, fx))
-                seen += 1
-        self.assertGreater(seen, 40)
+    def test_the_tools_own_cuts_and_cut_trees_have_it(self):
+        for entry, check, fewest in (("flow_gomory_hu_tree", "cut_tree_valid", 40), ("conn_st_edge_cut", "st_edge_cut_valid", 60)):
+            seen = 0
+            for tool in ("networkx", "pyigraph"):
+                for path in glob.glob(os.path.join(REFS, "golden", tool, "*", entry + ".csv")):
+                    fx = os.path.basename(os.path.dirname(path))
+                    self.assertIs(has(check, graph_of(fx), references.flatten(references.parse_golden(path))), True, (tool, fx))
+                    seen += 1
+            self.assertGreater(seen, fewest)
 
     def test_the_tools_own_threes_have_it(self):
         for fx in THREES:
@@ -137,6 +138,19 @@ class Procedures(unittest.TestCase):
                      [(0, 1, 4), (0, 1, 4), (2, 3, 3)], [(0, 1, 4), (0, 2, 2), (2, 4, 3)], [(0, 1, 0)] * 3):
             self.assertIs(has("cut_tree_valid", g, flat(rows)), False, rows)
         self.assertIsNone(has("cut_tree_valid", objects.Graph(2, False, [(0, 1, -1.0)], True), flat([(0, 1, -1)])))
+
+    def test_edge_cuts(self):
+        """Any smallest cut is right: the one nearest to node 0 as the one nearest to the last node."""
+        line = objects.Graph(4, True, [(0, 1, 1.0), (0, 1, 1.0), (1, 2, 1.0), (2, 1, 1.0), (2, 3, 1.0), (1, 1, 1.0)])
+        for ties, right in (([(0, 1)], True), ([(1, 2)], True), ([(2, 3)], True), ([(2, 1)], False), ([(1, 0)], False), ([], False),
+                            ([(0, 1), (2, 3)], False), ([(0, 3)], False), ([(1, 1)], False), ([(0, 4)], False)):
+            self.assertIs(has("st_edge_cut_valid", line, references.flatten([tuple(map(float, x)) for x in ties])), right, ties)
+        both = objects.Graph(4, False, [(0, 1, 1.0), (0, 2, 1.0), (1, 3, 1.0), (2, 3, 1.0), (1, 2, 1.0)])
+        for ties, right in (([(1, 0), (0, 2)], True), ([(3, 1), (3, 2)], True), ([(0, 1), (1, 3)], False), ([(0, 1), (1, 0)], False)):
+            self.assertIs(has("st_edge_cut_valid", both, references.flatten([tuple(map(float, x)) for x in ties])), right, ties)
+        apart = objects.Graph(3, False, [(0, 1, 1.0)])
+        self.assertIs(has("st_edge_cut_valid", apart, []), True)
+        self.assertIs(has("st_edge_cut_valid", apart, references.flatten([(0.0, 1.0)])), False)
 
     def test_least_cuts(self):
         """Against every division of the nodes, listed; and the tie's ends are not taken for its weight."""
