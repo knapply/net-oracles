@@ -72,7 +72,8 @@ def form(cases: list[tuple[int, int, list[int]]], mode: str) -> str:
     ns, ms = (len({c[i] for c in cases}) > 1 for i in (0, 1))
     per = "node" if ns and all(len(w) == n for n, _m, w in cases) else "edge" if ms and all(len(w) == m for _n, m, w in cases) else ""
     rows, once = {len(w) for _n, _m, w in cases}, " (on the one network with a reference)" if len(cases) == 1 else ""
-    if all(set(w) == {1} for _n, _m, w in cases):
+    lists = not all(set(w) == {1} for _n, _m, w in cases)
+    if not lists:
         out = ("a number" if rows == {1} else f"a list, one number per {per}" if per else f"a list of {rows.pop()} numbers{once}" if len(rows) == 1
                else "a list of numbers, how many depends on the network")
     else:
@@ -81,7 +82,10 @@ def form(cases: list[tuple[int, int, list[int]]], mode: str) -> str:
         each = f"{wide.pop()} numbers" if len(wide) == 1 else "one number per node" if ns and all(set(w) == {n} for n, _m, w in cases) else "numbers"
         out = ("a list of lists, one per node, each with one number per node" if matrix else f"a list that holds one list of {each}" if rows == {1} else f"a list of lists, one per {per}, each of {each}" if per
                else f"a list of {rows.pop()} lists of {each}{once}" if len(rows) == 1 else f"a list of lists of {each}, how many depends on the network")
-    return out + {"partition": "; any label for each group", "sets": "; the order of the lists, and in them, is free", "sorted": "; in any order",
+    return out + {"partition": "; any label for each group", "sets": "; the order of the lists, and in them, is free",
+                  "edges": "; the order of the lists is free, and which of the first two numbers of a list comes first",
+                  "cycles": "; the order of the lists is free, and where each is begun; on an undirected network also which way round it goes",
+                  "sorted": "; the lists in any order, each as it is" if lists else "; in any order",
                   "ge": "; right where it is not below the reference", "le": "; right where it is not above the reference"}.get(mode, "")
 
 

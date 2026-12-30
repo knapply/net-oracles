@@ -42,9 +42,11 @@ follows, and its comments say more of the rarer keys.
 | `compare` | two answers are the same when |
 |---|---|
 | `values` | they hold the same numbers in the same order and the same inner lists, each number within the tolerance |
-| `sorted` | so, after both are sorted |
+| `sorted` | so, after both are sorted; an inner list is sorted among the others and stays as it is, so the arc `[u, v]` is not `[v, u]` |
 | `partition` | they put the same nodes together, whatever the labels |
 | `sets` | they hold the same lines as sets, the order of lines and of the numbers in one left aside |
+| `edges` | they hold the same lines in any order, the first two numbers of a line either way round and every other number in its place: an edge without direction, and its weight |
+| `cycles` | they hold the same cycles in any order, each begun at any of its nodes and, on an undirected network, walked either way round; in a file each stands from its least node on, on an undirected network towards the smaller of that node's two neighbours |
 | `ge`, `le` | each number is not below, or not above, the reference |
 | `distribution` | the samples over seeds follow one law (`randomized.md`) |
 

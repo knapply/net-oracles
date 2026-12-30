@@ -51,7 +51,7 @@ from pathlib import Path
 
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parents[1]))
-from runner import cancels, cells, declared  # noqa: E402
+from runner import cancels, cells, declared, references  # noqa: E402
 
 BOUNDS = ("ge", "le")
 LAW_ALPHA = 0.001     # every compare: distribution entry's randomized.alpha (harness/randomized.md)
@@ -1471,9 +1471,8 @@ def canonical(values, mode: str):
         seen: dict = {}
         # a NaN or NA label is no label: kept as it is (it matches only the same non-number)
         return [v if v != v else float(seen.setdefault(v, len(seen))) for v in values]
-    if mode == "sets":
-        groups = [v if isinstance(v, tuple) else (v,) for v in values]
-        return sorted((tuple(sorted(g, key=_key)) for g in groups), key=_gkey)
+    if mode in references.LISTS:        # sets, edges, cycles: one function for every lane
+        return references.canonical(values, mode)
     raise ValueError(f"unknown comparison mode {mode!r}")
 
 
@@ -1532,7 +1531,7 @@ def uniform(values, mode: str):
     """A value file cannot tell a one-element group from a number: in the
     order-free modes a list that mixes tuples and numbers takes the numbers
     as one-element groups."""
-    if mode in ("sorted", "sets") and any(isinstance(v, tuple) for v in values):
+    if (mode == "sorted" or mode in references.LISTS) and any(isinstance(v, tuple) for v in values):
         return [v if isinstance(v, tuple) else (v,) for v in values]
     return values
 
@@ -1916,7 +1915,7 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
     peak       the largest finite magnitude of each side, a then b
     nonfinite  per side, whether it has a NaN, NA or infinity where the other side has not the same
     shape      whether the two are no lists of numbers in the same places: another length, or labels
-               and groups (mode partition or sets), whose difference has no size
+               and groups (mode partition, sets, edges or cycles), whose difference has no size
 
     Elements between components (`between`) count as `compare` counts them: two values within the bound of
     0 do not differ. A partial side is read only where it has a value."""
@@ -1924,7 +1923,7 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
     a, b = canonical(uniform(a, base), base), canonical(uniform(b, base), base)
     ta, tb = [v if isinstance(v, tuple) else (v,) for v in a], [v if isinstance(v, tuple) else (v,) for v in b]
     out = {"excess": 0.0, "peak": (_peak(ta), _peak(tb)), "nonfinite": (False, False), "shape": False, "columns": []}
-    if mode in ("partition", "sets") or len(ta) != len(tb) or any(len(x) != len(y) for x, y in zip(ta, tb)):
+    if mode == "partition" or mode in references.LISTS or len(ta) != len(tb) or any(len(x) != len(y) for x, y in zip(ta, tb)):
         return dict(out, shape=True)
     if mode != "values" or partial_a or partial_b:
         between = None

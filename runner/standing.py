@@ -460,15 +460,6 @@ def _tree_decomposition(g, params, lines):
     return f"width {width:.0f}, where eliminating the node of least degree first gives {most} at most"
 
 
-@rule("junction_tree")
-def _junction_tree(g, params, lines):
-    """One clique of all nodes is a junction tree of every network's completion."""
-    cliques = [objects.node_set(g, objects.group(ln)[1:]) for ln in lines if objects.group(ln)[0] == 0]
-    if objects._minimal_filling(g.simple_adj(), cliques):
-        return ""
-    return "a pair is tied in a clique that the network leaves apart and no other clique holds: it need not be there"
-
-
 @rule("walks_that_meet_every_node")
 def _three_walks(g, params, lines):
     """There and back along the edges of a lightest spanning tree meets every node and takes no search."""

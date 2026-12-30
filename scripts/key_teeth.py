@@ -168,7 +168,7 @@ def plants(v: list, mode: str, rng, size=0.0) -> list[tuple[str, list]]:
     the key under test allows."""
     if mode == "partition":
         out = [("one", [0] * len(v)), ("alone", list(range(len(v))))]
-    elif mode == "sets":
+    elif mode in dmod.LISTS:
         out = [("empty", []), ("drop", v[1:]), ("bogus", [*v, tuple([0.0] * 3)])]
     else:
         peak = max((abs(x) for x in triage.flat(v) if math.isfinite(x)), default=0.0)
@@ -257,7 +257,7 @@ def defect_plants(t: list, o: list, mode: str, rng) -> list[tuple[str, str, list
         t, o = named_by_first(t), named_by_first(o)
     for side, own, base in (("tool", t, o), ("other", o, o)):
         got = [(k, w) for k, w in plants(base, mode, rng) if k != "size"]
-        if mode not in ("sets", "distribution"):       # the order of a sample says nothing
+        if mode not in dmod.LISTS + ("distribution",):       # the order of a sample says nothing
             got.append(("reversed", base[::-1] if mode != "partition" else named_by_first(base[::-1])))
         if mode == "values":
             got.append(("ones", mapped(base, lambda x: 1.0)))

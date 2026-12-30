@@ -14,9 +14,15 @@ adapter) and to a golden file's values (here), so both sides reach the judge as
 flat vectors:
 
     values     as given; a line of several numbers is a group
-    sorted     order does not matter
+    sorted     order does not matter; a line of several numbers stays as it is (an arc u -> v
+               is not the arc v -> u)
     partition  group labels are arbitrary: relabelled by first appearance
     sets       a collection of groups: order within and between groups does not matter
+    edges      a collection of lists: their order does not matter, nor which of the first two
+               numbers of one comes first; the others stand in their places (an undirected
+               edge and its weight)
+    cycles     a collection of cycles: their order does not matter, nor where one is begun,
+               nor, on an undirected network, which way round it is walked
     ge, le     as values (the ordered comparison is made by verify.py)
     distribution  a seed sample, one line per seed (`quality groups`): the order of the lines does
                not matter (sorted); two samples are compared by runner.layers.two_sample, never value
@@ -38,7 +44,16 @@ import os
 
 from runner import cells, schema
 
-MODES = ("values", "sorted", "partition", "sets", "ge", "le", "distribution")
+# The modes whose answer is a list of lists in any order, by what is free inside one list:
+#   sets    its numbers in any order (a clique, a component: a true set)
+#   edges   the first two numbers either way round, the rest in their places (an undirected edge
+#           and its weight)
+#   cycles  where it is begun, and on an undirected network also which way round it is walked
+# Where nothing is free inside a list (an arc u -> v, a path) the mode is `sorted`, which orders
+# the lists and leaves each as it is. One list of names, read by every place that compares, so
+# that a form is never weaker in one lane than in another.
+LISTS = ("sets", "edges", "cycles")
+MODES = ("values", "sorted", "partition") + LISTS + ("ge", "le", "distribution")
 PACK_SCHEMA = 1
 
 
@@ -592,8 +607,21 @@ def _nanlast(v):
     return ((2, 0.0) if cells.is_na(v) else (1, 0.0)) if v != v else (0, v)
 
 
-def canonical(values, mode):
-    """The values in a form where equal answers compare equal (see the module doc)."""
+def _turned(g, both):
+    """A cycle begun where its numbers read least, of both ways round where `both`."""
+    if len(g) < 2:
+        return g
+    ways = (g, g[::-1]) if both else (g,)
+    return min((w[i:] + w[:i] for w in ways for i in range(len(w))), key=_nanlast)
+
+
+def canonical(values, mode, directed=None):
+    """The values in a form where equal answers compare equal (see the module doc). `directed`
+    matters to `cycles` alone: on an undirected network (False) a cycle walked the other way round
+    is the same cycle, on a directed one (True) it is another. Where it is not told (None, a
+    reference file read without its network) no way round is taken for another, so a file of an
+    undirected network has to hold each cycle from its least node towards the smaller of that
+    node's two neighbours on it, the form this function gives with directed False."""
     values = list(values)
     if mode in ("values", "ge", "le"):
         return values
@@ -610,9 +638,15 @@ def canonical(values, mode):
             else:
                 out.append(float(seen.setdefault(v, len(seen))))
         return out
-    if mode == "sets":
+    if mode in LISTS:
         groups = [v if isinstance(v, tuple) else (v,) for v in values]
-        return sorted((tuple(sorted(g, key=_nanlast)) for g in groups), key=_nanlast)
+        if mode == "sets":
+            groups = [tuple(sorted(g, key=_nanlast)) for g in groups]
+        elif mode == "edges":
+            groups = [tuple(sorted(g[:2], key=_nanlast)) + g[2:] for g in groups]
+        else:
+            groups = [_turned(g, directed is False) for g in groups]
+        return sorted(groups, key=_nanlast)
     raise ValueError(f"unknown comparison mode {mode!r}")
 
 
@@ -638,19 +672,46 @@ def is_flat_plain(values):
     return all(not isinstance(v, tuple) or len(v) == 1 for v in values)
 
 
-def mode_values(values, mode):
+def mode_values(values, mode, directed=None):
     """canonical + flatten: what a side hands to the judge."""
-    return flatten(canonical(values, mode))
+    return flatten(canonical(values, mode, directed))
 
 
-OWN_FORM = ("partition", "sorted")      # modes whose answer a candidate may number or order its own way
+def lists_of(flat):
+    """flatten undone: the lists of a grouped vector as tuples, a plain vector as it is; None where
+    a vector that begins as a grouped one does not end as one."""
+    flat = list(flat)
+    if len(flat) < 2 or flat[0] != -math.inf:
+        return flat
+    out, i = [], 2
+    try:
+        if not float(flat[1]).is_integer() or flat[1] < 0:
+            return None
+        for _ in range(int(flat[1])):
+            k = int(flat[i])
+            if k < 0 or k != flat[i] or i + 1 + k > len(flat):
+                return None
+            out.append(tuple(flat[i + 1:i + 1 + k]))
+            i += 1 + k
+    except (IndexError, ValueError, OverflowError):
+        return None
+    return out if i == len(flat) else None
 
 
-def received(values, mode):
+OWN_FORM = ("partition", "sorted") + LISTS     # modes whose answer a candidate may number or order its own way
+
+
+def received(values, mode, directed=None):
     """A candidate's flat vector as the comparison reads it: a partition's labels renumbered by first
-    appearance (any numbering of the groups is the same answer), a sorted answer sorted. So an adapter
-    in any language sends its own labels in its own order. A grouped vector (-inf first) and every
-    other mode are taken as they are sent; a vector already in the form is unchanged."""
+    appearance (any numbering of the groups is the same answer), a sorted answer sorted, its lines
+    whole, and the lists of a mode of LISTS in the order, each in the form, that the mode leaves
+    free (`directed`: the network's, see canonical). So an adapter in any language sends its own
+    labels in its own order. A grouped vector of a partition and every other mode are taken as
+    they are sent; a vector already in the form is unchanged, and one that cannot be read as lists
+    is left as it is, to differ."""
+    if mode in LISTS or mode == "sorted":
+        lines = lists_of(values)
+        return values if lines is None else mode_values(lines, mode, directed)
     if mode not in OWN_FORM or (values and values[0] == -math.inf):
         return values
     return mode_values(values, mode)

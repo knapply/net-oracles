@@ -11,7 +11,9 @@
 # Predecessor lists and sets of paths are compared as `sets` of groups
 # encoded so that sorting within a group keeps their meaning: node v's
 # predecessor u as v (n + 1) + u (an empty list as v (n + 1) + n), and the
-# i-th node of a path as i n + node.
+# i-th node of a path as i n + node. So `sets` loses nothing here: a number
+# names the node and its place, and a path reversed or a node taken for its
+# predecessor is other numbers (runner/tests/test_list_forms.py).
 #
 # Oracles: `definition` is paths_definition_oracle.py (exact rational
 # arithmetic: Bellman-Ford rounds over every arc, the recurrence for path

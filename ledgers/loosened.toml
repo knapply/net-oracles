@@ -7442,3 +7442,165 @@ item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e7
 said = "the same"
 lets_pass = "more"
 why = "The body was as before, but the mark lets the rule stand in for a third side (fuzz/triage.py blame): graph-tool beside NetworkX beyond 200 nodes was open, or contradicted by a side that agrees with graph-tool, and is borne out since."
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The scripts write new entries and leave the values of the old ones as they were. python-igraph's own generators answer three entries of the implicit graphs; NetworkX answers gb_d_separated_sets and hands over the edges it adds for st_fill_valid, which the runner tests; the definition says why st_fill_valid is [1, 1]."
+items = [
+  "harness/oracles/pyigraph_oracle.py: the file: does 39f3f6965879 -> 09602f2c478f",
+]
+
+[[loosened]]
+from = "item"
+why = "The new entry asks the question of gb_d_separated on every network with its edges pointed from the lower to the higher node, so both sides answer the measure gb_d_separated and it gets no measure of its own."
+items = [
+  "agreement/map.toml: [[map]]: + entry=gb_d_separated_sets measure=gb_d_separated tool=networkx",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A sample of spanning trees is held to the law it is drawn from, edge by edge and, on a small network, tree by tree (runner/tree_law.py); the count of closed triples to the chance of one draw, where any count up to 200 had passed; and a wrong realization of a degree sequence fails beside an undefined reference. An honest sample is refused with a stated chance of 1e-4 in a whole run."
+items = [
+  "runner/objects.py: _spanning_trees(): does 9660bc3adacf -> 44415e824a45",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A sized row that agrees with a summary which does not hold every value has a class, a group and a cell state of its own (match_summary), named apart in the verdict and in rows.jsonl with the error of one value that can pass; it was a plain match before and passes or fails as it did."
+items = [
+  "runner/verify.py: Built.__init__(): does 97cac65814f3 -> 07f24d578dc1",
+  "runner/verify.py: not_established(): does 8f9b5f8fefad -> c57751272f8f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "These say more of a row that passed: what the runner's check of an object held it to, a bound among them, and how large an error of one value passes beside an estimate. The check of an object on a network of the run is shared by the renamed inputs and the networks made in the run, and answers as it did."
+items = [
+  "runner/verify.py: estimate_says(): does 355514c27af3 -> 980f656eb781",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A plant for which no row of the method can stand (a method that reports no quality has none to falsify) is told as not planted and fails nothing; in a whole run one that a passing row could have carried is still a hole that fails it. The rest is the reason in the last line, the count of plants apart from the rows, and --jobs."
+items = [
+  "runner/randomized.py: main(): does 78e9f2c01d56 -> 1b360f5b3b84",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: A right realization of a fixed degree sequence passes without a pin on networks where the manifest keeps no reference: the runner's check reads the entry's own cases and no network, and it refuses a wrong one there as before. A rule of the runner that breaks on one answer fails that row and no longer ends the run. The row of 50 spanning trees names the entry with 20,000 draws, which refuses laws that pass there: words alone.)"
+items = [
+  "runner/verify.py: settle_rows(): does 577f4b8c83d0 -> 7c3a4375aef3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: A run asks the candidate on networks that it draws itself and that stand in no file, held to definitions computed after the answer, so a library that finds a renamed network again and looks its answers up fails; and a run with an object row plants a changed object that has to be refused. Those networks are written out once the candidate has answered, and no option gives their seed.)"
+items = [
+  "runner/verify.py: run_verify(): does 8fc94e74383d -> 46c839536f37",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: A sized row that agrees with a summary which does not hold every value has a class, a group and a cell state of its own (match_summary), named apart in the verdict and in rows.jsonl with the error of one value that can pass; it was a plain match before and passes or fails as it did. The help of the option for the seed says what it does not set, and the words of the reach that several errors made to cancel pass.)"
+items = [
+  "runner/verify.py: main(): does c0a3bd333f51 -> d12461e3e9b5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A network without a cycle has no shortest one, and the least of no lengths is an infinity: -2, which stood for it, was a number of ours that no tool states. An answer of infinity passes where it was refused and -2 is refused where it passed; every girth of a network with a cycle is the number it was."
+items = [
+  "harness/oracles/graphtool_more_oracle.py: the file: does 650edaf1f0c0 -> 1f2d1f3931ca",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A list of lists that may come in any order was compared as sets of numbers wherever the entry said `compare: sets`, so an arc read from its end, a weight in the place of a node and a cycle through its nodes in another order were taken for the reference. Two forms beside sets say what is free inside a list: edges (the first two numbers either way round, the rest in their places) and cycles (begun anywhere, and on an undirected network walked either way round); arcs are compared as sorted, whole lists. One function gives the forms to the verify lane, the sized packs and the fuzz comparison, so none reads a form more loosely than another, and the scripts that know the modes by name know the new ones. An answer of these modes may arrive in any order and is put in the form on receipt, which lets a right answer written another way pass where the adapter had to sort it; no other answer passes that did not. A tree decomposition has a fourth result (no bag holds a whole part of the network that is not complete) and a junction tree one (no tie is added that can be left out, so on a chordal network the cliques are its own): one bag or one clique of all nodes passed the three results before and was held back only as valid only, a rule that the fourth result replaces. The replay adapter plants a list turned into another answer, which must fail. runner/tests/test_list_forms.py turns every list of every reference of these entries and holds each outcome to the arcs, edges and cycles themselves."
+items = [
+  "fuzz/compare.py: canonical(): does 24c322163310 -> 11a037e793da",
+  "fuzz/compare.py: difference(): does 7504374fa60a -> eccbf0da9fc5",
+  "fuzz/compare.py: uniform(): does 53e5bfb7edff -> cb4623b95ec3",
+  "harness/common.py: the file: does af843ef1395b -> 155867d3bdb6",
+  "harness/oracles/approximation_definition_oracle.py: the file: does 006062a21856 -> 8134a5d39dfc",
+  "harness/sizes/sized.py: canonical(): does 44219a5585b0 -> d4d599c073bc",
+  "runner/adapters/replay.py: the file: does 6108fac7e310 -> 5608e5b68199",
+  "runner/declared.py: FORMS_OF: does 881fd4f13510 -> 89f7c5b9314d",
+  "runner/declared.py: GROUPS: does 6e987c705a9a -> 9fbdc74ab437",
+  "runner/declared.py: groups_of(): does 715ce9aede76 -> c86ee4a2d209",
+  "runner/objects.py: _junction_tree_parts(): does da16dff70341 -> 1c3b652a353c",
+  "runner/objects.py: _tree_decomposition_parts(): does 654f100deb00 -> 169790c98e29",
+  "runner/references.py: MODES: does ff966d05ccf6 -> dc8667e76dd0",
+  "runner/references.py: OWN_FORM: does 77258a67cb05 -> 3156cb319baf",
+  "runner/references.py: canonical(): does 839f86037915 -> 1a48a6f5a1e4",
+  "runner/references.py: mode_values(): does 1b03deb8958f -> abda859a8391",
+  "runner/references.py: received(): does 6c3f676e1499 -> 0ad22fb85a2e",
+  "runner/sized.py: is_exact(): does 6925bbf4afb8 -> ef3bfb576377",
+  "runner/sized.py: unflatten(): does 1a35418c83f4 -> 132fdda6d343",
+  "runner/standing.py: _junction_tree(): does b33e26efe870 -> gone",
+  "runner/verify.py: SessionExecutor._call(): does 0e5b88ba7f2d -> 7fb4b393b4ca",
+  "scripts/declared.py: moved(): does 221be32ea18e -> f51fd7c705fa",
+  "scripts/key_teeth.py: defect_plants(): does 1cc2a0d713f0 -> 5b5ae1100f0d",
+  "scripts/key_teeth.py: plants(): does fd4457497d5c -> 6555ab46e8ca",
+  "scripts/labels.py: problems(): does 27845202fa01 -> df41371d8a7e",
+  "scripts/oracle_jobs.py: compare_bytes(): does 2c2161f4c01f -> 0839734ee48a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "No line of build() is changed by the work on the forms of lists; its record changes with what it reads. What was said of it before holds: a candidate may declare a reading once for a measure, and one against a source that itself departs is held to the established value too; a reading that no source documents never passes, one that is documented explains a tenth of the rows at most, and any other value on the row is still wrong."
+items = [
+  "runner/verify.py: build(): does 68ed92330b52 -> 23a642be7ebd",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The canary of a sized row leaves out the rows compared as lists in any order, which are edges and cycles now as well as sets: a changed number there is no fault of one value. What was said before holds: a sized row that agrees with a summary which does not hold every value has a class of its own and passes or fails as it did."
+items = [
+  "runner/verify.py: _pick_sized(): does 1b904e0659ac -> c607379e5fe5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The definition says four results for a junction tree where it said three: the fourth, that the cliques add no tie that can be left out, holds for the right answer on every network, as every network has a minimal triangulation and a chordal one is its own. An answer of one clique of all nodes met the three and does not meet the four."
+items = [
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> 723f27191614",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The process that plants the canaries puts an answer into the form its mode gives it before it plants, as it did, and now tells that form whether the network is directed, which the form of a cycle needs; the plants change the same values as before."
+items = [
+  "runner/adapters/fault_proxy.py: the file: does b6a42cf02a68 -> bcfcafb93fa6",
+]
+
+[[loosened]]
+from = "item"
+why = "Stricter, and listed as a change of the rule: compared as sets, an arc u -> v was the arc v -> u, a weight could stand where a node does, and a cycle was any order of its nodes. The arcs of a closure or a reduction are compared as whole lists in any order (sorted), the edges of a spanning forest either end first with the weight in its place (edges), and a cycle up to where it is begun and, on an undirected network, the way round (cycles). Every reference of the eleven entries agrees with every other as before, and each list of each of them turned into another answer is refused (runner/tests/test_list_forms.py)."
+items = [
+  "cyc_chordless: compare: sets -> cycles",
+  "cyc_chordless_bound5: compare: sets -> cycles",
+  "cyc_simple: compare: sets -> cycles",
+  "cyc_simple_bound4: compare: sets -> cycles",
+  "dag_closure_always: compare: sets -> sorted",
+  "dag_closure_cycles: compare: sets -> sorted",
+  "dag_closure_never: compare: sets -> sorted",
+  "dag_closure_never_as_graphtool: compare: sets -> sorted",
+  "dag_reduction: compare: sets -> sorted",
+  "tree_maxst_edges_kruskal: compare: sets -> edges",
+  "tree_mst_edges_kruskal: compare: sets -> edges",
+]

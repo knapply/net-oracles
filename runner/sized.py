@@ -559,7 +559,7 @@ def whole(summary):
 
 def is_exact(mode, tol):
     """Where a summary is compared by its hash: zero tolerance, or a partition or set mode."""
-    return mode in ("partition", "sets") or (float(tol.get("rel", 0)) == 0 and float(tol.get("abs", 0)) == 0)
+    return mode in ("partition", "sets", "edges", "cycles") or (float(tol.get("rel", 0)) == 0 and float(tol.get("abs", 0)) == 0)
 
 
 _WEIGHTS: dict = {}
@@ -694,7 +694,7 @@ def unflatten(flat, mode):
                 return out
         except (IndexError, ValueError, OverflowError):
             pass
-    if mode == "sets":
+    if mode in ("sets", "edges", "cycles"):
         return [(v,) for v in flat]
     return flat
 

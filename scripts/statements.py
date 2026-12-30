@@ -257,7 +257,7 @@ def returns_problems(text: str, spec: dict, refs: dict[str, list[list]], size=No
                  if any(not line for line in lines) or (not lines and size(name))), None)
     if bare and not re.search(r"\bempty\b", text):
         out.append(f"returns does not say when a list is empty, as one is on {bare}")
-    if form["what"] == "lists" and spec.get("compare") != "sets" and refs and \
+    if form["what"] == "lists" and spec.get("compare") not in common.LISTS and refs and \
             all(len(line) == 1 for lines in refs.values() for line in lines) and any(refs.values()):
         out.append("returns says lists, and every line of every reference is one number")
     return out
