@@ -1,0 +1,44 @@
+name: graphtool-probe
+
+# What graph-tool documents of the functions a script may call, from its public documentation and its
+# answers on a triangle with a tail (probe/graphtool_probe.py). For the branch graphtool-probe alone: never merged.
+on:
+  push:
+    branches: [graphtool-probe]
+
+permissions:
+  contents: read
+
+env:
+  NETORACLES_ORACLE_ENVS: /home/runner/oracle-envs
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      # as in the env-graph-tool group of the oracles workflow
+      - name: Install (graph-tool, explicit conda lock)
+        run: |
+          set -euo pipefail
+          mm="$RUNNER_TEMP/micromamba"
+          bash harness/tools/micromamba.sh "$mm"     # the pinned conda-forge package and binary; other bytes are refused
+          "$mm" create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/gt" -f harness/tools/locks/graph-tool.conda.lock
+          mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool/bin"
+          ln -sf "$RUNNER_TEMP/gt/bin/python" "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python"
+          "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python" -c 'import graph_tool; print("graph-tool", graph_tool.__version__)'
+      - name: Ask
+        run: |
+          mkdir -p out
+          OMP_NUM_THREADS=1 "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python" -X faulthandler probe/graphtool_probe.py 2>&1 | tee out/graphtool_probe.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: graphtool-probe
+          path: out/
+          retention-days: 14
