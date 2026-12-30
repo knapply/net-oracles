@@ -1530,7 +1530,14 @@ def _spanning_trees(g, params, lines):
     1e-12 (sample_unlikely), and every edge lies in as many of them as its exact probability allows, on a small network
     every tree and every shape of tree too (runner/tree_law.py)] of 55 answered trees. A tree is drawn in proportion to the product of its
     weights (1 each in the unweighted sample), so edges of weight 0 are in no tree of a weighted sample.
-    Object: a line per tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time."""
+    Object: a line per tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time; or NA
+    alone, and the network has no spanning tree: [NA, NA] where it is in several parts, as a reference says there, and
+    two zeros where it has one."""
+    if absent(lines):
+        home = list(range(g.n))
+        for a, c, _w in g.edges:
+            home = [home[a] if x == home[c] else x for x in home]
+        return [cells.NA, cells.NA] if len(set(home)) > 1 else [0.0, 0.0]
     if len(lines) != TREES_DRAWN + TREES_AGAIN:
         raise ObjectError(f"{TREES_DRAWN} trees and {TREES_AGAIN} of them drawn again are due, {len(lines)} lines given")
     weighted = bool((params or {}).get("weighted"))
@@ -3081,7 +3088,8 @@ def _steps(adj, s):
 # refusal (runner/verify.py settle_rows).
 NONE_IS_AN_ANSWER = frozenset({"hamiltonian_path_valid", "planar_rotation", "planar_darts", "kuratowski_subdivision",
                                "kuratowski_in_the_graph", "nonplanar_part", "outerplanar_obstacle", "planar_drawing",
-                               "asteroidal_triple_found", "walks_that_meet_every_node", "best_cycle", "two_factors"})
+                               "asteroidal_triple_found", "walks_that_meet_every_node", "best_cycle", "two_factors",
+                               "spanning_trees_valid"})
 
 
 def to_check(spec, ours, undefined=False):

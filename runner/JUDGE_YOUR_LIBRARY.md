@@ -425,7 +425,8 @@ values. You return the object itself and the runner tests it against the network
 is read as an object and fails. The manifest says for each such measure what to return (`object`, `lines`): one number
 per line, or a list of numbers where a line holds several. Nodes and edges are counted from 0, an edge's position is its
 place in the graph file, and a set, a list or a walk whose length can vary is preceded by its length where several follow
-one another. Return `None` alone for "there is none" (a network that is not planar has no planar embedding): the runner
+one another. Return `None` alone for "there is none" (a network that is not planar has no planar embedding, one in
+several parts no spanning tree): the runner
 searches for itself, and `None` is wrong where it finds one; where its search stops at a limit the row is `undecided`.
 
 The forms that need a word more than the manifest's line, each with an answer that is right (a test runs them):
