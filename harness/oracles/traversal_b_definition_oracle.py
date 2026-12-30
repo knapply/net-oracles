@@ -612,22 +612,22 @@ def compute(spec, fx):
         c = len(components(n, adj))
         return [float(len(pairs) - n + c)]
     if fn == "gb_broadcast_time":
-        pairs = {(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)}
-        adj = succ_sets(fx)
-        if n == 0 or any(a == b for a, b in pairs) or len(pairs) != n - 1 \
-                or len(reach(adj, 0)) != n:
+        if n == 0:
             return NONE
+        near, adj, order = succ_sets(fx), [[] for _ in range(n)], [0]
+        parent = {0: None}
+        for v in order:                 # the breadth-first tree from node 0, neighbours by number
+            for u in sorted(near[v]):
+                if u not in parent:
+                    parent[u] = v
+                    order.append(u)
+                    adj[v].append(u)
+                    adj[u].append(v)
 
         # t[(v, p)]: the calls v needs for its side of the tree without the neighbour p: v calls its other neighbours
         # in the order of what they need, the most first (an exchange of two neighbours called in the
         # other order never ends sooner). First the sides that
         # point away from node 0, from the leaves up; then those that point to it, from node 0 down.
-        order, parent = [0], {0: None}
-        for v in order:
-            for u in adj[v]:
-                if u not in parent:
-                    parent[u] = v
-                    order.append(u)
         t = {}
         for v in reversed(order):
             vals = sorted((t[u, v] for u in adj[v] if u != parent[v]), reverse=True)

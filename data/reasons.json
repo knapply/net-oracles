@@ -3276,12 +3276,16 @@
  {
   "measure": "bicomponents",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "bicomponents",
@@ -3346,12 +3350,16 @@
  {
   "measure": "bipartite_color",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "bipartite_color",
@@ -14624,6 +14632,20 @@
  },
  {
   "measure": "centralization:betweenness",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "centralization:betweenness",
   "tool": "sna",
   "state": "checked-convention",
   "reason": "sna works on an adjacency matrix, so parallel edges count as one tie; the reference value counts each edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_dir and multi_loops_und). sna 2.8 was run. Of 39 comparisons with the reference value 36 agree and 3 differ, on multi_loops_dir, multi_loops_und and twomode_split.",
@@ -16951,6 +16973,20 @@
  },
  {
   "measure": "compactness",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "compactness",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -17025,6 +17061,20 @@
    }
   ],
   "why": "For partitions of a single node the adjusted Rand index is 0 / 0: cdlib returns 1, the reference value and igraph NaN."
+ },
+ {
+  "measure": "compare_partitions",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "compare_partitions",
@@ -20271,12 +20321,16 @@
  {
   "measure": "cx_percolation",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "cx_reaching",
@@ -20888,6 +20942,20 @@
   "documentation": "published help pages and program documentation"
  },
  {
+  "measure": "degree_distribution",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
   "measure": "density",
   "tool": "ergm",
   "state": "checked-convention",
@@ -21299,12 +21367,16 @@
  {
   "measure": "deterministic_generators",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "deterministic_generators",
@@ -25525,6 +25597,20 @@
   "short": "Different convention (not named): A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel edges are none; every longer cycle is counted alike."
  },
  {
+  "measure": "gb_cycle_count",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
   "measure": "gb_d_separated",
   "tool": "networkx",
   "state": "not-judged",
@@ -26838,6 +26924,20 @@
    "differing": 0
   },
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "generations",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "gergm",
@@ -29106,12 +29206,16 @@
  {
   "measure": "hits",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "hits",
@@ -29679,16 +29783,32 @@
  {
   "measure": "infomap",
   "tool": "igraph",
-  "state": "not-judged",
-  "why": "It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more.",
-  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
+  "state": "checked-defect",
+  "reason": "igraph (R) gives a wrong result on some inputs. cluster_infomap states a codelength that no partition has where two ties join a pair of nodes (F489). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: cluster_infomap states a codelength that no partition has where two ties join a pair of nodes (F489).",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
+  "observed": "F489: 2.309 bits on a network of six nodes in which one pair is joined by two ties.",
+  "expected": "F489: At least 2.5103 bits, the codelength of the shortest of all 203 partitions of the six nodes, each worked out by the map equation with every tie walked in both directions and a jump to a random node, counted, with probability 0.15: the flow with which igraph's codelength is the exact one, to 1e-8 bits, on networks without parallel ties. No reading of the two loops brings the least below that.",
+  "findings": [
+   "F489"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more."
+  "beside": {
+   "state": "not-judged",
+   "why": "It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more.",
+   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
+   "reason_incomplete": false,
+   "tool_version": "2.3.4",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more."
+  }
  },
  {
   "measure": "infomap",
@@ -32677,14 +32797,32 @@
   "documentation": "published help pages and program documentation"
  },
  {
+  "measure": "lexicographic",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
   "measure": "line_graph",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "line_graph",
@@ -32729,12 +32867,16 @@
  {
   "measure": "link_prediction",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "link_prediction",
@@ -34183,12 +34325,16 @@
  {
   "measure": "mis",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "mis",
@@ -35398,6 +35544,20 @@
  },
  {
   "measure": "nxo_biconnected",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "nxo_biconnected",
   "tool": "pyigraph",
   "state": "checked-convention",
   "why": "as for NetworkX; the entry leaves multigraphs out.",
@@ -35675,7 +35835,7 @@
   "measure": "nxo_label_spreading",
   "tool": "networkx",
   "state": "checked-convention",
-  "why": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there (-1): node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node. max_iter = 12 is NetworkX's cap on its own iteration F <- alpha S F + (1 - alpha) Y from F = 0, and no part of the value of Zhou et al. (2004), F* = (I - alpha S)^-1 Y up to the factor 1 - alpha. After k steps the scores of a class are within alpha^k sqrt(s) of their limit in the 2-norm (||S||_2 <= 1; s the number of seeds of the class): 0.28 sqrt(s) at k = 12 and alpha = 0.9, against scores of 1 - alpha = 0.1 at a seed, so the class that leads after 12 steps need not be the class of the limit (finding F135). It is not on 11 of the 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of weighted_und and 1 of 40 of uniform_weights; real_weights_und and twomode_weighted agree at every node.",
+  "why": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there: node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node. max_iter = 12 is NetworkX's cap on its own iteration F <- alpha S F + (1 - alpha) Y from F = 0, and no part of the value of Zhou et al. (2004), F* = (I - alpha S)^-1 Y up to the factor 1 - alpha. After k steps the scores of a class are within alpha^k sqrt(s) of their limit in the 2-norm (||S||_2 <= 1; s the number of seeds of the class): 0.28 sqrt(s) at k = 12 and alpha = 0.9, against scores of 1 - alpha = 0.1 at a seed, so the class that leads after 12 steps need not be the class of the limit (finding F135). It is not on 11 of the 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of weighted_und and 1 of 40 of uniform_weights; real_weights_und and twomode_weighted agree at every node.",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -35683,7 +35843,7 @@
    {
     "variant": "nxo_harmonic_function",
     "outcome": "differs",
-    "reason": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there (-1): node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node.",
+    "reason": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there: node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node.",
     "tolerance": {
      "abs": 0.0,
      "rel": 0.0
@@ -35739,7 +35899,7 @@
    "agreeing": 25,
    "differing": 7
   },
-  "reason": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there (-1): node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node. max_iter = 12 is NetworkX's cap on its own iteration F <- alpha S F + (1 - alpha) Y from F = 0, and no part of the value of Zhou et al. (2004), F* = (I - alpha S)^-1 Y up to the factor 1 - alpha. After k steps the scores of a class are within alpha^k sqrt(s) of their limit in the 2-norm (||S||_2 <= 1; s the number of seeds of the class): 0.28 sqrt(s) at k = 12 and alpha = 0.9, against scores of 1 - alpha = 0.1 at a seed, so the class that leads after 12 steps need not be the class of the limit (finding F135). It is not on 11 of the 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of weighted_und and 1 of 40 of uniform_weights; real_weights_und and twomode_weighted agree at every node. NetworkX 3.7 was run. Of 32 comparisons with the reference value 25 agree and 7 differ, on gnp_und_sparse, les_miserables, multi_loops_und, real_small_activsg200, two_triangles_isolate, uniform_weights and 1 more.",
+  "reason": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there: node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node. max_iter = 12 is NetworkX's cap on its own iteration F <- alpha S F + (1 - alpha) Y from F = 0, and no part of the value of Zhou et al. (2004), F* = (I - alpha S)^-1 Y up to the factor 1 - alpha. After k steps the scores of a class are within alpha^k sqrt(s) of their limit in the 2-norm (||S||_2 <= 1; s the number of seeds of the class): 0.28 sqrt(s) at k = 12 and alpha = 0.9, against scores of 1 - alpha = 0.1 at a seed, so the class that leads after 12 steps need not be the class of the limit (finding F135). It is not on 11 of the 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of weighted_und and 1 of 40 of uniform_weights; real_weights_und and twomode_weighted agree at every node. NetworkX 3.7 was run. Of 32 comparisons with the reference value 25 agree and 7 differ, on gnp_und_sparse, les_miserables, multi_loops_und, real_small_activsg200, two_triangles_isolate, uniform_weights and 1 more.",
   "short": "Different convention (not named): NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135)."
  },
  {
@@ -36560,12 +36720,16 @@
  {
   "measure": "op_difference",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "op_difference",
@@ -36610,12 +36774,16 @@
  {
   "measure": "op_intersection",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "op_intersection",
@@ -36640,12 +36808,16 @@
  {
   "measure": "op_union",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "op_union",
@@ -38208,12 +38380,16 @@
  {
   "measure": "paths_simple",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "paths_simple",
@@ -38720,12 +38896,16 @@
  {
   "measure": "projection",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "projection_weights",
@@ -39204,12 +39384,16 @@
  {
   "measure": "random_spanning_tree",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "random_spanning_tree",
@@ -39921,12 +40105,16 @@
  {
   "measure": "simple_cycles",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "simple_cycles",
@@ -40062,12 +40250,16 @@
  {
   "measure": "spanning_tree",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "spanning_tree",
@@ -40690,12 +40882,16 @@
  {
   "measure": "st_planar",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "st_planar",
@@ -41590,12 +41786,16 @@
  {
   "measure": "topological_sort",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "topological_sort",

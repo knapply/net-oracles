@@ -624,7 +624,8 @@ infomap_quality:
   # the map equation igraph's cluster_infomap minimizes here (every link both ways, teleportation
   # 0.15 to nodes, recorded): (a) the codelength it reports is the map equation of the partition it
   # returns, within 1e-9 bits (R igraph 1.6.0 reports codelengths up to 9.2e-10 from the exact value,
-  # its visit rates being iterated; Infomap's within 6.6e-13), (b) a partition no merge of two
+  # its visit rates being iterated; Infomap's within 6.6e-13; igraph's not where links are parallel,
+  # F489), (b) a partition no merge of two
   # linked modules shortens by more than Infomap's core-loop threshold 1e-10 (the method ends with
   # the modules moved as nodes until no move gains; R igraph 1.6.0 and Infomap 2.16.0 hold it on
   # every seed of every lane fixture, and neither holds node optimality nor connected modules), (d)
@@ -641,10 +642,27 @@ infomap_quality:
     Seeds are fixed on both sides, so the comparison is repeatable. Every implementation
     minimizes heuristically, so a mean codelength must be no larger than igraph's (within 0.02);
     a search that ends with the heat-bath refinement of Rosvall and Bergstrom (2008) can reach a
-    smaller one (multi_loops_und: 4.2089 against 4.2362).
+    smaller one.
   oracles:
+    definition:
+      call: "the least two-level codelength of any partition, each listed (codelength_exact.py; networks of at most 10 nodes): every link in both directions, parallel links added up, teleportation 0.15 to nodes, recorded"
+      # open side: the reference is the least codelength of any partition, so no mean lies below it
+      other_side: {abs: 1.0e-9, rel: 1.0e-9}
+      only_on: [complete6, kite, path10, star8, two_cliques, two_triangles_isolate, twomode_split]
+      undefined_reason: >-
+        Every partition is listed on networks of at most 10 nodes: a list of all partitions of more is
+        too long to go through, and there the tool's best result is the only limit.
+        Without a link there is no codelength, and an undirected self-link is read in several ways.
     igraph:
       call: "mean over set.seed(1..5) of cluster_infomap(g, nb.trials = 10)$codelength"
+      undefined_on: [cut_node_multi, multi_loops_und, twomode_split]
+      undefined_when: [multi_edges]
+      undefined_reason: >-
+        With parallel links the codelength cluster_infomap states is that of no partition (finding F489): on
+        cut_node_multi 2.3090 bits, where the shortest of all 203 partitions has 2.5103 (2.5311 or 2.5178 with
+        its loops counted once or twice, 2.5441 with the repeated link counted once), and on twomode_split
+        2.9496, where the two parts of the network as modules have 2.5763. A bound that no partition
+        reaches would refuse every right answer, and one that is too long would pass a wrong one.
       # open side: a mean of codelengths is never negative
       other_side: {abs: 0, rel: 1}
       differs_when: [edge_case]
@@ -1840,6 +1858,11 @@ compare_vi:
       call: >-
         cdlib.evaluation.variation_of_information(blocks, stripes) times ln
         2 (cdlib takes logarithms to base 2, this entry natural ones)
+    graphtool:
+      call: "gt.variation_information(a, b) (graphtool_everyday_oracle.py)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        no nodes: the script does not ask
 
 compare_nmi:
   params: {fn: compare_partitions, method: nmi}
@@ -1856,6 +1879,12 @@ compare_nmi:
         value.
     cdlib:
       call: "cdlib.evaluation.normalized_mutual_information(blocks, stripes)"
+    graphtool:
+      call: "gt.mutual_information(a, b, norm = True) (graphtool_everyday_oracle.py)"
+      undefined_when: [null_graph, one_node]
+      undefined_reason: >-
+        graph-tool gives nan where both partitions have one group, as its documentation says (0 / 0);
+        without nodes it is not asked
 
 compare_split_join:
   params: {fn: compare_partitions, method: split_join}
@@ -1870,6 +1899,11 @@ compare_split_join:
       undefined_reason: >-
         Two partitions of no nodes: the measure is 0 / 0, undefined, where igraph gives a
         value.
+    graphtool:
+      call: "gt.split_join_distance(a, b) (graphtool_everyday_oracle.py)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        no nodes: the script does not ask
 
 compare_rand:
   non_numbers: [nan]
@@ -1886,6 +1920,16 @@ compare_rand:
         igraph raises an error for fewer than two nodes, where the measure is 0 / 0.
     cdlib:
       call: "cdlib.evaluation.rand_index(blocks, stripes)"
+    graphtool:
+      call: "gt.rand_index(a, b) (graphtool_everyday_oracle.py)"
+      expect: [{values: [1]}]
+      differs_when: [one_node]
+      reason: >-
+        graph-tool defines the index as one for fewer than two nodes (its documentation), where no pair is
+        and the entry has no value (0 / 0).
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        no nodes: the script does not ask
 
 compare_adjusted_rand:
   non_numbers: [nan]
@@ -1909,6 +1953,17 @@ compare_adjusted_rand:
         nodes, where Hubert and Arabie's formula is 0 / 0. cdlib (through scikit-learn) returns 1,
         its value for identical partitions; this catalogue gives 0 / 0 no value, and igraph writes NaN. Declared by
         the tags, so that every graph of that size is covered (single_node and the fuzz lane's).
+    graphtool:
+      call: "gt.rand_index(a, b, adjusted = True) (graphtool_everyday_oracle.py)"
+      expect: [{values: [1]}]
+      differs_when: [one_node, two_nodes, three_nodes]
+      reason: >-
+        On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0,
+        which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer
+        than two nodes and where the denominator vanishes.
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        no nodes: the script does not ask
 
 compare_ami:
   non_numbers: [nan]
@@ -1926,3 +1981,9 @@ compare_ami:
         On one, two and three nodes (and on no larger number) both fixed partitions are all single
         nodes, where the adjusted value is 0 / 0. cdlib (through scikit-learn) returns 1, its value for
         identical partitions; no second tool gives one, and compare_adjusted_rand has no value there either.
+    graphtool:
+      call: >-
+        gt.mutual_information(a, b, adjusted = True), arithmetic mean (graphtool_everyday_oracle.py)
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        no nodes: the script does not ask

@@ -44,7 +44,8 @@
 #   gb_isolates          isolated nodes in order
 #   gb_walks             walks of length 2, row-major
 #   gb_chain_count       number of chains of a chain decomposition
-#   gb_broadcast_time    broadcast time of a tree; NA if not a tree
+#   gb_broadcast_time    broadcast time of the breadth-first tree from node 0
+#                        (neighbours by number; the nodes it reaches)
 #   gb_moral_edges       edges of the moral graph (distinct pairs)
 #   gb_node_boundary     node boundary of {0, 1, 2}, sorted
 #   gb_dedensify         groups compressed by dedensify with threshold 2
@@ -249,6 +250,13 @@ gb_cycle_count:
       reason: >-
         A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel
         edges are none; every longer cycle is counted alike.
+    graphtool:
+      call: >-
+        number of the distinct node cycles among gt.all_circuits (as cyc_simple;
+        graphtool_everyday_oracle.py)
+      undefined_on: *bigcut
+      undefined_reason: >-
+        as for the definition: counted up to 12 nodes
 
 gb_mcb_weight:
   non_numbers: [NA]
@@ -422,19 +430,26 @@ gb_chain_count:
     networkx:
       call: "len(list(nx.chain_decomposition(nx.Graph(M)))): parallel edges merged (NetworkX's chain_decomposition rejects multigraphs), the distinct pairs the definition counts"
 
+# Asked of the network itself, only a path and a star of this corpus are trees with three nodes or more, and on both the time
+# is the number of edges.
 gb_broadcast_time:
-  non_numbers: [NA]
-  params: {fn: gb_broadcast_time}
+  params: {fn: gb_broadcast_time, tree: breadth_first}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "largest minimum broadcast time from any node, by dynamic programming over the rooted tree"
+      call: >-
+        T is the breadth-first tree from node 0 of the simple network without loops, neighbours visited by number (the nodes
+        that node 0 reaches); the largest over the nodes of T of the least broadcast time from there, by dynamic programming
+        over the rooted tree
       undefined_when: [null_graph]
       undefined_reason: >-
-        A network without nodes has no broadcast center.
+        A network without nodes has no node 0.
     networkx:
-      call: "nx.tree_broadcast_time(nx.Graph(M))"
+      call: "nx.tree_broadcast_time(T), T of the edges of nx.bfs_edges(nx.Graph(M), 0, sort_neighbors = sorted)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        A network without nodes has no node 0.
 
 gb_moral_edges:
   params: {fn: gb_moral_edges}

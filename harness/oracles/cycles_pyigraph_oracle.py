@@ -83,8 +83,7 @@ def compute(e, fx):
         found = g.simple_cycles(max=bound, output="vpath") if bound else every_cycle(g)
         return sorted({canonical(c, fx.directed) for c in found})
     if fn == "girth":
-        gi = g.girth()
-        return [-2.0 if gi == 0 or math.isinf(gi) else float(gi)]
+        return [float(g.girth() or math.inf)]        # 0 or inf where there is no cycle
     return None
 
 

@@ -13,6 +13,7 @@ automorphism_orbits_colored	nx_eppstein	3 undirected 0-1:2.945741 modes 010	leng
 automorphism_orbits_multi	cx_second_order_as_networkx	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 1.0 0.0	0 0.0 3.7416573867739413
 average_clustering_onnela	average_clustering_onnela_as_bctpy	4 undirected 0-1:2.0 1-3:0.0 0-3:-2.0 0-3:-2.0 1-2:2.0 0-2:-2.0 2-3:-1.0 0-3:-2.0	0 -0.5361785606383329 -0.8936309343972215	0 -0.5361785606383329 -0.8936309343972215
 betweenness_networkx_weighted	betweenness_weighted_as_bctpy	4 directed 1-0:1.0 2-1:0.0 3-1:3.0 3-2:3.0	1 2.0 1.0	1 2.0 1.0
+blockmodel_least_structural	tree_minimal_branching_as_networkx	3 directed 2-0:0.745133	0 1.0 0.745133	0 1.0 0.745133
 canonical_pairs	canonical_pairs_colored	3 undirected 0-1:2.945741 modes 010	1 1.0 0.0	1 1.0 0.0
 clustering_onnela	clustering_onnela_as_bctpy	4 undirected 0-1:2.0 1-3:0.0 0-3:-2.0 0-3:-2.0 1-2:2.0 0-2:-2.0 2-3:-1.0 0-3:-2.0	3 -0.3815714141844439 -1.1447142425533317	3 -0.3815714141844439 -1.1447142425533317
 color_independent_set	concor	3 undirected 0-1:2.945741 modes 010	2 0.0 3.0	2 0.0 2.0

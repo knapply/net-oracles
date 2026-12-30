@@ -1,0 +1,25 @@
+# The hosted updates this tree waits for (scripts/provenance.py): each says why, since when, and what it will
+# bring. waits: `values` (a run for every value that names none), `inputs` (new input records of `scripts`),
+# `sized-graphs` (sized packs that name their network), `r-packages` (the hashes of the R lock). The update
+# job removes what has arrived; an entry nothing waits for fails the check.
+
+[[update]]
+name = "two questions whose answer was a count"
+why = "The lexicographic topological order takes the largest free number first, where the answer was the numbers themselves on every network, and has a definition of its own. The broadcast time is asked of the breadth-first tree from node 0, so that it has a value on every network and not only on the path and the star, where it was the number of edges. The new values were computed beside this change with the pinned versions of the tools; the run writes them again under its own record."
+added = "2026-12-30"
+waits = ["inputs", "values"]
+scripts = ["traversal_b_definition_oracle.py", "traversal_b_networkx_oracle.py", "trees_definition_oracle.py", "trees_networkx_oracle.py", "trees_rustworkx_oracle.py"]
+
+[[update]]
+name = "no number for no cycle and for no class"
+why = "The girth of a network without a cycle is infinite where -2 was written, and a node that no class is singled out for has none (NA) where -1 was written. The new values were computed beside this change with the pinned versions of the tools; the seven of graph-tool that held -2 are gone, and the run writes them anew."
+added = "2026-12-30"
+waits = ["inputs", "values"]
+scripts = ["cycles_definition_oracle.py", "cycles_networkx_oracle.py", "cycles_pyigraph_oracle.py", "graphtool_more_oracle.py", "nx_order_definition_oracle.py", "nx_order_networkx_oracle.py", "readings_definition_oracle.py"]
+
+[[update]]
+name = "scripts that hash the two questions"
+why = "The parameters of the two questions, and that a girth can be an infinity, enter the hash of every script whose entries are found by the name of its tool or by its area. These compute none of the changed entries, or none whose value changed; the run writes their records anew, and their values stay."
+added = "2026-12-30"
+waits = ["inputs"]
+scripts = ["latent_definition_oracle.py", "models_fit_definition_oracle.py", "nx_shims_definition_oracle.py", "relations_pyigraph_oracle.py", "rem_definition_oracle.py", "rustworkx_oracle.py", "sbm_definition_oracle.py", "traversal_b_pyigraph_oracle.py", "trees_random_definition_oracle.py"]

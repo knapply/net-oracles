@@ -59,6 +59,7 @@ on:
       - "runner/objects.py"
       - "runner/optima.py"
       - "runner/tool_rules.py"
+      - "runner/cancels.py"
       - "runner/scaled.py"
       - "runner/rounding.py"
       - "runner/tree_law.py"

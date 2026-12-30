@@ -552,7 +552,7 @@ fuzz/causes.py	zero_ties_in_effective_size()	e60f7755049d
 fuzz/causes.py	zero_ties_not_communicating()	75758e3c4449
 fuzz/compare.py	BETWEEN_COMPONENTS	cf47f92c4e1c
 fuzz/compare.py	BOUNDS	e6cc1a2fe5b3
-fuzz/compare.py	CONDITIONED	7b2174eab67a
+fuzz/compare.py	CONDITIONED	1d01f78a3e64
 fuzz/compare.py	PATH_SUMS	0ee4e9d26744
 fuzz/compare.py	SIDED	89ac1d27db5f
 fuzz/compare.py	U	a6c9b4afd2c1
@@ -592,7 +592,7 @@ fuzz/compare.py	class _Known	6dc72b97770d
 fuzz/compare.py	close()	4c9c71e436eb
 fuzz/compare.py	compare()	c1b7a48e0cbd
 fuzz/compare.py	components_and_scale()	d00ae5d8c73c
-fuzz/compare.py	conditioned_bound()	faf3ffb351ed
+fuzz/compare.py	conditioned_bound()	3f24dbd0b0b8
 fuzz/compare.py	conditioned_of()	c60e738b9a0d
 fuzz/compare.py	difference()	7504374fa60a
 fuzz/compare.py	documented()	504b0a28180f
@@ -990,7 +990,7 @@ harness/check_manifest.py	APPLIES	14588cd59104
 harness/check_manifest.py	BETWEEN_COMPONENTS	8e6b4259d539
 harness/check_manifest.py	CANDIDATE_REQUIREMENT	38b1cef16dc2
 harness/check_manifest.py	CANDIDATE_TEXTS	6ea7972df449
-harness/check_manifest.py	CONDITIONED	053bbe0860d4
+harness/check_manifest.py	CONDITIONED	e268d11e2162
 harness/check_manifest.py	DOC_PATH	50cb5f5b8df4
 harness/check_manifest.py	ENTRY_KEYS	263314fccd46
 harness/check_manifest.py	FITTED	ada1700ff83d
@@ -1015,7 +1015,7 @@ harness/check_manifest.py	bound_problem()	bc5e7e179fc4
 harness/check_manifest.py	candidate_mentions()	de316f20e5fd
 harness/check_manifest.py	candidate_problems()	07fa1e934feb
 harness/check_manifest.py	catalog_problems()	1c72b6aa89d7
-harness/check_manifest.py	check()	5b1ddf0d4d08
+harness/check_manifest.py	check()	6e2b6e8427fa
 harness/check_manifest.py	check_sizes()	48a1c63292cd
 harness/check_manifest.py	duplicate_keys()	793cfb860f3e
 harness/check_manifest.py	fixture_tags()	a7e09c4a54e4
@@ -1093,7 +1093,7 @@ harness/oracles/centrality_extra_networkx_oracle.py	the file	435dafcdff1c
 harness/oracles/codelength_exact.py	the file	d43aeeaa028f
 harness/oracles/combinatorial_definition_oracle.py	the file	88b5a8d45eb7
 harness/oracles/combinatorial_networkx_oracle.py	the file	3ba289d841de
-harness/oracles/communities_definition_oracle.py	the file	753b8df53616
+harness/oracles/communities_definition_oracle.py	the file	6190f08ffa5e
 harness/oracles/communities_leidenalg_oracle.py	the file	2ac0b23df047
 harness/oracles/communities_networkit_oracle.py	the file	413574e0c714
 harness/oracles/communities_networkx_oracle.py	the file	dff6facdd1b4
@@ -1117,9 +1117,9 @@ harness/oracles/cut_measures_definition_oracle.py	the file	06506ff937c7
 harness/oracles/cut_measures_networkx_oracle.py	the file	bd7b5ea9957c
 harness/oracles/cycle_ratio_definition_oracle.py	the file	16af6c0549c5
 harness/oracles/cycle_ratio_networkx_oracle.py	the file	cf2a23f4e327
-harness/oracles/cycles_definition_oracle.py	the file	671a9da03408
-harness/oracles/cycles_networkx_oracle.py	the file	6ae76b240ca1
-harness/oracles/cycles_pyigraph_oracle.py	the file	26fb5b1f8257
+harness/oracles/cycles_definition_oracle.py	the file	85f414d8d575
+harness/oracles/cycles_networkx_oracle.py	the file	9dba853fbe82
+harness/oracles/cycles_pyigraph_oracle.py	the file	d1192cdb4a0b
 harness/oracles/descriptive_definition_oracle.py	the file	6e0ca15f37a3
 harness/oracles/descriptive_more_definition_oracle.py	the file	e263ecc1a039
 harness/oracles/descriptive_more_networkx_oracle.py	the file	4eace8b26633
@@ -1147,10 +1147,11 @@ harness/oracles/graph_theory_networkx_oracle.py	the file	9e7ac7243d1c
 harness/oracles/graph_theory_powerlaw_oracle.py	the file	800c6f93e409
 harness/oracles/graph_theory_pyigraph_oracle.py	the file	5f83b4634656
 harness/oracles/graphblas_oracle.py	the file	3f6856bf65e0
-harness/oracles/graphtool_centrality_oracle.py	the file	9edcbe9b3a24
-harness/oracles/graphtool_core_oracle.py	the file	85d176d5a420
+harness/oracles/graphtool_centrality_oracle.py	the file	9c843d6e1460
+harness/oracles/graphtool_core_oracle.py	the file	b7a3e42e5e96
+harness/oracles/graphtool_everyday_oracle.py	the file	37ab66eed617
 harness/oracles/graphtool_matrices_oracle.py	the file	24ccc4104eab
-harness/oracles/graphtool_more_oracle.py	the file	650edaf1f0c0
+harness/oracles/graphtool_more_oracle.py	the file	4b6e6ac9e264
 harness/oracles/graphtool_oracle.py	the file	41e4a2b09acc
 harness/oracles/graphtool_search_oracle.py	the file	bbe2287f3c16
 harness/oracles/graspologic_oracle.py	the file	cae549103670
@@ -1158,7 +1159,7 @@ harness/oracles/groups_definition_oracle.py	the file	dbffaa3ae23e
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
-harness/oracles/inference_definition_oracle.py	the file	4172a98eb8bb
+harness/oracles/inference_definition_oracle.py	the file	4b4b3ae926e0
 harness/oracles/infomap_oracle.py	the file	5914c17ce410
 harness/oracles/io_formats_cases.py	the file	57113fa59828
 harness/oracles/io_formats_common.py	the file	e8f3386d4baf
@@ -1189,8 +1190,8 @@ harness/oracles/nauty_limit.py	the file	041323309195
 harness/oracles/nauty_oracle.py	the file	6ab9d9ca00ac
 harness/oracles/nauty_reduce.py	the file	82d95ed0270b
 harness/oracles/networkit_oracle.py	the file	f1f643bed995
-harness/oracles/nx_order_definition_oracle.py	the file	5384c7c5fd6d
-harness/oracles/nx_order_networkx_oracle.py	the file	c0a617a91921
+harness/oracles/nx_order_definition_oracle.py	the file	d40802535716
+harness/oracles/nx_order_networkx_oracle.py	the file	6116f532bcb8
 harness/oracles/nx_power_definition_oracle.py	the file	3bec10362e8c
 harness/oracles/nx_power_networkx_oracle.py	the file	47799302ffdc
 harness/oracles/nx_shims_cdindex_oracle.py	the file	d246a8b87a09
@@ -1199,7 +1200,7 @@ harness/oracles/nx_shims_networkx_oracle.py	the file	b5bcaf779732
 harness/oracles/orderings_definition_oracle.py	the file	ed40d7559731
 harness/oracles/orderings_networkx_oracle.py	the file	c532e5f7c1e4
 harness/oracles/partitions_exact.py	the file	d4a156f2e1c7
-harness/oracles/paths_definition_oracle.py	the file	ab33deb9961a
+harness/oracles/paths_definition_oracle.py	the file	dff998d7ba5e
 harness/oracles/paths_networkx_oracle.py	the file	ceb88b5abfab
 harness/oracles/paths_pyigraph_oracle.py	the file	562afafc17df
 harness/oracles/planarity_boost_oracle.py	the file	9c448474ae5a
@@ -1223,7 +1224,7 @@ harness/oracles/r_egor.R	the file	98ad0ee1ae05
 harness/oracles/r_epidemics.R	the file	00bac38743cd
 harness/oracles/r_ergm.R	the file	5cef4e3102fc
 harness/oracles/r_groups.R	the file	5792fa155ff7
-harness/oracles/r_inference.R	the file	d23076993c3b
+harness/oracles/r_inference.R	the file	40a21f5f9e64
 harness/oracles/r_influencer.R	the file	efde7f37ae12
 harness/oracles/r_latentnet.R	the file	250b3b75089e
 harness/oracles/r_lib/declared.R	the file	6676c058957a
@@ -1272,7 +1273,7 @@ harness/oracles/spectral_networkx_oracle.py	the file	e8d9b9d3bc16
 harness/oracles/steiner_definition_oracle.py	the file	8b4850cc64e3
 harness/oracles/steiner_exact.py	the file	439da826409a
 harness/oracles/steiner_networkx_oracle.py	the file	be610fd03039
-harness/oracles/structure_nx_definition_oracle.py	the file	2ce8f2406e72
+harness/oracles/structure_nx_definition_oracle.py	the file	028962d502e7
 harness/oracles/structure_nx_networkx_oracle.py	the file	970aac660238
 harness/oracles/subgroups_definition_oracle.py	the file	e29ba60237a6
 harness/oracles/subgroups_networkx_oracle.py	the file	99f01ce5be06
@@ -1291,16 +1292,16 @@ harness/oracles/temporal_reticula_oracle.py	the file	f8e575844193
 harness/oracles/tool_common.py	the file	9325c7ae4e27
 harness/oracles/topography_definition_oracle.py	the file	9a3a90fcdef7
 harness/oracles/topography_networkx_oracle.py	the file	a0fe19f3be85
-harness/oracles/traversal_b_definition_oracle.py	the file	2cdf79e21a4a
-harness/oracles/traversal_b_networkx_oracle.py	the file	5d61f7c1b63d
+harness/oracles/traversal_b_definition_oracle.py	the file	9ddde1fdd26f
+harness/oracles/traversal_b_networkx_oracle.py	the file	f77466738961
 harness/oracles/traversal_b_pyigraph_oracle.py	the file	f951d87637e6
 harness/oracles/traversal_definition_oracle.py	the file	994c755d3940
 harness/oracles/traversal_networkx_oracle.py	the file	3e58aa3675c0
-harness/oracles/trees_definition_oracle.py	the file	0c756827e85f
-harness/oracles/trees_networkx_oracle.py	the file	5bdcc8756964
+harness/oracles/trees_definition_oracle.py	the file	0ba8a86c2adc
+harness/oracles/trees_networkx_oracle.py	the file	8e2923ed723b
 harness/oracles/trees_random_definition_oracle.py	the file	96bc55c72eb6
 harness/oracles/trees_random_networkx_oracle.py	the file	7760ecc347de
-harness/oracles/trees_rustworkx_oracle.py	the file	5a38939ff3bf
+harness/oracles/trees_rustworkx_oracle.py	the file	af069d23f589
 harness/oracles/twomode_definition_oracle.py	the file	7527ee063791
 harness/oracles/twomode_networkx_oracle.py	the file	58ad8e4fa3b2
 harness/oracles/walks_networkx_oracle.py	the file	2977ef652a34
@@ -1572,6 +1573,12 @@ runner/at_least.py	sums_of_orders()	c393508ff210
 runner/at_least.py	tied_groups()	a781ff507efb
 runner/at_least.py	triples_with_parallels()	9d3821c1c6cc
 runner/at_least.py	uphill()	a19f72c8cfb6
+runner/cancels.py	KINDS	2e186661a987
+runner/cancels.py	_change_sums()	cb0019a762c0
+runner/cancels.py	_vitality()	b8fbba5d9f82
+runner/cancels.py	bound()	52227c193312
+runner/cancels.py	gamma()	6604fd03ab13
+runner/cancels.py	room()	e2fae8efa424
 runner/candidate.py	(OWN_SHARE, DECLINED_SHARE)	6e8d7169a258
 runner/candidate.py	ANCHORED	d029112c594e
 runner/candidate.py	BUDGET_FILE	a31e71c3e34d
@@ -1662,7 +1669,7 @@ runner/declared.py	constants()	23b24860fc6a
 runner/declared.py	difference_tags()	9de19ae69d9c
 runner/declared.py	forms_on()	4f778054cd89
 runner/declared.py	groups_of()	715ce9aede76
-runner/declared.py	has_property()	938924080738
+runner/declared.py	has_property()	245f254b8514
 runner/declared.py	holding()	51469f3ec3d7
 runner/declared.py	holds()	b1fb47fc987c
 runner/declared.py	holds_alone()	c557cfef8221
@@ -1673,7 +1680,7 @@ runner/declared.py	networks()	06523a237b6f
 runner/declared.py	on_network()	0d66e8e06dbe
 runner/declared.py	one_sided()	b26113344dc6
 runner/declared.py	placed()	ddf999d93286
-runner/declared.py	problems()	13d989b2828c
+runner/declared.py	problems()	a3d6366de284
 runner/declared.py	property_of()	3fdf947cc783
 runner/declared.py	ranged()	f537d2141df1
 runner/declared.py	reads_network()	806f0071dc95
@@ -1781,16 +1788,35 @@ runner/exact_roots.py	charpoly()	745bc336f815
 runner/exact_roots.py	common()	c104f2c0e3f9
 runner/exact_roots.py	integers()	890765e7cbb6
 runner/exact_roots.py	too_large()	d5c15f757c36
+runner/fresh.py	AUTOMORPHISMS	629110045822
+runner/fresh.py	COULD_BE	c8987d0843f9
 runner/fresh.py	HARNESS	11067f750024
 runner/fresh.py	KINDS	e7bbff88f28c
+runner/fresh.py	MARKS	9f8bbec07cd0
 runner/fresh.py	NODES	ad200614affc
 runner/fresh.py	ORACLES	43b5da0553cf
+runner/fresh.py	PAIRS	1838586c1cad
+runner/fresh.py	PARTING	197ead84f536
 runner/fresh.py	_common()	66ccf2199f60
+runner/fresh.py	_moved()	941d99948b0b
+runner/fresh.py	_numbered()	f2caadf51ac0
 runner/fresh.py	_reached()	56a9810d1bb9
+runner/fresh.py	_ring()	c1ef1b7a14fa
+runner/fresh.py	_twice()	368257affad7
+runner/fresh.py	cycles()	4b1df5e45f23
 runner/fresh.py	definitions()	c980cf30f5ea
 runner/fresh.py	draw()	e79cc7353ed6
+runner/fresh.py	few_cycles()	0f9dbca2aa5f
+runner/fresh.py	looped()	df33d0c09ad4
+runner/fresh.py	matched()	1bd5afa187a7
+runner/fresh.py	moved_squares()	8ce3d68267d1
+runner/fresh.py	moved_triangles()	8991101285b0
 runner/fresh.py	network()	70b1ee0b9baa
+runner/fresh.py	parting()	fa8f2d495880
+runner/fresh.py	ring()	976e518b61a7
 runner/fresh.py	script()	71fefa018234
+runner/fresh.py	settled()	d47bf25f3a3e
+runner/fresh.py	tour()	0803164a80ba
 runner/garbage.py	COLOURINGS	b3e203040eda
 runner/garbage.py	Candidate.__init__()	0174b121d1cb
 runner/garbage.py	Candidate.expect_path()	78f378d03ad7
@@ -1953,15 +1979,16 @@ runner/judge.py	_held()	69e61f2d52f8
 runner/judge.py	_judge_one()	6108e687799f
 runner/judge.py	_per_call()	732636e6ecde
 runner/judge.py	_preview()	e52abf20d204
-runner/judge.py	_same()	cca52f917d60
+runner/judge.py	_same()	9e456f9f2730
 runner/judge.py	_sort_key()	bfdb2bd060ae
 runner/judge.py	_tol()	261c7afc11b2
 runner/judge.py	_values()	8253ee411c65
+runner/judge.py	at()	8537839c2e53
 runner/judge.py	bootstrap_ratio()	927d7ce740fc
 runner/judge.py	cannot_tell()	4cb8697892c5
 runner/judge.py	class Row	ae068025a41e
 runner/judge.py	class Verdict	ae068025a41e
-runner/judge.py	compare()	0bbf3f3512df
+runner/judge.py	compare()	f0e858f25f6c
 runner/judge.py	flat_against_varied()	beedd658a355
 runner/judge.py	judge()	928cbe11bec5
 runner/judge.py	judge_bench()	cb578ea2d20c
@@ -2152,10 +2179,10 @@ runner/lineage.py	OURS	10cc7703d6e1
 runner/lineage.py	TOOLS	4332af6f3995
 runner/lineage.py	computed_here()	54cc93dcf1cd
 runner/lineage.py	covers()	7e938573406c
-runner/lineage.py	lineage_of()	eab77312360a
-runner/lineage.py	load()	1d0d75d40918
+runner/lineage.py	lineage_of()	1b91c74866d5
+runner/lineage.py	load()	b042a678d986
 runner/lineage.py	load_delivers()	164799f217d1
-runner/lineage.py	loop_reading()	c116216d8b46
+runner/lineage.py	reading_there()	8172108a7cff
 runner/not_unique.py	BESIDE	bd6108eea3b5
 runner/not_unique.py	KINDS	cd0d9e676875
 runner/not_unique.py	PAIR	d29a887f1c8f
@@ -2173,7 +2200,7 @@ runner/objects.py	ALWAYS_AN_ANSWER	1a8aea5c1b30
 runner/objects.py	Graph.__init__()	c2f6c6a3c1ab
 runner/objects.py	Graph.from_csv()	1c270cdf2483
 runner/objects.py	Graph.simple_adj()	9e39cf2b3413
-runner/objects.py	NONE_IS_AN_ANSWER	c5d35199e25d
+runner/objects.py	NONE_IS_AN_ANSWER	ef8155688bd8
 runner/objects.py	READS_NO_NETWORK	ef0d1b5e7698
 runner/objects.py	TOLD	fac050d01956
 runner/objects.py	TOOL_RULES	4fc8b660d725
@@ -2255,7 +2282,7 @@ runner/objects.py	_matchings_told()	742934a1cc7a
 runner/objects.py	_max_weight_clique()	4ea992a66a15
 runner/objects.py	_maximal_cliques()	e908ba53286b
 runner/objects.py	_maximal_matching()	ab464d81def1
-runner/objects.py	_maximum_flow()	c069f558d715
+runner/objects.py	_maximum_flow()	30fee8863644
 runner/objects.py	_merge_optimum()	c6870df2a3d9
 runner/objects.py	_minimal_fill()	675ec81b6210
 runner/objects.py	_minimal_filling()	9f2c09f26a91
@@ -2288,7 +2315,7 @@ runner/objects.py	_seeded_labels_valid()	c25ce575dbdd
 runner/objects.py	_simple_arcs()	d2c961658642
 runner/objects.py	_simple_weights()	62c189f8d93e
 runner/objects.py	_spanner()	60aa39b2d65a
-runner/objects.py	_spanning_trees()	44415e824a45
+runner/objects.py	_spanning_trees()	08c92e8ceaa7
 runner/objects.py	_st_colouring()	3c9168237a1b
 runner/objects.py	_stated_tours()	26d4dc37e651
 runner/objects.py	_steiner()	7236251b441e
@@ -2329,7 +2356,7 @@ runner/objects.py	connected()	5c49011071b0
 runner/objects.py	cycle_ratio_pattern()	4e31b9cb7673
 runner/objects.py	degeneracy()	7aad04237360
 runner/objects.py	degree_readings()	0cab8ef97292
-runner/objects.py	divisions()	4b193e059362
+runner/objects.py	divisions()	fe7fcd3e585c
 runner/objects.py	edge_betweenness()	fe6aa3e900b1
 runner/objects.py	evaluate()	f574763e5ca7
 runner/objects.py	fewest_arcs()	4d63c2095288
@@ -2583,7 +2610,7 @@ runner/program.py	heaviest_once()	16d2db322d81
 runner/program.py	solve()	40cc0713f536
 runner/program.py	the lines outside every function	1265089df5fb
 runner/proven.py	AGAIN	eebb7eeb1834
-runner/proven.py	PROVEN	8fb3864d9a77
+runner/proven.py	PROVEN	f93b616965af
 runner/proven.py	bonacich()	b3c37c0863a5
 runner/proven.py	communicability_betweenness()	205e04f770e7
 runner/proven.py	greedy_on_more()	ff1d324f304f
@@ -2593,6 +2620,7 @@ runner/proven.py	leading_vector()	f0e164581acc
 runner/proven.py	likelihood()	f2983e20da80
 runner/proven.py	one_leading_line()	656dd475fa67
 runner/proven.py	personal_rank_weighted()	3e03f10d6a65
+runner/proven.py	without()	9acfab16e62d
 runner/randomized.py	(MATCH, FAIL, DOC)	488a2d2a5113
 runner/randomized.py	AGAIN	f2f17fcd92c4
 runner/randomized.py	ALL	413f4ca19165
@@ -2912,6 +2940,14 @@ runner/schema.py	values_digest()	4cfe5a69fa8d
 runner/schema.py	values_from_text()	ed911d9febac
 runner/schema.py	values_pieces()	3e449cf19290
 runner/schema.py	values_text()	fee0f198b882
+runner/several.py	_cut_tree()	40965987f759
+runner/several.py	_prominent_three()	02c4009a1498
+runner/several.py	_st_edge_cut()	61db7dde128b
+runner/several.py	judged()	679a2e255c4e
+runner/several.py	least_cuts()	a8683c20b9d1
+runner/several.py	max_flow()	ac8d9cdd3156
+runner/several.py	narrowest()	160673f7cd51
+runner/several.py	triples_betweenness()	b6ec767ec651
 runner/sized.py	FIXTURES	6d07d0d866ce
 runner/sized.py	GENERATED	7d29b013adf8
 runner/sized.py	GOLDEN	555bd739cde2
@@ -3041,6 +3077,12 @@ runner/store.py	class Store	f865256c77f3
 runner/store.py	class StoreLocked	6a74f1f7036b
 runner/store.py	read_blob_file()	c8fba9434a55
 runner/store.py	read_record_file()	eb53a7fc6e4b
+runner/told.py	WORDS	a55affe64c13
+runner/told.py	_names_in()	0d3aa5f5daa0
+runner/told.py	given()	8dece43d69ef
+runner/told.py	naming()	296092094eec
+runner/told.py	problems()	13ab38e391ee
+runner/told.py	tables()	99be67ba0f3b
 runner/tool_rules.py	AGAIN	7e0e2650a01e
 runner/tool_rules.py	Rounded.__new__()	07b655214c7a
 runner/tool_rules.py	_ends()	515c3a488e64
@@ -3082,7 +3124,7 @@ runner/verify.py	AS_DECLARED	74c989d1819d
 runner/verify.py	BOUNDED	7c086a4a675f
 runner/verify.py	BY_DIRECTION	6c6c3a8a016a
 runner/verify.py	BY_SUMMARY	55e23cc3c6a5
-runner/verify.py	Built.__init__()	07f24d578dc1
+runner/verify.py	Built.__init__()	15ec196fb4f6
 runner/verify.py	Built.leave_out()	9d6e2735f2d7
 runner/verify.py	CANARIES	aec23257e087
 runner/verify.py	CANNOT_FAIL	0ced38620ae9
@@ -3104,6 +3146,7 @@ runner/verify.py	IN_WORDS	7b49c241d6cc
 runner/verify.py	MATCH_CONSTANT	b06534812892
 runner/verify.py	MORE_DRAWS	9599fb7c5eea
 runner/verify.py	MUTATIONS	fe9352000180
+runner/verify.py	NOT_ASKED	95691a24718b
 runner/verify.py	NOT_COMPUTED	9bef7c8c1150
 runner/verify.py	NOT_DEFINED_FOR	21137eaba7a8
 runner/verify.py	NOT_JUDGED_ORDER	783ae92e800d
@@ -3170,19 +3213,19 @@ runner/verify.py	_row_items()	60e6932f49aa
 runner/verify.py	_sha()	cdfd5bc17c95
 runner/verify.py	_table()	65458e1cc5a0
 runner/verify.py	_tol()	6c8471235332
-runner/verify.py	_tol_pick()	88bc19cbe694
+runner/verify.py	_tol_pick()	fef1cf53d669
 runner/verify.py	_vectors()	ef095659b033
 runner/verify.py	_weights()	4b1171b81782
 runner/verify.py	_weights_of()	5ad2fde2fd98
 runner/verify.py	_whole_number()	f22ed27a3833
 runner/verify.py	_write_jsonl()	8650189f530f
 runner/verify.py	applies()	a432b01abb51
-runner/verify.py	asks_again()	cb24c309c476
+runner/verify.py	asks_again()	d98ca8210710
 runner/verify.py	beside()	b7867d93da11
 runner/verify.py	better()	24746d1c2df7
 runner/verify.py	bound_class()	50fe15553154
 runner/verify.py	broke_text()	ebe9bac7c239
-runner/verify.py	build()	896bb9226100
+runner/verify.py	build()	f33cadb69dec
 runner/verify.py	build_sized()	11450d1b04ac
 runner/verify.py	by_one_source()	f6725c7b2e53
 runner/verify.py	by_summary()	be54ab3a417e
@@ -3213,7 +3256,7 @@ runner/verify.py	exit_code()	b175eac7c329
 runner/verify.py	failures()	22a1f072b911
 runner/verify.py	fault_value()	2e11fb3cc012
 runner/verify.py	first_look()	385ed49f1d79
-runner/verify.py	fresh_asked()	853a43ef7aeb
+runner/verify.py	fresh_asked()	f8dd9090cd9f
 runner/verify.py	fresh_text()	8546e4ab5ab3
 runner/verify.py	graph_of()	3a50a13194e6
 runner/verify.py	held_forms()	d2ed65d5cdf5
@@ -3224,6 +3267,7 @@ runner/verify.py	is_vacuous()	2f217c6b9b05
 runner/verify.py	judge_all()	f5bb5939b5b8
 runner/verify.py	kept_pins()	4cae5c3a53c0
 runner/verify.py	known_values()	05b325810028
+runner/verify.py	left_by_cancelling()	e61b6d4df3d5
 runner/verify.py	listed_reading()	51d5a094674e
 runner/verify.py	load_bounds_proven()	2453c6ef21db
 runner/verify.py	load_declared()	3f2623e7925d
@@ -3237,7 +3281,7 @@ runner/verify.py	load_relabel()	cf28abb6bc32
 runner/verify.py	load_sampling()	aabf57d4f5f5
 runner/verify.py	load_spread()	07e2245666f0
 runner/verify.py	load_totals()	b18a03eb2a88
-runner/verify.py	main()	d12461e3e9b5
+runner/verify.py	main()	07c0ce6c9b6f
 runner/verify.py	make_plan()	5cfcb94dfa5f
 runner/verify.py	mapped_share()	88dac054659d
 runner/verify.py	memory_limit_mb()	1ddaed779776
@@ -3247,7 +3291,7 @@ runner/verify.py	named_output()	aa85e8703983
 runner/verify.py	needs_pin()	ed82271a26f2
 runner/verify.py	no_information()	933878da7900
 runner/verify.py	not_a_pass()	ff4a574bcb04
-runner/verify.py	not_established()	c57751272f8f
+runner/verify.py	not_established()	86fade9f2410
 runner/verify.py	object_checks()	027b4ab24994
 runner/verify.py	object_on()	a6e2aeb16c84
 runner/verify.py	open_sized()	b7334e6278e7
@@ -3259,6 +3303,7 @@ runner/verify.py	own_note()	876da2eb67a9
 runner/verify.py	own_reading_problems()	f6836fb58cc2
 runner/verify.py	parse_shape()	42a5983e6e79
 runner/verify.py	partial_outcome()	1b956162f4a9
+runner/verify.py	parting_asked()	a9d80a1a49b4
 runner/verify.py	pin_digest()	78db8da7ebd4
 runner/verify.py	pin_is_long()	0fd9f83ca7c2
 runner/verify.py	plan_ids()	3499fe43c32d
@@ -3278,10 +3323,10 @@ runner/verify.py	row_group()	2333a69d7f2f
 runner/verify.py	row_raw()	43a07a5c0de1
 runner/verify.py	rows_text()	91b239895832
 runner/verify.py	run_canaries()	3ee7012c42c6
-runner/verify.py	run_fresh()	93d7439f1c26
+runner/verify.py	run_fresh()	f5a2fba2205c
 runner/verify.py	run_memory_limit_mb()	34259d0012a7
 runner/verify.py	run_relabel()	65388d831655
-runner/verify.py	run_verify()	46c839536f37
+runner/verify.py	run_verify()	ffec0359ff27
 runner/verify.py	same_as_pin()	2c5b3d24d7e7
 runner/verify.py	sampling_of()	012ffd9ade79
 runner/verify.py	settle()	248be6dffb59
@@ -3291,6 +3336,7 @@ runner/verify.py	shape_problems()	0181642918f5
 runner/verify.py	shape_text()	e7492bbdd4a6
 runner/verify.py	share_text()	eaafdd1316df
 runner/verify.py	side_tolerance()	68d6ddd7fed8
+runner/verify.py	silent()	fcc21d372712
 runner/verify.py	sized_outcome()	cb50955c1acc
 runner/verify.py	sized_output()	21f6b70cd30e
 runner/verify.py	sized_record()	a3a7eb6ac724
@@ -3517,9 +3563,10 @@ scripts/corroboration.py	VALUED	b7e03f4a5057
 scripts/corroboration.py	WAITS	d2603b31ecb2
 scripts/corroboration.py	_FUNCS	08745e4cd574
 scripts/corroboration.py	_num()	d8686597751a
+scripts/corroboration.py	arcs_review()	6756c3f08435
 scripts/corroboration.py	area_of()	276f2a4e234e
 scripts/corroboration.py	basis_of()	7d0fc36d2e25
-scripts/corroboration.py	build()	307196b5162a
+scripts/corroboration.py	build()	3053d0338106
 scripts/corroboration.py	case_lines()	97a8cb075a78
 scripts/corroboration.py	case_vector()	38e470e74502
 scripts/corroboration.py	class Tree	6dc72b97770d
@@ -3538,7 +3585,7 @@ scripts/corroboration.py	lanes_md()	c181f7631142
 scripts/corroboration.py	limit_plants()	10b0c6107a71
 scripts/corroboration.py	limit_state()	72f9d58cb5aa
 scripts/corroboration.py	load_families()	9a3459b1591d
-scripts/corroboration.py	load_lineage()	4c18c6117f30
+scripts/corroboration.py	load_lineage()	7aa72076f428
 scripts/corroboration.py	load_markers()	a044fbea6919
 scripts/corroboration.py	load_pin()	38ff1181541e
 scripts/corroboration.py	load_raise()	afb691f3c6fc
@@ -3573,11 +3620,12 @@ scripts/corroboration.py	side_part()	aded63fbdd1a
 scripts/corroboration.py	side_size()	008744ecc66e
 scripts/corroboration.py	steps_reasons()	59562da2e07e
 scripts/corroboration.py	tags_of()	43cfc9ebf3a4
-scripts/corroboration.py	takes_work()	39fc9e90faf1
+scripts/corroboration.py	takes_work()	2ea4df765a8f
 scripts/corroboration.py	the lines outside every function	5cd4069d3273
 scripts/corroboration.py	told()	13a912ea80b2
 scripts/corroboration.py	told_apart()	9247e829f5f3
 scripts/corroboration.py	unsettled_review()	9907307bf904
+scripts/corroboration.py	with_arcs()	91d621e85b67
 scripts/corroboration.py	with_helpers()	8569fee45321
 scripts/declared.py	BOTH	10bbe66b4b9a
 scripts/declared.py	CASES	d8fe44ad1694
@@ -3764,7 +3812,7 @@ scripts/golden_audit.py	load_constant()	914487b6bb44
 scripts/golden_audit.py	load_inband()	47b5504479db
 scripts/golden_audit.py	load_missing()	9d4aa3cba235
 scripts/golden_audit.py	load_ranges()	65edcddb8990
-scripts/golden_audit.py	main()	d5be2d8a8219
+scripts/golden_audit.py	main()	c2782a229500
 scripts/golden_audit.py	marker_refused()	9a01358a2b58
 scripts/golden_audit.py	missing()	b4cc4569c0f9
 scripts/golden_audit.py	nonnumber_problems()	2ca0bea36eec
@@ -4046,10 +4094,11 @@ scripts/refpack.py	RUNNER_FROM	f98b0eb8657f
 scripts/refpack.py	RUNNER_PATHS	c3cd14608187
 scripts/refpack.py	SIZED_TIERS	8adda77a8d5a
 scripts/refpack.py	SOURCES	d8503fae0153
+scripts/refpack.py	TEXTS	737ca10a9c53
 scripts/refpack.py	_GEN	4ce27a028d6b
 scripts/refpack.py	_LIC	c782c8ec8fbb
 scripts/refpack.py	applies()	e19a6efc2c46
-scripts/refpack.py	build()	99624638f945
+scripts/refpack.py	build()	708b1623e614
 scripts/refpack.py	check_listing()	c8fd1d1c1f0f
 scripts/refpack.py	edge_weights()	469d46264640
 scripts/refpack.py	expect_toml()	077a87853113
@@ -4065,6 +4114,7 @@ scripts/refpack.py	is_complete()	0da2dcc8d197
 scripts/refpack.py	main()	9daffce4c5e0
 scripts/refpack.py	manifest()	bb3c1bd3f9a6
 scripts/refpack.py	over_limit()	e8eb2b025347
+scripts/refpack.py	pack_dirs()	00270454ab06
 scripts/refpack.py	read_tar_zst()	616deaed688a
 scripts/refpack.py	real_pack_problem()	bdc3614e37d2
 scripts/refpack.py	rows()	15f19497b415
@@ -4081,7 +4131,7 @@ scripts/refpack.py	tree_digest()	bb3ac36ad1ee
 scripts/refpack.py	tree_files()	cc280c8e7ae6
 scripts/refpack.py	unreferenced()	14e3932d69dc
 scripts/refpack.py	unreferenced_problem()	0a1dc0d280ac
-scripts/refpack.py	verify()	0b2b8381a857
+scripts/refpack.py	verify()	95707f5f0a68
 scripts/refpack.py	verify_runner()	dd03f7fe9e18
 scripts/refpack.py	version_key()	139bc5dd701e
 scripts/refpack.py	write_tar_zst()	fd41a305e0a3
@@ -4096,8 +4146,8 @@ scripts/renaming.py	kind_of()	a0ca4e4ce62a
 scripts/renaming.py	kinds()	7baa44d661a3
 scripts/renaming.py	load()	ba242c2bbe84
 scripts/renaming.py	main()	51b080e11a69
-scripts/renaming.py	measure()	deb80b77c332
-scripts/renaming.py	rename_network()	53538863db33
+scripts/renaming.py	measure()	699e8c765b7d
+scripts/renaming.py	rename_network()	0641604f6742
 scripts/renaming.py	sys.path[:0]	e4cdc4f1fe22
 scripts/renaming.py	the lines outside every function	e3e8158c5b6c
 scripts/renaming.py	tolerance()	6ec5bf3ae1dc
@@ -4183,6 +4233,38 @@ scripts/silences.py	ring()	8c2c35e20957
 scripts/silences.py	sys.path[:0]	f1621c347b6d
 scripts/silences.py	the lines outside every function	f7a310018bf1
 scripts/silences.py	write()	77fdcf7a06d7
+scripts/simple_answers.py	(MIN_WORDS, MIN_NETWORKS, SEEDS)	9d002851d86a
+scripts/simple_answers.py	ANY	ea3211f69c76
+scripts/simple_answers.py	HEAD	41fcbf59359f
+scripts/simple_answers.py	LIST	4cf7bc8b2fe0
+scripts/simple_answers.py	NAN	d737de5b3583
+scripts/simple_answers.py	Net.__init__()	a330f234a195
+scripts/simple_answers.py	Net._counts()	ce4eb25ce25d
+scripts/simple_answers.py	Net._degrees()	07594b6deaf9
+scripts/simple_answers.py	Net._groups()	879ed649c3a8
+scripts/simple_answers.py	Net._matrix()	61aea5a3fbe1
+scripts/simple_answers.py	Net.alike()	0acd15c4c8b8
+scripts/simple_answers.py	Net.answer()	3c59d9ccc41d
+scripts/simple_answers.py	Net.classes()	64c45be7c3bc
+scripts/simple_answers.py	Net.pairs()	f969cbb2fef6
+scripts/simple_answers.py	Net.symmetries()	dc7af4e22a64
+scripts/simple_answers.py	Net.vectors()	f37540cde054
+scripts/simple_answers.py	OUTCOMES	ecd646fce847
+scripts/simple_answers.py	ROOT	aefdfe30bf6e
+scripts/simple_answers.py	WHERE	2688876f5f7d
+scripts/simple_answers.py	canon()	782562681b10
+scripts/simple_answers.py	class Net	f865256c77f3
+scripts/simple_answers.py	corpus()	14e0c3e585e3
+scripts/simple_answers.py	div()	c07f923e8520
+scripts/simple_answers.py	fits()	1f75991f5434
+scripts/simple_answers.py	found()	a665d6941d99
+scripts/simple_answers.py	listed()	4b2c52ad82b5
+scripts/simple_answers.py	main()	e09f39864e8a
+scripts/simple_answers.py	problems()	7a2aa1bb40e5
+scripts/simple_answers.py	scan()	008432569224
+scripts/simple_answers.py	sys.path[:0]	c60ef112ff5b
+scripts/simple_answers.py	the lines outside every function	e3e8158c5b6c
+scripts/simple_answers.py	unparted()	dfbb2132d2ae
 scripts/sized_agreement.py	(SMALL_TOO, NOWHERE)	c1e2e37cf181
 scripts/sized_agreement.py	(close, summaries_agree)	42063d4cb16d
 scripts/sized_agreement.py	Asset.__init__()	9bf93c4c45f0
@@ -4221,14 +4303,57 @@ scripts/sized_agreement.py	summary_keys()	93d5f22cb9e3
 scripts/sized_agreement.py	summary_within()	6ebb44bf4e7e
 scripts/sized_agreement.py	the lines outside every function	5cd4069d3273
 scripts/sized_agreement.py	within_bounds()	80da772ab1c8
+scripts/start_here.py	(NETWORK, ENTRY, NORMALIZED, MEASURE, DIFFERENT)	8bc45854fb6f
+scripts/start_here.py	COMMAND	cd0dc7aa299f
+scripts/start_here.py	GUIDE	1c6a524f4a10
+scripts/start_here.py	HEAD	0fd2924e2f30
+scripts/start_here.py	LAYOUT	87aec06e1891
+scripts/start_here.py	RECORD	0ee22924f3f8
+scripts/start_here.py	REPO	cbc38d3e6e21
+scripts/start_here.py	ROOT	8e499f2fcc95
+scripts/start_here.py	TREE	ac458f9aeb1c
+scripts/start_here.py	WORDS	15d43c87f533
+scripts/start_here.py	anchors()	471c179bc1f7
+scripts/start_here.py	arrow()	4236cc09bbd2
+scripts/start_here.py	box()	d2f7a5f8573f
+scripts/start_here.py	broken_links()	bb9d219752b3
+scripts/start_here.py	class Unheld	ca6dae1d1e36
+scripts/start_here.py	edges()	0079fce191be
+scripts/start_here.py	golden()	905b0a3b9a29
+scripts/start_here.py	hold()	bd35448793e5
+scripts/start_here.py	main()	561d9e2122b4
+scripts/start_here.py	near()	beff09a5d58d
+scripts/start_here.py	num()	1b58c52b71e1
+scripts/start_here.py	page()	cbc3c4cfb071
+scripts/start_here.py	parts_map()	930bf83d817d
+scripts/start_here.py	picture()	645bd58679d2
+scripts/start_here.py	printed_library()	3910408e18ae
+scripts/start_here.py	read()	f9d5543aedf5
+scripts/start_here.py	record()	335984015911
+scripts/start_here.py	run()	8fadddf64b9a
+scripts/start_here.py	sides()	b805ffd97a23
+scripts/start_here.py	stale()	9737a5b0d01b
+scripts/start_here.py	the lines outside every function	76ff516174b0
+scripts/start_here.py	words()	7a9c6b2b2967
+scripts/tool_order.py	NETWORKS	57684fbd6a4f
+scripts/tool_order.py	ROOT	105d73ed2ade
+scripts/tool_order.py	TOOLS	375c1f3fd498
+scripts/tool_order.py	listed()	efaf0bbf319f
+scripts/tool_order.py	made_of_it()	04412efaa35a
+scripts/tool_order.py	main()	ccd642e83983
+scripts/tool_order.py	moved()	07ece100c725
+scripts/tool_order.py	sys.path[:0]	e4cdc4f1fe22
+scripts/tool_order.py	the lines outside every function	e3e8158c5b6c
 scripts/trivial_references.py	HARNESS	1a2c50fa513c
 scripts/trivial_references.py	LIST	50064536f097
+scripts/trivial_references.py	NUMBER	2fa521fb09c0
 scripts/trivial_references.py	OUTCOMES	042717be64d2
 scripts/trivial_references.py	OWN_INPUT	897d91f3d718
 scripts/trivial_references.py	ROOT	105d73ed2ade
-scripts/trivial_references.py	RULES	6e24b82ca3e8
+scripts/trivial_references.py	RULES	99e856926aff
 scripts/trivial_references.py	canon()	952dd27cf17b
-scripts/trivial_references.py	fits()	e3971ddfc912
+scripts/trivial_references.py	counted()	b75ed817eb38
+scripts/trivial_references.py	fits()	dd93de8506a5
 scripts/trivial_references.py	found()	4cdd8c164998
 scripts/trivial_references.py	listed()	475e3fd0f061
 scripts/trivial_references.py	main()	b6ef6bf427c0
@@ -4236,7 +4361,7 @@ scripts/trivial_references.py	one_bag()	5638e47feb36
 scripts/trivial_references.py	own_input()	afaaebb32919
 scripts/trivial_references.py	parts()	b4bf9d75b2af
 scripts/trivial_references.py	problems()	aef93f8c1ef2
-scripts/trivial_references.py	scan()	133228bae0dc
+scripts/trivial_references.py	scan()	0e732a119347
 scripts/trivial_references.py	sys.path[:0]	c417f05f11ec
 scripts/trivial_references.py	the lines outside every function	76ff516174b0
 scripts/unread_keys.py	NETWORKS	598bbb5762d7

@@ -162,13 +162,26 @@ conn_average_node:
 conn_st_edge_cut:
   params: {fn: st_edge_cut}
   applies_to: any
-  compare: sets
+  # not `sets`: the ends of an arc in either order would be the same row
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
       call: "nx.connectivity.minimum_st_edge_cut(G, 0, n - 1), as pairs (u, v)"
+      expect: [{property: st_edge_cut_valid}]
+      everywhere: "several smallest cuts can separate the two nodes, and the entry holds the one nearest to node n - 1"
+      differs_when: [directed, undirected]
+      reason: >-
+        Several sets of ties can be a smallest cut. NetworkX's documentation asks for one of the fewest ties
+        without which no path is left and does not say which; it returns the one nearest to node n - 1, where a
+        search from node 0 through what the flow leaves over finds the one nearest to node 0. So the answer is not
+        compared with this one; it is judged by the property: ties of the network, as many as the fewest that
+        separate the two nodes, and without them no path is left. conn_local_edge holds their number.
     pyigraph:
       call: "igraph gives the maximum flow, our script the cut (it is no second search for the cut igraph itself would return): g.maxflow(0, n - 1) with unit capacities on the simple graph (each edge an arc both ways when undirected); the edges (u, v) from the largest source side of a minimum cut (the nodes that cannot reach n - 1 in the residual network, a set every maximum flow gives alike) to the rest, the cut NetworkX's minimum_cut reads"
+      expect: [{property: st_edge_cut_valid}]
+      everywhere: "several smallest cuts can separate the two nodes, and the entry holds the one nearest to node n - 1"
+      differs_when: [directed, undirected]
+      reason: as for networkx; our script reads the same one of igraph's flow
 
 conn_st_node_cut_networkx:
   non_numbers: [NA]

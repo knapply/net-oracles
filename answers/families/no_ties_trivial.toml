@@ -14,7 +14,7 @@ Stephenson and Zelen (1989), Rethinking centrality (`stephenson1989rethinking`);
 Theory, 1.3 (girth). The values follow from the definitions and the conventions written in
 harness/manifest/descriptive.yaml, topography.yaml, roles.yaml and cycles.yaml."""
 method = """A ratio whose denominator counts ties or pairs that do not exist is 0/0 and undefined (nan). A
-graph without a cycle has infinite girth, written -2. Closeness centralization needs every
+graph without a cycle has infinite girth. Closeness centralization needs every
 node to reach every other and n >= 3. Information centrality gives an isolate 0."""
 verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
@@ -63,18 +63,21 @@ value = [0]
 graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "cyc_girth"
-derivation = """harness/fixtures/empty: five nodes, no edge (directed). No edge, so no cycle: the girth is infinite, written -2."""
-value = [-2]
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). No edge, so no cycle: the girth is infinite."""
+value = ["inf"]
 [[case.plant]]
 why = "0 for no cycle"
 value = [0]
+[[case.plant]]
+why = "-2 for no cycle"
+value = [-2]
 
 [[case]]
 graph = "pair"
 graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
 entry = "cyc_girth"
-derivation = """harness/fixtures/pair: one arc 0 -> 1 (directed). One arc 0 -> 1 and no way back: no cycle, girth infinite, written -2."""
-value = [-2]
+derivation = """harness/fixtures/pair: one arc 0 -> 1 (directed). One arc 0 -> 1 and no way back: no cycle, girth infinite."""
+value = ["inf"]
 [[case.plant]]
 why = "the arc read as a 2-cycle"
 value = [2]

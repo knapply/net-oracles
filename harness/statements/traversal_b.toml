@@ -87,8 +87,8 @@ computes = "The number of chains in a chain decomposition of an undirected netwo
 returns = "One number: the count; 0 without a cycle."
 
 [gb_broadcast_time]
-computes = "The broadcast time of a tree. One node knows a message; in every unit of time each node that knows it can tell one neighbor. The broadcast time of a starting node is the least number of units until all nodes know it; asked for is the largest over all starting nodes. The network is undirected, parallel edges count once and weights are ignored. A network without nodes has no answer."
-returns = "One number: the largest time; 0 for a single node. None where the network is not a tree (not connected, with a cycle or with a loop)."
+computes = "The broadcast time of the breadth-first tree T from node 0. T holds the nodes that node 0 reaches; the search takes the neighbors of a node in the order of their numbers, and a node hangs from the node that found it first. One node knows a message; in every unit of time each node that knows it can tell one neighbor. The broadcast time of a starting node is the least number of units until all nodes of T know it, told along the edges of T alone; asked for is the largest over all starting nodes in T. The network is undirected, parallel edges count once, loops are left out and weights are ignored. A network without nodes has no answer."
+returns = "One number: the largest time; 0 where T is node 0 alone."
 
 [gb_moral_edges]
 computes = "The number of edges of the moral graph of a directed network: every arc without its direction, and an edge between every two nodes that have arcs to a common node. A pair of nodes counts once, however many reasons it has; a loop stays and counts once per node. Weights are ignored."

@@ -399,7 +399,7 @@ returns = "A list of n numbers: the core number of every node, in the order of t
 
 [cyc_girth_as_pyigraph]
 computes = "The length of the shortest cycle, in edges, as igraph reads the network: the direction of the arcs is ignored, two nodes are joined once however many edges there are between them and in whatever direction, and loops are left out. So the shortest possible cycle has three nodes. Weights are ignored."
-returns = "One number: the length, or -2 where the network has no cycle."
+returns = "One number: the length, or infinity where the network has no cycle."
 
 [modularity_as_networkit]
 computes = "The modularity of a given partition as NetworKit computes it. Node v is in group floor(3 v / n), so there are three groups of consecutive nodes. The value is I / M - the sum over the groups of (V_c / (2 M))^2. M is the number of all edges, I that of the edges inside a group, parallel edges each and loops once in both. V_c is the number of the edges at the nodes of the group c: an undirected edge counts at both its ends, but an arc of a directed network only at the node it leaves. A loop counts once in V_c, and the first loop of each node, in the order of the edges, once more, in a directed network as in an undirected one; so several loops at a node count less than usual. Weights are ignored."
@@ -703,7 +703,7 @@ returns = "A list of 2 numbers: how many cycles the basis has, which is m - n + 
 
 [cyc_girth_as_networkx]
 computes = "The length of the shortest cycle, in edges, of an undirected network as NetworkX reads it: parallel edges are one edge, so they make no cycle. A loop is a cycle of length 1. Weights are ignored. It is asked only for undirected networks."
-returns = "One number: the length, or -2 where the network has no cycle."
+returns = "One number: the length, or infinity where the network has no cycle."
 
 [constraint_weighted_as_igraph]
 computes = "Burt's constraint of every node with weights as igraph computes it. z_ij is the summed weight of the arcs from i to j and from j to i; in an undirected network it is twice the summed weight of the edges between i and j; loops are left out. With s_i the sum of z_iq over all q and p_ij = z_ij / s_i, the constraint of i is the sum over all j that an edge joins to i, one of weight 0 too, of (p_ij + the sum over all q of p_iq p_qj)^2. A node whose edges are all loops has 0. A node with s_i = 0, whose edges to others all have weight 0, has no value, since its shares are 0 / 0; and neither has a node i joined to such a node and also to a node that this one is joined to. It is asked only without negative weights."

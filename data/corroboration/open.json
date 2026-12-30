@@ -203,6 +203,15 @@
   "detail": "which of several nodes of least degree is removed first is open, and that changes the colours on every other network; color_smallest_last_valid checks a colouring's own properties"
  },
  {
+  "entry": "conn_st_edge_cut",
+  "measures": [
+   "st_edge_cut"
+  ],
+  "state": "no_reference",
+  "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+  "detail": "Several sets of ties can be a smallest cut between two nodes, and every one of them is right. NetworkX and the script on python-igraph's flow both give the cut nearest to the second node, which no rule of the measure singles out; a search from the first node finds another. The answer is checked by what every smallest cut has (property st_edge_cut_valid): ties of the network, as many as the largest flow, and no path without them. conn_local_edge has their number, from several sources."
+ },
+ {
   "entry": "core_periphery_minres_vs_cpnet",
   "measures": [
    "core_periphery_continuous"
@@ -438,6 +447,15 @@
   "detail": "the scalings are options of sna's flowbet and are not in Freeman, Borgatti and White (1991); the flows under them are maximum flows, computed here from the definition What would corroborate it: the same scalings applied to igraph's maximum flows, which corroborate the rows they answer; the unscaled flow_betweenness"
  },
  {
+  "entry": "flow_gomory_hu_tree",
+  "measures": [
+   "gomory_hu"
+  ],
+  "state": "no_reference",
+  "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+  "detail": "A network has several Gomory-Hu trees. NetworkX and python-igraph give the same one because both take the nodes in the order of their numbers; the same tool gives another on the same network numbered otherwise. The answer is checked by what every such tree has (property cut_tree_valid): the smallest weight on the path between two nodes is the least capacity of a cut between them. flow_gomory_hu_values has those capacities, from several sources."
+ },
+ {
   "entry": "gb_d_separated",
   "measures": [
    "gb_d_separated"
@@ -621,7 +639,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: igraph (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), igraph (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on. The definition's is the least codelength of any partition, on seven networks of at most ten nodes; igraph's is its mean over five runs, on the networks without parallel links, where the length that it states is that of its partition (finding F489)."
  },
  {
   "entry": "io_invalid",
@@ -874,9 +892,9 @@
   "measures": [
    "nxo_prominent"
   ],
-  "state": "one_source",
+  "state": "covered_elsewhere",
   "why": "the answer follows one tool's own search order",
-  "detail": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers and the graph is undirected; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate). Established by: nxo_prominent_value_options (two sources agree on 4 of its 10 networks)."
+  "detail": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them; an answer is checked by the property (prominent_three_valid) and not by that order. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers and the graph is undirected; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate). Established by: nxo_prominent_value_options (two sources agree on 4 of its 10 networks)."
  },
  {
   "entry": "nxs_cd_index_delta3_weighted",

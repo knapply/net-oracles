@@ -49,6 +49,10 @@ degree_distribution:
       call: "igraph::degree_distribution(g, mode = 'all', loops = TRUE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'all', loops = TRUE) and the rank form of the Gini coefficient in base R"
     networkit:
       call: "networkit.centrality.DegreeCentrality(g, ignoreSelfLoops = False), in and out added, on a directed network, else Graph.weightedDegree(v, countSelfLoopsTwice = True) on unit weights: the number of nodes with each degree, scipy.stats.describe for the mean, the population variance, the least and the largest, networkit.stats.gini for the Gini coefficient, which has no value where every degree is 0"
+    graphtool:
+      call: >-
+        counts of gt.vertex_hist(g, 'total'), one bin per degree, and the statistics worked out from them
+        (graphtool_everyday_oracle.py)
 
 degree_distribution_noloops:
   non_numbers: [nan]
@@ -64,6 +68,10 @@ degree_distribution_noloops:
       call: "igraph::degree_distribution(g, mode = 'all', loops = FALSE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'all', loops = FALSE) and the rank form of the Gini coefficient in base R"
     networkit:
       call: "networkit.centrality.DegreeCentrality(g, ignoreSelfLoops = False), in and out added, on a directed network, else Graph.weightedDegree(v, countSelfLoopsTwice = True) on unit weights, self-loops taken out: the number of nodes with each degree, scipy.stats.describe for the mean, the population variance, the least and the largest, networkit.stats.gini for the Gini coefficient, which has no value where every degree is 0"
+    graphtool:
+      call: >-
+        counts of gt.vertex_hist(g, 'total'), one bin per degree, and the statistics worked out from them
+        (graphtool_everyday_oracle.py)
 
 degree_distribution_in:
   non_numbers: [nan]
@@ -79,6 +87,10 @@ degree_distribution_in:
       call: "igraph::degree_distribution(g, mode = 'in', loops = TRUE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'in', loops = TRUE) and the rank form of the Gini coefficient in base R"
     networkit:
       call: "networkit.centrality.DegreeCentrality(g, ignoreSelfLoops = False), outDeg = False: the number of nodes with each degree, scipy.stats.describe for the mean, the population variance, the least and the largest, networkit.stats.gini for the Gini coefficient, which has no value where every degree is 0"
+    graphtool:
+      call: >-
+        counts of gt.vertex_hist(g, 'in'), one bin per degree, and the statistics worked out from them
+        (graphtool_everyday_oracle.py)
 
 degree_distribution_out:
   non_numbers: [nan]
@@ -94,6 +106,10 @@ degree_distribution_out:
       call: "igraph::degree_distribution(g, mode = 'out', loops = TRUE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'out', loops = TRUE) and the rank form of the Gini coefficient in base R"
     networkit:
       call: "networkit.centrality.DegreeCentrality(g, ignoreSelfLoops = False), outDeg = True: the number of nodes with each degree, scipy.stats.describe for the mean, the population variance, the least and the largest, networkit.stats.gini for the Gini coefficient, which has no value where every degree is 0"
+    graphtool:
+      call: >-
+        counts of gt.vertex_hist(g, 'out'), one bin per degree, and the statistics worked out from them
+        (graphtool_everyday_oracle.py)
 
 krackhardt_dimensions:
   non_numbers: [nan]

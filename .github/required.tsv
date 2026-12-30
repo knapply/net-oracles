@@ -97,6 +97,7 @@ checks.yml	values	push,workflow_dispatch	python harness/tools/pip_lock.py instal
 checks.yml	values	push,workflow_dispatch	python scripts/examples.py check
 checks.yml	values	push,workflow_dispatch	python scripts/golden_audit.py constant
 checks.yml	values	push,workflow_dispatch	python scripts/golden_audit.py sized
+checks.yml	values	push,workflow_dispatch	python scripts/simple_answers.py check
 checks.yml	values	push,workflow_dispatch	python scripts/trivial_references.py check
 checks.yml	values	push,workflow_dispatch	python scripts/zero_division.py check
 corroboration.yml	corroboration	push,workflow_dispatch	if python3 scripts/corroboration.py check --answers "$plant" > /dev/null 2> planted.txt; then

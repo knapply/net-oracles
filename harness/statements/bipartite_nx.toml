@@ -59,7 +59,7 @@ computes = "The least number of nodes that touch every edge. Directions, weights
 returns = "A list of 1 lists of 2 numbers: [s, 1]: s the least number of nodes, and 1 to say that a set of s nodes covers every edge. [0, 1] without edges."
 
 [maximal_extendability]
-computes = "The largest k for which every matching of k edges (k edges no two of which share a node) lies in a perfect matching of the network described under input. A perfect matching covers every node. k = 0 says that some edge is in no perfect matching; where every matching can be extended, k is the number of edges of a perfect matching. Asked only where that network is connected, which it is where the given network is connected and not bipartite, and has a perfect matching."
+computes = "The largest k such that every matching of k or fewer edges (edges no two of which share a node) lies in a perfect matching of the network described under input. A perfect matching covers every node. k = 0 says that some edge is in no perfect matching; where every matching can be extended, k is the number of edges of a perfect matching. Asked only where that network is connected, which it is where the given network is connected and not bipartite, and has a perfect matching."
 returns = "One number, a whole one: k."
 input = "The bipartite double cover of the network, taken as simple (weights, loops and repeated edges dropped): 2 n nodes, node v becoming 2 v and 2 v + 1. Each edge a - b becomes the two edges 2 a - (2 b + 1) and 2 b - (2 a + 1). The even nodes are one side, the odd ones the other."
 

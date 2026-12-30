@@ -48,7 +48,7 @@ returns = "A list of 9 numbers: the number of cycles, then the SHA-256 of a text
 
 [cyc_girth]
 computes = "The length of the shortest cycle, in edges. A loop is a cycle of length 1. In an undirected network two parallel edges are a cycle of length 2; in a directed network a cycle follows the arcs, so arcs a -> b and b -> a make one of length 2, and parallel arcs in one direction make none. Weights are ignored."
-returns = "One number: the length, or -2 where the network has no cycle."
+returns = "One number: the length, or infinity where the network has no cycle."
 
 [cyc_find_cycle]
 computes = "One cycle of the network with all its loops and parallel edges: the first that a depth-first walk closes, by the search order of NetworkX's find_cycle. The walk begins at node 0, and when it is used up at the lowest node not reached so far. In a directed network arcs are followed forward only. The edges of a node are tried grouped by the neighbour they lead to: the neighbours in the order in which each first occurs with that node in the edge list, parallel edges to one neighbour together, by position; in an undirected network an edge belongs to both its ends. The edge by which the walk came to the node is not taken back (one parallel to it may be); an edge to a node not reached yet is followed at once; an edge to a node that the walk has left for good is passed over; the first edge to a node on the present path (a loop included) closes the cycle, and the search ends. Weights are ignored."

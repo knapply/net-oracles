@@ -413,7 +413,9 @@ directions and the directed flow with teleportation tau = 0.15 to a node drawn u
 in the codelength (Infomap's `to_nodes` and `recorded_teleportation`; a node without out-links
 always teleports), what R igraph's `cluster_infomap` (C core before 1.0) minimizes on an
 undirected network: its codelengths are this map equation of its partitions within 1e-9 bits
-(karate: 4.6060586123500666, the committed infomap_quality reference, both 4.60605861235 here). The
+(karate: 4.6060586123500666, the committed infomap_quality reference, both 4.60605861235 here). That holds
+where no two links join the same pair of nodes: with parallel links the length it reports is not that of its
+partition (F489), so infomap_quality has no igraph value there. The
 undirected flow is exact (rational); the stationary law with teleportation is iterated in doubles
 to their rounding, and only the logarithms are doubles. The hand-worked cases, a second
 implementation (harness/oracles/map_equation.py, a linear solve) and the gains of layer (b)

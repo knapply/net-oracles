@@ -165,7 +165,7 @@ def compute(spec, fx):
                 label[v] = i
         return label
     if fn == "lexicographic":
-        return list(nx.lexicographical_topological_sort(dag(fx)))
+        return list(nx.lexicographical_topological_sort(dag(fx), key=lambda v: -v))
     if fn == "all_topological":
         return [tuple(o) for o in itertools.islice(nx.all_topological_sorts(dag(fx)), 50)]
     if fn == "is_dag":

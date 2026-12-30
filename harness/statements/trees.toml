@@ -53,7 +53,7 @@ returns = "A list of n numbers, one per node in the order of the node numbers."
 input = "The directed network D on the same nodes with an arc a -> b for every edge that the network lists with a first and b second and a < b. All other edges are left out, on an undirected network too, also those listed with the larger number first. Repeated arcs count once."
 
 [dag_lexicographic]
-computes = "The topological order of D that always takes the smallest node number among the nodes whose predecessors have all been taken."
+computes = "The topological order of D that always takes the largest node number among the nodes whose predecessors have all been taken."
 returns = "A list of n numbers: the nodes in this order."
 input = "The directed network D on the same nodes with an arc a -> b for every edge that the network lists with a first and b second and a < b. All other edges are left out, on an undirected network too, also those listed with the larger number first. Repeated arcs count once."
 
@@ -112,7 +112,7 @@ computes = "The dominance frontier of every node x of a directed network, seen f
 returns = "A list of n lists of numbers, one per node in the order of the node numbers: the nodes of its frontier in increasing order, an empty list where there is none, and the list [None] for a node that node 0 does not reach."
 
 [dag_lca]
-computes = "The lowest common ancestor in D of every pair of nodes u <= v. An ancestor of u is a node with a path to u in D, or u itself. The lowest common ancestor is the common ancestor of u and v from which no path leads to another common ancestor. A pair can have several; this is asked only where no pair does."
+computes = "The lowest common ancestor in D of every pair of nodes u <= v. An ancestor of u is a node with a path to u in D, or u itself. The lowest common ancestor is the common ancestor of u and v from which no path leads to another common ancestor. A pair can have several: there any one of them is right, and the answer is checked pair by pair for being one, not against one list."
 returns = "A list of numbers, one per pair u <= v, n(n + 1) / 2 in all, in increasing order of u, then of v; None for a pair without a common ancestor."
 input = "The directed network D on the same nodes with an arc a -> b for every edge that the network lists with a first and b second and a < b. All other edges are left out, on an undirected network too, also those listed with the larger number first. Repeated arcs count once."
 

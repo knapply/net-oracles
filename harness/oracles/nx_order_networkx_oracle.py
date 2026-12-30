@@ -137,10 +137,10 @@ def compute(fx, e):
                 H, alpha=alpha, max_iter=max_iter)
         else:
             out = nx.node_classification.harmonic_function(H, max_iter=max_iter)
-        # -1 where the best score is tied: NetworkX's argmax then depends on
-        # the platform's rounding, and the entry reports the same -1.
+        # no class (NA) where the best score is tied: NetworkX's argmax then depends on
+        # the platform's rounding, and the entry says so as the definition does.
         tied = spreading_ties(H, labelled, method, alpha, max_iter)
-        return [-1.0 if t else float(x) for x, t in zip(out, tied)]
+        return [common.NA if t else float(x) for x, t in zip(out, tied)]
     raise ValueError(fn)
 
 

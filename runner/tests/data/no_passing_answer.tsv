@@ -1,0 +1,106 @@
+entry	network	reason
+ap_nx_random_valid	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+ap_nx_random_valid	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+ap_tw_min_degree_valid	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+ap_tw_min_degree_valid	real_small_go_slim	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+ap_tw_min_degree_valid	real_small_osm_village	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+ap_tw_min_degree_valid	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+bmatching_valid	davis_twomode	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	gnp_dir_dense	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	gnp_dir_sparse	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	gnp_und_dense	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	gnp_und_sparse	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	karate	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	les_miserables	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	multi_loops_dir	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	multi_loops_und	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_small_activsg200	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_small_bea_use71	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_small_borders_africa	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_small_borders_europe	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_small_glottolog_chibchan	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_small_go_slim	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_small_osm_village	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_small_senate_month	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_small_state_migration	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_weights_dir	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	real_weights_und	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	southern_women	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	twomode_random	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	twomode_weighted	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	uniform_weights	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	weighted_dir	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+bmatching_valid	weighted_und	no source hands over its matchings; this test finds them by trying the sets of edges, up to 20 edges
+cr_cycle_valid	gnp_dir_dense	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid	gnp_dir_sparse	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid	multi_loops_dir	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid	real_small_bea_use71	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid	real_small_borders_africa	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid	real_small_borders_europe	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid	real_small_osm_village	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid	real_small_state_migration	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid	real_weights_dir	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid	weighted_dir	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid_karp	gnp_dir_dense	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid_karp	gnp_dir_sparse	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid_karp	multi_loops_dir	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid_karp	real_small_bea_use71	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid_karp	real_small_borders_africa	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid_karp	real_small_borders_europe	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid_karp	real_small_osm_village	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid_karp	real_small_state_migration	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid_karp	real_weights_dir	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+cr_cycle_valid_karp	weighted_dir	no source hands over its cycle; this test tries every cycle, up to 12 nodes and 40 arcs
+gt_fas_valid	gnp_dir_dense	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_fas_valid	real_small_bea_use71	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_fvs_valid	gnp_und_dense	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_fvs_valid	les_miserables	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_fvs_valid	real_small_senate_month	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_fvs_valid	real_weights_und	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_fvs_valid	weighted_und	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_tsp_exact_valid	davis_twomode	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_tsp_exact_valid	gnp_und_dense	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_tsp_exact_valid	karate	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_tsp_exact_valid	les_miserables	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_tsp_exact_valid	real_small_activsg200	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_tsp_exact_valid	real_weights_und	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_tsp_exact_valid	southern_women	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_tsp_exact_valid	twomode_random	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_tsp_exact_valid	uniform_weights	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+gt_tsp_exact_valid	weighted_und	the tool whose objects are recorded is declared undefined here (size), and nothing else builds one
+nx_kernighan_lin_valid	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+nx_kernighan_lin_valid	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+nx_kernighan_lin_valid	real_weights_und	NetworkX's bisection does not pass the second check here (its own reference says so: 1 0 1), and no other bisection is built
+pl_embedding_darts	real_small_go_slim	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_embedding_darts	real_small_osm_village	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_embedding_valid	real_small_go_slim	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_embedding_valid	real_small_osm_village	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_kuratowski_contained	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_kuratowski_contained	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_kuratowski_valid	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_kuratowski_valid	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_layout_valid	real_small_go_slim	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_layout_valid	real_small_osm_village	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_outerplanar_valid	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_outerplanar_valid	real_small_osm_village	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+pl_outerplanar_valid	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_asteroidal_valid	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_embedding_euler	real_small_go_slim	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_embedding_euler	real_small_osm_village	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_fill_valid	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_fill_valid	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_hampath_valid	gnp_dir_dense	no source hands over its path; this test tries every path, up to 12 nodes
+st_hampath_valid	real_small_state_migration	no source hands over its path; this test tries every path, up to 12 nodes
+st_hampath_valid	real_weights_dir	no source hands over its path; this test tries every path, up to 12 nodes
+st_hampath_valid	weighted_dir	no source hands over its path; this test tries every path, up to 12 nodes
+st_junction_valid	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_junction_valid	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_kfactor_edges_valid	real_small_bea_use71	the script that builds the object declines or is declared undefined here, and none is recorded
+st_kuratowski	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_kuratowski	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_mwm_pairs_valid	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_mwm_pairs_valid	real_small_go_slim	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_mwm_pairs_valid	real_small_osm_village	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_mwm_pairs_valid	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_tsp_valid	real_small_activsg200	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded
+st_tsp_valid	real_small_senate_month	the script that builds the object is not run in this test on more than 100 nodes (minutes), and none is recorded

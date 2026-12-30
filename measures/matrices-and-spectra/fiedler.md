@@ -43,7 +43,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `fie
 
 ## Fiedler {#gm_fiedler}
 
-**One source on some networks:** `gm_fiedler_vector` on 1 of 28, `gm_fiedler_vector_normalized` on 1 of 28.
+**One source on some networks:** `gm_fiedler_value` on 16 of 40, `gm_fiedler_value_normalized_weighted` on 6 of 15, `gm_fiedler_vector` on 1 of 28, `gm_fiedler_vector_normalized` on 1 of 28.
 
 Measure id: `gm_fiedler`. Original family: Matrices and spectra.
 

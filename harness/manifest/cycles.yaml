@@ -161,6 +161,13 @@ cyc_simple:
       call: "g.simple_cycles(output = 'vpath') on the multigraph, canonically rotated, as a set (cycles_pyigraph_oracle.py)"
       undefined_on: *many
       undefined_reason: as for NetworkX, these fixtures have more than 200 000 simple cycles
+    graphtool:
+      call: >-
+        gt.all_circuits(g) with every edge once, and of the undirected parallel pairs, canonically rotated,
+        as a set (graphtool_more_oracle.py)
+      undefined_on: *many
+      undefined_reason: >-
+        as for NetworkX, these fixtures have more than 200 000 simple cycles
 
 cyc_simple_bound4:
   params: {fn: simple_cycles, length_bound: 4}
@@ -185,6 +192,11 @@ cyc_simple_bound4:
       call: "g.simple_cycles(output = 'vpath', max = 4) on the multigraph, canonically rotated, as a set (cycles_pyigraph_oracle.py)"
       undefined_on: *bound4size
       undefined_reason: the size skip of the networkx oracle (the same collection, as large)
+    graphtool:
+      call: "as cyc_simple, max_length = 4 (graphtool_more_oracle.py)"
+      undefined_on: *bound4size
+      undefined_reason: >-
+        the size skip of the networkx oracle (the same collection, as large)
 
 cyc_simple_bound4_digest:
   params: {fn: simple_cycles, length_bound: 4, form: sets_digest}
@@ -195,6 +207,10 @@ cyc_simple_bound4_digest:
       call: "the sets digest of cyc_simple_bound4's cycles: every cycle of at most 4 nodes by depth-first search bounded at 4 nodes (every fixture)"
     networkx:
       call: "the sets digest of nx.simple_cycles(M, length_bound = 4)"
+    graphtool:
+      call: >-
+        the sets digest of cyc_simple_bound4's cycles, gt.all_circuits(g, max_length = 4)
+        (graphtool_more_oracle.py)
 
 cyc_chordless:
   params: {fn: chordless_cycles}
@@ -255,23 +271,24 @@ cyc_chordless_bound5_digest:
       call: "the sets digest of nx.chordless_cycles(M, length_bound = 5)"
 
 cyc_girth:
+  non_numbers: [inf]
   params: {fn: girth}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "least over edges u-v of 1 + the distance from v to u without that edge (1 for a loop)"
+      call: "least over edges u-v of 1 + the distance from v to u without that edge (1 for a loop); infinite where there is no cycle"
     networkx:
-      call: "nx.girth(G); -2 for infinity"
+      call: nx.girth(G)
       undefined_when: [directed]
       undefined_reason: NetworkX's girth is not implemented for directed graphs.
       expect: [{same_as: definition/cyc_girth_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges
-        them. The shortest cycle left is never shorter; -2 when none is left.
+        them. The shortest cycle left is never shorter; infinite when none is left.
     pyigraph:
-      call: "g.girth() on the multigraph; -2 for an acyclic graph (cycles_pyigraph_oracle.py)"
+      call: "g.girth() on the multigraph; infinity where it returns 0 for no cycle"
       expect: [{same_as: definition/cyc_girth_as_pyigraph}]
       differs_when: [directed, loops, multi_edges]
       reason: >-
@@ -281,8 +298,7 @@ cyc_girth:
         and a parallel pair as one of length 2.
     graphtool:
       call: >-
-        gt.girth(g) on the multigraph (a loop is a cycle of 1, a parallel pair of 2); -2 for
-        infinity (graphtool_more_oracle.py)
+        gt.girth(g) on the multigraph (a loop is a cycle of 1, a parallel pair of 2)
 
 cyc_find_cycle:
   non_numbers: [NA]

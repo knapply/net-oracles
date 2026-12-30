@@ -247,7 +247,7 @@ def girth(fx):
                     q.append(y)
         if a in dist:
             best = min(best, dist[a] + 1)
-    return -2.0 if best == float("inf") else float(best)
+    return float(best)                       # inf: no cycle
 
 
 

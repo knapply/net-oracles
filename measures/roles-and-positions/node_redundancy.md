@@ -40,6 +40,8 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Node redundancy {#node_redundancy}
 
+**One source on some networks:** `node_redundancy` on 13 of 36.
+
 Measure id: `node_redundancy`. Original family: Two-mode and bipartite.
 
 <p><strong>Definition.</strong> \(RC(v)\) for every node of a bipartite graph (defined for two-mode data; NetworkX applies it to nodes with at least two neighbours).</p>

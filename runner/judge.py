@@ -99,6 +99,12 @@ def _eq(a, b, tol):
     return abs(a - b) <= tol["abs"] + tol["rel"] * max(abs(a), abs(b)) + tol.get("unit_rel", 0.0) * max(1.0, abs(b))
 
 
+def at(tol, i):
+    """The tolerance of the number at place `i`: `more` is the room each number has beside it (runner/cancels.py)."""
+    more = tol.get("more")
+    return dict(tol, abs=tol["abs"] + more[i]) if more and i < len(more) and more[i] else tol
+
+
 # A vector with no variation says nothing about which node or step is which. Where the reference
 # varies, such an answer can only pass because the tolerance is wider than the reference's whole
 # range, and then the row tells a real answer from the reference's mean no better than from the
@@ -192,7 +198,7 @@ def planted(b, tol, k):
 
 
 def _same(a, b, tol):
-    return len(a) == len(b) and all(_eq(x, y, tol) for x, y in zip(a, b))
+    return len(a) == len(b) and all(_eq(x, y, at(tol, i)) for i, (x, y) in enumerate(zip(a, b)))
 
 
 def _sort_key(v):
@@ -208,11 +214,11 @@ def compare(ours, ref, others, tol):
             return Outcome.mismatch_swapped, f"equals the reference of another cell on the same graph (other {i})"
     if len(ours) != len(ref):
         return Outcome.mismatch_shape, f"length {len(ours)} against {len(ref)}"
-    if _same(sorted(ours, key=_sort_key), sorted(ref, key=_sort_key), tol):
+    if _same(sorted(ours, key=_sort_key), sorted(ref, key=_sort_key), {k: v for k, v in tol.items() if k != "more"}):
         return Outcome.mismatch_permuted, "equal as multisets, different order"
     worst, wi = -1.0, 0
     for i, (x, y) in enumerate(zip(ours, ref)):
-        if not _eq(x, y, tol):
+        if not _eq(x, y, at(tol, i)):
             d = float("inf") if (x != x or y != y or math.isinf(x) or math.isinf(y)) else abs(x - y)
             if d > worst:
                 worst, wi = d, i
