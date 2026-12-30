@@ -501,6 +501,33 @@ class Separation(Base):
         self.assertGreater(caught(lambda g, x, y, z: not nx.has_path(g, x, y)), 0)
 
 
+class LeastBlockmodel(Base):
+    """The least number of inconsistencies over every division, held to equality and not as a limit."""
+
+    def test_the_path_of_four(self):
+        """The path 0-1-2-3 in two groups with null and complete blocks. {0, 2} and {1, 3}: no tie inside a group, 3 of the 4 pairs
+        across tied, so 1 is missing in either direction, 2 in all. {0, 3} and {1, 2}: 2 of 4 across, 4 in all. {0} and the rest: 1 of 3
+        across, and one pair of the three untied, 2 + 2. {1} and the rest: 2 of 3 across and one tie among the three, 2 + 2. {0, 1} and
+        {2, 3}: one tie across, 2 in all. So 2; three groups, {0, 2}, {1}, {3}: 1 tie of 2 between 3 and {0, 2}, 2 again."""
+        path = net([(0, 1, 1), (1, 2, 1), (2, 3, 1)], 4)
+        self.same(value("blockmodels", "blockmodel_least_structural", path), [2])
+        self.same(value("blockmodels", "blockmodel_least_structural_k3", path), [2])
+        ring = net([(i, (i + 1) % 4, 1) for i in range(4)], 4)
+        self.same(value("blockmodels", "blockmodel_least_structural", ring), [0])
+
+    def test_a_number_that_is_not_the_least_is_wrong(self):
+        """Both sides are compared by value with nothing allowed; the search entries, a limit, take any larger or no smaller number."""
+        specs = common.load_area("blockmodels")
+        for kind in ("structural", "structural_k3", "regular", "generalized_k3"):
+            spec = specs["blockmodel_least_" + kind]
+            self.assertEqual((spec.get("compare", "values"), spec["tolerance"]), ("values", {"rel": 0, "abs": 0}))
+            sides = spec["oracles"]
+            self.assertEqual([set(s) & {"compare", "tolerance"} for s in sides.values()], [set(), set()])
+            self.assertEqual(sides["definition"]["only_on"], sides["blockmodeling"]["only_on"])
+            asked = {k: v for k, v in spec["params"].items() if k != "least"}
+            self.assertEqual(asked, specs["blockmodel_search_" + kind]["params"])
+
+
 class ToolProcedures(Base):
     def test_load_splits_forward(self):
         """0 -> 1, 0 -> 2, 1 -> 3, 1 -> 4, 2 -> 3, 3 -> 5, 4 -> 5. Of the unit from 0 to 5 half goes to 1 and half to 2, and node

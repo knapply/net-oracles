@@ -58,7 +58,8 @@ blocks. First source: the script written here recounts every block for every div
 of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own
 criterion function ends at the same number from 30 random starts. On larger networks the package's
 best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that
-an answer meets it does not show the answer to be the best one."""
+an answer meets it does not show the answer to be the best one. The least number itself, on the
+small networks, is the entry blockmodel_least_generalized_k3."""
 
 [[entry]]
 entry = "blockmodel_search_regular"
@@ -68,7 +69,8 @@ the script written here recounts every block for every division, on networks of 
 Second source: the R package blockmodeling, whose own search with its own criterion function ends at
 the same number from 30 random starts. On larger networks the package's best result stands alone, a
 limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not
-show the answer to be the best one."""
+show the answer to be the best one. The least number itself, on the
+small networks, is the entry blockmodel_least_regular."""
 
 [[entry]]
 entry = "blockmodel_search_structural"
@@ -78,7 +80,8 @@ source: the script written here recounts every block for every division, on netw
 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function
 ends at the same number from 30 random starts. On larger networks the package's best result stands
 alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it
-does not show the answer to be the best one."""
+does not show the answer to be the best one. The least number itself, on the
+small networks, is the entry blockmodel_least_structural."""
 
 [[entry]]
 entry = "blockmodel_search_structural_k3"
@@ -88,7 +91,8 @@ source: the script written here recounts every block for every division, on netw
 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function
 ends at the same number from 30 random starts. On larger networks the package's best result stands
 alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it
-does not show the answer to be the best one."""
+does not show the answer to be the best one. The least number itself, on the
+small networks, is the entry blockmodel_least_structural_k3."""
 
 [[entry]]
 entry = "bmatching_greedy_half"
