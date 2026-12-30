@@ -196,7 +196,8 @@ the measure states. Where that does not show that the method in the measure's na
   doing no work could have given: one group for all nodes, the nodes in index order. Where the runner can neither show
   the answer to be the best nor better than those, the row proves nothing and is not counted as agreed.
 - `BOUND ONLY` counts values held to a limit on one side: an approximation no worse than its guarantee, a heuristic no
-  better than the optimum. The value is not past the limit; how good it is on the other side is not judged.
+  better than the optimum. The value is not past the limit; how good it is on the other side is not
+  judged, so these rows are counted apart and not as agreed.
 - `ONE SOURCE` counts rows on which no two sources agree, so there is no established answer: your value is not judged,
   whether it is that source's or another. On the larger networks this is settled for each network and measure. The line says on how many it is another; those are worth a look of your own.
 - `UNDECIDED` counts answers on which the runner's own check stopped, at its limit of time or of cases to try. It is never counted as a pass. A check has 180 seconds of processor time, 30 minutes by the clock and 4 GB of memory beyond the
