@@ -543,11 +543,10 @@ paths_negative_cycle_shift:
   oracles:
     definition:
       call: "relaxation rounds from every node at distance 0; a change in round n is a negative cycle"
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
-        undirected network is a negative cycle (walk along it and back), so shortest paths
-        with the weights as lengths are not defined: relaxation never settles on a minimum.
+      note: >-
+        senate_month: the question has an answer there, 1. 836 of its 2,791 edges have negative
+        weight, and a negative edge of an undirected network is a negative cycle (walk along it and
+        back); the entries that ask for distances have none on it, this one asks whether there is one.
     networkx:
       call: "nx.negative_edge_cycle(G, weight = 'len')"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -564,12 +563,6 @@ paths_negative_cycle_shift:
       call: >-
         gt.find_negative_cycle(g, w) is not None (Bellman-Ford from a virtual source joined to every
         node) (graphtool_more_oracle.py)
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
-        network is a negative cycle (walk along it and back), so shortest paths with the weights as
-        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
-        oracle.
 
 paths_negative_cycle_potential:
   params: {fn: paths_negative_cycle, lengths: potential}
