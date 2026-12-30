@@ -375,7 +375,7 @@ def exact_inverse_diagonal(ties, k):
     except np.linalg.LinAlgError:
         return None
     bits = 160
-    x = np.array([[int(Fraction(v) * (1 << bits)) for v in row] for row in x0.tolist()], dtype=object)
+    x = np.frompyfunc(int, 1, 1)(np.ldexp(x0, bits))              # a power of 2 more: no rounding
     for _ in range(8):
         r = np.empty((k, k), dtype=object)
         r[:] = x.sum(axis=0) * unit                                   # J X
@@ -385,16 +385,15 @@ def exact_inverse_diagonal(ties, k):
             r[j] = r[j] - d
         r = -r
         r[np.diag_indices(k)] = r.diagonal() + (unit << bits)         # I - (L + J) X, times unit 2^bits
-        size = max(max(map(abs, row)) for row in r.tolist())
+        size = max(r.max(), -r.min())
         if Fraction(size * k, unit << bits) >= Fraction(1, 2):
             return None
         if size * k <= (unit << bits) >> 100:
             return [Fraction(x[i, i], 1 << bits) for i in range(k)]
         shift = size.bit_length() - 60                                # the residual's leading bits, as doubles
-        lead = np.array([[float(v >> shift) if shift > 0 else float(v) for v in row] for row in r.tolist()])
+        lead = (r >> shift if shift > 0 else r).astype(float)
         step = x0 @ lead                                              # times 2^shift / (unit 2^bits)
-        scale = Fraction(1 << max(shift, 0), unit)
-        x = x + np.array([[int(Fraction(v) * scale) for v in row] for row in step.tolist()], dtype=object)
+        x = x + np.frompyfunc(int, 1, 1)(np.ldexp(step, max(shift, 0) - unit.bit_length() + 1))
     return None
 
 

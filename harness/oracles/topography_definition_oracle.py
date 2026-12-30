@@ -32,13 +32,15 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
 from closure import closure, mutual  # noqa: E402
+import between_exact  # noqa: E402
 import exact_lengths  # noqa: E402
 import unit  # noqa: E402
 from eigen_check import exact_vector  # noqa: E402
 
 ORACLE = "definition"
 AREA = "topography"
-MAX_NODES = 200         # distances over all triples of nodes, betweenness pair by pair, a dense eigenvector proved exactly
+MAX_NODES = 200         # distances over all triples of nodes, a dense eigenvector proved exactly
+MAX_NODES_BETWEENNESS = 1000            # n matrices of n x n are compared: 3 s; and by the work, between_exact.py
 MAX_NODES_CLOSURE = 5000                # components and fragmentation: n^2 operations on rows of n bits, 2 s on 3,000 nodes
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INF = None  # no path
@@ -250,7 +252,19 @@ def betweenness(fx, simple):
     shortest s-t paths through each other node, with parallel edges as
     distinct paths unless simple. Halved for undirected graphs."""
     n = fx.n
+    unit.within(n, MAX_NODES_BETWEENNESS)
     a = arcs(fx, simple)
+    bc = between_exact.through(n, [(s, t, 1) for s, t, _w in a])
+    if bc is None:
+        bc = pair_by_pair(n, a)
+    if not fx.directed:
+        bc = [b / 2 for b in bc]
+    return bc
+
+
+def pair_by_pair(n, a):
+    """The same sums in Python's whole numbers and fractions throughout, where the numbers of paths are too large for 64 bits."""
+    unit.within(n, MAX_NODES)
     _, d = exact_lengths.whole_distances(n, [(s, t, 1) for s, t, _ in a])
     mult = {}
     for s, t, _ in a:
@@ -277,8 +291,6 @@ def betweenness(fx, simple):
                     continue
                 if d[s][v] + d[v][t] == d[s][t]:
                     bc[v] += Fraction(sigma[s][v] * sigma[v][t], sigma[s][t])
-    if not fx.directed:
-        bc = [b / 2 for b in bc]
     return bc
 
 
@@ -600,10 +612,15 @@ def one_pass(e):
     return e["fn"] in ("density", "degree_simple") or e["fn"] == "centralization" and e["measure"] == "degree"
 
 
+def betweenness_alone(e):
+    """Whether the entry has the limits of betweenness() itself."""
+    return e["fn"] == "betweenness_simple" or e["fn"] == "centralization" and e["measure"] == "betweenness"
+
+
 def cell(variant, v, fx):
     if v["params"]["fn"] in ("components", "fragmentation"):
         unit.within(fx.n, MAX_NODES_CLOSURE)
-    elif not one_pass(v["params"]):
+    elif not one_pass(v["params"]) and not betweenness_alone(v["params"]):
         unit.within(fx.n, MAX_NODES)
     values = compute(fx, v["params"])
     if values is None and not unit.WHY:         # else the function that has none gave its reason

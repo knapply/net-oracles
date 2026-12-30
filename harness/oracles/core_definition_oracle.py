@@ -25,6 +25,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, closes_negative_cycle  # noqa: E402
+import between_exact  # noqa: E402
 import exact_lengths  # noqa: E402
 import listed_paths  # noqa: E402
 import unit  # noqa: E402
@@ -125,6 +126,17 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
         unit.within(fraction_work(adj), MAX_FRACTION_WORK, "steps to add the reciprocals of the weights as fractions")
     adj = [[(b, exact_lengths.whole(length, unit_length)) for b, length in row] for row in adj]
     listed = any(length <= 0 for row in adj for _, length in row)
+    scale = Fraction(1) if fx.directed else Fraction(1, 2)
+    if normalized:
+        if n < 3:
+            return [math.nan] * n       # 0 / 0: no pair of other nodes to lie between
+        pairs = (n - 1) * (n - 2)
+        scale *= Fraction(1, pairs) if fx.directed else Fraction(2, pairs)
+    found = None if listed else between_exact.through(n, [(a, b, x) for a in range(n) for b, x in adj[a]])
+    if found is not None:
+        return [float(b * scale) for b in found]
+    if n > MAX_NODES:       # the numbers are too large for double precision: a search from every node in fractions or long whole numbers
+        unit.within(n * sum(map(len, adj)), MAX_SEARCHED, "steps along an arc from the nodes")
     # Dijkstra's search settles nodes by distance, which a length below 0 upsets: those by Floyd-Warshall
     table = ([(d, None) for d in exact_lengths.distances(n, [(a, b, w) for a in range(n) for b, w in adj[a]])]
              if listed else [shortest(adj, s) for s in range(n)])
@@ -139,7 +151,7 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
                         if isinstance(v, int):
                             bc[v] += Fraction(k, count[t])
         except listed_paths.TooMany:
-            raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one") from None
+            raise unit.Declined("more shortest paths over lengths of 0 or below than are listed one by one") from None
     paths: list = [{} for _ in range(n)]      # by node: {number of paths of a pair: those through the node}, summed
     # A node far from lying between a pair is told in double precision; those near it are compared exactly.
     near = np.array([[math.inf if d is None else float(d / unit_length) for d in row] for row, _ in table]).reshape(n, n)
@@ -159,12 +171,6 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
                 paths[v][ss[t]] = paths[v].get(ss[t], 0) + ss[v] * sv[t]
     for v in range(n):
         bc[v] += sum(Fraction(through, count) for count, through in paths[v].items())
-    scale = Fraction(1) if fx.directed else Fraction(1, 2)
-    if normalized:
-        if n < 3:
-            return [math.nan] * n       # 0 / 0: no pair of other nodes to lie between
-        pairs = (n - 1) * (n - 2)
-        scale *= Fraction(1, pairs) if fx.directed else Fraction(2, pairs)
     return [float(b * scale) for b in bc]
 
 
@@ -257,7 +263,6 @@ def cell(variant, spec, fx):
     if e["fn"] == "betweenness":
         if fx.n > MAX_NODES:
             unit.within(fx.n, MAX_NODES_BETWEENNESS)
-            unit.within(fx.n * len(fx.src) * (1 if fx.directed else 2), MAX_SEARCHED, "steps along an arc from the nodes")
         values = betweenness(fx, e["weighted"], e["normalized"],
                              e.get("weights_as") == "strength")
         if values is None:
