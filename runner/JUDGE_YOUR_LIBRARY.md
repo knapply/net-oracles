@@ -355,12 +355,43 @@ many times, on larger graphs, with the clock inside your process. An adapter for
 | `call` answers | `inner_s`, `token` | `status`, `seconds` (a list, one per repeat, or one number, their mean), `threads`, `handle` when `keep` is set |
 | `fetch` answers | the whole answer | a `digest` with the measure's `check` keys (`bench/measures.yaml`), the proof that equal work was done; without one the cell is flagged `work-unproven` and gets no ratio |
 
+From the beginning to the end:
+
+1. Copy `bench/example_candidate/` to a directory of yours, here `mytimed/`. Put `name = "mylib"` into its `candidate.toml` and into
+   the answer to `hello` in `candidate.py`; `read_graph` builds your library's graph, and the table `fn` in `main` holds the call for each
+   measure. Remove what your library does not have, there and from `entries` in the answer to `hello`. What `fetch` answers must be worked out from
+   your library's own result. `[work]` in `candidate.toml` says what work each call does; change it where yours does other work.
+2. Choose a tool that does the same work, because a ratio is taken only within one class of work. NetworkX, which `runner/requirements.txt`
+   installs, does the work of the example in `bfs`, `pagerank`, `triangles`, `betweenness`, `closeness` and `triad_census`. In `components` it
+   does not: it counts them, and the example labels every node. `bench/README.md` has the tools of each class.
+3. Run both on one graph, on one thread, then read the records:
+
 ```sh
-python3 bench/rounds.py --graphs kron10 --tools networkx --candidate DIR --out cells.jsonl
-python3 bench/verdict.py report cells.jsonl
+python3 bench/rounds.py --graphs kron10 --tools networkx --candidate mytimed --threads 1 --out cells.jsonl
+python3 bench/verdict.py report cells.jsonl --csv ratios.csv --page page.md
 ```
 
-A machine that is busy with something else is refused (exit code 3), not timed. A directory made for judging is not one for
+`--threads 1` holds every program to one processor; `--threads 0`, which is also what you get without the option, offers all of them, and there a ratio
+is given only between programs that used several. `--measures bfs,triangles` asks for some measures only. `--out` appends, so take a
+new file for a new run. The report has a line for each graph and measure of your library:
+
+```text
+JOB adhoc one: band 10%, A/A 1 pairs, 1 hold 1, 0 called; busy cells 1 of 5 measured; load before 0.04
+CANDIDATE mylib adhoc one kron10 bfs: median 2.4 ms (2.35 to 2.45, 7 rounds); memory 41 MB before the graph, at the
+    peak 4.2 MB more; ratio to networkx 1.6 [1.58, 1.62]: slower
+CANDIDATE mylib adhoc one kron10 components: no ratio: over-budget (60 s per call)
+CANDIDATE mylib adhoc one urand10 bfs: median 7 ms (6.86 to 7.14, 7 rounds); memory 41 MB before the graph, at the
+    peak 4.2 MB more; no ratio: busy-machine (0.57 cores of other work)
+```
+
+The times and sizes in this sample are made up: a test makes the records and holds the lines. In them stand the median of the timed calls with the
+fastest and the slowest, the memory of the process before it read the graph, what the peak of one call was above that, and the
+ratio of your median to that of the tool named, with an interval. Above one is slower. `slower` and `faster` are said only where the whole
+interval lies outside the band, which the `JOB` line gives; `bench/PROTOCOL.md` explains the words after `no ratio`. `ratios.csv` has the
+same as a table with a row for each program, `page.md` as a page.
+
+A machine that is busy with something else is refused (exit code 3), not timed. With `--allow-busy` it is timed all the same, and what was measured under
+load gets no ratio: enough to see that your program answers. A directory made for judging is not one for
 timing: its `cmd` holds `{python}` and `{dir}`, which only the judge fills in.
 
 ## 7. Answers that are objects
