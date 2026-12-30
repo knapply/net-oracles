@@ -1,14 +1,14 @@
 {
- "inputs": "494ccad202692fa3972409a1ad88fcef92a1ea28a792f5b3c5af2d37865dfbd2",
+ "inputs": "3415c46b82bbd3b8f7c79c9b2ef7c407056b7b4f15bd489b4aad03f71af66467",
  "oracles": [
   "pyigraph"
  ],
  "parts": {
-  "script": "aeb60ec3ee443418f83285fdaec39b26391635a8a24d948052f813870a0931d6",
-  "helpers": "8d4d3b10ee50a8cf59a430392194cb8a2175b645fcc0eb0b0485f4b17ad5bc47",
+  "script": "b4a01ba182da363c3651b43c5e40fd1cc2eee6e187be57083cac733f2e88fe5a",
+  "helpers": "b1d5f8a8ad64d164f4db8630954581c70166b0fecc7f18a9826232087c061246",
   "lock": "e3438cce7f9332b0ac621a3cd9205b1014f7c7a715972d8ec2a54a03af76dcd1",
   "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "f33bcbee1dfde1ec0cd67320ab3554393d5781a82f8477dd0f62b23d31a80b60"
+  "manifest": "9609ab6ef4b8de690e42c3b99563ca208a247caf0633a1dc43c3bda969af8dbe"
  },
  "tools": [
   "igraph==1.0.0"
