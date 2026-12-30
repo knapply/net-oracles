@@ -2,7 +2,12 @@
 runner/tests/test_perron.py holds them to it). They took the largest eigenvalue from a solver, which is off on weights that lie far apart
 round a cycle, so that a right vector was called wrong; these take it between proven bounds (runner/perron.py). The old ones still
 stand there because 20 scripts that compute reference values read runner/again.py, and their values would be due anew with any change
-of it. For that reason a rule of an entry that has none there (walks_ppr_push_weighted) stands here too."""
+of it. For that reason the rules of entries that have none there (walks_ppr_push_weighted, Kemeny's constant and Bonacich's power with weights) stand here
+too, and two that reach larger networks than the ones there (the likelihood filter, the greedy division)."""
+import math
+from collections import Counter
+from fractions import Fraction
+
 from runner import again
 from runner.again import MOST, held
 
@@ -99,7 +104,6 @@ def communicability_betweenness(g):
     component the share that is lost with the node's ties, the mean over all pairs. That rule takes the exponentials from eigenvalues and gives up where the least G_pq is a rounding
     error of the largest, on a path of 12 nodes already. Here both are sums and products of numbers that are not negative: each element keeps
     its digits however small it is, up to a few thousand units of rounding. Not above 250 nodes, nor where the sum leaves the doubles."""
-    import math
 
     import numpy as np
     n = g.n
@@ -157,6 +161,144 @@ def personal_rank_weighted(g):
     return list(np.linalg.solve(np.eye(g.n) - 0.7 * p, 0.3 * back))
 
 
+def kemeny_weighted(g):
+    """Kemeny and Snell: the sum of 1 / (1 - x) over the eigenvalues x of the walk but the first, 1, the walk taking a tie in proportion to its
+    weight, all above 0; no value on a network in parts. None where the rounding of an eigenvalue, n of its last places, can move the sum by 1e-9 of it."""
+    import numpy as np
+    if not 0 < g.n <= MOST or any(w <= 0 for *_e, w in g.edges):
+        return None
+    if len(again.components(g)) > 1:
+        return [math.nan]
+    a = np.zeros((g.n, g.n))
+    for s, t, w in g.edges:
+        a[s, t] += w
+        if s != t:                  # a loop is one way out
+            a[t, s] += w
+    d = a.sum(axis=1)
+    if not d.all():
+        return None
+    x = np.linalg.eigvalsh(a / np.sqrt(np.outer(d, d)))[:-1]
+    if x.max(initial=-1) >= 1 or g.n * 2.0 ** -52 * (1 / (1 - x) ** 2).sum() > 1e-9 * (1 / (1 - x)).sum():
+        return None
+    return [math.fsum(1 / (1 - x))]
+
+
+def bonacich(share, rescale=False):
+    """Bonacich's power centrality: x = W 1 + b W W 1 + b^2 W W W 1 + ..., W the weights along the arcs without the loops and b `share` of 1 over the largest
+    eigenvalue of W (`share` itself where that is 0), the squares adding up to n or, `rescale`, the numbers to 1. The walks are added up one length after
+    another, no system is solved: for a negative b those of odd and of even length apart, so that each sum has terms above 0 alone. The eigenvalue lies
+    between proven bounds (runner/perron.py); None where the two give other digits, or where the two sums cancel."""
+    def value(g):
+        import numpy as np
+        from runner import perron
+        from runner.in_words import _parts
+        if not 0 < g.n <= MOST or any(not 0 <= w < math.inf for *_e, w in g.edges):
+            return None
+        a = np.zeros((g.n, g.n))
+        for s, t, w in g.edges:
+            if s != t:
+                a[s, t] += w
+                if not g.directed:
+                    a[t, s] += w
+        if not a.any():
+            return [math.nan] * g.n
+        low = high = 0.0
+        for p in _parts(a):
+            if len(p) > 1:
+                least, most = perron.enclosure(a[np.ix_(p, p)])[:2]
+                low, high = max(low, least), max(high, most)
+
+        def scores(root):
+            m = a * (abs(share) / root if root else abs(share))
+            sums, term = [np.zeros(g.n), np.zeros(g.n)], a.sum(axis=1)
+            for k in range(50 * (g.n + 20)):
+                before = sums[k % 2].copy()
+                sums[k % 2] += term
+                if k > 1 and (sums[k % 2] == before).all() and (term <= 1e-17 * (sums[0] + sums[1])).all():
+                    break
+                term = m @ term
+            else:
+                return None
+            x = sums[0] + math.copysign(1, share) * sums[1]
+            if (g.n + 50) * 2.0 ** -52 * (sums[0] + sums[1]).max() > 1e-10 * np.abs(x).max():
+                return None
+            whole = x.sum() if rescale else math.sqrt(float(x @ x) / g.n)
+            return x / whole if whole and abs(whole) > 1e-3 * np.abs(x).max() else None
+        x, y = scores(low), scores(high)
+        if x is None or y is None or np.abs(x - y).max() > 1e-10 * np.abs(x).max():
+            return None
+        return list((x + y) / 2)
+    return value
+
+
+def likelihood(g):
+    """The marginal likelihood filter of runner/again.py, which names its source: P(X >= w) of a binomial X of T draws, T the sum of the weights, each at s_u s_v / (2 T^2), of
+    an arc at s_u^out s_v^in / T^2. Beyond the mean T p each term is less than the one before: they are added until one is below 1e-20 of the sum.
+    The logarithm of T! costs a term about T log T of its last places: no answer above T = 70,000 (2e-10) on a network of many ties."""
+    ws = [(a, b, again.written(w)) for a, b, w in g.edges]
+    if any(w < 0 or w.denominator != 1 for *_e, w in ws):
+        return None
+    ws = [(a, b, int(w)) for a, b, w in ws]
+    out, into = Counter(), Counter()
+    for a, b, w in ws:
+        if a != b:
+            out[a] += w
+            into[b] += w
+    total = sum(out.values())
+    if total * len(ws) > again.WORK and total > 70_000:
+        raise again.TooLarge
+    if not total:
+        return None
+    left = again.WORK
+    if not g.directed:
+        out = into = out + into
+
+    def tail(w, p):
+        if p >= 1:
+            return 1.0
+        if w <= 0:
+            return 1.0
+        if not p:
+            return 0.0
+        x, y = math.log(p), math.log1p(-float(p))
+
+        def term(k):
+            nonlocal left
+            left -= 1
+            if left < 0:
+                raise again.TooLarge
+            return math.exp(math.lgamma(total + 1) - math.lgamma(k + 1) - math.lgamma(total - k + 1) + k * x + (total - k) * y)
+        if w <= total * p:
+            return 1 - math.fsum(map(term, range(w)))
+        terms, whole = [], 0.0
+        for k in range(w, total + 1):
+            terms.append(term(k))
+            whole += terms[-1]
+            if terms[-1] < 1e-20 * whole:
+                break
+        return math.fsum(terms)
+    return [math.nan if a == b else tail(w, Fraction(out[a] * into[b], (1 if g.directed else 2) * total * total)) for a, b, w in ws]
+
+
+def greedy_on_more(weighted):
+    """The greedy division of runner/again.py. Where the network is beyond its limit, a third of WORK nodes times ties, the one run that takes the least names
+    among equally good mergers is followed up to half of WORK (0.4 s on 209 nodes with 19,500 ties); a value that is not its end is left open."""
+    before = again.greedy(weighted)
+
+    def rule(g, v, _rel=0.0, _abs=0.0):
+        said = before(g, v, _rel, _abs)
+        ends = again.whole(g, weighted)
+        if said is not None or ends is None or not any(w for *_e, w in ends) or not again.WORK // 3 < g.n * len(ends) <= again.WORK // 2:
+            return said
+        now = again.Merges(g, ends)
+        top = now.q
+        while (best := now.best())[1]:
+            now = now.merged(*best[1][0], best[0])
+            top = max(top, now.q)
+        return None if again.compared([float(top)], v, 1e-12, 1e-14) else ""
+    return rule
+
+
 PROVEN = {
     "walks_ppr_push_weighted": held(personal_rank_weighted, 2e-9),
     "cx_cbc": held(communicability_betweenness, 1e-7, 1e-9),
@@ -165,5 +307,13 @@ PROVEN = {
     "eigenvector_sna": leading_vector(False, 0, False, True),
     "eigenvector_networkx": leading_vector(False, 1, True, unit=True),
     "katz_weighted": held(katz, 1e-9),
+    "cx_kemeny_weighted": held(kemeny_weighted, 1e-8),
+    "bonacich_weighted": held(bonacich(0.5), 1e-9, 1e-9),
+    "bonacich_weighted_negative": held(bonacich(-0.5), 1e-9, 1e-9),
+    "bonacich_weighted_rescale": held(bonacich(0.5, True), 1e-9, 1e-9),
+    "bb_mlf": held(likelihood, 1e-9),
+    "bb_mlf_directed": held(likelihood, 1e-9),
+    "fast_greedy": greedy_on_more(False),
+    "fast_greedy_weighted": greedy_on_more(True),
 }
 AGAIN = {**again.AGAIN, **PROVEN}

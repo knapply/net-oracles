@@ -605,7 +605,7 @@ fuzz/compare.py	tolerance()	5c34e5b0731c
 fuzz/compare.py	undefined()	0659ec14a94e
 fuzz/compare.py	uniform()	53e5bfb7edff
 fuzz/compare.py	weighted_edges()	9b52879f7eac
-fuzz/conditions.py	CONDITIONS	692c6f68d9eb
+fuzz/conditions.py	CONDITIONS	b48400059841
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
@@ -635,6 +635,7 @@ fuzz/conditions.py	pieces()	f16182325ea0
 fuzz/conditions.py	reaches_at_0()	7753bb467ebc
 fuzz/conditions.py	ring_of_length_0()	a08f6a7e54c9
 fuzz/conditions.py	shortest()	197721230d41
+fuzz/conditions.py	strong_part_of()	0b055d226665
 fuzz/conditions.py	triangle()	390bad31d440
 fuzz/conditions.py	untrue()	d8937b09b28d
 fuzz/conditions.py	walk_gets_stuck()	7207960704f3
@@ -1353,7 +1354,7 @@ runner/adapters/networkx.py	the file	decf776c9a97
 runner/adapters/replay.py	the file	6108fac7e310
 runner/adapters/stub_fault.py	the file	cc5ad19b8598
 runner/adapters/stub_random.py	the file	407470cdba92
-runner/again.py	AGAIN	228887230c06
+runner/again.py	AGAIN	823c673e07e3
 runner/again.py	Merges.__getattr__()	bbef3aa53dbd
 runner/again.py	Merges.__init__()	5e86aad20a10
 runner/again.py	Merges.best()	f5258a95bc68
@@ -1378,7 +1379,6 @@ runner/again.py	basis()	fa0d4143934d
 runner/again.py	best_group()	edd8569a339a
 runner/again.py	best_pair()	4427da312c65
 runner/again.py	betweenness()	f849542ab28b
-runner/again.py	bonacich()	3b67bd459c60
 runner/again.py	bridging()	31b854755056
 runner/again.py	burt_constraint()	48d37a4b79e1
 runner/again.py	by_thirds()	5618ca1ab567
@@ -1417,7 +1417,7 @@ runner/again.py	fiedler_of_two()	9ec93a52b19a
 runner/again.py	girth()	bf8b51a00fd6
 runner/again.py	given_modularity()	b787044e9341
 runner/again.py	greedy()	95224fdea2e7
-runner/again.py	greedy_ends()	ea23be36293f
+runner/again.py	greedy_ends()	6db481cf92e2
 runner/again.py	greedy_group()	5d00bd5f8373
 runner/again.py	group_betweenness()	008a3995beaa
 runner/again.py	group_shares()	220f4cbce825
@@ -1431,7 +1431,7 @@ runner/again.py	information()	260ea7450acb
 runner/again.py	intersection()	d7cff282d647
 runner/again.py	jaccard()	c075c051c9f3
 runner/again.py	katz()	2a46f788a3ed
-runner/again.py	kemeny()	50167522e858
+runner/again.py	kemeny()	fbd83ed77daa
 runner/again.py	krackhardt()	c09ebb79b1de
 runner/again.py	lans()	cebb68f29820
 runner/again.py	laplacian_loss()	c5999191d5d5
@@ -1444,7 +1444,7 @@ runner/again.py	least_connectivity()	d0c912d353fa
 runner/again.py	least_cut()	56248a0bec1e
 runner/again.py	lengths_of()	b2a09ab141c6
 runner/again.py	lightest_branching()	6392dc4438bc
-runner/again.py	likelihood()	5a46933de6da
+runner/again.py	likelihood()	f5f8953629b5
 runner/again.py	loads()	ad0d8f5c05c4
 runner/again.py	lowest_free()	5cd3f0e8d6e9
 runner/again.py	map_equation()	c9da76ea8bb1
@@ -2518,10 +2518,14 @@ runner/program.py	heaviest_once()	16d2db322d81
 runner/program.py	solve()	40cc0713f536
 runner/program.py	the lines outside every function	1265089df5fb
 runner/proven.py	AGAIN	eebb7eeb1834
-runner/proven.py	PROVEN	3a1e4c6d42c3
-runner/proven.py	communicability_betweenness()	205e04f770e7
+runner/proven.py	PROVEN	8fb3864d9a77
+runner/proven.py	bonacich()	337af355b935
+runner/proven.py	communicability_betweenness()	88ee99b9c98c
+runner/proven.py	greedy_on_more()	ff1d324f304f
 runner/proven.py	katz()	b66e592b97a7
+runner/proven.py	kemeny_weighted()	f961726ddc0d
 runner/proven.py	leading_vector()	f0e164581acc
+runner/proven.py	likelihood()	f2983e20da80
 runner/proven.py	one_leading_line()	656dd475fa67
 runner/proven.py	personal_rank_weighted()	3e03f10d6a65
 runner/randomized.py	(MATCH, FAIL, DOC)	488a2d2a5113

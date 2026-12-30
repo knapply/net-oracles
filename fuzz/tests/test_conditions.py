@@ -53,6 +53,11 @@ CASES = {
     # fifteen groups of three nodes, every two of different groups tied: 3^15 cliques of 15 nodes, and with fourteen 3^14 of 14
     "cliques_of_120_million_members": ([(45, [(a, b) for a in range(45) for b in range(a) if a // 3 != b // 3])],
                                        [(42, [(a, b) for a in range(42) for b in range(a) if a // 3 != b // 3]), (48, [(a, b) for a in range(48) for b in range(a)]), (0, [])]),
+    # all 600 arcs among 25 nodes; 552 among 24 and 552 among 24 others, joined one way; 1,225 arcs without a cycle; an undirected network
+    "strong_part_of_600_arcs": ([(26, [(a, b) for a in range(25) for b in range(25) if a != b] + [(0, 25)], None, True)],
+                                [(48, [(a, b) for a in range(48) for b in range(48) if a != b and (a // 24 == b // 24 or a < b and a % 9 == 0)], None, True),
+                                 (50, [(a, b) for a in range(50) for b in range(a)], None, True), (50, [(a, b) for a in range(50) for b in range(a)]), (0, [], None, True),
+                                 (25, [(a, b) for a in range(25) for b in range(25) if (a, b) != (3, 4)], None, True)]),
     # 8 even nodes and 7 odd ones without an edge; as many of each; an odd number of nodes; too few of them
     "isolates_change_parity": ([(24, [(1, 3), (3, 5), (5, 7), (7, 9), (9, 0), (0, 2), (2, 4), (4, 1)])],
                                [(24, [(0, 1), (2, 3), (4, 5)]), (23, [(1, 3), (3, 5)]), (8, [(0, 2), (2, 1)]), (3, [])]),

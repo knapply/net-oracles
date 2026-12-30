@@ -437,12 +437,48 @@ def cliques(g: Network, work=100_000) -> tuple[int, int] | None:
 
 def cliques_have_members(g: Network, least=120_000_000) -> bool:
     """Whether the maximal cliques of the simple network without directions have `least` members in all, counted within the work of
-    `cliques`. With d the degeneracy there are at most (n - d) 3^(d / 3) of them (Eppstein, Loeffler and Strash 2010), of d + 1 members at most."""
+    `cliques`. With d the degeneracy there are at most (n - d) 3^(d / 3) of them
+    (harness/oracles/relations_pyigraph_oracle.py names the source of that bound), of d + 1 members at most."""
     d = degeneracy(g)
     if (g.n - d) * 3 ** (d / 3) * (d + 1) < least:
         return False
     found = cliques(g)
     return found is not None and found[1] >= least
+
+
+def strong_part_of(g: Network, arcs=600) -> bool:
+    """Whether the nodes of some strongly connected part of a digraph have `arcs` arcs among them, parallel ones once and loops left out."""
+    out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
+    for a, b, _w in g.ties:
+        out[a].add(b)
+        into[b].add(a)
+    if not g.directed or sum(map(len, out)) < arcs:
+        return False
+    done, order = [False] * g.n, []
+    for s in range(g.n):                    # the nodes in the order in which a search in depth leaves them
+        work = [] if done[s] else [(s, iter(out[s]))]
+        done[s] = True
+        while work:
+            v, rest = work[-1]
+            w = next((x for x in rest if not done[x]), None)
+            if w is None:
+                order.append(work.pop()[0])
+            else:
+                done[w] = True
+                work.append((w, iter(out[w])))
+    part = [-1] * g.n
+    for s in reversed(order):               # and from the last of them against the arcs: each search is a part
+        work = [s] if part[s] < 0 else []
+        while work:
+            v = work.pop()
+            if part[v] < 0:
+                part[v] = s
+                work += (x for x in into[v] if part[x] < 0)
+    count = defaultdict(int)
+    for a in range(g.n):
+        for b in out[a]:
+            count[part[a]] += part[a] == part[b]
+    return max(count.values()) >= arcs
 
 
 def isolates_change_parity(g: Network, ways=10 ** 9) -> bool:
@@ -505,6 +541,7 @@ CONDITIONS = {
     "flat_profile": flat_profile,
     "cliques_of_120_million_members": cliques_have_members,
     "isolates_change_parity": isolates_change_parity,
+    "strong_part_of_600_arcs": strong_part_of,
 }
 
 
