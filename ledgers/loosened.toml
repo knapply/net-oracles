@@ -6023,6 +6023,14 @@ items = [
 ]
 
 [[loosened]]
+from = "commit"
+why = "The key of igraph's vector of another pair names the definition too, whose value its cause judges; rem_shared_in_binary_decay counts nodes and is no name."
+commits = ["9c3faf827"]
+items = [
+  "harness/labels.toml: numbers: + rem_shared_in_binary_decay",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "fuzz/known/loose.tsv: rows of eigenvector: + eigenvector / igraph / O15 / tool:percent_one",
@@ -6066,34 +6074,4 @@ items = [
   "known key eigenvector/igraph/O15 (3): + known",
   "known key eigenvector_weighted/igraph/O15 (3): + known",
   "known key rem_shared_in_binary_decay/remstats/O68: + known",
-]
-
-[[loosened]]
-from = "item"
-why = "Lines that begin at the fewest nodes on which the limit was met in seed 20261228000: Gephi's million steps at 54 nodes in place of 60, and the search through every group of three nodes at 53 in place of 58. What meets the limit there is time, and no value is excused."
-items = [
-  "fuzz/known/silent.tsv: rows of gephi: + gephi / eigenvector_weighted / sometimes / 56",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "Five conditions were added, each for lines that name what it asks. one_arc: for sna's load, which ends R on a single arc. one_ring: for the exact compactness and Voronoi search on a directed ring. arcs_in_tell_more and over_1500_isolates: for nauty's search, in place of a line that let it be silent on every network of 88 nodes and more. attenuated_walks_grow: for graph-tool's Katz scores, refused where they are finite (F488)."
-items = [
-  "fuzz/conditions.py: CONDITIONS: does a4308d7cc1d6 -> d81559884bfd",
-]
-
-[[loosened]]
-from = "commit"
-why = "The key of igraph's vector of another pair names the definition too, whose value its cause judges; rem_shared_in_binary_decay counts nodes and is no name."
-commits = ["9c3faf827"]
-items = [
-  "harness/labels.toml: numbers: + rem_shared_in_binary_decay",
-]
-
-[[loosened]]
-from = "beside"
-items = [
-  "fuzz/known/stops.tsv: rows of automorphisms_nauty_oracle.py: + automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (c59f2c5e50), automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (536eb10a04)",
-  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: voronoi_weighted / one_ring / 124",
 ]
