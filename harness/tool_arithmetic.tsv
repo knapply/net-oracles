@@ -123,6 +123,7 @@ graphtool_core_oracle.py	arcs += [(s, v, 2 * sum(c for a, _, c in arcs if a == v
 graphtool_core_oracle.py	bins = [np.arange(int(p.a.max()) + 2) for p in (at_source, at_target)]	input	-	count, numbering or bound: no answer is changed
 graphtool_core_oracle.py	c = -c # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	centralization_eigenvector	signed to a positive sum	the scores turned to a positive sum before the centralization is formed	a vector of either sign: the definition leaves the sign free
 graphtool_core_oracle.py	c = [x if r == n else 0.0 for x, r in zip(c, reached)]	scale	centralization_closeness_sna	0 at a node that does not reach every other	written 0 at a node that does not reach every other	at such a node, the closeness within the part it reaches
+graphtool_core_oracle.py	g = build(fx, edges=[(end - a, end - b, 1.0) for a, b in arcs], directed=True)	input	-	numbering of nodes: the nodes numbered from the other end before the call and numbered back after it, so that the largest free number is taken first
 graphtool_core_oracle.py	if not all(math.isfinite(mean[k]) for k in used):	input	-	no value is written where graph-tool gives inf or nan at a bin with edges; none is replaced
 graphtool_core_oracle.py	inv.a = np.where(g.ep.weight.a != 0, 1.0 / np.where(g.ep.weight.a != 0, g.ep.weight.a, 1.0), 0.0)	input	-	edge lengths given to the tool: reciprocal weights
 graphtool_core_oracle.py	key = g.new_ep("double", vals=-w if e.get("maximum") else w)	input	-	input, numbering or bound: no answer is changed
@@ -132,6 +133,7 @@ graphtool_core_oracle.py	out.append((outside - inside) / (outside + inside) if i
 graphtool_core_oracle.py	outside = row[i + 1:].sum() if scope == "group" else row.sum() - inside	formula	-	(E - I) / (E + I) from the tool's table of counts
 graphtool_core_oracle.py	read.append((math.fsum(sign * (x - r) for sign, x, r in over), math.fsum(math.ulp(x) for _s, x, r in over if 0 < r < x)))	formula	-	value of the flow: capacity less residual, out less in over the arcs that leave a set with the source
 graphtool_core_oracle.py	return [0.0 if v == 0 else float(dom[v]) if reach[v] else MISSING for v in range(n)]	input	-	a node the search does not reach has no dominator
+graphtool_core_oracle.py	return [end - int(v) for v in gt.topological_sort(g, lexicographic=True)]	input	-	numbering of nodes: the nodes numbered from the other end before the call and numbered back after it, so that the largest free number is taken first
 graphtool_core_oracle.py	return [float(v) for v in (x / top if top else x)]	scale	eigenvector,eigenvector_networkx,eigenvector_weighted,eigenvector_weighted_networkx,eigenvector_undirected	scaled to largest 1 | scaled to unit length	divided by its largest entry, or by its length for the unit-length form	a vector of another length: the definition leaves the length free
 graphtool_core_oracle.py	return [float(v) for v in x / (x.max() if e["scale"] == "max" else x.sum())]	scale	hits_authorities,hits_hubs,hits_authorities_networkx,hits_hubs_networkx	scaled to largest 1 | scaled to sum 1	divided by its largest entry, or by its sum	a vector in a scale of its own
 graphtool_core_oracle.py	return [float(x) - 1 for x in gt.count_reachable(g).a[:n]]	scale	reachability,reachability_in,reachability_all	- 1	1 subtracted	the number of nodes reached with the node itself counted
@@ -388,16 +390,20 @@ r_groups.R	y <- if (max(abs(d)) < 0.5) d[I] + d[J] + d[I] * d[J] else (c[I] / m)
 r_inference.R	!is.finite(t0[k]) || any(abs(d[, k] - t0[k]) <= h | abs(abs(d[, k]) - abs(t0[k])) <= h)	input	-	says where no value is written: a draw equal to the observed statistic up to rounding
 r_inference.R	adiff = abs(outer(num7(n), num7(n), "-")), stop("unknown dyad rule ", rule))	input	-	a covariate given to the tool
 r_inference.R	c(mean(d <= observed + tol), mean(d >= observed - tol), mean(abs(d) >= abs(observed) - tol))	input	-	tolerance or guard
+r_inference.R	coef <- c(g[2, 2] * b[1] - g[1, 2] * b[2], g[1, 1] * b[2] - g[2, 1] * b[1])	input	-	whole residuals of a covariate on the other two columns, for the same test of separation: made from the covariates, not from the fit
 r_inference.R	d <- draws[!is.na(draws)]	input	-	a draw or fit without a value is left out of the tail count, or a guard
+r_inference.R	det <- g[1, 1] * g[2, 2] - g[1, 2] * g[2, 1]	input	-	whole residuals of a covariate on the other two columns, for the same test of separation: made from the covariates, not from the fit
 r_inference.R	f$coefficients / sqrt(diag(cov))	formula	-	z: coefficient over its standard error
-r_inference.R	for (i in seq_len(nrow(s) - 1)) for (j in (i + 1):nrow(s)) {	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
 r_inference.R	h <- 1e-9 * max(1, abs(t0[k]))	input	-	tolerance or guard
-r_inference.R	if (!f$converged || f$rank < ncol(x) || any(abs(f$coefficients) > 50))	input	-	a draw or fit without a value is left out of the tail count, or a guard
-r_inference.R	s <- unique(x * (2 * y - 1))	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
+r_inference.R	if (6 * max(abs(s))^3 >= 2^53) stop("the cross products of the rows are not whole numbers in double precision")	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
+r_inference.R	if (k == 0) res else res / k	input	-	whole residuals of a covariate on the other two columns, for the same test of separation: made from the covariates, not from the fit
+r_inference.R	if (max(abs(res)) >= 2^53) stop("the whole residuals do not fit double precision")	input	-	whole residuals of a covariate on the other two columns, for the same test of separation: made from the covariates, not from the fit
+r_inference.R	res <- as.vector(det * col - others %*% coef)	input	-	whole residuals of a covariate on the other two columns, for the same test of separation: made from the covariates, not from the fit
+r_inference.R	s <- x * (2 * y - 1)	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
 r_inference.R	tail_of(function(x, o, h) abs(x) >= abs(o) - h))	scale	lr_qap_p,lr_qap_y_p	counted by r_inference.R	the p-values counted by our script from netlogit's own draws and statistics, a draw equal to the observed value up to rounding counted as equal	p-values of an exact comparison, which on a network with such ties follow the processor (on cycle7_dir 0.139 on one runner and 0.152 on another); they are recorded beside ours where no draw ties
 r_inference.R	tol <- 1e-10 * max(1, abs(observed))	input	-	tolerance or guard
 r_inference.R	tol <- ifelse(is.finite(t0), 1e-10 * pmax(1, abs(t0)), 0)	input	-	tolerance or guard
-r_inference.R	v <- s %*% c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1])	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
+r_inference.R	v <- cbind(a[, 2] * b[, 3] - a[, 3] * b[, 2], a[, 3] * b[, 1] - a[, 1] * b[, 3], a[, 1] * b[, 2] - a[, 2] * b[, 1]) %*% t(s)	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
 r_inference.R	w[rs != 0, ] <- w[rs != 0, ] / rs[rs != 0]	input	-	input, numbering or bound: no answer is changed
 r_latentnet.R	b <- pmax(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_latentnet.R	lo <- pmin(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
