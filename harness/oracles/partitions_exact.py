@@ -8,9 +8,10 @@ communities_definition_oracle.py; imports no network library.
   with the smallest group names (the fixtures with ties are reported). Modularity of each level is
   exact.
 - Voronoi communities (Deritei et al. 2014; Molnar et al. 2024): edge clustering coefficients by
-  counting common neighbours, local relative densities by counting edges, all-pairs distances by
-  Floyd-Warshall in exact arithmetic, and every radius where the partition can change (every
-  distinct distance between two nodes, and infinity) evaluated with exact comparisons:
+  counting common neighbours, local relative densities by counting edges, all-pairs distances in
+  exact arithmetic (Dijkstra's method), and every radius where the partition can change (every
+  distinct distance between two nodes, and infinity) decided with exact comparisons; the radii between two
+  at which the generators can change are passed over in one step (radius_search):
   generators by decreasing density, a node to the nearest generator, the radius of largest
   modularity. The method does not say how a tie is broken (equal densities, a node equidistant
   from two generators, two radii of equal modularity): where one is met no value is written
@@ -28,6 +29,7 @@ communities_definition_oracle.py; imports no network library.
 from __future__ import annotations
 
 import bisect
+import heapq
 import math
 from decimal import Decimal, localcontext
 from fractions import Fraction
@@ -35,6 +37,7 @@ from fractions import Fraction
 import numpy as np
 
 import codelength_exact
+import exact_lengths
 from map_equation import map_equation
 
 # Partitions enumerated exhaustively up to this many nodes; the integer
@@ -44,6 +47,7 @@ WALK_FRACTIONS = 40     # nodes up to which the walks of Walktrap are followed i
 MILP_MAX_NODES = 36
 # States of the search over the orders of equal densities (Voronoi generators) before it gives up
 GENERATOR_STATES = 20000
+MOST_BITS = 1 << 14     # of the common denominator of the lengths of Voronoi communities; fractions beyond
 
 
 # Fixtures on which Walktrap meets exact ties (smallest group names first), reported at the end.
@@ -249,7 +253,56 @@ def simple_neighbors(fx):
     return nb
 
 
-def voronoi(fx, e):
+def distances(n, arcs):
+    """[[the shortest distance from i to j, None without a path]] for arcs (from, to, length of 0 or more, exact), by Dijkstra's method.
+    One length for each (1 / weight has a denominator of its own), so that the common one of them all, which exact_lengths takes,
+    can be too long to work with."""
+    near = [{} for _ in range(n)]
+    for a, b, x in arcs:
+        if a != b and (b not in near[a] or x < near[a][b]):
+            near[a][b] = x
+    out = []
+    for s in range(n):
+        best, heap = [None] * n, [(0, s)]
+        least = {s: 0}
+        while heap:
+            x, u = heapq.heappop(heap)
+            if best[u] is None:
+                best[u] = x
+                for v, y in near[u].items():
+                    if best[v] is None and (v not in least or x + y < least[v]):
+                        least[v] = x + y
+                        heapq.heappush(heap, (least[v], v))
+        out.append(best)
+    return out
+
+
+def score_of(fx, weighted):
+    """f(partition) = its modularity times the square of the total weight and a constant, a whole number: it orders partitions as the
+    modularity does. None without weight."""
+    weights = [weight_of(fx, i, weighted) for i in range(len(fx.src))]
+    one = math.lcm(*(w.denominator for w in weights))
+    ties, k_out, k_in = [], [0] * fx.n, [0] * fx.n
+    for s, t, w in zip(fx.src, fx.tgt, weights):
+        w = w.numerator * (one // w.denominator)
+        for a, b in ((s, t),) if fx.directed else ((s, t), (t, s)):
+            ties.append((a, b, w))
+            k_out[a] += w
+            k_in[b] += w
+    total = sum(k_out)
+
+    def score(membership):
+        out, into = {}, {}
+        for v, c in enumerate(membership):
+            out[c] = out.get(c, 0) + k_out[v]
+            into[c] = into.get(c, 0) + k_in[v]
+        return total * sum(w for a, b, w in ties if membership[a] == membership[b]) - sum(out[c] * into[c] for c in out)
+    return score if total else lambda membership: None
+
+
+def voronoi(fx, e, every_tie=True):
+    """(partition, modularity, radius or None for infinity, the ties the method leaves open). Without `every_tie` the search ends at
+    the first tie, and there is no partition: no value is written then, whatever the other radii give."""
     n = fx.n
     weighted = e.get("weighted", False)
     mode = e.get("mode", "out")
@@ -269,52 +322,39 @@ def voronoi(fx, e):
         density.append(Fraction(0) if inside + boundary == 0
                        else strength[v] * Fraction(inside, inside + boundary))
     order = sorted(range(n), key=lambda v: (-density[v], v))
-    inf = None
-    d = [[inf] * n for _ in range(n)]
-    for v in range(n):
-        d[v][v] = Fraction(0)
-
-    def relax(a, b, ln):
-        if d[a][b] is None or ln < d[a][b]:
-            d[a][b] = ln
-
+    arcs = []
     for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
         if s == t:
             continue
-        base = Fraction(1.0 / fx.weights[i]) if e.get("lengths") == "inverse" else Fraction(1)
+        # 1 / w itself, not the double next to it: 1/3 + 1/6 and 1/2 are one distance, and a radius between them there is not
+        base = 1 / Fraction(fx.weights[i]) if e.get("lengths") == "inverse" else Fraction(1)
         lo = min(deg[s], deg[t])
         ln = Fraction(0) if lo <= 1 else base * Fraction(lo - 1, len(nb[s] & nb[t]) + 1)
-        if not fx.directed or mode == "all":
-            relax(s, t, ln)
-            relax(t, s, ln)
-        elif mode == "out":
-            relax(s, t, ln)
-        else:
-            relax(t, s, ln)
-    for k in range(n):
-        dk = d[k]
-        for i in range(n):
-            dik = d[i][k]
-            if dik is None:
-                continue
-            di = d[i]
-            for j in range(n):
-                if dk[j] is not None and (di[j] is None or dik + dk[j] < di[j]):
-                    di[j] = dik + dk[j]
+        if not fx.directed or mode in ("all", "out"):
+            arcs.append((s, t, ln))
+        if not fx.directed or mode != "out":
+            arcs.append((t, s, ln))
+    if any(x < 0 for _s, _t, x in arcs):
+        raise ValueError("a length below 0: the cells have no nearest generator")
+    one = exact_lengths.scale_of((x for _s, _t, x in arcs), MOST_BITS)
+    d = distances(n, [(s, t, exact_lengths.whole(x, one)) for s, t, x in arcs])
 
     # Every distance is replaced by its rank among all the finite distances (the diagonal's 0
     # included), so each comparison below is the exact comparison of the rationals, done on
-    # integers; an unreachable pair ranks above every finite distance.
+    # small integers; an unreachable pair ranks above every finite distance.
     universe = sorted({x for row in d for x in row if x is not None})
     rank_of = {x: i for i, x in enumerate(universe)}
     unreachable = len(universe) + 1
     rk = np.array([[unreachable if x is None else rank_of[x] for x in row] for row in d],
                   dtype=np.int64).reshape(n, n)
+    by_density = {}
+    for v in range(n):
+        by_density.setdefault(density[v], []).append(v)
+    same_density = [by_density[density[v]] for v in range(n)]
+    score, cells, ties = score_of(fx, weighted), {}, set()
 
-    def evaluate(radius):
-        # a node is excluded from the generator search when it is at a distance below the radius
-        # of a generator (any finite distance when the radius is infinite, None)
-        limit = len(universe) if radius is None else bisect.bisect_left(universe, radius)
+    def evaluate(limit):
+        """(partition, its score, the generators, whether an order of equal densities is open) at the radii that `limit` distances are below"""
         excluded = np.zeros(n, dtype=bool)
         gens = []
         open_order = False
@@ -329,26 +369,24 @@ def voronoi(fx, e):
             gens.append(v)
             excluded[v] = True
             excluded |= rk[v] < limit
-
-        def cells_of(g):
-            # each node joins its nearest generator, the earlier generator on a tie (argmin
-            # returns the first of equal ranks); every node is a generator or within reach of one
-            reach = rk[g, :]
-            if n and bool(((reach == reach.min(axis=0)).sum(axis=0) > 1).any()):
-                ties.add("equidistant")
-            return first_appearance(np.argmin(reach, axis=0).tolist() if n else [])
-
-        memb = cells_of(gens)
         if open_order:
             # every generator set some order of the equal densities gives; the tie is open only
             # if two of them give different partitions (on a complete graph each gives one group)
             sets = generator_sets(limit)
-            if sets is None or len({tuple(cells_of(sorted(g))) for g in sets}) > 1:
+            if sets is None or len({tuple(cells_of(tuple(sorted(g)))[0]) for g in sets}) > 1:
                 ties.add("generators")
-        key = tuple(memb)
-        if key not in seen:
-            seen[key] = modularity(fx, memb, weighted)
-        return memb, seen[key]
+        return *cells_of(tuple(gens)), gens, open_order
+
+    def cells_of(g):
+        if g not in cells:
+            # each node joins its nearest generator, the earlier generator on a tie (argmin
+            # returns the first of equal ranks); every node is a generator or within reach of one
+            reach = rk[list(g), :]
+            if n and bool(((reach == reach.min(axis=0)).sum(axis=0) > 1).any()):
+                ties.add("equidistant")
+            memb = first_appearance(np.argmin(reach, axis=0).tolist() if n else [])
+            cells[g] = memb, score(memb)
+        return cells[g]
 
     def generator_sets(limit):
         """Every set of generators the search can end with, over every order of the nodes of
@@ -382,33 +420,55 @@ def voronoi(fx, e):
                 stack.append((gi, excluded | within[u] | 1 << u, chosen | {u}))
         return out
 
-    seen = {}
-    ties = set()
-    by_density = {}
-    for v in range(n):
-        by_density.setdefault(density[v], []).append(v)
-    same_density = [by_density[density[v]] for v in range(n)]
+    def radius_search():
+        """The limits to evaluate, from the smallest radius to infinity: every distinct distance between two nodes is a radius
+        where the partition can change, and `limit` is how many distances are below it (all of them, for infinity).
+
+        A larger radius only leaves more nodes out. While no generator comes to be nearer than the radius to a later one, each of them
+        stays one and each node they left out stays out, so the generators and their cells are the same: the next radius to
+        ask is the one above the least distance, of those not below the radius yet, from a generator to a later one. An order
+        of equal densities becomes open only with a distance to a node that shares its density, so those are asked too, and
+        where one is open every radius is, since the orders that it leaves are not followed here."""
+        to_shared = rk[:, [len(x) > 1 for x in same_density]].reshape(-1) if n else np.zeros(0, dtype=np.int64)
+        to_shared = np.unique(to_shared)
+        last = len(universe)
+        limit = 0 if any(x == 0 for i, row in enumerate(d) for j, x in enumerate(row) if i != j) else min(1, last)
+        while True:
+            gens, open_order = yield limit
+            if limit >= last:
+                return
+            if open_order:
+                limit += 1
+                continue
+            between = rk[np.ix_(gens, gens)][np.triu_indices(len(gens), 1)]
+            ahead = [x[x >= limit].min(initial=last) for x in (between, to_shared)]
+            limit = min(last, int(min(ahead)) + 1)
+
     if e.get("radius", -1.0) >= 0:
         radius = Fraction(e["radius"])
-        memb, q = evaluate(radius)
-        return memb, q, radius, sorted(ties)
-    # every distinct distance between two nodes is a radius where the partition can change, then
-    # infinity; the radius of highest modularity is kept, the smallest on a tie
-    values = sorted({d[i][j] for i in range(n) for j in range(n)
-                     if i != j and d[i][j] is not None})
-    values.append(None)  # infinity
+        memb, *_ = evaluate(bisect.bisect_left(universe, radius * one))
+        return memb, modularity(fx, memb, weighted), radius, sorted(ties)
+    # the radius of highest modularity is kept, the smallest on a tie
     best = None
     equal = False
-    for r in values:
-        memb, q = evaluate(r)
+    search = radius_search()
+    limit = next(search)
+    while True:
+        memb, q, gens, open_order = evaluate(limit)
+        if ties and not every_tie:
+            return None, None, None, sorted(ties)
         if best is None or (q is not None and best[1] is not None and q > best[1]):
-            best = (memb, q, r)
+            best = (memb, q, Fraction(universe[limit]) / one if limit < len(universe) else None)
             equal = False
         elif q == best[1] and memb != best[0]:
             equal = True
+        try:
+            limit = search.send((gens, open_order))
+        except StopIteration:
+            break
     if equal:
         ties.add("radius")
-    return best + (sorted(ties),)
+    return best[0], modularity(fx, best[0], weighted), best[2], sorted(ties)
 
 
 def voronoi_values(fx, e):
@@ -422,7 +482,7 @@ def voronoi_values(fx, e):
     entry's radius or at any radius of the search, another way of breaking it can give another
     partition (and, in the search, another best radius), so the measure has no one answer and
     none is written; `voronoi_ties` names the ties met."""
-    memb, q, r, ties = voronoi(fx, e)
+    memb, q, _r, ties = voronoi(fx, e, every_tie=False)
     if ties:
         return None
     if e.get("output", "membership") == "modularity":

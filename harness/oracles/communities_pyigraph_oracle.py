@@ -14,17 +14,26 @@ the edges in file order, unweighted).
   entry's mode. igraph leaves out of the generator search every node within
   distance <= r of a generator, the entry those within distance < r;
   igraph is therefore given the largest double below the entry's radius,
-  for which the two tests agree on every double distance. igraph breaks
+  for which the two tests agree on every double distance (and at the
+  radius 1 no rounding is in the way: a length is 0 or (k - 1) / (c + 1),
+  c <= k - 1, so 1/2, or 2/3 or more, and a distance of 1 is 1 or
+  1/2 + 1/2, both exact in doubles). igraph breaks
   ties at random (Python's generator): the seed is fixed at 1. Without a
   radius in the entry, igraph chooses the radius of highest modularity
   itself (Brent's method, a local search), where the entry tries every
   distance; the manifest lists where the two choices part.
 - Weighted Voronoi communities: igraph's community_voronoi with lengths
   1 / weight (igraph divides them by the ECC) and the weights for the
-  generator search, at the largest double below every distinct distance
-  between two nodes and an unbounded one (the radii where the partition can change; distances
-  with lengths 1 / (weight ECC), the ECC computed here), keeping the
-  partition of highest weighted modularity (igraph's modularity; the
+  generator search, at a radius halfway between each two consecutive
+  distances between two nodes, and at an unbounded one: as the entry's
+  radius r leaves out the nodes nearer than r, every radius from the
+  distance before r up to r gives the same cells, and halfway no rounding
+  of igraph's own distances puts a node on the wrong side (distances with lengths
+  1 / (weight ECC), the ECC computed here). A distance is the sum of at most
+  n - 1 lengths, each of three roundings, so two that are one number are
+  within 2 (n + 2) units of 2^-53 of each other: such are one distance here
+  (1/3 + 1/6 and 1/2). Of the partitions it keeps the
+  one of highest weighted modularity (igraph's modularity; the
   smallest radius on a tie): the entry's exhaustive radius search run
   over igraph's partitions. Seed 1 before each call, as above.
 - Leiden with the modularity or the CPM objective (Traag, Waltman and van
@@ -161,15 +170,18 @@ def voronoi_weighted(e, fx):
         raise unit.Refused("a weight of 0 or below has no finite positive length 1 / w")
     lengths = [1.0 / x for x in w]
     scaled = [a / c for a, c in zip(lengths, edge_clustering(g))]
-    radii = sorted({d for row in g.distances(weights=scaled) for d in row
-                    if 0.0 < d < math.inf})
+    asked, before = [], 0.0
+    for d in sorted({d for row in g.distances(weights=scaled) for d in row if 0.0 < d < math.inf}):
+        if d - before > d * (fx.n + 2) * 2.0 ** -52:
+            asked.append(before + (d - before) / 2)
+        before = d
     # past the largest distance every node a generator reaches is its own: one community per component
-    radii.append(math.inf)
+    asked.append(math.nextafter(math.inf, 0.0))
     best = None
-    for r in radii:
+    for r in asked:
         random.seed(1)
         memb = g.community_voronoi(lengths=lengths, weights=w, mode="out",
-                                   radius=math.nextafter(r, 0.0)).membership
+                                   radius=r).membership
         q = g.modularity(memb, weights=w)
         if best is None or q > best[0]:
             best = (q, memb)
