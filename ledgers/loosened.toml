@@ -6991,7 +6991,7 @@ items = [
 from = "item"
 why = "The least weight of a branching as NetworkX gives it, a sum of weights, and the least count of ties out of place meet only on one small directed network and are the same number there. The definitions differ, so a second directed network that both cover would part them; the list says so in place of silence."
 items = [
-  "harness/inseparable.toml: [[open]]: + with=[\"blockmodel_least_structural\", \"factions_errors_k2\", \"factions_e... (de4d0518b8)",
+  "harness/inseparable.toml: [[open]]: + optimal_modularity_resolution, with=[\"blockmodel_least_structural\", \"factions_errors_k2\", \"factions_e... (de4d0518b8)",
 ]
 
 [[loosened]]
@@ -7685,8 +7685,9 @@ items = [
   "harness/tool_arithmetic.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / 1 - area / (n * total) if total else ma... (6a62ef36b0), graphtool_everyday_oracle.py / area += c * (2 * below + c * d) / formula / -, graphtool_everyday_oracle.py / below += c * d / formula / -, graphtool_everyday_oracle.py / count = gt.distance_histogram(g, bins=n... (22b38853d0), graphtool_everyday_oracle.py / count = gt.vertex_hist(g, \"total\" if mo... (789a500dd2), graphtool_everyday_oracle.py / if method == \"nmi\" and math.isnan(value): / input / - and 8 more (c5871b8913)",
   "harness/tool_arithmetic.tsv: rows of nauty_reduce.py: + nauty_reduce.py / join(v, len(near) - 1) / input / -, nauty_reduce.py / order *= len(moved) / formula / -, nauty_reduce.py / order *= more / formula / -, nauty_reduce.py / order *= size ** len(copies) * math.factorial(len(copies)) / formula / -",
   "harness/trivial_references.tsv: rows of construct_empty: + construct_empty / nodes / right",
-  "harness/zero_division.tsv: rows of number: + number / paths_simple_cutoff4 / without repeated nodes",
+  "harness/zero_division.tsv: rows of number: + number / paths_simple_cutoff4 / without repeated nodes, number / rst_valid / a spanning tree",
   "harness/zero_division.tsv: rows of skipped: + skipped / along_exact._along / Fraction(y, whole), skipped / centrality_extra.load / flow[w] / len(preds[w]), skipped / partitions_exact.voronoi / Fraction(universe[limit]) / one",
+  "harness/zero_division.tsv: rows of unwritten: + unwritten / compare_adjusted_rand / undefined, 0 / 0",
   "infomap_quality/igraph: undefined_on: + cut_node_multi, multi_loops_und, twomode_split",
   "infomap_quality/igraph: undefined_when: + multi_edges",
   "known key cx_bc_sampled_weighted/pyigraph/O46 (2): + known",

@@ -4,7 +4,8 @@
 #   source      the source the entry cites fixes the value
 #   convention  a convention that is written down or that independent tools share; `why` says whose
 #   unwritten   an entry without a value where independent tools share a number that none of them documents, so no
-#               convention is written down; `words` stand in its text, `why` says who gives what
+#               convention is written down, or that another tool of the entry denies at the same 0/0 on another network;
+#               `words` stand in its text, `why` says who gives what
 #   site        a branch of a definition script that hands out a constant beside a quotient and is no
 #               zero divisor: `what` is script.function, `words` the test and the constant
 #   skipped     a division that an entry leaves out on a network where divisors vanish and still writes a number, though
@@ -281,3 +282,5 @@ skipped	topography.harmonic	1 / d[i][j]	no other node is reached: a sum without 
 skipped	traversal_b.compute	A[r][i] / A[i][i]	a network in several parts has no spanning tree, and one or two nodes need no elimination: a count, not a quotient
 skipped	twomode.node_betweenness	Fraction(sigma[s][x] * sigma[x][t], sigma[s][t])	no shortest path has another node inside it here: a sum without a term; the divisor counts the shortest paths of a pair and is 1 or more
 skipped	worlds.world_values	Fraction(1, x)	no other node is reached: a sum without a term; the divisor is a distance above 0
+unwritten	compare_adjusted_rand	undefined, 0 / 0	graph-tool and scikit-learn give 1 on one node, graph-tool by its help; igraph refuses one node and gives nan on two, where both partitions are all single nodes too: the tools split at one 0/0, so there is no convention
+number	rst_valid	a spanning tree	the numbers are checks of the drawn trees and nothing is divided: on one node the tree is the empty one, which every draw gives; NetworkX's sampler has no edge to draw there

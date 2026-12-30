@@ -3738,8 +3738,8 @@
      "definition_gives": "A tournament, strongly connected.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3761,7 +3761,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3772,7 +3772,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3783,7 +3783,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (gnp_dir_dense).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
