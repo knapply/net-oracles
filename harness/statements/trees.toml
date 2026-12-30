@@ -12,7 +12,7 @@ returns = "One number; 0 without edges."
 
 [tree_mst_edges_kruskal]
 computes = "The edges of a minimum spanning forest, where equal weights are taken in a fixed order. List the edges so: for every node a = 0, 1, ... in turn its neighbors b in the order in which the network's list of edges first joins them to a, and for each b all edges between a and b in the order of that list, unless they are listed already. Sort this list by increasing weight, equal weights staying in their order. Go through it and keep every edge whose two ends the kept edges do not join yet (Kruskal); a loop is never kept. Weights are 1 on a network without weights."
-returns = "A list of lists of 3 numbers, one list [u, v, weight] with u < v per kept edge, in any order; an empty list where there is none."
+returns = "A list of lists of 3 numbers, one list [u, v, weight] per kept edge, u and v in either order and the weight last; the lists in any order; an empty list where there is none."
 
 [tree_mst_forest]
 computes = "The edges of any minimum spanning forest: edges of the network that join all nodes of every part without a cycle and have the least total weight. Which one is given where several have the same total weight does not matter. Of parallel edges the lightest can be used; loops are never used. Weights are 1 on a network without weights."
@@ -20,7 +20,7 @@ returns = "A list of lists of 3 numbers, one list [u, v, weight] per edge of the
 
 [tree_maxst_edges_kruskal]
 computes = "The edges of a maximum spanning forest, where equal weights are taken in a fixed order. List the edges so: for every node a = 0, 1, ... in turn its neighbors b in the order in which the network's list of edges first joins them to a, and for each b all edges between a and b in the order of that list, unless they are listed already. Sort this list by decreasing weight, equal weights staying in their order. Go through it and keep every edge whose two ends the kept edges do not join yet (Kruskal); a loop is never kept. Weights are 1 on a network without weights."
-returns = "A list of lists of 3 numbers, one list [u, v, weight] with u < v per kept edge, in any order; an empty list where there is none."
+returns = "A list of lists of 3 numbers, one list [u, v, weight] per kept edge, u and v in either order and the weight last; the lists in any order; an empty list where there is none."
 
 [tree_max_branching]
 computes = "The total weight of the heaviest branching. A branching is a set of arcs without a cycle in which at most one arc ends at every node; the empty set is one, so the value is never below 0. Weights are the arc weights, 1 on a network without weights; parallel arcs are separate choices and loops are never used."
@@ -68,19 +68,19 @@ returns = "One number: 1 when it is so, else 0."
 
 [dag_closure_cycles]
 computes = "The transitive closure of a directed network: all ordered pairs (u, v) of different nodes with a path from u to v along the arcs, and the pairs (v, v) of the nodes v that lie on a directed cycle, a loop being one. Repeated arcs do not matter."
-returns = "A list of lists of 2 numbers, one list [u, v] per pair in any order; an empty list where there is none."
+returns = "A list of lists of 2 numbers, one list [u, v] per pair, u first; the lists in any order; an empty list where there is none."
 
 [dag_closure_never]
 computes = "The transitive closure of a directed network: all ordered pairs (u, v) of different nodes with a path from u to v along the arcs, and the pairs (v, v) of the nodes v that have a loop in the network; other cycles add no such pair. Repeated arcs do not matter."
-returns = "A list of lists of 2 numbers, one list [u, v] per pair in any order; an empty list where there is none."
+returns = "A list of lists of 2 numbers, one list [u, v] per pair, u first; the lists in any order; an empty list where there is none."
 
 [dag_closure_always]
 computes = "The transitive closure of a directed network: all ordered pairs (u, v) of different nodes with a path from u to v along the arcs, and the pair (v, v) of every node v. Repeated arcs do not matter."
-returns = "A list of lists of 2 numbers, one list [u, v] per pair in any order."
+returns = "A list of lists of 2 numbers, one list [u, v] per pair, u first; the lists in any order."
 
 [dag_reduction]
 computes = "The transitive reduction of D: the arcs u -> v for which no other path leads from u to v."
-returns = "A list of lists of 2 numbers, one list [u, v] per arc u -> v in any order; an empty list where there is none."
+returns = "A list of lists of 2 numbers, one list [u, v] per arc u -> v, u first; the lists in any order; an empty list where there is none."
 input = "The directed network D on the same nodes with an arc a -> b for every edge that the network lists with a first and b second and a < b. All other edges are left out, on an undirected network too, also those listed with the larger number first. Repeated arcs count once."
 
 [dag_longest_path]

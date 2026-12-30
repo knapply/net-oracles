@@ -21,7 +21,9 @@
 # per line as decimal integers separated by one space, each line ending in a
 # newline (harness/common.py sets_digest). Equal digests mean the `sets`
 # comparison of the full lists would find them equal; the digest is compared
-# by value with zero tolerance. scripts/tests/test_compact_goldens.py holds
+# by value with zero tolerance. A digest is weaker than its list: the list is
+# compared as `cycles`, each cycle in the order it passes its nodes, and the
+# digest cannot tell two cycles through the same nodes in another order. scripts/tests/test_compact_goldens.py holds
 # that each digest golden is the digest of its full list wherever both exist.
 
 cyc_basis:
@@ -133,7 +135,7 @@ cyc_simple:
                  real_small_senate_month, real_small_state_migration, real_weights_dir,
                  real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
   applies_to: any
-  compare: sets
+  compare: cycles
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
@@ -165,7 +167,7 @@ cyc_simple:
 cyc_simple_bound4:
   params: {fn: simple_cycles, length_bound: 4}
   applies_to: any
-  compare: sets
+  compare: cycles
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
@@ -199,7 +201,7 @@ cyc_simple_bound4_digest:
 cyc_chordless:
   params: {fn: chordless_cycles}
   applies_to: any
-  compare: sets
+  compare: cycles
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
@@ -228,7 +230,7 @@ cyc_chordless_digest:
 cyc_chordless_bound5:
   params: {fn: chordless_cycles, length_bound: 5}
   applies_to: any
-  compare: sets
+  compare: cycles
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:

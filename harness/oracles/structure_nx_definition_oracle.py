@@ -856,8 +856,10 @@ def _junction_valid(fx, e):
     # are the completion's maximal cliques (covering every edge, none inside
     # another), each separator is the intersection of its two cliques, and
     # the cliques holding a node form a subtree (Lauritzen and Spiegelhalter
-    # 1988; a maximum-weight spanning tree of the clique graph is one).
-    return [1, 1, 1]
+    # 1988; a maximum-weight spanning tree of the clique graph is one). The
+    # completion asked for adds no tie that can be left out; every network
+    # has such a one (st_fill_valid above), and a chordal network is its own.
+    return [1, 1, 1, 1]
 
 
 def _rows(values):

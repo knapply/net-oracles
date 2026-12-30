@@ -475,7 +475,7 @@ returns = "A list of n numbers: the score of every node, in the order of the nod
 
 [bridges_as_rustworkx]
 computes = "The bridges of the network as rustworkx reads it: the edges whose removal leaves more connected components, the direction of the arcs being ignored. Parallel edges are read as one edge, so two nodes joined by several can have a bridge between them; in a directed network that holds for arcs in the same direction, while arcs a -> b and b -> a are two edges and neither is a bridge. A loop is never one, and weights are ignored."
-returns = "A list of lists of 2 numbers, one list [a, b] per bridge with a < b, in any order. An empty list where there is none."
+returns = "A list of lists of 2 numbers, one list [a, b] per bridge, a and b in either order; the lists in any order. An empty list where there is none."
 
 [pagerank_weighted_as_gephi]
 computes = "The PageRank of every node by weights with damping 0.85, as Gephi computes it. In a directed network the score goes along the arcs, and only arcs out count. All scores start at 1 / n. In every step the new score of v is 0.15 / n + 0.85 I / n + 0.85 (sum over the other nodes u of x_u W_uv / S_u), with W_uv the summed weight of the edges from u to v, S_u the sum of W_uv over the nodes v other than u, and I the sum of x_u over the nodes without an edge out, a loop being one. A node with loops alone gives its score to nobody, so it is lost; where all edges of a node to others have weight 0 the share is 0 / 0 and its neighbors get NaN. The steps end after the first one in which no score has grown by 1e-14 of itself or more, which can come before the scores have settled, or after 1000 steps; the scores are then as they are, not scaled to sum 1. It is asked only where no weight is negative."
@@ -587,7 +587,7 @@ returns = "A list of lists of numbers, each the nodes of one clique with two nod
 
 [dag_closure_never_as_graphtool]
 computes = "The transitive closure of a directed network as graph-tool gives it: all pairs (u, v) of different nodes for which a path along the arcs leads from u to v. No pair (u, u) is in it, neither for a node on a cycle nor for one with a loop. Weights and parallel arcs do not matter."
-returns = "A list of lists of 2 numbers, one list [u, v] per pair, in any order. An empty list where there is no arc between two nodes."
+returns = "A list of lists of 2 numbers, one list [u, v] per pair, u first; the lists in any order. An empty list where there is no arc between two nodes."
 
 [avg_deg_conn_as_networkx]
 computes = "Average degree of the neighbors as a function of the degree, as NetworkX computes it. The neighbors of v are the nodes joined to it by an edge, in a directed network the nodes it has an arc to, and only those, each once however many edges there are, v itself too at a loop. The value t_u of a neighbor u is its degree, in a directed network its total degree (in plus out). S_v is the degree, in a directed network its total degree (in plus out). For each degree k that some node has (total degree, in plus out, in a directed network), the value is (the sum of the t_u over all neighbors of all nodes v of that degree) / (the sum of S_v over these nodes); it is one quotient of two sums and not a mean over the nodes. The degree counts all edges at a node, parallel ones each and an undirected loop twice; an arc counts once at each end, so a directed loop counts once in the out-degree and once in the in-degree. Weights are ignored."

@@ -156,7 +156,7 @@ def measure(path: str, old: bytes, new: bytes) -> tuple[float | None, float | No
     if a[:1] != b[:1]:
         return None, None, "header differs"
     a, b = a[1:], b[1:]
-    if mode in ("sets", "sorted"):
+    if mode in ("sets", "edges", "cycles", "sorted"):
         a, b = sorted(a, key=oj._num_key), sorted(b, key=oj._num_key)
     elif mode == "partition":
         a, b = oj._canonical_partition(a), oj._canonical_partition(b)

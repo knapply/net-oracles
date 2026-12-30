@@ -605,7 +605,7 @@ st_tsp:
         (scripts/order_dependence.py names the renaming and says how answers are compared),
         so several answers fit the procedure and none may stand as the reference. On the
         fixtures not listed no renaming changed it. st_tsp_valid checks that a candidate's
-        walks are closed walks (a path for the third) that visit every node along edges.
+        walks are closed walks (the third need not be closed) that visit every node along edges.
 
 st_tsp_valid:
   non_numbers: [NA]
@@ -614,7 +614,7 @@ st_tsp_valid:
   tolerance: {rel: 0, abs: 0}
   object:
     check: walks_that_meet_every_node
-    lines: "per walk (two closed ones, then an open one) its number of nodes, then the nodes, one number per line (one line NA where the network is in several parts or has one node)"
+    lines: "per walk (two closed ones, then one that need not be closed) its number of nodes, then the nodes, one number per line (one line NA where the network is in several parts or has one node)"
     proves: "walks no longer than there and back along a lightest spanning tree, not the method that made them"
   oracles:
     definition:
@@ -803,7 +803,7 @@ st_junction:
         renaming), so several answers fit the procedure and none may stand as the reference.
         On the fixtures not listed no renaming changed it. st_junction_valid checks an
         answer's junction tree (cliques cover every edge, sepsets are the intersections of
-        their cliques, running intersection).
+        their cliques, running intersection, no tie added that can be left out).
 
 st_junction_valid:
   params: {fn: st_junction_valid}
@@ -814,6 +814,6 @@ st_junction_valid:
     lines: "a line per set, 0 for a clique or 1 for a separator and then its nodes, then a line (-1, i, j) per link between sets i and j, counted from 0"
   oracles:
     definition:
-      call: "[1, 1, 1]: a junction tree's cliques cover the edges and are not nested, its separators are their cliques' intersections, and it has the running intersection property"
+      call: "[1, 1, 1, 1]: a junction tree's cliques cover the edges and are not nested, its separators are their cliques' intersections, it has the running intersection property, and its cliques are those of a minimal triangulation (of the network itself where it is chordal)"
     networkx:
       call: "the same checks on nx.junction_tree(G)"

@@ -2680,10 +2680,20 @@ def _all_inside(g, bags):
     return (set().union(*bags) if bags else set()) == set(adj) and all(any({a, c} <= x for x in bags) for a in adj for c in adj[a])
 
 
+def _whole_part(adj, bags):
+    """Whether a bag holds a whole part of the graph that is not complete. Eliminating a node of least degree gives no
+    such bag: a bag is a removed node with the neighbours it then has, or the complete graph left at the end; one that
+    holds a whole part was made while that part was untouched, so its node had every other node of the part for a
+    neighbour, and none had fewer."""
+    return any(part <= x and any(len(adj[v]) < len(part) - 1 for v in part) for part in pieces(adj) for x in bags)
+
+
 @check("tree_decomposition")
 def _tree_decomposition_parts(g, params, lines):
     """[every node and both ends of every edge in a bag; the links make no cycle and the bags of each node hang together;
-    the stated width is the largest bag less one] of a tree decomposition (Robertson and Seymour 1986), a forest
+    the stated width is the largest bag less one; no bag holds a whole part of the graph that is not complete (_whole_part:
+    one bag of all nodes is a tree decomposition of every graph, and eliminating nodes of least degree gives it on a
+    complete one alone)] of a tree decomposition (Robertson and Seymour 1986), a forest
     where the graph is in several parts. Object: a line with the width, a line per bag, its nodes, then a
     line (-1, i, j) per tree edge, i and j the places of two bags among the bags, from 0."""
     if not lines or len(group(lines[0])) != 1:
@@ -2691,23 +2701,29 @@ def _tree_decomposition_parts(g, params, lines):
     got = _bags_and_links(lines[1:], 0)
     bags = [node_set(g, r) for r in got[0]] if got is not None else [None]
     if None in bags:
-        return [0.0, 0.0, 0.0]
+        return [0.0, 0.0, 0.0, 0.0]
     return [b(_all_inside(g, bags)), b(_connected_bags(bags, got[1])),
-            b(group(lines[0])[0] == max(map(len, bags), default=0) - 1)]
+            b(group(lines[0])[0] == max(map(len, bags), default=0) - 1), b(not _whole_part(g.simple_adj(), bags))]
 
 
 @check("junction_tree")
 def _junction_tree_parts(g, params, lines):
     """[every node and both ends of every edge in a clique, and no clique inside another; every separator joins two cliques
-    or more and is what any two of them share; the links make no cycle and the sets of each node hang together]
-    (Lauritzen and Spiegelhalter 1988). Object: a line per set, 0 for a clique or 1 for a separator and then its
+    or more and is what any two of them share; the links make no cycle and the sets of each node hang together; the
+    cliques are the maximal cliques of a chordal graph that adds no edge to the graph that can be left out]
+    (Lauritzen and Spiegelhalter 1988). The first and the third result together say that the graph H of all pairs
+    inside a clique is chordal and that the cliques are its maximal ones: H is then the graph in which two nodes are
+    joined where their subtrees of the tree meet, such graphs are the chordal ones, and a clique of H lies in one set
+    of the tree. The fourth holds H to the graph (_minimal_filling): on a chordal graph nothing may be added, so the
+    cliques are its own, which are one list; one clique of all nodes is a junction tree of the complete graph
+    alone. Object: a line per set, 0 for a clique or 1 for a separator and then its
     nodes, then a line (-1, i, j) per link, i and j the places of two sets among the sets, from 0."""
     got = _bags_and_links(lines, 1)
     if got is None:
-        return [0.0, 0.0, 0.0]
+        return [0.0, 0.0, 0.0, 0.0]
     kind, sets = [r[0] for r in got[0]], [node_set(g, r[1:]) for r in got[0]]
     if None in sets or not set(kind) <= {0.0, 1.0}:
-        return [0.0, 0.0, 0.0]
+        return [0.0, 0.0, 0.0, 0.0]
     cliques, ends = [x for x, k in zip(sets, kind) if k == 0], {i: [] for i, k in enumerate(kind) if k == 1}
     paired = True
     for i, j in got[1]:
@@ -2716,10 +2732,11 @@ def _junction_tree_parts(g, params, lines):
         if paired:
             ends[sep].append(other)
     nested = any(i != j and x <= y for i, x in enumerate(cliques) for j, y in enumerate(cliques))
-    return [b(_all_inside(g, cliques) and not nested),
+    covered, joined = _all_inside(g, cliques) and not nested, _connected_bags(sets, got[1])
+    return [b(covered),
             b(paired and all(len(at) > 1 and all(sets[i] == sets[x] & sets[y] for x, y in combinations(at, 2))
                              for i, at in ends.items())),
-            b(_connected_bags(sets, got[1]))]
+            b(joined), b(covered and joined and _minimal_filling(g.simple_adj(), cliques))]
 
 
 def _chordal(adj):

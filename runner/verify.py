@@ -1930,7 +1930,7 @@ class SessionExecutor(runmod.Executor):
             values = self._values(resp, fpath)
             mode = cell.settings.get("mode")
             if mode in refs.OWN_FORM and not candmod.is_planted(cell.tool):
-                values = refs.received(values, mode)        # (the fault proxy plants on this form itself)
+                values = refs.received(values, mode, cell.graph.get("directed"))        # (the fault proxy plants on this form itself)
         finally:
             runmod.clear_offered(fpath)
         parts["timing"] = {"inner_s": inner, "outer_s": [outer], "cpu_s": [cpu], "fetch_s": fetch_s,
@@ -3589,7 +3589,7 @@ def _pick_sized(rows, jmap, records, blobs, b):
         if not m or not m.get("sized") or r.canary or r.info.get("class") not in ("match", BY_SUMMARY, ONE_SOURCE) or m["decl"] is not None:
             continue
         j, ours, _ref = _vectors(r, jmap, records, blobs)
-        if not ours or not refs.is_flat_plain(sizedmod.unflatten(ours, m["mode"])) or m["mode"] == "sets":
+        if not ours or not refs.is_flat_plain(sizedmod.unflatten(ours, m["mode"])) or m["mode"] in refs.LISTS:
             continue
         idx = m["summary"]["idx"] if m.get("summary") is not None else range(len(ours))
         i = next((k for k in idx if k < len(ours) and math.isfinite(ours[k])), None)

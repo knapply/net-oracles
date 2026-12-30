@@ -136,7 +136,7 @@ returns = "A list of numbers, the cut points in any order; an empty list if ther
 
 [bridges]
 computes = "On a directed network arcs are read as ties without direction, and weights are not used. A bridge is a tie whose removal alone leaves more parts than the network had, a part being a largest set of nodes joined by paths. Parallel ties are kept apart, and so are arcs both ways between two nodes: such ties are never bridges, as one of them still joins the two. A loop is never one."
-returns = "A list of lists of 2 numbers, the two nodes of each bridge, in any order; an empty list if there is none."
+returns = "A list of lists of 2 numbers, the two nodes of each bridge, either of them first; the lists in any order; an empty list if there is none."
 
 [mean_distance_in]
 computes = "Paths go against the arcs, from the target of each to its source; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the mean of the distances over all ordered pairs of different nodes with a path from the first to the second; all other pairs are left out."

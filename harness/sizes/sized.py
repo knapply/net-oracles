@@ -76,7 +76,7 @@ HARNESS = HERE.parent
 sys.path.insert(0, str(HARNESS))
 if str(HARNESS.parent) not in sys.path:
     sys.path.append(str(HARNESS.parent))
-from runner import cells  # noqa: E402
+from runner import cells, references  # noqa: E402
 
 FIXTURES_SIZED = HARNESS / "fixtures-sized"
 GOLDEN_SIZED = Path(os.environ.get("NETORACLES_GOLDEN_SIZED_DIR") or HARNESS / "golden-sized")
@@ -466,6 +466,9 @@ def canonical(values, mode: str):
     partition  group labels are arbitrary: relabel by first appearance
     sets       a collection of groups (such as cliques): order within and
                between groups does not matter
+    edges, cycles  lists in any order, each in the form runner/references.py gives the mode
+               (an edge either end first; a cycle begun at its least node), by that module's
+               own function, so that no lane reads a form more loosely than another
     ge, le     as values (a bound: the comparison is one-sided)
     distribution  a seed sample, one line per seed: the order of the lines does not matter, so
                the lines are sorted as tuples (numbers in order, NaN last), the form
@@ -482,6 +485,8 @@ def canonical(values, mode: str):
     if mode == "sets":
         groups = [v if isinstance(v, tuple) else (v,) for v in values]
         return sorted(tuple(sorted(g)) for g in groups)
+    if mode in references.LISTS:
+        return references.canonical(values, mode)
     if mode == "distribution":
         rows = [v if isinstance(v, tuple) else (v,) for v in values]
         return sorted(rows, key=lambda r: (any(x != x for x in r),

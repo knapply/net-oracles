@@ -443,7 +443,7 @@ The forms that need a word more than the manifest's line, each with an answer th
 | `ap_tw_min_degree_valid` | `0-1 1-2 2-3 3-0` | `[2, [0, 1, 2], [0, 2, 3], [-1, 0, 1]]`: the width, the bags, then `-1` and two bags for each tie of the tree |
 | `st_fill_valid` | `0-1 1-2 2-3 3-0` | `[1, [0, 2]]`: how many edges are added, then each; `[0]` where none is needed |
 | `st_junction_valid` | `0-1 1-2 2-3 3-0` | `[[0, 0, 1, 2], [0, 0, 2, 3], [1, 0, 2], [-1, 0, 2], [-1, 2, 1]]`: `0` and a clique or `1` and a separator, then `-1` and two of these sets for each tie |
-| `st_tsp_valid` | `0-1 1-2` | `[5, 0, 1, 2, 1, 0, 5, 1, 0, 1, 2, 1, 3, 0, 1, 2]`: two closed walks and an open one, each along edges of the network and past every node, each after its length |
+| `st_tsp_valid` | `0-1 1-2` | `[5, 0, 1, 2, 1, 0, 5, 1, 0, 1, 2, 1, 3, 0, 1, 2]`: two closed walks and one that need not be closed, each along edges of the network and past every node, each after its length |
 | `st_mwm_pairs_valid` | `0-1 1-2 2-3` | `[2, 0, 1, 2, 3, 2, 0, 1, 2, 3, 2, 0, 1, 2, 3]`: three matchings (the heaviest; the heaviest and the lightest of those with the most pairs), each its number of pairs and their nodes |
 | `st_kfactor_edges_valid` | `0-1 1-2 2-3 3-0` | `[2, 0, 1, 2, 3, 4, 0, 1, 1, 2, 2, 3, 3, 0]`: edges that meet every node once, then edges that meet every node twice, each after their number; `None` in the place of one that does not exist |
 | `gb_spanner_ok` | `0-1 1-2 2-3 3-0` | `[[1, 2], [2, 3], [3, 0]]`: the edges kept; every other one is at most 3 times as long the way round |
@@ -535,8 +535,10 @@ ends the cell as `blocked:garbage`, with the name of the field. Further fields a
 
 - `values` is one list of numbers, for a node measure one per node 0 .. n - 1, for a partition any label per node. `null` is "no value";
   the bare words `NaN`, `Infinity` and `-Infinity` are taken too, though JSON has none. An answer that is a list of lists is written flat:
-  `-Infinity`, the number of lists, then each list after its length. For the mode `sets` or `distribution` the lists stand in ascending order,
-  and in `sets` the numbers of each too.
+  `-Infinity`, the number of lists, then each list after its length. For the mode `distribution` the lists stand in ascending order. For the
+  modes `sorted`, `sets`, `edges` and `cycles` the lists come in any order, and what else is free the mode says: in `sorted` nothing (the arc
+  `[u, v]` is not `[v, u]`), in `sets` the order of the numbers of a list, in `edges` which of the first two numbers of a list comes first (a
+  weight after them keeps its place), in `cycles` the node a cycle is begun at and, on an undirected network, the way round it.
 - In place of `values` a long answer can go into the file whose path the request offers: `len` numbers of 8 bytes, little-endian IEEE doubles, and
   nothing else; then answer `file` with that same path.
 - Where the program cannot answer: `{"ok": false, "unsupported": "why"}` for a graph or a measure it does not take (step 4),

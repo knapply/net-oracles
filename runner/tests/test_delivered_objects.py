@@ -268,26 +268,68 @@ class Planted(unittest.TestCase):
     def test_tree_decomposition(self):
         g = graph(4, SQUARE)
         good = [2, (0, 1, 2), (0, 2, 3), (-1, 0, 1)]
-        self.assertEqual((held("tree_decomposition", g, good), why("tree_decomposition", g, good)), ([1.0] * 3, ""))
-        self.assertEqual(held("tree_decomposition", g, [3, *good[1:]]), [1.0, 1.0, 0.0])
-        self.assertEqual(held("tree_decomposition", g, [1, (0, 1), (1, 2), (2, 3), (-1, 0, 1), (-1, 1, 2)]), [0.0, 1.0, 1.0])
-        self.assertEqual(held("tree_decomposition", g, good[:3]), [1.0, 0.0, 1.0])            # 0 and 2 in bags apart
+        self.assertEqual((held("tree_decomposition", g, good), why("tree_decomposition", g, good)), ([1.0] * 4, ""))
+        self.assertEqual(held("tree_decomposition", g, [3, *good[1:]]), [1.0, 1.0, 0.0, 1.0])
+        self.assertEqual(held("tree_decomposition", g, [1, (0, 1), (1, 2), (2, 3), (-1, 0, 1), (-1, 1, 2)]), [0.0, 1.0, 1.0, 1.0])
+        self.assertEqual(held("tree_decomposition", g, good[:3]), [1.0, 0.0, 1.0, 1.0])       # 0 and 2 in bags apart
         ring = [2, (0, 1, 2), (0, 2, 3), (0, 2), (-1, 0, 1), (-1, 1, 2), (-1, 2, 0)]
-        self.assertEqual(held("tree_decomposition", g, ring), [1.0, 0.0, 1.0])
-        self.assertIn("width 3", why("tree_decomposition", g, [3, (0, 1, 2, 3)]))
-        self.assertEqual(held("tree_decomposition", g, [2, (0, 1, 9), (0, 2, 3), (-1, 0, 1)]), [0.0] * 3)
+        self.assertEqual(held("tree_decomposition", g, ring), [1.0, 0.0, 1.0, 1.0])
+        self.assertEqual(held("tree_decomposition", g, [2, (0, 1, 9), (0, 2, 3), (-1, 0, 1)]), [0.0] * 4)
+
+    def test_one_bag_of_a_whole_part(self):
+        """One bag of all nodes is a tree decomposition of every network, with its true width: the first three results
+        hold, and the fourth refuses it wherever the part it holds is not complete."""
+        for name, n, edges, parts in (("square", 4, SQUARE, [range(4)]), ("path", 3, [(0, 1), (1, 2)], [range(3)]),
+                                      ("two paths", 6, [(0, 1), (1, 2), (3, 4), (4, 5)], [range(3), range(3, 6)])):
+            g = graph(n, edges)
+            self.assertEqual(held("tree_decomposition", g, [n - 1, tuple(range(n))]), [1.0, 1.0, 1.0, 0.0], name)
+            own = [len(parts[0]) - 1, *(tuple(p) for p in parts)]           # a bag for each part: as wrong
+            self.assertEqual(held("tree_decomposition", g, own), [1.0, 1.0, 1.0, 0.0], name)
+        # the bags that eliminating a node of least degree gives, begun at either end, written in either order
+        path = graph(3, [(0, 1), (1, 2)])
+        for right in ([1, (0, 1), (1, 2), (-1, 0, 1)], [1, (2, 1), (1, 0), (-1, 1, 0)]):
+            self.assertEqual(held("tree_decomposition", path, right), [1.0] * 4)
+        # a complete part is its own bag, and a part of one node too
+        for n, edges, bags in ((4, K4, [(0, 1, 2, 3)]), (4, [(0, 1), (1, 2), (0, 2)], [(0, 1, 2), (3,)]), (2, [], [(0,), (1,)])):
+            self.assertEqual(held("tree_decomposition", graph(n, edges), [max(map(len, bags)) - 1, *bags]), [1.0] * 4)
+        # two parts in one bag: the bag holds a whole part that is not complete only if one of them is not
+        self.assertEqual(held("tree_decomposition", graph(2, []), [1, (0, 1)]), [1.0] * 4)
+        self.assertEqual(held("tree_decomposition", graph(4, [(0, 1), (1, 2)]), [3, (0, 1, 2, 3)])[3], 0.0)
 
     def test_junction_tree(self):
         g = graph(4, SQUARE)
         good = [(0, 0, 1, 2), (0, 0, 2, 3), (1, 0, 2), (-1, 0, 2), (-1, 2, 1)]
-        self.assertEqual((held("junction_tree", g, good), why("junction_tree", g, good)), ([1.0] * 3, ""))
+        self.assertEqual((held("junction_tree", g, good), why("junction_tree", g, good)), ([1.0] * 4, ""))
         self.assertEqual(held("junction_tree", g, good[:2] + [(1, 0), *good[3:]])[1], 0.0)
-        self.assertEqual(held("junction_tree", g, good[:3]), [1.0, 0.0, 0.0])
+        self.assertEqual(held("junction_tree", g, good[:3]), [1.0, 0.0, 0.0, 0.0])
         self.assertEqual(held("junction_tree", g, [(0, 0, 1), (0, 1, 2), (0, 2, 3)])[0], 0.0)
         self.assertEqual(held("junction_tree", g, [(0, 0, 1, 2, 3), (0, 0, 1)])[0], 0.0)      # one inside the other
-        self.assertEqual(held("junction_tree", g, [(0, 0, 1, 2, 3)]), [1.0] * 3)
-        self.assertIn("need not be there", why("junction_tree", g, [(0, 0, 1, 2, 3)]))
-        self.assertEqual(why("junction_tree", graph(4, K4), [(0, 0, 1, 2, 3)]), "")
+        # one clique of all nodes: a junction tree of the complete network, and of no other
+        self.assertEqual(held("junction_tree", g, [(0, 0, 1, 2, 3)]), [1.0, 1.0, 1.0, 0.0])
+        self.assertEqual((held("junction_tree", graph(4, K4), [(0, 0, 1, 2, 3)]), why("junction_tree", graph(4, K4), [(0, 0, 1, 2, 3)])),
+                         ([1.0] * 4, ""))
+        # the square can be made chordal by either diagonal, and both answers are right
+        other = [(0, 1, 2, 3), (0, 0, 1, 3), (1, 3, 1), (-1, 0, 2), (-1, 2, 1)]
+        self.assertEqual(held("junction_tree", g, other), [1.0] * 4)
+
+    def test_junction_tree_of_a_chordal_network(self):
+        """A chordal network has one list of maximal cliques: they are asked, in any order and tree, and nothing added."""
+        path = graph(4, [(0, 1), (1, 2), (2, 3)])
+        own = [(0, 0, 1), (0, 1, 2), (0, 2, 3), (1, 1), (1, 2), (-1, 0, 3), (-1, 3, 1), (-1, 1, 4), (-1, 4, 2)]
+        self.assertEqual(held("junction_tree", path, own), [1.0] * 4)
+        turned = [(0, 3, 2), (1, 2), (0, 2, 1), (1, 1), (0, 1, 0), (-1, 0, 1), (-1, 1, 2), (-1, 2, 3), (-1, 3, 4)]
+        self.assertEqual(held("junction_tree", path, turned), [1.0] * 4)                       # the same tree, written from its end
+        for bad in ([(0, 0, 1, 2, 3)],                                                      # everything in one clique
+                    [(0, 0, 1, 2), (0, 2, 3), (1, 2), (-1, 0, 2), (-1, 2, 1)],              # the tie 0-2 added
+                    [(0, 0, 1), (0, 1, 2, 3), (1, 1), (-1, 0, 2), (-1, 2, 1)]):             # the tie 1-3 added
+            self.assertEqual(held("junction_tree", path, bad), [1.0, 1.0, 1.0, 0.0], bad)
+        star = graph(4, [(0, 1), (0, 2), (0, 3)])
+        self.assertEqual(held("junction_tree", star, [(0, 0, 1, 2, 3)]), [1.0, 1.0, 1.0, 0.0])
+        parts = graph(4, [(0, 1), (2, 3)])                                                  # two parts: their cliques, not linked
+        self.assertEqual(held("junction_tree", parts, [(0, 0, 1), (0, 2, 3)]), [1.0] * 4)
+        self.assertEqual(held("junction_tree", parts, [(0, 0, 1, 2, 3)]), [1.0, 1.0, 1.0, 0.0])
+        # a square with both diagonals to choose from: one is needed, two are one too many
+        self.assertEqual(held("junction_tree", graph(4, SQUARE), [(0, 0, 1, 2, 3)])[3], 0.0)
 
     def test_minimal_fill(self):
         """On every graph of up to 5 nodes, every set of added edges passes exactly when it makes the graph chordal and no
@@ -334,6 +376,10 @@ class Planted(unittest.TestCase):
         g = graph(4, [(0, 1), (1, 2), (2, 3)])
         good = [7, 0, 1, 2, 3, 2, 1, 0, 7, 3, 2, 1, 0, 1, 2, 3, 4, 0, 1, 2, 3]
         self.assertEqual((held("walks_that_meet_every_node", g, good), why("walks_that_meet_every_node", g, good)), ([1.0] * 3, ""))
+        # the third walk need not end where it starts, and may: a closed walk past every node is one that passes
+        closed = [*good[:16], *good[:8]]
+        self.assertEqual((held("walks_that_meet_every_node", g, closed), why("walks_that_meet_every_node", g, closed)), ([1.0] * 3, ""))
+        self.assertEqual(held("walks_that_meet_every_node", g, [*good[16:], *good[8:]]), [0.0, 1.0, 1.0])      # an open one for the first
         for k, bad in enumerate(([5, 0, 1, 2, 3, 0, *good[8:]], [*good[:8], 5, 1, 2, 3, 2, 1, *good[16:]], [*good[:16], 3, 0, 1, 2])):
             got = held("walks_that_meet_every_node", g, bad)
             self.assertEqual((got[k], sum(got)), (0.0, 2.0), k)

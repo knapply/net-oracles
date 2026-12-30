@@ -1933,7 +1933,7 @@ max_cliques_as_graphtool:
 dag_closure_never_as_graphtool:
   params: {fn: reading, of: dag_closure_never, tool: graphtool, graph: [no_loops]}
   applies_to: directed
-  compare: sets
+  compare: sorted
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
