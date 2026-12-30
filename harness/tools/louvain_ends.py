@@ -144,6 +144,13 @@ def one_run(n, ties, resolution, rng, draw_ties):
     """The modularity at the end of one run in shuffled sweeps: among equal rises the first group, or one drawn."""
     a0 = sd.matrix(n, ties)
     total = sum(sum(r.values()) for r in a0)
+    return quality(a0, [sum(r.values()) for r in a0], total, run_groups(n, ties, resolution, rng, draw_ties), resolution)
+
+
+def run_groups(n, ties, resolution, rng, draw_ties):
+    """The groups at the end of one such run, a group for each node."""
+    a0 = sd.matrix(n, ties)
+    total = sum(sum(r.values()) for r in a0)
     num, den = resolution.numerator, resolution.denominator * total
     degree = [sum(r.values()) for r in a0]
     a, mass, members = a0, list(degree), [[i] for i in range(n)]
@@ -168,7 +175,7 @@ def one_run(n, ties, resolution, rng, draw_ties):
     for x, nodes in enumerate(members):
         for v in nodes:
             part[v] = x
-    return quality(a0, degree, total, part, resolution)
+    return part
 
 
 def proved(spec, names):

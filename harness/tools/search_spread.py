@@ -42,12 +42,15 @@ import threading
 from pathlib import Path
 
 HARNESS = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(HARNESS), str(HARNESS / "oracles")]
+sys.path[:0] = [str(HARNESS), str(HARNESS / "oracles"), str(HARNESS / "tools"), str(HARNESS.parent)]
 
 DRAWS = 200
 LEIDEN = {"leiden_modularity": "leiden_seeds", "leiden_modularity_weighted": "leiden_seeds_weighted",
           "leiden_cpm": "leiden_seeds_cpm"}          # the entry of one run's quality: the seed sample of the same call
 SPINGLASS = ("spinglass_energy", "spinglass_energy_simple")
+# entries that ask for the groups themselves: the draw is the quality of the groups of one run, as the runner works it out of
+# an answer (runner/standing.py quality), and an answer with every property asked is held to it (runner/verify.py below_the_method)
+OBJECTS = ("nx_louvain_seeded_valid", "nx_leiden_seeded_valid")
 ENTRIES = {
     "infomap": ("infomap_native", "infomap_native_weighted", "infomap_partition", "infomap_partition_weighted"),
     "graphtool": ("sbm_fit_vs_graphtool", "sbm_fit_dc_vs_graphtool"),
@@ -55,10 +58,11 @@ ENTRIES = {
     "pyigraph": tuple(LEIDEN) + SPINGLASS,
     "leidenalg": tuple(LEIDEN),
     "networkit": ("leiden_modularity", "leiden_modularity_weighted"),
-    "definition": tuple(LEIDEN) + SPINGLASS,
+    "networkx": OBJECTS,
+    "definition": tuple(LEIDEN) + SPINGLASS + OBJECTS,
 }
 SAMPLED = ("pyigraph", "leidenalg", "networkit")
-MOST_IS_BEST = {"louvain_quality", *LEIDEN}          # a modularity or a quality; the others are lengths and energies
+MOST_IS_BEST = {"louvain_quality", *LEIDEN, *OBJECTS}          # a modularity or a quality; the others are lengths and energies
 GEPHI_SECONDS = 30          # without an answer of one run, as Oracle.java waits: the run does not return (F016)
 HEAD = ["entry", "oracle", "network", "draws", "best", "median", "worst"]
 
@@ -161,12 +165,50 @@ def networkit_draws(entry, spec, fx, wanted):
         yield d, q
 
 
+def object_graph(fx):
+    from runner import objects
+    return objects.Graph(fx.n, fx.directed, [(a, b, 1.0) for a, b in zip(fx.src, fx.tgt)], False)
+
+
+def of_groups(spec, fx, lab):
+    """The runner's quality of a group for each node, as an answer of the entry."""
+    from runner import standing
+    groups = {}
+    for v, x in enumerate(lab):
+        groups.setdefault(x, []).append(float(v))
+    first = (1.0,) if spec["object"]["check"] == "two_connected_partitions" else ()       # its lines for modularity begin with 1
+    return standing.quality(spec["object"], object_graph(fx), spec.get("params"), [first + tuple(g) for g in groups.values()])
+
+
+def networkx_draws(entry, spec, fx, wanted):
+    import random
+
+    import community_nx_networkx_oracle as unit_
+    g = unit_.simple(fx)
+    if not g.number_of_edges():
+        return
+    for d in wanted:
+        found = unit_.nx.community.louvain_communities(g, seed=random.Random(d)) if entry == "nx_louvain_seeded_valid" \
+            else unit_.nx.community.leiden_communities(g, seed=random.Random(d), metric="modularity")
+        yield d, of_groups(spec, fx, unit_.labels_of(fx, found))
+
+
 def definition_draws(entry, spec, fx, wanted):
     import random
     from fractions import Fraction
 
     import search_definition as sd
     e = spec["params"]
+    if entry in OBJECTS:
+        # the Louvain method written from the statement, on the simple network; it has no directed form
+        import louvain_ends
+        ties = sorted({(min(a, b), max(a, b), 1) for a, b in zip(fx.src, fx.tgt) if a != b})
+        if fx.directed or not ties:
+            return
+        for d in wanted:
+            yield d, of_groups(spec, fx, louvain_ends.run_groups(fx.n, ties, Fraction(1), random.Random(d), True)
+                               if entry == "nx_louvain_seeded_valid" else sd.leiden(fx.n, ties, "modularity", random.Random(d)))
+        return
     if e["fn"] == "spinglass":
         kind = "simple" if e.get("null_model") == "simple" else "degrees"
         ties = [(a, b, 1) for a, b in zip(fx.src, fx.tgt)]
@@ -187,13 +229,13 @@ def definition_draws(entry, spec, fx, wanted):
 
 
 DRAWN = {"infomap": infomap_draws, "graphtool": graphtool_draws, "gephi": gephi_draws, "pyigraph": pyigraph_draws,
-         "leidenalg": leidenalg_draws, "networkit": networkit_draws, "definition": definition_draws}
+         "leidenalg": leidenalg_draws, "networkit": networkit_draws, "networkx": networkx_draws, "definition": definition_draws}
 
 
 def has_side(entry, name):
     """Whether a tool's side of the entry holds a value on the network: the definition program is drawn beside those."""
     import common
-    return any((common.GOLDEN / t / name / f"{entry}.csv").is_file() for t in SAMPLED)
+    return any((common.GOLDEN / t / name / f"{entry}.csv").is_file() for t, es in ENTRIES.items() if t != "definition" and entry in es)
 
 
 def samples():

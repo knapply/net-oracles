@@ -155,6 +155,7 @@ from runner import not_unique as numod  # noqa: E402
 from runner import equal_divisions as eqmod  # noqa: E402
 from runner import estimates as estmod  # noqa: E402
 from runner import spread as spreadmod  # noqa: E402
+from runner import standing as standingmod  # noqa: E402
 from runner import eigen_space as espace  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, guarded, judge as judgemod, objects as objmod, plan as planmod, \
     randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
@@ -2644,7 +2645,8 @@ def settle(meta, ours, ref, tol, pin, reason):
         if special in ("ge", "le"):
             return Outcome.match, ("" if bound_class(meta, ref) == BOUNDED else
                                    "within its bound; not judged " + ("above" if special == "ge" else "below")
-                                   + " it (the other side is no proven bound)"), bound_class(meta, ref)
+                                   + " it (the other side is no proven bound: the value is no worse than this source's, and that "
+                                   "one so good is possible is not shown; not counted as agreed)"), bound_class(meta, ref)
         why = no_information(meta, ref, tol)
         if why:
             return Outcome.match, why, CANNOT_TELL
@@ -2756,6 +2758,24 @@ def graph_of(b, gid):
     return b.object_graphs[gid]
 
 
+def below_the_method(m, quality, table=None) -> str:
+    """Why a search's object that has every property asked is still no answer of the method: its quality is below what the
+    method reaches, by the draws of the tools and of a program written from the statement (runner/spread.py: the
+    loosest of their bounds). "" where it is not, or where nothing was drawn for the entry on the network: one group of
+    all nodes has the properties of a Louvain partition wherever its modularity is that of every node alone."""
+    if quality is None:
+        return ""
+    table = load_spread() if table is None else table
+    recs = [r for (e, _o, n), r in sorted(table.items()) if (e, n) == (m["entry"], m["fixture"])]
+    if not recs:
+        return ""
+    least = spreadmod.loosest("ge", recs)
+    if quality >= least - 1e-9 * (1.0 + abs(least)):
+        return ""
+    return (f"the object has the properties asked and is worse than what the method reaches: its quality {quality!r} is below "
+            f"{least!r}, the bound of {recs[0]['draws']} draws of each of {len(recs)} programs (runner/spread.py)")
+
+
 def with_network(b, m):
     """The network, for a row that holds a search's result from one side and has a rule of what such a result can be at all
     (runner/words.py one_sided)."""
@@ -2777,6 +2797,8 @@ def object_checks(b, meta, ours):
                             known=(objmod.NotDecided, objmod.TooLarge, objmod.ObjectError))
     if how == guarded.OK:
         out = {"values": refs.mode_values(got[0], meta["mode"]), "only": got[1], "told": got[2]}
+        if meta["object"].get("check") in standingmod.QUALITY and all(x != 0.0 for x in out["values"]):
+            out["quality"] = standingmod.quality(meta["object"], graph_of(b, gid), meta.get("params"), objmod.lines_of(ours))
     elif how == "NotDecided":
         out = {"undecided": f"the runner's check cannot decide this answer ({name}): {got}"}
     elif how == guarded.STOPPED:
@@ -2885,6 +2907,10 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
                     r.detail = "declared undefined" + (f": manifest: {m['decl_reason']}" if m.get("decl_reason") else "")
                 else:
                     r.outcome, r.detail, r.info["class"] = Outcome.undecided, found["undecided"], UNDECIDED
+                continue
+            worse = below_the_method(m, found.get("quality"))
+            if worse:
+                r.outcome, r.detail, r.info["class"] = Outcome.mismatch_value, worse, str(Outcome.mismatch_value)
                 continue
             ours, only, told = found["values"], found["only"], found.get("told", "")
             if m["decl"] == "undefined" and m["object"]["check"] in objmod.ALWAYS_AN_ANSWER and 0.0 in ours:

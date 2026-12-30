@@ -72,6 +72,8 @@ class Spread(unittest.TestCase):
     def test_every_committed_draw_is_among_the_draws(self):
         """Draw 0 has the entry's own seed: a value outside its line says that the line is of another tool or call."""
         for (entry, oracle, network), r in TOOLS.items():
+            if "object" in MANIFEST[entry]:         # its committed values are checks of the groups; the lines are their quality
+                continue
             with self.subTest(entry=entry, network=network):
                 x, = value(entry, oracle, network)
                 lo, hi = sorted((r["best"], r["worst"]))
@@ -79,14 +81,14 @@ class Spread(unittest.TestCase):
                 self.assertGreaterEqual(r["draws"], 200)
 
     def test_a_side_is_drawn_on_every_network_or_on_none(self):
-        for entry, oracle in sorted({k[:2] for k in TOOLS}):
+        for entry, oracle in sorted({k[:2] for k in TOOLS if "object" not in MANIFEST[k[0]]}):
             have = {n for e, o, n in TABLE if (e, o) == (entry, oracle)}
             self.assertEqual(have | NOT_SAMPLED.get((entry, oracle), set()),
                              {p.parent.name for p in (GOLDEN / oracle).glob(f"*/{entry}.csv")}, (entry, oracle))
             self.assertFalse(have & NOT_SAMPLED.get((entry, oracle), set()), "drawn now: take it from NOT_SAMPLED")
 
     def test_the_program_from_the_statement_is_drawn_beside_every_line_of_a_tool_and_nowhere_else(self):
-        for entry in sorted({e for e, o, _n in TABLE if o == spread.PROGRAM}):
+        for entry in sorted({e for e, o, _n in TABLE if o == spread.PROGRAM and "object" not in MANIFEST[e]}):
             beside = {n for e, o, n in TOOLS if e == entry} | {n for (e, _o), ns in NOT_SAMPLED.items() if e == entry for n in ns}
             self.assertEqual({n for e, o, n in TABLE if (e, o) == (entry, spread.PROGRAM)}, beside, entry)
             self.assertIsNone(spread.lines_for(TABLE, entry, spread.PROGRAM, sorted(beside)[0]))
@@ -241,6 +243,56 @@ class Most(unittest.TestCase):
         for change in ({"most": "definition/louvain_modularity"}, {"most": "nobody/optimal_modularity"},
                        {"most": "definition/optimal_modularity_resolution"}, {"params": {"seeds": 20, "weighted": True}}, {"compare": "ge"}):
             self.assertTrue(check_manifest.most_problems(MANIFEST, dict(spec, **change)), change)
+
+
+class Objects(unittest.TestCase):
+    """The groups of a search with every property asked, held to what the method reaches (verify.below_the_method)."""
+    ENTRIES = ("nx_louvain_seeded_valid", "nx_leiden_seeded_valid")
+
+    def quality(self, entry, network, groups):
+        from runner import objects, standing
+        fx = load_fixture(network)
+        g = objects.Graph(fx.n, fx.directed, [(a, b, 1.0) for a, b in zip(fx.src, fx.tgt)], False)
+        first = (1.0,) if entry == "nx_leiden_seeded_valid" else ()
+        return fx, standing.quality(MANIFEST[entry]["object"], g, MANIFEST[entry].get("params"), [first + tuple(map(float, x)) for x in groups])
+
+    def test_one_group_and_every_node_alone_fail_where_the_method_never_ends_there(self):
+        """And pass where the method ends there: a complete graph's one group, a network whose every run ends at one value."""
+        failed = passed = 0
+        for entry in self.ENTRIES:
+            for network in sorted({n for e, _o, n in TABLE if e == entry}):
+                lines = [r for (e, _o, n), r in TABLE.items() if (e, n) == (entry, network)]
+                meta = {"entry": entry, "fixture": network}
+                fx, one = self.quality(entry, network, [range(load_fixture(network).n)])
+                _fx, alone = self.quality(entry, network, [[v] for v in range(fx.n)])
+                for what, q in (("one group", one), ("alone", alone)):
+                    why = verify.below_the_method(meta, q, TABLE)
+                    self.assertEqual(bool(why), q < spread.loosest("ge", lines) - 1e-9, (entry, network, what))
+                    failed, passed = failed + bool(why), passed + (not why)
+                for r in lines:                             # every draw of every program passes, and the loosest bound itself
+                    for q in (r["best"], r["median"], r["worst"], spread.loosest("ge", lines)):
+                        self.assertEqual(verify.below_the_method(meta, q, TABLE), "", (entry, network))
+                self.assertTrue(verify.below_the_method(meta, spread.loosest("ge", lines) - 1e-6, TABLE))
+                self.assertEqual(verify.below_the_method(meta, max(r["best"] for r in lines) + 0.3, TABLE), "")    # better is not refused
+        self.assertGreater(failed, 100)
+        self.assertGreater(passed, 4)
+        for network in ("karate", "kite", "florentine", "path10"):
+            for entry in self.ENTRIES:
+                _fx, one = self.quality(entry, network, [range(load_fixture(network).n)])
+                self.assertTrue(verify.below_the_method({"entry": entry, "fixture": network}, one, TABLE), (entry, network))
+        _fx, one = self.quality("nx_louvain_seeded_valid", "complete6", [range(6)])
+        self.assertEqual(verify.below_the_method({"entry": "nx_louvain_seeded_valid", "fixture": "complete6"}, one, TABLE), "")
+
+    def test_nothing_drawn_holds_nothing(self):
+        self.assertEqual(verify.below_the_method({"entry": "nx_louvain_seeded_valid", "fixture": "no such network"}, -9.0, TABLE), "")
+        self.assertEqual(verify.below_the_method({"entry": "nx_louvain_seeded_valid", "fixture": "karate"}, None, TABLE), "")
+
+    def test_the_tool_is_drawn_wherever_it_has_an_answer_with_an_edge(self):
+        for entry in self.ENTRIES:
+            have = {n for e, o, n in TABLE if (e, o) == (entry, "networkx")}
+            want = {p.parent.name for p in (GOLDEN / "networkx").glob(f"*/{entry}.csv") if load_fixture(p.parent.name).src
+                    and any(a != b for a, b in zip(load_fixture(p.parent.name).src, load_fixture(p.parent.name).tgt))}
+            self.assertEqual(have, want, entry)
 
 
 class TwoSamples(unittest.TestCase):

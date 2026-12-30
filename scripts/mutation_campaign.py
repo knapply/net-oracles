@@ -500,6 +500,12 @@ MERGER = "runner.tests.test_in_words.Fitted.test_a_greedy_merger_that_is_not_the
 SWAPS, WORDS = "runner/again.py", "runner/in_words.py"
 OVERLAY = "runner.tests.test_overlay.Refused."
 TESTED = [
+    ("groups-below", "runner/verify.py", "    if quality >= least - 1e-9 * (1.0 + abs(least)):\n        return \"\"", "    if True:\n        return \"\"",
+     "runner.tests.test_spread.Objects.test_one_group_and_every_node_alone_fail_where_the_method_never_ends_there",
+     "groups with every property are still held to what the method reaches"),
+    ("groups-loosest", "runner/verify.py", '    least = spreadmod.loosest("ge", recs)', '    least = max(spreadmod.bound(r) for r in recs)',
+     "runner.tests.test_spread.Objects.test_one_group_and_every_node_alone_fail_where_the_method_never_ends_there",
+     "the loosest bound of the programs drawn counts"),
     ("swap2-new-loop", SWAPS, 'any(a != d and c != b and d not in near[a]',
      'any(c != b and d not in near[a]', SWAP2, 'a new edge from an end to itself is no swap'),
     ("swap2-twice", SWAPS, 'd not in near[a] and b not in near[c] and {a, d} != {c, b}\n',
