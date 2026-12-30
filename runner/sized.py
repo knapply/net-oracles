@@ -49,7 +49,8 @@ before `proj` existed (for groups: before `lens`) has none and is judged by the 
 sample alone; what the projections cannot show: they add up some n / 64 values each, so one unsampled value
 that is off by little is lost in the tolerance of its sum. Of 200 values tried one at a time (n = 5,000), an
 error of 10 times the tolerance passed 200 times, of 100 times 126 times, of 1,000 times 3 times and of
-10,000 times never. A one-sided row is not held to a summary at all (verify.UNREAD); `binds` tells the two apart, and runner/tests/test_sized.py holds every committed pack
+10,000 times never. `reach` computes this for each row, and the row says it (class match_summary). A reference of whole
+numbers is held at every index even where the row has a tolerance (`by_hash`). A one-sided row is not held to a summary at all (verify.UNREAD); `binds` tells the two apart, and runner/tests/test_sized.py holds every committed pack
 to the binding form.
 """
 import gzip
@@ -256,23 +257,31 @@ def _weights_np(np, lo, hi, j):
     return (z >> np.uint64(11)).astype(np.float64) * 2.0 ** -52 - 1.0
 
 
+def _blocks(n):
+    """(first, past the last) position of each block of a vector of length n."""
+    b = min(PROJ_BLOCKS, n)
+    size = -(-n // b) if n else 1
+    return [(blk * size, max(blk * size, min(n, (blk + 1) * size))) for blk in range(b)]
+
+
+def _numpy():
+    try:
+        import numpy as np
+    except ImportError:
+        return None
+    return np
+
+
 def projections(vals, bounds=False):
     """Block-by-block seeded projections of the finite values of a vector of numbers (non-finite
     ones count as 0): (dots, sums, wsums) as flat lists in block-major order, `sums` the
     sum |r||x| and `wsums` the sum |r| of each (block, projection); the last two only with `bounds`."""
-    n = len(vals)
-    b = min(PROJ_BLOCKS, n)
-    size = -(-n // b) if n else 1
     dots, sums, wsums = [], [], []
-    try:
-        import numpy as np
-    except ImportError:
-        np = None
+    np = _numpy()
     if np is not None:
         x = np.asarray(vals, dtype=np.float64)
         x = np.where(np.isfinite(x), x, 0.0)
-    for blk in range(b):
-        lo, hi = blk * size, min(n, (blk + 1) * size)
+    for lo, hi in _blocks(len(vals)):
         for j in range(PROJ_K):
             if np is not None:
                 d = s = w = 0.0
@@ -296,11 +305,32 @@ def projections(vals, bounds=False):
     return (dots, sums, wsums) if bounds else dots
 
 
+# What a projection may be apart where every value lies within its tolerance t_i. Always: sum |r_i| t_i. And with
+# a stated chance of a false alarm: SURE * sqrt(sum t_i^2). Proof: let e_i be the differences of an honest pair, |e_i| <= t_i,
+# whatever they are (all of one sign, say). Nobody's arithmetic reads the weights, so the r_i are for these e_i what they were
+# drawn as: independent and even on [-1, 1). The mean of exp(u r) is sinh(u) / u = sum u^2k / (2k + 1)!, at most sum u^2k / (6^k k!) =
+# exp(u^2 / 6) term by term, so P(|sum r_i e_i| > s) <= 2 exp(-3 s^2 / (2 sum e_i^2)). At s = 4 sqrt(sum t_i^2) that is 2 exp(-24) =
+# 7.6e-11 for one projection, 1e-8 for a vector of 128 and 1e-4 for a run of 10,000 rows held so. The smaller bound of the two counts.
+# It grows with the root of a block's length and not with the length: it is the smaller one from about 64 values in a block.
+SURE = 4.0
+SURE_CHANCE = 2.0 * math.exp(-1.5 * SURE ** 2)
+
+
+def allowance(tol_sum, tol_squares, size):
+    """What a projection may be apart: `tol_sum` sum |r| t, `tol_squares` sum t^2, `size` sum |r||x| for the rounding."""
+    return min(tol_sum, SURE * math.sqrt(tol_squares)) + PROJ_ROUND * size
+
+
 def nonfinite_sha(vals):
     """sha256 of the positions and kinds of the NaN and infinite values, or None without any."""
     out = [f"{i} {'nan' if v != v else 'inf' if v > 0 else '-inf'}" for i, v in enumerate(vals)
            if v != v or math.isinf(v)]
     return hashlib.sha256("\n".join(out).encode()).hexdigest() if out else None
+
+
+def _tolerances(x, rel, abs_):
+    """What a value within the tolerance of x can be away from it: abs + rel max(|x|, |y|), solved for the distance."""
+    return (abs_ + rel * abs(x)) / (1 - rel)
 
 
 def proj_agree(ours, theirs, rel, abs_, what="positions"):
@@ -309,18 +339,75 @@ def proj_agree(ours, theirs, rel, abs_, what="positions"):
     if not 0 <= rel < 1:
         return True, ""       # a tolerance of 100 % or more bounds nothing
     p = theirs["proj"]
+    blocks = _blocks(len(ours))
+    if len(blocks) * PROJ_K != len(p["dot"]):
+        return False, f"projections {len(blocks) * PROJ_K} against {len(p['dot'])} (summary)"
     dots, sums, wsums = projections(ours, bounds=True)
-    if len(dots) != len(p["dot"]):
-        return False, f"projections {len(dots)} against {len(p['dot'])} (summary)"
-    size = -(-len(ours) // min(PROJ_BLOCKS, len(ours)))
+    squares = [math.fsum(_tolerances(v if math.isfinite(v) else 0.0, rel, abs_) ** 2 for v in ours[lo:hi]) for lo, hi in blocks]
     for k, (d, s, w, t) in enumerate(zip(dots, sums, wsums, p["dot"])):
-        allow = abs_ * w + rel * (s + abs_ * w) / (1 - rel) + PROJ_ROUND * s
+        blk = k // PROJ_K
+        allow = allowance((abs_ * w + rel * s) / (1 - rel), squares[blk], s)
         if abs(d - t) > allow:
-            blk = k // PROJ_K
-            return False, (f"{what} {blk * size} to {min(len(ours), (blk + 1) * size) - 1}: projection "
+            lo, hi = blocks[blk]
+            return False, (f"{what} {lo} to {hi - 1}: projection "
                            f"{k % PROJ_K} is {d!r} against {t!r}, further than the tolerance allows "
                            f"({allow:.3g}) (summary, element by element)")
     return True, ""
+
+
+def reach(ours, theirs, rel, abs_):
+    """How large an error of one value the projections let pass in a vector that is right everywhere else: {"n", "sampled",
+    "half", "most" (in tolerances of the value itself: at half of the positions, and at 99 of 100, no larger error passes),
+    "most_abs" (the same as a number)}. None where the summary has no projections or the tolerance bounds nothing: there the
+    statistics and the sample are all. A value that is sampled is held to its tolerance, and is not counted here."""
+    if "proj" not in theirs or not 0 <= rel < 1:
+        return None
+    flat = [x for v in ours for x in _tup(v)] if theirs["kind"] == "tuple" else [float(v) for v in ours]
+    taken = set(theirs["idx"]) if theirs["kind"] != "tuple" else set()
+    sums, wsums = projections(flat, bounds=True)[1:]
+    np, many, plain = _numpy(), [], []
+    for blk, (lo, hi) in enumerate(_blocks(len(flat))):
+        ts = [_tolerances(v if math.isfinite(v) else 0.0, rel, abs_) for v in flat[lo:hi]]
+        sq = math.fsum(t * t for t in ts)
+        allow = [allowance((abs_ * wsums[k] + rel * sums[k]) / (1 - rel), sq, sums[k]) for k in range(blk * PROJ_K, (blk + 1) * PROJ_K)]
+        rs = [(_weights_np(np, lo, hi, j).tolist() if np is not None else [_mix_py(i, j) for i in range(lo, hi)]) for j in range(PROJ_K)]
+        for i, t in enumerate(ts):
+            if lo + i in taken:
+                continue
+            e = min(a / abs(r[i]) if r[i] else math.inf for a, r in zip(allow, rs))
+            plain.append(e)
+            many.append(e / t if t else (math.inf if e else 0.0))
+    if not many:
+        return None
+    many.sort()
+    plain.sort()
+    at = lambda xs, q: xs[min(len(xs) - 1, math.ceil(q * len(xs)) - 1)]
+    return {"n": len(flat), "sampled": len(taken), "half": at(many, 0.5), "most": at(many, 0.99), "most_abs": at(plain, 0.99)}
+
+
+def _whole(vals):
+    """The vector with every finite number replaced by the nearest whole one."""
+    near_ = lambda x: float(round(x)) if math.isfinite(x) else x
+    return [tuple(near_(x) for x in v) if isinstance(v, tuple) else near_(v) for v in vals]
+
+
+def by_hash(ours, theirs, rel, abs_, exact):
+    """What the sha256 of a reference of whole numbers says of a vector: True, it is within the tolerance at every index;
+    False, it is not; None, the hash cannot tell. Where the tolerance is zero the texts are compared. Where it is less than one
+    half at every value, a vector within it rounds to the reference, whose hash it then has: so the hash of the rounded vector
+    either names the reference, against which every value is compared, or shows that some value is out of tolerance."""
+    if "sha" not in theirs:
+        return None
+    if exact:
+        return hashlib.sha256(_text(ours).encode()).hexdigest() == theirs["sha"]
+    if not 0 <= rel < 1:
+        return None
+    ref = _whole(ours)
+    if hashlib.sha256(_text(ref).encode()).hexdigest() == theirs["sha"]:
+        return all((x != x and y != y) or _close(x, y, rel, abs_) for v, w in zip(ours, ref) for x, y in zip(_tup(v), _tup(w)))
+    if all(_tolerances(x, rel, abs_) < 0.5 for v in ours for x in _tup(v) if math.isfinite(x)):
+        return False
+    return None
 
 
 def _close(a, b, rel, abs_):
@@ -363,6 +450,7 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
         # (a summary written before `lens` has no hash when its groups hold an infinity)
         if exact and "lens" in theirs and ("sha" in mine) != ("sha" in theirs):
             return False, "groups of whole numbers on one side only (exact)", False
+        told = None if exact else by_hash(ours, theirs, rel, abs_, exact)
         nm = mine["members"]
         if abs(mine["sum"] - theirs["sum"]) > abs_ * nm + rel * max(mine["sumabs"], theirs["sumabs"]):
             return False, f"sum {mine['sum']!r} against {theirs['sum']!r} (summary)", False
@@ -377,7 +465,7 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
             ok, why = proj_agree(flat, theirs, rel, abs_, "group members")
             if not ok:
                 return False, why, False
-        return True, "", False
+        return (True, "", False) if told is not False else (False, OFF_WHOLE, False)
     for k in ("nan", "pinf", "ninf"):
         if mine[k] != theirs[k]:
             return False, f"{k} count {mine[k]} against {theirs[k]} (summary)", False
@@ -416,7 +504,31 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
         ok, why = proj_agree(ours, theirs, rel, abs_)
         if not ok:
             return False, why, False
+    if not exact and by_hash(ours, theirs, rel, abs_, exact) is False:
+        return False, OFF_WHOLE, False
     return True, "", False
+
+
+OFF_WHOLE = ("some value is out of tolerance: the reference is of whole numbers, and the vector rounded to them has another "
+             "sha256 (summary)")
+
+
+def held(ours, theirs, rel, abs_, exact=False):
+    """(whether a vector that agrees with a summary is within the tolerance at every index, what the summary can miss otherwise).
+    Every index is held by the sample where it is the whole vector, and by the hash of a reference of whole numbers (by_hash)."""
+    if whole(theirs) and theirs["kind"] != "tuple" or by_hash(ours, theirs, rel, abs_, exact):
+        return True, None
+    return False, reach(ours, theirs, rel, abs_)
+
+
+def reach_text(r):
+    """`reach` in words."""
+    if r is None:
+        return "held by statistics and a sample of the reference alone: an error of any size at a position not sampled can pass"
+    num = lambda x: "any number of" if math.isinf(x) else f"{x:,.0f}" if x >= 10 else f"{x:.1f}"
+    return (f"equal in the summary that is kept of the reference ({r['sampled']} of its {r['n']:,} values, {PROJ_BLOCKS * PROJ_K} weighted sums), "
+            f"not at every index: one wrong value that is not sampled can pass with an error of up to {num(r['half'])} tolerances at half of the "
+            f"positions, {num(r['most'])} at 99 of 100 (there up to {r['most_abs']:.2g})")
 
 
 def binds(summary, exact=False):

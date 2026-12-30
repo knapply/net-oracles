@@ -11,8 +11,9 @@ import random
 import shutil
 import tempfile
 import unittest
+import unittest.mock
 
-from runner import config, references, sized
+from runner import config, judge as judgemod, references, sized, verify
 
 HARNESS = os.path.join(config.REPO, "harness")
 GENERATING = os.path.join(HARNESS, "sizes", "sized.py")
@@ -82,6 +83,104 @@ class SameAsHarness(unittest.TestCase):
             self.assertFalse(mod._close(-math.inf, 0.5, 1e-9, 1e-12))
             self.assertFalse(mod._close(0.5, math.inf, 1e-9, 1e-12))
             self.assertFalse(mod._close(math.inf, -math.inf, 1e-9, 1e-12))
+
+
+class Reach(unittest.TestCase):
+    """What a summary holds of a long vector, computed for the row: before, a value wrong by some n / 64 tolerances passed as
+    `equal within tolerance at every index`."""
+
+    def setUp(self):
+        self.rng = random.Random(11)
+
+    def test_an_error_past_what_the_row_says_does_not_pass(self):
+        x = [self.rng.random() * 10 + 1 for _ in range(4000)]
+        s = sized.summarize(x)
+        every, r = sized.held(x, s, 1e-9, 0.0)
+        self.assertFalse(every)
+        self.assertTrue(1 < r["half"] < r["most"])
+        kept, got = set(s["idx"]), {}
+        free = [i for i in range(4000) if i not in kept and x[i] not in s["q"] + s["top"] + [s["min"]]]
+        for name in ("half", "most"):
+            for f in (0.98, 1.02):
+                got[name, f] = sum(sized.summary_agree(x[:i] + [x[i] * (1 + f * r[name] * 1e-9)] + x[i + 1:], s, 1e-9, 0.0)[0]
+                                   for i in self.rng.sample(free, 200)) / 200
+        self.assertLess(abs(got["half", 1.02] - 0.5), 0.12)
+        self.assertGreater(got["half", 0.98], got["most", 1.02])
+        self.assertLess(got["most", 1.02], 0.05)
+        self.assertLess(len(sized.reach_text(r)), 300)               # rows.jsonl keeps so much of a detail
+
+    def test_the_reach_grows_with_the_root_of_the_length(self):
+        """100,000 values: by the sum of the tolerances one of them could be off by more than 1,000 at half of the positions."""
+        x = [self.rng.random() * 10 + 1 for _ in range(100_000)]
+        s = sized.summarize(x)
+        r = sized.held(x, s, 1e-9, 0.0)[1]
+        self.assertLess(r["half"], 330)
+        with unittest.mock.patch.object(sized, "SURE", math.inf):
+            self.assertGreater(sized.held(x, s, 1e-9, 0.0)[1]["half"], 1000)
+        kept = set(s["idx"])
+        i = next(i for i in range(50_000, 100_000) if i not in kept and abs(sized._mix_py(i, 0)) > 0.9)
+        y = list(x)
+        y[i] *= 1 + 400e-9
+        self.assertFalse(sized.summary_agree(y, s, 1e-9, 0.0)[0])
+        with unittest.mock.patch.object(sized, "SURE", math.inf):
+            self.assertTrue(sized.summary_agree(y, s, 1e-9, 0.0)[0])       # what the former bound let pass
+
+    def test_no_honest_vector_fails_however_its_errors_lie(self):
+        """The bound holds for errors of the whole tolerance all of one sign, of alternating signs, in runs and at random."""
+        for n in (1500, 20_000, 60_000):
+            x = [self.rng.random() * 10 + 1 for _ in range(n)]
+            s = sized.summarize(x)
+            for sign in (lambda i: 1, lambda i: -1, lambda i: 1 - 2 * (i % 2), lambda i: 1 - 2 * (i // 7 % 2),
+                         lambda i: self.rng.choice((-1, 1)), lambda i: 1 - 2 * (i < n / 2)):
+                ours = [v * (1 + 0.999e-9 * sign(i)) for i, v in enumerate(x)]
+                self.assertEqual(sized.summary_agree(ours, s, 1e-9, 0.0), (True, "", False))
+        self.assertLess(sized.SURE_CHANCE, 1e-10)
+
+    def test_whole_numbers_are_held_at_every_index_beside_a_tolerance(self):
+        ints = [float(self.rng.randrange(1, 9)) for _ in range(3000)]
+        s = sized.summarize(ints)
+        i = next(i for i in range(3000) if i not in s["idx"])
+        near = [v * (1 + 5e-10) for v in ints]
+        self.assertTrue(sized.summary_agree(near, s, 1e-9, 0.0)[0])
+        self.assertEqual(sized.held(near, s, 1e-9, 0.0), (True, None))
+        for e in (3e-9, 1e-7, 1.0):
+            ok, why, _shape = sized.summary_agree(ints[:i] + [ints[i] + 9 * e] + ints[i + 1:], s, 1e-9, 0.0)
+            self.assertFalse(ok, e)
+        groups = [(float(i % 5), float(i % 3), math.inf) for i in range(2000)]
+        s = sized.summarize(groups)
+        self.assertEqual(sized.held(groups, s, 1e-9, 0.0), (True, None))
+        off = groups[:]
+        off[999] = (off[999][0] + 1e-7, *off[999][1:])
+        self.assertFalse(sized.summary_agree(off, s, 1e-9, 0.0)[0])
+        # beside a tolerance of one half and more the rounded vector need not be the reference
+        self.assertIsNone(sized.by_hash([v + 0.6 for v in ints], sized.summarize(ints), 0.0, 0.7, False))
+
+    def test_the_row_is_a_class_of_its_own(self):
+        x = [self.rng.random() * 10 + 1 for _ in range(2000)]
+        ints = [float(int(v)) for v in x]
+        b = verify.Built()
+
+        def row(ours, ref, one_source=None):
+            m = {"fixture": "g", "entry": "e", "oracle": "o", "decl": None, "special": None, "waiver": None, "mode": "values", "sized": True,
+                 "summary": sized.summarize(ref), "exact": False, "one_source": one_source, "params": {}, "pin_id": "r"}
+            r = judgemod.Row("r", "value", "match")
+            r.info["class"] = "match"
+            verify.by_summary(r, m, ours, {"rel": 1e-9, "abs": 0.0}, b)
+            verify.not_established(r, m)
+            return r, m
+        r, m = row(x, x)
+        self.assertEqual((r.info["class"], verify.row_group(r.info["class"], m)[0]), ("match_summary", "summary"))
+        self.assertIn("not at every index", r.detail)
+        self.assertGreater(r.info["reach"]["most"], r.info["reach"]["half"])
+        self.assertEqual(row(ints, ints)[0].info["class"], "match")
+        self.assertEqual(row(x, x, one_source="o")[0].info["class"], "one_source")
+
+    def test_the_verdict_counts_it_apart(self):
+        g = {k: {} for k in verify.GROUPS}
+        g.update(agreed={"match": 3}, summary={"match_summary": 5})
+        line = verify.verdict_line("verify", True, g, {"value": 1, "summary": 2})
+        self.assertIn("3 rows agreed with the established answer, 5 agree with every number that is kept of a long reference, which does not hold every value", line)
+        self.assertIn("of 3 cells (fixture, measure) 1 are held to a value, 2 to every number kept of a long reference, 0 by a certificate", line)
 
 
 class FloatVectorsElementwise(unittest.TestCase):

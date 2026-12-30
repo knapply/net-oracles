@@ -67,7 +67,8 @@ candidate's own. expect/budget.toml caps the rows of each class that is not valu
 started, held in memory; a blob read from disk is checked against its digest.
 
 Classes reported beside the outcomes: match (value-checked: equal within tolerance at every
-index), match_constant (a match on an entry whose every reference output is one constant, on every
+index), match_summary (a sized row whose long reference is kept as a summary: equal in every number of it, and not held at
+every index; the detail and `reach` in rows.jsonl say how large an error of one value can pass), match_constant (a match on an entry whose every reference output is one constant, on every
 fixture and from every oracle, refs.constant_references: a candidate that returns the constant
 without computing anything matches it, so it is not value-checked), object_checked (an entry that
 declares an `object` check: the candidate answers with its object, the runner computes the entry's
@@ -277,6 +278,7 @@ class Built:
         self.constant = {}         # golden name -> (body, files): a constant reference (refs.constant_references)
         self.object_graphs = {}    # fixture -> objects.Graph, read once for the object checks
         self.object_answers = {}   # (fixture, entry, digest of the answer) -> what object_checks found
+        self.reaches = {}          # (digest of the answer, fixture, entry, oracle, tolerance) -> runner/sized.py `held`
         self.sources = {}          # fixture -> its file in the reference tree, once the candidate's copy is staged
 
     def leave_out(self, why, n=1):
@@ -1717,7 +1719,7 @@ def sized_outcome(meta, ours, tol):
     ok, detail, shape = sizedmod.summary_agree(sizedmod.unflatten(ours, meta.get("mode", "values")),
                                                meta["summary"], tol["rel"], tol["abs"], mode, meta.get("exact", False))
     if ok:
-        return Outcome.match, ""
+        return Outcome.match, ""               # what the summary can miss: by_summary
     return (Outcome.mismatch_shape if shape else Outcome.mismatch_value), detail
 
 
@@ -2061,6 +2063,9 @@ def load_reasons(path):
 
 
 VALUE_CLASSES = ("match",)                 # equality within tolerance at every index
+# a match of a sized row whose reference is kept as a summary that does not hold every index (runner/sized.py `held`): every
+# statistic, every sampled value and every weighted sum agree, and an error of one value as large as the row says can pass
+BY_SUMMARY = "match_summary"
 ONE_SIDED = "one_sided"                    # a ge/le row within its bound: a bound, not a value
 SIZE_LIMITED = "size_limited"              # a sized row not run: the reference or the candidate is size-limited
 # a match on an entry whose every reference output is one constant (refs.constant_references): a
@@ -2620,6 +2625,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             r.detail = m["coarse"]
         elif r.info["class"] == OWN_TESTED:
             r.detail += own_note(b, m)
+        by_summary(r, m, ours, tol, b)
         if m.get("one_source") and not r.id.startswith("canary-"):
             not_established(r, m)
         if needs_pin(m, ours, ref):
@@ -2632,6 +2638,24 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
     for sides in hits_sides.values():
         if set(sides) == {"hubs", "authorities"}:
             hits_pair(sides["hubs"], sides["authorities"])
+
+
+def by_summary(r, m, ours, tol, b):
+    """A row that agrees with a summary: BY_SUMMARY, with what it can miss in its detail and in info["reach"], unless the
+    summary holds every index (runner/sized.py `held`). A row that is counted as less than a match anyway is told the same."""
+    if m.get("summary") is None or m.get("object") or m.get("special") or r.info["class"] not in ("match", COARSE):
+        return
+    key = (exact_digest(ours), m["fixture"], m["entry"], m["oracle"], tol["rel"], tol["abs"])
+    if key not in b.reaches:
+        b.reaches[key] = sizedmod.held(sizedmod.unflatten(ours, m.get("mode", "values")), m["summary"], tol["rel"], tol["abs"],
+                                       m.get("exact", False))
+    every, found = b.reaches[key]
+    if every:
+        return
+    r.info["reach"] = found
+    r.detail = "; ".join(x for x in (r.detail, sizedmod.reach_text(found)) if x)
+    if r.info["class"] == "match":
+        r.info["class"] = BY_SUMMARY
 
 
 def own_note(b, m):
@@ -2659,7 +2683,7 @@ def not_established(r, m):
     if not by_one_source(m):
         return
     cls, src = r.info["class"], m["one_source"].replace(";", ", ")
-    if cls == "match":
+    if cls in ("match", BY_SUMMARY):
         r.info["class"], r.detail = ONE_SOURCE, f"equals the only source ({src}), which establishes no answer"
     elif r.outcome in (Outcome.mismatch_value, Outcome.mismatch_shape):
         r.outcome, r.info["class"] = Outcome.not_judged, ONE_SOURCE_DIFFERS
@@ -3066,7 +3090,7 @@ def _pick_overlay(rows, jmap, records, blobs, b):
 
 def _pick_sized(rows, jmap, records, blobs, b):
     """(row, fault options) of the sized canary: the first sized row, in plan order, that the run
-    found equal to its reference (class match, or ONE_SOURCE beside a source that stands alone: the plant shows that the
+    found equal to its reference (class match or match_summary, or ONE_SOURCE beside a source that stands alone: the plant shows that the
     comparison works, whatever a match there is worth) with no declaration and a plain vector (no groups), with a
     finite value at the position it is planted in: the first position the summary samples where the
     candidate's value is finite, or the first finite one of a full golden. The value written there is
@@ -3075,7 +3099,7 @@ def _pick_sized(rows, jmap, records, blobs, b):
     (None, None) when there is none."""
     for r in rows:
         m = b.meta.get(r.id)
-        if not m or not m.get("sized") or r.canary or r.info.get("class") not in ("match", ONE_SOURCE) or m["decl"] is not None:
+        if not m or not m.get("sized") or r.canary or r.info.get("class") not in ("match", BY_SUMMARY, ONE_SOURCE) or m["decl"] is not None:
             continue
         j, ours, _ref = _vectors(r, jmap, records, blobs)
         if not ours or not refs.is_flat_plain(sizedmod.unflatten(ours, m["mode"])) or m["mode"] == "sets":
@@ -3226,6 +3250,8 @@ def _row_items(verdict, plan, records, blobs, b):
               "decl": m.get("decl"), "special": m.get("special"), "area": m.get("area"), "waiver": m.get("waiver")}
         if m.get("declined"):
             it["declined"] = m["declined"]
+        if "reach" in r.info:
+            it["reach"] = r.info["reach"] and {k: v if math.isfinite(v) else None for k, v in r.info["reach"].items()}
         if r.klass == "pass":                       # what the row holds, as the verdict counts it (GROUPS)
             it["group"], it["reason"] = row_group(it["class"], m, r.detail)
         if j is not None:
@@ -3249,12 +3275,14 @@ def _row_items(verdict, plan, records, blobs, b):
 
 # ------------------------------------------------------- what a run may say
 #
-# A row that passes is one of nine things, and the verdict line names each with its number
+# A row that passes is one of these things, and the verdict line names each with its number
 # (verdict_groups, verdict_line):
 #
 #   agreed       the candidate's value was compared and equals the established answer within tolerance
 #                (match), or passes the runner's own check of it (object_checked: a valid answer with the property the entry
 #                states, not that a method ran; subspace_checked)
+#   summary      it agrees with every number that is kept of a long reference of the sized tier (match_summary), and these do
+#                not hold every index: the row says how large an error of one value can pass
 #   estimate     it lies within the sampling error of an estimate from random draws (within_sampling), and no value is
 #                held: `own_draws`, the candidate says its answer is one, beside an exact side; `tool_draws`, the
 #                reference is one, and another side of the cell is exact; `no_exact_side`, every side is one
@@ -3290,7 +3318,7 @@ AGREED = ("match", OBJECT_CHECKED, SUBSPACE_CHECKED)
 IN_PART = (MATCH_CONSTANT, "partial", BOUNDED)
 REPEATS = "waived_match"
 OWN_DRAWS, TOOL_DRAWS, NO_EXACT = "own_draws", "tool_draws", "no_exact_side"
-GROUPS = ("agreed", "estimate", "coarse", "in_part", "repeats", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined",
+GROUPS = ("agreed", "summary", "estimate", "coarse", "in_part", "repeats", "valid_only", "manifest", "own_tested", "own_untested", "undecided", "not_judged", "declined",
           "overlay")
 
 
@@ -3303,6 +3331,8 @@ def row_group(cls, meta, detail=""):
 def _row_group(cls, meta, detail):
     if cls in AGREED:
         return "agreed", cls
+    if cls == BY_SUMMARY:
+        return "summary", cls
     if cls in IN_PART:
         return "in_part", cls
     if cls == REPEATS:
@@ -3349,7 +3379,7 @@ def verdict_groups(verdict, b):
 # The state of a cell, one (fixture, measure) of the candidate: the strongest thing any of its rows
 # says. A cell that no row holds to a value is not judged, whatever its rows' outcomes, and the first
 # reason of NOT_JUDGED_ORDER that one of its rows gives is the cell's.
-CELL_HELD = ("value", "reading", "bounded", "no_value")
+CELL_HELD = ("value", "summary", "reading", "bounded", "no_value")
 NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, ONE_SOURCE_DIFFERS, "pinned", "untested", "window", "property", "direction", "pending", ONE_SOURCE,
                     CANNOT_TELL, CANNOT_FAIL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
                     "waived_match", "partial", MATCH_CONSTANT, "vacuous", SIZE_LIMITED)
@@ -3358,7 +3388,8 @@ NOT_JUDGED_ORDER = (OWN_UNTESTED, OWN_UNLISTED, VALID_ONLY, UNDECIDED, ONE_SOURC
 def cell_states(verdict, b):
     """{(fixture, entry): state}: failed; check_failed (no row failed, and the runner's own check broke); value (a row agrees with the established answer, and the
     candidate waives none of the cell's); reading (a documented reading held: the candidate's own beside
-    any other row, or the manifest's `expect` where no row agrees); not judged where a row of it is on
+    any other row, or the manifest's `expect` where no row agrees); summary (a row agrees with every number kept of a long
+    reference, and none holds every index); not judged where a row of it is on
     its author's word, whatever the others say;
     bounded (an interval proven on both sides); coarse:<why> and estimate:<why> (row_group: no row holds the
     value, and one is near a rounded reference or an estimate); no_value (every side says the measure has no answer
@@ -3385,6 +3416,8 @@ def cell_states(verdict, b):
             out[cell] = "not_judged:" + min((w for g, w, _r, _m in got if g == "own_untested"), key=NOT_JUDGED_ORDER.index)
         elif "agreed" in groups and "own_tested" not in groups:
             out[cell] = "value"
+        elif "summary" in groups and "own_tested" not in groups:
+            out[cell] = "summary"
         elif "own_tested" in groups or any(g == "manifest" and why == "tested" for g, why, _r, _m in got):
             out[cell] = "reading"
         elif any(why == BOUNDED for _g, why, _r, _m in got):
@@ -3486,7 +3519,8 @@ OWN_SHARE, DECLINED_SHARE = candmod.OWN_SHARE, candmod.DECLINED_SHARE
 def not_a_pass(groups):
     """Why a run in which no row failed is still no pass, [] when it is one."""
     n = {g: sum(groups[g].values()) for g in groups}
-    held, every, out = n["agreed"] + n["own_tested"], sum(n.values()) - n.get("overlay", 0), []
+    agreed = n["agreed"] + n.get("summary", 0)
+    held, every, out = agreed + n["own_tested"], sum(n.values()) - n.get("overlay", 0), []
     if n["own_untested"]:
         listed = groups["own_untested"].get(OWN_UNLISTED, 0)
         out.append(f"{n['own_untested']} rows rest on their author's word alone (unverified"
@@ -3494,7 +3528,7 @@ def not_a_pass(groups):
     if n["own_tested"] > OWN_SHARE * held:
         out.append(f"{n['own_tested']} of the {held} rows held to a value differ by the candidate's own convention, "
                    f"more than {OWN_SHARE:.0%}")
-    if not n["agreed"]:
+    if not agreed:
         out.append("no row agreed with an established answer")
     if n["declined"] > DECLINED_SHARE * every:
         out.append(f"the candidate declined {n['declined']} of {every} rows, more than {DECLINED_SHARE:.0%}")
@@ -3532,7 +3566,10 @@ def verdict_line(word, ok, groups, cells=None):
     leans = not_a_pass(groups)
     head = f"{word} does not pass: no row failed, and " + "; ".join(leans) + ";" if leans else f"{word} passes with"
     tested = groups["manifest"].get("tested", 0)
-    line = (f"{head} {n['agreed']} rows agreed with the established answer, {n.get('estimate', 0)} lie within the sampling error "
+    line = (f"{head} {n['agreed']} rows agreed with the established answer"
+            + (f", {n['summary']} agree with every number that is kept of a long reference, which does not hold every value (each says how "
+               "large an error of one value can pass)" if n.get("summary") else "")
+            + f", {n.get('estimate', 0)} lie within the sampling error "
             f"of an estimate, which holds no value" + (f" ({estimate_parts(groups['estimate'])})" if n.get("estimate") else "")
             + f", {n.get('coarse', 0)} equal a reference that is rounded or coarser than the measure asks, {n['in_part']} agree in "
             f"part" + (f" ({parts('in_part')})" if n["in_part"] else "")
@@ -3541,7 +3578,7 @@ def verdict_line(word, ok, groups, cells=None):
             f"no work has too), {n.get('undecided', 0)} undecided (the runner's own check stopped), {n['manifest']} differ as the manifest "
             f"documents ({tested} of them tested against its stated form, {groups['manifest'].get('window', 0)} inside a stated window, which "
             f"is no test of the value), {n['own_tested']} differ by the "
-            f"candidate's own tested declaration ({n['own_tested'] / max(1, n['own_tested'] + n['agreed']):.1%} of the "
+            f"candidate's own tested declaration ({n['own_tested'] / max(1, n['own_tested'] + n['agreed'] + n.get('summary', 0)):.1%} of the "
             f"rows held to a value, at most {OWN_SHARE:.0%} in a pass), {n['own_untested']} unverified by its author's word, "
             f"{n['not_judged']} not judged" + (f" ({parts('not_judged')})" if n["not_judged"] else "")
             + f", {n['declined']} declined by the candidate"
@@ -3552,7 +3589,8 @@ def verdict_line(word, ok, groups, cells=None):
         nj = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("not_judged:")}
         es = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("estimate:")}
         line += (f"; of {sum(v for k, v in cells.items() if k != 'overlay')} cells (fixture, measure) {cells.get('value', 0)} are held to a value, "
-                 f"{held - cells.get('value', 0)} by a certificate ("
+                 + (f"{cells['summary']} to every number kept of a long reference, " if cells.get("summary") else "")
+                 + f"{held - cells.get('value', 0) - cells.get('summary', 0)} by a certificate ("
                  f"{cells.get('reading', 0)} a documented reading, {cells.get('bounded', 0)} a proven two-sided bound, "
                  f"{cells.get('no_value', 0)} no value where the measure has none), {sum(es.values())} only to a sampling error"
                  + (f" ({estimate_parts(es)})" if es else "")
@@ -3827,6 +3865,8 @@ def main(argv=None):
     print("classes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["classes"].items(), key=lambda x: -x[1])))
     nv = {c: n for c, n in summary["classes"].items() if c in NOT_VALUE_CHECKED or c == UNPINNED}
     print(f"value-checked {summary['classes'].get('match', 0)} rows (equal within tolerance at every index); "
+          + (f"held by a summary {summary['classes'][BY_SUMMARY]} (equal in every number kept of a long reference, not at every index: "
+             "how large an error of one value can pass stands with each row); " if summary["classes"].get(BY_SUMMARY) else "") +
           f"object-checked {summary['classes'].get(OBJECT_CHECKED, 0)} (the candidate's object is a valid "
           f"answer with the property its entry states, whatever method made it); valid only {summary['classes'].get(VALID_ONLY, 0)}; undecided "
           f"{summary['classes'].get(UNDECIDED, 0)}; subspace-checked {summary['classes'].get(SUBSPACE_CHECKED, 0)} (a value that is not "

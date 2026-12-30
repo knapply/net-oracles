@@ -413,9 +413,10 @@ where the admission rule of limits.yaml admits the (entry, oracle) pair at the
 fixture's size (a golden recorded for a pair it does not admit is refused and
 listed). A golden of at most 1,000 values is compared in full; a longer one is
 a summary (length, counts of NaN and infinities, sum, extremes, order
-statistics, top values and 256 values at seeded positions, within the row's
-tolerance; the sha256 of the canonical text where the tolerance is zero or the
-mode is partition or sets). No definition runs at
+statistics, top values, 256 values at seeded positions and 128 weighted sums of
+all values, within the row's tolerance; the sha256 of the canonical text where
+the values are whole numbers). A row held by the numbers and not by the sha256 is
+`match_summary`, counted apart from `match`: it says how large an error of one value can pass. No definition runs at
 these sizes, so a row counts as agreed only where two libraries that share no code agree
 on the cell; beside one alone it is `one_source`, not judged. A row the oracle skipped (timeout, rejection), or
 one over the candidate's own budget (`entries.toml [sized]`, a size per cost

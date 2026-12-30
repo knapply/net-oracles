@@ -277,7 +277,7 @@ def first_line(by, wrong, halted, meta):
                 group, why = (it["group"], it["reason"]) if "group" in it else verify.row_group(
                     it["class"], meta.get(it["id"]) or {}, it["detail"] or "")
                 groups.setdefault(why if group in ("not_judged", "manifest", "in_part", "estimate") else group, group)
-        if key in wrong or groups.keys() & {"agreed", "own_tested"} or groups.get("tested") == "manifest":
+        if key in wrong or groups.keys() & {"agreed", "summary", "own_tested"} or groups.get("tested") == "manifest":
             held.add(key)
         elif groups and all(it["class"] == "declined" for it in its):
             declined.add(key)
