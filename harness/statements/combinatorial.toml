@@ -1,6 +1,6 @@
 [node_clique_number]
 computes = "The network is read as a simple undirected graph: loops are left out and parallel ties count once; weights are not used. A clique is a set of nodes any two of which are joined; a single node is a clique. The value of a node is the number of nodes in the largest clique that contains it; a node without a tie to another node has 1."
-returns = "A list of n whole numbers, one per node in node order."
+returns = "A list of n numbers, one per node in node order."
 
 [all_cliques]
 computes = "The network is read as a simple undirected graph: loops are left out and parallel ties count once; weights are not used. A clique is a set of nodes any two of which are joined; a single node is a clique. The answer is every clique, not only the maximal ones, each once; the empty set is not listed."
@@ -8,11 +8,11 @@ returns = "A list of lists, one per clique. The nodes of a clique ascend. The cl
 
 [max_weight_clique]
 computes = "The network is read as a simple undirected graph: loops are left out and parallel ties count once; weights are not used. A clique is a set of nodes any two of which are joined; a single node is a clique. Node v has the weight ((7 v) mod 5) - 1, v counted from 0, so weights run from -1 to 3; the weight of a clique is the sum over its nodes. The answer is the largest weight of any clique. The empty clique is allowed and weighs 0, so the answer is never below 0."
-returns = "A list with one list of two numbers: [the largest weight, 1]. The 1 says that the nodes found form a clique; it is always 1."
+returns = "A list of lists of 2 numbers, with one list only: [the largest weight, 1]. The 1 says that the nodes found form a clique; it is always 1."
 
 [max_weight_clique_nodes]
 computes = "The network is read as a simple undirected graph: loops are left out and parallel ties count once; weights are not used. A clique is a set of nodes any two of which are joined; a single node is a clique. Node v has the weight ((7 v) mod 5) - 1, v counted from 0, so weights run from -1 to 3; the weight of a clique is the sum over its nodes. The answer is the node set of a clique of the largest weight. The empty clique is allowed and weighs 0: where no node has a weight above 0 the answer is empty. Where several cliques share the largest weight (nodes of weight 0 can also be in or out), each of them is a right answer, and the reference is only the one its search met."
-returns = "The nodes of the clique, one number per row; an empty list for the empty clique. The reference writes them in the order in which its search added them, which has no meaning for the measure."
+returns = "A list of numbers, the nodes of the clique; an empty list for the empty clique. The reference writes them in the order in which its search added them, which has no meaning for the measure."
 
 [nx_cliques_order]
 computes = "The network is read as a simple undirected graph: loops are left out and parallel ties count once; weights are not used. A clique is a set of nodes any two of which are joined; a single node is a clique. A clique is maximal if no other node is joined to all of its nodes; a node without a tie to another node is a maximal clique by itself. The answer is the list of all maximal cliques, with every clique in it twice (once for each of two procedures that find the same cliques)."

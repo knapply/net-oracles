@@ -24,4 +24,4 @@ returns = "A list of n numbers, one per node in node order."
 
 [balanced_triads]
 computes = "Signs and weights are not used, loops are left out and parallel ties count once. The answer is a number of sets of three different nodes. On an undirected network a set counts if exactly 1 or exactly 3 of its three pairs are joined. On a directed network it counts if either all three pairs are joined by arcs both ways, or exactly one pair is joined by arcs both ways and the other two pairs have no arc at all; a set with any pair joined in one direction only does not count."
-returns = "A list of one whole number."
+returns = "One number."

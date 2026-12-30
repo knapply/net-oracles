@@ -1,18 +1,18 @@
 [ego_size]
 computes = "One step goes along a tie in either direction, also on a directed network. The answer for a node v is the number of different nodes that can be reached from v in at most 1 step, v itself included. Loops, parallel ties and weights change nothing. A node without ties has 1."
-returns = "A list of n whole numbers, one per node in node order."
+returns = "A list of n numbers, one per node in node order."
 
 [ego_size_out]
 computes = "One step goes along an arc from its source to its target. The answer for a node v is the number of different nodes that can be reached from v in at most 1 step, v itself included. Loops, parallel ties and weights change nothing. A node without ties has 1."
-returns = "A list of n whole numbers, one per node in node order."
+returns = "A list of n numbers, one per node in node order."
 
 [ego_size_in]
 computes = "One step goes along an arc against its direction, from its target to its source. The answer for a node v is the number of different nodes that can be reached from v in at most 1 step, v itself included. Loops, parallel ties and weights change nothing. A node without ties has 1."
-returns = "A list of n whole numbers, one per node in node order."
+returns = "A list of n numbers, one per node in node order."
 
 [ego_size_order2]
 computes = "One step goes along a tie in either direction, also on a directed network. The answer for a node v is the number of different nodes that can be reached from v in at most 2 steps, v itself included. Loops, parallel ties and weights change nothing. A node without ties has 1."
-returns = "A list of n whole numbers, one per node in node order."
+returns = "A list of n numbers, one per node in node order."
 
 [ego_alters_order2_out]
 computes = "One step goes along an arc from its source to its target. The answer for a node v is the set of nodes, v itself left out, that can be reached from v in at most 2 steps. Loops, parallel ties and weights change nothing."
@@ -24,15 +24,15 @@ returns = "A list of n lists, one per node in node order. The list of a node hol
 
 [ego_ties]
 computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The answer for v is the number of ties between two alters of v; ties of v itself do not count. On a directed network every arc between two alters counts, whatever its direction, so arcs both ways count 2."
-returns = "A list of n whole numbers, one per node in node order."
+returns = "A list of n numbers, one per node in node order."
 
 [ego_ties_out]
 computes = "One step goes along an arc from its source to its target. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The answer for v is the number of ties between two alters of v; ties of v itself do not count. On a directed network every arc between two alters counts, whatever its direction, so arcs both ways count 2."
-returns = "A list of n whole numbers, one per node in node order."
+returns = "A list of n numbers, one per node in node order."
 
 [ego_ties_order2]
 computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 2 steps; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The answer for v is the number of ties between two alters of v; ties of v itself do not count. On a directed network every arc between two alters counts, whatever its direction, so arcs both ways count 2."
-returns = "A list of n whole numbers, one per node in node order."
+returns = "A list of n numbers, one per node in node order."
 
 [ego_density]
 computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. With a alters and t ties between two of them (ties of v itself not counted) the answer is t / (a (a - 1) / 2) on an undirected network and t / (a (a - 1)) on a directed one, where t counts every arc between alters, arcs both ways as 2."
@@ -44,11 +44,11 @@ returns = "A list of n numbers, one per node in node order. A node with fewer th
 
 [ego_components]
 computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The answer for v is the number of connected parts of the network made of the alters and the ties between them, with v and its ties taken away. Two alters are in one part if a chain of ties among alters joins them, in whatever direction the ties point; an alter without a tie to another alter is a part of its own."
-returns = "A list of n whole numbers, one per node in node order. A node without alters has 0."
+returns = "A list of n numbers, one per node in node order. A node without alters has 0."
 
 [ego_components_in]
 computes = "One step goes along an arc against its direction, from its target to its source. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The answer for v is the number of connected parts of the network made of the alters and the ties between them, with v and its ties taken away. Two alters are in one part if a chain of ties among alters joins them, in whatever direction the ties point; an alter without a tie to another alter is a part of its own."
-returns = "A list of n whole numbers, one per node in node order. A node without alters has 0."
+returns = "A list of n numbers, one per node in node order. A node without alters has 0."
 
 [ego_betweenness]
 computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The ego network of v is v, its alters and all ties between any of these nodes. The answer is the betweenness of v in it: the sum over ordered pairs (s, t) of different alters with a path from s to t inside the ego network of (number of shortest paths from s to t through v) / (number of shortest paths from s to t), halved on an undirected network, so that each pair counts once. Paths follow the direction of arcs on a directed network, though the alters were found without it; it is not divided by the number of pairs."
@@ -64,7 +64,7 @@ returns = "A list of n numbers, one per node in node order. A node with fewer th
 
 [twomode_density]
 computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The answer is the number of pairs of a first-mode and a second-mode node that are joined, divided by n1 n2, the product of the numbers of nodes of the two modes. A network without modes has no answer."
-returns = "A list of one number, NaN where a mode has no nodes."
+returns = "One number, NaN where a mode has no nodes."
 
 [twomode_degree]
 computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The answer for a node is the number of nodes it is joined to, divided by the number of nodes of the other mode (not by n - 1). A network without modes has no answer."
@@ -72,7 +72,7 @@ returns = "A list of n numbers, one per node in node order. Nodes of both modes 
 
 [twomode_degree_raw]
 computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The answer for a node is the number of nodes it is joined to, not divided by anything. A network without modes has no answer."
-returns = "A list of n whole numbers, one per node in node order. Nodes of both modes are listed."
+returns = "A list of n numbers, one per node in node order. Nodes of both modes are listed."
 
 [twomode_closeness]
 computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. Distances are numbers of ties on a shortest path. For a node v let S be the sum of its distances to the r other nodes it reaches, of both modes, let n_own be the number of nodes of its own mode, v included, and n_other the number of nodes of the other mode. The answer is (n_other + 2 (n_own - 1)) / S times r / (n - 1): the smallest possible sum over the sum found, times the share of the other nodes that is reached. A network without modes has no answer."
