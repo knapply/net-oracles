@@ -250,7 +250,7 @@ file = "runner/verify.py"
 pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, (\d), 3$'
 
 [[number]]
-says = "nothing of the candidate), {3} (gate only) no row failed"
+says = "nothing of the candidate), {3} no row failed"
 file = "runner/verify.py"
 pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, (\d)$'
 
@@ -788,20 +788,14 @@ pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, (\d), 3$'
 
 [[number]]
 page = "runner/JUDGE_YOUR_LIBRARY.md"
-says = "All equal {2} times gephi"
+says = "All equal {2} times the reference"
 record = "the factor by which the printed library is off: it counts each pair from both ends"
 
 [[number]]
 page = "runner/JUDGE_YOUR_LIBRARY.md"
-says = "exit code {0}. Its rows"
+says = "exit code {3}. Its rows"
 file = "runner/verify.py"
-pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = (\d), 1, 2, 3$'
-
-[[passage]]
-page = "runner/JUDGE_YOUR_LIBRARY.md"
-starts = "loops or parallel edges, are `own_unlisted`"
-numbers = "2"
-record = "the factor by which the printed library is off: it counts each pair from both ends"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, (\d)$'
 
 [[number]]
 page = "runner/JUDGE_YOUR_LIBRARY.md"
@@ -823,7 +817,7 @@ pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, (\d), 3$'
 
 [[number]]
 page = "runner/JUDGE_YOUR_LIBRARY.md"
-says = "| {3} | with `--gate` only"
+says = "| {3} | no row failed, but rows rest"
 file = "runner/verify.py"
 pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, (\d)$'
 
@@ -835,7 +829,7 @@ pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = (\d), 1, 2, 3$'
 
 [[number]]
 page = "runner/JUDGE_YOUR_LIBRARY.md"
-says = "the code stays {0} in the last case"
+says = "leave the code at {0}; the last line"
 file = "runner/verify.py"
 pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = (\d), 1, 2, 3$'
 
@@ -1046,3 +1040,21 @@ page = "runner/JUDGE_YOUR_LIBRARY.md"
 starts = "Two more on the same three nodes"
 numbers = "2 0 0 1 2 0.5 0 2"
 record = "the examples whose digests stand below, held by a test"
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "does not pass (exit code {3}), however well"
+file = "runner/verify.py"
+pattern = '^EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, (\d)$'
+
+[[number]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+says = "over {200} seeds the qualities"
+file = "runner/randomized.py"
+pattern = '^DEFAULT_SEEDS = (\d+)$'
+
+[[passage]]
+page = "runner/JUDGE_YOUR_LIBRARY.md"
+starts = "The last line is `randomized passes`"
+numbers = "0 1"
+record = "what main of runner/randomized.py returns: 0 where every measure passed, else 1"

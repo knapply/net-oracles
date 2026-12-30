@@ -48,6 +48,7 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/prose_numbers.toml: where every number of README.md, bench/README.md, runner/JUDGE_YOUR_LIBRARY.md and data/method.md comes from (scripts/prose_numbers.py).
 - data/imported.json: the hash of the checked rows of capabilities.csv, so that a row edited by hand is refused (schema data/schema/imported.schema.json).
 - data/method.md: the hand-written part of method.md: how entries are compared and labelled.
+- data/start_here/verdict.txt: what the runner prints for the library of runner/JUDGE_YOUR_LIBRARY.md on one small network, quoted on the page start.md (scripts/start_here.py).
 
 ## Joins
 

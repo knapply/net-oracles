@@ -226,12 +226,6 @@ table.matrix td.hl .st { box-shadow: inset 0 0 0 2px var(--st-fg); }
 .hero h1, .main-content .hero h1 { margin: 0; color: #fff; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.5rem, 7vw, 4rem); line-height: 1; letter-spacing: -.035em; }
 .hero .anchor-heading { display: none; }
 .hero-lead { margin: .9rem 0 0; font-size: 1.1rem; line-height: 1.45; color: #d7def2; max-width: 30rem; }
-.main-content .hero .hero-counts { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
-.main-content .hero .hero-counts li { position: relative; margin: 0; padding: 0 0 0 .95rem; font-size: .85rem; color: #b9c5e6; max-width: none; }
-.main-content .hero .hero-counts li::before { content: ""; position: absolute; left: 0; top: .5rem; width: .5rem; height: .5rem; margin: 0; border-radius: 50%; background: #8da2ff; }
-.main-content .hero .hero-counts li:nth-child(3n+2)::before { background: #5ee0d0; }
-.main-content .hero .hero-counts li:nth-child(3n)::before { background: #ffb454; }
-.hero-counts b { display: block; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; font-weight: 700; color: #fff; letter-spacing: -.02em; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1px; margin: 1rem 0 2rem; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .main-content .card { position: relative; display: block; padding: 1rem 2.4rem 1.1rem 1.1rem; background: var(--surface); color: var(--ink); text-decoration: none !important; }
@@ -280,3 +274,36 @@ table.edge-cases td:first-child { min-width: 8rem; }
 .edge-details details { margin: .3rem 0; padding: .3rem .8rem; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--surface); }
 .edge-details summary { cursor: pointer; font-weight: 600; font-size: .88rem; }
 .edge-details ul { margin: .4rem 0 .2rem; padding-left: 1.2rem; font-size: .82rem; }
+
+/* ---------- start here: the network, the map of the parts, the ways in ---------- */
+.fd-fig { margin: 1.2rem 0 1.5rem; padding: 0; }
+.fd-fig svg { display: block; width: 100%; height: auto; }
+.fd-fig figcaption { margin-top: .5rem; font-size: .8125rem; line-height: 1.45; color: var(--muted); }
+.fd-net { max-width: 34rem; }
+.fd-net line { stroke: var(--muted); stroke-width: 1.4; }
+.fd-net circle { fill: var(--brand-soft); stroke: var(--brand); stroke-width: 1.6; }
+.fd-net circle.top { fill: var(--conv-bg); stroke: var(--conv-fg); }
+.fd-net text { fill: var(--ink); font: 600 11px var(--font-body); text-anchor: middle; }
+.fd-map { max-width: 30rem; }
+.fd-map rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.fd-map a:hover rect, .fd-map a:focus rect { fill: var(--hover); stroke: var(--brand); }
+.fd-map text { fill: var(--muted); font: 400 11.5px var(--font-body); text-anchor: middle; }
+.fd-map text.h { fill: var(--brand); font: 700 13.5px var(--font-display); text-decoration: underline; }
+.fd-map .ar { stroke: var(--muted); stroke-width: 1.3; fill: none; }
+.fd-map marker path { fill: var(--muted); }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; margin: 1.2rem 0 1.6rem; }
+.main-content .way { display: block; padding: .9rem 1rem 1rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; text-decoration: none !important; }
+.main-content .way:hover, .main-content .way:focus-visible { background: var(--hover); border-color: var(--brand); }
+.way strong { display: block; font-family: var(--font-display); font-size: 1.05rem; line-height: 1.25; color: var(--brand); }
+.way span { display: block; margin-top: .3rem; font-size: .875rem; line-height: 1.4; color: var(--muted); }
+.main-content .way.first { background: var(--brand-soft); border-color: var(--brand); }
+
+/* the filter over the long tables (assets/js/site.js) */
+.tfilter { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 1rem 0; padding: .6rem .8rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: .875rem;
+  position: sticky; top: 0; z-index: 5; }
+.tfilter label { font-weight: 600; }
+.tfilter input { flex: 1 1 12rem; min-width: 0; max-width: 26rem; padding: .35rem .6rem; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.tfilter output { color: var(--muted); }
+.tfilter-off { display: none !important; }
+.main-content pre.fd-out { margin: 1rem 0; padding: .8rem 1rem; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8125rem; line-height: 1.5; }
+.main-content pre.fd-out code { padding: 0; background: none; border: 0; white-space: inherit; font-size: inherit; }
