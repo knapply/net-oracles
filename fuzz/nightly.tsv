@@ -3,3 +3,4 @@ run	night	reason
 52318506162	2026-12-28	cancelled by hand: main then held a judge with a known error, the merge that replaced it was hours away, and the machines were needed for its checks
 52299900474	2026-12-28	the weekly bench, cancelled by hand: it would have written records by the old protocol, which that merge replaced
 52377686242	2026-12-28	the first try met HTTP 429 of OpenAlex; the second found main moved on, and its rebase had no committer's name, which the workflow now gives
+52535240179	2026-12-29	new keys and time limits on the networks of seed 20261229000; its pack was judged again by the rules merged as 59647066d: 58 known, 0 unknown, and the four entries then silent without a line have theirs in fuzz/known/stops.tsv

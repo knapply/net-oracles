@@ -5866,6 +5866,7 @@ items = [
 ]
 
 [[loosened]]
+<<<<<<< HEAD
 from = "item"
 lets_pass = "fewer"
 why = "The definitions answer beyond 200 nodes wherever their cost lets them, so that tools are held to them where nothing was said before; each other limit is one of the work, told before it begins. Up to 200 nodes every value is as it was: on the 41 fixtures and on random networks with loops, parallel arcs and weights of 0 and below old and new gave the same digits, and the holes, the hierarchy, the clustering, reachability, components and brokerage are held there to their formulas written out. Where a negative weight leaves a share of 0 the holes and the hierarchy are declined with that reason; before, they ended in a division by 0. With such weights a tie of no investment adds its limit, 0, to the hierarchy, where the logarithm of 0 ended the script."
@@ -5984,4 +5985,9 @@ items = [
   "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 5000 nodes$ / / 5001",
   "harness/zero_division.tsv: rows of site: + site / positions.holes / len(row) < n - 1 -> 0",
   "harness/zero_division.tsv: rows of skipped: + skipped / paths.relax / Fraction(x) / scale, skipped / positions.holes / Fraction(sum(shared), total[i] * largest[j])",
+=======
+from = "beside"
+items = [
+  "fuzz/nightly.tsv: rows: + 52535240179",
+>>>>>>> ea3affd18
 ]
