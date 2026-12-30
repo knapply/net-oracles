@@ -111,7 +111,7 @@ computes = "The length of a tie is its weight, 1 on a network without weights; l
 returns = "A list of numbers: for each of the three walks the number of its entries, then the nodes in their order. None alone on a network in several parts or of one node."
 
 [st_tsp_valid]
-computes = "Loops are on no walk, and weights do not enter what is checked. Three walks along the ties are asked for, each past every node, a node or tie being used more than once where needed: the first two are closed, ending where they start, and the third is open. They are meant as short walks for a travelling salesman, but how short they are is not judged, only that they are such walks. Many answers are right."
+computes = "Loops are on no walk, and weights do not enter what is checked. Three walks along the ties are asked for, each past every node, a node or tie being used more than once where needed: the first two are closed, ending where they start; the third need not end where it starts. They are meant as short walks for a travelling salesman, but how short they are is not judged, only that they are such walks. Many answers are right."
 returns = "A list of numbers: for each of the three walks the number of its entries, then the nodes in their order, the start of a closed walk written again at its end. None alone on a network in several parts or of one node. What you return is checked, and the reference holds the three results, 1, 1 and 1, or None."
 
 [st_asteroidal]
@@ -124,7 +124,7 @@ returns = "A list of 3 numbers, the nodes of the triple in any order; None alone
 
 [st_hampath]
 computes = "Loops are left out, parallel arcs count once and weights are not used. A Hamiltonian path goes along the arcs, each in its direction, and meets every node exactly once. The answer is such a path of a tournament, a network in which every two nodes are joined by an arc in exactly one direction. Where several answers fit, none is judged: judged are only tournaments with exactly one such path."
-returns = "A list of n numbers, the nodes in the order of the path."
+returns = "A list of n numbers, the nodes in the order of the path. On a network that is no tournament anything may be returned; it is not judged."
 
 [st_hampath_valid]
 computes = "Loops are left out, parallel arcs count once and weights are not used. A Hamiltonian path goes along the arcs, each in its direction, and meets every node exactly once. The answer is such a path if there is one, whether or not the network is a tournament; where there are several any of them will do."
