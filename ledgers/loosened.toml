@@ -6668,6 +6668,67 @@ items = [
   "known key eigenvector/igraph/O15 (3): + known",
 ]
 
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A row with one source is not judged by that source's value, whatever the values are; an answer with the same values in another order was still called wrong. It is what the tool's own method gives with the nodes numbered otherwise (the drawn pairs of cx_cfb_approx on a complete network). With a second source such an answer is wrong as before; runner/tests/test_one_source.py plants both."
+items = [
+  "runner/verify.py: not_established(): does c57751272f8f -> 86fade9f2410",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The script gives one more value, the least codelength of any partition for infomap_quality on networks of at most ten nodes, by the exact search that infomap_native uses; every other value comes out as before. An answer below that least fails where the tool's mean alone let it pass."
+items = [
+  "harness/oracles/communities_definition_oracle.py: the file: does 753b8df53616 -> 6190f08ffa5e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A new argument, off unless given, leaves the nodes their numbers and reorders the rows alone (scripts/tool_order.py asks for it). Without it the same renamed networks come from the same seeds, and what follows from them for runner/catalog/renaming.tsv is unchanged."
+items = [
+  "scripts/renaming.py: measure(): does deb80b77c332 -> 699e8c765b7d",
+  "scripts/renaming.py: rename_network(): does 53538863db33 -> 0641604f6742",
+]
+
+[[loosened]]
+from = "item"
+why = "Three entries had one tool's choice among several right answers as their reference and are held to a property of the answer now: nxo_prominent_group_options (the group, its value and none better), flow_gomory_hu_tree and conn_st_edge_cut. No value lost a source that had confirmed it: the two tools agreed because they take the nodes in one order or read one side of the cut."
+items = [
+  "agreement/corroboration_pin.toml: no_reference_entries: 32 -> 35",
+]
+
+[[loosened]]
+from = "item"
+why = "Rows of two node numbers, or two and a weight, were compared as sets of numbers, so that the ends of an arc could change places and a weight could stand for a node. They are compared as they stand now, and an answer that differs is judged by a property that every smallest cut and every Gomory-Hu tree has and no other answer."
+items = [
+  "conn_st_edge_cut: compare: sets -> none",
+  "flow_gomory_hu_tree: compare: sets -> none",
+]
+
+[[loosened]]
+from = "item"
+why = "The entry asks for an estimate from drawn pairs with an error of at most 0.05, and held every candidate to the exact value at 1e-12, so each honest estimate was wrong, NetworkX's own among them. The bound is the epsilon of its question, which the comparison of NetworkX with the definition had already. cx_cfb asks for the exact value at full precision."
+items = [
+  "cx_cfb_approx_exact: tolerance abs: 1e-14 -> 0.05",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "agreement/no_second_source.toml: [[entry]]: + entry=conn_st_edge_cut kind=one_of_many, entry=flow_gomory_hu_tree kind=one_of_many",
+  "conn_st_edge_cut/networkx: differs_when: + directed, undirected",
+  "conn_st_edge_cut/pyigraph: differs_when: + directed, undirected",
+  "flow_gomory_hu_tree/networkx: differs_when: + undirected",
+  "flow_gomory_hu_tree/pyigraph: differs_when: + undirected",
+  "infomap_quality/igraph: undefined_on: + cut_node_multi, multi_loops_und, twomode_split",
+  "infomap_quality/igraph: undefined_when: + multi_edges",
+  "nxo_prominent_group_options/networkx: differs_when: + directed, undirected",
+  "nxo_prominent_group_options/networkx: undefined_on: + real_weights_dir, real_weights_und",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"
