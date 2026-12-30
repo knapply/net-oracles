@@ -115,7 +115,7 @@ checkout, `grep -i "k-core" data/keys.csv` finds `coreness_all`. In the manifest
 says which function and options it means (`params`) and how answers are compared (`compare`, values if absent). What it
 computes and what it returns is written out in words under its key in `harness/statements/`, in the file `AREA.toml` (`computes`, `returns`, and
 `input` where it is asked of something made from the network), AREA being the `area` column of `data/keys.csv`. These texts
-are in the reference pack (`statements/`, from 2026.12.6 on) and are all an answer needs: where the manifest or a comment
+are in the reference pack (`statements/`) and are all an answer needs: where the manifest or a comment
 names a file of `harness/derived/` for how an input is made from the network (`derived/nx_shims.py` and others), that file
 is the reference tools' program for the rule the `input` text gives in full, in the harness archive and not in the pack, and
 you need not read it. An entry is
@@ -214,7 +214,7 @@ leads with the cells, and in both counts the parts named add up to the total. Al
 
 Memory: the runner keeps the reference values of every network of a run until its end, so what it needs grows with
 the measures mapped times the networks asked. With every measure mapped, one run over two networks of 15 and 34 nodes
-took 125 MB, one over the three largest of the small corpus (130, 140 and 200 nodes) 2.0 GB, and one over all 42 at once
+took 125 MB, one over the three largest of the small corpus (130, 140 and 200 nodes) 2.0 GB, and one over all 41 at once
 passed 5.7 GB and was stopped. A library that maps many measures is judged network by network, a few to a run
 (`--fixtures A,B --out DIR-1`, then the next), each run with its own verdict and its own `rows.jsonl`; a run narrowed
 so is no gate, and the gate of section 8, which takes the whole corpus in one run, needs that memory.
