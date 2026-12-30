@@ -24,6 +24,38 @@ def _ratio(x, d):
     return x / d if d else math.nan if x == 0 or x != x else math.copysign(math.inf, x) * math.copysign(1, d)
 
 
+class Rounded(float):
+    """A number worked out from a sum that cancels in doubles, where the order in which the tool adds decides what is left.
+    `may(y)`: whether y is what some order can leave. Such a y is not the rule's number and not known to be another."""
+
+    def __new__(cls, x, may):
+        out = super().__new__(cls, x)
+        out.may = may
+        return out
+
+
+def _off(terms) -> float:
+    """How far a sum of the terms in doubles, in any order, may lie from the exact one (Higham 2002, section 4.2): 0 where every partial
+    sum is a double."""
+    top = max((x.as_integer_ratio()[1] for x in terms), default=1)
+    size = math.fsum(map(abs, terms))
+    return 0.0 if size * top <= 2 ** 53 else len(terms) * 2.0 ** -53 * size * 1.001
+
+
+def _shared(terms, weights, k):
+    """sum of the terms / (sum of the weights times k), Rounded where the weights are of both signs and cancel."""
+    x, s = math.fsum(terms), math.fsum(weights)
+    value, dx, ds = _ratio(x, s * k), _off(terms), _off(weights)
+    if not (dx or ds) or min(weights, default=0) >= 0 or not k:
+        return value
+
+    def may(y):
+        if math.isinf(y) or y != y:                             # only a strength of 0 leaves these
+            return abs(s) <= ds and (abs(x) <= dx if y != y else abs(x) + dx > 0)
+        return abs(y * s * k - x) <= (abs(y * k) * ds + dx) * (1 + 1e-9) + 1e-15 * abs(x) < math.inf
+    return Rounded(value, may)
+
+
 def _ends(g):
     """Each node's edges as (the other end, weight), a loop twice."""
     out = [[] for _ in range(g.n)]
@@ -49,12 +81,13 @@ def barrat_igraph(g):
     """R igraph's transitivity(type = "barrat"), fitted: a loop is a neighbour that a node has twice, in its strength, in
     its degree k and among the neighbours j whose own neighbours h are looked through, so that sum over j and over h, h a
     neighbour of the node, of (w_j + w_h) / 2 is divided by s (k - 1). At a node of one tie too, where that is 0: 0 / 0 is
-    no number, and beside a neighbour with a loop the sum is not 0, so the value is infinite. No value without a tie."""
+    no number, and beside a neighbour with a loop the sum is not 0, so the value is infinite. No value without a tie. In which
+    order igraph adds is not known: where weights of both signs cancel, as -1 and three times 1/3, the value may be another (Rounded)."""
     ends, out = _ends(g), []
     for mine in ends:
         w = dict(mine)
-        x = math.fsum((a + w[h]) / 2 for j, a in mine for h, _w in ends[j] if h in w)
-        out.append(_ratio(x, math.fsum(a for _j, a in mine) * (len(mine) - 1)))
+        x = [(a + w[h]) / 2 for j, a in mine for h, _w in ends[j] if h in w]
+        out.append(_shared(x, [a for _j, a in mine], len(mine) - 1))
     return out
 
 
@@ -91,7 +124,7 @@ def barrat_pyigraph(g):
         x = [(w + near[i][h]) / 2 for j, w in near[i].items() for h in near[j] if h in near[i]]
         x += [4 * w for j, w in near[i].items() if j in loop and place[i] < place[j]]
         x += [4 * (w + loop[i]) for j, w in near[i].items() if i in loop and place[j] < place[i]]
-        out.append(math.nan if len(e) < 2 else _ratio(math.fsum(x), math.fsum(w for _j, w in e) * (len(e) - 1)))
+        out.append(math.nan if len(e) < 2 else _shared(x, [w for _j, w in e], len(e) - 1))
     return out
 
 
@@ -114,11 +147,28 @@ def disparity_networkit(g):
             degree[a] += k
             strength[a].append(k * w)
     total = [math.fsum(x) for x in strength]
+    off = [_off(x) if min(x, default=0) < 0 else 0.0 for x in strength]
 
     def beyond(p, v):
         w = last[p] if copies[p] == 1 or v == p[0] != p[1] else 0.0
         return (1 - w / total[v]) ** (degree[v] - 1) if total[v] else 1.0
-    return [min(1.0, beyond(p, p[0]), beyond(p, p[1])) for p in pairs]
+
+    def ends(p, v):
+        """The least and the largest of `beyond` for the strengths that some order of the sum can leave."""
+        w = last[p] if copies[p] == 1 or v == p[0] != p[1] else 0.0
+        if abs(total[v]) <= off[v]:
+            return -math.inf, math.inf
+        a, b = sorted(1 - w / (total[v] + x) for x in (-off[v], off[v]))
+        x = sorted(y ** (degree[v] - 1) for y in (a, b, *((0.0,) if a < 0 < b else ())))
+        return x[0], x[-1]
+
+    def value(p):
+        x = min(1.0, beyond(p, p[0]), beyond(p, p[1]))
+        if not any(off[v] for v in p):
+            return x
+        low, high = (min(1.0, *y) for y in zip(ends(p, p[0]), ends(p, p[1])))
+        return Rounded(x, lambda y: low - 1e-14 * max(1, abs(low)) <= y <= high + 1e-14 * max(1, abs(high)))
+    return [value(p) for p in pairs]
 
 
 def betweenness_tnet(g):

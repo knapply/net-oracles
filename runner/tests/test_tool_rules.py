@@ -82,6 +82,33 @@ class Rules(unittest.TestCase):
                 with self.assertRaises(objects.NotDecided):
                     verdict(name, network(4, f"0,1,{w} 1,2,{w} 2,0,{w} 0,3,{w}"), [1.0] * 4)
 
+    def test_a_strength_that_cancels_in_doubles_is_not_decided(self):
+        """-1 and three times 1/3 at node 0: R igraph 1.6.0 adds them up to 0 and gives -inf; another order leaves -5.6e-17 or 1.1e-16.
+        Of the two rules for igraph and the other nodes nothing is left open, nor where the sum is exact in any order."""
+        third = 1 / 3
+        g = network(4, f"0,3,-1 2,3,1 1,3,0.1 3,3,0 1,2,-0.5 0,0,{third} 0,2,{third}")
+        gave = [-inf, 0.5000000000000001, 2.7, -1.875]
+        rule = tool_rules.barrat_igraph(g)
+        for first in (-inf, inf, -4003199668773775.5):
+            with self.assertRaises(objects.NotDecided):
+                verdict("barrat_igraph", g, [first, *gave[1:]])
+        self.assertTrue(verdict("barrat_igraph", g, rule))
+        for wrong in ([0.75, *gave[1:]], [nan, *gave[1:]], [1e9, *gave[1:]], [-inf, 0.6, *gave[2:]], [-inf, inf, *gave[2:]], [*gave[:3], nan]):
+            self.assertFalse(verdict("barrat_igraph", g, wrong), wrong)
+        share = network(5, "0,1,-1 0,2,0.3333333333333333 0,3,0.3333333333333333 0,4,0.3333333333333333")
+        due = tool_rules.disparity_networkit(share)
+        self.assertTrue(verdict("disparity_networkit", share, due))
+        with self.assertRaises(objects.NotDecided):                                              # a strength of 0 tests nothing
+            verdict("disparity_networkit", share, [1.0] * 4)
+        self.assertFalse(verdict("disparity_networkit", share, [1.5] * 4))
+        fair = network(3, "0,1,-0.1 0,2,0.7")                                                    # both signs, and nothing cancels
+        due = tool_rules.disparity_networkit(fair)
+        self.assertFalse(verdict("disparity_networkit", fair, [due[0], due[1] * (1 - 1e-9) - 1e-9]))
+        exact = network(3, "0,1,-1 0,2,0.5 0,0,0.25 1,2,1")                                    # 0 in every order
+        self.assertFalse(any(isinstance(x, tool_rules.Rounded) for x in tool_rules.barrat_igraph(exact)))
+        for x in (0.75, 1e16):
+            self.assertFalse(verdict("barrat_igraph", exact, [x, *tool_rules.barrat_igraph(exact)[1:]]))
+
     def test_a_network_beyond_the_rule_is_not_decided(self):
         n = tool_rules.MOST_WALKS + 1
         with self.assertRaises(objects.NotDecided):
