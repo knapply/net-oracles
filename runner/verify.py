@@ -694,7 +694,9 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "sampled_reference": sampling_of(sampling, gvar, src), "total": gvar in totals,
                                "promised": promised.get((key, oracle)),
                                "estimate": est, "exact_room": room,
-                               "coarse": coarse_side(rounded.get((key, oracle)), otol, tol, est, special),
+                               "coarse": coarse_side(rounded.get((key, oracle)), otol, tol, est, special) or next(
+                                   (f"the entry asks for an estimate within {x:g} of the exact value"
+                                    for (e, _side), x in promised.items() if e == key and special is None), ""),
                                "subspace": None if decl != "subspace" and not (decl is None and spec.get("uniqueness") in numod.BESIDE) else {
                                    "dir": os.path.dirname(g["path"]), "uniqueness": spec["uniqueness"],
                                    "rel": rel, "abs": abs_, "golden_cell": golden_cell},

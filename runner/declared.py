@@ -36,7 +36,7 @@ Vector forms. The whole vector must fit:
 
     instead: [c, ...]     t is exactly this whole output, written in place of an answer that may be
                           of another length (NA, no value, where the tool raises and x is a list)
-    property: CHECK       t is a valid answer: the object check CHECK (runner/objects.py) gives 1
+    property: CHECK       t is a valid answer: the object check CHECK (runner/objects.py, runner/several.py) gives 1
                           for everything it tests, on t and the graph. For an answer that is not
                           unique (a colouring, a fixed point of a heuristic): it reads no x, so it
                           is tested where no established value exists too
@@ -60,7 +60,7 @@ for `property`, and for a constant whose place is a rule of the network, where t
 """
 import math
 
-from runner import cells, guarded, judge as judgemod, objects as objmod, places, ranges
+from runner import cells, guarded, judge as judgemod, objects as objmod, places, ranges, several
 
 ELEMENT = ("scale", "within", "values", "ge", "le")
 VECTOR = ("permutation", "same_as", "instead", "property")
@@ -183,7 +183,7 @@ def problems(expect, oracles=(), mode="values", covered=None) -> list[str]:
                     out.append(f"expect same_as {v!r}: not an oracle of the entry")
             elif k == "property":
                 if v not in objmod.CHECKS:
-                    out.append(f"expect property {v!r}: no object check of runner/objects.py")
+                    out.append(f"expect property {v!r}: no object check of runner/objects.py or runner/several.py")
         except ValueError as e:
             out.append(f"expect {k}: {e}")
         if k not in FORMS_OF.get(mode, FORMS) and not out:
@@ -273,7 +273,7 @@ def has_property(check, graph, params, flat) -> tuple[bool | None, str]:
         why = words.on_proven_root(graph, list(flat), asked, True, 2) if flat and flat[0] != -math.inf else asked
         if why != asked:            # the check takes the largest eigenvalue from a solver, which is off on this network
             return (True, f"passes {check}") if why == "" else (None if why is None else False, f"{check}: {why or 'undecided'}")
-    how, got = guarded.call(objmod.judged, {"check": check}, graph, params, flat,
+    how, got = guarded.call(several.judged, {"check": check}, graph, params, flat,
                             known=(objmod.NotDecided, objmod.TooLarge, objmod.ObjectError))
     if how in ("NotDecided", guarded.STOPPED):
         return None, f"{check} undecided: {got}"

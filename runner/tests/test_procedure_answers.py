@@ -6,7 +6,7 @@ import glob
 import os
 import unittest
 
-from runner import cells, config, declared, garbage, objects, references
+from runner import cells, config, declared, garbage, objects, references, several
 
 REFS = os.path.join(config.REPO, "harness")
 ENTRIES = {"st_kfactor_edges": "k_factors_valid", "st_mwm_pairs": "three_matchings_valid", "ap_nx_random": "random_answers_valid",
@@ -122,7 +122,7 @@ class Procedures(unittest.TestCase):
             ties = [(u, v, rng.choice((1.0, 2.0, 3.0, 0.1, 0.2, 0.3))) for u in range(n) for v in range(n)
                     if u != v and (i % 2 or u < v) and rng.random() < 0.45] + [(0, 0, 1.0)]
             g = objects.Graph(n, bool(i % 2), ties, True)
-            got, paths = objects.triples_betweenness(g), again.Paths(g, "weights", distinct=False)
+            got, paths = several.triples_betweenness(g), again.Paths(g, "weights", distinct=False)
             for three in combinations(range(n), 3):
                 self.assertAlmostEqual(got[three], float(again.of_group(paths, set(three), True)), 9)
 
@@ -159,7 +159,7 @@ class Procedures(unittest.TestCase):
         for _ in range(40):
             n = rng.randrange(2, 7)
             ties = [(rng.randrange(n), rng.randrange(n), rng.choice((1.0, 2.0, 0.1, 0.7))) for _ in range(rng.randrange(12))]
-            cuts, scale = objects.least_cuts(objects.Graph(n, False, ties, True))
+            cuts, scale = several.least_cuts(objects.Graph(n, False, ties, True))
             for (u, v), got in cuts.items():
                 least = min(sum(objects.written(w) for a, c, w in ties if (s >> a & 1) != (s >> c & 1))
                             for s in range(2 ** n) if s >> u & 1 and not s >> v & 1)
