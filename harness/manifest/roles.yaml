@@ -439,7 +439,9 @@ information_centrality_weighted:
   params: {fn: information_centrality, weighted: true}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  tolerance: {rel: 5.0e-11, abs: 1.0e-14}
+  # the entry's own formula, with 1 / k for the sum of a row of C as its text allows, inverted in double precision on
+  # real_small_state_migration (condition 1.5e4): 1.3e-11 off at most over 1,000 orders of the nodes, over 1e-12 on 79 of 100
   scaled: 1
   conditioned: closeness  # fuzz.md, Conditioned tolerances: L + J's conditioning (as cx_cfc_weighted)
   oracles:

@@ -7510,6 +7510,13 @@ items = [
 
 [[loosened]]
 from = "commit"
+items = [
+  "information_centrality_weighted: tolerance rel: 1e-12 -> 5e-11",
+  "information_centrality_weighted_as_sna: tolerance rel: 1e-12 -> 5e-11",
+]
+
+[[loosened]]
+from = "commit"
 why = "Reciprocity as a correlation has the bound of its sums over the ordered pairs, derived and held to sna on random digraphs."
 commits = ["0daec16d4"]
 items = [

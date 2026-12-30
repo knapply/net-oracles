@@ -706,7 +706,7 @@ class PageRankPower(NeedsNumpy):
         out = defaultdict(int)
         for a, _b, _w in edges:
             out[a] += 1
-        push = 1e-13 * sum(max(out[v], 1) for v in range(n))
+        push = params["eps"] * sum(max(out[v], 1) for v in range(n))
         self.assertAlmostEqual(cand[0], push + compare.tau(n) * 1.85 / 0.15, delta=1e-18)
         weighted = dict(manifest()["walks_ppr_push_weighted"]["params"])
         self.assertIsNone(compare.conditioned_bound("pagerank", 2, [(0, 1, -1.0)], True, weighted, 1e-14))
