@@ -10,8 +10,6 @@ nav_exclude: true
 
 # D-separators {#concept-top}
 
-**Not established: no reference value.** [D separated](#gb_d_separated): see the first lines there.
-
 Family: [Components and connectivity](index.html). Subfamily: Cuts and separators. Concept id: `d_separator`. 3 measures.
 
 ## Notation {#concept-notation}
@@ -44,7 +42,7 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 ## D separated {#gb_d_separated}
 
-**Not established: no reference value.** A value of it is still to be written by the next run of the tools (`gb_d_separated_sets`). The reference is the same on every network, so a match says nothing about the tool (`gb_d_separated`).
+**Not established for every form.** `gb_d_separated`: the reference is the same on every network, so a match says nothing about the tool.
 
 Measure id: `gb_d_separated`. Original family: Traversal, trees and DAGs.
 
