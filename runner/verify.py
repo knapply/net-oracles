@@ -763,6 +763,10 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
                                                                          "rel": float(other.get("rel", 0))}}
             rows = b.spec["rows"][first_row:]
+            if any(m["oracle"] == "definition" and m["decl"] == "undefined" and m["why"] == "undefined"
+                   for m in (b.meta[x["id"]] for x in rows)):
+                for x in rows:              # the definition says that the measure has no value here (settle, NONE_AS_DEFINITION)
+                    b.meta[x["id"]]["definition_none"] = True
             if rows and all(silent(b.meta[x["id"]]) for x in rows):
                 # no source has a value on this network: whatever the candidate answered, no row could say anything of it
                 del b.spec["rows"][first_row:]
@@ -2558,6 +2562,9 @@ NOT_READ = "untested, value held by its pin"       # no form read the candidate'
 IN_WORDS = "documented in words alone"
 
 
+NONE_AS_DEFINITION = "no value given, and the definition gives none on this network: not held to the form of the tool's own answer there"
+
+
 def words_fit(meta, v):
     """What the rule of a block that states its difference in words (runner/words.py) says of an answer: "", what
     is wrong with it, or None: no rule, or not decided."""
@@ -2744,6 +2751,10 @@ def settle(meta, ours, ref, tol, pin, reason):
                 return Outcome.documented, (f"{raw} ({detail}); unverified, by its author's word ({why}); "
                                             "value held by its pin"), OWN_UNTESTED
             fits, why = documented_fit(meta, ours, ref, tol)
+            if fits is False and meta.get("definition_none") and ours and all(v != v for v in ours):
+                # the tool's answer here is its documented departure, and the definition gives none: an answer of no
+                # value is the definition's, and is not held to the form of the tool's
+                return Outcome.documented, f"{raw} ({detail}); {NONE_AS_DEFINITION}", "documented"
             if fits is False:
                 return Outcome.mismatch_value, why, str(Outcome.mismatch_value)
             if why:
@@ -2787,16 +2798,29 @@ def no_information(meta, ref, tol):
     return judgemod.cannot_tell(lo, hi, dict(judgemod.DEFAULT_TOL, **tol), n)
 
 
+# the kinds of runner/not_unique.py whose entries say in words that there is no answer where several fit
+# (harness/statements: "no value ... where several vectors that are not multiples of each other fit", "several such pairs and no answer")
+NONE_SAID = (espace.KIND, numod.PAIR)
+ONE_NUMBER = ("centralization_eigenvector",)      # one number of the vector, which its entry does not say to be without a value there
+NONE_GIVEN = "no value given, which is what the entry says where several fit"
+
+
 def subspace_outcome(meta, ours):
     """(outcome, detail, class) of a row whose value is not unique (decl "subspace": the entry's
     `uniqueness`, runner/not_unique.py): the candidate's value must be one of the valid answers. A HITS
     vector must lie in the leading singular subspace, nonnegative and with the entry's scale, within the
     row's tolerance; a leading-eigenvector partition must be one the free nodes allow. No golden is
     compared and no pin is needed: the check is a check of the value itself. NaN at every index (a
-    refusal) is no answer: the value is defined there."""
+    refusal) is no answer where the entry says that any of the vectors will do (hits). Where it says that
+    there is no answer when several fit (NONE_SAID: the eigenvector of a repeated largest eigenvalue, hubs
+    with authorities), no value is what is written, and its definition gives none there either: `None`
+    alone, or no number at any index, is right too."""
     s, p = meta["subspace"], meta["params"]
     spec = {"uniqueness": s["uniqueness"], "params": p}
     sp = numod.find(spec, s["dir"])
+    if (s["uniqueness"] in NONE_SAID and p.get("fn") not in ONE_NUMBER and ours and all(v != v for v in ours)
+            and len(ours) in (1, numod.length(spec, sp))):
+        return Outcome.match, "not uniquely defined: " + NONE_GIVEN, SUBSPACE_CHECKED
     if len(ours) != numod.length(spec, sp):
         return (Outcome.mismatch_shape, f"length {len(ours)}, the graph has {sp.n} nodes",
                 str(Outcome.mismatch_shape))
@@ -3712,7 +3736,7 @@ def _pick_subspace(rows, jmap, records, blobs, b):
         if not m or m.get("decl") != "subspace" or r.canary or r.info.get("class") != SUBSPACE_CHECKED:
             continue
         ours = judgemod._values(records[jmap[r.id].subject], blobs)
-        if ours:
+        if ours and not all(v != v for v in ours):         # an answer of no value (NONE_SAID) has no number to move
             return r, {"fault": "SET", "index": 0, "value": repr(float(ours[0] + 2 * max(1.0, max(abs(v) for v in ours))))}
     return None, None
 

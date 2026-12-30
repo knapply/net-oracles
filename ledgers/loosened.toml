@@ -7600,6 +7600,15 @@ items = [
   "spinglass_energy_simple/pyigraph: compare: none -> le",
 ]
 
+[[loosened]]
+from = "item"
+why = "The texts of the two entries say that every clique of the largest weight, in any order of its nodes, and every tour of the stated length within the bound is right, and the rows held an answer to NetworkX's own choice wherever renaming the nodes had not been seen to change it: a right clique written in another order, and the same tour walked the other way round, were called wrong. They are judged by the property of the answer on every network now (the tour is held to none on networks in several parts); a clique that is not the heaviest and a tour of another length still fail (runner/tests/test_other_right_answer.py). The path of a tournament is asked on the one tournament of the corpus only: its text says that nothing is judged elsewhere, and the row called an answer of none wrong there."
+items = [
+  "gt_tsp_christofides_tour/networkx: differs_when: + undirected",
+  "max_weight_clique_nodes/networkx: differs_when: + undirected",
+  "st_hampath/networkx: only_on: everywhere -> pair",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"

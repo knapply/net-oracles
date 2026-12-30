@@ -3173,6 +3173,9 @@ runner/verify.py	IN_WORDS	7b49c241d6cc
 runner/verify.py	MATCH_CONSTANT	b06534812892
 runner/verify.py	MORE_DRAWS	9599fb7c5eea
 runner/verify.py	MUTATIONS	fe9352000180
+runner/verify.py	NONE_AS_DEFINITION	cd1f714a6bbc
+runner/verify.py	NONE_GIVEN	fbe634920d42
+runner/verify.py	NONE_SAID	b4a84832e741
 runner/verify.py	NOT_ASKED	95691a24718b
 runner/verify.py	NOT_COMPUTED	9bef7c8c1150
 runner/verify.py	NOT_DEFINED_FOR	21137eaba7a8
@@ -3183,6 +3186,7 @@ runner/verify.py	NO_SOURCE	f2d2119a7f07
 runner/verify.py	NUMBER_NO_VALUE	4c5c829a45a1
 runner/verify.py	OBJECT_CANARY	6e89ef204be3
 runner/verify.py	OBJECT_CHECKED	c02c1a5dc74e
+runner/verify.py	ONE_NUMBER	982e50ca7a6f
 runner/verify.py	ONE_SIDED	5e93bbe5bcdd
 runner/verify.py	ONLY_ON	0bcad1654f0d
 runner/verify.py	OUTSIDE_DOMAIN	eaea1a5c5de0
@@ -3229,7 +3233,7 @@ runner/verify.py	_pick_canary()	f9cfc618b991
 runner/verify.py	_pick_object()	1e9b578daba0
 runner/verify.py	_pick_overlay()	edc630391b6a
 runner/verify.py	_pick_sized()	c607379e5fe5
-runner/verify.py	_pick_subspace()	2a007606ad96
+runner/verify.py	_pick_subspace()	dbbd44129109
 runner/verify.py	_pin_in_scope()	35329a33c166
 runner/verify.py	_pin_values_text()	aa85e659fc95
 runner/verify.py	_plain()	4c81c3e834d2
@@ -3253,7 +3257,7 @@ runner/verify.py	beside()	b7867d93da11
 runner/verify.py	better()	24746d1c2df7
 runner/verify.py	bound_class()	50fe15553154
 runner/verify.py	broke_text()	ebe9bac7c239
-runner/verify.py	build()	03c51cca1ff2
+runner/verify.py	build()	6f454d499316
 runner/verify.py	build_sized()	11450d1b04ac
 runner/verify.py	by_one_source()	f6725c7b2e53
 runner/verify.py	by_summary()	be54ab3a417e
@@ -3359,7 +3363,7 @@ runner/verify.py	run_relabel()	65388d831655
 runner/verify.py	run_verify()	ffec0359ff27
 runner/verify.py	same_as_pin()	2c5b3d24d7e7
 runner/verify.py	sampling_of()	012ffd9ade79
-runner/verify.py	settle()	665ec02eab80
+runner/verify.py	settle()	20b65b50e62e
 runner/verify.py	settle_rows()	8b0452391f14
 runner/verify.py	settle_wide()	d836acf1a4b2
 runner/verify.py	shape_problems()	0181642918f5
@@ -3374,7 +3378,7 @@ runner/verify.py	sized_sources()	237d3a33fcf2
 runner/verify.py	stage_inputs()	dfeda90a2ca5
 runner/verify.py	stale_declarations()	e1e076c1ac4a
 runner/verify.py	stale_pins()	d6704c060770
-runner/verify.py	subspace_outcome()	aebc9f6f5496
+runner/verify.py	subspace_outcome()	004358648621
 runner/verify.py	summarize()	bc16ca650e0d
 runner/verify.py	survivor_counts()	525ac2c236c0
 runner/verify.py	survivors()	6be6755ed932
