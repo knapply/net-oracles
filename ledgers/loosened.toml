@@ -7513,15 +7513,10 @@ items = [
 
 [[loosened]]
 from = "commit"
-why = "The nine entries have their values: pins lowered, and three fixed questions listed as such."
-commits = ["75353f9ee"]
+why = "Judged again by the changed rules, and what counts as a second source follows. Every tool on every network, small, mid and large: no pair differs without a reason that is written. - agreement/delivers.tsv says for 57 entries of graph-tool what the tool itself gives; ten of them are an object that the script tests or numbers that it combines, and are no second value. - st_mwm of NetworkX on cut_node_multi and real_small_osm_village stands in stale_waivers.toml:"
+commits = ["afeb1d4a2"]
 items = [
   "agreement/corroboration_pin.toml: constant_entries: 102 -> 106",
-]
-
-[[loosened]]
-from = "commit"
-items = [
   "agreement/corroboration_pin.toml: limit_entries: 10 -> 14",
   "answers/families/community_quality_forced.toml: answers: - leiden_cpm on complete6, leiden_cpm on star8, leiden_cpm on two_triangles_isolate, leiden_modularity on complete6, leiden_modularity on star8, leiden_modularity on two_triangles_isolate",
   "answers/families/epidemic_isolated_nodes.toml: epi_seir_discrete on empty: plants: - 2",
