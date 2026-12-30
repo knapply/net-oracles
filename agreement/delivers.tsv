@@ -1178,6 +1178,7 @@ gb_chain_count	networkx	value	-
 gb_cycle_count	ergm	value	-
 gb_cycle_count	networkx	value	-
 gb_d_separated	networkx	value	-
+gb_d_separated_sets	networkx	value	-
 gb_dedensify	networkx	value	-
 gb_edge_disjoint	networkx	value	-
 gb_edge_disjoint	pyigraph	value	-

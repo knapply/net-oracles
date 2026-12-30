@@ -36,6 +36,9 @@
 #   gb_node_disjoint     number of node-disjoint paths from 0 to n - 1
 #   gb_stoer_wagner      weight of a global minimum cut; NA if disconnected
 #   gb_d_separated       whether {1} d-separates {0} and {n - 1}
+#   gb_d_separated_sets  whether a set separates 0 from y, for y = 1 .. n - 2
+#                        and three sets, with every edge pointed from its
+#                        lower node to its higher one (never a cycle)
 #   gb_quotient_internal edges inside each block of the partition by
 #                        node mod 3 (blocks in order)
 #   gb_isolates          isolated nodes in order
@@ -366,6 +369,17 @@ gb_d_separated:
       call: "separation in the moralized ancestral graph (Lauritzen's criterion)"
     networkx:
       call: "nx.is_d_separator(M, 0, n - 1, {1})"
+
+gb_d_separated_sets:
+  non_numbers: [NA]
+  params: {fn: gb_d_separated_sets, given: [none, last, all_others]}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "D: the network with every edge pointed from its lower node to its higher one, self-loops and repeats left out, so acyclic. For y = 1 .. n - 2 in order, three numbers: 1 where every path between 0 and y is blocked given no node, given {n - 1}, given every node but 0 and y; else 0. Separation in the moralized ancestral graph (Lauritzen's criterion); NA below three nodes"
+    networkx:
+      call: "nx.is_d_separator(D, 0, y, z) for y = 1 .. n - 2 and z = the empty set, {n - 1}, every node but 0 and y"
 
 gb_quotient_internal:
   params: {fn: gb_quotient_internal}
