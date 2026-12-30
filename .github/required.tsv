@@ -300,6 +300,7 @@ runner.yml	tools	push,schedule,workflow_dispatch	python harness/tools/pip_lock.p
 runner.yml	tools	push,schedule,workflow_dispatch	python scripts/opened.py check runner.yml
 runner.yml	tools	push,schedule,workflow_dispatch	python scripts/oracle_jobs.py compare --report compare.json --summary "$GITHUB_STEP_SUMMARY"
 search-spread.yml	draw	workflow_dispatch	bash harness/tools/micromamba.sh "$mm"
+search-spread.yml	draw	workflow_dispatch	bash harness/tools/oracle_envs.sh "${{ matrix.tool }}"
 search-spread.yml	draw	workflow_dispatch	bash harness/tools/oracle_envs.sh infomap
 search-spread.yml	draw	workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt
 search-spread.yml	table	workflow_dispatch	python3 harness/tools/search_spread.py table draws/*/draws.tsv > search_spread.tsv

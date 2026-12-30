@@ -123,7 +123,7 @@ computes = "The fit of the best core-periphery split (Borgatti and Everett's dis
 returns = "One number: the largest correlation."
 
 [core_periphery_minres_vs_cpnet]
-computes = "The continuous core-periphery model fitted by least squares (MINRES): every node gets a coreness c_i >= 0 so that the sum of (a_ij - c_i c_j)^2 is smallest. The sum runs over the ordered pairs of different nodes in a directed network and over the unordered pairs, once each, in an undirected one; a_ij is 1 where there is an edge from i to j and 0 elsewhere, loops left out, parallel edges once, weights ignored. The number is that smallest sum. It is held against the sum that searches by another tool reached: it must be at most that, and may be smaller. It is asked only on networks of two nodes or more that have an edge and a pair of different nodes without one."
+computes = "The continuous core-periphery model fitted by least squares (MINRES): every node gets a coreness c_i >= 0 so that the sum of (a_ij - c_i c_j)^2 is smallest. The sum runs over the ordered pairs of different nodes in a directed network and over the unordered pairs, once each, in an undirected one; a_ij is 1 where there is an edge from i to j and 0 elsewhere, loops left out, parallel edges once, weights ignored. The number is that smallest sum. It is held against the sum that searches by another tool reached: it must be at most that, and may be smaller. It is asked only on networks of two nodes or more that have an edge and a pair of different nodes without one, and not on a star: there the sum has no smallest value, for it falls toward 0 as the coreness of the centre grows and that of the leaves shrinks, and it is never 0."
 returns = "One number: the smallest sum of squares."
 
 [compactness]

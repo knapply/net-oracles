@@ -161,6 +161,7 @@ from runner import equal_divisions as eqmod  # noqa: E402
 from runner import estimates as estmod  # noqa: E402
 from runner import spread as spreadmod  # noqa: E402
 from runner import drawn as drawnmod  # noqa: E402
+from runner import standing as standingmod  # noqa: E402
 from runner import eigen_space as espace  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, guarded, judge as judgemod, objects as objmod, plan as planmod, \
     randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
@@ -736,10 +737,10 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "why": undefined_why(os_, gid, key, oracle) if decl == "undefined" else None,
                                "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
-                               "spread": load_spread().get((key, oracle, gid)) if special == "le" else None,
+                               "spread": spreadmod.lines_for(load_spread(), key, oracle, gid) if special in ("ge", "le") else None,
                                # a mean over drawn networks: each value has the room of its own draws (runner/drawn.py)
                                "drawn": load_drawn().get((key, gid)) if special is None and mode == "values" else None,
-                               "most": None if "most" not in spec else named_output(
+                               "most": None if "most" not in spec or not proven_on(manifest_entries, spec["most"], gid) else named_output(
                                    refs_dir, spec["most"], key, gid, manifest_entries, golden_cache, mode),
                                **held_forms(spec, os_, key, gid, declared_on(declared, (gid, key, oracle), g), decl, waiver, special,
                                             tags, g, named_here),
@@ -905,6 +906,14 @@ def named_output(refs_dir, name, key, gid, specs, cache, mode, tags=None):
     if raw is not None and "lines" in o and "/" not in name:
         raw = refs.lines_of(raw, o["lines"])
     return None if raw is None else refs.mode_values(raw, mode)
+
+
+def proven_on(specs, name, gid) -> bool:
+    """Whether the side that an entry's `most` names (ORACLE/ENTRY) holds a proven optimum on the network: not where the
+    side is declared to hold none there, whatever file lies in the pack."""
+    oracle, _, entry = str(name).partition("/")
+    o = ((specs.get(entry) or {}).get("oracles") or {}).get(oracle) or {}
+    return not (gid in o.get("undefined_on", ()) or "only_on" in o and gid not in o["only_on"])
 
 
 def named_at(refs_dir, key, gid, specs, cache, mode, name, tags=None):
@@ -2032,17 +2041,21 @@ def partial_outcome(ours, ref, tol):
 
 
 def raw_outcome(special, ours, ref, tol, other=None, spread=None):
-    """The comparison of the two vectors by the row's rule, before any declaration. `spread`: the draws of the
-    tool's own search on this network; the candidate is held to what they reach, not to the one draw committed."""
+    """The comparison of the two vectors by the row's rule, before any declaration. `spread`: the lines of draws behind
+    the row's bound (spread.lines_for: the tool's own search on this network, and a program written from the statement);
+    the candidate is held to what they reach, not to the one draw committed."""
     if special == "partial":
         return partial_outcome(ours, ref, tol)
     if special in ("ge", "le"):
         out = ordered_outcome(special, ours, ref, tol, other)
-        if special == "le" and spread and out[0] == Outcome.mismatch_value and len(ref) == 1 and spreadmod.holds(spread, ref[0]):
-            most = spreadmod.bound(spread)
-            again = ordered_outcome(special, ours, [max(ref[0], most)], tol, other)
+        if (spread and out[0] == Outcome.mismatch_value and len(ref) == 1 and spreadmod.holds(spread[0], ref[0])
+                and ordered_outcome(special, ours, ref, tol)[0] == Outcome.mismatch_value):
+            # worse than the committed draw: held to what the draws reach instead (the open side lies behind the reference)
+            most = spreadmod.loosest(special, spread)
+            again = ordered_outcome(special, ours, [max(ref[0], most) if special == "le" else min(ref[0], most)], tol)
+            who = "the tool's own search" + (" and of a program written from the statement" if len(spread) > 1 else "")
             return again if again[0] == Outcome.match else (
-                out[0], f"{again[1]}, the bound of {spread['draws']} draws of the tool's own search (runner/spread.py)")
+                out[0], f"{again[1]}, the bound of {spread[0]['draws']} draws of {who} (runner/spread.py)")
         return out
     return judgemod.compare(ours, ref, [], dict(judgemod.DEFAULT_TOL, **tol))
 
@@ -2080,6 +2093,11 @@ def row_raw(meta, ours, ref, tol):
             out = (Outcome.mismatch_value, why) if why else (Outcome.match, "")
         if out[0] == Outcome.mismatch_value and meta["special"] is None and better(ours, ref, meta.get("most")):
             out = Outcome.match, ""
+        if out[0] == Outcome.match and meta["special"] in ("ge", "le") and meta.get("graph") is not None:
+            # inside a bound that leaves room: the value must still be one that some division into groups has
+            said = words.one_sided(meta.get("entry"), meta.get("oracle"), meta["graph"], ours)
+            if said:
+                out = Outcome.mismatch_value, f"within the bound, and no answer of the method: {said}"
         fin = [v for v in ref if math.isfinite(v)]
         lo, hi = (min(fin), max(fin)) if fin else (None, None)
     if out[0] == Outcome.match and meta["special"] is None and meta.get("mode", "values") in ("values", "sorted"):
@@ -2742,7 +2760,8 @@ def settle(meta, ours, ref, tol, pin, reason):
         if special in ("ge", "le"):
             return Outcome.match, ("" if bound_class(meta, ref) == BOUNDED else
                                    "within its bound; not judged " + ("above" if special == "ge" else "below")
-                                   + " it (the other side is no proven bound)"), bound_class(meta, ref)
+                                   + " it (the other side is no proven bound: the value is no worse than this source's, and that "
+                                   "one so good is possible is not shown; not counted as agreed)"), bound_class(meta, ref)
         why = no_information(meta, ref, tol)
         if why:
             return Outcome.match, why, CANNOT_TELL
@@ -2859,6 +2878,31 @@ def graph_of(b, gid):
     return b.object_graphs[gid]
 
 
+def below_the_method(m, quality, table=None) -> str:
+    """Why a search's object that has every property asked is still no answer of the method: its quality is below what the
+    method reaches, by the draws of the tools and of a program written from the statement (runner/spread.py: the
+    loosest of their bounds). "" where it is not, or where nothing was drawn for the entry on the network: one group of
+    all nodes has the properties of a Louvain partition wherever its modularity is that of every node alone."""
+    if quality is None:
+        return ""
+    table = load_spread() if table is None else table
+    recs = [r for (e, _o, n), r in sorted(table.items()) if (e, n) == (m["entry"], m["fixture"])]
+    if not recs:
+        return ""
+    least = spreadmod.loosest("ge", recs)
+    if quality >= least - 1e-9 * (1.0 + abs(least)):
+        return ""
+    return (f"the object has the properties asked and is worse than what the method reaches: its quality {quality!r} is below "
+            f"{least!r}, the bound of {recs[0]['draws']} draws of each of {len(recs)} programs (runner/spread.py)")
+
+
+def with_network(b, m):
+    """The network, for a row that holds a search's result from one side and has a rule of what such a result can be at all
+    (runner/words.py one_sided)."""
+    if m["special"] in ("ge", "le") and (m["entry"], m["oracle"]) in words.WITHIN:
+        m["graph"] = graph_of(b, m["fixture"])
+
+
 def object_checks(b, meta, ours):
     """What the runner finds of the candidate's object (runner/objects.py judged_and_told), in a process of its own with
     a limit on time and memory (runner/guarded.py): {"values": the checks as a flat vector in the entry's
@@ -2873,6 +2917,8 @@ def object_checks(b, meta, ours):
                             known=(objmod.NotDecided, objmod.TooLarge, objmod.ObjectError))
     if how == guarded.OK:
         out = {"values": refs.mode_values(got[0], meta["mode"]), "only": got[1], "told": got[2]}
+        if meta["object"].get("check") in standingmod.QUALITY and all(x != 0.0 for x in out["values"]):
+            out["quality"] = standingmod.quality(meta["object"], graph_of(b, gid), meta.get("params"), objmod.lines_of(ours))
     elif how == "NotDecided":
         out = {"undecided": f"the runner's check cannot decide this answer ({name}): {got}"}
     elif how == guarded.STOPPED:
@@ -2982,6 +3028,10 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
                 else:
                     r.outcome, r.detail, r.info["class"] = Outcome.undecided, found["undecided"], UNDECIDED
                 continue
+            worse = below_the_method(m, found.get("quality"))
+            if worse:
+                r.outcome, r.detail, r.info["class"] = Outcome.mismatch_value, worse, str(Outcome.mismatch_value)
+                continue
             ours, only, told = found["values"], found["only"], found.get("told", "")
             if m["decl"] == "undefined" and m["object"]["check"] in objmod.ALWAYS_AN_ANSWER and 0.0 in ours:
                 r.outcome = Outcome.mismatch_value
@@ -2999,6 +3049,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             if declmod.reads_network(m.get("own_reading") or m.get("expect")) or not m.get("own_reading") and not m.get("expect") \
                     and m["waiver"] != "file" and (m["entry"], m["oracle"]) in words.OWN:
                 m["graph"] = graph_of(b, m["fixture"])
+        with_network(b, m)
         if m.get("waiver") == "file" or m.get("wide_held"):
             m["known_values"] = () if m.get("value_side") or m.get("object") else known_values(
                 sides.get((m["fixture"], m["entry"]), ()), records, blobs)

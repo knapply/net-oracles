@@ -545,7 +545,10 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
         why = "values that are no numbers" if x is None or y is None else pmod.limited(
             x[0], y[0], pmod.how(spec, oa), pmod.how(spec, ob), {"abs": room, "rel": rel}, rng() if rng else None)
         if not why:
-            return "bound", ""
+            # inside the bound a side's value can still be one that no division into groups has (runner/words.py one_sided)
+            said = [f"{n} gives {w}" for n, o in ((a, oa), (b, ob)) if o.get("compare", mode) in BOUNDS
+                    and (w := getattr(prove, "one_sided", lambda _n: None)(n))] if prove is not None else []
+            return ("differs", "; ".join(said)) if said else ("bound", "")
         declares = [o for o in (oa, ob) if documented(o, graph, tags)]
         if declares and all(o.get("expect") for o in declares):     # words alone never let a value pass a limit
             ok, more = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, rel, room, named, rng, prove)
@@ -675,6 +678,14 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, en
             return None
         return unbroken(broken, (entry, side, "within"), lambda *x: words.within(*x)[0], entry, side, network(), values, forms)
     prove.within = within
+
+    def one_sided(side: str) -> str | None:
+        """What is wrong with a search's result that its side holds from one side only (runner/words.py one_sided)."""
+        if (entry, side) not in words.WITHIN or not isinstance(st[side], list):
+            return None
+        flat = flat_values(st[side], "values")
+        return None if flat is None else unbroken(broken, (entry, side, "one_sided"), words.one_sided, entry, side, network(), flat[0])
+    prove.one_sided = one_sided
     prove.graph = network
     return prove
 

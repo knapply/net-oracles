@@ -7437,6 +7437,87 @@ items = [
   "small_world_sigma: tolerance rel: 0 -> 1e-09",
 ]
 
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The result of a search for a best grouping (Leiden, spinglass) was held to the one value a tool's run ended at, on both sides, and a right program that ends elsewhere was refused: a program written from the statement alone reaches a lower energy than igraph's annealing on real_small_senate_month, and other ends of the Leiden method on karate, les_miserables and multi_loops_und. No run of a tool is the answer of the method. Such a row is now held from the worse side only, by the loosest bound of 200 runs of each tool and of a program written from the statement (runner/catalog/search_spread.tsv), and on the better side by what any grouping can have (other_side). What it gives up is the refusal of a wrong method that happens to end inside the spread; the plants of one group, every node alone and a quality with the loops counted wrongly still fail (runner/selftest_alarms.py DG*)."
+items = [
+  "runner/spread.py: holds(): does 74dbd7b009ac -> 376803458e92",
+  "runner/verify.py: build(): does 896bb9226100 -> c855af85e6eb",
+  "runner/verify.py: raw_outcome(): does d4350d6dc066 -> 39513c575398",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A mean quality may name the largest value of its quality as `most`, and the check accepted that only for a side of the same entry; it now accepts an entry of the proven optimum (optimal_modularity, optimal_modularity_weighted) or the exact side of a search whose side is the optimum (leiden_cpm), where the objective is the same. The mean of a search that finds the best grouping on every run was refused on cut_node_multi (28/121 against a mean of 0.2107 within 0.02)."
+items = [
+  "harness/check_manifest.py: most_problems(): does 59179301e3c2 -> c424be91037a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Inside a one-sided bound a search's result is still held to what a grouping of the network can have (runner/words.py one_sided: a modularity is a whole number over a known denominator and within the range of k groups), in the runner, in the table of the tools and in the fuzz, so a value that no grouping has is refused there too. `most` holds only on the networks where the optimum is proved (proven_on). The groups of a seeded Louvain or Leiden run that have every property asked are now wrong where their modularity is below what the method reaches (below_the_method): one group of all nodes had the properties on every network tried and was only ranked valid only."
+items = [
+  "fuzz/triage.py: pair_outcome(): does 6c7dcd34f09f -> dc5c1cf92e46",
+  "fuzz/triage.py: prover(): does c4337e03fc61 -> 32e900de64dd",
+  "runner/verify.py: object_checks(): does 027b4ab24994 -> be3942cde273",
+  "runner/verify.py: row_raw(): does 43a07a5c0de1 -> afcd8992bb06",
+  "runner/verify.py: settle(): does 248be6dffb59 -> 665ec02eab80",
+  "runner/verify.py: settle_rows(): does 7c3a4375aef3 -> 4bfc1389da91",
+  "runner/words.py: the lines outside every function: does c808c125b34a -> 86be6178649d",
+  "scripts/agreement.py: judge_pairs(): does 7fbb82f49812 -> c8f07df2415d",
+  "scripts/agreement.py: prover(): does 89e1207b870c -> 812aafb30b65",
+]
+
+[[loosened]]
+from = "item"
+why = "The mean over seeds of the constant Potts quality was held to the mean of the reference tool on both sides, so a search that finds the best grouping on every run could be refused for being better. It is not refused where it is not above the largest H of all groupings, which the exact side of leiden_cpm proves on the networks it holds; elsewhere the window stays on both sides."
+items = [
+  "leiden_cpm_quality: most: none -> definition/leiden_cpm",
+]
+
+[[loosened]]
+from = "item"
+why = "The same for the three mean modularities: a mean above the tool's is not refused where it is not above the largest Q of all partitions (optimal_modularity, by exhaustion on small networks). On cut_node_multi the largest Q is 28/121 = 0.231405, igraph's mean of ten seeds 0.210744, and a search that finds the best every time was refused at 0.02."
+items = [
+  "leiden_quality: most: none -> definition/optimal_modularity",
+  "louvain_quality_weighted: most: none -> definition/optimal_modularity_weighted",
+  "spinglass_quality: most: none -> definition/optimal_modularity",
+]
+
+[[loosened]]
+from = "item"
+why = "The lines of the table are what a bound is made of: 200 runs of each tool (python-igraph, NetworKit, leidenalg from its committed samples) and of a program written from the statement alone, on every network of the entries. A row's bound is the loosest of the lines for its entry and network, so each line added can only let more pass; without the program's lines a right program that does not draw like a tool was refused. The two *_seeded_valid entries hold the modularity of the groups of one run, for the check of the answer itself."
+items = [
+  "runner/catalog/search_spread.tsv: rows of leiden_cpm: + leiden_cpm / definition / complete6 / 200 / 0.88 / 0.88 / 0.88, leiden_cpm / definition / cut_node_multi / 200 / 0.8363636363636363 / ... (6abf846e03), leiden_cpm / definition / davis_twomode / 200 / 0.547191011235955 / 0.... (696f6ae6a7), leiden_cpm / definition / florentine / 200 / 0.5675 / 0.5475 / 0.5175, leiden_cpm / definition / gnp_und_dense / 200 / 0.832089552238806 / 0.... (6ad2c4e1de), leiden_cpm / definition / karate / 200 / 0.5307692307692308 / 0.530769... (7def9aa7c6) and 48 more (daa96bd8e9)",
+  "runner/catalog/search_spread.tsv: rows of leiden_modularity: + leiden_modularity / definition / complete6 / 200 / 0.0 / 0.0 / 0.0, leiden_modularity / definition / cut_node_multi / 200 / 0.231404958677... (9641dca613), leiden_modularity / definition / davis_twomode / 200 / 0.3360055548541... (d4169eb3d9), leiden_modularity / definition / florentine / 200 / 0.39875 / 0.3975 / 0.36875, leiden_modularity / definition / karate / 200 / 0.4197896120973044 / 0... (1d62f7a267), leiden_modularity / definition / kite / 200 / 0.2222222222222222 / 0.2... (2980aee68c) and 52 more (ad58be8b3a)",
+  "runner/catalog/search_spread.tsv: rows of leiden_modularity_weighted: + leiden_modularity_weighted / definition / cut_node_multi / 200 / 0.292... (8b17efeb0e), leiden_modularity_weighted / definition / les_miserables / 200 / 0.566... (a91d8ca736), leiden_modularity_weighted / definition / real_small_activsg200 / 200 ... (a9f01b7378), leiden_modularity_weighted / definition / real_weights_und / 200 / 0.4... (bc409d5069), leiden_modularity_weighted / definition / twomode_split / 200 / 0.4687... (0e97ea959b), leiden_modularity_weighted / definition / twomode_weighted / 200 / 0.3... (570fa112c6) and 16 more (ce405ec206)",
+  "runner/catalog/search_spread.tsv: rows of nx_leiden_seeded_valid: + nx_leiden_seeded_valid / definition / complete6 / 200 / 0.166666666666... (8a2de1aefb), nx_leiden_seeded_valid / definition / cut_node_multi / 200 / 0.4296875... (0926c7d424), nx_leiden_seeded_valid / definition / davis_twomode / 200 / 0.37545764... (2a7ef801e0), nx_leiden_seeded_valid / definition / florentine / 200 / 0.4825 / 0.48125 / 0.4525, nx_leiden_seeded_valid / definition / gnp_und_dense / 200 / 0.12128954... (4a95be0e63), nx_leiden_seeded_valid / definition / gnp_und_sparse / 200 / 0.5900945... (316e20779a) and 56 more (4eeecc866f)",
+  "runner/catalog/search_spread.tsv: rows of nx_louvain_seeded_valid: + nx_louvain_seeded_valid / definition / complete6 / 200 / 0.16666666666... (4266ddcbea), nx_louvain_seeded_valid / definition / cut_node_multi / 200 / 0.429687... (9f6a466e21), nx_louvain_seeded_valid / definition / davis_twomode / 200 / 0.3754576... (d6875e6970), nx_louvain_seeded_valid / definition / florentine / 200 / 0.4825 / 0.48125 / 0.475, nx_louvain_seeded_valid / definition / gnp_und_dense / 200 / 0.1211015... (5ef83e81e4), nx_louvain_seeded_valid / definition / gnp_und_sparse / 200 / 0.587561... (07e066167f) and 56 more (a09192b91b)",
+  "runner/catalog/search_spread.tsv: rows of spinglass_energy: + spinglass_energy / definition / complete6 / 200 / -2.5 / -2.5 / -2.5, spinglass_energy / definition / cut_node_multi / 200 / -3.4375 / -3.4375 / -3.4375, spinglass_energy / definition / davis_twomode / 200 / -33.415730337078... (e821eb858f), spinglass_energy / definition / florentine / 200 / -9.65 / -9.65 / -8.7, spinglass_energy / definition / gnp_und_dense / 200 / -32.505597014925... (82d13f97aa), spinglass_energy / definition / karate / 200 / -36.62820512820513 / -3... (af6869bd6c) and 32 more (403ff91781)",
+  "runner/catalog/search_spread.tsv: rows of spinglass_energy_simple: + spinglass_energy_simple / definition / complete6 / 200 / -7.5 / -7.5 / -7.5, spinglass_energy_simple / definition / cut_node_multi / 200 / -4.4 / -4.4 / -4.0, spinglass_energy_simple / definition / davis_twomode / 200 / -52.63407... (418220ead8), spinglass_energy_simple / definition / florentine / 200 / -12.28571428... (c2f675f604), spinglass_energy_simple / definition / gnp_und_dense / 200 / -134.0 / -134.0 / -134.0, spinglass_energy_simple / definition / karate / 200 / -49.262032085561... (dc313550e1) and 32 more (48a677ea16)",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "core_periphery_minres_vs_cpnet/cpnet: undefined_on: + star8",
+  "leiden_cpm/leidenalg: compare: none -> ge",
+  "leiden_cpm/pyigraph: compare: none -> ge",
+  "leiden_modularity/leidenalg: compare: none -> ge",
+  "leiden_modularity/networkit: compare: none -> ge",
+  "leiden_modularity/pyigraph: compare: none -> ge",
+  "leiden_modularity_weighted/leidenalg: compare: none -> ge",
+  "leiden_modularity_weighted/networkit: compare: none -> ge",
+  "leiden_modularity_weighted/pyigraph: compare: none -> ge",
+  "louvain_modularity_resolution/definition: only_on: - cut_node_multi, gnp_und_dense, real_small_senate_month, twomode_random",
+  "louvain_modularity_resolution/networkx: only_on: - cut_node_multi, gnp_und_dense, real_small_senate_month, twomode_random",
+  "spinglass_energy/pyigraph: compare: none -> le",
+  "spinglass_energy_simple/pyigraph: compare: none -> le",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"

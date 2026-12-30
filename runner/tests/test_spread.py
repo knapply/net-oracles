@@ -26,8 +26,31 @@ def value(entry, oracle, network):
 def held(entry, oracle, network, x, draws=True):
     """The outcome of the answer x beside the oracle's committed value."""
     meta = {"special": "le", "mode": "values", "other_side": {"abs": 0.0, "rel": 1.0},
-            "spread": TABLE[entry, oracle, network] if draws else None}
+            "spread": spread.lines_for(TABLE, entry, oracle, network) if draws else None}
     return verify.row_raw(meta, [x], value(entry, oracle, network), LE)[0]
+
+
+def side(entry, oracle):
+    """(compare mode, other_side) of a tool's side of an entry."""
+    spec = MANIFEST[entry]
+    block = spec["oracles"][oracle]
+    return block.get("compare", spec.get("compare")), block.get("other_side", spec.get("other_side"))
+
+
+def judged(entry, oracle, network, x):
+    """The outcome of the answer x on the row of a tool's side, as the manifest and the table of draws make it."""
+    mode, other = side(entry, oracle)
+    meta = {"special": mode, "mode": "values", "other_side": {k: float(v) for k, v in other.items()},
+            "spread": spread.lines_for(TABLE, entry, oracle, network)}
+    return verify.row_raw(meta, [x], value(entry, oracle, network), MANIFEST[entry]["tolerance"])[0]
+
+
+TOOLS = {k: r for k, r in TABLE.items() if k[1] != spread.PROGRAM}
+# Rows that keep their one committed value. leidenalg's lines are read from its committed seed samples, which the lane does
+# not hold for real_small_senate_month (it has a weight below 0), until the tool is drawn (search-spread.yml). One node has one
+# partition, and there is no search to draw.
+NOT_SAMPLED = {("leiden_modularity", "leidenalg"): {"real_small_senate_month"}, ("leiden_cpm", "leidenalg"): {"real_small_senate_month"},
+               ("spinglass_energy", "pyigraph"): {"single_node"}, ("spinglass_energy_simple", "pyigraph"): {"single_node"}}
 
 
 def greedy(fx, weighted):
@@ -50,7 +73,9 @@ def greedy(fx, weighted):
 class Spread(unittest.TestCase):
     def test_every_committed_draw_is_among_the_draws(self):
         """Draw 0 has the entry's own seed: a value outside its line says that the line is of another tool or call."""
-        for (entry, oracle, network), r in TABLE.items():
+        for (entry, oracle, network), r in TOOLS.items():
+            if "object" in MANIFEST[entry]:         # its committed values are checks of the groups; the lines are their quality
+                continue
             with self.subTest(entry=entry, network=network):
                 x, = value(entry, oracle, network)
                 lo, hi = sorted((r["best"], r["worst"]))
@@ -58,12 +83,51 @@ class Spread(unittest.TestCase):
                 self.assertGreaterEqual(r["draws"], 200)
 
     def test_a_side_is_drawn_on_every_network_or_on_none(self):
-        for entry, oracle in sorted({k[:2] for k in TABLE}):
+        for entry, oracle in sorted({k[:2] for k in TOOLS if "object" not in MANIFEST[k[0]]}):
             have = {n for e, o, n in TABLE if (e, o) == (entry, oracle)}
-            self.assertEqual(have, {p.parent.name for p in (GOLDEN / oracle).glob(f"*/{entry}.csv")}, entry)
+            self.assertEqual(have | NOT_SAMPLED.get((entry, oracle), set()),
+                             {p.parent.name for p in (GOLDEN / oracle).glob(f"*/{entry}.csv")}, (entry, oracle))
+            self.assertFalse(have & NOT_SAMPLED.get((entry, oracle), set()), "drawn now: take it from NOT_SAMPLED")
+
+    def test_the_program_from_the_statement_is_drawn_beside_every_line_of_a_tool_and_nowhere_else(self):
+        for entry in sorted({e for e, o, _n in TABLE if o == spread.PROGRAM and "object" not in MANIFEST[e]}):
+            beside = {n for e, o, n in TOOLS if e == entry} | {n for (e, o), ns in NOT_SAMPLED.items() if (e, o) == (entry, "leidenalg") for n in ns}
+            self.assertEqual({n for e, o, n in TABLE if (e, o) == (entry, spread.PROGRAM)}, beside, entry)
+            self.assertIsNone(spread.lines_for(TABLE, entry, spread.PROGRAM, sorted(beside)[0]))
+
+    def test_a_search_for_the_most_or_the_least_is_held_on_its_worse_side_only(self):
+        """Every side with a mode of its own (the Leiden qualities from below, the spinglass energies from above): the draws of
+        the tool and of the program pass, a result past the loosest bound fails, and a better one than any draw passes."""
+        seen = 0
+        for (entry, oracle, network), r in sorted(TOOLS.items()):
+            mode = MANIFEST[entry]["oracles"][oracle].get("compare")
+            if mode is None:
+                continue
+            lines = spread.lines_for(TABLE, entry, oracle, network)
+            limit = spread.loosest(mode, lines)
+            sign = 1 if mode == "le" else -1
+            with self.subTest(entry=entry, oracle=oracle, network=network):
+                for line in lines:
+                    for x in (line["best"], line["median"], line["worst"], limit):
+                        self.assertEqual(judged(entry, oracle, network, x), Outcome.match, x)
+                self.assertEqual(judged(entry, oracle, network, limit + sign * (1e-6 + 1e-6 * abs(limit))), Outcome.mismatch_value)
+                better = min(line["best"] for line in lines) - 0.5 if mode == "le" else min(1.0, max(line["best"] for line in lines) + 0.01)
+                self.assertEqual(judged(entry, oracle, network, better), Outcome.match, better)
+                self.assertEqual(judged(entry, oracle, network, 1e6 * -sign), Outcome.mismatch_value)       # outside the quantity's range
+                seen += 1
+        self.assertGreater(seen, 100)
+
+    def test_a_tool_without_a_line_keeps_its_one_draw_also_beside_the_program(self):
+        for (entry, oracle), networks in NOT_SAMPLED.items():
+            for network in networks:
+                x, = value(entry, oracle, network)
+                self.assertIsNone(spread.lines_for(TABLE, entry, oracle, network))
+                self.assertEqual(judged(entry, oracle, network, x), Outcome.match)
+                worse = -1e-6 if side(entry, oracle)[0] == "ge" else 1e-6
+                self.assertEqual(judged(entry, oracle, network, x + worse), Outcome.mismatch_value)
 
     def test_another_draw_of_the_tool_passes_and_one_past_the_bound_fails(self):
-        for (entry, oracle, network), r in TABLE.items():
+        for (entry, oracle, network), r in TOOLS.items():
             if MANIFEST[entry].get("compare") != "le":
                 continue
             with self.subTest(entry=entry, network=network):
@@ -99,9 +163,9 @@ class Spread(unittest.TestCase):
         cell = "infomap_native", "infomap", "gnp_und_sparse"
         x, other = value(*cell)[0], TABLE["infomap_native", "infomap", "real_weights_und"]
         down = {"draws": 200, "best": 9.0, "median": 8.0, "worst": 1.0}
-        for r in (other, down):
-            self.assertFalse(spread.holds(r, x))
-            meta = {"special": "le", "mode": "values", "other_side": {"abs": 0.0, "rel": 1.0}, "spread": r}
+        self.assertFalse(spread.holds(other, x))
+        for r in (other, down):                 # a line of a search for the most has its bound on the other side, and widens nothing
+            meta = {"special": "le", "mode": "values", "other_side": {"abs": 0.0, "rel": 1.0}, "spread": [r]}
             self.assertEqual(verify.row_raw(meta, [x], [x], LE)[0], Outcome.match)
             self.assertEqual(verify.row_raw(meta, [x + 1e-6], [x], LE)[0], Outcome.mismatch_value)
 
@@ -134,6 +198,37 @@ class Most(unittest.TestCase):
         self.assertEqual(self.judged(top + 1e-6), Outcome.mismatch_value)
         self.assertEqual(self.judged(0.29402, most=False), Outcome.mismatch_value)
 
+    def test_every_mean_quality_of_a_search_names_the_optimum_of_its_quality(self):
+        """A mean over seeds of a search for the most: every such entry, weighted or not, and no other."""
+        means = {k for k, v in MANIFEST.items() if "seeds" in (v.get("params") or {}) and k.endswith(("_quality", "_quality_weighted"))
+                 and v.get("compare", "values") == "values"}
+        self.assertEqual(means, {"leiden_quality", "leiden_cpm_quality", "louvain_quality", "louvain_quality_weighted", "spinglass_quality"})
+        for k in sorted(means):
+            self.assertIn("most", MANIFEST[k], k)
+            self.assertEqual(check_manifest.most_problems(MANIFEST, MANIFEST[k]), [], k)
+
+    def test_the_best_on_every_run_passes_beside_a_tool_that_ends_lower(self):
+        """spinglass_quality on cut_node_multi: the largest Q of the 203 partitions is 28/121, 0.0207 above igraph's mean of
+        10 seeds, and the entry's 0.02 refused it. The CPM mean on path10 likewise up to the largest H."""
+        for entry, oracle, network, most in (("spinglass_quality", "igraph", "cut_node_multi", "optimal_modularity"),
+                                             ("leiden_cpm_quality", "igraph", "path10", "leiden_cpm")):
+            ref, top, tol = value(entry, oracle, network), value(most, "definition", network), MANIFEST[entry]["tolerance"]
+            self.assertTrue(verify.proven_on(MANIFEST, MANIFEST[entry]["most"], network))
+            meta = {"special": None, "mode": "values", "most": top}
+            self.assertEqual(verify.row_raw(meta, top, ref, tol)[0], Outcome.match, entry)
+            self.assertEqual(verify.row_raw(meta, [max(top[0], ref[0] + tol["abs"]) + 1e-6], ref, tol)[0], Outcome.mismatch_value, entry)
+            self.assertEqual(verify.row_raw(meta, [ref[0] - tol["abs"] - 1e-6], ref, tol)[0], Outcome.mismatch_value, entry)
+        top, = value("optimal_modularity", "definition", "cut_node_multi")
+        ref, = value("spinglass_quality", "igraph", "cut_node_multi")
+        self.assertAlmostEqual(top, 28 / 121, places=12)
+        self.assertGreater(top - ref, 0.02)
+        self.assertEqual(verify.row_raw({"special": None, "mode": "values", "most": None}, [top], [ref], MANIFEST["spinglass_quality"]["tolerance"])[0],
+                         Outcome.mismatch_value)
+
+    def test_an_optimum_is_read_only_where_its_side_holds_one(self):
+        self.assertTrue(verify.proven_on(MANIFEST, "definition/leiden_cpm", "path10"))
+        self.assertFalse(verify.proven_on(MANIFEST, "definition/leiden_cpm", "karate"))
+
     def test_a_worse_mean_still_fails(self):
         ref, = value("louvain_quality", "networkx", "twomode_random")
         fx = load_fixture("twomode_random")
@@ -151,6 +246,56 @@ class Most(unittest.TestCase):
         for change in ({"most": "definition/louvain_modularity"}, {"most": "nobody/optimal_modularity"},
                        {"most": "definition/optimal_modularity_resolution"}, {"params": {"seeds": 20, "weighted": True}}, {"compare": "ge"}):
             self.assertTrue(check_manifest.most_problems(MANIFEST, dict(spec, **change)), change)
+
+
+class Objects(unittest.TestCase):
+    """The groups of a search with every property asked, held to what the method reaches (verify.below_the_method)."""
+    ENTRIES = ("nx_louvain_seeded_valid", "nx_leiden_seeded_valid")
+
+    def quality(self, entry, network, groups):
+        from runner import objects, standing
+        fx = load_fixture(network)
+        g = objects.Graph(fx.n, fx.directed, [(a, b, 1.0) for a, b in zip(fx.src, fx.tgt)], False)
+        first = (1.0,) if entry == "nx_leiden_seeded_valid" else ()
+        return fx, standing.quality(MANIFEST[entry]["object"], g, MANIFEST[entry].get("params"), [first + tuple(map(float, x)) for x in groups])
+
+    def test_one_group_and_every_node_alone_fail_where_the_method_never_ends_there(self):
+        """And pass where the method ends there: a complete graph's one group, a network whose every run ends at one value."""
+        failed = passed = 0
+        for entry in self.ENTRIES:
+            for network in sorted({n for e, _o, n in TABLE if e == entry}):
+                lines = [r for (e, _o, n), r in TABLE.items() if (e, n) == (entry, network)]
+                meta = {"entry": entry, "fixture": network}
+                fx, one = self.quality(entry, network, [range(load_fixture(network).n)])
+                _fx, alone = self.quality(entry, network, [[v] for v in range(fx.n)])
+                for what, q in (("one group", one), ("alone", alone)):
+                    why = verify.below_the_method(meta, q, TABLE)
+                    self.assertEqual(bool(why), q < spread.loosest("ge", lines) - 1e-9, (entry, network, what))
+                    failed, passed = failed + bool(why), passed + (not why)
+                for r in lines:                             # every draw of every program passes, and the loosest bound itself
+                    for q in (r["best"], r["median"], r["worst"], spread.loosest("ge", lines)):
+                        self.assertEqual(verify.below_the_method(meta, q, TABLE), "", (entry, network))
+                self.assertTrue(verify.below_the_method(meta, spread.loosest("ge", lines) - 1e-6, TABLE))
+                self.assertEqual(verify.below_the_method(meta, max(r["best"] for r in lines) + 0.3, TABLE), "")    # better is not refused
+        self.assertGreater(failed, 100)
+        self.assertGreater(passed, 4)
+        for network in ("karate", "kite", "florentine", "path10"):
+            for entry in self.ENTRIES:
+                _fx, one = self.quality(entry, network, [range(load_fixture(network).n)])
+                self.assertTrue(verify.below_the_method({"entry": entry, "fixture": network}, one, TABLE), (entry, network))
+        _fx, one = self.quality("nx_louvain_seeded_valid", "complete6", [range(6)])
+        self.assertEqual(verify.below_the_method({"entry": "nx_louvain_seeded_valid", "fixture": "complete6"}, one, TABLE), "")
+
+    def test_nothing_drawn_holds_nothing(self):
+        self.assertEqual(verify.below_the_method({"entry": "nx_louvain_seeded_valid", "fixture": "no such network"}, -9.0, TABLE), "")
+        self.assertEqual(verify.below_the_method({"entry": "nx_louvain_seeded_valid", "fixture": "karate"}, None, TABLE), "")
+
+    def test_the_tool_is_drawn_wherever_it_has_an_answer_with_an_edge(self):
+        for entry in self.ENTRIES:
+            have = {n for e, o, n in TABLE if (e, o) == (entry, "networkx")}
+            want = {p.parent.name for p in (GOLDEN / "networkx").glob(f"*/{entry}.csv") if load_fixture(p.parent.name).src
+                    and any(a != b for a, b in zip(load_fixture(p.parent.name).src, load_fixture(p.parent.name).tgt))}
+            self.assertEqual(have, want, entry)
 
 
 class TwoSamples(unittest.TestCase):

@@ -248,6 +248,28 @@ def _louvain(g, params, lines):
     return _beats_idle(g.simple_adj(), pairs, lab) or _settled(pairs, lab, params.get("fn", "louvain"))
 
 
+def _louvain_quality(g, params, lines):
+    arcs = objects._simple_arcs(g)
+    if not arcs:
+        return None
+    pairs = optima.Pairs(g.n, arcs)
+    return pairs.total(objects._labels_of(objects._parts(g, [objects.group(ln) for ln in lines]))) / pairs.scale()
+
+
+# What a search's object is worth, for the checks whose answers are held to what the method reaches (runner/spread.py):
+# the modularity of the groups over that of every node alone, loops and repeated edges dropped as the check drops them.
+QUALITY = {"louvain_partition": _louvain_quality,
+           # the groups for modularity alone (the lines that begin with 1): the Potts quality is at its largest for every answer that passes
+           "two_connected_partitions": lambda g, params, lines: _louvain_quality(
+               g, params, [objects.group(ln)[1:] for ln in lines if objects.group(ln)[0] == 1.0])}
+
+
+def quality(spec, g, params, lines):
+    """The quality of the object `lines` of a search, a number, or None: the check has none, or the network no edge."""
+    fn = QUALITY.get((spec or {}).get("check"))
+    return None if fn is None else fn(g, params or {}, lines)
+
+
 @rule("two_connected_partitions")
 def _two(g, params, lines):
     # the Potts quality at resolution 1 is at its largest, 0, for every answer that passes

@@ -188,14 +188,17 @@ def most_problems(every: dict, spec: dict) -> list[str]:
     oracle, _, entry = str(spec["most"]).partition("/")
     other = every.get(entry) or {}
     out = []
-    if oracle not in (other.get("oracles") or {}) or not entry.startswith("optimal_"):
+    side = (other.get("oracles") or {}).get(oracle)
+    # an entry of proven optima, or the definition's side of a search for the most, which is the largest over every partition
+    if side is None or not (entry.startswith("optimal_") or oracle == "definition" and (side or {}).get("compare") == "le"):
         out.append(f"{spec['most']!r} names no side of an entry of proven optima")
     mine, theirs = spec.get("params") or {}, other.get("params") or {}
     if spec.get("compare", "values") != "values" or "seeds" not in mine:
         out.append("on an entry that is no mean over seeds")
     if bool(mine.get("weighted")) != bool(theirs.get("weighted")) \
-            or float(mine.get("resolution", 1)) != float(theirs.get("resolution", 1)):
-        out.append(f"{entry} is the optimum of another weighting or resolution")
+            or float(mine.get("resolution", 1)) != float(theirs.get("resolution", 1)) \
+            or mine.get("objective", "modularity") != theirs.get("objective", "modularity"):
+        out.append(f"{entry} is the optimum of another weighting, resolution or quality")
     return out
 
 
