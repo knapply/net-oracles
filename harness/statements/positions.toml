@@ -3,7 +3,7 @@ computes = "Burt's constraint of every node i. a_ij is the number of edges from 
 returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without contacts."
 
 [constraint_weighted]
-computes = "Burt's constraint of every node i. a_ij is the sum of the weights of all edges from i to j; weights are not negative; an undirected edge counts both ways and loops are left out. Let z_ij = a_ij + a_ji, let p_ij be z_ij divided by the sum of z_ik over all k, and let the contacts of i be the nodes j with z_ij not 0. The value is the sum over the contacts j of (p_ij + sum over the other nodes q of p_iq p_qj)^2."
+computes = "Burt's constraint of every node i. a_ij is the sum of the weights of all edges from i to j; an undirected edge counts both ways and loops are left out. Let z_ij = a_ij + a_ji, let p_ij be z_ij divided by the sum of z_ik over all k, and let the contacts of i be the nodes j with z_ij not 0. The value is the sum over the contacts j of (p_ij + sum over the other nodes q of p_iq p_qj)^2. It is asked only where no weight is negative."
 returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without contacts."
 
 [effective_size]
@@ -11,7 +11,7 @@ computes = "Burt's effective size of every node i: its contacts less their redun
 returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without contacts."
 
 [effective_size_weighted]
-computes = "Burt's effective size of every node i: its contacts less their redundancy. a_ij is the sum of the weights of all edges from i to j; weights are not negative; an undirected edge counts both ways and loops are left out. Let z_ij = a_ij + a_ji, let p_ij be z_ij divided by the sum of z_ik over all k, and let the contacts of i be the nodes j with z_ij not 0. Let m_jq be z_jq divided by the largest z_jk over all k. The effective size is the number of contacts minus the sum, over all ordered pairs of different contacts j and q, of p_iq m_jq."
+computes = "Burt's effective size of every node i: its contacts less their redundancy. a_ij is the sum of the weights of all edges from i to j; an undirected edge counts both ways and loops are left out. Let z_ij = a_ij + a_ji, let p_ij be z_ij divided by the sum of z_ik over all k, and let the contacts of i be the nodes j with z_ij not 0. Let m_jq be z_jq divided by the largest z_jk over all k. The effective size is the number of contacts minus the sum, over all ordered pairs of different contacts j and q, of p_iq m_jq. It is asked only where no weight is negative."
 returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without contacts."
 
 [efficiency]

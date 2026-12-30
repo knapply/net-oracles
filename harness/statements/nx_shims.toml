@@ -289,7 +289,7 @@ returns = "A list of lists of 3 numbers, one list [a, c, b] per pair of arcs, wi
 input = "The directed network without weights, loops and repeated arcs."
 
 [nxs_euler_circuit]
-computes = "An Euler circuit from node 0: a closed walk that starts and ends at node 0 and takes every edge exactly once, every arc in its direction. Any such walk is right. Asked only on networks in one part, directions ignored."
+computes = "An Euler circuit from node 0: a closed walk that starts and ends at node 0 and takes every edge exactly once, every arc in its direction. Any such walk is right. Asked only on networks in one part, directions ignored. A network without nodes has no answer."
 returns = "A list of lists, one per step in the order walked: [a, b] for a step from a to b, or [a, b, k] with a number k that is different for each of the parallel edges between a and b. An empty list where there is no edge."
 input = "The network without weights, made so that such a walk exists: on an undirected network every edge is there twice, loops too; on a directed network every arc a -> b comes with one more arc b -> a, a loop with one more loop. Parallel edges are kept, each doubled in this way."
 

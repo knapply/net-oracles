@@ -71,7 +71,7 @@ computes = "A matching is a set of ties of which no two share a node; a loop is 
 returns = "A list of numbers: for each of the three matchings its number of ties, then the two nodes of each tie, the smaller first and the ties sorted; 0 alone stands for an empty matching."
 
 [st_kfactor]
-computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. A k-factor is a set of ties with exactly k of them at every node. The answer is the number of ties of a k-factor for k = 1, 2 and 3, which is k n / 2 where there is one."
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. A k-factor is a set of ties with exactly k of them at every node. The answer is the number of ties of a k-factor for k = 1, 2 and 3, which is k n / 2 where there is one. The densest network of the catalogue (71 nodes, 3,881 edges) is not asked: the search does not end in time there."
 returns = "A list of 3 numbers, for k = 1, 2, 3: k n / 2, or None where the network has no k-factor."
 
 [st_kfactor_edges]

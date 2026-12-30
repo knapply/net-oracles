@@ -31,7 +31,7 @@ computes = "Proximity prestige of every node v (Lin). Let I be the nodes other t
 returns = "A list of n numbers, one per node in the order of the node numbers."
 
 [proximity_prestige_weighted]
-computes = "Proximity prestige of every node v (Lin). Let I be the nodes other than v that have a path to v, on a directed network along the arcs, and D the sum of their distances to v. The value is (|I| / (n - 1)) / (D / |I|), that is |I|^2 / ((n - 1) D). An edge is as long as its weight, of parallel edges the shortest counts, and a length of 0 is a length like others; weights are not negative. It is 0 for a node to which no other has a path."
+computes = "Proximity prestige of every node v (Lin). Let I be the nodes other than v that have a path to v, on a directed network along the arcs, and D the sum of their distances to v. The value is (|I| / (n - 1)) / (D / |I|), that is |I|^2 / ((n - 1) D). An edge is as long as its weight, of parallel edges the shortest counts, and a length of 0 is a length like others. It is 0 for a node to which no other has a path. It is asked only where no weight is negative."
 returns = "A list of n numbers, one per node in the order of the node numbers."
 
 [edge_betweenness]
@@ -47,7 +47,7 @@ computes = "The betweenness of every edge. For an ordered pair of different node
 returns = "A list of numbers, one per edge in the order in which the network lists them; an empty list without edges."
 
 [edge_betweenness_weighted_strength]
-computes = "The betweenness of every edge. For an ordered pair of different nodes s and t take the share of the shortest paths from s to t that use the edge; a pair without a path adds 0. The value is the sum of these shares over all ordered pairs, on an undirected network divided by 2. Paths follow the arcs on a directed network. An edge of weight w is 1 / w long; an edge of weight 0 is on no path and has the value 0. Weights are not negative. Paths that use different parallel edges are different paths, so parallel edges of one length share evenly. A loop is on no shortest path and has the value 0."
+computes = "The betweenness of every edge. For an ordered pair of different nodes s and t take the share of the shortest paths from s to t that use the edge; a pair without a path adds 0. The value is the sum of these shares over all ordered pairs, on an undirected network divided by 2. Paths follow the arcs on a directed network. An edge of weight w is 1 / w long; an edge of weight 0 is on no path and has the value 0. Paths that use different parallel edges are different paths, so parallel edges of one length share evenly. A loop is on no shortest path and has the value 0. It is asked only where no weight is negative."
 returns = "A list of numbers, one per edge in the order in which the network lists them; an empty list without edges."
 
 [information_centrality]
@@ -55,7 +55,7 @@ computes = "Information centrality (Stephenson and Zelen) of every node, on the 
 returns = "A list of n numbers, one per node in the order of the node numbers. 0 for a node without a tie; NaN for every other node where the nodes with ties fall into several parts."
 
 [information_centrality_weighted]
-computes = "Information centrality (Stephenson and Zelen) of every node, on the network with directions ignored. Loops are left out. The value a_ij of a tie is the sum of the weights of the parallel edges between i and j; on a directed network the arcs each way are summed apart and the larger of the two sums is taken. A tie of value 0 is none. Weights are not negative. Leave out the nodes without a tie; let k nodes be left. Let L be their Laplacian matrix (the sum of a node's tie values on the diagonal, -a_ij elsewhere), J the matrix of ones and C the inverse of L + J. The value of node i is 1 / (C_ii + (T - 2 R) / k), with T the sum of the C_jj and R the sum of a row of C (it is 1 / k for each). It equals k divided by the sum of the resistance distances C_ii + C_jj - 2 C_ij from i to all j."
+computes = "Information centrality (Stephenson and Zelen) of every node, on the network with directions ignored. Loops are left out. The value a_ij of a tie is the sum of the weights of the parallel edges between i and j; on a directed network the arcs each way are summed apart and the larger of the two sums is taken. A tie of value 0 is none. Leave out the nodes without a tie; let k nodes be left. Let L be their Laplacian matrix (the sum of a node's tie values on the diagonal, -a_ij elsewhere), J the matrix of ones and C the inverse of L + J. The value of node i is 1 / (C_ii + (T - 2 R) / k), with T the sum of the C_jj and R the sum of a row of C (it is 1 / k for each). It equals k divided by the sum of the resistance distances C_ii + C_jj - 2 C_ij from i to all j. It is asked only where no weight is negative."
 returns = "A list of n numbers, one per node in the order of the node numbers. 0 for a node without a tie; NaN for every other node where the nodes with ties fall into several parts."
 
 [bridging_coefficient]
@@ -71,7 +71,7 @@ computes = "Burt's hierarchy of every node i: how unevenly its constraint is spr
 returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node with fewer than two contacts."
 
 [hierarchy_weighted]
-computes = "Burt's hierarchy of every node i: how unevenly its constraint is spread over its contacts. a_ij is the sum of the weights of all edges from i to j; weights are not negative; an undirected edge counts in both a_ij and a_ji, and loops are left out. With z_ij = a_ij + a_ji, p_ij = z_ij / (the sum of z_ik over all k). The contacts of i are the k nodes j with z_ij not 0. c_ij = (p_ij + the sum of p_iq p_qj over the contacts q of i other than j)^2. With r_j = c_ij / (C / k) and C the sum of c_ij over the contacts, the value is the sum of r_j ln r_j over the contacts, divided by k ln k."
+computes = "Burt's hierarchy of every node i: how unevenly its constraint is spread over its contacts. a_ij is the sum of the weights of all edges from i to j; an undirected edge counts in both a_ij and a_ji, and loops are left out. With z_ij = a_ij + a_ji, p_ij = z_ij / (the sum of z_ik over all k). The contacts of i are the k nodes j with z_ij not 0. c_ij = (p_ij + the sum of p_iq p_qj over the contacts q of i other than j)^2. With r_j = c_ij / (C / k) and C the sum of c_ij over the contacts, the value is the sum of r_j ln r_j over the contacts, divided by k ln k. It is asked only where no weight is negative."
 returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node with fewer than two contacts."
 
 [centralization_eigenvector]

@@ -11,7 +11,7 @@ computes = "How far the network falls apart when node v is removed, for every v,
 returns = "A list of n numbers, one per node v in the order of the node numbers; NaN for all where fewer than two nodes are left."
 
 [kpp_distance_fragmentation_single_weighted]
-computes = "How far the network falls apart when node v is removed, for every v, with distances. In the network without v and its edges, with n' = n - 1 nodes, the value is 1 minus the sum of 1 / d(i, j) over all ordered pairs of different nodes, divided by n' (n' - 1). d(i, j) is the distance from i to j in that smaller network; a pair without a path adds 0. Distances follow the arcs on a directed network. An edge is as long as its weight, of parallel edges the shortest counts, and loops are left out. Asked only where no two different nodes are at distance 0 and no cycle has a negative length."
+computes = "How far the network falls apart when node v is removed, for every v, with distances. In the network without v and its edges, with n' = n - 1 nodes, the value is 1 minus the sum of 1 / d(i, j) over all ordered pairs of different nodes, divided by n' (n' - 1). d(i, j) is the distance from i to j in that smaller network; a pair without a path adds 0. Distances follow the arcs on a directed network. An edge is as long as its weight, of parallel edges the shortest counts, and loops are left out. Asked only where no weight is 0, which could put two nodes at distance 0, and no cycle has a negative length."
 returns = "A list of n numbers, one per node v in the order of the node numbers; NaN for all where fewer than two nodes are left."
 
 [kpp_distance_reach_single]
@@ -23,7 +23,7 @@ computes = "How near node v is to the whole network, for every v: (1 + the sum o
 returns = "A list of n numbers, one per node v in the order of the node numbers; 1 on a network of one node."
 
 [kpp_distance_reach_single_weighted]
-computes = "How near node v is to the whole network, for every v: (1 + the sum of 1 / d over all other nodes j) / n, with d the distance from v to j. A node j without a path adds 0. Distances follow the arcs on a directed network. An edge is as long as its weight, of parallel edges the shortest counts, and loops are left out. Asked only where no two different nodes are at distance 0 and no cycle has a negative length."
+computes = "How near node v is to the whole network, for every v: (1 + the sum of 1 / d over all other nodes j) / n, with d the distance from v to j. A node j without a path adds 0. Distances follow the arcs on a directed network. An edge is as long as its weight, of parallel edges the shortest counts, and loops are left out. Asked only where no weight is 0, which could put two nodes at distance 0, and no cycle has a negative length."
 returns = "A list of n numbers, one per node v in the order of the node numbers; 1 on a network of one node."
 
 [kpp_m_reach_single]
@@ -103,5 +103,5 @@ computes = "Flow betweenness of every node v compared with the largest. F(s, t) 
 returns = "A list of n numbers, one per node v in the order of the node numbers; NaN for all where the largest R is 0."
 
 [flow_betweenness_capacity]
-computes = "Flow betweenness of every node v: how much flow between the others is lost without it. F(s, t) is the largest flow from s to t when every edge can carry its weight. Parallel edges add up, loops are left out, an undirected edge can carry in either direction, an arc only in its own. F_v(s, t) is the same in the network without v. The value is the sum of F(s, t) - F_v(s, t) over all pairs with s and t different from each other and from v, ordered pairs on a directed network and each pair once on an undirected one."
+computes = "Flow betweenness of every node v: how much flow between the others is lost without it. F(s, t) is the largest flow from s to t when every edge can carry its weight. Parallel edges add up, loops are left out, an undirected edge can carry in either direction, an arc only in its own. F_v(s, t) is the same in the network without v. The value is the sum of F(s, t) - F_v(s, t) over all pairs with s and t different from each other and from v, ordered pairs on a directed network and each pair once on an undirected one. It is asked only where no weight is negative."
 returns = "A list of n numbers, one per node v in the order of the node numbers."

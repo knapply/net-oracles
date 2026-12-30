@@ -71,7 +71,7 @@ returns = "A list of n numbers, one per node in node order, 0 for node 0 and inf
 input = "The ties of the network with new lengths: the tie at position e of the edge list, counted from 0, has the length w - 1.5 if e is a multiple of 3 and w if not, with w its weight (1 on a network without weights)."
 
 [paths_negative_cycle_shift]
-computes = "A cycle of negative length can be any closed walk along the ties: a loop of negative length is one, and so is a tie of negative length on an undirected network, walked to and fro. On a directed network cycles follow the arcs. The answer is 1 if the network has a cycle of negative length anywhere, and 0 if not."
+computes = "A cycle of negative length can be any closed walk along the ties: a loop of negative length is one, and so is a tie of negative length on an undirected network, walked to and fro. On a directed network cycles follow the arcs. The answer is 1 if the network has a cycle of negative length anywhere, and 0 if not. One network of the catalogue is not asked: the undirected one that has negative weights before the change."
 returns = "One number, 1 or 0."
 input = "The ties of the network with new lengths: the tie at position e of the edge list, counted from 0, has the length w - 1.5 if e is a multiple of 3 and w if not, with w its weight (1 on a network without weights)."
 
@@ -121,5 +121,5 @@ computes = "The length of a path is its number of ties; weights are not used. On
 returns = "A list of numbers, the shortest first: 10 of them, or as many as there are paths; an empty list if there is no path."
 
 [paths_k_shortest_weighted]
-computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. Take all paths from node 0 to node n - 1 that visit no node twice, told apart by the nodes they pass; parallel ties do not make several paths, and loops are on none. The answer is the lengths of the 10 shortest, equal lengths repeated. On a network of one node the only path has length 0."
+computes = "The length of a tie is its weight, and the length of a path is the sum over its ties; of parallel ties the shortest counts. On a directed network paths follow the arcs. Take all paths from node 0 to node n - 1 that visit no node twice, told apart by the nodes they pass; parallel ties do not make several paths, and loops are on none. The answer is the lengths of the 10 shortest, equal lengths repeated. On a network of one node the only path has length 0. It is asked only where no weight is negative."
 returns = "A list of numbers, the shortest first: 10 of them, or as many as there are paths; an empty list if there is no path."

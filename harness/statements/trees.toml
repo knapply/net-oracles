@@ -108,7 +108,7 @@ computes = "The immediate dominator of every node v of a directed network, seen 
 returns = "A list of n numbers, one per node in the order of the node numbers: its immediate dominator, None for a node that node 0 does not reach."
 
 [dag_dominance_frontiers]
-computes = "The dominance frontier of every node x of a directed network, seen from node 0. d dominates v when every path along the arcs from node 0 to v passes through d; every node dominates itself. The frontier of x holds the nodes y such that x dominates some node p with an arc p -> y, p reached from node 0, and x does not dominate y or is y itself. A loop at y is such an arc with p = y."
+computes = "The dominance frontier of every node x of a directed network, seen from node 0. d dominates v when every path along the arcs from node 0 to v passes through d; every node dominates itself. The frontier of x holds the nodes y such that x dominates some node p with an arc p -> y, p reached from node 0, and x does not dominate y or is y itself. A loop at y is such an arc with p = y. A network without nodes has no answer."
 returns = "A list of n lists of numbers, one per node in the order of the node numbers: the nodes of its frontier in increasing order, an empty list where there is none, and the list [None] for a node that node 0 does not reach."
 
 [dag_lca]

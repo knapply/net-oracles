@@ -28,7 +28,7 @@ NODES = {"pair": [["1"], ["1"]], "ring": [["2"], ["2"], ["2"]], "empty": []}
 
 class One(unittest.TestCase):
     def of(self, stated, refs=NODES, area="core", key="deg_all", names=frozenset({"deg_all", "deg_in"}), **more):
-        return st.entry_problems(area, key, spec(**more), stated, set(names), refs, SIZE)
+        return st.entry_problems(area, key, spec(**more), stated, set(names), refs, SIZE, fixtures=more.pop("fixtures", ()))
 
     def refused(self, stated, word, **more):
         found = self.of(stated, **more)
@@ -104,12 +104,117 @@ class One(unittest.TestCase):
         self.assertEqual(self.of(said(returns="A list of n numbers; None alone when the network is not simple."), refs={"ring": [["NA"]]}), [])
 
 
+def network(name, *tags, n=5, directed=False, weighted=True):
+    return st.common.Fixture(name, n, directed, weighted, list(tags), [0], [1], [1.0] if weighted else None)
+
+
+PLAIN, SIGNED, BIG = network("plain"), network("signed", "negative_weights"), network("big", n=300)
+ASKED = "It is asked only where no weight is negative."
+
+
+class Limits(unittest.TestCase):
+    """A text that is silent about a network the entry has no answer on (limit_problems)."""
+
+    def of(self, text, fixtures=(PLAIN, SIGNED, BIG), **more):
+        return st.limit_problems(text, {"params": {"fn": "f"}, **more}, fixtures)
+
+    def refused(self, text, word, **more):
+        found = self.of(text, **more)
+        self.assertTrue(any(word in p for p in found), f"{word!r} not in {found}")
+
+    def sides(self, **blocks):
+        return {"oracles": {name: {"call": "c", **block} for name, block in blocks.items()}}
+
+    def test_a_tag_of_the_definition_is_told(self):
+        spec = self.sides(definition={"undefined_when": ["negative_weights"]}, igraph={})
+        self.refused(COMPUTES, "tagged negative_weights", **spec)
+        self.assertEqual(self.of(COMPUTES + " " + ASKED, **spec), [])
+        self.assertEqual(self.of(COMPUTES + " With a negative weight there is no answer.", **spec), [])
+        self.assertEqual(self.of(COMPUTES + " NaN where a weight is below 0.", **spec), [])
+        # the word alone, in a sentence that limits nothing, tells nobody
+        self.refused(COMPUTES + " The factor c is above 0 and the scores sum to 1.", "tagged negative_weights", **spec)
+        self.refused(COMPUTES + " Weights are not negative.", "tagged negative_weights", **spec)
+        self.refused(COMPUTES + " It is asked only where the network has an edge. A negative weight is a debt.", "tagged negative_weights", **spec)
+
+    def test_every_tag_has_its_words(self):
+        self.assertLessEqual(set(st.LIMITS), st.common.TAGS)
+        told = {"negative_weights": ASKED, "negative_cycle": "Not asked where a cycle has a negative length.",
+                "zero_weights": "It is asked only where no weight is 0.", "null_graph": "A network without nodes has no answer.",
+                "one_node": "One node alone is not asked.", "two_nodes": "A network with fewer than three nodes has no answer.",
+                "three_nodes": "It is asked only with four nodes or more.", "edgeless": "A network without edges has no answer.",
+                "isolates": "A network with an isolated node has no answer.", "disconnected": "It is asked only on connected networks.",
+                "not_strongly_connected": "It is asked only where every node reaches every other.",
+                "loops": "A network with a loop has no answer.", "multi_edges": "It is asked only on networks without parallel edges.",
+                "directed": "It is asked only for undirected networks.", "undirected": "It is asked of directed networks only.",
+                "onemode": "A network without modes has no answer.", "bipartite": "Not asked where the network is bipartite.",
+                "fractional_weights": "It is asked only where every weight is a whole number.",
+                "integer_weights": "Not asked where all weights are whole numbers.", "weighted": "A network with weights has no answer."}
+        self.assertEqual(set(told), set(st.LIMITS))
+        for tag, sentence in told.items():
+            spec = self.sides(definition={"undefined_when": [tag]})
+            self.refused(COMPUTES, f"tagged {tag}", **spec)
+            self.assertEqual(self.of(COMPUTES + " " + sentence, **spec), [], tag)
+        # a tag without words of its own is told by any sentence that says where the entry is asked
+        spec = self.sides(definition={"undefined_when": ["edge_case"]})
+        self.refused(COMPUTES, "tagged edge_case", **spec)
+        self.assertEqual(self.of(COMPUTES + " It is asked only on networks of some size.", **spec), [])
+
+    def test_which_source_counts(self):
+        signed = {"undefined_when": ["negative_weights"]}
+        self.assertEqual(self.of(COMPUTES, **self.sides(definition={}, igraph=signed)), [])              # the definition answers
+        self.refused(COMPUTES, "negative_weights", **self.sides(definition=signed, igraph={}))            # a tool's file there has no standing
+        self.assertEqual(self.of(COMPUTES, **self.sides(igraph=signed, networkx={})), [])                 # one tool answers
+        self.refused(COMPUTES, "negative_weights", **self.sides(igraph=signed, networkx=signed))
+        self.refused(COMPUTES, "negative_weights", **self.sides(igraph=signed, table={**signed, "partial": True}))
+        self.refused(COMPUTES, "negative_weights", **self.sides(igraph=signed, table={"partial": True}))  # a table of some values is no answer
+        directed = self.sides(definition={"undefined_when": ["directed"]})
+        self.refused(COMPUTES, "tagged directed", **directed)
+        self.assertEqual(self.of(COMPUTES, applies_to="undirected", **directed), [])                     # applies_to says it already
+
+    def test_networks_left_out_by_name(self):
+        both = self.sides(definition={"undefined_on": ["big"]}, igraph={"only_on": ["plain", "signed"]})
+        self.assertEqual([fx.name for fx in st.left_out(both, (PLAIN, SIGNED, BIG))], ["big"])
+        self.refused(COMPUTES, "no source has an answer on big", **both)
+        self.assertEqual(self.of(COMPUTES + " It is asked only on networks of at most 100 nodes.", **both), [])
+        self.assertEqual(self.of(COMPUTES, **self.sides(definition={"undefined_on": ["big"]}, igraph={})), [])   # the tool answers there
+        self.assertEqual(self.of(COMPUTES, applies_to="directed", **both), [])                                  # never asked there
+        signed = self.sides(definition={"undefined_on": ["signed"]})
+        said = COMPUTES + " None where no path exists."
+        self.refused(said, "does not say why there is no answer on signed", **signed)
+        for sentence in (ASKED, "The largest network is not asked: the search does not end in time.",
+                         "It is asked only where the weights at a node do not sum to 0."):
+            self.assertEqual(self.of(said + " " + sentence, **signed), [], sentence)
+        tagged = self.sides(definition={"undefined_on": ["signed"], "undefined_when": ["negative_weights"]})
+        self.assertEqual(st.left_out(tagged, (PLAIN, SIGNED, BIG)), [])                                         # the tag covers it
+
+    def test_weights_and_several_answers(self):
+        self.refused("The number of edges at each node.", "does not speak of weights", requires_weights=True)
+        self.assertEqual(self.of("The summed weight of the edges at each node.", requires_weights=True), [])
+        self.refused(COMPUTES, "uniqueness", uniqueness="hits")
+        self.assertEqual(self.of(COMPUTES + " Not asked where the largest singular value is repeated.", uniqueness="hits"), [])
+
+    def test_a_sentence_taken_out_of_the_tree_is_missed(self):
+        """The planted fault on the real manifest and networks: the entry on which the gap was found."""
+        manifest = st.common.load_manifest_by_area()["resilience"]
+        stated = st.read("resilience")["flow_betweenness_capacity"]
+        whole = " ".join(stated.values())
+        self.assertIn(ASKED, whole)
+        self.assertEqual(st.limit_problems(whole, manifest["flow_betweenness_capacity"]), [])
+        found = st.limit_problems(whole.replace(ASKED, ""), manifest["flow_betweenness_capacity"])
+        self.assertEqual(len(found), 1)
+        self.assertIn("tagged negative_weights", found[0])
+        planted = {**stated, "computes": stated["computes"].replace(ASKED, "").strip()}
+        found = st.entry_problems("resilience", "flow_betweenness_capacity", manifest["flow_betweenness_capacity"], planted, set(),
+                                  st.references("flow_betweenness_capacity", manifest["flow_betweenness_capacity"]))
+        self.assertTrue(any("tagged negative_weights" in p for p in found), found)
+
+
 class Areas(unittest.TestCase):
     MANIFEST = {"core": {"deg_all": spec(), "deg_in": spec()}}
 
     def of(self, stated, refs=None):
         return st.area_problems("core", self.MANIFEST["core"], stated, {"deg_all", "deg_in"},
-                                lambda key, _: (refs or {}).get(key, NODES), SIZE)
+                                lambda key, _: (refs or {}).get(key, NODES), SIZE, fixtures=())
 
     def test_every_entry_and_no_other(self):
         good = {"deg_all": said(), "deg_in": said()}

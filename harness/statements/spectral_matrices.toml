@@ -19,7 +19,7 @@ computes = "The normalized Laplacian matrix N. a_uv is the number of edges from 
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_normalized_laplacian_weighted]
-computes = "The normalized Laplacian matrix N. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop counts 1 in a_uu, undirected too. Weights are not negative. d_u is the sum of the row u of a, so on a directed network only the arcs that leave u count. N_uu = (d_u - a_uu) / d_u and, for two different nodes, N_uv = -a_uv / sqrt(d_u d_v). Where d_u or d_v is 0 the value is 0, on the diagonal too."
+computes = "The normalized Laplacian matrix N. a_uv is the sum of the weights of all edges from u to v; an undirected edge counts both ways, and a loop counts 1 in a_uu, undirected too. d_u is the sum of the row u of a, so on a directed network only the arcs that leave u count. N_uu = (d_u - a_uu) / d_u and, for two different nodes, N_uv = -a_uv / sqrt(d_u d_v). Where d_u or d_v is 0 the value is 0, on the diagonal too. It is asked only where no weight is negative."
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_incidence]
@@ -51,7 +51,7 @@ computes = "The transition matrix of a random walk: P_uv = a_uv / d_u. a_uv is t
 returns = "A list of numbers: the n x n matrix line by line, n * n numbers."
 
 [gmx_non_backtracking]
-computes = "The non-backtracking matrix B of Hashimoto, with one row and one column per arc. The arcs are numbered so: on a directed network arc e is the edge at place e of the network's list of edges, counted from 0; on an undirected network the edge at place e, listed as (a, b), gives arc 2e from a to b and arc 2e + 1 from b to a, a loop too. B_ef is 1 when arc f begins where arc e ends and does not end where arc e begins, and 0 otherwise. A walk may thus not go straight back, not even over a parallel edge, and a loop never follows itself. Weights are ignored."
+computes = "The non-backtracking matrix B of Hashimoto, with one row and one column per arc. The arcs are numbered so: on a directed network arc e is the edge at place e of the network's list of edges, counted from 0; on an undirected network the edge at place e, listed as (a, b), gives arc 2e from a to b and arc 2e + 1 from b to a, a loop too. B_ef is 1 when arc f begins where arc e ends and does not end where arc e begins, and 0 otherwise. A walk may thus not go straight back, not even over a parallel edge, and a loop never follows itself. Weights are ignored. The three largest networks of the catalogue (2,704 edges and more) are not asked: the matrix has 7 million entries and more there."
 returns = "A list of numbers: the matrix line by line, k * k numbers for k arcs; an empty list without edges."
 
 [gmx_non_backtracking_ones]
@@ -59,7 +59,7 @@ computes = "The places of the ones of the non-backtracking matrix B of Hashimoto
 returns = "A list of lists of 2 numbers, one list [e, f] per 1 of the matrix, in increasing order of e, then of f, counted from 0; an empty list where there is none."
 
 [gmx_ihara_bass]
-computes = "The determinant of I - u B at u = 0.1 and at u = 0.2, B being the non-backtracking matrix of a simple undirected network: every edge gives two arcs, and B_ef is 1 when arc f begins where arc e ends and is not e turned round, else 0. By the formula of Ihara and Bass it is (1 - u^2)^(m - n) det(I - u A + u^2 (D - I)), with A the 0/1 adjacency matrix, D the diagonal matrix of the degrees and m the number of edges. Asked are the sign of the determinant and the natural logarithm of its absolute value."
+computes = "The determinant of I - u B at u = 0.1 and at u = 0.2, B being the non-backtracking matrix of a simple undirected network: every edge gives two arcs, and B_ef is 1 when arc f begins where arc e ends and is not e turned round, else 0. By the formula of Ihara and Bass it is (1 - u^2)^(m - n) det(I - u A + u^2 (D - I)), with A the 0/1 adjacency matrix, D the diagonal matrix of the degrees and m the number of edges. Asked are the sign of the determinant and the natural logarithm of its absolute value. It is asked only on networks without loops and without parallel edges."
 returns = "A list of 4 numbers: sign and logarithm at u = 0.1, sign and logarithm at u = 0.2. The sign is 1, -1 or 0; with 0 the logarithm is -infinity."
 
 [gsp_adjacency]
