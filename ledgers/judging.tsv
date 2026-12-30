@@ -1346,7 +1346,7 @@ harness/unit_adapter.py	the lines outside every function	8e417b0b4e04
 harness/unit_adapter.py	values()	9cf404a27886
 runner/__main__.py	the lines outside every function	76ff516174b0
 runner/adapters/__init__.py	the file	ad2e13b69c4f
-runner/adapters/fault_proxy.py	the file	b6a42cf02a68
+runner/adapters/fault_proxy.py	the file	f2912f3aff82
 runner/adapters/host.R	the file	6bfb93fb2123
 runner/adapters/host.py	the file	038ac5b6f487
 runner/adapters/lazy.py	the file	136f6a36c0d0
@@ -1377,7 +1377,7 @@ runner/again.py	barber()	02b26ab1fd9f
 runner/again.py	barrat()	5cf6d190dc49
 runner/again.py	basis()	fa0d4143934d
 runner/again.py	best_group()	edd8569a339a
-runner/again.py	best_pair()	4427da312c65
+runner/again.py	best_pair()	50f19b7c903c
 runner/again.py	betweenness()	f849542ab28b
 runner/again.py	bridging()	31b854755056
 runner/again.py	burt_constraint()	48d37a4b79e1
@@ -1418,7 +1418,7 @@ runner/again.py	girth()	bf8b51a00fd6
 runner/again.py	given_modularity()	b787044e9341
 runner/again.py	greedy()	95224fdea2e7
 runner/again.py	greedy_ends()	6db481cf92e2
-runner/again.py	greedy_group()	5d00bd5f8373
+runner/again.py	greedy_group()	b8c91bc6da79
 runner/again.py	group_betweenness()	008a3995beaa
 runner/again.py	group_shares()	220f4cbce825
 runner/again.py	harmonic()	b7596f3ee5c2
@@ -1553,11 +1553,11 @@ runner/at_least.py	uphill()	a19f72c8cfb6
 runner/candidate.py	(OWN_SHARE, DECLINED_SHARE)	6e8d7169a258
 runner/candidate.py	ANCHORED	d029112c594e
 runner/candidate.py	BUDGET_FILE	a31e71c3e34d
-runner/candidate.py	Candidate.__init__()	ea937ebcd9d3
+runner/candidate.py	Candidate.__init__()	74be5315bed5
 runner/candidate.py	Candidate._files_digest()	e1ea3413522d
 runner/candidate.py	Candidate.anchor()	98215fa58390
 runner/candidate.py	Candidate.expect_path()	78f378d03ad7
-runner/candidate.py	Candidate.fault_tool()	a5d83f643e06
+runner/candidate.py	Candidate.fault_tool()	12591f124e1a
 runner/candidate.py	Candidate.tool()	048a5b6387c8
 runner/candidate.py	OVERLAY	3578e8a1bfc9
 runner/candidate.py	SIZED_CLASSES	9c217881066c
@@ -1574,6 +1574,7 @@ runner/candidate.py	cmd_arg()	667279f61471
 runner/candidate.py	is_planted()	6f7db0bbef01
 runner/candidate.py	load()	9148911d3ea0
 runner/candidate.py	load_budget()	78dd69ae5c24
+runner/candidate.py	runner_variables()	2b54e295eb9d
 runner/cells.py	FORMAT_FILE	af4c11367446
 runner/cells.py	INF	bfa350687931
 runner/cells.py	KINDS	570f30f6ac72
@@ -1610,6 +1611,7 @@ runner/config.py	load()	cb0df74c9e25
 runner/config.py	opened_record()	df4d2837fcb9
 runner/config.py	run_id()	04de11b97d7f
 runner/config.py	store_path()	6fdb06613d30
+runner/config.py	with_variables()	7c7673fe5abe
 runner/declared.py	ELEMENT	67ed360beb77
 runner/declared.py	FORMS	58616df5a276
 runner/declared.py	FORMS_OF	881fd4f13510
@@ -1694,7 +1696,7 @@ runner/emit.py	main()	4ed1f6fccd36
 runner/emit.py	run()	9d08731f01d5
 runner/emit.py	text_of()	1ae225c33a55
 runner/emit.py	the lines outside every function	e3e8158c5b6c
-runner/emit.py	unflatten()	2ca47e5a67a5
+runner/emit.py	unflatten()	64878ab2aacc
 runner/equal_divisions.py	FUNCTIONS	afa893158b7a
 runner/equal_divisions.py	KIND	011a9f307e6a
 runner/equal_divisions.py	Runs.__init__()	1c1344fc47b5
@@ -1729,6 +1731,7 @@ runner/estimates.py	joint()	b345e1b37eff
 runner/estimates.py	load()	3674c7703ebc
 runner/estimates.py	load_rounded()	1e61a102b27a
 runner/estimates.py	one_draw()	9ac3267d015d
+runner/estimates.py	reach()	6d9d1e9ba3ca
 runner/estimates.py	said()	04d197efe488
 runner/estimates.py	scale()	395ea95b79b8
 runner/estimates.py	solve()	c834a86dc86f
@@ -1746,6 +1749,16 @@ runner/exact_roots.py	charpoly()	745bc336f815
 runner/exact_roots.py	common()	c104f2c0e3f9
 runner/exact_roots.py	integers()	890765e7cbb6
 runner/exact_roots.py	too_large()	d5c15f757c36
+runner/fresh.py	HARNESS	11067f750024
+runner/fresh.py	KINDS	e7bbff88f28c
+runner/fresh.py	NODES	ad200614affc
+runner/fresh.py	ORACLES	43b5da0553cf
+runner/fresh.py	_common()	66ccf2199f60
+runner/fresh.py	_reached()	56a9810d1bb9
+runner/fresh.py	definitions()	c980cf30f5ea
+runner/fresh.py	draw()	e79cc7353ed6
+runner/fresh.py	network()	70b1ee0b9baa
+runner/fresh.py	script()	71fefa018234
 runner/garbage.py	COLOURINGS	b3e203040eda
 runner/garbage.py	Candidate.__init__()	0174b121d1cb
 runner/garbage.py	Candidate.expect_path()	78f378d03ad7
@@ -1863,7 +1876,7 @@ runner/in_words.py	_period()	8e00616cd2d5
 runner/in_words.py	_search()	e449a318af57
 runner/in_words.py	_settled_networkx()	5106a5ccecd9
 runner/in_words.py	class _Search	f865256c77f3
-runner/in_words.py	cliques_along_arcs()	334397ff70ec
+runner/in_words.py	cliques_along_arcs()	2f924fb8d90e
 runner/in_words.py	dispersion_networkx()	2f2ea90b7551
 runner/in_words.py	eigenvector_centralization_igraph()	d2d4d092afcf
 runner/in_words.py	folded()	4f6f6e33e171
@@ -2030,6 +2043,7 @@ runner/layers.py	_map_modules()	b6c6a9201764
 runner/layers.py	_plogp()	fb2097912e90
 runner/layers.py	_probks()	b1f01dc5726a
 runner/layers.py	blocks()	7e55ab62324b
+runner/layers.py	both_sided()	83fe31742c59
 runner/layers.py	both_ways()	c23df1ea2263
 runner/layers.py	chi2_homogeneity()	8e0a7301dcb4
 runner/layers.py	class Flow	f865256c77f3
@@ -2059,7 +2073,9 @@ runner/layers.py	prop_groups_k()	e8965f25a637
 runner/layers.py	prop_merge_optimal()	f4589467af68
 runner/layers.py	prop_node_optimal()	7577033073f5
 runner/layers.py	property_checks()	1eeb3a4367f2
+runner/layers.py	rank_shift()	ba8b92675e93
 runner/layers.py	recompute_check()	01439e0588e7
+runner/layers.py	repeats()	c90308cc2547
 runner/layers.py	spinglass_energy()	b31fa4bb201d
 runner/layers.py	split_answer()	68867c7ff4a0
 runner/layers.py	statistic()	509fcd15816d
@@ -2119,11 +2135,13 @@ runner/not_unique.py	length()	c3bdf6a6c6e7
 runner/not_unique.py	pair_valid()	e7c84f288af1
 runner/not_unique.py	partner()	fa7b49272acb
 runner/objects.py	(TREES_DRAWN, TREES_AGAIN)	f1c5c0a1697b
-runner/objects.py	ALWAYS_AN_ANSWER	2aca780260d3
+runner/objects.py	ALWAYS_AN_ANSWER	1a8aea5c1b30
 runner/objects.py	Graph.__init__()	c2f6c6a3c1ab
 runner/objects.py	Graph.from_csv()	1c270cdf2483
 runner/objects.py	Graph.simple_adj()	9e39cf2b3413
 runner/objects.py	NONE_IS_AN_ANSWER	c5d35199e25d
+runner/objects.py	READS_NO_NETWORK	ef0d1b5e7698
+runner/objects.py	TOLD	fac050d01956
 runner/objects.py	TOOL_RULES	4fc8b660d725
 runner/objects.py	_all_inside()	d9e6c262c89a
 runner/objects.py	_anneal_tours()	03ab5b95e3c1
@@ -2146,11 +2164,12 @@ runner/objects.py	_clique_removal()	efa19888c6c2
 runner/objects.py	_cliques_twice()	ddb82feb07fb
 runner/objects.py	_closed_tour()	1577078b02c9
 runner/objects.py	_codelength_of_partition()	32bd29e93ed1
+runner/objects.py	_codelength_told()	5dccc2f44bf0
 runner/objects.py	_colour_bound()	311e9b58548f
 runner/objects.py	_colours()	958488390688
 runner/objects.py	_connected_bags()	d7ef940823c0
 runner/objects.py	_count()	53f5d0549302
-runner/objects.py	_count_of()	3dd450fde6a1
+runner/objects.py	_count_of()	9b74949553bc
 runner/objects.py	_counted()	bfeb28b28443
 runner/objects.py	_counted_pairs()	54c318fd3d65
 runner/objects.py	_cycle_basis()	a7f0dfbe9223
@@ -2197,6 +2216,7 @@ runner/objects.py	_largest_first_bound()	95fb0aef5762
 runner/objects.py	_least_weights()	b6740d32dc91
 runner/objects.py	_loop_of()	162a4192560e
 runner/objects.py	_louvain_partition()	e280bac28dc6
+runner/objects.py	_matchings_told()	742934a1cc7a
 runner/objects.py	_max_weight_clique()	4ea992a66a15
 runner/objects.py	_maximal_cliques()	e908ba53286b
 runner/objects.py	_maximal_matching()	ab464d81def1
@@ -2215,13 +2235,16 @@ runner/objects.py	_outerplanar_obstacle()	6bdd0ec20966
 runner/objects.py	_pairs()	dddbad9f31ad
 runner/objects.py	_pairs_of()	4a5c2bc76c92
 runner/objects.py	_parts()	0155c97a1e91
+runner/objects.py	_passed()	c3ced4d7d721
 runner/objects.py	_planar_darts()	cf641879f77c
 runner/objects.py	_planar_drawing()	959bd15fc699
 runner/objects.py	_planar_embedding()	587347c4b271
 runner/objects.py	_planar_rotation()	29c1bafaf3fe
 runner/objects.py	_prominent_pair()	84f02f0fa337
-runner/objects.py	_random_answers()	2c8f1bdd0d0d
-runner/objects.py	_random_approximations()	f972418fd205
+runner/objects.py	_ramsey_told()	a61418188901
+runner/objects.py	_random_answers()	619a02ba1d37
+runner/objects.py	_random_approximations()	870eec0e5baa
+runner/objects.py	_removal_told()	2044ab45ede7
 runner/objects.py	_removed_arcs()	5c112f492990
 runner/objects.py	_rings()	9638d9491b35
 runner/objects.py	_seeded_labels()	c349371145e7
@@ -2229,7 +2252,7 @@ runner/objects.py	_seeded_labels_valid()	c25ce575dbdd
 runner/objects.py	_simple_arcs()	d2c961658642
 runner/objects.py	_simple_weights()	62c189f8d93e
 runner/objects.py	_spanner()	60aa39b2d65a
-runner/objects.py	_spanning_trees()	9660bc3adacf
+runner/objects.py	_spanning_trees()	44415e824a45
 runner/objects.py	_st_colouring()	3c9168237a1b
 runner/objects.py	_stated_tours()	26d4dc37e651
 runner/objects.py	_steiner()	7236251b441e
@@ -2246,6 +2269,7 @@ runner/objects.py	_tournament_path()	9a97326fe625
 runner/objects.py	_tree_decomposition()	855e21017138
 runner/objects.py	_tree_decomposition_parts()	654f100deb00
 runner/objects.py	_tree_of_bags()	1d3c99bf94ed
+runner/objects.py	_trees_told()	395062b2c478
 runner/objects.py	_two_colourable()	2e93ffd3a6d5
 runner/objects.py	_two_colouring()	85d0222eed4a
 runner/objects.py	_two_connected_partitions()	b842ee164358
@@ -2263,6 +2287,7 @@ runner/objects.py	class NotDecided	ca6dae1d1e36
 runner/objects.py	class ObjectError	fc975b3b6992
 runner/objects.py	class TooLarge	66fcfebb6294
 runner/objects.py	clique()	bfe48fc907f1
+runner/objects.py	closed_pairs()	994ad8e69d3c
 runner/objects.py	closure()	82cca4e53fbb
 runner/objects.py	connected()	5c49011071b0
 runner/objects.py	cycle_ratio_pattern()	4e31b9cb7673
@@ -2281,6 +2306,7 @@ runner/objects.py	hops()	64380a5c2205
 runner/objects.py	independent()	454c5c55f8eb
 runner/objects.py	index()	af22ec2dc86a
 runner/objects.py	judged()	2d5894fd84ee
+runner/objects.py	judged_and_told()	4ca42bbbf1b2
 runner/objects.py	labels()	174cf1df2c42
 runner/objects.py	leiden_pairs()	368efae3a4ab
 runner/objects.py	lines_of()	3c38d96edbcb
@@ -2289,6 +2315,7 @@ runner/objects.py	no_more()	d458ea704ab3
 runner/objects.py	node()	893fff0503b8
 runner/objects.py	node_set()	469f4995cff8
 runner/objects.py	of_fixture()	a04a4d8f0f8d
+runner/objects.py	off_the_law()	2c11673e29d5
 runner/objects.py	one()	935fb2f242bc
 runner/objects.py	only_division()	67387fc09a97
 runner/objects.py	pairs_betweenness()	983d11f2b63d
@@ -2303,6 +2330,8 @@ runner/objects.py	start_side()	301d965c62b0
 runner/objects.py	stated()	9df06d7ec886
 runner/objects.py	the lines outside every function	be40e65259ab
 runner/objects.py	to_check()	fb5f0ebd674b
+runner/objects.py	tree_laws()	8ad175cfe896
+runner/objects.py	tree_readings()	5288ea8ed42a
 runner/objects.py	value_and_labels()	5482d9aa502a
 runner/objects.py	walk_flow()	aa9a537ebcc8
 runner/objects.py	written()	def2d63eafd7
@@ -2519,7 +2548,7 @@ runner/program.py	solve()	40cc0713f536
 runner/program.py	the lines outside every function	1265089df5fb
 runner/proven.py	AGAIN	eebb7eeb1834
 runner/proven.py	PROVEN	8fb3864d9a77
-runner/proven.py	bonacich()	337af355b935
+runner/proven.py	bonacich()	b3c37c0863a5
 runner/proven.py	communicability_betweenness()	205e04f770e7
 runner/proven.py	greedy_on_more()	ff1d324f304f
 runner/proven.py	katz()	b66e592b97a7
@@ -2529,10 +2558,11 @@ runner/proven.py	likelihood()	f2983e20da80
 runner/proven.py	one_leading_line()	656dd475fa67
 runner/proven.py	personal_rank_weighted()	3e03f10d6a65
 runner/randomized.py	(MATCH, FAIL, DOC)	488a2d2a5113
+runner/randomized.py	ALL	413f4ca19165
 runner/randomized.py	EXPECT	e05efc45ddaf
 runner/randomized.py	LANE	fc0270a8cb68
 runner/randomized.py	MUTATIONS	fe9352000180
-runner/randomized.py	PLANTS	f6929b52b5f6
+runner/randomized.py	PLANTS	7874fb97420e
 runner/randomized.py	RETURNS	95c5e447d37d
 runner/randomized.py	SELFTEST_EDGES	ae49dfbd68e6
 runner/randomized.py	SELFTEST_ENTRY	1d4465470c16
@@ -2541,24 +2571,31 @@ runner/randomized.py	SELFTEST_TYPE	793a1cdfd49b
 runner/randomized.py	SPEC_KEYS	266ef6adf01b
 runner/randomized.py	SUBJECT	ec8bad4c8861
 runner/randomized.py	_graph()	68904bc168c6
-runner/randomized.py	_report()	a8228af5e80b
+runner/randomized.py	_level_z()	50e433192168
+runner/randomized.py	_report()	d1e48542eaa3
 runner/randomized.py	block_size()	d225e998301e
 runner/randomized.py	build_spec()	3be8e32c092d
 runner/randomized.py	declared_away()	76fc81f6459f
 runner/randomized.py	entries()	4d59f3ce3f90
 runner/randomized.py	execute()	6cd85c3548f3
-runner/randomized.py	family_size()	2fcda7dd65a2
-runner/randomized.py	judge_distributions()	76e39d07d3df
-runner/randomized.py	judge_group()	f0da69809da5
+runner/randomized.py	family_size()	ff6e37d7ed09
+runner/randomized.py	grouping()	04ea601ef509
+runner/randomized.py	judge_distributions()	c831275c3df9
+runner/randomized.py	judge_group()	724a8824a4e7
 runner/randomized.py	judged_statistics()	d61322861a4f
 runner/randomized.py	lane_fixtures()	418903de9e22
+runner/randomized.py	least_mixture()	2a625ed1791f
+runner/randomized.py	least_mixture_pooled()	60bc77a3d90a
 runner/randomized.py	libraries()	612daadc8e2f
 runner/randomized.py	load_pins()	40a4a18f19ec
+runner/randomized.py	longest_cycle()	9270869d77ee
 runner/randomized.py	main()	78e9f2c01d56
-runner/randomized.py	mutation_survivors()	efda32a81984
+runner/randomized.py	mutation_survivors()	a94cae65c1bd
 runner/randomized.py	not_here_of()	4d1e89b05644
 runner/randomized.py	plant_rows()	7ae1ee99767f
 runner/randomized.py	plant_targets()	a94c8f731d79
+runner/randomized.py	pooled()	32301518871d
+runner/randomized.py	pooled_p()	2a45ade12bc3
 runner/randomized.py	rare()	4a1f6a9c01f1
 runner/randomized.py	reference_blocks()	1c6f70e5369c
 runner/randomized.py	reference_rows()	f354fc44965c
@@ -2567,11 +2604,15 @@ runner/randomized.py	run_lane()	4911ec36eae6
 runner/randomized.py	seed_pair()	9c81a834b44b
 runner/randomized.py	seeds_entry()	6e8c3a8afb70
 runner/randomized.py	seeds_side()	55c8dc227328
-runner/randomized.py	selftest()	aca11ed8d589
+runner/randomized.py	selftest()	5da945f84657
 runner/randomized.py	selftest_world()	fe8652caa3d8
+runner/randomized.py	share_text()	3a8e676a317c
+runner/randomized.py	signature()	148a497ba718
 runner/randomized.py	spec_problems()	bbab117e2dec
 runner/randomized.py	threads_for()	c5e1a72ec486
+runner/randomized.py	told_of_reach()	5b25201137ee
 runner/randomized.py	told_of_rounding()	7bc27da4ee10
+runner/randomized.py	worse()	52be9a64e4cd
 runner/randomized.py	write_pins()	3e887c02f3ba
 runner/ranges.py	HEADER	c9f2a052309b
 runner/ranges.py	PATH	255c75d6f797
@@ -2590,10 +2631,12 @@ runner/readings.py	FACTORS	4476fd39a427
 runner/readings.py	NOTHING	7cd6ad026eb8
 runner/readings.py	REORDERED	de2299db050e
 runner/readings.py	VALUE_OUTCOMES	8fb387fb9f40
+runner/readings.py	WHY_LOOSE	9d8798205c06
 runner/readings.py	_about()	1fe0d2779433
 runner/readings.py	_count()	fbf619710e65
 runner/readings.py	_example()	2e962a684037
 runner/readings.py	_informative()	97e0a5122d7e
+runner/readings.py	_names()	06eb398ed73f
 runner/readings.py	_place()	52b2e378ed7a
 runner/readings.py	_same()	af0f291fb26e
 runner/readings.py	_sentence()	766fc56e4a5b
@@ -2602,12 +2645,13 @@ runner/readings.py	_toml()	e21c95d1a525
 runner/readings.py	as_a_tool()	d53a15e05785
 runner/readings.py	choose()	80c12badc673
 runner/readings.py	declarable()	c2320672e9d4
-runner/readings.py	explain()	7263580f3290
+runner/readings.py	explain()	40e7a66689df
+runner/readings.py	first_line()	734b9fadb805
 runner/readings.py	fits()	e359dd1dbb12
 runner/readings.py	names_for()	0646357e6251
 runner/readings.py	output()	70941b2f463a
 runner/readings.py	report()	1cb40f0d9534
-runner/readings.py	screen()	5a84c5b34cfb
+runner/readings.py	screen()	3652128f1e99
 runner/readings.py	tool_note()	d72d35960209
 runner/readings.py	why()	b4aac97e733c
 runner/references.py	CONSTANT_LIST	0469df2c23eb
@@ -2616,7 +2660,7 @@ runner/references.py	MARKER_CELLS	78c1fbead2c7
 runner/references.py	MODES	ff966d05ccf6
 runner/references.py	ONE_SOURCE_LIST	0873603f9c68
 runner/references.py	OVERLAY_AREA	1f3010d66c94
-runner/references.py	OVERLAY_BLOCK	6725d719cf13
+runner/references.py	OVERLAY_BLOCK	a5d9f64042aa
 runner/references.py	OVERLAY_ENTRY	1bb4ec0c8303
 runner/references.py	OWN_FORM	77258a67cb05
 runner/references.py	TRIVIAL_LIST	266b13006149
@@ -2650,7 +2694,7 @@ runner/references.py	mode_values()	1b03deb8958f
 runner/references.py	one_source()	13f73ff4b200
 runner/references.py	open_pack()	56b0cad1935c
 runner/references.py	oracle_version()	360e506070ad
-runner/references.py	overlay_problem()	ab02b24929f0
+runner/references.py	overlay_problem()	99c5552466a7
 runner/references.py	pack_meta()	bfe17a468c94
 runner/references.py	parse_golden()	d575b4fd216b
 runner/references.py	parse_golden_text()	3e13217b6f8c
@@ -2815,28 +2859,38 @@ runner/sized.py	GENERATED	7d29b013adf8
 runner/sized.py	GOLDEN	555bd739cde2
 runner/sized.py	LICENCES	e91cd9919ef2
 runner/sized.py	LIMITS	0e2fea80d109
+runner/sized.py	OFF_WHOLE	313effd7c76a
 runner/sized.py	RAW	668c2e7aeed8
 runner/sized.py	SOURCES	587dc248e51a
+runner/sized.py	SURE_CHANCE	cd0838259ef2
 runner/sized.py	TIERS	8adda77a8d5a
+runner/sized.py	_blocks()	5f58a17593bc
 runner/sized.py	_close()	0fe40e756535
 runner/sized.py	_data_rows()	7d43a4054f53
 runner/sized.py	_dec()	07b2ac1df82f
 runner/sized.py	_mix_py()	112a9c6080d6
+runner/sized.py	_numpy()	32807e70109b
 runner/sized.py	_sha_file()	b8ee09a3e904
 runner/sized.py	_text()	4c0515b98196
+runner/sized.py	_tolerances()	efb427c060a8
 runner/sized.py	_tup()	e742ea4f9ad0
 runner/sized.py	_weights_np()	c43b816e2b8b
+runner/sized.py	_whole()	6af1afa3a84f
 runner/sized.py	admission()	7ef0f82fd51c
 runner/sized.py	admitted()	3e198d9fef12
+runner/sized.py	allowance()	194689717a8a
 runner/sized.py	asset_meta()	6ae4d8efe98e
 runner/sized.py	binds()	5424125e3b8f
 runner/sized.py	block_weights()	ad430980a3fc
+runner/sized.py	by_hash()	75433fe5acee
 runner/sized.py	candidate_admission()	4cc114847c11
 runner/sized.py	check_asset()	d4e30539054f
 runner/sized.py	class SizedError	6a74f1f7036b
 runner/sized.py	cost_class()	d8d57c2c40bc
+runner/sized.py	filled_apart()	c6da8d704d6f
 runner/sized.py	fixture_names()	8df33f010e70
 runner/sized.py	graph_digest()	d061ebe819f1
+runner/sized.py	held()	19657b254fcc
 runner/sized.py	inadmissible_goldens()	898487277cbf
 runner/sized.py	is_exact()	6925bbf4afb8
 runner/sized.py	label()	776aee63481b
@@ -2849,14 +2903,17 @@ runner/sized.py	open_asset()	5d6c2c91966a
 runner/sized.py	over_size_limit()	f26faa385e4b
 runner/sized.py	pack_path()	59f6fb674c14
 runner/sized.py	pin_problems()	dbbfc50d1495
-runner/sized.py	proj_agree()	13585d92fcfc
-runner/sized.py	projections()	6b671997b09a
+runner/sized.py	proj_agree()	bcb3db54ff71
+runner/sized.py	projections()	ecb1dd1ffdca
+runner/sized.py	projections_apart()	7b022c71e970
+runner/sized.py	reach()	c694d7a1f711
+runner/sized.py	reach_text()	f9a36c48bb80
 runner/sized.py	read_pack()	f2ca9213e2bc
 runner/sized.py	real_problems()	5ba150ec34ed
 runner/sized.py	sample_indices()	81722e95fb52
-runner/sized.py	summaries_agree()	d5dbc9681fa5
+runner/sized.py	summaries_agree()	ea3f37b7c8da
 runner/sized.py	summarize()	60d0b2cb1a92
-runner/sized.py	summary_agree()	361b62d5d085
+runner/sized.py	summary_agree()	b783db5778ea
 runner/sized.py	unflatten()	1a35418c83f4
 runner/sized.py	whole()	a1bb10d2dda1
 runner/spread.py	TABLE	e67cb1213266
@@ -2937,6 +2994,21 @@ runner/tool_rules.py	communicability_centiserve()	f5ada8430d6f
 runner/tool_rules.py	disparity_networkit()	6ae369eb5967
 runner/tool_rules.py	eigenvector_weighted_igraph()	5e64afb318c7
 runner/tool_rules.py	periphery_networkx()	e1958a4d377e
+runner/tree_law.py	Law.__init__()	9c42d4e9790a
+runner/tree_law.py	Law.moments()	c9ac7f6b20e4
+runner/tree_law.py	Law.refused()	bdf20bfa56a9
+runner/tree_law.py	Law.says()	63d1003eff70
+runner/tree_law.py	Law.shape()	7f5e089e1cd5
+runner/tree_law.py	Law.sum_refused()	70a7cf38dcdf
+runner/tree_law.py	Law.sum_tail()	3e1b4b36620e
+runner/tree_law.py	TESTS	0def2854866d
+runner/tree_law.py	allowed()	799a6e027227
+runner/tree_law.py	bar()	7bd3bd46be37
+runner/tree_law.py	class Law	f865256c77f3
+runner/tree_law.py	edge_chances()	40dba123923e
+runner/tree_law.py	shape()	f04721a275ca
+runner/tree_law.py	spanning_trees()	c0d5b3dcaa02
+runner/tree_law.py	tail()	9abd055061d8
 runner/verify.py	(EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED)	7feb68ca9852
 runner/verify.py	(ONE_SOURCE, ONE_SOURCE_DIFFERS)	72d05bf71edf
 runner/verify.py	(OWN_DRAWS, TOOL_DRAWS, NO_EXACT)	9c61f670a9fd
@@ -2946,20 +3018,21 @@ runner/verify.py	AGREED	7e89e20bd8e5
 runner/verify.py	AS_DECLARED	74c989d1819d
 runner/verify.py	BOUNDED	7c086a4a675f
 runner/verify.py	BY_DIRECTION	6c6c3a8a016a
-runner/verify.py	Built.__init__()	97cac65814f3
+runner/verify.py	BY_SUMMARY	55e23cc3c6a5
+runner/verify.py	Built.__init__()	07f24d578dc1
 runner/verify.py	Built.leave_out()	9d6e2735f2d7
 runner/verify.py	CANARIES	aec23257e087
 runner/verify.py	CANNOT_FAIL	0ced38620ae9
 runner/verify.py	CANNOT_TELL	f4bcad6776fd
 runner/verify.py	CATALOG	448d64568a71
-runner/verify.py	CELL_HELD	98404af113c5
+runner/verify.py	CELL_HELD	2e1ddb1bc4a6
 runner/verify.py	CHECK_FAILED	cd5205cd5335
 runner/verify.py	COARSE	cea6778b9f8a
 runner/verify.py	DECLINED_CANARY	92f2fc271a89
 runner/verify.py	DEFAULT_REFS	11067f750024
 runner/verify.py	DRIFT	40e0beed503a
 runner/verify.py	Declaration.reading	43160eb5911b
-runner/verify.py	GROUPS	5af197312847
+runner/verify.py	GROUPS	4659eed8d4c1
 runner/verify.py	GROUP_STATUSES	a20b985fc5cd
 runner/verify.py	HAS_PROPERTY	04237f9c530b
 runner/verify.py	IN_PART	b255a5e21892
@@ -2972,16 +3045,19 @@ runner/verify.py	NOT_DEFINED_FOR	21137eaba7a8
 runner/verify.py	NOT_JUDGED_ORDER	7327106c7cb7
 runner/verify.py	NOT_READ	3d30910eea04
 runner/verify.py	NOT_VALUE_CHECKED	6d1a804167f3
+runner/verify.py	OBJECT_CANARY	6e89ef204be3
 runner/verify.py	OBJECT_CHECKED	c02c1a5dc74e
 runner/verify.py	ONE_SIDED	5e93bbe5bcdd
 runner/verify.py	ONLY_ON	0bcad1654f0d
 runner/verify.py	OUTSIDE_DOMAIN	eaea1a5c5de0
 runner/verify.py	OVERLAY_CANARY	53d8d8a14fa4
 runner/verify.py	OWN_FORMS	abe273e19f39
+runner/verify.py	OWN_LIMIT	a970aa97db4b
 runner/verify.py	OWN_TESTED	ca3fbee3ca30
 runner/verify.py	OWN_UNLISTED	cdb70f19a075
 runner/verify.py	OWN_UNTESTED	a5bfc5fd11a6
 runner/verify.py	PIN_HEADER	fb5c223fbf6d
+runner/verify.py	PLAIN_NOT	57206515c0bc
 runner/verify.py	RELABEL_CATALOG	023189870841
 runner/verify.py	RELABEL_PASSED	69cb2fb7906d
 runner/verify.py	RENAMING	9e99e44f7a4e
@@ -3013,16 +3089,17 @@ runner/verify.py	_digest_file()	ebedb9781324
 runner/verify.py	_fault_for()	a2d03e31fa26
 runner/verify.py	_finite_row()	a5c512ef2f5c
 runner/verify.py	_pick_canary()	f9cfc618b991
+runner/verify.py	_pick_object()	1e9b578daba0
 runner/verify.py	_pick_overlay()	edc630391b6a
-runner/verify.py	_pick_sized()	1b904e0659ac
+runner/verify.py	_pick_sized()	9cc80c3db410
 runner/verify.py	_pick_subspace()	2a007606ad96
 runner/verify.py	_pin_in_scope()	35329a33c166
 runner/verify.py	_pin_values_text()	aa85e659fc95
 runner/verify.py	_plain()	4c81c3e834d2
 runner/verify.py	_preview()	778221ecb3c9
 runner/verify.py	_read_ascii()	30f063f5297d
-runner/verify.py	_row_group()	ed165bdacd7c
-runner/verify.py	_row_items()	d59c9d96d8a1
+runner/verify.py	_row_group()	4e7f17fb3693
+runner/verify.py	_row_items()	be34a43b2774
 runner/verify.py	_sha()	cdfd5bc17c95
 runner/verify.py	_table()	65458e1cc5a0
 runner/verify.py	_tol()	6c8471235332
@@ -3036,12 +3113,14 @@ runner/verify.py	beside()	b7867d93da11
 runner/verify.py	better()	24746d1c2df7
 runner/verify.py	bound_class()	50fe15553154
 runner/verify.py	build()	68ed92330b52
-runner/verify.py	build_sized()	054bae439060
+runner/verify.py	build_sized()	d522b46615f9
 runner/verify.py	by_one_source()	f6725c7b2e53
+runner/verify.py	by_summary()	be54ab3a417e
 runner/verify.py	by_words()	a35dca778211
 runner/verify.py	cannot_fail()	056d8102a581
 runner/verify.py	cell_counts()	7ec5f9db24e7
-runner/verify.py	cell_states()	99152b26b7b5
+runner/verify.py	cell_states()	a6bab01cf7a5
+runner/verify.py	changes_of()	5a201c261739
 runner/verify.py	class Built	f865256c77f3
 runner/verify.py	class Declaration	fd888affea45
 runner/verify.py	class SessionExecutor	b91c7665fe3d
@@ -3052,12 +3131,14 @@ runner/verify.py	derived_tolerance()	14f05d0f5b3a
 runner/verify.py	documented_fit()	b917a6ad431d
 runner/verify.py	established()	7af78753d4ec
 runner/verify.py	estimate_parts()	b3a7b2b86019
-runner/verify.py	estimate_says()	355514c27af3
+runner/verify.py	estimate_says()	980f656eb781
 runner/verify.py	exact_digest()	62f91c8a4fc6
 runner/verify.py	exact_side()	d2e81d6c26c0
 runner/verify.py	exit_code()	0bc4223a82fe
 runner/verify.py	fault_value()	2e11fb3cc012
 runner/verify.py	first_look()	2694aaba2b2c
+runner/verify.py	fresh_asked()	8937efe9e84c
+runner/verify.py	fresh_text()	50e0384bc054
 runner/verify.py	graph_of()	3a50a13194e6
 runner/verify.py	held_forms()	d2ed65d5cdf5
 runner/verify.py	held_text()	1a647b424b01
@@ -3079,16 +3160,17 @@ runner/verify.py	load_relabel()	cf28abb6bc32
 runner/verify.py	load_sampling()	aabf57d4f5f5
 runner/verify.py	load_spread()	07e2245666f0
 runner/verify.py	load_totals()	b18a03eb2a88
-runner/verify.py	main()	c0a3bd333f51
+runner/verify.py	main()	8c2ad010bed3
 runner/verify.py	make_plan()	5cfcb94dfa5f
 runner/verify.py	mapped_share()	88dac054659d
 runner/verify.py	memory_limit_mb()	1ddaed779776
 runner/verify.py	named_output()	aa85e8703983
 runner/verify.py	needs_pin()	ed82271a26f2
 runner/verify.py	no_information()	933878da7900
-runner/verify.py	not_a_pass()	728ba83e32fa
-runner/verify.py	not_established()	8f9b5f8fefad
-runner/verify.py	object_checks()	af27725a7f6d
+runner/verify.py	not_a_pass()	ff4a574bcb04
+runner/verify.py	not_established()	c57751272f8f
+runner/verify.py	object_checks()	027b4ab24994
+runner/verify.py	object_on()	a6e2aeb16c84
 runner/verify.py	open_sized()	b7334e6278e7
 runner/verify.py	ordered_outcome()	015b6b3cfabd
 runner/verify.py	other_total()	b629c0c28939
@@ -3107,20 +3189,22 @@ runner/verify.py	raw_outcome()	d4350d6dc066
 runner/verify.py	read_fixture()	e1d8da93332d
 runner/verify.py	records_agree()	073dcb825a6a
 runner/verify.py	reference_noise()	9ab51d7b56dd
+runner/verify.py	refused_change()	c47c474e4561
 runner/verify.py	relabel_kind()	955ba3703ca2
 runner/verify.py	relation()	896faab65d93
 runner/verify.py	renamed_edge_groups()	b0fd625f024d
 runner/verify.py	resolve_sized_jobs()	49cde7e3f372
 runner/verify.py	row_group()	c4d230be4759
 runner/verify.py	row_raw()	43a07a5c0de1
-runner/verify.py	run_canaries()	dd9bb3de52a7
+runner/verify.py	run_canaries()	3ee7012c42c6
+runner/verify.py	run_fresh()	263177c850d4
 runner/verify.py	run_memory_limit_mb()	34259d0012a7
-runner/verify.py	run_relabel()	6ad8c8751a60
-runner/verify.py	run_verify()	8fc94e74383d
+runner/verify.py	run_relabel()	65388d831655
+runner/verify.py	run_verify()	8145018a03b4
 runner/verify.py	same_as_pin()	2c5b3d24d7e7
 runner/verify.py	sampling_of()	012ffd9ade79
 runner/verify.py	settle()	248be6dffb59
-runner/verify.py	settle_rows()	577f4b8c83d0
+runner/verify.py	settle_rows()	79d41e785d3f
 runner/verify.py	shape_problems()	0181642918f5
 runner/verify.py	shape_text()	e7492bbdd4a6
 runner/verify.py	share_text()	eaafdd1316df
@@ -3135,15 +3219,16 @@ runner/verify.py	stale_pins()	d6704c060770
 runner/verify.py	subspace_outcome()	aebc9f6f5496
 runner/verify.py	summarize()	06910a816aaf
 runner/verify.py	survivor_counts()	525ac2c236c0
-runner/verify.py	survivors()	5ed05c663f1d
+runner/verify.py	survivors()	6be6755ed932
 runner/verify.py	tools_spec()	a382ab58fa73
 runner/verify.py	tree_plan_problems()	5d5657a0642f
 runner/verify.py	unavailable_record()	1342d3fbf7a4
 runner/verify.py	undefined_why()	15293447f026
+runner/verify.py	valid_changed()	a49db152be4d
 runner/verify.py	value_class()	e5d67418e85e
 runner/verify.py	value_digest()	dec304f6665d
 runner/verify.py	verdict_groups()	b9eb1e19f067
-runner/verify.py	verdict_line()	e68fe47a3a3f
+runner/verify.py	verdict_line()	3e2fbafe6bfc
 runner/verify.py	waiver_counts()	80bbadfc2f8c
 runner/verify.py	wall_for()	3255efcf1a78
 runner/verify.py	weights_of()	4c45c6257a4b
@@ -4002,20 +4087,22 @@ scripts/sized_agreement.py	Asset.graph()	f3697278a8f9
 scripts/sized_agreement.py	Asset.weights()	1e4fa25fdf4f
 scripts/sized_agreement.py	DIRECTIONS	a29059fc00f2
 scripts/sized_agreement.py	EXPLAINED	85662a1f95c0
+scripts/sized_agreement.py	IN_SUMMARY	e3411d28c06b
 scripts/sized_agreement.py	NOT_ASKED	9fb788e87635
 scripts/sized_agreement.py	NO_READING	79a2dae7236c
 scripts/sized_agreement.py	OUT	a7c208dec90c
 scripts/sized_agreement.py	OUTCOMES	be34f4681c76
 scripts/sized_agreement.py	ROOT	105d73ed2ade
 scripts/sized_agreement.py	SAMPLED	cb93ee3aaa03
-scripts/sized_agreement.py	as_the_forms_say()	db36ddb497ab
-scripts/sized_agreement.py	build()	d4a77765d003
+scripts/sized_agreement.py	UNHELD	5fc18022bb37
+scripts/sized_agreement.py	as_the_forms_say()	b73e5b158ea4
+scripts/sized_agreement.py	build()	3ff0a148648f
 scripts/sized_agreement.py	class Asset	f865256c77f3
 scripts/sized_agreement.py	compare()	e2fc721e1105
 scripts/sized_agreement.py	explains()	8213eafb9b5e
 scripts/sized_agreement.py	in_their_words()	531820d5553f
-scripts/sized_agreement.py	judge()	6f6d3117cda7
-scripts/sized_agreement.py	judge_pair()	f87e954c6067
+scripts/sized_agreement.py	judge()	b7ddff0a1b91
+scripts/sized_agreement.py	judge_pair()	7d14c63b7dd6
 scripts/sized_agreement.py	left_open()	bcc72cd5d8d2
 scripts/sized_agreement.py	load_explained()	978fce612848
 scripts/sized_agreement.py	main()	ad2f972f9977
@@ -4023,6 +4110,7 @@ scripts/sized_agreement.py	numbers()	8ff2d3d464bc
 scripts/sized_agreement.py	on_the_small()	be024692d92b
 scripts/sized_agreement.py	open_asset()	8bfa97cea5a4
 scripts/sized_agreement.py	plants()	f454a9a68e51
+scripts/sized_agreement.py	stands()	f0f63e25af65
 scripts/sized_agreement.py	summary_keys()	93d5f22cb9e3
 scripts/sized_agreement.py	summary_within()	6ebb44bf4e7e
 scripts/sized_agreement.py	the lines outside every function	5cd4069d3273
