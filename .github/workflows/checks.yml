@@ -142,6 +142,9 @@ jobs:
       - name: The step before a comparison and what it is compared with, as the pages print them, are the manifest's
         if: ${{ !cancelled() }}
         run: python scripts/entries.py check
+      - name: The table from the names of measures to manifest keys is what the manifest and the references give
+        if: ${{ !cancelled() }}
+        run: python scripts/keys.py check
       - name: Whether the value of a measure is established follows from the last count and the links of today
         if: ${{ !cancelled() }}
         run: python scripts/standings.py check

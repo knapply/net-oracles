@@ -109,8 +109,11 @@ betweenness = {fn = "betweenness"}
 ```
 
 `measure` returns a number, a list with one value per node, or a list of lists; `None` is "no value". The measures
-you can name are the keys of `harness/manifest/*.yaml`; each says which function and options it means (`params`) and
-how answers are compared (`compare`, values if absent). Start with a few. If your library is imported from the
+you can name are the keys of `harness/manifest/*.yaml`. [Names and manifest keys](../keys.md) leads to them from the names
+people use, with the parameters, what to return (shown on one small network) and whether the value is established; in the
+checkout, `grep -i "k-core" data/keys.csv` finds `coreness_all`. In the manifest (format: `harness/README.md`) each entry
+says which function and options it means (`params`) and how answers are compared (`compare`, values if absent). Start with
+a few. If your library is imported from the
 adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the
 adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weighted` and, on a network of two modes,
 `type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. After the run your

@@ -61,6 +61,7 @@ checks.yml	checks	push,workflow_dispatch	python scripts/excuses.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/file_facts.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/golden_audit.py nonnumbers
 checks.yml	checks	push,workflow_dispatch	python scripts/golden_audit.py ranges
+checks.yml	checks	push,workflow_dispatch	python scripts/keys.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/pins.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/prose_numbers.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/provenance.py check
