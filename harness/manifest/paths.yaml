@@ -465,11 +465,9 @@ paths_bellman_ford_shift:
   oracles:
     definition:
       call: "rounds of relaxing every arc in exact arithmetic; a change in round n is a negative cycle"
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
-        undirected network is a negative cycle (walk along it and back), so shortest paths
-        with the weights as lengths are not defined: relaxation never settles on a minimum.
+      note: >-
+        senate_month: 836 of its 2,791 edges have negative weight, each a negative cycle walked to and
+        fro, so the answer there is the one the entry has for a negative cycle: no value, written NA.
     networkx:
       call: "nx.single_source_bellman_ford_path_length(G, 0, weight = 'len'); NetworkXUnbounded is a negative cycle"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -488,12 +486,6 @@ paths_bellman_ford_shift:
         gt.bellman_ford_search(g, 0, w); not bellman_ford_search's own flag, which in graph-tool 4.1
         reported an undirected graph with a negative edge as minimized (finding F125)
         (graphtool_more_oracle.py)
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
-        network is a negative cycle (walk along it and back), so shortest paths with the weights as
-        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
-        oracle.
 
 paths_goldberg_radzik_shift:
   non_numbers: [inf, NA]
@@ -503,11 +495,9 @@ paths_goldberg_radzik_shift:
   oracles:
     definition:
       call: "rounds of relaxing every arc in exact arithmetic; a change in round n is a negative cycle"
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
-        undirected network is a negative cycle (walk along it and back), so shortest paths
-        with the weights as lengths are not defined: relaxation never settles on a minimum.
+      note: >-
+        senate_month: 836 of its 2,791 edges have negative weight, each a negative cycle walked to and
+        fro, so the answer there is the one the entry has for a negative cycle: no value, written NA.
     networkx:
       call: "nx.goldberg_radzik(G, 0, weight = 'len')[1]; NetworkXUnbounded is a negative cycle"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -529,12 +519,6 @@ paths_goldberg_radzik_shift:
     graphtool:
       call: >-
         as paths_bellman_ford_shift (graphtool_more_oracle.py)
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
-        undirected network is a negative cycle (walk along it and back), so shortest paths with
-        the weights as lengths are not defined (gt.find_negative_cycle finds one); declared as for
-        the definition oracle.
 
 paths_negative_cycle_shift:
   params: {fn: paths_negative_cycle, lengths: shift}
@@ -612,11 +596,9 @@ paths_johnson_shift:
   oracles:
     definition:
       call: "exact distances from every source, or a negative cycle anywhere"
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
-        undirected network is a negative cycle (walk along it and back), so shortest paths
-        with the weights as lengths are not defined: relaxation never settles on a minimum.
+      note: >-
+        senate_month: 836 of its 2,791 edges have negative weight, each a negative cycle walked to and
+        fro, so the answer there is the one the entry has for a negative cycle: no value, written NA.
     networkx:
       call: "nx.johnson(G, weight = 'len'); NetworkXUnbounded is a negative cycle"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -633,12 +615,6 @@ paths_johnson_shift:
       call: >-
         NA when gt.find_negative_cycle(g, w) finds one, else gt.shortest_distance(g, weights = w)
         (Johnson's algorithm); the largest double as inf (graphtool_more_oracle.py)
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
-        network is a negative cycle (walk along it and back), so shortest paths with the weights as
-        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
-        oracle.
 
 paths_floyd_warshall_shift:
   non_numbers: [inf, NA]
@@ -648,11 +624,9 @@ paths_floyd_warshall_shift:
   oracles:
     definition:
       call: "exact distances from every source, or a negative cycle anywhere"
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
-        undirected network is a negative cycle (walk along it and back), so shortest paths
-        with the weights as lengths are not defined: relaxation never settles on a minimum.
+      note: >-
+        senate_month: 836 of its 2,791 edges have negative weight, each a negative cycle walked to and
+        fro, so the answer there is the one the entry has for a negative cycle: no value, written NA.
     networkx:
       call: "nx.floyd_warshall(G, weight = 'len'); NetworkXUnbounded is a negative cycle"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -669,12 +643,6 @@ paths_floyd_warshall_shift:
       call: >-
         NA when gt.find_negative_cycle(g, w) finds one, else gt.shortest_distance(g, weights = w,
         dense = True) (graphtool_more_oracle.py)
-      undefined_on: [real_small_senate_month]
-      undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
-        network is a negative cycle (walk along it and back), so shortest paths with the weights as
-        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
-        oracle.
 
 paths_floyd_warshall_potential:
   non_numbers: [inf]
