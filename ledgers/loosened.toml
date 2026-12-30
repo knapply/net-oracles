@@ -6310,6 +6310,7 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
+why = "The bound had no cap: on some networks it was three tenths of the largest value, which would excuse nearly any answer. Where it is more than a twentieth of the largest value nothing is excused now."
 items = [
   "fuzz/causes.py: second_order_digits_loops_lost(): does fdf418c87e81 -> 0896962bb1a1",
 ]
