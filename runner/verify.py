@@ -337,6 +337,11 @@ def load_declared(path):
         reason = "ordered pairs are counted"
         reading = [{scale = 2}]
 
+    An entry without `fixture` and `oracle` speaks of the measure on every network: it takes the rows on which the value is
+    neither the reference nor otherwise explained and one form of its reading holds, tested on each (settle_wide), and
+    leaves every other row as it is. It is kept under ("", measure, ""). A factor may be a count of the network
+    (`scale = "n"`, declared.SIZES).
+
     `reading` is a list of the forms of a manifest `expect` (runner/declared.py): the candidate's
     value on the row must equal the reference or fit it (settle), so the declaration is tested on
     every run. Without `reading` the row is held by its pin alone and is reported as unverified, by
@@ -349,21 +354,49 @@ def load_declared(path):
         for r in tomllib.load(f).get("documented", []):
             d = Declaration(r["reason"])
             d.reading = r.get("reading")
-            out[(r["fixture"], r["measure"], r["oracle"])] = d
+            whole = "fixture" not in r and "oracle" not in r
+            key = ("", r["measure"], "") if whole else (r["fixture"], r["measure"], r["oracle"])
+            if key in out:
+                raise ValueError(f"two entries for {name_of(key)}")
+            out[key] = d
     return out
 
 
-def own_reading_problems(declared, manifest):
+def name_of(key):
+    """How an entry of a per-cell file is named in a report: the row's id, or the measure alone."""
+    return "/".join(key) if key[0] or key[2] else f"{key[1]} (the whole measure)"
+
+
+def declared_on(declared, key, g):
+    """The declaration `key` with its reading as it is on the network `g` (declared.on_network), or None."""
+    d = declared.get(key)
+    if d is None or d.reading is None:
+        return d
+    out = Declaration(d)
+    out.reading = declmod.on_network(d.reading, int(g["n"]), int(g["m"]))
+    return out
+
+
+def own_reading_problems(declared, manifest, catalog=None):
     """Readings of expect/documented.toml that are malformed, or that use a form neither open to a
     candidate (OWN_FORMS) nor documented by the manifest for a tool of the same entry."""
     specs = {key: spec for _a, key, spec in manifest}
     out = []
     for (fx, key, oracle), d in sorted(declared.items()):
-        reading = getattr(d, "reading", None)
+        reading, rid = getattr(d, "reading", None), name_of((fx, key, oracle))
+        if reading is None and not fx and not oracle:
+            out.append(f"{rid}: an entry for every network needs a reading, which says what the value is")
         if reading is None or key not in specs:
             continue
-        spec = specs[key]
-        rid = f"{fx}/{key}/{oracle}"
+        spec, g = specs[key], (catalog or {}).get(fx) or {"n": 7, "m": 11}
+        asked, reading = reading, declmod.on_network(reading, int(g["n"]), int(g["m"]))
+        if isinstance(asked, list) and len(reading) < len(asked):
+            out.append(f"{rid}: reading: a factor of {declmod.text(asked)} is 0 or 1 on this network and says nothing there")
+            continue
+        words_ = [f["scale"] for f in reading if isinstance(f, dict) and isinstance(f.get("scale"), str)] if isinstance(reading, list) else []
+        if words_:
+            out.append(f"{rid}: reading: scale {words_[0]!r} is no number and none of the counts {', '.join(declmod.SIZES)}")
+            continue
         bad = declmod.problems(reading, tuple(spec.get("oracles") or {}), spec.get("compare", "values"))
         if bad:
             out += [f"{rid}: reading: {x}" for x in bad]
@@ -382,7 +415,10 @@ def declared_problems(declared, manifest, catalog):
     specs = {key: spec for _a, key, spec in manifest}
     out = []
     for fx, key, oracle in sorted(declared):
-        if fx not in catalog:
+        if not fx and not oracle:
+            if key not in specs:
+                out.append(f"{name_of((fx, key, oracle))}: names no manifest measure")
+        elif fx not in catalog:
             out.append(f"{fx}/{key}/{oracle}: names no fixture of the corpus")
         elif key not in specs:
             out.append(f"{fx}/{key}/{oracle}: names no manifest measure")
@@ -391,14 +427,17 @@ def declared_problems(declared, manifest, catalog):
     return out
 
 
-def stale_declarations(declared, rows, planned):
+def stale_declarations(declared, rows, planned, whole=False):
     """Entries of expect/documented.toml that no longer waive anything: the row now matches, or
     another declaration (undefined, pending) takes the row first. Rows outside this run's plan
-    (filters) are not judged."""
+    (filters) are not judged, nor is an entry for a whole measure unless the run is `whole`."""
     by = {r["id"]: r for r in rows if not r.get("canary")}
     out = []
     for fx, key, oracle in sorted(declared):
         rid = f"{fx}/{key}/{oracle}"
+        if not fx and not oracle and whole and any(r.get("entry") == key for r in by.values()) and not any(
+                r.get("entry") == key and r.get("wide") for r in by.values()):
+            out.append(f"{name_of((fx, key, oracle))}: declared in expect/documented.toml, and its reading holds on no row of this run")
         if rid not in planned:
             continue
         r = by.get(rid)
@@ -524,8 +563,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
     n_unavail = 0
     declared = load_declared(cand.expect_path("documented.toml"))
     # a reading nobody can test declares nothing: the row is judged as if it were not there, and the run fails with the reason
-    unreadable = own_reading_problems(declared, manifest)
-    declared = {k: d for k, d in declared.items() if not any(x.startswith("/".join(k) + ": ") for x in unreadable)}
+    unreadable = own_reading_problems(declared, manifest, b.catalog)
+    declared = {k: d for k, d in declared.items() if not any(x.startswith(name_of(k) + ": ") for x in unreadable)}
     b.declared = declared
     b.manifest = manifest
     b.own_documented = cand.expect_path("documented.toml")
@@ -676,6 +715,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                     "tol": {"abs": abs_, "rel": rel}, "documented": documented, "undefined": decl == "undefined",
                     "limits": {"wall_s": wall_for("small")}})
                 other = os_.get("other_side", spec.get("other_side")) if special in ("ge", "le") else None
+                named_here = functools.partial(named_at, refs_dir, key, gid, manifest_entries, golden_cache, mode)
                 b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
                                "decl_reason": reason if decl == "undefined" else "",
                                # why the side gives nothing here (undefined_why): the measure has no
@@ -686,9 +726,10 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "spread": load_spread().get((key, oracle, gid)) if special == "le" else None,
                                "most": None if "most" not in spec else named_output(
                                    refs_dir, spec["most"], key, gid, manifest_entries, golden_cache, mode),
-                               **held_forms(spec, os_, key, gid, declared.get((gid, key, oracle)), decl, waiver, special,
-                                            tags, g, lambda name, out=None: named_output(
-                                                refs_dir, name, key, gid, manifest_entries, golden_cache, mode, out)),
+                               **held_forms(spec, os_, key, gid, declared_on(declared, (gid, key, oracle), g), decl, waiver, special,
+                                            tags, g, named_here),
+                               "wide_held": wide_forms(spec, os_, key, gid, declared_on(declared, ("", key, ""), g), decl, waiver,
+                                                       special, tags, g, named_here),
                                "overlay": area == refs.OVERLAY_AREA,
                                "has_golden": raw is not None, "pin_id": rid,
                                "one_source": None if area == refs.OVERLAY_AREA else load_one_source().get((key, gid)),
@@ -719,7 +760,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
         known_keys |= set(sized_specs)
     every = manifest + [("sized", k, v) for k, v in sized_specs.items() if k not in {x for _a, x, _s in manifest}]
     b.declared_problems = declared_problems(declared, every, b.catalog) + [
-        "expect/documented.toml: " + x for x in unreadable + own_reading_problems(declared, every)]
+        "expect/documented.toml: " + x for x in unreadable + own_reading_problems(declared, every, b.catalog)]
     b.counts = {"rows": len(b.spec["rows"]), "refs": len(b.refs), "unavailable_refs": n_unavail,
                 "entries_not_in_manifest": sorted(set(cand.verify_entries) - known_keys),
                 "sized_rows": sum(1 for r in b.spec["rows"] if r.get("sized")),
@@ -821,6 +862,24 @@ def named_output(refs_dir, name, key, gid, specs, cache, mode, tags=None):
     if raw is not None and "lines" in o and "/" not in name:
         raw = refs.lines_of(raw, o["lines"])
     return None if raw is None else refs.mode_values(raw, mode)
+
+
+def named_at(refs_dir, key, gid, specs, cache, mode, name, tags=None):
+    """named_output of one row's cell, for held_forms."""
+    return named_output(refs_dir, name, key, gid, specs, cache, mode, tags)
+
+
+def wide_forms(spec, os_, key, gid, declaration, decl, waiver, special, tags, g, named):
+    """held_forms of a declaration for the whole measure on this row, one per form and the forms the manifest knows first, or
+    None where there is none or the row takes none: one that is waived already by its author, has no value, or is a bound."""
+    if declaration is None or special is not None or os_.get("partial") or decl not in (None, "differs") or waiver == "file":
+        return None
+    out = []
+    for f in sorted(declaration.reading, key=lambda f: not listed_reading(f, spec)):
+        one = Declaration(declaration)
+        one.reading = [f]
+        out.append(held_forms(spec, os_, key, gid, one, "differs", "file", None, tags, g, named))
+    return out
 
 
 def listed_reading(form, spec):
@@ -1069,6 +1128,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                     "tol": {"abs": abs_, "rel": rel}, "documented": documented, "undefined": False,
                     "limits": {"wall_s": wall_for(g["tier"])}})
                 other = os_.get("other_side", spec.get("other_side")) if special else None
+                named_here = lambda name, _tags=None, key=key, gid=gid, mode=mode: sized_output(sdir, name, key, gid, packs, mode)
                 b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
                                # a large network is beyond every exact side of these entries
@@ -1080,8 +1140,10 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                                "overlay": False, "sized": True, "tier": g["tier"], "sized_source": label,
                                "summary": summary, "exact": sizedmod.is_exact(mode, otol),
                                "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
-                               **held_forms(spec, os_, key, gid, declared.get((gid, key, oracle)), decl, waiver, special,
-                                            tags, g, lambda name, out=None: sized_output(sdir, name, key, gid, packs, mode)),
+                               **held_forms(spec, os_, key, gid, declared_on(declared, (gid, key, oracle), g), decl, waiver, special,
+                                            tags, g, named_here),
+                               "wide_held": wide_forms(spec, os_, key, gid, declared_on(declared, ("", key, ""), g), decl, waiver,
+                                                       special, tags, g, named_here),
                                "has_golden": rec is not None, "pin_id": rid,
                                "one_source": one_source,
                                "constant": key in b.constant, "object": spec.get("object"),
@@ -2307,6 +2369,17 @@ def bound_class(meta, ref=None):
 
 
 def own_fit(meta, ours, ref, tol):
+    """own_fit_to the row's reference, or where that is a tool's value under its documented difference, to the established
+    value of the cell (meta["known_values"], settle_rows): a reading says what the candidate's value is of the measure's."""
+    got = own_fit_to(meta, ours, ref, tol)
+    for oracle, vec, its_tol in meta.get("known_values") or () if not got[0] and meta["special"] is None and meta.get("summary") is None else ():
+        fits, why, cls = own_fit_to(meta, ours, vec, its_tol)
+        if fits:
+            return fits, f"against the established value ({oracle}), from which this source departs" + (f"; {why}" if why else ""), cls
+    return got
+
+
+def own_fit_to(meta, ours, ref, tol):
     """(fits, why, class) of a row the candidate waives, by its own reading. Only a form that holds the
     value (declared.holding) tests it: a constant or a direction does not, and the row is then its
     author's word. OWN_UNLISTED: the value fits, and only by a form the manifest does not know for the
@@ -2798,12 +2871,24 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             if declmod.reads_network(m.get("own_reading") or m.get("expect")) or not m.get("own_reading") and not m.get("expect") \
                     and m["waiver"] != "file" and (m["entry"], m["oracle"]) in words.OWN:
                 m["graph"] = graph_of(b, m["fixture"])
+        if m.get("waiver") == "file" or m.get("wide_held"):
+            m["known_values"] = () if m.get("value_side") or m.get("object") else known_values(
+                sides.get((m["fixture"], m["entry"]), ()), records, blobs)
         key = (m["fixture"], m["entry"], m["oracle"])
         pin = (overlay or {}).get(m["pin_id"], pins.get(m["pin_id"]))
         try:
+            looks = getattr(b, "first_look", False) and not r.id.startswith("canary-")
             out, detail, cls = settle(m, ours, ref, tol, pin, reasons.get(key))
-            if out == UNPINNED and getattr(b, "first_look", False) and not r.id.startswith("canary-"):
+            if out == UNPINNED and looks:
                 out, detail, cls = first_look(m, ours, ref, tol, reasons.get(key))
+            if m.get("wide_held") and out in (Outcome.mismatch_value, Outcome.mismatch_shape) and not (
+                    by_one_source(m) or m.get("object") or m.get("estimate") or r.id.startswith("canary-")):
+                if settle_wide(m, ours, ref, tol):
+                    out, detail, cls = settle(m, ours, ref, tol, pin, reasons.get(key))
+                    if out == UNPINNED and looks:
+                        out, detail, cls = first_look(m, ours, ref, tol, reasons.get(key))
+                else:
+                    detail += "; the reading its author declared for the measure does not hold here either"
         except declmod.CheckFailed as e:                     # of a declared property: the runner's error
             r.outcome, r.detail, r.info["class"] = Outcome.check_failed, str(e), CHECK_FAILED
             continue
@@ -2837,6 +2922,27 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
     for sides in hits_sides.values():
         if set(sides) == {"hubs", "authorities"}:
             hits_pair(sides["hubs"], sides["authorities"])
+
+
+def known_values(sides, records, blobs):
+    """[(oracle, flat vector, tolerance)] of the sides of a cell that document no difference: the definition's alone where it is there."""
+    out = []
+    for m, j in sorted(sides, key=lambda x: x[0]["oracle"] != "definition"):
+        ref = j.ref["value"] if "value" in j.ref else judgemod._values(records[j.ref["cell"]], blobs)
+        if ref is not None and m.get("summary") is None and not (out and out[0][0] == "definition"):
+            out.append((m["oracle"], ref, _tol(j.tol)))
+    return out
+
+
+def settle_wide(m, ours, ref, tol):
+    """Whether a form that the candidate declares for the whole measure holds this value, which is not the reference. The row is
+    from then on one the candidate waives, as if expect/documented.toml named it: tested, pinned and counted the same."""
+    for held in m["wide_held"]:
+        now = dict(m, **held, decl="differs", waiver="file")
+        if own_fit(now, ours, ref, tol)[0]:
+            m.update(held, decl="differs", waiver="file", wide=True)
+            return True
+    return False
 
 
 def by_summary(r, m, ours, tol, b):
@@ -3035,7 +3141,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         ex._write_records(list(records.values()))
         problems = holes + list(b.declared_problems) + relabel_problems
         problems += ["entries.toml: " + k + " is not in the manifest" for k in b.counts["entries_not_in_manifest"]]
-        problems += stale_declarations(b.declared, items, planned)
+        problems += stale_declarations(b.declared, items, planned, fixtures is None and entries is None)
         problems += [f"expect/{declinedmod.FILE}: {x}" for x in declined_bad]
         problems += ["expect/reasons.toml: " + x for x in declared_problems(reasons, b.manifest, b.catalog)]
         for fx, key, oracle in sorted(reasons):
@@ -3130,7 +3236,8 @@ def waiver_counts(verdict, b, reasons):
         if not r.canary and cls in NOT_VALUE_CHECKED:
             c[cls] = c.get(cls, 0) + 1
     if b.declared:
-        c["file_waivers"] = len(b.declared)
+        # an entry for a whole measure counts as many rows as it takes
+        c["file_waivers"] = sum(bool(fx or o) for fx, _e, o in b.declared) + sum(bool(m.get("wide")) for m in b.meta.values())
     if reasons:
         c["reasons"] = len(reasons)
     return c
@@ -3576,6 +3683,8 @@ def _row_items(verdict, plan, records, blobs, b):
               "outcome": str(r.outcome), "klass": r.klass, "class": r.info.get("class", str(r.outcome)),
               "detail": r.detail[:300], "canary": r.canary, "expect": r.expect,
               "decl": m.get("decl"), "special": m.get("special"), "area": m.get("area"), "waiver": m.get("waiver")}
+        if m.get("wide"):
+            it["wide"] = True
         if m.get("declined"):
             it["declined"] = m["declined"]
         if "reach" in r.info:

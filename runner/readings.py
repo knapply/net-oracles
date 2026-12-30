@@ -5,7 +5,9 @@ two very different things happened: the library is wrong, or it follows a conven
 (ordered pairs counted, a PageRank that sums to n, parallel edges taken as one). `explain` tries the
 second on every failing row: the value is held, at the row's own tolerance, to
 
-    k times the reference      k = 2, 1/2, n, 1/n, n - 1, 1/(n - 1)
+    k times the reference      k = 2, 1/2, or a count of the network, or one over it: n, n - 1, m, 2m, n(n - 1) and the like
+                               (declared.SIZES). Where the row's own source departs from the established value, as the
+                               manifest documents, the value is held to the established one too
     another source's value     every other oracle of the entry, the outputs its blocks name in a
                                `same_as`, and the established value of the entries of the same function
                                (params.fn) under other options; also twice and half of each
@@ -29,9 +31,9 @@ import os
 from runner import declared as declmod, judge as judgemod, references as refs
 
 VALUE_OUTCOMES = ("mismatch.value", "mismatch.permuted", "mismatch.shape")
-FACTORS = (("2", lambda n: 2.0), ("1/2", lambda n: 0.5), ("n", lambda n: float(n)), ("1/n", lambda n: 1.0 / n),
-           ("n - 1", lambda n: n - 1.0), ("1/(n - 1)", lambda n: 1.0 / (n - 1)))
+FACTORS = (("2", lambda n, m: 2.0), ("1/2", lambda n, m: 0.5), *declmod.SIZES.items())
 SCREEN_MEASURES = 40
+TIMES = " times the reference"
 REORDERED = "the reference's values in another order"
 EARLY = "the reference to the tolerance of "
 NOTHING = "gives no value, as "
@@ -81,24 +83,31 @@ def output(refs_dir, name, key, fixture, specs, cache):
     return refs.mode_values(raw, (specs.get(key) or {}).get("compare", "values"))
 
 
-def fits(ours, ref, tol, mode, n, named):
-    """[(label, reading)] of what `ours` is, `reading` in the form of expect/documented.toml (None
-    where it is not a convention). `named`: {name: flat vector or None}."""
+def times(ours, ref, tol, mode, n, m):
+    """[(label, reading)] of the factors that take the reference to `ours`, a count of the network under its name."""
     out = []
+    if mode == "values" and n > 1 and _informative(ours):
+        for label, count in FACTORS:
+            k = count(n, m)
+            if k not in (0.0, 1.0) and _same(ours, [k * x for x in ref], tol):
+                out.append((f"{label}{TIMES}", [{"scale": label if label in declmod.SIZES else k}]))
+    return out
+
+
+def fits(ours, ref, tol, mode, n, named, m=0, values=()):
+    """[(label, reading)] of what `ours` is, `reading` in the form of expect/documented.toml (None
+    where it is not a convention). `named`: {name: flat vector or None}; `values`: the names among them that hold the
+    established value here, twice which is told as twice the reference and under no tool's name."""
+    out = times(ours, ref, tol, mode, n, m)
     plain = mode == "values" and _informative(ours)
-    if plain and n > 1:
-        for label, k in FACTORS:
-            k = k(n)
-            if k != 1.0 and _same(ours, [k * x for x in ref], tol):
-                out.append((f"{label} times the reference", [{"scale": k}]))
     for name, vals in named.items():
         if vals is None:
             continue
         if _same(ours, vals, tol) and ("/" not in name or _informative(ours)):
             out.append((name, [{"same_as": name}]))
-        elif plain:
+        elif plain and name not in values:
             for label, k in FACTORS[:2]:
-                k = k(n)
+                k = k(n, m)
                 if _same(ours, [k * x for x in vals], tol):
                     out.append((f"{label} times {name}", [{"same_as": f"{k:g} * {name}"}]))
     if mode == "values" and len(ours) > 1 and not _same(ours, ref, tol):
@@ -175,11 +184,25 @@ def explain(items, b, refs_dir):
             continue            # an estimate that failed the noise of its own draws lies within the entry's wider tolerance of anything near
         if (key, fx) not in named:
             named[key, fx] = {x: output(refs_dir, x, key, fx, specs, cache) for x in names_for(key, specs, by_fn)}
+        g, mode = b.catalog[fx], b.meta[it["id"]].get("mode", "values")
+        size = g["n"], g.get("m", 0)
+        whose = [o for o in specs[key].get("oracles") or {} if holds_the_value(b.meta.get(f"{fx}/{key}/{o}"))]
+        got = fits(it["ours_full"], it["ref_full"], tols[it["id"]], mode, size[0], named[key, fx], size[1], whose)
+        if it["oracle"] not in whose:
+            # the source departs from the established value here, so what a convention makes of the value is seen against that
+            for o in sorted(whose, key=lambda o: o != "definition")[:1]:
+                if named[key, fx].get(o) is not None:
+                    got += [x for x in times(it["ours_full"], named[key, fx][o], tols[f"{fx}/{key}/{o}"], mode, *size) if x not in got]
         # no reading by a source against which the same answer is wrong: a row's own bound (of declared draws) can be narrower
-        out[it["id"]] = ([(label, r) for label, r in fits(it["ours_full"], it["ref_full"], tols[it["id"]], b.meta[it["id"]].get("mode", "values"),
-                                                          b.catalog[fx]["n"], named[key, fx]) if f"{fx}/{key}/{label}" not in wrong]
-                         or as_a_tool(it, specs[key], b.meta, tols))
+        out[it["id"]] = [(label, r) for label, r in got if f"{fx}/{key}/{label}" not in wrong] or as_a_tool(it, specs[key], b.meta, tols)
     return out, specs
+
+
+def holds_the_value(meta):
+    """Whether a source holds the established value on a row, by its meta: it documents no difference, no bound and no part."""
+    if not meta:
+        return False
+    return meta["value_side"] if "value_side" in meta else meta.get("decl") is None and meta.get("special") is None
 
 
 def as_a_tool(it, spec, metas, tols):
@@ -257,6 +280,17 @@ def declarable(it, label, found, spec):
     return label, dict(fit)[label], False
 
 
+# What follows for a pass, said where a reading is found and before anybody declares it (verify.not_a_pass).
+KNOWN = "declare it or change it: declared, such rows may be at most a tenth of those held to a value in a run that passes"
+
+
+def not_known(label):
+    """The same of a reading that no source of the measure documents, with the short way out."""
+    k = label[:-len(TIMES)] if label.endswith(TIMES) else label.split(" times ")[0] if " times " in label else None
+    way = f"multiply your value by {declmod.INVERSE[k]}" if k in declmod.INVERSE else "return what the measure asks for"
+    return f"no source of the measure documents that, so no run with it declared passes; the short way is to convert it in the adapter: {way}"
+
+
 NAMED = 8              # measures that the first line names before it counts the rest
 
 
@@ -302,15 +336,15 @@ WHY_LOOSE = {"only_on": "the source is compared on other networks", "undefined":
 
 
 def screen(items, b, refs_dir):
-    """(lines, declarations) of a run by measure. `declarations`: the rows an author could declare, as
-    dicts of expect/documented.toml."""
+    """(lines, declarations) of a run by measure. `declarations`: per measure with a reading that fits some of its failing rows
+    {"measure", "failing": its failing rows, "forms": {label: {"reading", "known": the manifest knows it, "rows": how many it fits}}}."""
     main = [it for it in items if not it["canary"] and it.get("entry")]
     meta = b.meta if b is not None else {}
     found, specs = explain(items, b, refs_dir)
     by = {}
     for it in main:
         by.setdefault(it["entry"], []).append(it)
-    wrong, stopped, broken, unpinned, lines, declare = {}, {}, [], 0, [], []
+    wrong, stopped, broken, unpinned, lines, declare = {}, {}, [], 0, [], {}
     for key, its in by.items():
         for it in its:
             if it["class"] == "unpinned":       # not judged; under the gate a failure
@@ -367,20 +401,21 @@ def screen(items, b, refs_dir):
                 said.append(f"{text} within the tolerance that {label.removeprefix(EARLY)} is given and not the measure's: stopped "
                             f"early or rounded, as it is" + (f" ({note})" if note else "") + "; go on to the measure's own")
                 continue
-            said.append(f"{text} equal {label}" + (f" ({note})" if note else "")
-                        + ("" if left else "; declare it or change it"))
-            if left:
-                continue                    # part of the rows only: nothing an author should declare yet
             offered = []
             for it in fit:
                 shown, reading, known = declarable(it, label, found, specs[key])
                 offered.append(known and shown)
-                declare.append({"fixture": it["fixture"], "measure": key, "oracle": it["oracle"], "reading": reading,
-                                "label": shown, "known": known})
+                take = declare.setdefault(key, {"measure": key, "failing": len(its), "forms": {}})["forms"].setdefault(
+                    shown, {"reading": reading, "known": known, "rows": 0})
+                take["rows"] += 1
+            said.append(f"{text} equal {label}" + (f" ({note})" if note else "")
+                        + (f"; {KNOWN}" if all(offered) else "" if any(offered) else f"; {not_known(label)}"))
             for name in dict.fromkeys(x for x in offered if x and x != label):
                 note = why(name, key, specs, [it for it, x in zip(fit, offered) if x == name], meta)
                 said.append(f"{offered.count(name)} of them equal {name} too, a reading the manifest knows for this measure"
                             + (f" ({note})" if note else ""))
+            if any(offered) and not all(offered):
+                said.append(f"Of the other {offered.count(False)}: {not_known(label)}")
         if left:
             said.append((f"{len(left)} fit no reading tried, so no convention explains this measure: a fault, or a "
                          "fault on top of one" if chosen else "No reading tried fits") + "; the smallest is "
@@ -427,7 +462,7 @@ def screen(items, b, refs_dir):
         lines.append(f"NOT JUDGED: {_count(unpinned, 'row')} with no value to be held to (the measure has none there, or the "
                      "source differs in a documented way) and no pin: neither right nor wrong. --pin records the "
                      "candidate's own value, which later runs hold it to; the gate asks for it")
-    return lines, declare
+    return lines, list(declare.values())
 
 
 def _toml(v):
@@ -435,19 +470,24 @@ def _toml(v):
 
 
 def write_declarations(path, declare):
-    """The readings found, as entries of expect/documented.toml for the author to choose from. The
+    """The readings found, an entry of expect/documented.toml per measure for the author to choose from. The
     reason is the author's to write: a reading says what the value equals, not that it is meant."""
     with open(path, "w") as f:
-        f.write("# Readings that fit the failing rows of this run. Nothing here is declared: copy an entry to\n"
-                "# expect/documented.toml only where your library means this convention, and say why. The runner\n"
-                "# then holds the value to the reading on every run. A row whose reading the manifest knows for the measure\n"
-                "# is then counted as own_tested, and a run passes with at most a tenth of its rows so; any other is\n"
-                "# own_unlisted, rests on your word alone, and no run with such a row passes. Past that, change the library.\n")
+        f.write("# Readings that fit failing rows of this run. Nothing here is declared: copy an entry to expect/documented.toml only\n"
+                "# where your library means this convention, and say why. An entry without `fixture` and `oracle` holds for the measure on\n"
+                "# every network: each row that is not the reference has to equal one form of its `reading`, on every run.\n"
+                "# What follows for a pass: a row that equals a form which the manifest knows for the measure counts as own_tested, and a\n"
+                "# run passes with at most a tenth of the rows held to a value so. A row that only another form fits counts as\n"
+                "# own_unlisted, and no run with such a row passes, whatever is written here: the short way is to convert in the adapter.\n")
         for d in declare:
-            (k, v), = d["reading"][0].items()
-            f.write(f'\n[[documented]]                     # {d["label"]}{"" if d.get("known") else ": the manifest does not know it"}\nfixture = {_toml(d["fixture"])}\n'
-                    f'measure = {_toml(d["measure"])}\noracle = {_toml(d["oracle"])}\nreason = ""\n'
-                    f"reading = [{{{k} = {_toml(v)}}}]\n")
+            forms = sorted(d["forms"].items(), key=lambda x: (not x[1]["known"], -x[1]["rows"]))
+            left = d["failing"] - sum(x["rows"] for _l, x in forms)
+            f.write(f'\n[[documented]]                     # {d["failing"]} rows of {d["measure"]} failed'
+                    + (f", and {left} of them fit none of this: they stay wrong" if left else "") + "\n"
+                    + "".join(f'# {x["rows"]:>5} equal {label}' + (", which the manifest knows for this measure" if x["known"] else
+                              ": the manifest does not know it, so no run with it passes") + "\n" for label, x in forms)
+                    + f'measure = {_toml(d["measure"])}\nreason = ""\nreading = ['
+                    + ", ".join(f"{{{k} = {_toml(v)}}}" for _l, x in forms for form in x["reading"] for k, v in form.items()) + "]\n")
 
 
 def report(items, b, refs_dir, out_dir):
@@ -456,7 +496,7 @@ def report(items, b, refs_dir, out_dir):
     path = os.path.join(out_dir, "readings.toml")
     if declare:
         write_declarations(path, declare)
-        lines.append(f"readings found, ready to declare: {path}")
+        lines.append(f"readings that fit failing rows, with what declaring one means for a pass: {path}")
     elif os.path.exists(path):
         os.remove(path)
     return lines

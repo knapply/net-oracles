@@ -145,7 +145,9 @@ were instead (no value there, a bound, one source, an estimate). Then your libra
 
 - `WRONG` names a measure, how many of its rows failed and on how many graphs, and what your value turned out to be.
   "All equal n times the reference" or "All equal bct (its reason)" is a convention you follow and have not
-  declared (step 4 says what declaring it does, and does not do). "No reading tried fits" is a wrong answer; the smallest graph that shows it is named, with the index and
+  declared, and the line says at once what declaring it would do: one that a source of the measure documents may explain at most a tenth of
+  a run that passes, and any other leads to no pass at all, so that converting the value in your adapter is the short way (step 4). A source that itself departs from the
+  established value is no exception to a convention: your value is held to the established one there too. "No reading tried fits" is a wrong answer; the smallest graph that shows it is named, with the index and
   both numbers.
 - `NO ANSWER` groups the rows where your library stopped, refused, or loaded another graph than the one it was given.
 - `DECLINED` counts rows where your library refused, as you said it would (step 4).
@@ -191,7 +193,7 @@ A row is one comparison: a graph, a measure and one source of the right answer. 
 `mylib-out/rows.jsonl`. `--fixtures karate,kite` and `--entries REGEX` narrow a run.
 
 The library printed above has one finding, on every undirected graph: its betweenness counts each pair of nodes
-twice, once from either end. The output puts it as "All equal 2 times gephi" and adds how many of the rows equal `bct`
+twice, once from either end. The output puts it as "All equal 2 times the reference" and adds how many of the rows equal `bct`
 too: that tool counts so by itself, and takes no graph with loops or parallel edges, so the other rows have no such source.
 
 Below the lines by measure stand `outcomes` and `classes`: every row under one word for what holds it.
@@ -223,19 +225,28 @@ A line `not judged by this command` before it names your measures that draw at r
 
 A mismatch stays one until you act. Change the library (halve the sum on undirected graphs), or, if you mean the
 convention, say so. Declaring it takes the rows out of the failures; it does not turn them into agreement, and a convention that
-touches many rows does not lead to a pass (below). The run wrote what fits to `mylib-out/readings.toml`, one entry per
-failing row, a reading that the manifest knows where one fits. Copy the ones you mean to `mylib/expect/documented.toml` and fill in each `reason`:
+touches many rows does not lead to a pass (below). Before you declare anything, read what it leads to:
+
+| your value is | the class of the row | a run with such rows |
+|---|---|---|
+| what a source of the measure documents: the output of one (`same_as = "bct"`), or a form of its `expect` in the manifest | `own_tested` | passes, if they are at most a tenth of the rows held to a value |
+| any other factor or output, `n` times the value for one | `own_unlisted` | does not pass (exit code 3), however well the reading fits |
+
+In the second case the short way is one line in the adapter that converts: `return [x / g["n"] for x in values]`. The run wrote what fits to `mylib-out/readings.toml`, one entry per
+measure as soon as any failing row fits, with the number of rows behind each form and of those that fit none. Copy the ones you mean to `mylib/expect/documented.toml` and fill in each `reason`:
 
 ```toml
 [[documented]]
-fixture = "karate"
 measure = "betweenness"
-oracle = "definition"
 reason = "ordered pairs are counted: twice the value on an undirected graph"
-reading = [{same_as = "bct"}]            # another source's value; or a factor, [{scale = 2.0}]
+reading = [{same_as = "bct"}, {scale = 2.0}]    # another source's value, or a factor: one of them has to hold on each row
 ```
 
-The runner then holds your value to the reading: anything else on that row is wrong again. A factor holds for the whole
+Such an entry speaks of the measure on every network and touches only rows on which your value is not the reference. With `fixture = "karate"` and `oracle = "definition"` beside
+`measure` it speaks of that one row. A factor may be a count of the network, as a word: `n` (nodes), `n - 1`, `m` (edges as the file lists them), `2m`, `n(n - 1)`,
+`n(n - 1)/2`, `(n - 1)(n - 2)`, `(n - 1)(n - 2)/2`, or one over any of them, `1/n`, `1/(n - 1)`, `2/((n - 1)(n - 2))`.
+
+The runner then holds your value to the reading: anything else on such a row is wrong again. A factor holds for the whole
 answer (some values equal and others doubled is wrong), and a reading that every answer would fit is refused. Record the values that no
 reference holds, look at them, and run once more:
 
@@ -246,12 +257,12 @@ python3 -m runner verify --candidate mylib --out mylib-out
 
 For the library above the declared run ends with "verify does not pass: no row failed, and ..." and exit code 3. Its rows
 that equal `bct` are `own_tested`, and they are more than the tenth of the rows held to a value that a pass allows; the others, on graphs with
-loops or parallel edges, are `own_unlisted` ("2 times gephi" is a fit, and no tool's documented convention), and no run with such a row passes.
+loops or parallel edges, are `own_unlisted` (twice the reference is a fit, and no tool's documented convention), and no run with such a row passes.
 So the way to a pass here is the change: with `return total if g["directed"] else [x / 2 for x in total]` the last line is "verify passes with ...".
 Declare a convention that touches few rows, or to have it held while you know that the run is no pass.
 
 A row whose source differs in a documented way is first judged once your value has a pin, so the run with `--pin` can name a few rows
-that the one before did not; its `readings.toml` has them, to be copied as before.
+that the one before did not; an entry for the whole measure takes them too where its reading holds.
 
 A fitted value (an exponent, a coefficient) can fail because the search stopped early. If it equals a tool that does so, the
 line names the tool with its stopping rule and offers the reading; declared, the row counts as a documented difference, not as

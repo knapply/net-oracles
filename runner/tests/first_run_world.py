@@ -50,7 +50,7 @@ def degree(g, call):
 
 def pagerank(g, call):
     out = [[] for _ in range(g.n)]
-    for u, v, w in g.edges:
+    for u, v, w in ((u, v, w if call.get("weighted") else 1.0) for u, v, w in g.edges):
         out[u].append((v, w))
         if not g.directed and u != v:
             out[v].append((u, w))

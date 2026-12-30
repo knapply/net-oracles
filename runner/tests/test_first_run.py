@@ -1,6 +1,7 @@
 """What an author sees who follows runner/JUDGE_YOUR_LIBRARY.md for the first time (runner/tests/first_run_world.py): each
 test is a run of a small candidate, right or with one slip, and what the run says of it."""
 import os
+import tomllib
 import unittest
 from unittest import mock
 
@@ -76,7 +77,7 @@ class ExitCodes(unittest.TestCase):
 
     def test_a_reading_that_cannot_be_tested_is_the_files_fault_and_no_check_of_the_runner_breaks(self):
         d = write('[verify]\npagerank = {fn = "pagerank", times = "n"}\n', '[[documented]]\nfixture = "karate"\nmeasure = "pagerank"\n'
-                  'oracle = "definition"\nreason = "x"\nreading = [{scale = "k"}]\n')
+                  'oracle = "definition"\nreason = "x"\nreading = [{scale = "nodes"}]\n')
         code, lines, s, _o = run(d, "--fixtures", "karate")
         self.assertEqual(code, 1)
         self.assertFalse([x for x in lines if "CHECK FAILED" in x])
@@ -92,6 +93,44 @@ class ExitCodes(unittest.TestCase):
             os.environ.pop("PYTHONDONTWRITEBYTECODE", None)
             self.assertEqual(run(d, "--fixtures", "karate")[0], 0)
         self.assertEqual(sorted(os.listdir(d)), before)
+
+
+class Conventions(unittest.TestCase):
+    """A convention is found on every row it explains, told with what follows for a pass, and declared once for the measure."""
+    N_TIMES = '[verify]\npagerank = {fn = "pagerank", times = "n"}\n'
+    ONCE = '[[documented]]\nmeasure = "pagerank"\nreason = "sums to n"\nreading = [{scale = "%s"}]\n'
+    GRAPHS = ("--fixtures", "karate,kite,multi_loops_und")
+
+    def test_one_convention_that_explains_every_row_is_told_as_one(self):
+        code, lines, _s, out = run(write(self.N_TIMES), *self.GRAPHS)
+        wrong = [x for x in lines if x.startswith("WRONG pagerank")]
+        self.assertEqual((code, len(wrong)), (1, 1))
+        self.assertIn("All equal n times the reference", wrong[0])
+        self.assertIn("no run with it declared passes", wrong[0])
+        with open(os.path.join(out, "readings.toml"), "rb") as f:
+            self.assertEqual(tomllib.load(f)["documented"], [{"measure": "pagerank", "reason": "", "reading": [{"scale": "n"}]}])
+
+    def test_it_is_declared_once_for_the_measure_and_tested_on_every_row(self):
+        code, lines, s, _o = run(write(self.N_TIMES, self.ONCE % "n"), *self.GRAPHS)
+        self.assertEqual((code, set(s["classes"])), (3, {"own_unlisted"}), lines[-3:])
+        self.assertIn("fit a reading that the manifest does not know for the measure", lines[-1])
+        # against sknetwork too, which departs from the established value: 1 of it is n times the established
+        code, lines, s, _o = run(write(self.N_TIMES.replace('"n"', '"n*n"'), self.ONCE % "n"), *self.GRAPHS)
+        self.assertEqual((code, s["classes"].get("own_unlisted", 0)), (1, 0))
+        self.assertTrue(any("the reading its author declared for the measure does not hold here either" in x for x in lines))
+
+    def test_a_right_value_stays_agreed_beside_such_a_declaration(self):
+        d = write(self.N_TIMES.replace('times = "n"', "x = 1"), self.ONCE % "n")
+        code, _lines, s, _o = run(d, *self.GRAPHS)
+        self.assertEqual((code, s["problems"]), (0, []))                    # a narrowed run does not call it stale
+        self.assertNotIn("own_unlisted", s["classes"])
+        self.assertEqual(len(verify.stale_declarations({("", "e", ""): verify.Declaration("x")}, [{"id": "g/e/o", "entry": "e"}], {"g/e/o"}, True)), 1)
+
+    def test_an_entry_for_the_measure_needs_a_reading_and_a_count_that_is_known(self):
+        for text, said in ((self.ONCE.split("reading")[0], "needs a reading"), (self.ONCE % "nodes", "none of the counts n, 1/n, n - 1")):
+            code, lines, _s, _o = run(write(self.N_TIMES, text), "--fixtures", "kite")
+            self.assertEqual(code, 1)
+            self.assertTrue(any(x.startswith("FAIL expect/documented.toml: pagerank (the whole measure): ") and said in x for x in lines), lines)
 
 
 class RandomizedPlants(unittest.TestCase):

@@ -61,7 +61,9 @@ class Page(unittest.TestCase):
         wrong = [x for x in text.splitlines() if x.startswith("WRONG")]
         self.assertEqual(len(wrong), 1, text)               # the components' labels are the library's own
         self.assertIn("WRONG betweenness", wrong[0])
-        self.assertIn("declare it or change it", wrong[0])
+        self.assertIn("All equal 2 times the reference", wrong[0])
+        self.assertIn("a reading the manifest knows for this measure", wrong[0])
+        failed = int(re.search(r"WRONG betweenness: (\d+) of", wrong[0])[1])
         with open(os.path.join(self.out, "readings.toml")) as f:
             found = f.read()
         os.makedirs(os.path.join(self.lib, "expect"))
@@ -77,7 +79,8 @@ class Page(unittest.TestCase):
         self.assertEqual(self.verdict(text), "does not pass")
         classes = re.search(r"^classes: (.*)$", text, re.M)[1]
         tested, unlisted = (int(re.search(rf"(\d+) {c}\b", classes)[1]) for c in ("own_tested", "own_unlisted"))
-        self.assertEqual(tested + unlisted, found.count("[[documented]]"))
+        self.assertGreaterEqual(tested + unlisted, failed)          # and the rows that only the run with --pin judged
+        self.assertEqual(found.count("[[documented]]"), 1)
         self.assertGreater(tested, unlisted)
         self.assertIn("more than 10%", text)
 
@@ -149,8 +152,18 @@ class Page(unittest.TestCase):
     def test_the_declaration_printed_is_one_the_run_writes(self):
         shown = next(tomllib.loads(b)["documented"][0] for _l, b in blocks() if b.startswith("[[documented]]"))
         spec = refs.load_manifest(os.path.join(config.REPO, "harness"), {shown["measure"]})[0][2]
-        self.assertIn(shown["oracle"], spec["oracles"])
-        self.assertEqual(shown["reading"], [{"same_as": "bct"}])
+        self.assertEqual(sorted(shown), ["measure", "reading", "reason"])
+        self.assertIn("bct", spec["oracles"])
+        self.run_verify()
+        with open(os.path.join(self.out, "readings.toml"), "rb") as f:
+            self.assertEqual(tomllib.load(f)["documented"], [dict(shown, reason="")])
+
+    def test_the_counts_printed_are_those_a_factor_may_name(self):
+        from runner import declared
+        said = re.search(r"A factor may be a count of the network, as a word: (.*?)\.\n", self.page(), re.S)[1]
+        named = {x: declared.size_named(x) for x in re.findall(r"`([^`]+)`", said)}
+        self.assertNotIn(None, named.values(), named)
+        self.assertEqual({x for x in declared.SIZES if x[:2] not in ("1/", "2/")} - set(named.values()), set())
 
     def test_the_refusal_printed_is_one_the_runner_takes_and_the_kinds_are_all_there(self):
         shown = next(tomllib.loads(b)["declined"] for _l, b in blocks() if b.startswith("[[declined]]"))
