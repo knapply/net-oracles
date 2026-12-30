@@ -309,6 +309,8 @@ def hits(fx, e):
     _value, authority, hub = gt.hits(g, epsilon=EPS, max_iter=HITS_ITER)
     x = np.array((hub if e["which"] == "hubs" else authority).a[:fx.n], dtype=float)
     x = -x if x.sum() < 0 else x
+    if x.min() < -1e-9 * x.max():       # graph-tool starts from random numbers of both signs, and keeps what several leading vectors leave of them
+        raise unit.Declined("scores below 0: the largest singular value is repeated, and graph-tool's start decides the vector")
     return [float(v) for v in x / (x.max() if e["scale"] == "max" else x.sum())]
 
 

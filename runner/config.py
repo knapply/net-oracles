@@ -11,7 +11,8 @@ import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.toml")
-ALLOWED_ENV = ("PATH", "HOME", "GITHUB_RUN_ID", "GITHUB_SHA", "SYSTEMROOT", "OPENED")
+ALLOWED_ENV = ("PATH", "HOME", "GITHUB_RUN_ID", "GITHUB_SHA", "SYSTEMROOT", "OPENED",
+               "NETORACLES_EVERY_NETWORK", "NETORACLES_PRINT_WITHOUT")          # two switches of a test
 
 
 def env(name, default=None):

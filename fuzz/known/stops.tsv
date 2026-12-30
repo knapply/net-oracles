@@ -356,6 +356,7 @@ nx_order_definition_oracle.py	^declined: a negative weight: the shares a node pa
 communities_definition_oracle.py	^refused: the measure has no value on this input$	edgeless	0	the code length and the modularity divide by the total weight, which is 0
 graphtool_core_oracle.py	^declined: the weights at some degree add up to 0: a mean of nothing$		0	the formula divides by the value
 graphtool_core_oracle.py	^declined: more than one topological order: which is given is a choice of the tool$	acyclic	0	the order is one value only where an arc joins each node of it to the next
+graphtool_core_oracle.py	^declined: scores below 0: the largest singular value is repeated, and graph-tool's start decides the vector$		0	every vector of the space without a number below 0 is an answer, and graph-tool gives another one
 graphtool_core_oracle.py	^declined: no edges: 0 / 0$	edgeless	0	the scores are of a matrix of zeros, and their scale is 0 / 0
 graphtool_core_oracle.py	^declined: two components share the leading eigenvalue: no one vector$		0	the measure is not one value there
 graphtool_core_oracle.py	^declined: no edges: no leading eigenvector$		0	the measure is of what the graph lacks

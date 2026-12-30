@@ -1021,6 +1021,8 @@ hits_authorities:
         Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
         the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
         answer.
+        graph-tool starts from random numbers of both signs and gives scores below 0 there, which no
+        reading of hubs and authorities has: the script gives none.
 
 hits_hubs:
   non_numbers: [nan]
@@ -1149,6 +1151,8 @@ hits_hubs:
         Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
         the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
         answer.
+        graph-tool starts from random numbers of both signs and gives scores below 0 there, which no
+        reading of hubs and authorities has: the script gives none.
 
 hits_authorities_networkx:
   non_numbers: [nan]
@@ -1330,6 +1334,8 @@ hits_authorities_networkx:
         Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
         the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
         answer.
+        graph-tool starts from random numbers of both signs and gives scores below 0 there, which no
+        reading of hubs and authorities has: the script gives none.
 
 hits_hubs_networkx:
   non_numbers: [nan]
@@ -1511,6 +1517,8 @@ hits_hubs_networkx:
         Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
         the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
         answer.
+        graph-tool starts from random numbers of both signs and gives scores below 0 there, which no
+        reading of hubs and authorities has: the script gives none.
 
 assortativity_degree:
   non_numbers: [nan]

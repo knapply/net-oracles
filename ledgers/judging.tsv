@@ -1155,8 +1155,8 @@ harness/oracles/graph_theory_powerlaw_oracle.py	the file	800c6f93e409
 harness/oracles/graph_theory_pyigraph_oracle.py	the file	5f83b4634656
 harness/oracles/graphblas_oracle.py	the file	3f6856bf65e0
 harness/oracles/graphtool_centrality_oracle.py	the file	9c843d6e1460
-harness/oracles/graphtool_core_oracle.py	the file	b7a3e42e5e96
-harness/oracles/graphtool_everyday_oracle.py	the file	37ab66eed617
+harness/oracles/graphtool_core_oracle.py	the file	1f2d5c490808
+harness/oracles/graphtool_everyday_oracle.py	the file	f6af5e9ae59d
 harness/oracles/graphtool_matrices_oracle.py	the file	24ccc4104eab
 harness/oracles/graphtool_more_oracle.py	the file	4b6e6ac9e264
 harness/oracles/graphtool_oracle.py	the file	41e4a2b09acc
@@ -1641,7 +1641,7 @@ runner/cells.py	to_json()	6b55c2a6df5b
 runner/cells.py	tokens_in()	0bdc6d2471b1
 runner/cli.py	cmd_run()	9beaee8ef2cb
 runner/cli.py	main()	794405a5f51f
-runner/config.py	ALLOWED_ENV	9f410d1f09e6
+runner/config.py	ALLOWED_ENV	9507daf311d0
 runner/config.py	DEFAULT_PATH	e4302bc34309
 runner/config.py	REPO	8e499f2fcc95
 runner/config.py	_merge()	3c88e547b6f4
