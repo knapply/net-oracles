@@ -55,6 +55,11 @@ def opened_record():
     return os.path.realpath(env("OPENED")) if env("OPENED") else None
 
 
+def with_variables(extra):
+    """The environment of this process with `extra` over it: what the fault proxy hands to the candidate it wraps."""
+    return {**os.environ, **{k: str(v) for k, v in extra.items()}}
+
+
 def child_env(cfg, threads=None, extra=None):
     """The scrubbed environment of a child: PATH, the config's constants, the
     thread pins for the declared thread count, the BLAS kernel on x86-64, PYTHONPATH, and `extra` (the

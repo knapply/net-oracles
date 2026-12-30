@@ -96,9 +96,8 @@ def definitions(where, nets, wanted, jobs=1, seconds=SECONDS):
     notes = {"broken": [], "late": []}
 
     def answer(area):
-        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONHASHSEED": "0", "OMP_NUM_THREADS": "1",
-               "OPENBLAS_NUM_THREADS": "1", "NETORACLES_FIXTURES_DIR": fixtures, "NETORACLES_GOLDEN_DIR": golden,
-               "NETORACLES_MANIFEST_ONLY": ",".join(wanted[area])}
+        env = config.child_env(config.load(), 1, {"NETORACLES_FIXTURES_DIR": fixtures, "NETORACLES_GOLDEN_DIR": golden,
+                                                  "NETORACLES_MANIFEST_ONLY": ",".join(wanted[area])})
         try:
             p = subprocess.run([sys.executable, script(area)], cwd=HARNESS, env=env, capture_output=True, text=True, timeout=seconds)
         except subprocess.TimeoutExpired:
