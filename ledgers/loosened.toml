@@ -7043,6 +7043,7 @@ from = "beside"
 items = [
   "harness/tool_arithmetic.tsv: rows of graphtool_centrality_oracle.py: + graphtool_centrality_oracle.py / states = g.new_vp(\"double\", vals=[(37... (bbf8874917)",
   "harness/tool_arithmetic.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / 1 - area / (n * total) if total else ma... (6a62ef36b0), graphtool_everyday_oracle.py / area += c * (2 * below + c * d) / formula / -, graphtool_everyday_oracle.py / below += c * d / formula / -, graphtool_everyday_oracle.py / count = gt.distance_histogram(g, bins=n... (22b38853d0), graphtool_everyday_oracle.py / count = gt.vertex_hist(g, \"total\" if mo... (789a500dd2), graphtool_everyday_oracle.py / if method == \"nmi\" and math.isnan(value): / input / - and 8 more (c5871b8913)",
+  "harness/zero_division.tsv: rows of number: + number / paths_simple_cutoff4 / without repeated nodes",
   "runner/catalog/outside_domain.tsv: rows of rst_valid_weighted: + rst_valid_weighted / graphtool / real_small_senate_month",
 ]
 
