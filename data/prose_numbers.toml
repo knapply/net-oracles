@@ -337,17 +337,17 @@ file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\twritten by a job that failed$'
 
 [[number]]
-says = "For {6,744} the last job"
+says = "For {2,042} the last job"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tcomputed again last by a job that failed$'
 
 [[number]]
-says = "{6,677} of them were written by a job that succeeded"
+says = "{2,042} of them were written by a job that succeeded"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, written by a job that succeeded$'
 
 [[number]]
-says = "and the other {67} are among"
+says = "and the other {0} are among"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
 
@@ -357,7 +357,7 @@ file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
 [[number]]
-says = "so that for these {67} only"
+says = "so that for these {0} only"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
 
