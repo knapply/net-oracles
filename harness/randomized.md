@@ -11,7 +11,7 @@ a list of seeds.
 |---|---|---|
 | (a) recompute | the quality the candidate reports equals the exact quality of the partition it returns (rational arithmetic, within `tol`, default 1e-12) | every seed, every fixture |
 | (b) properties | the answer is a partition, and the exact properties every correct result of the method has: `connected` groups, `node_optimal` (no single move gains), `merge_optimal` (no merge of two groups gains), `dominant` (each node's label is one of the heaviest among its neighbours), `groups_k` (k groups), `dense` (each group has a merge tree of well-connected parts: the Leiden refinement, below; a group the exact search cannot settle is reported as not decided) | every seed, every fixture |
-| (c) distribution | over `seeds` seeds, the law of each statistic (`quality`, `groups`) is indistinguishable from each reference tool's golden seed sample: two-sample Kolmogorov-Smirnov for a statistic with many values, chi-square homogeneity (outcomes under 10 counts pooled) for few, Holm step-down over all tests of one entry at family-wise `alpha` (0.001): the entry's whole family, every lane fixture and reference the manifest does not declare away, whichever of them a run selects | per (fixture, reference) |
+| (c) distribution | over `seeds` seeds, the law of each statistic (`quality`, `groups`) is indistinguishable from each reference tool's golden seed sample: two-sample Kolmogorov-Smirnov for a statistic with many values, chi-square homogeneity (outcomes under 10 counts pooled) for few, and two tests for answers that repeat one another across seeds; Holm step-down over all tests of one entry at family-wise `alpha` (0.001): the entry's whole family, every lane fixture and reference the manifest does not declare away, whichever of them a run selects | per (fixture, reference), and per statistic over all fixtures together |
 | (d) determinism | the same seeds and inputs give bit-identical output: a repeat in a fresh process, a run at T threads (T = max(2, usable cores)), and the digest pinned in the candidate's expect/randomized.tsv from an earlier run (so a different platform must reproduce it) | per fixture |
 
 Same-seed replay of a candidate's random stream is never used: matching a tool seed for seed is
@@ -44,12 +44,39 @@ its seed is not matched by accident. A reference tool's law that differs for a k
 declared on its oracle side (`differs_on`/`differs_when` with the reason) and reported as
 `documented`; a declaration the samples no longer support fails as stale (`--references`).
 
-The family of layer (c) is fixed by the manifest: Holm runs over two tests per statistic for every
-lane fixture and reference of the entry that is not declared away (`family_size`), also when a run
+The family of layer (c) is fixed by the manifest: Holm runs over two tests per statistic and two for
+repeated answers for every lane fixture and reference of the entry that is not declared away, and one
+per statistic over all fixtures together (`family_size`), also when a run
 selects some fixtures only (`--fixtures`). Tests that were not run count as not rejected, so a run
 of a part rejects only what the whole run rejects, and its passing rows read `partial family`: the
 whole run may still reject them. Before this the family was the run's own tests, and one sample
 failed in a two-fixture run (threshold 0.001 / 8) and passed in the whole run (0.001 / 128).
+
+### Repeated answers
+
+A sample of 200 seeds that holds 100 answers twice has the right law and half the draws. Two tests see it
+(`layers.repeats`). The pairs of seeds with one outcome are counted and held to the count that a random
+half of the candidate's and the reference's outcomes together would have, by a bound that needs nothing
+of the law (Chernoff). And for each lag, the pairs of seeds that far apart whose whole answers are the same are
+held to the share of equal outcomes among the reference's own pairs (Fisher's exact test, times the lags tried):
+this sees a cycle of the seeds also where the law has few outcomes. Repeats in no order are seen by the first test
+alone, which needs a law of many outcomes. On a network where nearly every
+seed gives one answer, repeats are what the law asks for and nothing can be seen.
+
+### All networks together, and what a pass can miss
+
+One network with 200 seeds shows a worse search only when it is much worse. So a whole run also sums the
+rank sums of a statistic over the networks (`randomized.pooled`), where a shift that is lost on each adds
+up. The established tools of an entry are not all of one law to that precision (leidenalg and igraph stand
+3.3 standard deviations apart on the CPM quality), so a candidate is refused only when it stands further
+from every one of them than they stand from one another, by more than the family's level. The mean of a
+statistic is what this sees; a change that leaves the mean rank where it was is left to the tests of each network.
+
+Every passing row says the least fault of two kinds that would have been refused, computed from the run's own answers: how
+many answers given in turn, and the share of answers from a worse search (each the worst of 20 of the
+candidate's own) at which half of the runs would fail. The last lines of a run sum this up per entry. On the
+samples of the tracked tools the share is 5 to 20% over all networks together, and 30% and more on one network alone;
+a worse search in fewer answers than that passes.
 
 ### The screen
 
@@ -508,7 +535,7 @@ a list of seeds and returns, per seed, a block `[L, values...]` (L values: the q
 
 ## Evidence that the alarms fire
 
-Every run plants six faults through runner/adapters/fault_proxy.py on a fixture where the
+Every run plants seven faults through runner/adapters/fault_proxy.py on a fixture where the
 candidate's answers vary, and each must be flagged:
 
 | plant | fault | caught by |
@@ -516,6 +543,7 @@ candidate's answers vary, and each must be flagged:
 | RQ | reported quality off by 1e-6 | (a) recompute |
 | RDIS | one node moved into a group it has no edge to, quality reported honestly | (b) connected or dominant |
 | RCONST | the same answer for every seed | (c) distribution |
+| RTURN | the second half of the seeds given the answers of the first half again | (c) distribution, repeated answers |
 | RUNIF | labels drawn uniformly per seed among the groups the answer had | (c) distribution |
 | RWORST | each answer the worst of 20 of the candidate's own | (c) distribution, where the quality is judged |
 | RNOND | answers depend on something besides the seed | (d) determinism |

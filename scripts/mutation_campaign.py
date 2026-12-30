@@ -222,6 +222,8 @@ MUTATIONS = [
      '    return [("ks", d, 1.0), (f"chi2[{df}]", c2, p_c2)]', ("LKS",), "the Kolmogorov-Smirnov test"),
     ("chi-square", "layers.py", '    return [("ks", d, p_ks), (f"chi2[{df}]", c2, p_c2)]',
      '    return [("ks", d, p_ks), (f"chi2[{df}]", c2, 1.0)]', ("LCH",), "the chi-square test"),
+    ("repeats", "layers.py", '("cycle of seeds", at, min(1.0, low * lags))]', '("cycle of seeds", at, 1.0)]', ("RTURN",),
+     "answers given again in turn"),
     ("determinism", "layers.py", '        h.update(struct.pack("<d", float(x)))', "        pass", ("RNOND",),
      "the same seeds give the same bytes"),
     ("rounding-judged", "randomized.py", "        if why:\n            away[stat] = why", "        if False:\n            away[stat] = why",
