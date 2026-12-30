@@ -236,15 +236,21 @@ dag_generations:
     networkx:
       call: "generation index of each node in nx.topological_generations(D)"
 
+# With the node numbers themselves as keys the answer would be 0, 1, ..., n - 1 on every network, since every arc of D
+# goes up; so the largest number goes first.
 dag_lexicographic:
-  params: {fn: lexicographic}
+  params: {fn: lexicographic, first: largest}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
+    definition:
+      call: >-
+        the topological order of D (the arcs a -> b with a < b) that takes at every step the largest-numbered node all of
+        whose predecessors are taken (trees_definition_oracle.py)
     networkx:
-      call: "list(nx.lexicographical_topological_sort(D))"
+      call: "list(nx.lexicographical_topological_sort(D, key = lambda v: -v))"
     rustworkx:
-      call: "rx.lexicographical_topological_sort(D, key = the node number padded to ten digits) on the arcs a -> b with a < b"
+      call: "rx.lexicographical_topological_sort(D, key = n - 1 less the node number, padded to ten digits) on the arcs a -> b with a < b"
 
 dag_all_topological:
   params: {fn: all_topological, order: input}

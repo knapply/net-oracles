@@ -1,0 +1,11 @@
+# The hosted updates this tree waits for (scripts/provenance.py): each says why, since when, and what it will
+# bring. waits: `values` (a run for every value that names none), `inputs` (new input records of `scripts`),
+# `sized-graphs` (sized packs that name their network), `r-packages` (the hashes of the R lock). The update
+# job removes what has arrived; an entry nothing waits for fails the check.
+
+[[update]]
+name = "two questions whose answer was a count"
+why = "The lexicographic topological order takes the largest free number first, where the answer was the numbers themselves on every network, and has a definition of its own. The broadcast time is asked of the breadth-first tree from node 0, so that it has a value on every network and not only on the path and the star, where it was the number of edges. The new values were computed beside this change with the pinned versions of the tools; the run writes them again under its own record."
+added = "2026-12-30"
+waits = ["inputs"]
+scripts = ["traversal_b_definition_oracle.py", "traversal_b_networkx_oracle.py", "trees_definition_oracle.py", "trees_networkx_oracle.py", "trees_rustworkx_oracle.py"]

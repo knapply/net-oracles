@@ -148,7 +148,7 @@ why = "a disconnected network or fewer than three nodes: both scripts write the 
 
 [[marker]]
 kind = "refused"
-entries = ["gb_antichain_width", "gb_broadcast_time", "gb_lex_topo", "gb_longest_path_len", "gb_mincost",
+entries = ["gb_antichain_width", "gb_lex_topo", "gb_longest_path_len", "gb_mincost",
            "gb_stoer_wagner", "gb_topo_levels"]
 why = "NetworkX raises (a cycle, no tree, no feasible flow, a disconnected or single node) and the script writes NA"
 ours_on = ["single_node"]

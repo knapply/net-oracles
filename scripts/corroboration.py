@@ -133,7 +133,7 @@ has no value-checked row, and constant when its rows are all constant (the
 constant references of harness/constant_references.tsv: their reason is there).
 An entry with corroborated rows is `trivial` when none of them takes work: each holds only a marker, or
 stands on a network of fewer than three nodes, or is an answer that a rule without any method gives
-(scripts/trivial_references.py: 0, one number, the components, one bag of all nodes). A program that knows
+(scripts/trivial_references.py: 0, one number, the number of nodes or of edges, the nodes in their own order, the components, one bag of all nodes). A program that knows
 nothing of the measure matches them, so such an entry is counted apart, never with the corroborated or partial
 ones, and it establishes no measure. Its rows keep their status. Where the trivial answer is the right one on
 every network harness/trivial_references.tsv says so (`right`), and the entry counts like any other.
@@ -294,13 +294,13 @@ def load_lineage(path: Path = LINEAGE) -> dict:
 
 def takes_work(spec: dict, values, markers_only: bool, graph) -> bool:
     """Whether a corroborated value says something of the tool that gives it. `graph()`: (n, the components of
-    trivial_references.parts) of the network."""
+    trivial_references.parts, how many edges its file lists) of the network."""
     if markers_only:
         return False
     if trivial_references.own_input(spec) or spec.get("object"):     # its own cases; or the runner tests the object
         return True
-    n, comps = graph()
-    return trivial_references.fits(list(values), spec.get("compare") == "partition", n, comps) == set()
+    n, comps, m = graph()
+    return trivial_references.fits(list(values), spec.get("compare") == "partition", n, comps, m=m) == set()
 
 
 def module_names(path: Path) -> tuple[dict, ast.Module]:
@@ -973,11 +973,9 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     def net(g, partition):
         if (g, partition) not in nets:
             m = json.loads((harness / "fixtures" / g / "meta.json").read_text())
-            edges = []
-            if partition:
-                with open(harness / "fixtures" / g / "edges.csv", newline="") as f:
-                    edges = [(int(a), int(b)) for a, b, *_w in itertools.islice(csv.reader(f), 1, None)]
-            nets[g, partition] = m["n"], trivial_references.parts(m["n"], edges, m["directed"]) if partition else None
+            with open(harness / "fixtures" / g / "edges.csv", newline="") as f:
+                edges = [(int(a), int(b)) for a, b, *_w in itertools.islice(csv.reader(f), 1, None)]
+            nets[g, partition] = m["n"], trivial_references.parts(m["n"], edges, m["directed"]) if partition else None, len(edges)
         return nets[g, partition]
 
     markers, ours_on, marker_problems = load_markers(no_value)

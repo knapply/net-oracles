@@ -809,16 +809,16 @@ class NoWork(unittest.TestCase):
         self.assertEqual(self.entry([0, 0, 0], listed={"m_two": ("zero", "right", "w")})[0][1], "corroborated")
 
     def test_a_check_or_a_case_of_its_own_is_work(self):
-        fits = lambda spec, values, n: co.takes_work(spec, values, False, lambda: (n, None))  # noqa: E731
+        fits = lambda spec, values, n: co.takes_work(spec, values, False, lambda: (n, None, 0))  # noqa: E731
         self.assertFalse(fits({}, [1.0, 1.0, 1.0], 3))
         self.assertTrue(fits({"object": {"check": "mis_check"}}, [1.0, 1.0, 1.0], 3))
         own = {"oracles": {"definition": {"undefined_reason": "the cases are fixed and do not use the\n fixture graph"}}}
         self.assertTrue(fits(own, [3.0, 1.0], 2))
         self.assertFalse(fits({}, [3.0, 1.0], 2))
-        self.assertFalse(co.takes_work({"object": {"check": "mis_check"}}, [-1.0], True, lambda: (9, None)))
+        self.assertFalse(co.takes_work({"object": {"check": "mis_check"}}, [-1.0], True, lambda: (9, None, 0)))
         parts = co.trivial_references.parts(4, [(0, 1), (2, 3)], False)
         for labels, want in (([5.0, 5.0, 7.0, 7.0], False), ([0.0, 0.0, 0.0, 1.0], True)):
-            self.assertIs(co.takes_work({"compare": "partition"}, labels, False, lambda: (4, parts)), want)
+            self.assertIs(co.takes_work({"compare": "partition"}, labels, False, lambda: (4, parts, 0)), want)
 
     def test_it_is_no_established_measure_and_the_page_names_it(self):
         ent = {"none": {"status": "trivial", "rows": 9, "corroborated_rows": 2}, "bag": {"status": "constant", "rows": 0}}

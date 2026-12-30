@@ -9,6 +9,7 @@ color_smallest_last	one node	unsettled	which of several nodes of least degree is
 components_strong	strong	right	the strong components are the measure itself, so that answer is the right one and no other passes
 components_weak	components	right	the weak components are the measure itself, so that answer is the right one and no other passes
 conn_strong_partition	strong	right	the strong components are the measure itself, so that answer is the right one and no other passes
+construct_empty	nodes	right	the empty network on n nodes is the answer itself: its number of nodes, and no edges, for the n the entry is given
 gen_invalid	one number	right	a refusal for each parameter set a generator must refuse: the same answer is right in every case
 implicit_invalid	one number	right	a refusal for each parameter set a family must refuse: the same answer is right in every case
 io_invalid	one number	right	a refusal for each malformed text a reader must refuse: the same answer is right in every case
