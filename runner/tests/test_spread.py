@@ -46,11 +46,8 @@ def judged(entry, oracle, network, x):
 
 
 TOOLS = {k: r for k, r in TABLE.items() if k[1] != spread.PROGRAM}
-# Rows that keep their one committed value. leidenalg's lines are read from its committed seed samples, which the lane does
-# not hold for real_small_senate_month (it has a weight below 0), until the tool is drawn (search-spread.yml). One node has one
-# partition, and there is no search to draw.
-NOT_SAMPLED = {("leiden_modularity", "leidenalg"): {"real_small_senate_month"}, ("leiden_cpm", "leidenalg"): {"real_small_senate_month"},
-               ("spinglass_energy", "pyigraph"): {"single_node"}, ("spinglass_energy_simple", "pyigraph"): {"single_node"}}
+# Rows that keep their one committed value: one node has one partition, and there is no search to draw.
+NOT_SAMPLED = {("spinglass_energy", "pyigraph"): {"single_node"}, ("spinglass_energy_simple", "pyigraph"): {"single_node"}}
 
 
 def greedy(fx, weighted):
