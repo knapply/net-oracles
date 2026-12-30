@@ -29,12 +29,12 @@ returns = "A list of 3 numbers, 1 for yes and 0 for no: [matching, maximal match
 input = "The matching is built from the network: go through the nodes u = 0, 1, ..., n - 1, and for each through its neighbours v in the order in which the pair {u, v} first comes in the edge list; take the pair (u, v) if u and v are different, and neither is in a pair taken before."
 
 [color_largest_first]
-computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network; loops are left out, parallel ties count once and weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet. The order is by falling degree, among equals the smaller node number first; the degree, which here counts every tie end: a parallel tie each time, a loop twice, and on a directed network in-arcs and out-arcs."
-returns = "A list of n numbers, the colour of each node in node order."
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network; loops are left out, parallel ties count once and weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet. The order is by falling degree, among equals the smaller node number first; the degree, which here counts every tie end: a parallel tie each time, a loop twice, and on a directed network in-arcs and out-arcs. The order among nodes of equal degree is a choice made here and no part of the method: where another order of them gives other colours, a colouring that some such order gives is right too."
+returns = "A list of n numbers, the colour of each node in node order; the colours are the numbers 0, 1, 2, ..., so the smallest colour is 0."
 
 [color_largest_first_successors]
 computes = "Loops are left out and parallel arcs count once for the colours; weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of the nodes it points to has yet; the colours of the nodes that point to it are not looked at, so both ends of an arc can get one colour. The order is by falling degree, among equals the smaller node number first; the degree, which here counts every tie end: a parallel tie each time, a loop twice, and on a directed network in-arcs and out-arcs. This is the rule of one tool for directed networks."
-returns = "A list of n numbers, the colour of each node in node order."
+returns = "A list of n numbers, the colour of each node in node order; the colours are the numbers 0, 1, 2, ..., so the smallest colour is 0."
 
 [color_saturation_largest_first]
 computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network; loops are left out, parallel ties count once and weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet. The next node is always the uncoloured node whose neighbours show the most different colours; among equals the one with the most uncoloured neighbours (recounted at each step, not the degree in the whole network); among these the one with the smallest number."
@@ -42,7 +42,7 @@ returns = "A list of n numbers, the colour of each node in node order."
 
 [color_saturation_whole_degree]
 computes = "Loops are left out and parallel ties count once for the colours; weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet; on a directed network only the nodes it points to are looked at, so both ends of an arc can get one colour. The next node is always the uncoloured one with the largest saturation, the number of different colours among its neighbours; on a directed network it counts the nodes that point to it, not those it points to. Among equals the one with the largest degree comes first, then the one with the smallest number; the degree, which here counts every tie end: a parallel tie each time, a loop twice, and on a directed network in-arcs and out-arcs. The degree is that of the whole network and does not change as nodes are coloured. This is the rule of one tool."
-returns = "A list of n numbers, the colour of each node in node order."
+returns = "A list of n numbers, the colour of each node in node order; the colours are the numbers 0, 1, 2, ..., so the smallest colour is 0."
 
 [color_smallest_last]
 computes = "Two nodes are neighbours if a tie joins them; loops are left out, parallel ties count once and weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet. The order is made from its end: again and again take away a node with the fewest neighbours among the nodes left, among equals the one with the smallest number; the nodes are then coloured in the reverse of the order in which they were taken away, the last one first. On most networks another choice among equals gives other colours and there is no reference; it exists only where every choice gives these colours."
@@ -50,15 +50,15 @@ returns = "A list of n numbers, the colour of each node in node order."
 
 [color_independent_set]
 computes = "Two nodes are neighbours if a tie joins them; loops are left out, parallel ties count once and weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet. The order is made of independent sets: from the nodes not yet in the order take a node with the fewest neighbours among the candidates, among equals the one with the smallest number, put it next in the order, and strike it and its neighbours from the candidates, until there is no candidate; then start again with all nodes not yet in the order as candidates. On most networks another choice among equals gives other colours and there is no reference; it exists only where every choice gives these colours."
-returns = "A list of n numbers, the colour of each node in node order."
+returns = "A list of n numbers, the colour of each node in node order; the colours are the numbers 0, 1, 2, ..., so the smallest colour is 0."
 
 [color_connected_sequential_bfs]
 computes = "Two nodes are neighbours if a tie joins them; loops are left out, parallel ties count once and weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet. The order is that of a breadth-first search: start at the smallest node number, and visit the nodes in the order they were found, each finding its not yet found neighbours in ascending number; when a part is finished go on with the smallest node number not yet found."
-returns = "A list of n numbers, the colour of each node in node order."
+returns = "A list of n numbers, the colour of each node in node order; the colours are the numbers 0, 1, 2, ..., so the smallest colour is 0."
 
 [color_connected_sequential_dfs]
 computes = "Two nodes are neighbours if a tie joins them; loops are left out, parallel ties count once and weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet. The order is that in which a depth-first search first reaches the nodes: start at the smallest node number, from each node go at once to its smallest neighbour not yet reached, and go back where there is none; when a part is finished go on with the smallest node number not yet reached."
-returns = "A list of n numbers, the colour of each node in node order."
+returns = "A list of n numbers, the colour of each node in node order; the colours are the numbers 0, 1, 2, ..., so the smallest colour is 0."
 
 [color_largest_first_valid]
 computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network; loops are left out, parallel ties count once and weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet. The order is by falling degree. The answer is a colouring made by this rule, on a directed network too of the network without directions; how equals are ordered is free, so many colourings are right. The bound on the number of colours is the largest value over i of min(i, d_i + 1), where d_1 >= d_2 >= ... are the numbers of neighbours of the nodes."

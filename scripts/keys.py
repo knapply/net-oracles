@@ -11,7 +11,7 @@ scripts/build.py, which reads no YAML.
 One row for each entry of harness/manifest/ but the readings, which restate how one tool reads a measure and are asked of
 nobody (data/corroboration/entries.csv, status `reading`). Columns:
     key         the manifest key, the name to write in entries.toml
-    area        its file harness/manifest/AREA.yaml
+    area        its file harness/manifest/AREA.yaml; harness/statements/AREA.toml says under the key what it computes and returns
     measure     its measure in data/measures.json (data/entries.csv has the link); empty where it belongs to none
     name        the name of the measure's concept, the measure's own beside it where that is another; for an entry without a
                 measure, what agreement/map.toml says the value is, or nothing (these rows stand last)

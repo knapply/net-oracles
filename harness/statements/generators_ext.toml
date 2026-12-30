@@ -65,12 +65,12 @@ input = "Not the network but fixed cases, 17 of them, each [degrees of the first
 
 [gen_havel_hakimi]
 computes = "A simple undirected graph with given degrees, for each of several lists: node v must have the degree at place v. The construction of Havel and Hakimi is meant: join the node of the largest remaining degree to the nodes of the next largest ones, and repeat. Which of several nodes of equal degree is taken is free, and every graph with these degrees and without loops or parallel edges is right."
-returns = "A list of lists. For each case, in the order given, first [number of nodes, number of edges], then one list of 2 numbers for every edge of the graph, its two ends in any order."
+returns = "A list of lists. For each case, in the order given, first [number of nodes, number of edges], then one list of 2 numbers for every edge of the graph, its two ends in any order. What you return is checked, and the reference holds two results per case, 1 and 1: that every node has the degree asked for, and that there is no loop and no edge twice."
 input = "Not the network but fixed cases, 15 of them, each a list of degrees: [], [0], [0, 0], [1, 1], [2, 2, 2], [3, 3, 3, 3], [3, 2, 2, 2, 1], [4, 1, 1, 1, 1], [4, 4, 4, 4, 4], [5, 5, 5, 5, 5, 5], [6, 3, 3, 3, 3, 3, 3], [2, 2, 2, 2, 2, 2], [5, 5, 4, 3, 2, 2, 2, 1], [3, 3, 2, 2, 2], [7, 7, 7, 7, 7, 7, 7, 7]."
 
 [gen_kleitman_wang]
 computes = "A simple directed graph with given degrees, for each of several cases: node v must have the in-degree at place v of the first list and the out-degree at place v of the second. The construction of Kleitman and Wang is meant: take a node with arcs still to send and point them at the nodes with the largest remaining in-degrees, and repeat. Which of several nodes is taken is free, and every graph with these degrees and without loops or parallel arcs is right; arcs both ways between two nodes are allowed."
-returns = "A list of lists. For each case, in the order given, first [number of nodes, number of arcs], then one list of 2 numbers for every arc, tail and head."
+returns = "A list of lists. For each case, in the order given, first [number of nodes, number of arcs], then one list of 2 numbers for every arc, tail and head. What you return is checked, and the reference holds two results per case, 1 and 1: that every node has the in-degree and the out-degree asked for, and that there is no loop and no arc twice."
 input = "Not the network but fixed cases, 12 of them, each [in-degrees, out-degrees]: [[], []], [[0], [0]], [[1, 1], [1, 1]], [[1, 2, 1, 0], [2, 0, 1, 1]], [[1, 1, 1], [1, 1, 1]], [[2, 2, 2], [2, 2, 2]], [[3, 0, 0, 0], [0, 1, 1, 1]], [[0, 1, 1, 1], [3, 0, 0, 0]], [[2, 1, 1, 0], [1, 1, 1, 1]], [[1, 1, 1, 1], [2, 2, 0, 0]], [[1, 0, 1], [0, 1, 1]], [[2, 2, 1, 1], [1, 2, 2, 1]]."
 
 [gen_gale_ryser]

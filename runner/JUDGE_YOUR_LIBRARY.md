@@ -112,7 +112,9 @@ betweenness = {fn = "betweenness"}
 you can name are the keys of `harness/manifest/*.yaml`. [Names and manifest keys](../keys.md) leads to them from the names
 people use, with the parameters, what to return (shown on one small network) and whether the value is established; in the
 checkout, `grep -i "k-core" data/keys.csv` finds `coreness_all`. In the manifest (format: `harness/README.md`) each entry
-says which function and options it means (`params`) and how answers are compared (`compare`, values if absent). An entry is
+says which function and options it means (`params`) and how answers are compared (`compare`, values if absent). What it
+computes and what it returns is written out in words under its key in `harness/statements/AREA.toml` (`computes`, `returns`, and
+`input` where it is asked of something made from the network), AREA being the `area` column of `data/keys.csv`. An entry is
 a measure with its parameters, so one measure can have several; where this page and the reports say "measure", they mean the
 entry you named. Start with a few. If your library is imported from the
 adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the

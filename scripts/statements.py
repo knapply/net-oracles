@@ -24,6 +24,15 @@ one text for two entries whose references differ, and on a `returns` that does n
     it says None where a reference holds no value, NaN and infinity where one holds these, and "empty" where one has
     a line of nothing or, on a network with nodes, no line at all.
 
+`check` fails as well on a text that is silent about a network the entry has no answer on (limit_problems). The manifest is the
+truth there, and the source that counts is the definition, or, where there is none, all the sources that give the whole answer:
+
+    every tag of its `undefined_when` is told in the words of LIMITS, in a sentence that says where the entry is asked or that
+    there is no answer ("It is asked only where no weight is negative.");
+    networks that every source leaves out by name (`undefined_on`, `only_on`) are told by a sentence that says where the entry
+    is asked (WHERE), and, where each of them has a negative weight, in the words of negative weights, of size (SIZE) or "only";
+    `requires_weights` and `uniqueness` are told in words of weights and of several answers.
+
 An entry that is answered by an object (a colouring, a tour) has the verdicts on the object as its references, and not the object: there the
 form is asked for and not compared.
 
@@ -76,6 +85,100 @@ ELSEWHERE = [
 NOTHING = (("NA", "None", re.compile(r"\bNone\b")), ("nan", "NaN", re.compile(r"\bNaN\b")),
            ("inf", "infinity", re.compile(r"(?<!minus )(?<!-)\b(?:infinity|infinite)\b")),
            ("-inf", "minus infinity", re.compile(r"\bminus infinity\b|-infinity\b")))
+
+
+# The tags of `undefined_when` (common.TAGS) and the words by one of which a text tells that limit. A tag that is not here is
+# told by any sentence that says where the entry is asked (WHERE).
+LIMITS = {
+    "negative_weights": r"negative|below 0|0 or below|above (?:0|zero)|positive",
+    "negative_cycle": r"negative|below 0",
+    "zero_weights": r"weights? (?:of |is |are )?0\b|\b0 or below|above (?:0|zero)|positive|other than 0|not 0|lengths? (?:of )?0\b|strengths? (?:of )?0\b",
+    "null_graph": r"\bno nodes?\b|without (?:a |any )?nodes?\b|fewer than \w+ nodes|\w+ (?:nodes or more|or more nodes)|at least \w+ nodes|\bone node\b",
+    "one_node": r"\bone node\b|single node|fewer than \w+ nodes|\w+ (?:nodes or more|or more nodes)|at least \w+ nodes|\bone or two nodes\b",
+    "two_nodes": r"\btwo nodes\b|fewer than (?:three|four|five|six|[3-9]) nodes|(?:three|four|five|six|[3-9]) (?:nodes or more|or more nodes)"
+                 r"|at least (?:three|four|five|six|[3-9]) nodes",
+    "three_nodes": r"\bthree nodes\b|fewer than (?:four|five|six|[4-9]) nodes|(?:four|five|six|[4-9]) (?:nodes or more|or more nodes)"
+                   r"|at least (?:four|five|six|[4-9]) nodes",
+    "edgeless": r"\bno (?:edge|tie|arc)s?\b|without (?:an? |any )?(?:edge|tie|arc)s?\b|(?:has|have|with) an? (?:edge|tie|arc)\b"
+                r"|(?:some|at least one) (?:edge|tie|arc)\b",
+    "isolates": r"isolated?s?\b|\bno (?:edge|tie|arc|neighbou?r)s?\b|without (?:an? |any )?(?:edge|tie|arc|neighbou?r)s?\b|degree 0",
+    "disconnected": r"connect|\bparts?\b|components?|\breach",
+    "not_strongly_connected": r"strongly connected|\breach",
+    "loops": r"\bloops?\b",
+    "multi_edges": r"parallel|repeated|\bsimple\b|(?:several|more than one|two) (?:edge|tie|arc)s? between",
+    "directed": r"directed|directions?\b|\barcs?\b|\bany network\b",
+    "undirected": r"directed|directions?\b|\barcs?\b|\bany network\b",
+    "onemode": r"\bmodes?\b|bipartite|two sides|two sets",
+    "bipartite": r"\bmodes?\b|bipartite|two sides|two sets|odd (?:cycle|length)",
+    "fractional_weights": r"whole numbers?|integers?|fraction",
+    "integer_weights": r"whole numbers?|integers?|fraction",
+    "weighted": r"weights?",
+}
+MOOT = {"directed": "undirected", "undirected": "directed"}     # a tag that the `applies_to` beside it rules out already
+WHERE = re.compile(r"\b(?:[Aa]sked|defined|judged)\b|\bheld to\b|\bno (?:one )?(?:answer|value)\b|\bNone\b|\bNaN\b|\bNot the network\b|\bnot used\b")
+SIZE = re.compile(r"\b(?:at most|up to|more than|fewer than) (?:\d+|\w+) (?:nodes|edges|ties|arcs)\b|\btoo (?:large|long|many)\b"
+                  r"|does not (?:end|finish)")
+WEIGHTS = re.compile(r"weigh|length|strength|capacit|cost|value", re.I)
+SEVERAL = re.compile(r"repeated|unique|\bsimple\b|several|more than one|\bequal\b|\bone answer\b", re.I)
+
+
+def counting(spec: dict) -> list[str]:
+    """The sources whose limits the text has to tell: the definition, or, without one, every source that gives the whole answer."""
+    sides = spec.get("oracles") or {}
+    if "definition" in sides:
+        return ["definition"]
+    return [s for s, block in sides.items() if not (block or {}).get("partial")] or list(sides)
+
+
+def limit_tags(spec: dict) -> list[str]:
+    """The tags on which every source that counts has no answer, without those that `applies_to` rules out."""
+    sides = spec.get("oracles") or {}
+    each = [set((sides[s] or {}).get("undefined_when") or []) for s in counting(spec)]
+    return sorted(t for t in (set.intersection(*each) if each else set()) if MOOT.get(t) != spec.get("applies_to", "any"))
+
+
+def left_out(spec: dict, fixtures) -> list:
+    """The networks of `fixtures` the entry applies to that every source stating its value leaves out by name, and no tag does."""
+    sides = spec.get("oracles") or {}
+    stating = {s for s, block in sides.items() if not (block or {}).get("partial")} | set(counting(spec))
+    tags = set(limit_tags(spec))
+    return [fx for fx in fixtures if stating and common.applies(spec, fx) and not tags & common.all_tags(fx.tags, fx.n, fx.directed)
+            and all(fx.name in ((sides[s] or {}).get("undefined_on") or []) or common.elsewhere(sides[s] or {}, fx) for s in stating)]
+
+
+@lru_cache(maxsize=None)
+def catalogue() -> tuple:
+    return tuple(common.load_fixture(name) for name in common.fixture_names())
+
+
+def sentences(text: str) -> list[str]:
+    """The sentences of a text: it is cut after a full stop that a capital letter follows, and at a semicolon."""
+    return [part for part in re.split(r"(?<=[.;:])\s+(?=[A-Z(])|;\s+", text) if part]
+
+
+def told(words: str, text: str) -> bool:
+    """Whether one sentence of the text both says where the entry is asked (WHERE) and has one of the words."""
+    return any(WHERE.search(part) and re.search(words, part, re.I) for part in sentences(text))
+
+
+def limit_problems(text: str, spec: dict, fixtures=None) -> list[str]:
+    """Limits of the manifest that the text (all fields together) does not tell."""
+    out = [f"no sentence says that there is no answer on a network tagged {tag} (it would say where the entry is asked, or that there is "
+           f"no answer or value, None or NaN, with one of: {LIMITS[tag]})"
+           for tag in limit_tags(spec) if tag in LIMITS and not told(LIMITS[tag], text)]
+    out += [f"does not say where it is asked, and there is no answer on a network tagged {tag}"
+            for tag in limit_tags(spec) if tag not in LIMITS and not WHERE.search(text)]
+    left = left_out(spec, catalogue() if fixtures is None else fixtures)
+    if left and not WHERE.search(text):
+        out.append(f"does not say where it is asked, and no source has an answer on {left[0].name}")
+    elif left and all("negative_weights" in fx.tags for fx in left) and not told(LIMITS["negative_weights"], text) \
+            and not SIZE.search(text) and not told(r"\bonly\b", text):
+        out.append(f"does not say why there is no answer on {left[0].name}: a negative weight, the size, or that it is asked only where ...")
+    if spec.get("requires_weights") and not WEIGHTS.search(text):
+        out.append("is asked on networks with weights only and does not speak of weights")
+    if spec.get("uniqueness") and not SEVERAL.search(text):
+        out.append("has no answer where several are right (uniqueness) and does not say so")
+    return out
 
 
 @lru_cache(maxsize=None)
@@ -178,7 +281,16 @@ def needs_input(area: str, key: str, spec: dict) -> bool:
     return any(k in params and (values is None or params[k] in values) for k, values in INPUT_PARAMS.items())
 
 
-def entry_problems(area: str, key: str, spec: dict, said, names: set[str], refs: dict, size=None) -> list[str]:
+# An entry with an `object`: the candidate hands over the object, and the reference holds what the checks of it give
+CHECKED = re.compile(r"\b(?:is|are) (?:checked|reduced)\b")
+
+
+# An entry whose answer is drawn at random, or is held to a bound: a number of its own is no right answer, so the text says what
+# the answer is held to
+JUDGED = re.compile(r"\b(?:held|judged|compared|checked|must|passes)\b|\b(?:is|are) right\b")
+
+
+def entry_problems(area: str, key: str, spec: dict, said, names: set[str], refs: dict, size=None, fixtures=None) -> list[str]:
     """Problems of one statement."""
     if not isinstance(said, dict):
         return ["is no table"]
@@ -201,10 +313,16 @@ def entry_problems(area: str, key: str, spec: dict, said, names: set[str], refs:
         out += [f"{k} {why}" for why in elsewhere(text, names)]
     if isinstance(said.get("returns"), str) and said["returns"].strip():
         out += returns_problems(said["returns"], spec, refs, size)
-    return out
+        if spec.get("object") and not CHECKED.search(said["returns"]):
+            out.append("returns does not say that the answer is checked and what the reference holds: the reference of an "
+                       "entry with an object holds the results of the checks, which an author takes for the answer")
+    whole = " ".join(v for v in said.values() if isinstance(v, str))
+    if (spec.get("randomized") or spec.get("compare") in ("ge", "le", "distribution")) and not JUDGED.search(whole):
+        out.append("is drawn at random or held to a bound, and does not say what an answer is held to")
+    return out + limit_problems(" ".join(v for v in said.values() if isinstance(v, str)), spec, fixtures)
 
 
-def area_problems(area: str, manifest: dict, stated: dict, names: set[str], refs_of, size=None) -> list[str]:
+def area_problems(area: str, manifest: dict, stated: dict, names: set[str], refs_of, size=None, fixtures=None) -> list[str]:
     """Problems of one area: `manifest` and `stated` by entry, `refs_of(key, spec)` the references."""
     out = [f"{area}: {k} has no statement" for k in manifest if k not in stated]
     out += [f"{area}: {k} is stated, and the manifest has no such entry" for k in stated if k not in manifest]
@@ -216,7 +334,7 @@ def area_problems(area: str, manifest: dict, stated: dict, names: set[str], refs
         if key not in stated:
             continue
         refs = refs_of(key, spec)
-        out += [f"{area}: {key}: {why}" for why in entry_problems(area, key, spec, stated[key], names, refs, size)]
+        out += [f"{area}: {key}: {why}" for why in entry_problems(area, key, spec, stated[key], names, refs, size, fixtures)]
         if isinstance(stated[key], dict):
             texts.setdefault(tuple(str(stated[key].get(f)) for f in FIELDS), []).append((key, refs))
     for same in texts.values():

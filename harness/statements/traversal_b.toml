@@ -1,10 +1,10 @@
 [gb_topo_levels]
 computes = "The topological level of every node of a directed network without cycles: 0 for a node that no arc enters, and else 1 more than the highest level among its predecessors, which is the number of arcs of a longest path that ends at the node. Parallel arcs change nothing and weights are ignored."
-returns = "A list of n numbers: the level of every node, in the order of the nodes. One None instead where the network has a cycle (a loop is one)."
+returns = "A list of n numbers: the level of every node, in the order of the nodes. None alone where the network has a cycle (a loop is one)."
 
 [gb_lex_topo]
 computes = "The lexicographically first topological order of a directed network without cycles: again and again, of the nodes all of whose predecessors are already listed, the smallest is listed next. Parallel arcs change nothing and weights are ignored."
-returns = "A list of n numbers: the nodes in that order. One None instead where the network has a cycle (a loop is one)."
+returns = "A list of n numbers: the nodes in that order. None alone where the network has a cycle (a loop is one)."
 
 [gb_longest_path_len]
 computes = "The number of arcs of a longest path in a directed network without cycles. Every arc counts 1 and weights are ignored."
@@ -23,7 +23,7 @@ computes = "Whether the network has an Euler circuit, a closed walk that uses ev
 returns = "One number: 1 if it has one, 0 if not; 1 for a single node without edges."
 
 [gb_spanning_trees]
-computes = "The number of spanning trees of an undirected network. Trees that use different ones of several parallel edges count as different; loops are in no tree and weights are ignored."
+computes = "The number of spanning trees of an undirected network. Trees that use different ones of several parallel edges count as different; loops are in no tree and weights are ignored. A network without nodes has no answer."
 returns = "One number: the count; 1 for a single node, 0 where the network is not connected."
 
 [gb_mst_weight]
@@ -43,11 +43,11 @@ computes = "The least cost of sending one unit of flow from node 0 to node n - 1
 returns = "One number: the cost. None where no path leads from 0 to n - 1, or where the network has a cycle of negative total cost anywhere (a negative loop is one), which makes the cost unbounded."
 
 [gb_cycle_count]
-computes = "The number of simple cycles, each being a closed sequence of different nodes, along the arcs in a directed network, and counted once whatever its starting node (and, in an undirected network, its direction). A loop is a cycle of one node, however many loops the node has. Two nodes with arcs both ways are a cycle in a directed network; in an undirected one two nodes are a cycle if at least two parallel edges join them, and then one. Parallel edges do not multiply longer cycles, and weights are ignored."
+computes = "The number of simple cycles, each being a closed sequence of different nodes, along the arcs in a directed network, and counted once whatever its starting node (and, in an undirected network, its direction). A loop is a cycle of one node, however many loops the node has. Two nodes with arcs both ways are a cycle in a directed network; in an undirected one two nodes are a cycle if at least two parallel edges join them, and then one. Parallel edges do not multiply longer cycles, and weights are ignored. It is asked only on networks of at most 12 nodes."
 returns = "One number: the count; 0 without a cycle."
 
 [gb_mcb_weight]
-computes = "The total weight of a minimum cycle basis of an undirected network: a smallest set of cycles from which every cycle can be made by symmetric difference of the edge sets, with the least sum of the weights of the cycles. The weight of a cycle is the sum of its edges' weights; a loop is a cycle by itself and always in the basis. Edges of a network without weights weigh 1. It is asked only on networks without parallel edges."
+computes = "The total weight of a minimum cycle basis of an undirected network: a smallest set of cycles from which every cycle can be made by symmetric difference of the edge sets, with the least sum of the weights of the cycles. The weight of a cycle is the sum of its edges' weights; a loop is a cycle by itself and always in the basis. Edges of a network without weights weigh 1. It is asked only on networks without parallel edges and where no weight is negative."
 returns = "One number: the total weight; 0 without a cycle."
 
 [gb_edge_disjoint]
@@ -68,7 +68,7 @@ returns = "One number: 1 if it does, 0 if not. None where the network has a cycl
 
 [gb_d_separated_sets]
 computes = "Whether node 0 is d-separated from every node y = 1, ..., n - 2 by each of three sets Z: the empty set, {n - 1}, and all nodes but 0 and y. A set Z blocks a path between two nodes, followed whichever way its arcs point, if the path has an inner node in Z that is not a collider, or a collider that is not in Z and has no descendant in Z; a collider is a node of the path that both its arcs on the path enter. Z separates two nodes if it blocks all paths between them. The arcs are those made from the network: every edge points from its smaller to its larger node, whatever its direction, loops are left out and a pair counts once; so there is no cycle."
-returns = "A list of numbers, 3 (n - 2) of them, 1 if separated and 0 if not: for y = 1 the three sets in the order given, then for y = 2, and so on. One None instead with fewer than three nodes."
+returns = "A list of numbers, 3 (n - 2) of them, 1 if separated and 0 if not: for y = 1 the three sets in the order given, then for y = 2, and so on. None alone with fewer than three nodes."
 
 [gb_quotient_internal]
 computes = "The number of edges inside each block when the nodes are divided into the blocks 0, 1, 2 by their number modulo 3. An edge is inside a block if both its ends are in it, so a loop always is. Parallel edges and loops all count; directions and weights do not matter."
@@ -83,11 +83,11 @@ computes = "The number of walks of length 2 from every node to every node: the w
 returns = "A list of numbers, n^2 of them, one row after another: the counts from 0 to 0, 1, ..., n - 1, then from 1, and so on."
 
 [gb_chain_count]
-computes = "The number of chains in a chain decomposition of an undirected network (Schmidt): one for every edge that a depth-first search does not use for its forest. It is the same for every search, m - n + c, where c is the number of connected parts and m the number of edges with parallel ones counted once and a loop as one edge. Weights are ignored."
+computes = "The number of chains in a chain decomposition of an undirected network (Schmidt): one for every edge that a depth-first search does not use for its forest. It is the same for every search, m - n + c, where c is the number of connected parts and m the number of edges with parallel ones counted once and all the loops of one node as one edge. Weights are ignored."
 returns = "One number: the count; 0 without a cycle."
 
 [gb_broadcast_time]
-computes = "The broadcast time of a tree. One node knows a message; in every unit of time each node that knows it can tell one neighbor. The broadcast time of a starting node is the least number of units until all nodes know it; asked for is the largest over all starting nodes. The network is undirected, parallel edges count once and weights are ignored."
+computes = "The broadcast time of a tree. One node knows a message; in every unit of time each node that knows it can tell one neighbor. The broadcast time of a starting node is the least number of units until all nodes know it; asked for is the largest over all starting nodes. The network is undirected, parallel edges count once and weights are ignored. A network without nodes has no answer."
 returns = "One number: the largest time; 0 for a single node. None where the network is not a tree (not connected, with a cycle or with a loop)."
 
 [gb_moral_edges]
@@ -99,7 +99,7 @@ computes = "The node boundary of the set S = {0, 1, 2} (of those that exist): th
 returns = "A list of numbers: these nodes in ascending order, each once. It is empty where there is none."
 
 [gb_dedensify]
-computes = "The number of compressor nodes that dedensification (Maccioni and Abadi 2016) adds at threshold 2, as NetworkX reads it. A node is high if its in-degree is above 2 (in an undirected network its degree, a loop counting twice; parallel edges all count). The nodes with the same non-empty set H of high successors (neighbors, in an undirected network; a node with a loop is its own) form a group L, and the group gets a compressor if that saves edges: |H| |L| > |H| + |L|. Weights are ignored."
+computes = "The number of compressor nodes that dedensification adds at threshold 2, as NetworkX reads it. A node is high if its in-degree is above 2 (in an undirected network its degree, a loop counting twice; parallel edges all count). The nodes with the same non-empty set H of high successors (neighbors, in an undirected network; a node with a loop is its own) form a group L, and the group gets a compressor if that saves edges: |H| |L| > |H| + |L|. Weights are ignored."
 returns = "One number: how many groups get a compressor; 0 where none does."
 
 [gb_snap_groups]
@@ -107,8 +107,8 @@ computes = "The number of groups of the SNAP aggregation with the parity of the 
 returns = "One number: how many groups there are at the end."
 
 [gb_spanner_ok]
-computes = "A 3-spanner of an undirected network: a set of its edges such that along them the distance between the two ends of every edge of the network is at most 3 times the weight of that edge. Distances are sums of weights, of parallel edges the lightest is used. Edges of a network without weights weigh 1. Any such set is right, but one that leaves out no edge where one could go is not an answer. A loop may be in the set and changes nothing."
-returns = "A list of lists of numbers, one list [a, b] per edge of the spanner, in any order and none twice. It is empty without edges."
+computes = "A 3-spanner of an undirected network: a set of its edges such that along them the distance between the two ends of every edge of the network is at most 3 times the weight of that edge. Distances are sums of weights, of parallel edges the lightest is used. Edges of a network without weights weigh 1. Any such set is right, but one that leaves out no edge where one could go is not an answer. A loop may be in the set and changes nothing. It is asked only where no weight is negative."
+returns = "A list of lists of numbers, one list [a, b] per edge of the spanner, in any order and none twice. It is empty without edges. What you return is checked, and the reference holds the result, 1: that the lists are different edges of the network and that the distances along them are within the bound. An answer that holds every edge of the network where one could be left out passes, and is counted apart from the answers that agreed."
 
 [gb_k_edge_subgraphs]
 computes = "The division of the nodes of an undirected network into maximal sets whose own edges connect them so well that no single edge's removal separates them (2-edge-connected subgraphs). A node in no such set of two or more is a part by itself. Only edges inside a set count, not paths through other nodes; parallel edges count each, loops do not matter and weights are ignored."
