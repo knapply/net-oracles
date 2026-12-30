@@ -5,3 +5,10 @@
 # The rows of the nine real small networks are the replay's unanswerable list (python3 -m runner.replay
 # prepare): its ceiling and this list fall together.
 oracle	fixture	measure	reason
+graphtool	real_small_glottolog_chibchan	cyc_girth	no cycle: the script writes an infinity where it wrote -2, and graph-tool runs on the hosted machines alone; the next update writes the file (harness/provenance/pending.toml)
+graphtool	empty	cyc_girth	no cycle: the script writes an infinity where it wrote -2, and graph-tool runs on the hosted machines alone; the next update writes the file (harness/provenance/pending.toml)
+graphtool	real_small_go_slim	cyc_girth	no cycle: the script writes an infinity where it wrote -2, and graph-tool runs on the hosted machines alone; the next update writes the file (harness/provenance/pending.toml)
+graphtool	pair	cyc_girth	no cycle: the script writes an infinity where it wrote -2, and graph-tool runs on the hosted machines alone; the next update writes the file (harness/provenance/pending.toml)
+graphtool	path10	cyc_girth	no cycle: the script writes an infinity where it wrote -2, and graph-tool runs on the hosted machines alone; the next update writes the file (harness/provenance/pending.toml)
+graphtool	single_node	cyc_girth	no cycle: the script writes an infinity where it wrote -2, and graph-tool runs on the hosted machines alone; the next update writes the file (harness/provenance/pending.toml)
+graphtool	star8	cyc_girth	no cycle: the script writes an infinity where it wrote -2, and graph-tool runs on the hosted machines alone; the next update writes the file (harness/provenance/pending.toml)

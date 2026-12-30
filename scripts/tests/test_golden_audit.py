@@ -111,7 +111,7 @@ class Audit(unittest.TestCase):
 
     def test_every_value_was_written_when_its_script_last_ran(self):
         """With every script left out, no committed value is older than its script's last run, but for the areas whose
-        scripts stay with the candidates; and r_ergm.R is known for its values outside its own areas."""
+        scripts stay with the candidates, and those that a pending update names; and r_ergm.R is known for its values outside its own areas."""
         import oracle_jobs
         import reproduce
         import value_trail
@@ -127,6 +127,9 @@ class Audit(unittest.TestCase):
         due, _ = ga.still_due(listing, owners, set(scripts), ga.run_jobs(ga.ROOT))
         old = [p for p in listing if p.startswith("harness/golden/") and p.count("/") == 4 and p not in due
                and (p.split("/")[2], areas.get(p.split("/")[4].split(".")[0])) not in reproduce.KEPT_WITH_CANDIDATES]
+        import provenance
+        waited = {x for e in provenance.read_pending(ga.ROOT) if "values" in e["waits"] for x in e.get("scripts", ())}
+        old = [p for p in old if not waited & set(owners(p))]           # the next update writes them anew and says so
         self.assertEqual(old[:5], [])
         self.assertEqual(owners("harness/golden/ergm/karate/density.csv"), ["r_ergm.R"])
         # written from outside its area: with the area alone the run of that script made 294 files of the other one old
