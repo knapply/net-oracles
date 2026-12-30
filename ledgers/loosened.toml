@@ -7040,8 +7040,6 @@ items = [
   "fuzz/known/open_pairs.tsv: rows of bonacich_weighted: + bonacich_weighted / definition / igraph / unjudged / 701",
   "fuzz/known/open_pairs.tsv: rows of bonacich_weighted_negative: + bonacich_weighted_negative / definition / igraph / unjudged / 701",
   "fuzz/known/open_pairs.tsv: rows of bonacich_weighted_rescale: + bonacich_weighted_rescale / definition / igraph / unjudged / 701",
-  "fuzz/known/open_pairs.tsv: rows of centralization_closeness: + centralization_closeness / igraph / graphtool / untested / 401",
-  "fuzz/known/open_pairs.tsv: rows of centralization_closeness_sna: + centralization_closeness_sna / sna / graphtool / untested / 401",
   "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 10",
   "fuzz/known/open_pairs.tsv: rows of leiden_cpm_quality: + leiden_cpm_quality / igraph / leidenalg / unjudged / 0, leiden_cpm_quality / leidenalg / igraph / unjudged / 0",
   "fuzz/known/open_pairs.tsv: rows of leiden_seeds: + leiden_seeds / leidenalg / * / unjudged / 0, leiden_seeds / networkit / * / unjudged / 0, leiden_seeds / pyigraph / * / unjudged / 0",
