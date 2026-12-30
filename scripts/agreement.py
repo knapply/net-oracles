@@ -413,8 +413,20 @@ def pair_tol(a: dict, b: dict, pa: dict | None = None, pb: dict | None = None) -
     declares a precision counts with that and not with its tolerance: it is the right answer, exact to
     its precision, so an estimate beside it has its own tolerance alone, and two exact values are held to
     what they are exact to. The tolerance of its row allows for the draws of a candidate."""
+    recs = drawn_lines().get((a.get("entry"), a.get("fixture")))
     a, b = pa or a, pb or b
-    return {"abs": a["abs"] + b["abs"], "rel": a["rel"] + b["rel"]}
+    tol = {"abs": a["abs"] + b["abs"], "rel": a["rel"] + b["rel"]}
+    if recs:                # means over drawn networks: the room of two answers' draws, once and not per side
+        tol["drawn"] = recs
+    return tol
+
+
+def drawn_lines(_kept: dict = {}) -> dict:
+    """runner/catalog/draw_spread.tsv: the measured draws behind the values of a mean over drawn networks."""
+    if "lines" not in _kept:
+        from runner import drawn
+        _kept["lines"] = drawn.load()
+    return _kept["lines"]
 
 
 def compare_values(va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:
@@ -425,6 +437,12 @@ def compare_values(va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:
             va, vb = [va[i] for i in keep], [vb[i] for i in keep]
     if not va and not vb:
         return "vacuous", ""
+    recs = tol.get("drawn")
+    if recs and len(va) == len(vb) == len(recs):    # as the verify lane holds a candidate (runner/drawn.py)
+        from runner import drawn
+        why = drawn.unlike(va, vb, recs)
+        return ("differs", f"mismatch_value: {why}") if why else ("agree", "")
+    tol = {k: v for k, v in tol.items() if k != "drawn"}
     oc, detail = judgemod.compare(va, vb, [], dict(judgemod.DEFAULT_TOL, **tol))
     return ("agree", "") if oc == Outcome.match else ("differs", f"{oc}: {detail}")
 

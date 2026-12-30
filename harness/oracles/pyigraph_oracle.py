@@ -401,8 +401,11 @@ def rich_club(g):
 def rich_club_normalized(fx, e):
     """The rich-club coefficient over its mean on n_samples degree-preserving
     rewirings (Graph.rewire with q * m trials each, igraph's generator seeded
-    by random.seed(7)); declined where a mean is 0."""
+    by random.seed(7)); declined where a mean is 0. No answer on a network with a loop: the coefficient is of
+    simple graphs, and the graph built here would be the network without its loops, another network."""
     import random
+    if any(a == b for a, b in zip(fx.src, fx.tgt)):
+        raise unit.Refused("a self-loop: the rich-club coefficient is defined on simple graphs")
     g = simple_undirected(fx)
     rc = rich_club(g)
     random.seed(7)

@@ -155,6 +155,7 @@ from runner import not_unique as numod  # noqa: E402
 from runner import equal_divisions as eqmod  # noqa: E402
 from runner import estimates as estmod  # noqa: E402
 from runner import spread as spreadmod  # noqa: E402
+from runner import drawn as drawnmod  # noqa: E402
 from runner import eigen_space as espace  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, guarded, judge as judgemod, objects as objmod, plan as planmod, \
     randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
@@ -724,6 +725,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
                                "spread": load_spread().get((key, oracle, gid)) if special == "le" else None,
+                               # a mean over drawn networks: each value has the room of its own draws (runner/drawn.py)
+                               "drawn": load_drawn().get((key, gid)) if special is None and mode == "values" else None,
                                "most": None if "most" not in spec else named_output(
                                    refs_dir, spec["most"], key, gid, manifest_entries, golden_cache, mode),
                                **held_forms(spec, os_, key, gid, declared_on(declared, (gid, key, oracle), g), decl, waiver, special,
@@ -823,6 +826,12 @@ def load_spread():
     if "spread" not in _TABLES:
         _TABLES["spread"] = spreadmod.load()
     return _TABLES["spread"]
+
+
+def load_drawn():
+    if "drawn" not in _TABLES:
+        _TABLES["drawn"] = drawnmod.load()
+    return _TABLES["drawn"]
 
 
 def undefined_why(os_, gid, key=None, oracle=None):
@@ -1975,6 +1984,10 @@ def row_raw(meta, ours, ref, tol):
         lo, hi = (s.get("min"), s.get("max")) if s.get("kind") != "tuple" else (None, None)
     else:
         out = raw_outcome(meta["special"], ours, ref, tol, meta.get("other_side"), meta.get("spread"))
+        if meta.get("drawn") and meta["special"] is None and len(ours) == len(ref) == len(meta["drawn"]):
+            # the row's tolerance is that of an exact value; what two right draws leave is said value by value
+            why = drawnmod.unlike(ours, ref, meta["drawn"])
+            out = (Outcome.mismatch_value, why) if why else (Outcome.match, "")
         if out[0] == Outcome.mismatch_value and meta["special"] is None and better(ours, ref, meta.get("most")):
             out = Outcome.match, ""
         fin = [v for v in ref if math.isfinite(v)]
@@ -2722,11 +2735,16 @@ def value_class(meta, cls, ref=()):
     return MATCH_CONSTANT if meta.get("constant") and not (ref and refs.marker_row(ref)) else cls
 
 
-def estimate_says(est, ref=None, tol=None):
+def estimate_says(est, ref=None, tol=None, drawn=None):
     """What a match beside an estimate says, with the error of one value that can pass."""
     whose = estmod.said(est) or "a mean over random runs on each side"
+    if drawn and ref and len(drawn) == len(ref):
+        off = drawnmod.reach(ref, drawn)
+        whose = f"the mean of {drawn[0]['per']} draws on each side, each value with the room of its own draws"
+    else:
+        off = estmod.reach(ref, est, tol) if ref and tol is not None else None
     return (f"within the sampling error of an estimate ({whose}): no value is held"
-            + (f", and one that is off by {estmod.reach(ref, est, tol):.2g} can pass" if ref and tol is not None else "")
+            + (f", and one that is off by {off:.2g} can pass" if off is not None else "")
             + ("" if est["exact_side"] else "; no side of the measure is exact here"))
 
 
@@ -2912,7 +2930,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         elif told and r.klass != "pass":
             r.detail = f"{told} ({r.detail})"
         elif r.info["class"] == WITHIN_SAMPLING:
-            r.detail = estimate_says(m["estimate"], ref, _tol(j.tol))
+            r.detail = estimate_says(m["estimate"], ref, _tol(j.tol), m.get("drawn"))
         elif r.info["class"] == COARSE:
             r.detail = m["coarse"]
         elif r.info["class"] == OWN_TESTED:
