@@ -22,6 +22,10 @@ undirected); a loop is part of the colour. Two steps, each exact:
    m > 1 parallel ties go between ends of a colour for that m; undirected, both are of one. A node without a tie of a kind has no
    end of it, which its ties tell.
 
+3. Pieces. On a network of more than WHOLE nodes the group is worked out piece by piece (a piece: nodes joined by ties, whatever their
+   direction). An automorphism takes pieces to pieces, so with k pieces of one form, each with a group of order g, they give g^k k!, and
+   the i-th nodes of their canonical orders go to one another. Of 300 arcs apart the whole takes 300 searches of 1,200 nodes, 24 s.
+
 The nodes of the smaller network come first in the graph, so nauty's orbits of them are read off its answer. The order of the group is
 the product of the sizes of the orbits met while one node after another is given a colour of its own (orbit and stabilizer).
 
@@ -109,11 +113,42 @@ def graph(near: list, colours: list):
                          vertex_coloring=[cells[c] for c in sorted(cells)])
 
 
-def group(n: int, colours, ties: dict, directed: bool, key, many: int | None = None):
-    """(the order of the automorphism group, the least node of each node's orbit)"""
-    stands, marks, ties, sizes = smaller(n, colours, ties, directed, many)
-    near, painted = drawn(marks, ties, directed)
-    order, first, own = math.prod(map(math.factorial, sizes)), None, 0
+def pieces(marks: list, ties: dict) -> list:
+    """The pieces that no tie joins, each as (its nodes in increasing order, their colours, the ties between them by place)."""
+    near: list = [[] for _ in marks]
+    for a, b in ties:
+        near[a].append(b)
+        near[b].append(a)
+    piece = [-1] * len(marks)
+    members: list = []
+    for v in range(len(marks)):
+        if piece[v] < 0:
+            piece[v], line = len(members), [v]
+            for x in line:
+                for y in near[x]:
+                    if piece[y] < 0:
+                        piece[y] = piece[v]
+                        line.append(y)
+            members.append(sorted(line))
+    place = {v: i for nodes in members for i, v in enumerate(nodes)}
+    inside: list = [{} for _ in members]
+    for (a, b), m in sorted(ties.items()):
+        inside[piece[a]][place[a], place[b]] = m
+    return [(nodes, tuple(marks[v] for v in nodes), tuple(t.items())) for nodes, t in zip(members, inside)]
+
+
+def canonical(marks, ties: dict, directed: bool, key):
+    """(the form of the network, its nodes in nauty's canonical order)"""
+    near, painted = drawn(list(marks), ties, directed)
+    g = graph(near, painted)
+    order = call("canon_label", g, key)
+    return (len(near), call("certificate", g, key), tuple(painted[v] for v in order)), [v for v in order if v < len(marks)]
+
+
+def order_and_orbits(marks, ties: dict, directed: bool, key):
+    """(the order of the group, a label for each node, the same in one orbit)"""
+    near, painted = drawn(list(marks), ties, directed)
+    order, first, own = 1, None, 0
     while True:
         orbits = call("autgrp", graph(near, painted), key)[3][:len(marks)]
         members: dict = {}
@@ -123,17 +158,39 @@ def group(n: int, colours, ties: dict, directed: bool, key, many: int | None = N
             first = orbits
         moved = next((x for x in members.values() if len(x) > 1), None)
         if moved is None:
-            break
+            return order, first
         order *= len(moved)
         painted[moved[0]], own = (4, own), own + 1
+
+
+def group(n: int, colours, ties: dict, directed: bool, key, many: int | None = None, whole: int = WHOLE):
+    """(the order of the automorphism group, the least node of each node's orbit)"""
+    stands, marks, ties, sizes = smaller(n, colours, ties, directed, many)
+    order = math.prod(map(math.factorial, sizes))
+    if n <= whole:
+        more, label = order_and_orbits(marks, ties, directed, key)
+        order *= more
+    else:
+        alike, forms, known = {}, {}, {}
+        for nodes, inks, inside in pieces(marks, ties):
+            if (inks, inside) not in forms:
+                forms[inks, inside] = canonical(inks, dict(inside), directed, key)
+            form_, line = forms[inks, inside]
+            alike.setdefault(form_, []).append((nodes, inks, inside, line))
+        label = [None] * len(marks)
+        for form_, copies in alike.items():
+            _nodes, inks, inside, line = copies[0]
+            size, orbits = order_and_orbits(inks, dict(inside), directed, key)
+            order *= size ** len(copies) * math.factorial(len(copies))
+            for nodes, _inks, _inside, theirs in copies:            # the i-th node of one copy goes to the i-th of another
+                for a, b in zip(line, theirs):
+                    label[nodes[b]] = known.setdefault((form_, orbits[a]), len(known))
     least: dict = {}
     for v in range(n):
-        least.setdefault(first[stands[v]], v)
-    return order, [least[first[stands[v]]] for v in range(n)]
+        least.setdefault(label[stands[v]], v)
+    return order, [least[label[stands[v]]] for v in range(n)]
 
 
 def form(n: int, colours, ties: dict, directed: bool, key, many: int | None = None):
     _stands, marks, ties, _sizes = smaller(n, colours, ties, directed, many)
-    near, painted = drawn(marks, ties, directed)
-    g = graph(near, painted)
-    return len(near), call("certificate", g, key), tuple(painted[v] for v in call("canon_label", g, key))
+    return canonical(marks, ties, directed, key)[0]

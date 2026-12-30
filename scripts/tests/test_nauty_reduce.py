@@ -54,7 +54,7 @@ def best(g):
     return found
 
 
-STAND_IN = types.SimpleNamespace(Graph=Graph, autgrp=autgrp, certificate=lambda g: best(g)[0], canon_label=lambda g: best(g)[1], __version__="0")
+STAND_IN = types.SimpleNamespace(Graph=Graph, autgrp=autgrp, certificate=lambda g: tuple(best(g)[0]), canon_label=lambda g: best(g)[1], __version__="0")
 
 
 def by_hand(n, colours, ties, directed):
@@ -111,6 +111,23 @@ class Reduced(unittest.TestCase):
             met += bool(self.r.smaller(*net, 1)[3])
             self.assertEqual(self.r.group(*net, "g", 1), by_hand(*net), net)
         self.assertGreater(met, 40)
+
+    def test_piece_by_piece(self):
+        """The same networks as pieces, and 150 arcs and 60 paths of two arcs beside each other."""
+        rng, many = random.Random(9), 0
+        for _ in range(150):
+            n, directed = rng.randint(2, 5), rng.random() < .5
+            ties = {(a, b): rng.choice((1, 1, 2)) for a in range(n) for b in range(n) if (a != b if directed else a < b) and rng.random() < .15}
+            net = n, [rng.randrange(6) // 5 for _ in range(n)], ties, directed
+            many += len(self.r.pieces(net[1], ties)) > 1 and len(ties) > 1
+            self.assertEqual(self.r.group(*net, "g", 32, 0), by_hand(*net), net)
+        self.assertGreater(many, 25)
+        ties = {(2 * i, 2 * i + 1) if i % 2 else (2 * i + 1, 2 * i): 1 for i in range(150)}
+        ties.update({(300 + 3 * i + j, 301 + 3 * i + j): 1 for i in range(60) for j in (0, 1)})
+        order, orbits = self.r.group(480, [0] * 480, ties, True, "g")
+        self.assertEqual(order, math.factorial(150) * math.factorial(60))
+        self.assertEqual([orbits.count(x) for x in sorted(set(orbits))], [150, 150, 60, 60, 60])
+        self.assertEqual(self.r.group(480, [0] * 480, {(min(p), max(p)): 1 for p in ties}, False, "g")[0], order * 2 ** 210)
 
     def test_many_nodes_without_an_edge_a_star_and_all_pairs(self):
         order, orbits = self.r.group(1823, [0] * 1823, {(4, 9): 1}, True, "g")

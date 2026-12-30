@@ -34,7 +34,8 @@ open_silences = 0
 # 35 to 38 (seed 20261230200): nauty on a digraph whose nodes only the arcs into them tell apart (two scripts), of which it answers two of six; they
 # take the place of two lines that spoke of every network of 88 nodes and more. And sna's load of a digraph with a single arc, which gives a
 # value in some runs and ends R in others (F101)
-sometimes_silences = 38
+# 38 to 36: the two lines of nauty went; a digraph is given to it as an undirected graph now, and its search ends
+sometimes_silences = 36
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
