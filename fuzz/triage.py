@@ -1148,6 +1148,8 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                 asked: set) -> Judged:
     """Every pair of sides of every entry on the graph, judged from its own files and nothing of another graph's: the
     graphs of a run may be judged in any order and in several processes."""
+    from fuzz import leiden_runs
+    leiden_runs.forget()
     out = Judged()
     began = time.perf_counter()
     SPENT.clear()

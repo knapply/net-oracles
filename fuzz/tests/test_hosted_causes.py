@@ -1,6 +1,7 @@
 """The causes and bounds of the hosted fuzz of seed 20261226000 and of the round of seed 20270120333 (fuzz.md, H12, H24, O13,
 O46, O60, O63 to O65, C39, C52): each holds the answer it was written for and refuses it with a small fault put in, on the
 tool's side and on the other."""
+import inspect
 import math
 import json
 import random
@@ -636,7 +637,17 @@ class SeedOfThe28th(Held):
                     leiden_runs.unseen(n, edges, ("cpm", 0.2), true)
                 with self.assertRaises(AssertionError):
                     leiden_runs.unseen(n, edges[1:], cpm, true)
+            leiden_runs.forget()                                                # as before each network: the search is made anew
+            self.assertEqual(leiden_runs.PROVED, {})
+            with unittest.mock.patch.object(leiden_runs, "_settle", side_effect=AssertionError("searched again")), self.assertRaises(AssertionError):
+                leiden_runs.unseen(n, edges, cpm, true)
             leiden_runs.unseen.cache_clear()
+
+    def test_the_judge_forgets_before_each_network(self):
+        from fuzz import leiden_runs
+        import triage
+        with unittest.mock.patch.object(leiden_runs, "forget", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+            triage.judge_graph(*[None] * len(inspect.signature(triage.judge_graph).parameters))
 
     def test_walktrap_beyond_the_search(self):
         from runner import again, in_words
