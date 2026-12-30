@@ -6060,14 +6060,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "Eight rules were added. Kemeny's constant and Bonacich's power with weights (four entries) are worked out a second time from the network, where nothing judged the definition; they agree with the committed values and with those of a night, 208 networks for Bonacich's. The likelihood filter adds the tail of the binomial up until its terms are below 1e-20 of the sum, so that dense networks are judged too, and the greedy division is followed on up to 6 million nodes times ties in place of 4 million. What they decide passed unjudged before."
-items = [
-  "runner/proven.py: PROVEN: does 3a1e4c6d42c3 -> 8fb3864d9a77",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "The scripts write new entries and leave the values of the old ones as they were. python-igraph's own generators answer three entries of the implicit graphs; NetworkX answers gb_d_separated_sets and hands over the edges it adds for st_fill_valid, which the runner tests; the definition says why st_fill_valid is [1, 1]."
 items = [
@@ -6561,14 +6553,6 @@ items = [
 ]
 
 [[loosened]]
-from = "commit"
-why = "Each seed sample of Leiden is searched for by itself, with no memory between calls; causes that do not settle the other side need a third; seed laws of joined groups only."
-commits = ["d0f74400a"]
-items = [
-  "tests of fuzz/tests: - SeedOfThe28th.test_the_judge_forgets_before_each_network",
-]
-
-[[loosened]]
 from = "item"
 lets_pass = "fewer"
 why = "Seven causes that hold a Leiden sample by its rows alone are marked so: a row that a stable division has was found in 33 to 40 of 100 rows of samples that were not stable, so the key stands only where a third library agrees with the side, and the pair is open where none does."
@@ -6630,7 +6614,6 @@ items = [
   "harness/oracles/cycles_networkx_oracle.py: the file: does 6ae76b240ca1 -> 9dba853fbe82",
   "harness/oracles/cycles_pyigraph_oracle.py: the file: does 26fb5b1f8257 -> d1192cdb4a0b",
   "harness/oracles/graphtool_more_oracle.py: the file: does 650edaf1f0c0 -> 1f2d1f3931ca",
-  "runner/again.py: girth(): does bf8b51a00fd6 -> c5f934d8a2ea",
 ]
 
 [[loosened]]
@@ -6639,7 +6622,6 @@ lets_pass = "more"
 why = "A node that no labelled node reaches has no class: the value is NA and no longer -1, which reads as a class. NA passes there where it was refused and -1 is refused where it passed; every node with a class has the class it had."
 items = [
   "harness/oracles/nx_order_networkx_oracle.py: the file: does c0a617a91921 -> 6116f532bcb8",
-  "runner/again.py: spread(): does 0ca7c41bad3e -> 200e71ac9b8f",
 ]
 
 [[loosened]]
@@ -6888,6 +6870,22 @@ from = "item"
 why = "The least weight of a branching as NetworkX gives it, a sum of weights, and the least count of ties out of place meet only on one small directed network and are the same number there. The definitions differ, so a second directed network that both cover would part them; the list says so in place of silence."
 items = [
   "harness/inseparable.toml: [[open]]: + with=[\"blockmodel_least_structural\", \"factions_errors_k2\", \"factions_e... (de4d0518b8)",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Eight rules were added. Kemeny's constant and Bonacich's power with weights (four entries) are worked out a second time from the network, where nothing judged the definition; they agree with the committed values and with those of a night, 208 networks for Bonacich's. The likelihood filter adds the tail of the binomial up until its terms are below 1e-20 of the sum, so that dense networks are judged too, and the greedy division is followed on up to 6 million nodes times ties in place of 4 million. What they decide passed unjudged before. Three more stand for what is no number: the girth without a cycle is an infinity and no longer -2, and a node without a class has NA and no longer -1, so those pass where they were refused, and the old numbers are refused."
+items = [
+  "runner/proven.py: PROVEN: does 3a1e4c6d42c3 -> f93b616965af",
+]
+
+[[loosened]]
+from = "commit"
+why = "Each seed sample of Leiden is searched for by itself, with no memory between calls; causes that do not settle the other side need a third; seed laws of joined groups only."
+commits = ["d0f74400a"]
+items = [
+  "tests of fuzz/tests: - SeedOfThe28th.test_the_judge_forgets_before_each_network",
 ]
 
 [[loosened]]
