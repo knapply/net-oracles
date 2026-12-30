@@ -1,7 +1,7 @@
 name: graphtool-probe
 
 # What graph-tool documents of the functions a script may call, from its public documentation and its
-# answers on a triangle with a tail (probe/graphtool_probe.py). For the branch graphtool-probe alone: never merged.
+# answers on a triangle with a tail (probe/graphtool_probe.py, then probe/graphtool_cells.py). For the branch graphtool-probe alone: never merged.
 on:
   push:
     branches: [graphtool-probe]
@@ -35,7 +35,7 @@ jobs:
       - name: Ask
         run: |
           mkdir -p out
-          OMP_NUM_THREADS=1 "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python" -X faulthandler probe/graphtool_probe.py 2>&1 | tee out/graphtool_probe.txt
+          OMP_NUM_THREADS=1 "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python" -X faulthandler probe/graphtool_cells.py 2>&1 | tee out/graphtool_cells.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: ${{ !cancelled() }}
         with:
