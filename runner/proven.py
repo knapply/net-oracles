@@ -104,6 +104,7 @@ def communicability_betweenness(g):
     component the share that is lost with the node's ties, the mean over all pairs. That rule takes the exponentials from eigenvalues and gives up where the least G_pq is a rounding
     error of the largest, on a path of 12 nodes already. Here both are sums and products of numbers that are not negative: each element keeps
     its digits however small it is, up to a few thousand units of rounding. Not above 250 nodes, nor where the sum leaves the doubles."""
+    import math
 
     import numpy as np
     n = g.n

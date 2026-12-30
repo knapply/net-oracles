@@ -2520,7 +2520,7 @@ runner/program.py	the lines outside every function	1265089df5fb
 runner/proven.py	AGAIN	eebb7eeb1834
 runner/proven.py	PROVEN	8fb3864d9a77
 runner/proven.py	bonacich()	337af355b935
-runner/proven.py	communicability_betweenness()	88ee99b9c98c
+runner/proven.py	communicability_betweenness()	205e04f770e7
 runner/proven.py	greedy_on_more()	ff1d324f304f
 runner/proven.py	katz()	b66e592b97a7
 runner/proven.py	kemeny_weighted()	f961726ddc0d
