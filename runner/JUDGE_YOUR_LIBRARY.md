@@ -436,7 +436,7 @@ held to is read from a copy that you keep apart from the change under test. It s
 The library printed above does not pass as it is: its betweenness on undirected graphs differs from the definition, and declaring that would
 explain more than a tenth of its rows. Halve it first (`return total if g["directed"] else [x / 2 for x in total]`).
 
-1. A reference pack, and which one it is. Build it from the commit of this repository you mean to be held to (some minutes; the published
+1. A reference pack, and which one it is. Build it from the commit of this repository you mean to be held to (many minutes on one core; the published
    packs up to 2026.12.5 are in an older format, which this runner refuses). `TAG` is a version of your choice in the form `2026.12.7`.
 
    ```sh
