@@ -38,6 +38,7 @@ import numpy as np
 from tool_common import cell_of, node_rule, simple_edges, weights  # noqa: I001
 from common import NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 from spectral_radius import spectral_radius  # noqa: E402
 
 ORACLE = "graphtool"
@@ -47,6 +48,8 @@ AREA = ("core", "descriptive", "topography", "spectral", "subgroups", "roles", "
 EPS = 1e-15
 MAX_ITER = 1000000     # a power iteration can stall a few ulps above EPS: it then stops here
 gt.openmp_set_num_threads(1)
+
+HITS_ITER = 200000     # as the limit networkx's hits is given
 
 TRIADS = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U",
           "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
@@ -256,7 +259,57 @@ def centralization(fx, e):
     return math.fsum(max(c) - x for x in c) / top
 
 
+def topological(fx, fn):
+    """Of the entry's acyclic network: graph-tool's topological generation of each node; its smallest topological order
+    in the sense of the dictionary; or the order it gives unasked, on a network that has no other."""
+    arcs = list(dict.fromkeys((a, b) for a, b in zip(fx.src, fx.tgt) if a < b))
+    g = build(fx, edges=[(a, b, 1.0) for a, b in arcs], directed=True)
+    if fn == "generations":
+        return [int(k) for k in gt.topological_generations(g).a[:fx.n]]
+    order = [int(v) for v in gt.topological_sort(g, lexicographic=fn == "lexicographic")]
+    if fn == "topological_sort" and not set(zip(order, order[1:])) <= set(arcs):
+        raise unit.Declined("more than one topological order: which is given is a choice of the tool")
+    return order
+
+
+def spanning_edges(fx, e):
+    """The edges of graph-tool's minimum spanning forest as (u, v, weight). Where the entry fixes the choice among equal
+    weights by an order of the edges (nx_order), an edge weighs its place in that order, so no two weigh the same."""
+    w = [float(x) for x in (fx.weights if e.get("weighted") and fx.weighted else [1.0] * len(fx.src))]
+    key = w
+    if e.get("nx_order"):
+        near = [{} for _ in range(fx.n)]
+        for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+            near[a].setdefault(b, []).append(i)
+            if a != b:
+                near[b].setdefault(a, []).append(i)
+        order = [i for a, row in enumerate(near) for b, ids in row.items() if b >= a for i in ids]
+        order.sort(key=lambda i: -w[i] if e.get("maximum") else w[i])
+        key = [0.0] * len(w)
+        for place, i in enumerate(order):
+            key[i] = float(place + 1)
+    g = build(fx, directed=False)
+    tree = gt.minimum_spanning_tree(g, weights=g.new_ep("double", vals=key))
+    return [(min(a, b), max(a, b), w[i]) for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if tree.a[i]]
+
+
+def hits(fx, e):
+    """graph-tool's authority or hub scores, in the entry's scale. It gives a direction only up to its sign."""
+    g = build(fx)
+    if not g.num_edges():
+        raise unit.Declined("no edges: 0 / 0")
+    _value, authority, hub = gt.hits(g, epsilon=EPS, max_iter=HITS_ITER)
+    x = np.array((hub if e["which"] == "hubs" else authority).a[:fx.n], dtype=float)
+    x = -x if x.sum() < 0 else x
+    return [float(v) for v in x / (x.max() if e["scale"] == "max" else x.sum())]
+
+
 def compute(variant, spec, fx):
+    values = answer(spec, fx)
+    return objects.of_fixture(spec, fx, values) if spec.get("object") and values is not None else values
+
+
+def answer(spec, fx):
     e = spec["params"]
     fn = e["fn"]
     n = fx.n
@@ -453,6 +506,15 @@ def compute(variant, spec, fx):
         g = build(fx)
         b = g.new_vp("int", vals=[int(x) for x in node_rule(e["partition"], n)])
         return [gt.modularity(g, b, gamma=e.get("resolution", 1.0), weight=g.ep.weight if wt else None)]
+    if fn in ("topological_sort", "lexicographic", "generations"):
+        return topological(fx, fn)
+    if fn in ("spanning_tree", "spanning_forest"):
+        return spanning_edges(fx, e)
+    if fn == "hits":
+        return hits(fx, e)
+    if fn == "centralization" and e["measure"] == "betweenness":
+        g = build(fx)
+        return [float(gt.central_point_dominance(g, gt.betweenness(g, norm=True)[0]))]
     if fn == "spanning_weight":
         g = build(fx, directed=False)
         m = len(fx.src)
