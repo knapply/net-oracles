@@ -127,7 +127,8 @@ adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weig
 give a value for each network by its name (`nodes` of `ergm_fit_exact5_dir_stars`: the five nodes the model is fitted on), the call
 gives the one of the network at hand: `settings["given"]["nodes"]`. A measure is not asked on a network where no source has a value
 (the search was not made at that size, or the source is a check of other networks): no answer could be judged there, and the report counts
-these under `not asked`. After the run your
+these under `not asked` (`summary.json`: `not_asked`, cells and rows). A failure of your library there, a refusal or an error, is
+therefore not counted, and a pin of yours on such a cell is not held. After the run your
 library is asked again on copies of some of them whose nodes are renamed. That finds an answer kept by a network's file, its order or
 the names of its nodes. It is then asked on up to four small networks that the run makes (9 to 12 nodes, connected, no
 loops or parallel edges), from a seed drawn in the run, each measure it had right for which there is a definition script; what is due there is computed by the definition scripts of this
