@@ -70,7 +70,6 @@ WAITING = {
     "graph_matrices",
     "graph_theory",
     "implicit",
-    "io_formats",
     "isomorphism",
     "latent_space",
     "layout",
