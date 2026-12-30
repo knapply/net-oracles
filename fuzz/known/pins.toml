@@ -68,7 +68,9 @@ toothless_keys = 3
 # which the search does not find
 # 42 to 43 (seed 20261228000): the rounding of graph-tool's sum of the lengths of all pairs passes its bound on 500 nodes with 102,686 ties,
 # 1.2 MB, too large to record; the cause gives graph-tool's value to its last places
-loose_keys = 43
+# 43 to 44 (seed 20261230100): one hundredth more on a number of 6.2e-8 in igraph's vector on a path of 115 nodes is below what igraph's own numbers are off
+# there (3e-9); every other plant on that network is refused, an error of 1e-6 at any node among them
+loose_keys = 44
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division

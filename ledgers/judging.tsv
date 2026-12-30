@@ -490,7 +490,7 @@ fuzz/causes.py	sna_load_gap()	2610559025e9
 fuzz/causes.py	stable_cpm_laws()	626d4fe82d84
 fuzz/causes.py	stable_divisions()	0b8c8a78aecf
 fuzz/causes.py	stable_divisions_cpm()	16040347f62f
-fuzz/causes.py	stopped_at_a_lesser_maximum()	d1f12b65b226
+fuzz/causes.py	stopped_at_a_lesser_maximum()	9b6157443d8b
 fuzz/causes.py	strength_routes_in_doubles()	2063c116d2c7
 fuzz/causes.py	strength_variance_zero()	66c8be0c7dd1
 fuzz/causes.py	strengths_cancel()	64ed60318e24
@@ -511,6 +511,7 @@ fuzz/causes.py	two_nodes_or_no_ties()	fa0c9f51b526
 fuzz/causes.py	two_steiner_trees()	76f98b38e265
 fuzz/causes.py	two_steiner_trees_weighted()	59ce37a33b0b
 fuzz/causes.py	unit_information_digits()	22a54d8e1b93
+fuzz/causes.py	vector_of_a_near_eigenvalue()	0d2c00457369
 fuzz/causes.py	votes_of_rounding()	b94534cd00a6
 fuzz/causes.py	walk_stop_digits()	89fd8605eeb8
 fuzz/causes.py	walktrap_span()	a2bea7991e88
@@ -604,7 +605,7 @@ fuzz/compare.py	tolerance()	5c34e5b0731c
 fuzz/compare.py	undefined()	0659ec14a94e
 fuzz/compare.py	uniform()	53e5bfb7edff
 fuzz/compare.py	weighted_edges()	9b52879f7eac
-fuzz/conditions.py	CONDITIONS	d81559884bfd
+fuzz/conditions.py	CONDITIONS	692c6f68d9eb
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
@@ -615,9 +616,12 @@ fuzz/conditions.py	acyclic()	9f7e188ec247
 fuzz/conditions.py	arcs_in_tell_more()	ae90ab3655b3
 fuzz/conditions.py	attenuated_walks_grow()	7ed8d790ca21
 fuzz/conditions.py	class Network	f865256c77f3
+fuzz/conditions.py	cliques()	d8f9354b1251
+fuzz/conditions.py	cliques_have_members()	fd620f53be90
 fuzz/conditions.py	degeneracy()	f11d52aa41f8
 fuzz/conditions.py	error_model_without_maximum()	63cb1d73fde0
 fuzz/conditions.py	flat_profile()	fe1582047f83
+fuzz/conditions.py	isolates_change_parity()	b853434cb6a9
 fuzz/conditions.py	length_below()	f17a0f5b8c38
 fuzz/conditions.py	met()	1487f7305938
 fuzz/conditions.py	negative_closed_walk()	bad6a8cc2f7c
@@ -1349,7 +1353,7 @@ runner/adapters/networkx.py	the file	decf776c9a97
 runner/adapters/replay.py	the file	6108fac7e310
 runner/adapters/stub_fault.py	the file	cc5ad19b8598
 runner/adapters/stub_random.py	the file	407470cdba92
-runner/again.py	AGAIN	823c673e07e3
+runner/again.py	AGAIN	228887230c06
 runner/again.py	Merges.__getattr__()	bbef3aa53dbd
 runner/again.py	Merges.__init__()	5e86aad20a10
 runner/again.py	Merges.best()	f5258a95bc68
@@ -1374,6 +1378,7 @@ runner/again.py	basis()	fa0d4143934d
 runner/again.py	best_group()	edd8569a339a
 runner/again.py	best_pair()	4427da312c65
 runner/again.py	betweenness()	f849542ab28b
+runner/again.py	bonacich()	3b67bd459c60
 runner/again.py	bridging()	31b854755056
 runner/again.py	burt_constraint()	48d37a4b79e1
 runner/again.py	by_thirds()	5618ca1ab567
@@ -1412,7 +1417,7 @@ runner/again.py	fiedler_of_two()	9ec93a52b19a
 runner/again.py	girth()	bf8b51a00fd6
 runner/again.py	given_modularity()	b787044e9341
 runner/again.py	greedy()	95224fdea2e7
-runner/again.py	greedy_ends()	6db481cf92e2
+runner/again.py	greedy_ends()	ea23be36293f
 runner/again.py	greedy_group()	5d00bd5f8373
 runner/again.py	group_betweenness()	008a3995beaa
 runner/again.py	group_shares()	220f4cbce825
@@ -1426,7 +1431,7 @@ runner/again.py	information()	260ea7450acb
 runner/again.py	intersection()	d7cff282d647
 runner/again.py	jaccard()	c075c051c9f3
 runner/again.py	katz()	2a46f788a3ed
-runner/again.py	kemeny()	fbd83ed77daa
+runner/again.py	kemeny()	50167522e858
 runner/again.py	krackhardt()	c09ebb79b1de
 runner/again.py	lans()	cebb68f29820
 runner/again.py	laplacian_loss()	c5999191d5d5
@@ -1439,7 +1444,7 @@ runner/again.py	least_connectivity()	d0c912d353fa
 runner/again.py	least_cut()	56248a0bec1e
 runner/again.py	lengths_of()	b2a09ab141c6
 runner/again.py	lightest_branching()	6392dc4438bc
-runner/again.py	likelihood()	f5f8953629b5
+runner/again.py	likelihood()	5a46933de6da
 runner/again.py	loads()	ad0d8f5c05c4
 runner/again.py	lowest_free()	5cd3f0e8d6e9
 runner/again.py	map_equation()	c9da76ea8bb1
