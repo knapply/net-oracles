@@ -2,10 +2,10 @@
 count	what
 119033	value files
 1919	no run is known to have written these very bytes
-1868	of those, computed again within the tolerance by a job that succeeded
-51	of those, computed again within the tolerance by a job in which another script failed
+1877	of those, computed again within the tolerance by a job that succeeded
+42	of those, computed again within the tolerance by a job in which another script failed
 0	of those, never computed by a recorded run
 8857	written by a job that failed
 8857	of those, computed again by a job that succeeded
-2399	computed again last by a job that failed
-2348	of those, written by a job that succeeded
+2101	computed again last by a job that failed
+2059	of those, written by a job that succeeded
