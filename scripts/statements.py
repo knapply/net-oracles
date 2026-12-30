@@ -82,7 +82,6 @@ WAITING = {
     "paths",
     "positions",
     "random_walks",
-    "readings",
     "rem",
     "resilience",
     "rewiring",
