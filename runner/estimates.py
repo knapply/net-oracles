@@ -11,7 +11,7 @@ that draws gives an estimate of it. Three things follow, and the first two were 
       rw_end = {draws = 20000}
 
   Only an entry of runner/catalog/sampling.toml may be declared, with at least the draws the entry asks
-  for (its params): fewer would make the room wider than the entry's tolerance;
+  for (its params), or for a mean those of a tool that is a side of it (`fewest`);
 - a declared estimate is held to what its own draws allow. For shares (`[[share]]`) every index has the
   Bernstein bound of a share p from N draws, a share of exactly 0 or 1 is met exactly, the sum is the
   one every estimate has where there is one (`[[total]]`), and all indices together pass the joint test
@@ -73,6 +73,13 @@ def load_rounded(path=CATALOG):
         return {(e, b["source"]): int(b["decimals"]) for b in tomllib.load(f).get("rounded", []) for e in b["entries"]}
 
 
+def fewest(rec):
+    """The least number of draws a candidate may declare: the entry's, or for a mean those of a tool that is itself
+    a side of it, if fewer. A mean's tolerance is scaled to the draws named, so the call of that tool
+    (ergm: 4,000 networks where the entry asks for 20,000) can be told as it is and is judged for what it is."""
+    return min([rec["draws"], *(rec["references"].values() if rec["kind"] == "mean" else ())])
+
+
 def declared(table, catalog, entries):
     """{entry: draws} of a candidate's [estimates] table, or EstimateError."""
     out = {}
@@ -83,8 +90,8 @@ def declared(table, catalog, entries):
         if e not in catalog or catalog[e]["kind"] == "search":
             raise EstimateError(f"entries.toml [estimates]: {e} is no measure whose answer is estimated from draws against "
                                 "an exact value or a longer run (runner/catalog/sampling.toml)")
-        if n < catalog[e]["draws"]:
-            raise EstimateError(f"entries.toml [estimates]: {e} asks for {catalog[e]['draws']} draws, not {n}")
+        if n < fewest(catalog[e]):
+            raise EstimateError(f"entries.toml [estimates]: {e} asks for {fewest(catalog[e])} draws, not {n}")
         if e not in entries:
             raise EstimateError(f"entries.toml [estimates]: {e} has no call in [verify]")
         out[e] = n
@@ -132,6 +139,13 @@ def index_most(p, k, var, alarm=INDEX_ALARM):
     need = math.log(2 * k / alarm)
     third = need * var / 3
     return third + math.sqrt(third * third + 2 * need * var * p * (1 - p))
+
+
+def widest(rec, draws, reference, flat):
+    """The most that any share of two finite samples may differ by (index_most at a share of 1/2): the
+    tolerance of a row between two tools that draw, where another side of the cell is exact and decides.
+    Within it `unlike` holds each index to the bound of its own share, and all of them to the joint test."""
+    return index_most(0.5, max(1, len(values_at(flat))), one_draw(rec, draws, reference))
 
 
 def joint(ours, ref, p, var, most=None, alarm=JOINT_ALARM):

@@ -47,8 +47,11 @@ SAMPLES |= {("leiden_seeds_cpm", x): at_least.outcomes(resolution=0.1, cpm=True)
 SAMPLES |= {("louvain_seeds", x): at_least.outcomes() for x in ("networkx", "pyigraph")}
 SAMPLES |= {("louvain_seeds_resolution", x): at_least.outcomes(resolution=0.5) for x in ("networkx", "pyigraph")}
 AT_LEAST |= SAMPLES
-# These blocks have an `expect`, a reading, which has no value where the tool's changes from run to run: the rule lists what it can be
-BESIDE = {("transitivity", "jgrapht"): at_least.triples_with_parallels}
+# These blocks have an `expect`, a reading. JGraphT's has no value where the tool's changes from run to run: the rule lists what it can be.
+# Gephi's is off where another node takes the largest sum late in the iteration: the rule follows it past that step
+BESIDE = {("transitivity", "jgrapht"): at_least.triples_with_parallels,
+          ("eigenvector", "gephi"): at_least.gephi_eigenvector(),
+          ("eigenvector_undirected", "gephi"): at_least.gephi_eigenvector(either=True)}
 AT_LEAST |= BESIDE
 OWN = {**in_words.OWN, **AT_LEAST}
 OF_ROWS = (*in_words.OF_ROWS, *SAMPLES.values())        # these read the rows of an answer, not one list of all its numbers
@@ -96,7 +99,7 @@ def on_proven_root(g, values, why, weighted, loops, into=True, simple=False) -> 
     """`why`, what a rule that trusts a solver's eigenvalue says of a vector, where the proven bounds bear that eigenvalue out; else
     what they say by themselves (runner/perron.py). Weights that lie far apart round a cycle are where a solver is off, and a right
     vector was called wrong. What the rule says of the size or the length of the answer holds either way."""
-    if why and not why.startswith("no eigenvector"):
+    if why and not why.startswith(("leaves ", "belongs to another eigenvalue: ", "no eigenvector")):
         return why
     import numpy as np
 

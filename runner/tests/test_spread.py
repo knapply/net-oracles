@@ -1,0 +1,193 @@
+"""A seeded search held to what the other tool's search reaches (runner/spread.py), a mean quality above another tool's
+(`most`), and two samplers held to the noise of both where an exact side decides. The plants are answers that must still
+fail: one group, a group per node, a greedy search stopped half way, a quality above the best there is."""
+import sys
+import unittest
+from pathlib import Path
+
+from runner import estimates, references as refs, spread, verify
+from runner.schema import Outcome
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+import check_manifest  # noqa: E402
+import map_equation  # noqa: E402
+from common import GOLDEN, load_fixture, load_manifest  # noqa: E402
+
+MANIFEST = load_manifest()
+TABLE = spread.load()
+LE = {"rel": 1e-9, "abs": 1e-9}
+
+
+def value(entry, oracle, network):
+    return refs.mode_values(refs.parse_golden(str(GOLDEN / oracle / network / f"{entry}.csv")), "values")
+
+
+def held(entry, oracle, network, x, draws=True):
+    """The outcome of the answer x beside the oracle's committed value."""
+    meta = {"special": "le", "mode": "values", "other_side": {"abs": 0.0, "rel": 1.0},
+            "spread": TABLE[entry, oracle, network] if draws else None}
+    return verify.row_raw(meta, [x], value(entry, oracle, network), LE)[0]
+
+
+def greedy(fx, weighted):
+    """The lengths of the partitions of a greedy agglomeration from single nodes, one merge a step."""
+    lab = list(range(fx.n))
+    out = [map_equation.map_equation(fx, lab, weighted)]
+    while True:
+        best = None
+        for a, b in sorted({tuple(sorted((lab[x], lab[y]))) for x, y in zip(fx.src, fx.tgt) if lab[x] != lab[y]}):
+            new = [a if z == b else z for z in lab]
+            x = map_equation.map_equation(fx, new, weighted)
+            if best is None or x < best[0]:
+                best = x, new
+        if best is None or best[0] >= out[-1]:
+            return out
+        lab = best[1]
+        out.append(best[0])
+
+
+class Spread(unittest.TestCase):
+    def test_every_committed_draw_is_among_the_draws(self):
+        """Draw 0 has the entry's own seed: a value outside its line says that the line is of another tool or call."""
+        for (entry, oracle, network), r in TABLE.items():
+            with self.subTest(entry=entry, network=network):
+                x, = value(entry, oracle, network)
+                lo, hi = sorted((r["best"], r["worst"]))
+                self.assertTrue(lo - 1e-9 <= x <= hi + 1e-9, (x, r))
+                self.assertGreaterEqual(r["draws"], 200)
+
+    def test_a_side_is_drawn_on_every_network_or_on_none(self):
+        for entry, oracle in sorted({k[:2] for k in TABLE}):
+            have = {n for e, o, n in TABLE if (e, o) == (entry, oracle)}
+            self.assertEqual(have, {p.parent.name for p in (GOLDEN / oracle).glob(f"*/{entry}.csv")}, entry)
+
+    def test_another_draw_of_the_tool_passes_and_one_past_the_bound_fails(self):
+        for (entry, oracle, network), r in TABLE.items():
+            if MANIFEST[entry].get("compare") != "le":
+                continue
+            with self.subTest(entry=entry, network=network):
+                for x in (r["best"], r["median"], r["worst"], spread.bound(r)):
+                    self.assertEqual(held(entry, oracle, network, x), Outcome.match)
+                self.assertEqual(held(entry, oracle, network, spread.bound(r) * (1 + 5e-9) + 5e-9), Outcome.mismatch_value)
+
+    def test_without_the_draws_the_one_committed_value_is_the_bound(self):
+        r = TABLE["infomap_native", "infomap", "gnp_und_sparse"]
+        self.assertEqual(held("infomap_native", "infomap", "gnp_und_sparse", r["median"], draws=False), Outcome.mismatch_value)
+
+    def test_poor_partitions_still_fail(self):
+        for network, weighted in (("gnp_und_sparse", False), ("real_weights_und", True), ("karate", False)):
+            fx = load_fixture(network)
+            entry = "infomap_partition" + "_weighted" * weighted
+            steps = greedy(fx, weighted)
+            for what, x in (("one group", map_equation.map_equation(fx, [0] * fx.n, weighted)), ("single nodes", steps[0]),
+                            ("a greedy search cut short", steps[len(steps) // 2])):
+                with self.subTest(network=network, what=what):
+                    self.assertEqual(held(entry, "infomap", network, x), Outcome.mismatch_value)
+
+    def test_a_length_no_partition_has_fails_beside_the_exact_side(self):
+        """The length stated is not its partition's: below the least of all partitions, on the networks where each is listed."""
+        x, = value("infomap_native", "definition", "kite")
+        side = MANIFEST["infomap_native"]["oracles"]["definition"]["other_side"]
+        meta = {"special": "le", "mode": "values", "other_side": side}
+        self.assertEqual(verify.row_raw(meta, [x], [x], LE)[0], Outcome.match)
+        self.assertEqual(verify.row_raw(meta, [x - 0.01], [x], LE)[0], Outcome.mismatch_value)
+        self.assertEqual(verify.row_raw(meta, [x + 0.01], [x], LE)[0], Outcome.mismatch_value)
+
+    def test_a_line_that_does_not_hold_the_reference_widens_nothing(self):
+        """A line of another network, or one drawn for a search of the most, in the place of a cell's own."""
+        cell = "infomap_native", "infomap", "gnp_und_sparse"
+        x, other = value(*cell)[0], TABLE["infomap_native", "infomap", "real_weights_und"]
+        down = {"draws": 200, "best": 9.0, "median": 8.0, "worst": 1.0}
+        for r in (other, down):
+            self.assertFalse(spread.holds(r, x))
+            meta = {"special": "le", "mode": "values", "other_side": {"abs": 0.0, "rel": 1.0}, "spread": r}
+            self.assertEqual(verify.row_raw(meta, [x], [x], LE)[0], Outcome.match)
+            self.assertEqual(verify.row_raw(meta, [x + 1e-6], [x], LE)[0], Outcome.mismatch_value)
+
+    def test_a_line_that_cannot_be_one_is_refused(self):
+        import tempfile
+        good = "e\to\tn\t200\t1.0\t2.0\t3.0\n"
+        for bad in ("e\to\tn\t200\t1.0\t4.0\t3.0\n", good + good, "e\to\tn\t200\t1.0\t2.0\n", good.replace("200", "199"),
+                    good.replace("3.0", "inf"), good.replace("1.0", "-inf"), good.replace("2.0", "nan")):
+            with tempfile.NamedTemporaryFile("w", suffix=".tsv", delete=False) as f:
+                f.write(bad)
+            with self.assertRaises(ValueError):
+                spread.load(f.name)
+            Path(f.name).unlink()
+
+
+class Most(unittest.TestCase):
+    TOL = {"rel": 0.0, "abs": 0.02}
+
+    def judged(self, x, network="twomode_random", most=True):
+        top = value("optimal_modularity", "definition", network) if most else None
+        return verify.row_raw({"special": None, "mode": "values", "most": top}, [x], value("louvain_quality", "networkx", network),
+                              self.TOL)[0]
+
+    def test_a_better_mean_is_not_wrong_and_one_above_the_optimum_is(self):
+        top, = value("optimal_modularity", "definition", "twomode_random")
+        ref, = value("louvain_quality", "networkx", "twomode_random")
+        self.assertGreater(top, ref + 0.02)
+        for x in (0.29402, 0.29382, top):               # Gephi on macOS, on Windows; the optimum on every seed
+            self.assertEqual(self.judged(x), Outcome.match)
+        self.assertEqual(self.judged(top + 1e-6), Outcome.mismatch_value)
+        self.assertEqual(self.judged(0.29402, most=False), Outcome.mismatch_value)
+
+    def test_a_worse_mean_still_fails(self):
+        ref, = value("louvain_quality", "networkx", "twomode_random")
+        fx = load_fixture("twomode_random")
+        degree = [0] * fx.n
+        for a, b in zip(fx.src, fx.tgt):
+            degree[a] += 1
+            degree[b] += 1
+        single = -sum(d * d for d in degree) / sum(degree) ** 2
+        for x in (0.0, single, ref - 0.021):            # one group, a group per node, a poorer search
+            self.assertEqual(self.judged(x), Outcome.mismatch_value)
+
+    def test_the_manifest_names_an_optimum_of_the_same_quality(self):
+        spec = MANIFEST["louvain_quality"]
+        self.assertEqual(check_manifest.most_problems(MANIFEST, spec), [])
+        for change in ({"most": "definition/louvain_modularity"}, {"most": "nobody/optimal_modularity"},
+                       {"most": "definition/optimal_modularity_resolution"}, {"params": {"seeds": 20, "weighted": True}}, {"compare": "ge"}):
+            self.assertTrue(check_manifest.most_problems(MANIFEST, dict(spec, **change)), change)
+
+
+class TwoSamples(unittest.TestCase):
+    """The shares of sbm_posterior_dc on cycle7_dir: graph-tool's 4,000 draws beside the exact posterior."""
+    ENTRY, NETWORK = "sbm_posterior_dc", "cycle7_dir"
+
+    def judged(self, ours, oracle="graphtool", draws=4000):
+        rec, ref = estimates.load()[self.ENTRY], value(self.ENTRY, oracle, self.NETWORK)
+        behind = 4000 if oracle == "graphtool" else 0
+        tol = {"rel": 0.0, "abs": 0.03}
+        if behind:
+            tol["abs"] = max(0.03, estimates.widest(rec, draws, behind, ref))
+        meta = {"special": None, "mode": "values", "estimate": dict(rec, draws=draws, reference=behind, exact_side=True)}
+        return verify.row_raw(meta, ours, ref, tol)[0]
+
+    def test_a_right_sampler_passes_and_a_wrong_law_fails(self):
+        exact = value(self.ENTRY, "definition", self.NETWORK)
+        low = list(exact)
+        low[20] = 0.769                                 # as the macOS build drew it: 0.80225 on Linux, 0.79388 exact
+        for x in (exact, low):
+            self.assertEqual([self.judged(x), self.judged(x, "definition")], [Outcome.match] * 2)
+        far = list(exact)
+        far[20] -= 0.1
+        square = [p * p for p in exact]                 # another law on the same partitions
+        for x in (far, square):
+            self.assertNotEqual(self.judged(x), Outcome.match)
+            self.assertNotEqual(self.judged(x, "definition"), Outcome.match)
+
+    def test_a_mean_may_name_the_draws_of_a_tool_that_is_a_side(self):
+        cat = estimates.load()
+        e = "ergm_sim_dyadind_undirected"
+        self.assertEqual(estimates.declared({e: {"draws": 4000}}, cat, {e}), {e: 4000})
+        for entry, n in ((e, 3999), ("sbm_posterior_dc", 1999), ("epi_sir_discrete", 3999)):
+            with self.assertRaises(estimates.EstimateError):
+                estimates.declared({entry: {"draws": n}}, cat, {entry})
+        self.assertAlmostEqual(estimates.scale(cat[e], 4000, 0), 5 ** 0.5)
+
+
+if __name__ == "__main__":
+    unittest.main()

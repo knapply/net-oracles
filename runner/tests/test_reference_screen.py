@@ -17,6 +17,8 @@ Plants (each must be flagged, and its honest twin must pass):
       fails as stale
   S4  the committed references with twomode_weighted taken out of louvain_seeds' declaration: the
       pair fails on the fresh blocks (and passes the reference blocks alone)
+  S5  a pair whose quality differs on a network where rounding decides the law of the quality: not judged on it, and still
+      judged on the groups; of the committed pairs, those and only those on a network of last_place.tsv
   H1  a sample whose smallest p-value lies between the thresholds of the whole family and of a
       one-fixture family: the same verdict whatever fixtures the run selects (it failed alone and
       passed in the whole run before); a constant sample fails both ways
@@ -30,7 +32,7 @@ import shutil
 import tempfile
 import unittest
 
-from runner import config, layers, randomized, references as refs
+from runner import config, layers, randomized, references as refs, rounding
 from runner.schema import Outcome
 
 HARNESS = os.path.join(config.REPO, "harness")
@@ -119,6 +121,27 @@ class Screen(unittest.TestCase):
         self.assertEqual(r.outcome, FAIL)
         self.assertIn("quality", r.detail)
 
+    def test_s5_what_rounding_decides_is_not_judged_and_nothing_else_is_let_off(self):
+        good, off = [draw(1), draw(2), draw(3)], [draw(4, 1.0), draw(5, 1.0), draw(6, 1.0)]
+        fewer = [[(q, 3.0) for q, _g in blk] for blk in good]         # the quality of a and another law of the groups
+
+        def outcome(b, away, declare=False, verdict="decided by rounding", sha=None):
+            with tempfile.TemporaryDirectory() as tmp:
+                d, net = world(tmp, good, b, declare), randomized.SELFTEST_FIXTURE
+                x = dict.fromkeys(rounding.LAW_COLUMNS, "1")
+                x.update(verdict=verdict, edges_sha256=sha or rounding.digest(os.path.join(d, "fixtures", net, "edges.csv")))
+                row, = randomized.reference_rows(d, {("two_seeds", net, s): x for s in away})
+                return str(row.outcome)
+        no = str(Outcome.not_judged)
+        self.assertEqual(outcome(off, ()), FAIL)
+        self.assertEqual(outcome(off, ("quality", "groups")), no)
+        self.assertEqual(outcome(off, ("quality",)), MATCH)                           # the groups are of one law
+        self.assertEqual(outcome(off, ("quality",), declare=True), no)                # no stale declaration
+        self.assertEqual(outcome(fewer, ("quality",)), FAIL)                          # the statistic that is left still counts
+        self.assertEqual(outcome(off, ("groups",)), FAIL)
+        self.assertEqual(outcome(off, ("quality", "groups"), verdict="survives"), FAIL)
+        self.assertEqual(outcome(off, ("quality", "groups"), sha="0"), FAIL)          # measured on another network
+
     def test_blocks_are_read_in_file_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = world(tmp, [draw(1), draw(2), draw(3)], [draw(4), draw(5), draw(6)])
@@ -138,8 +161,14 @@ class CommittedReferences(unittest.TestCase):
     def test_every_pair_is_screened_and_passes_or_is_declared(self):
         rows = randomized.reference_rows(HARNESS)
         self.assertGreaterEqual(len(rows), 150)
-        bad = [f"{r.id}: {r.detail}" for r in rows if r.outcome not in (MATCH, DOC)]
+        table = {(e, g) for (e, g, _s), x in rounding.laws().items() if x["verdict"] != "survives"}
+        away = [r for r in rows if r.outcome == str(Outcome.not_judged)]
+        self.assertEqual(len(away), 25)
+        self.assertLessEqual({tuple(r.id.split("/")[1:3]) for r in away}, table)
+        bad = [f"{r.id}: {r.detail}" for r in rows if r.outcome not in (MATCH, DOC) and r not in away]
         self.assertEqual(bad, [])
+        plain = randomized.reference_rows(HARNESS, {})                  # without the table each of them is judged
+        self.assertEqual([r.id for r in plain if r.outcome not in (MATCH, DOC)], [])
         self.assertTrue(all(r.info["screened"] for r in rows if r.outcome == MATCH and "fresh" in r.detail))
 
     def test_s4_louvain_on_twomode_weighted_is_caught_by_the_fresh_blocks(self):
@@ -154,7 +183,7 @@ class CommittedReferences(unittest.TestCase):
             self.assertEqual(text.count(old), 1)
             with open(path, "w") as f:
                 f.write(text.replace(old, "differs_on: &louvain_law [florentine, twomode_random]"))
-            rows = {r.id: r for r in randomized.reference_rows(tmp)}
+            rows = {r.id: r for r in randomized.reference_rows(tmp, {})}        # the table of rounding.py leaves this network out
         r = rows["reference/louvain_seeds/twomode_weighted/networkx~pyigraph"]
         self.assertEqual(r.outcome, FAIL, r.detail)
         self.assertIn("every fresh block rejects", r.detail)       # the reference blocks alone pass
@@ -187,7 +216,7 @@ class Family(unittest.TestCase):
         size = randomized.block_size(spec)
         fixtures = sorted(randomized.lane_fixtures(HARNESS, spec))
         self.assertGreaterEqual(len(fixtures), 5)
-        family = randomized.family_size(HARNESS, key, spec, corpus)
+        family = randomized.family_size(HARNESS, key, spec, corpus, {})
         self.assertEqual(family, len(fixtures) * 2 * 2 * 2)          # fixtures x oracles x statistics x tests
         own = {g: randomized.reference_blocks(HARNESS, "networkx", g, key, size) for g in fixtures}
         # the candidate: NetworkX's own first fresh block on every fixture (another draw of a source's law)
@@ -208,7 +237,7 @@ class Family(unittest.TestCase):
 
         def verdict(sel, sample):
             smp = {g: (sample if g == target else samples[g]) for g in sel}
-            rows = randomized.judge_distributions(HARNESS, key, spec, smp, corpus)
+            rows = randomized.judge_distributions(HARNESS, key, spec, smp, corpus, laws={})
             return {row.id.split("/", 2)[2]: row for row in rows}[f"{target}/dist:pyigraph"]
 
         whole, alone = verdict(fixtures, planted), verdict([target], planted)

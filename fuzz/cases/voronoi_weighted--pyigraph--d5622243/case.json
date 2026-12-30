@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "voronoi_weighted",
+ "group": "H30",
+ "tool": "pyigraph"
+}

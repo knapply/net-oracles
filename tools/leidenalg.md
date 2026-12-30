@@ -26,5 +26,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f453">F453</a></td><td>defect</td><td>The refinement considers one random neighbouring community, where the documentation says that all are considered by default</td></tr><tr><td><a href="../findings.html#f459">F459</a></td><td>defect</td><td>A node with two or more self-loops is left alone: diff_move announces a loss where quality() gains</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f453">F453</a></td><td>defect</td><td>The refinement considers one random neighbouring community, where the documentation says that all are considered by default</td></tr><tr><td><a href="../findings.html#f459">F459</a></td><td>defect</td><td>A node with two or more self-loops is left alone: diff_move announces a loss where quality() gains</td></tr><tr><td><a href="../findings.html#f483">F483</a></td><td>limitation</td><td>CPM iterated until nothing improves ends, in rare runs, at groups that gain by merging</td></tr></tbody></table></div>
 {% endraw %}

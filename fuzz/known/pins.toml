@@ -3,7 +3,8 @@
 # fails; when one falls, its pin is lowered with it, never raised.
 # 8 to 7 (corroborate-9): the case of classical scaling, a coordinate that is rounding, left with its key (H10)
 unstable_cases = 7
-not_runnable_cases = 3
+# 3 to 0: neither side of the three cases of lr_qap gives a value any more, each for a reason its script decides
+not_runnable_cases = 0
 # 22 and 17 on the two branches that met on 24 December 2026; the two louvain_quality_weighted keys (C33, C37) come
 # to the second with one key less for compare_adjusted_rand (C5): 18
 # 18 to 19 (silence-trace): igraph's cohesive blocks where the definition declines (O32: too many edges, or its time is up).
@@ -28,7 +29,9 @@ open_silences = 0
 # an integer program out of time (one)
 # 32 to 33 (seed 20270214888): the maximal cliques of 92 nodes and 7,440 arcs, which R ends for want of memory; another network of as many
 # ties can have few of them
-sometimes_silences = 33
+# 33 to 35 (seed 20261229000): the modularity of R igraph, one line of two entries, where the cliques listed before it have taken the memory (124,766 arcs), and
+# python-igraph's 3-cliques, whose number the ties alone do not tell (135 nodes, 740 arcs)
+sometimes_silences = 35
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
@@ -60,7 +63,9 @@ toothless_keys = 3
 # record; the cause gives igraph's value to its last places
 # 40 to 42 (seed 20270214888): the means of 20 Leiden seeds, whose rates have no known law, and the groups of a run of Walktrap on 252 nodes,
 # which the search does not find
-loose_keys = 42
+# 42 to 43 (seed 20261228000): the rounding of graph-tool's sum of the lengths of all pairs passes its bound on 500 nodes with 102,686 ties,
+# 1.2 MB, too large to record; the cause gives graph-tool's value to its last places
+loose_keys = 43
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
@@ -81,4 +86,14 @@ loose_keys = 42
 # 362 to 368: the night of seed 20270214888, 311 networks of up to 2,050 nodes and 79,800 ties. Every pair was worked out by hand first: three
 # readings whose scripts run out of time on 2,027 or 2,050 nodes, igraph's Walktrap on 252 nodes (two), and a leading eigenvector where there
 # is no cycle, so that none is the answer; eight older lines now begin at fewer nodes
-open_pairs = 368
+# 368 to 370 (seed 20270215999, 311 networks): the sampled betweenness with weights on 400 nodes and 79,800 ties, beside graph-tool as beside NetworkX,
+# and graph-tool beside Gephi where the leading eigenvalue is there three times; five older lines hold from a number of ties on too, one begins at
+# fewer nodes (no cycle, so no leading eigenvector). A tenth place went: runner/proven.py works out the communicability betweenness of a path
+# 370 to 371 (seed 20261228000): igraph beside python-igraph on a network without a cycle and with weights below 0
+# 371 to 387 (seed 20261229100): networks of 187 to 2,979 nodes. Every pair was worked out by hand first, both sides: ten lines are degree and
+# density with loops or parallel arcs on 626 nodes, where the definition ends at 200 and each tool's value is, to the last place, the count
+# its manifest entry names; on 2,979 nodes NetworKit's eigenvector (both, F064) is an iterate of its own procedure to 4e-16 and igraph's the
+# leading vector to 1e-14; NetworkX's Laplacian centrality on 1,449 nodes is the exact value; an eigenvector where there is no cycle;
+# and tnet's betweenness, whose rule runs out of its 180 s: asked to its end it differs at 1,448 nodes, for tnet computes with igraph and gives its
+# values to the last place, which O46 explains (F100, lengths within 1e-10 taken for equal)
+open_pairs = 387

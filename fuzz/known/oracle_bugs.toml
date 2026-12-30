@@ -146,10 +146,11 @@ entry = "eig_adjacency_largest"
 tool = "networkit"
 class = "oracle_bug"
 group = "O10"
-when = ["symmetric_nodes", "disconnected"]
-within = {abs = 0.23}
+when = ["symmetric_nodes", "disconnected", "multi_edges"]
+# unit vectors, and NaN for one that is not unique; the cause computes both sides' three and checks their vectors
+within = {abs = 2.0, nonfinite = "any"}
 cause = "adjacency_eigenvalue_repeated"
-what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place: from run to run on the same graph the three largest come out as 1.802, 1.732, 1.732 (right) or 1.802, 1.732, 1.618"
+what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place: from run to run on the same graph the three largest come out as 1.802, 1.732, 1.732 (right) or 1.802, 1.732, 1.618. Beside its own reading of parallel edges, one for each pair of nodes, too: a cycle of 40 nodes, two of its ties doubled (seed 20261229000): 2, 1.975, 1.902 for 2, 1.975, 1.975 in 177 of 300 calls, where the network with the doubled ties has 2.502, 2.498, 1.989"
 
 [[key]]
 entry = "eig_adjacency_largest"
@@ -602,6 +603,19 @@ gives = [0, 1]
 cause = "eigenvector_of_node_0_weighted"
 what = "As for eigenvector (F430), node 1 with the heavier loops: (1, 0) for loops of weight 1 at node 0 and 3 at node 1"
 
+# Found by a round of seed 20261229100 (s031_mutual, two nodes and one loop); fuzz.md, O52.
+[[key]]
+entry = "eigenvector_undirected"
+tool = "igraph"
+class = "oracle_bug"
+group = "O52"
+against = ["definition", "gephi", "graphtool"]
+when = ["two_nodes"]
+within = {abs = 1.0}
+gives = [0, 1]
+cause = "eigenvector_of_node_0"
+what = "As for eigenvector (F430), in R igraph's eigen_centrality(directed = FALSE): (1, 0) for the one loop 1-1, as for the one loop 0-0, where the eigenvector is (0, 1)"
+
 # Found by a round of seed 20270207111 (s049_messy); fuzz.md, O67.
 [[key]]
 entry = "eigenvector_weighted"
@@ -624,6 +638,19 @@ when = ["directed"]
 within = {abs = 1.0}
 cause = ["second_vector_of_a_block", "other_is_leading_vector"]
 what = "As for eigenvector_weighted (F477), without weights: two pairs of nodes, each with both arcs and both loops, and an arc from the first pair to the second"
+
+# Hosted fuzz of seed 20261228000 (s016_tree); fuzz.md, O67.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O67"
+against = ["definition", "gephi", "graphtool"]
+when = ["directed", "negative_weights"]
+# two vectors whose largest element is 1 in size
+within = {abs = 2.0}
+cause = ["second_vector_without_a_cycle_weighted", "other_is_vector_of_0_weighted"]
+what = "As for the key above (F477), with the eigenvalue 0 of a network that has no cycle and a weight below 0: on a tree of 11 nodes the vector x that python-igraph gives leaves B x, 2.6 long, which is the eigenvector, B the weights into each node"
 
 # Triaged from the push fuzz of leiden-second-source (run 51185355566, seed 20261222202, m008_power_law); fuzz.md, O28.
 [[key]]
@@ -869,6 +896,18 @@ within = {derived = "degree_span"}
 cause = "other_is_best_cutoff"
 what = "igraph's power_law_fit never tries the largest degree as a cut-off, nor the second largest where the third largest occurs once, and measures the gap only just below each degree (F108): for the degrees 1, 2, 3 it returns 1 (distance 0.2641) where its fit at 2 has 0.1941"
 
+# Hosted fuzz of seed 20270215999 (l002_gnp_dense); fuzz.md, O40.
+[[key]]
+entry = "gt_plfit_xmin"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O40"
+against = ["definition"]
+# two degrees of the network, as for the key above
+within = {derived = "degree_span"}
+cause = "cutoff_by_a_fit_stopped_short"
+what = "igraph's fits of the exponent stop where the slope of the log-likelihood is 1e-5 of the exponent, short of the best one where few values lie close together: on 500 nodes of degree 327 to 383 its exponent from 375 on is 136.23 for 137.80, its distance there 0.0480 for 0.0519, and it returns 375 where the least distance, 0.0504, is that of 364"
+
 [[key]]
 entry = "conn_k_components"
 tool = "pyigraph"
@@ -1060,6 +1099,17 @@ against = ["leidenalg", "pyigraph"]
 within = {derived = "group_number_span"}
 cause = "one_iteration_of_leiden"
 what = "NetworkX's leiden_communities makes one iteration of the method and cannot be asked for another (F251), where leidenalg and igraph iterate until nothing changes: its partitions leave nodes whose move gains, so the law of its CPM quality lies lower (on a cycle of 60 nodes the mean is 0.0049 below leidenalg's, Kolmogorov-Smirnov p 1.4e-52)"
+
+# Found by a round of seed 20261229100 (m011_bipartite, 194 nodes and 718 edges).
+[[key]]
+entry = "leiden_seeds_cpm"
+tool = "networkx"
+class = "oracle_bug"
+group = "O42"
+against = ["leidenalg", "pyigraph"]
+within = {derived = "group_number_span"}
+cause = "one_iteration_short_of_stable"
+what = "As above (F251), where python-igraph's sample is no witness, for it looks like NetworkX's: on 194 nodes the mean quality is 0.0818 in NetworkX's one iteration, 0.0836 in python-igraph and 0.0973 in leidenalg, whose divisions are stable, each by itself"
 
 # Triaged from a round of seed 20270124777 (m005_gnp_sparse); fuzz.md, O42.
 [[key]]

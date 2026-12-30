@@ -1,0 +1,6 @@
+two cliques, leidenalg: 5 of 3000 seeds [1488, 1495, 2126, 2425, 2566]
+two cliques, with ALL_NEIGH_COMMS: 0 of 3000 seeds []
+two cliques, igraph: 0 of 3000 seeds []
+a two-mode network, leidenalg: 4 of 3000 seeds [360, 1588, 2085, 2422]
+a two-mode network, with ALL_NEIGH_COMMS: 0 of 3000 seeds []
+a two-mode network, igraph: 0 of 3000 seeds []

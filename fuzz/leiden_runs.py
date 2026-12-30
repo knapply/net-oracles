@@ -327,13 +327,27 @@ def stable_span(n, edges, objective, work=600_000) -> tuple[float, float] | None
     return (low, high) if high > -math.inf else None
 
 
+PROVED: dict = {}         # by network and objective: the rows that a division with every guarantee was found for, and those looked for in vain
+
+
 @lru_cache(maxsize=32)
 def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
     """Those of `rows` (quality, groups) for which the search found no division of the network with every guarantee of a
     stable iteration of the Leiden method, each division found being checked for them exactly; on a path of more than 400
     nodes those that no such division can have (on_a_path). The search makes at most
     20,000 runs from random starts, `work` / (nodes and edges) where that is less, ten times as many
-    from divisions found that are near a missing one, while such runs still find rows, and the same ones every time."""
+    from divisions found that are near a missing one, while such runs still find rows, and the same ones every time.
+    Where some are missing then, and not most, it goes on in the same way from the start igraph has, each node a group of its own,
+    with four times as many runs near a missing one: on 194 nodes, 15 of them hubs, python-igraph stops 145 times of 200 at a
+    division that random starts seldom reach. It does so up to four times, each time afresh: the 2 to 6 rare rows of 133 that one
+    such search misses there are not those that the next one does; and from divisions farther from the missing one too, for the
+    nearest ones can be a dead end.
+    It gives up where more than a tenth of the rows is missing after the first of these times: a row that no stable division has
+    is looked for in vain, and that takes the longest. Where a third is missing it gives up sooner: after a tenth of the runs from
+    igraph's start, if none of them found a row, and else after a tenth of those beside them.
+    The libraries' samples of one network are compared pair by pair, and what one search has found the next need not look for: a row
+    found stands, for its division was checked. So does one looked for in vain by a search that found half of its rows at least; of
+    one that found fewer nothing is kept, since the rows beside it may be what the way to a rare one starts from."""
     from runner import layers
     kind, resolution = objective
     if objective == ("modularity", 1.0) and n > 400 and _is_path(n, edges):       # too many divisions to come upon each
@@ -345,25 +359,41 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
         adj[v].append((u, w))
     g = layers.SimpleGraph(n, edges, True)
     spec = {"objective": kind, "resolution": resolution, "slack": SLACK}
-    left, rng, failed = set(rows), random.Random(n), set()
+    found, vain = PROVED.setdefault((n, edges, objective), (set(), set()))
+    left, rng, failed = set(rows) - found, random.Random(n), set()
+    if left & vain:
+        return frozenset(left & vain)
     most = min(20_000, work // (n + len(edges)))
     pool: dict = {}
     idle = 0                                # runs since a row was found
-    for beside, many, done in ((c, many, i) for c, many in ((False, most), (True, 10 * most)) for i in range(many)):
-        if not left or beside and idle > most:
+    rounds = 0                              # begun from igraph's start
+    turns = ((False, False, most), (True, False, 10 * most), *((False, True, 2 * most), (True, True, 40 * most)) * 4)
+    for beside, alone, many, done in ((*turn, i) for turn in turns for i in range(turn[2])):
+        if not left:
             break
+        if alone and not beside and not done:
+            idle, pool = 0, {}
+            # of a method that is not stable hardly a row is found; and of a stable one the first round leaves the rare rows alone
+            if 5 * len(left) > 4 * len(rows) or rounds and 10 * len(left) > len(rows):
+                break
+            rounds += 1
+        if beside and idle > (8 * most if alone else most):
+            continue
         idle += 1
         # the rows of a stable method are found early but for the rare ones: with a third left after a tenth, there is no hope from
-        # these starts
+        # these starts, nor from igraph's where such a tenth finds no row, or a tenth of those beside it leaves a third
         if done >= many // 10 and 3 * len(left) > len(rows):
-            continue
+            if not alone:
+                continue
+            if beside or done == many // 10 and idle > done:
+                break
         if beside:                          # a division near one that is missing is one move and what follows from it away
             if done % 8 == 0:
                 goal = rng.choice(sorted(left))
-                near = sorted(pool, key=lambda r: (abs(r[0] - goal[0]) * two_m + abs(r[1] - goal[1]), r))[:12]
+                near = sorted(pool, key=lambda r: (abs(r[0] - goal[0]) * two_m + abs(r[1] - goal[1]), r))[:rng.choice((12, 50, 200)) if alone else 12]
             lab = _settle(n, adj, size, gamma, rng, _beside(n, adj, pool[rng.choice(near)], rng))
         else:
-            lab = _settle(n, adj, size, gamma, rng)
+            lab = _settle(n, adj, size, gamma, rng, list(range(n)) if alone else None)
         q, k = quality(n, edges, lab, objective), len(set(lab))
         pool[round(q, 10), k] = lab
         hit = [r for r in left if r[1] == k and abs(r[0] - q) <= 2e-9]
@@ -373,7 +403,10 @@ def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
             if key not in failed:
                 if all(layers.PROPERTIES[p](g, list(key), spec) == (True, "") for p in GUARANTEES):
                     left -= set(hit)
+                    found.update(hit)
                     idle = 0
                 else:
                     failed.add(key)
+    if 2 * len(left) <= len(rows):
+        vain.update(left)
     return frozenset(left)

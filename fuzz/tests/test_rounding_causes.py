@@ -5,6 +5,7 @@ out by hand, and not on a value that is wrong in another way.
     python3 -m pytest -q fuzz/tests/test_rounding_causes.py
 """
 import csv
+import json
 import math
 import sys
 import unittest
@@ -101,6 +102,21 @@ class Epsilon(unittest.TestCase):
             self.assertFalse(holds("largest_within_epsilon", 7, self.PATH, [5], other), other)
 
 
+class WithinTheStatedShare(unittest.TestCase):
+    """graph-tool's periphery takes eccentricities for one that differ by up to 1e-12 of themselves, as its documentation says."""
+    # out of the node 5 the arms 0 to 4: the eccentricity of each is its own length and the longest other
+    LENGTHS = (1.0, 1.0, 1 - 5e-13, 1 - 3e-12, 0.5)
+
+    def test_the_line(self):
+        star = [(5, v, w) for v, w in enumerate(self.LENGTHS)]
+        held = lambda tool, other: holds("largest_within_stated", 6, star, tool, other)     # noqa: E731
+        self.assertTrue(held([0, 1, 2], [0, 1]))
+        for wrong in ([0, 1], [0, 2], [0, 1, 2, 3], [0, 1, 3], [2], [], [0, 1, 2, 5], [0, 1, 1.5], [2, 1, 0]):
+            self.assertFalse(held(wrong, [0, 1]), wrong)
+        for wrong in ([0], [0, 1, 2], [0, 1, 3], [], [3], [1, 0]):
+            self.assertFalse(held([0, 1, 2], wrong), wrong)
+
+
 class ExtremeWithinRounding(unittest.TestCase):
     """The weighted center and periphery from igraph's distances, two eccentricities one within 2 n u. Seed 20270118111, m002_cycle:
     on a ring of 102 arcs the two largest are 5192148.886156339 and 1.2e-8 less, ten units of 2^-53 of them each a sum of 101
@@ -188,6 +204,22 @@ class Systems(unittest.TestCase):
         # two parts have no constant, and an edge of weight 1e-20 beside one of 1 no bound
         self.assertEqual(causes.derived("kemeny_grounded_digits", 4, [(0, 1, 1.0), (2, 3, 1.0)], False), 0.0)
         self.assertEqual(causes.derived("kemeny_grounded_digits", 3, [(0, 1, 1e-20), (1, 2, 1.0)], False), 0.0)
+
+    def test_a_cycle_whose_weights_leave_no_worst_case(self):
+        """m002_cycle of seed 20261228000: 135 nodes, weights from 1.3e-6 to 8.5e5. What the two methods lose is measured: it holds the tools' values, and
+        no error of a tenth of a value."""
+        teeth = json.loads((ROOT / "fuzz/known/teeth.json").read_text())
+        edges = [(int(a), int(b), float(w)) for a, b, w in (e.split(",") for e in teeth["graphs"]["4cfbecab1a5a"]["edges"][1:])]
+        k, tool = 3141834512860.118, 3141889681415.906
+        room = causes.derived("kemeny_grounded_digits", 135, edges, False)
+        self.assertLess(abs(tool - k), room)
+        self.assertLess(room, 1e-3 * k)
+        self.assertEqual(causes.derived("kemeny_grounded_digits", 135, [*edges, (0, 0, 1.0)], False), 0.0)
+        right, sna = 1.4302552553685052e-06, 1.4302324202441043e-06
+        room = causes.derived("information_digits", 135, edges, False)
+        self.assertLess(abs(sna - right), room)
+        self.assertLess(room, 1e-3 * right)
+        self.assertEqual(causes.derived("information_digits", 4, [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0)], False), 0.0)
 
     def test_the_root_of_a_variance_of_zero(self):
         # two nodes: the walk is back after two steps, always; graph-tool 4.6 gives the root of 8.9e-16 (4 u), not 0

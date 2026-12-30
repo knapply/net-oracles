@@ -140,6 +140,7 @@ from runner import hits_spectrum as hsmod  # noqa: E402
 from runner import not_unique as numod  # noqa: E402
 from runner import equal_divisions as eqmod  # noqa: E402
 from runner import estimates as estmod  # noqa: E402
+from runner import spread as spreadmod  # noqa: E402
 from runner import eigen_space as espace  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, guarded, judge as judgemod, objects as objmod, plan as planmod, \
     randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
@@ -584,6 +585,9 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                         if est["kind"] == "mean":
                             k = estmod.scale(estimated[key], n_own, behind)
                             rel, abs_ = rel * k, abs_ * k
+                        elif exact_sides and n_own and behind and raw is not None:
+                            # the exact side of the cell decides; two finite samples are held to the noise of both
+                            abs_ = max(abs_, estmod.widest(estimated[key], n_own, behind, refs.mode_values(raw, mode)))
                 special = None
                 if omode in ("ge", "le"):
                     special = omode
@@ -657,6 +661,9 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "why": undefined_why(os_, gid, key, oracle) if decl == "undefined" else None,
                                "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
+                               "spread": load_spread().get((key, oracle, gid)) if special == "le" else None,
+                               "most": None if "most" not in spec else named_output(
+                                   refs_dir, spec["most"], key, gid, manifest_entries, golden_cache, mode),
                                **held_forms(spec, os_, key, gid, declared.get((gid, key, oracle)), decl, waiver, special,
                                             tags, g, lambda name, out=None: named_output(
                                                 refs_dir, name, key, gid, manifest_entries, golden_cache, mode, out)),
@@ -746,6 +753,13 @@ def load_bounds_proven():
     """{(entry, oracle): theorem} of runner/catalog/bounds_proven.tsv: the one-sided rows whose other
     side a theorem about the answer bounds."""
     return {(entry, oracle): why for entry, oracle, why in _table("bounds_proven.tsv")}
+
+
+def load_spread():
+    """The draws of the tools' own seeded searches (runner/spread.py), read once."""
+    if "spread" not in _TABLES:
+        _TABLES["spread"] = spreadmod.load()
+    return _TABLES["spread"]
 
 
 def undefined_why(os_, gid, key=None, oracle=None):
@@ -1653,6 +1667,16 @@ def ordered_outcome(mode, ours, ref, tol, other=None):
     return Outcome.match, ""
 
 
+def better(ours, ref, most):
+    """Whether one quality is above the reference's, a mean over the seeds of a heuristic search, and not above
+    the highest there is (`most`: a proven optimum of the network). A search that finds more than another is
+    not wrong for it. Without a proven optimum, and below the reference, the entry's window stays."""
+    if not most or len(ours) != 1 or len(ref) != 1 or len(most) != 1:
+        return False
+    x, y, top = ours[0], ref[0], most[0]
+    return all(map(math.isfinite, (x, y, top))) and y < x <= top + 1e-9
+
+
 def partial_outcome(ours, ref, tol):
     """A published table may cover only some entries (NA, no value = not published; NaN in a
     format-1 table): compare the entries it gives (the others are held by the row's pin, needs_pin)."""
@@ -1662,12 +1686,19 @@ def partial_outcome(ours, ref, tol):
     return judgemod.compare(ours, ref, [], dict(judgemod.DEFAULT_TOL, **tol))
 
 
-def raw_outcome(special, ours, ref, tol, other=None):
-    """The comparison of the two vectors by the row's rule, before any declaration."""
+def raw_outcome(special, ours, ref, tol, other=None, spread=None):
+    """The comparison of the two vectors by the row's rule, before any declaration. `spread`: the draws of the
+    tool's own search on this network; the candidate is held to what they reach, not to the one draw committed."""
     if special == "partial":
         return partial_outcome(ours, ref, tol)
     if special in ("ge", "le"):
-        return ordered_outcome(special, ours, ref, tol, other)
+        out = ordered_outcome(special, ours, ref, tol, other)
+        if special == "le" and spread and out[0] == Outcome.mismatch_value and len(ref) == 1 and spreadmod.holds(spread, ref[0]):
+            most = spreadmod.bound(spread)
+            again = ordered_outcome(special, ours, [max(ref[0], most)], tol, other)
+            return again if again[0] == Outcome.match else (
+                out[0], f"{again[1]}, the bound of {spread['draws']} draws of the tool's own search (runner/spread.py)")
+        return out
     return judgemod.compare(ours, ref, [], dict(judgemod.DEFAULT_TOL, **tol))
 
 
@@ -1697,7 +1728,9 @@ def row_raw(meta, ours, ref, tol):
         s = meta["summary"]
         lo, hi = (s.get("min"), s.get("max")) if s.get("kind") != "tuple" else (None, None)
     else:
-        out = raw_outcome(meta["special"], ours, ref, tol, meta.get("other_side"))
+        out = raw_outcome(meta["special"], ours, ref, tol, meta.get("other_side"), meta.get("spread"))
+        if out[0] == Outcome.mismatch_value and meta["special"] is None and better(ours, ref, meta.get("most")):
+            out = Outcome.match, ""
         fin = [v for v in ref if math.isfinite(v)]
         lo, hi = (min(fin), max(fin)) if fin else (None, None)
     if out[0] == Outcome.match and meta["special"] is None and meta.get("mode", "values") in ("values", "sorted"):

@@ -1142,7 +1142,7 @@ cat_sim_trans_trip_x,rsiena,reported-in-docs,simXTransTrip,0,0,API listing
 cat_sim_x,rsiena,reported-in-docs,simX,0,0,API listing
 cat_simmelianties,ergm,reported-in-docs,simmelianties,0,0,API listing
 cat_sir,eon,checked-agrees,,41,0,
-cat_sir,igraph,checked-convention,sir,23,1,API listing
+cat_sir,igraph,not-judged,sir,23,0,API listing
 cat_sir_state,graphtool,checked-agrees,SIRState,41,0,API listing
 cat_sirs_state,graphtool,checked-agrees,SIRSState,41,0,API listing
 cat_sis_state,graphtool,checked-agrees,SISState,82,0,API listing
@@ -1397,7 +1397,7 @@ cx_laplacian,networkit,checked-defect,LaplacianCentrality,47,8,
 cx_laplacian,networkx,checked-agrees,laplacian_centrality,55,0,
 cx_load,networkx,checked-convention,newman_betweenness_centrality,117,16,
 cx_load,pyigraph,reported-in-docs,Load,0,0,API listing
-cx_load,sna,checked-defect,,1,4,
+cx_load,sna,checked-defect,,1,0,
 cx_percolation,graphtool,reported-in-docs,vertex_percolation,0,0,API listing
 cx_percolation,networkx,checked-agrees,percolation_centrality,51,0,
 cx_reaching,networkx,not-judged,global_reaching_centrality; local_reaching_centrality,78,0,
@@ -1593,7 +1593,7 @@ eigenvectors_matrix,networkx,checked-agrees,,70,0,
 eigenvectors_matrix,sknetwork,checked-agrees,,20,0,
 epidemic_sis_simulation,eon,checked-agrees,Gillespie_simple_contagion,41,0,
 equivalence_extra,ucinet,reported-in-docs,,0,0,published documentation
-ergm_change_sums,ergm,checked-convention,,40,20,
+ergm_change_sums,ergm,checked-convention,,40,11,
 ergm_mcmle,ergm,checked-agrees,ergm,44,0,
 ergm_mple,ergm,checked-agrees,ergmMPLE,27,0,
 ergm_sim_mean,ergm,checked-agrees,gwdegree; nodematch,49,0,
@@ -1601,7 +1601,7 @@ ergm_statistics,ergm,checked-convention,gwidegree; gwodegree; istar; nodecov; no
 estrada_index,networkx,reported-in-docs,estrada_index,0,0,API listing
 eulerian,jgrapht,reported-in-docs,HierholzerEulerianCycle,0,0,API listing
 factions_errors,ucinet,reported-in-docs,,0,0,published documentation
-fast_greedy,igraph,checked-defect,cluster_fast_greedy,20,10,
+fast_greedy,igraph,checked-defect,cluster_fast_greedy,20,9,
 fast_greedy,networkx,checked-convention,greedy_modularity_communities; naive_greedy_modularity_communities,57,9,
 fast_greedy,pyigraph,checked-defect,community_fastgreedy,0,0,API listing
 fast_greedy,ucinet,reported-in-docs,"Community detection (6.7xx): FastGreedy, LabelProp, LocalGreedy (6.809), Louvain-type, Moca, Girvan-Newman, factor-analysis clustering, polish partitions, Initi; FastGreedy",0,0,published documentation
@@ -2005,7 +2005,7 @@ label_propagation,igraph,reported-in-docs,cluster_label_prop,0,0,
 label_propagation,jgrapht,reported-in-docs,LabelPropagationClustering,0,0,API listing
 label_propagation,networkit,reported-in-docs,LPDegreeOrdered; PLP,0,0,API listing
 label_propagation,networkx,not-judged,asyn_lpa_communities; fast_label_propagation_communities; label_propagation_communities,38,0,
-label_propagation,pyigraph,checked-convention,community_label_propagation,55,2,
+label_propagation,pyigraph,not-judged,community_label_propagation,55,0,
 label_propagation,sknetwork,reported-in-docs,PropagationClustering,0,0,API listing
 label_propagation,ucinet,reported-in-docs,labelprop,0,0,published documentation
 lambda_connectivity,igraph,checked-agrees,,40,0,
@@ -2060,10 +2060,10 @@ leading_eigen,igraph,checked-defect,cluster_leading_eigen,47,2,
 leading_eigen,pyigraph,checked-defect,community_leading_eigenvector,0,0,API listing
 leading_eigen,ucinet,reported-in-docs,NCD,0,0,API listing
 leiden,igraph,checked-agrees,cluster_leiden,23,0,
-leiden,leidenalg,checked-defect,,54,28,
-leiden,networkit,checked-convention,ParallelLeiden,14,17,API listing
-leiden,networkx,checked-defect,leiden_communities; leiden_partitions,16,55,
-leiden,pyigraph,checked-convention,community_leiden,31,30,
+leiden,leidenalg,checked-defect,,53,21,
+leiden,networkit,checked-convention,ParallelLeiden,14,13,API listing
+leiden,networkx,checked-defect,leiden_communities; leiden_partitions,16,24,
+leiden,pyigraph,checked-convention,community_leiden,30,24,
 leiden,sknetwork,reported-in-docs,Leiden,0,0,API listing
 leiden,ucinet,reported-in-docs,localgreedy,0,0,API listing
 lexicographic,networkx,checked-agrees,,41,0,
@@ -2095,11 +2095,11 @@ longest_path,rustworkx,checked-agrees,,27,0,
 louvain_modularity,bct,reported-in-docs,community_louvain; modularity_finetune_dir; modularity_finetune_und; modularity_finetune_und_sign; modularity_louvain_dir; modularity_louvain_und; modularity_louvain_und_sign; modularity_probtune_und_sign,0,0,API listing
 louvain_modularity,igraph,reported-in-docs,cluster_louvain,0,0,API listing
 louvain_modularity,networkit,reported-in-docs,LouvainMapEquation; PLM,0,0,API listing
-louvain_modularity,networkx,checked-convention,louvain_communities; louvain_partitions,56,36,
-louvain_modularity,pyigraph,checked-convention,community_multilevel,40,4,
+louvain_modularity,networkx,checked-convention,louvain_communities; louvain_partitions,55,32,
+louvain_modularity,pyigraph,not-judged,community_multilevel,39,0,
 louvain_modularity,sknetwork,reported-in-docs,Louvain,0,0,API listing
 louvain_modularity,ucinet,reported-in-docs,,0,0,published documentation
-louvain_quality,gephi,checked-defect,,29,3,
+louvain_quality,gephi,checked-defect,,29,1,
 louvain_quality,igraph,checked-agrees,,31,0,
 louvain_quality,networkx,checked-convention,,32,1,
 lr_qap,sna,checked-agrees,netlogit,103,0,
@@ -2229,7 +2229,7 @@ nxo_label_spreading,networkx,checked-convention,harmonic_function; local_and_glo
 nxo_node_reciprocity,graphblas,checked-agrees,,16,0,
 nxo_node_reciprocity,networkx,checked-agrees,,16,0,
 nxo_node_reciprocity,ucinet,reported-in-docs,"Reciprocity (arc vs dyad question has its own FAQ), normalized reciprocity (6.834); indrecip",0,0,API listing
-nxo_prominent,networkx,checked-defect,prominent_group,54,4,
+nxo_prominent,networkx,checked-defect,prominent_group,54,2,
 nxo_successor_transitivity,networkx,checked-convention,,0,4,
 nxo_triangles,ergm,reported-in-docs,triangle,0,0,API listing
 nxo_triangles,gephi,checked-convention,,22,2,
@@ -2474,7 +2474,7 @@ regular_equivalence,blockmodeling,reported-in-docs,REGD.for; REGD.ne.for; REGD.o
 regular_equivalence,sna,checked-agrees,redist,80,0,
 regular_equivalence,ucinet,reported-in-docs,,0,0,published documentation
 rem_fit,goldfish,reported-in-docs,estimate,0,0,API listing
-rem_fit,remstats,checked-convention,,151,34,
+rem_fit,remstats,not-judged,,151,0,
 rem_statistic,remstats,checked-defect,,1371,40,
 resistance_based,networkit,reported-in-docs,AlgebraicDistance; ApproxElectricalCloseness; ApproxSpanningEdge; CommuteTimeDistance; ForestCentrality; SpanningEdgeCentrality,0,0,API listing
 rewire_lattice,bct,reported-in-docs,latmio_dir; latmio_dir_connected; latmio_und; latmio_und_connected,0,0,API listing
@@ -2709,12 +2709,12 @@ vf2pp,pyigraph,reported-in-docs,count_automorphisms_vf2; count_isomorphisms_vf2;
 vf2pp,rustworkx,reported-in-docs,digraph_is_isomorphic; digraph_is_subgraph_isomorphic; digraph_vf2_mapping; graph_is_isomorphic; graph_is_subgraph_isomorphic; graph_vf2_mapping; is_isomorphic; is_isomorphic_node_match; is_subgraph_isomorphic; vf2_mapping,0,0,API listing
 vf2pp,sknetwork,reported-in-docs,are_isomorphic,0,0,API listing
 voronoi,igraph,checked-agrees,,4,0,
-voronoi,pyigraph,checked-convention,,31,2,
+voronoi,pyigraph,not-judged,,31,0,
 walk_embeddings,deepwalk,reported-in-docs,,0,0,documentation
 walks_ppr,graphtool,checked-agrees,,95,0,
 walks_ppr,networkx,checked-convention,,90,5,
 walks_ppr,pyigraph,checked-agrees,,95,0,
-walktrap,igraph,checked-defect,cluster_walktrap,82,35,
+walktrap,igraph,checked-defect,cluster_walktrap,82,33,
 walktrap,pyigraph,reported-in-docs,community_walktrap,0,0,API listing
 wl_hash,jgrapht,reported-in-docs,ColorRefinementAlgorithm,0,0,API listing
 wl_hash,networkx,checked-agrees,weisfeiler_lehman_graph_hash; weisfeiler_lehman_subgraph_hashes,41,0,

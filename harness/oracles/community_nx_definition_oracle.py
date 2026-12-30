@@ -22,6 +22,8 @@ from collections import deque
 from fractions import Fraction
 from pathlib import Path
 
+import numpy as np  # loaded first: an entry before it can fill the memory the library needs
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA  # noqa: E402
 import forced  # noqa: E402
@@ -456,7 +458,6 @@ def cf_float_scores(nodes, edges):
     of its absolute value over the pairs s < t (Brandes and Fleischer 2005, not normalized).
     With the row r = C[u, .] - C[v, .] sorted decreasing, that sum is
     sum_i r_(i) (n + 1 - 2 i)."""
-    import numpy as np
     idx = {v: i for i, v in enumerate(nodes)}
     n = len(nodes)
     lap = np.zeros((n, n))
@@ -593,6 +594,9 @@ def _cf(fx, e):
         raise unit.Refused("fewer nodes than the sets asked for")
     unit.within(fx.n, CF_NODES)
     edges = sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b})
+    if fx.n > e["k"] > 1 and 2 * len(edges) == fx.n * (fx.n - 1):
+        # every pair joined: any renumbering of the nodes keeps the graph and moves a partition into k sets to another one
+        raise unit.Declined("tied edges: several partitions fit the scheme, or the search was cut short")
     finals = cf_outcomes(fx.n, edges, e["k"])
     if finals is None or len(finals) != 1:
         raise unit.Declined("tied edges: several partitions fit the scheme, or the search was cut short")

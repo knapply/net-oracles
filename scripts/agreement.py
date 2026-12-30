@@ -91,6 +91,15 @@ entry's alpha). Outcomes:
                 side's value alone (a reading, a constant, a property) and
                 nothing judges the other value: the declaration holds, and the
                 other side's value rests on that side alone
+    not_judged  the lane says nothing of the pair, and the detail says why. "declared
+                in words alone": they differ, and no rule judged the value of the
+                side whose block has words alone (none is written, or it did not
+                decide), so that any value would have passed. "rounding decides":
+                a pair of seeded searches of which every statistic has a law that
+                one unit in the last place of the resolution changes there
+                (runner/rounding.py), so that another processor has another. Where
+                rounding decides only some of the statistics, the others are
+                compared and the detail names what was left out
     untested    differ, and the reading or the property that would test the
                 declared difference is not at hand (the detail names it): no
                 verdict, and no convention for the documenting tool
@@ -263,11 +272,11 @@ COLUMNS = ["measure", "tool", "state", "api_names", "comparisons_agreeing", "com
 NOT_JUDGED = "not-judged"
 NONE = "without a value"
 # Unit outcomes with no judged comparison: a documented difference among them is not judged.
-UNJUDGED = ("alone", "vacuous", "constant", "one_source", "bound", "notrun", "outside", "untested", "no_value", "agree_no_value")
+UNJUDGED = ("alone", "not_judged", "vacuous", "constant", "one_source", "bound", "notrun", "outside", "untested", "no_value", "agree_no_value")
 # Unit outcomes each checked state needs one of, for `trace`.
 TRACE = {"checked-agrees": ("agree",), "checked-convention": ("convention",), "checked-no-value": ("undefined",)}
 # Unit outcomes counted per (measure, tool) in data/agreement/states.csv.
-OUTCOMES = ("agree", "convention", "differs", "documented_unjudged", "unconfirmed", "known_bug", "excluded",
+OUTCOMES = ("agree", "convention", "differs", "documented_unjudged", "not_judged", "unconfirmed", "known_bug", "excluded",
             "alone", "vacuous", "constant", "one_source", "bound", "undefined", "undefined_valued", "notrun", "outside", "untested",
             "agree_no_value", "no_value")
 
@@ -440,25 +449,49 @@ def unflatten(v: list) -> list[tuple]:
         return [(x,) for x in v]
 
 
-def compare_distribution(spec: dict, va, vb) -> tuple[str, str]:
+ROUNDING = "rounding decides"
+
+
+def decided_by_rounding(manifest: dict, spec: dict, refs_dir, g: str) -> dict:
+    """{statistic: why} of an entry compared as a distribution whose law rounding decides on network g (runner/rounding.py),
+    by the rule that the randomized lane judges a candidate by."""
+    if not (spec.get("randomized") or {}).get("statistics"):
+        return {}
+    key = next(k for k, s in manifest.items() if s is spec)
+    return randomized.judged_statistics(key, spec, g, os.path.join(refs_dir, "fixtures", g, "edges.csv"), seed_laws())[1]
+
+
+@functools.lru_cache(maxsize=None)
+def seed_laws() -> dict:
+    from runner import rounding
+    return rounding.laws()
+
+
+def compare_distribution(spec: dict, va, vb, away=()) -> tuple[str, str]:
     """(agree | differs, detail) of two seed samples (compare: distribution, harness/randomized.md):
     the law of each statistic, two tests each (runner.layers.two_sample), Holm at the entry's alpha.
-    Equal values are no requirement: two correct tools draw different seeds."""
+    Equal values are no requirement: two correct tools draw different seeds. The statistics of `away`, whose law rounding
+    decides, are not compared; where none is left the pair is `not_judged`."""
     from runner import layers
     a, b = unflatten(va), unflatten(vb)
     if not a and not b:
         return "vacuous", ""
     names = (spec.get("randomized") or {}).get("statistics") or ["value"]
     alpha = float((spec.get("randomized") or {}).get("alpha", 0.001))
+    out = "; ".join(f"{ROUNDING} the law of {n}" for n in names if n in away)
+    if out and all(n in away for n in names):
+        return pmod.NOT_JUDGED, out
     tests = []
     for j, name in enumerate(names):
+        if name in away:
+            continue
         # rounded as the randomized lane rounds: two tools' float sums of one partition agree
         xa = [round(t[j], layers.STAT_DIGITS) for t in a if len(t) > j]
         xb = [round(t[j], layers.STAT_DIGITS) for t in b if len(t) > j]
         tests += [(name, t, x, p) for t, x, p in layers.two_sample(xa, xb)]
     rej = layers.holm([p for *_r, p in tests], alpha)
     bad = [f"{n} {t} {x:.3g} (p {p:.2g})" for (n, t, x, p), r in zip(tests, rej) if r]
-    return ("differs", "distribution: " + "; ".join(bad)) if bad else ("agree", "")
+    return ("differs", "distribution: " + "; ".join([*bad, *filter(None, [out])])) if bad else ("agree", out)
 
 
 def compare_sides(spec: dict, va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:
@@ -775,7 +808,9 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                         p["abs"] = p["rel"] = 0.0
                         if plant is not None:
                             va, vb = plant(p, va, vb)
-                        oc, detail = compare_distribution(lspec, va, vb)
+                        oc, detail = compare_distribution(lspec, va, vb, decided_by_rounding(manifest, lspec, refs_dir, g))
+                    elif spec.get("compare") == "distribution":
+                        oc, detail = compare_distribution(spec, va, vb, decided_by_rounding(manifest, spec, refs_dir, g))
                     else:
                         oc, detail = compare_sides(spec, va, vb, A["partial"], B["partial"], tol)
                     p["detail"] = detail
@@ -806,6 +841,9 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                 pairs.append(p)
         judge_cell(spec, e, g, sd, [p for p in pairs[first:] if not p.get("own")], refs_dir, rng, prove,
                    by_hand(refs_dir, g, e, spec, sd))
+        for p in pairs[first:]:
+            if p["outcome"] in pmod.AS_DECLARED and WORDS in p["detail"]:
+                p["outcome"] = pmod.NOT_JUDGED
         for o in set(have) - {x for p in pairs[first:] for x in (p["a"], p["b"])}:
             # published without a side to compare it with: the words of its block are all that can refuse it
             r = sd[o]["row"]
@@ -838,6 +876,11 @@ def blamed(p: dict, tool_side: str) -> set[str]:
 OWN_WORDS = "its own words: "          # `against` of a unit that no pair refuses
 
 
+def at_word(detail: str) -> list[str]:
+    """The sides that a pair's detail names as declared in words alone."""
+    return detail.split(WORDS + ": ", 1)[1].split(";")[0].split(", ") if WORDS + ": " in detail else []
+
+
 def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
     """(outcome, against) of side s of one (fixture, entry) from its pairs `mine`."""
     S = sd[s]
@@ -865,6 +908,12 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
             if any(p["outcome"] == oc for p in pool):
                 return oc, ""
         return "bound", ""
+    # what the lane says nothing of is no convention: the side's own declaration was judged only where the words are another's
+    judged = [p for p in vals if p["outcome"] != pmod.NOT_JUDGED
+              or S["row"]["class"] == "documented" and WORDS in p["detail"] and s not in at_word(p["detail"])]
+    if not judged:
+        return pmod.NOT_JUDGED, ",".join(other(p) for p in vals)
+    vals = judged
     against = ",".join(other(p) for p in vals)
     classes = set()
     for p in vals:
@@ -1283,6 +1332,9 @@ def not_judged_reason(k, cnt, where) -> dict:
     if cnt["unconfirmed"]:
         bits.append(f"On {on('unconfirmed')} it differs only from tools that are documented to differ or known to be "
                     "wrong there.")
+    if cnt["not_judged"]:
+        bits.append(f"On {on('not_judged')} it differs from another tool, and nothing judges either: the difference is stated in "
+                    "words that no rule tests, or rounding decides the law of a seeded search there.")
     if cnt["known_bug"]:
         bits.append(f"On {on('known_bug')} a known bug explains the difference.")
     if cnt["excluded"]:
@@ -1381,6 +1433,27 @@ PLATFORM_COLUMNS = ["platform", "tool", "entry", "measure", "outcome", "script",
 PLATFORM_OUTCOMES = {"unavailable": "not-run", "fails": "fails"}
 
 
+def read_stopped(path: Path) -> dict:
+    """{(platform, script): (entry, network)} of harness/platforms/stopped.tsv: the cell under way when a script was
+    stopped. What it had written before is a value of that platform."""
+    if not path.is_file():
+        return {}
+    lines = [ln.split("\t") for ln in path.read_text().splitlines() if ln and not ln.startswith("#")]
+    return {(p, s): (e, n) for p, s, e, n in lines[1:]}
+
+
+def written_before(oracle: str, entry: str, at_entry: str, at_network: str, keys) -> bool:
+    """Whether a script writes a value of the entry before the cell (at_entry, at_network): it goes network by network
+    (common.fixture_names) and there in the order of the manifest, and the committed files say on which it has one."""
+    sys.path.insert(0, str(ROOT / "harness"))
+    import common
+    names, order = common.fixture_names(), list(keys)
+    before = names[:names.index(at_network)]
+    if entry in order and at_entry in order and order.index(entry) < order.index(at_entry):
+        before.append(at_network)
+    return any((common.GOLDEN / oracle / n / f"{entry}.csv").is_file() for n in before)
+
+
 def platform_rows(measures: set, link_map: dict, skip: dict, data: Path = PLATFORM_DATA,
                   hashes: Path = HASHES) -> tuple[list[dict], list[str]]:
     """(rows of data/agreement/platforms.csv, problems): every (platform, tool, entry) that a script
@@ -1391,6 +1464,7 @@ def platform_rows(measures: set, link_map: dict, skip: dict, data: Path = PLATFO
     manifest = oj.entries()
     links = measure_links(manifest, measures, link_map, skip)
     reasons = pf.read_reasons(data)
+    stopped = read_stopped(data / "stopped.tsv")
     rows, problems = [], []
     for x in pf.read_data(data):
         if x["kind"] not in PLATFORM_OUTCOMES or not x["tool"].startswith("script:"):
@@ -1409,12 +1483,17 @@ def platform_rows(measures: set, link_map: dict, skip: dict, data: Path = PLATFO
         keys = oj.unit_entries(path) if path.is_file() else None
         if keys is None:
             keys = tuple(e for e, s in manifest.items() if set(map(base, s.get("oracles") or {})) & set(oracles))
+        at = stopped.pop((x["platform"], script), None) if x["kind"] == "fails" else None
         for e in keys:
             for o in oracles:
                 if not any(base(k) == o for k in manifest.get(e, {}).get("oracles") or {}):
                     continue
+                if at and written_before(o, e, *at, keys):
+                    continue                    # it has values on this platform, of the networks before
                 rows.append({"platform": x["platform"], "tool": o, "entry": e, "measure": links.get((e, o), ""),
                              "outcome": PLATFORM_OUTCOMES[x["kind"]], "script": script, "reason": why})
+    problems += [f"harness/platforms/stopped.tsv: {p} {s} is recorded as stopped, and differences.tsv has no such failure"
+                 for p, s in sorted(stopped)]
     seen, out = set(), []
     for r in sorted(rows, key=lambda r: (r["platform"], r["tool"], r["entry"], r["script"])):
         k = (r["platform"], r["tool"], r["entry"])
@@ -1452,17 +1531,28 @@ def trace(data: Path = DATA) -> list[str]:
 
 
 def in_words_alone(pairs: list[dict], units: list[dict]) -> dict:
-    """The documented pairs that no rule judged and the sides that stand alone in their cell and that no rule judged: how
+    """The pairs at a side's word, which no rule judged, and the sides that stand alone in their cell and that no rule judged: how
     many, and for each side that was taken at its word on how many networks (summary.json `in_words`)."""
-    open_ = [p for p in pairs if p["outcome"] in pmod.AS_DECLARED and WORDS in p["detail"]]
+    open_ = [p for p in pairs if p["outcome"] == pmod.NOT_JUDGED and WORDS in p["detail"]]
     by = collections.defaultdict(set)
     for p in open_:
-        for side in p["detail"].split(f"{WORDS}: ", 1)[1].split(";")[0].split(", "):
+        for side in at_word(p["detail"]):
             by[f"{p['entry']}/{side}"].add(p["fixture"])
     alone = [u for u in units if u.get("at_its_word")]
     for u in alone:
         by[f"{u['entry']}/{u['oracle']}"].add(u["fixture"])
     return {"pairs": len(open_), "alone": len(alone), "networks": {k: len(gs) for k, gs in sorted(by.items())}}
+
+
+def by_rounding(pairs: list[dict]) -> dict:
+    """The pairs of seeded searches that nothing judges because rounding decides the law of every statistic there, and those of
+    which only some statistics were compared for that reason: how many, and on which networks (summary.json `by_rounding`)."""
+    told = [p for p in pairs if ROUNDING in p["detail"]]
+    none = [p for p in told if p["outcome"] == pmod.NOT_JUDGED and WORDS not in p["detail"]]      # else the words are why
+    by = collections.defaultdict(set)
+    for p in told:
+        by[p["entry"]].add(p["fixture"])
+    return {"pairs": len(none), "in_part": len(told) - len(none), "networks": {k: sorted(gs) for k, gs in sorted(by.items())}}
 
 
 def in_windows(pairs: list[dict]) -> dict:
@@ -1489,7 +1579,7 @@ def unjudged_rows(pairs: list[dict]) -> list[dict]:
         for x in (p["a"], p["b"]):
             if x == s:
                 open_[p["entry"], x].add(p["fixture"])
-            elif p["outcome"] in ("agree", *pmod.AS_DECLARED):
+            elif p["outcome"] in ("agree", pmod.DOCUMENTED, pmod.OTHER_UNJUDGED):       # at a side's word nothing is judged
                 seen[p["entry"], x].add(p["fixture"])
     return [{"entry": e, "side": x, "judged_on": len(seen[e, x] - gs), "unjudged_on": len(gs), "networks": ";".join(sorted(gs))}
             for (e, x), gs in sorted(open_.items())]
@@ -1590,7 +1680,7 @@ def assemble(pin: dict, pairs: list[dict], units: list[dict], manifest: dict, ca
                "fixtures": len(pin["fixtures"]),
                "fixtures_not_judged": sorted(set(pins.tree_fixtures(ROOT)) - set(pin["fixtures"])),
                "known_keys_sha256": kdigest, "pairs": dict(sorted(pcount.items())), "units": dict(sorted(ucount.items())),
-               "in_words": in_words_alone(pairs, units), "in_windows": in_windows(pairs), "required": len(pairs), "judged": sum(1 for p in pairs if p.get("outcome")),
+               "in_words": in_words_alone(pairs, units), "by_rounding": by_rounding(pairs), "in_windows": in_windows(pairs), "required": len(pairs), "judged": sum(1 for p in pairs if p.get("outcome")),
                "stale_waivers": [f"{u['fixture']}/{u['entry']}/{u['oracle']}" for u in stale],
                "canaries": canaries}
     pcols = ["fixture", "entry", "a", "b", "outcome", "abs", "rel", "known", "detail"]

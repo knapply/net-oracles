@@ -100,7 +100,10 @@ LISTS = {
     "fuzz/known/open_pairs.tsv": 5,         # the number of nodes from which a pair may pass is part of the name
     "fuzz/known/silent.tsv": 4, "fuzz/known/stops.tsv": 4, "fuzz/known/toothless.tsv": 3,
     "fuzz/known/undeclared_in_manifest.tsv": 3, "runner/anchor_accepted.tsv": 2,
-    "runner/catalog/bounds_proven.tsv": 2, "runner/catalog/not_computed.tsv": 3,
+    "runner/catalog/bounds_proven.tsv": 2, "runner/catalog/last_place.tsv": 4, "runner/catalog/not_computed.tsv": 3,
+    "runner/catalog/rare_failures.tsv": 7,      # with the counts: a higher rate is another line
+    "runner/catalog/search_spread.tsv": 7,      # with the numbers: a worse draw is another line, and a wider bound
+    "harness/platforms/stopped.tsv": 4,
     "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2, "scripts/tests/skipped.tsv": 2,
     # what the row says decides too (the kind, the class, the words), so it is part of the name
     "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/trivial_references.tsv": 3,
@@ -158,6 +161,7 @@ KEYS = {
     ("entry", "between_components"): Key("any change", "change", "no room at the scale of the matrix"),
     ("entry", "uniqueness"): Key("any change", "change", "one answer is right"),
     ("entry", "randomized"): Key("any change", "change", "no seeds, no laws"),
+    ("entry", "most"): Key("any change", "change", "a mean above a side's window is wrong, whatever the optimum"),
     ("entry", "note"): Key("prose", "-", ""),
     ("oracle", "tolerance"): Key("greater", "inherits", "the entry's tolerance"),
     ("oracle", "precision"): Key("greater", "inherits", "the side's tolerance, which has room for draws"),

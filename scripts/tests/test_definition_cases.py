@@ -9,6 +9,7 @@ import importlib.util
 import math
 import random
 import sys
+import types
 import unittest
 import unittest.mock
 from decimal import Decimal, localcontext
@@ -765,6 +766,28 @@ class CurrentFlowTies(unittest.TestCase):
     def scores(self, n, edges):
         import community_nx_definition_oracle as o
         return o.cf_exact_scores(list(range(n)), edges, edges), o.cf_float_scores(list(range(n)), edges)
+
+    def test_every_pair_joined(self):
+        """Any renumbering keeps the graph, so no partition into three sets is the one; said before anything is computed (177 nodes, whose
+        scores need more memory than an entry before it leaves). As many nodes as sets have one partition, and one tie less is searched."""
+        import community_nx_definition_oracle as o
+        import unit
+        from unittest import mock
+
+        def answer(n, left_out=()):
+            pairs = [(a, b) for a in range(n) for b in range(a + 1, n) if (a, b) not in left_out]
+            return o._cf(types.SimpleNamespace(n=n, src=[a for a, _ in pairs], tgt=[b for _, b in pairs]), {"k": 3})
+        with mock.patch.object(o, "cf_outcomes", side_effect=MemoryError) as search:
+            for n in 4, 5, 177:
+                with self.assertRaisesRegex(unit.Declined, "several partitions"):
+                    answer(n)
+            search.assert_not_called()
+            for n, left_out in (3, ()), (5, [(0, 1)]):
+                with self.assertRaises(MemoryError):
+                    answer(n, left_out)
+        self.assertEqual(answer(3), [0, 1, 2])
+        for n in 4, 5, 6:                       # the search itself finds two partitions there
+            self.assertGreater(len(o.cf_outcomes(n, [(a, b) for a in range(n) for b in range(a + 1, n)], 3)), 1)
 
     def test_the_exact_scores_are_rationals(self):
         # A score is half the sum over the pairs of nodes of the current through the edge.

@@ -69,7 +69,7 @@ class Pair(unittest.TestCase):
     def test_outcomes(self):
         self.assertEqual(self.judge([1.0, 2.0])["outcome"], "agree_full")
         self.assertEqual(self.judge([1.0, 2.1])["outcome"], "differs")
-        self.assertEqual(self.judge([1.0, 2.1], klass="documented")["outcome"], "documented")
+        self.assertEqual(self.judge([1.0, 2.1], klass="documented")["outcome"], "not_judged")
         self.assertEqual(self.judge([1.0, 2.0], compare="ge")["outcome"], "bound")
         self.assertEqual(self.judge([1.0, 2.1], compare="ge")["outcome"], "differs")       # two statements of one limit
         self.assertEqual(self.judge([1.0, float("nan")], compare="ge")["outcome"], "differs")
@@ -89,7 +89,7 @@ class Pair(unittest.TestCase):
         self.assertEqual(got["outcome"], "differs")
         self.assertIn("igraph gives a vector of size", got["detail"])
         got = judge([half, 7.0, half], entry="no_such_rule")
-        self.assertEqual((got["outcome"], got["why"]), ("documented", "declared in words alone: igraph"))
+        self.assertEqual((got["outcome"], got["why"]), ("not_judged", "declared in words alone: igraph"))
 
     def test_a_constant_where_there_is_no_value_is_asked(self):
         """0 where the other side has no value, on whole answers and on the numbers drawn of long ones; 0 elsewhere is refused."""
@@ -117,7 +117,7 @@ class Pair(unittest.TestCase):
             spec = {"compare": "values", "oracles": {tool: {"expect": [{"same_as": reading}]}}}
             have = {"definition": (row, ("full", [1.0, 2.0])), tool: (dict(row, **{"class": "documented"}), ("full", [1.0, 3.0]))}
             got = sa.judge_pair(self.asset, "g", entry, spec, "definition", tool, have, {}, [])
-            self.assertEqual((got["outcome"], got["why"]), ("documented", f"{sa.NO_READING}, {where}: {tool}"))
+            self.assertEqual((got["outcome"], got["why"]), ("not_judged", f"{sa.NO_READING}, {where}: {tool}"))
         self.asset.packs = {"g": {"definition": {"entries": {"katz_as_networkit": {"full": [1.0, 3.0]}}}}}     # once it is there, it is asked
         spec = {"compare": "values", "oracles": {"networkit": {"expect": [{"same_as": "definition/katz_as_networkit"}]}}}
         for value, want in ((3.0, "documented"), (3.5, "differs")):

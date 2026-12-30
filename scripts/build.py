@@ -27,7 +27,7 @@ HARNESS = os.path.join(ROOT, "harness")  # optional; links are emitted only when
 
 
 # The outcomes of scripts/agreement.py under which a fixture of an entry was not compared, columns of agreement/states.csv.
-UNCOMPARED = ("alone", "unconfirmed", "constant", "vacuous", "bound", "undefined", "notrun", "outside", "known_bug", "excluded",
+UNCOMPARED = ("alone", "not_judged", "unconfirmed", "constant", "vacuous", "bound", "undefined", "notrun", "outside", "known_bug", "excluded",
               "untested", "agree_no_value", "no_value")
 # The columns that the pages count or name, by file of data/. One that is not there is a page that would say 0.
 NEEDED = {"agreement/states.csv": ("measure", "tool", "state", "agree", *UNCOMPARED),
@@ -829,7 +829,7 @@ def words_table():
     networks the last judgement took the side at its word."""
     listed = [tuple(ln.split("\t")[:2]) for ln in open(UNCHECKED, encoding="utf-8").read().splitlines()
               if ln and not ln.startswith("#")][1:]
-    s = load_json("agreement/summary.json")["in_words"]
+    s, away = (load_json("agreement/summary.json")[k] for k in ("in_words", "by_rounding"))
     sized = list(load_json("agreement/sized-summary.json")["tiers"].values())
     by = {kind: [k for k in listed if word_rules.kind(*k) == kind] for kind in ("worked out", "refused", "")}
     said = {"worked out": "a rule works the answer out", "refused": "a rule refuses what no answer can be, and finds none right",
@@ -842,13 +842,17 @@ def words_table():
         "a value that it refuses counts as a difference that nothing explains. For %d a rule refuses only what no answer "
         "can be, by range, shape or a sum: **a wrong value inside these passes**. For %d there is no rule: **any value passes**, and the "
         "reason is in the table. A rule that works the answer out does not always reach it (a network too large, too many "
-        "ties). In the last judgement %s pairs and %s sides without another to compare them with stood at their word, on the numbers of networks "
+        "ties). A pair that nothing judges for that reason has the outcome `not_judged` in the tables, never `documented`. In the last judgement %s pairs and %s sides without another to compare them with stood at their word, on the numbers of networks "
         "in the table.\n\nOn the networks of a thousand nodes and more, where most answers are kept as summaries, %s pairs stand at their word: %s because no rule "
         "reads the words there, %s because the reading that the block names was not computed on those networks, though the same form is tested on the small "
-        "ones, %s whose reading is tested nowhere, and %s because a summary shows too little of the answer (a pair with two such sides counts under both).\n\n" % (
+        "ones, %s whose reading is tested nowhere, and %s because a summary shows too little of the answer (a pair with two such sides counts under both).\n\n"
+        "The same outcome stands where rounding decides: on some networks the law of a seeded search changes when its resolution moves by one "
+        "unit in the last place (`runner/catalog/last_place.tsv`), so that another processor has another law. %d pairs of small networks are "
+        "not judged for it, and in %d more one of the statistics is left out.\n\n" % (
             len(listed), len(by["worked out"]), len(by["refused"]), len(by[""]), f"{s['pairs']:,}", f"{s['alone']:,}",
             *(f"{sum(t['at_their_word'][k] for t in sized):,}" for k in ("pairs", "words_alone", "reading_missing_tested_on_the_small",
-                                                                        "reading_missing_tested_nowhere", "summary_shows_too_little")))
+                                                                        "reading_missing_tested_nowhere", "summary_shows_too_little")),
+            away["pairs"], away["in_part"])
         + table(["Entry", "Tool", "What judges the answer", "Networks at its word", "Why there is no rule"], rows))
 
 
@@ -1257,6 +1261,9 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     for c in d["conventions"]: tc[tclass(c["tolerance"])].append(c)
     trows = [[tnames[k], len(tc[k]), len({c["measure"] for c in tc[k]}), ("abs %g to %g, rel %g to %g" % (min(c["tolerance"]["abs"] for c in tc[k]), max(c["tolerance"]["abs"] for c in tc[k]), min(c["tolerance"]["rel"] for c in tc[k]), max(c["tolerance"]["rel"] for c in tc[k]))) if tc[k] else ""] for k in range(5)]
     mtxt = mtxt.replace("{{TOLERANCES}}", "Tolerances of the %d convention records, by size of the larger bound.\n\n" % len(d["conventions"]) + table(["Class", "Records", "Measures", "Range used"], trows))
+    sized = [t["pairs"] for t in load_json("agreement/sized-summary.json")["tiers"].values()]
+    unasked = sum(p.get("not_judged", 0) for p in sized)
+    mtxt = mtxt.replace("{{SIZED_NOT_JUDGED}}", f"Of the {unasked + sum(p.get('documented', 0) for p in sized):,} pairs that differ on these networks beside a declaration, {unasked:,}")
     mtxt = mtxt.replace("{{EXCUSES}}", excuses_table()).replace("{{WORDS}}", words_table()).replace("{{WINDOWS}}", windows_table())
     mtxt += ("\n## Values without a measure {#without-a-measure}\n\nEvery value computed here is on the page of its measure. These belong to none: the list of measures lacks "
              "the one they are evidence for, or they are a bound, a helper, a check of a file format or a record without a value.\n\n"

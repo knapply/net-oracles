@@ -5351,3 +5351,501 @@ items = [
   "fuzz/known/stops.tsv: rows of inference_definition_oracle.py: + inference_definition_oracle.py / ^declined: no ties, a model that fits... (5c296d47e0), inference_definition_oracle.py / ^declined: the likelihood is the same... (57318ff10e)",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 4cbf537a70b5765b",
 ]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The law of a statistic is not judged on a network where a change of the resolution by one unit in the last place changes it for an established library: rounding decides it there and another processor gives another law (runner/catalog/last_place.tsv, 20 of 176 cases; on 7 networks of an entry no statistic is left and a worse search goes unseen, which the page and the run say). The outcome is not_judged, never agreed. An answer that a move or a merge improves is documented and no longer wrong where the candidate returns one no more often than an established library does (F483, F484; Fisher's test at 0.05); above that rate it stays wrong."
+items = [
+  "runner/randomized.py: family_size(): does 003406c7c0d2 -> 2fcda7dd65a2",
+  "runner/randomized.py: judge_distributions(): does dab8f4613cba -> 76e39d07d3df",
+  "runner/randomized.py: judge_group(): does f01d9593c927 -> f0da69809da5",
+  "runner/randomized.py: run_lane(): does 8c38e74bb684 -> 4911ec36eae6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "New plants: a search that returns the worst of 20 answers, answers improvable at a library's rate, at ten times it and where no library has any, and a law that rounding decides. A candidate whose lane does not flag the first has a hole."
+items = [
+  "runner/adapters/fault_proxy.py: the file: does 800013088040 -> b6a42cf02a68",
+  "runner/randomized.py: PLANTS: does 70c81fdb98c5 -> f6929b52b5f6",
+  "runner/randomized.py: plant_targets(): does 096362dd110b -> a94c8f731d79",
+  "runner/randomized.py: selftest(): does 6afe2dde926a -> aca11ed8d589",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "What a run prints of the statistics it did not judge and of the networks where nobody measured whether rounding decides; a row held to nothing is not counted among the survivors of a mutation."
+items = [
+  "runner/randomized.py: _report(): does 27171e8d9e8d -> a8228af5e80b",
+  "runner/randomized.py: mutation_survivors(): does 0ba11d4d1257 -> efda32a81984",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair of which nothing was judged is not_judged where it read as documented: a side whose difference stands in words that no rule tests, a form that cannot be asked on a large network, seeded searches whose law rounding decides. No side is a convention on such a pair alone, so five entries that had no other lost their checked state. 1,433 pairs change their label. Planted in scripts/tests/test_agreement.py and test_sized_agreement.py."
+items = [
+  "runner/pairs.py: (DOCUMENTED, OTHER_UNJUDGED, UNTESTED): does 0ac97ef77627 -> gone",
+  "scripts/agreement.py: OUTCOMES: does f105cbce787e -> b211215b3b06",
+  "scripts/agreement.py: UNJUDGED: does b97e55a4c89b -> cd7866e33302",
+  "scripts/agreement.py: not_judged_reason(): does e350c33f87a1 -> 01ecf6663227",
+  "scripts/agreement.py: unjudged_rows(): does 3da193573066 -> c4cc3ec0f54f",
+  "scripts/sized_agreement.py: OUTCOMES: does dafc2254a34e -> be34f4681c76",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two libraries' seeded searches are not compared by a statistic whose law one unit in the last place of the resolution changes on that very network (runner/catalog/last_place.tsv, held to the sha256 of its edges), as a candidate is not either; a difference there is no longer a failure, and an agreement no longer an agreement. The statistics that are left still count. Planted on both sides in runner/tests/test_reference_screen.py (S5) and scripts/tests/test_agreement.py."
+items = [
+  "runner/randomized.py: reference_rows(): does e22e89deac7f -> f354fc44965c",
+  "scripts/agreement.py: compare_distribution(): does 334bd4604e6b -> b5305ea69ca7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A key whose cause works out the right value and finds it in the other tool is no longer contradicted by a third tool that has the same fault as the one it blames: NetworkX loses the ties that graph-tool loses, and igraph has the exact betweenness. The definition's vote still contradicts, and so does any vote against a key without such a cause. Planted in fuzz/tests/test_triage.py."
+items = [
+  "fuzz/triage.py: blame(): does 37337a883992 -> 3e811b96fc86",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The greedy mergers keep less and say the same. A level's strengths and ties are worked out when it is taken up, not for each of the equally good mergers, of which a complete network of 177 nodes has 15,576; the groups seen are kept by a name of 16 bytes; and a state that the limit on their number keeps from ever being taken up is dropped. Old and new gave the same outcome in each of 64,114 calls on 2,950 random networks of 2 to 9 nodes, with the limit at 4,000, 40 and 12 states."
+items = [
+  "runner/again.py: Merges.merged(): does 233d38c8308a -> f5974385800c",
+  "runner/in_words.py: greedy_igraph(): does 47262863999e -> d839c52717c1",
+  "runner/in_words.py: greedy_networkx(): does b424342e7f8c -> 237258f65277",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The sentence of a refused vector says by how many times it passes its bound, or that it belongs to another eigenvalue, and no longer that it is no eigenvector. What is refused is the same."
+items = [
+  "runner/in_words.py: leading_eigenvector(): does 4b043884613e -> 33686ba4cadc",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Seed 20261228000. The sum of reciprocal lengths in one double is asked of digraphs too (2,377 nodes: igraph's value to its last places, the other side the sum without rounding); communicability betweenness is worked out up to 250 nodes in place of 200, as two networks of 201 nodes met the limit and nothing else; and Kemeny's constant from a grounded inverse and sna's information have the measured loss of their documented formulas where no worst case can be computed. Planted on both sides (fuzz/tests/test_hosted_causes.py, test_rounding_causes.py)."
+items = [
+  "fuzz/causes.py: DERIVED: does 9b95b48c2cf4 -> 50fb91884450",
+  "fuzz/causes.py: IN_DOUBLES: does 2a16157e1f5e -> 8dc17a7bb49c",
+  "fuzz/causes.py: _communicability_betweenness(): does fe508c68180a -> c680fca692e7",
+  "fuzz/causes.py: kemeny_grounded_digits(): does 9b3b9ef6cb06 -> 0fe88dcce47a",
+  "fuzz/causes.py: reciprocals_in_one_sum(): does 2fae64fef10f -> 056cff084864",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The search for the best core and periphery takes digraphs and the definition's own starts where a new rule asks for them; the old rule gets the same ends on undirected networks. The summary prints the pairs lost to a time limit as a list of their own."
+items = [
+  "fuzz/causes.py: _ends_of_a_search(): does 36ec75aeab0a -> 8dfd545bef8d",
+  "fuzz/triage.py: open_lines(): does 291027e3000e -> 2e1721cdccab",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A settled case may name the reason (`declined`) for which its measure has no value on the network. It passes only if the script of every side gives nothing for that reason, a known one; a side that is silent, that gives another reason, that refuses or that has a value fails it, each planted (fuzz/tests/test_triage.py). Used by the three cases of lr_qap without a tie, which no longer excuse themselves as not runnable."
+items = [
+  "fuzz/triage.py: check_cases(): does 5b3b4051e7c3 -> a0fe1c5c8b9a",
+  "fuzz/triage.py: settled(): does 5af2ec3eca5e -> 83de7751d4d0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The current-flow partition of a graph with every pair joined is declined before it is searched, as any renumbering moves a partition into three sets to another one, and numpy is loaded before an entry can fill the memory. The old and the new script answer alike on the 295 fixtures and case graphs of up to 200 nodes."
+items = [
+  "harness/oracles/community_nx_definition_oracle.py: the file: does 4efa3cc5b76b -> c6eb2830a446",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "What a refused vector or parameter is told, and nothing else. A rho that is no peak is said to be none of the likelihood without bounds, the tool's reading, and at an end of [-1, 1] that the definition's reading can still be right there; it is refused as before. The rule that asks the proven bounds before it calls a vector wrong knows the new sentences of runner/in_words.py (leaves so many times its bound, belongs to another eigenvalue) as it knew the old one."
+items = [
+  "runner/at_least.py: peak_said(): does 313323e8d221 -> 42cd530d2325",
+  "runner/words.py: on_proven_root(): does f60c994a5d32 -> 337f173f4bf3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two changes in one place. A pair whose difference stands in words that no rule tested is not_judged where it read as documented, which lets nothing more pass. And two seeded searches are not compared by a statistic whose law rounding decides on that very network (runner/rounding.py): a difference there is no longer a failure, and an agreement no longer an agreement; the statistics that are left still count. Planted on both sides in scripts/tests/test_agreement.py."
+items = [
+  "scripts/agreement.py: judge_pairs(): does 249f4b522822 -> 7e7533de1972",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair of which nothing was judged gives neither side a convention: a side with no other pair is not_judged, and so is a pair on a large network where a side has words alone or a form that cannot be asked there. Only a side whose own declaration was judged, beside another that has words alone, keeps its outcome. Planted in scripts/tests/test_agreement.py and test_sized_agreement.py."
+items = [
+  "scripts/agreement.py: settle_unit(): does c3ecd67df7df -> a22b53602fc2",
+  "scripts/sized_agreement.py: judge_pair(): does a3d62af5abb6 -> f87e954c6067",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The counts of the pairs that nothing judged are taken from their new outcome, not_judged, in place of the documented ones, and those that rounding decides are counted beside them, in the summaries of both sizes of network and in the last line of a run. No verdict hangs on them, and an unexplained difference is a problem as before."
+items = [
+  "scripts/agreement.py: assemble(): does a0a4bfd1cc3d -> 0ca5e3c57616",
+  "scripts/agreement.py: in_words_alone(): does 2847827cbc9c -> 0a9842eb79c6",
+  "scripts/sized_agreement.py: build(): does 4e8007709000 -> d4a77765d003",
+  "scripts/sized_agreement.py: main(): does 8997a57eca9e -> ad2f972f9977",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A pair whose reading is missing because the definition's script, the only one that writes it, ended at a known time limit on that very network needs no line and is listed by itself; a script that ran there, a stop on no line, a second script or another reason for the missing value leave it a new open pair, each planted (fuzz/tests/test_open_pairs.py). And the known reasons for which scripts decline are handed to the check of the settled cases (settled())."
+items = [
+  "fuzz/triage.py: open_pairs(): does 7a5f92e1a38a -> c9f84329477a",
+  "fuzz/triage.py: triage(): does 464e55c37787 -> 05b458837f29",
+]
+
+[[loosened]]
+from = "item"
+why = "igraph gives 0 at every node of that network, whose leading eigenvector is unique: the defect O15 and not the declared difference, which is a leading eigenvector that is not unique. The declaration names eigenvector--pyigraph--8710e63c in its place, where two loops share the largest eigenvalue, and the old case is held as one of the defect."
+items = [
+  "eigenvector/igraph: witness: - eigenvector--igraph--11156c9e",
+]
+
+[[loosened]]
+from = "item"
+why = "The case no longer excuses itself. Both scripts decide in whole numbers that the likelihood has no maximum where no pair is tied, so sna's numbers of a diverged fit are not taken and there is no value to hold; the case is settled, and passes only if every side declines for that reason."
+items = [
+  "fuzz/cases/lr_qap--sna--5d715c1f: not_runnable: the definition oracle has no estimate on an edgeless graph (every dyad... (e0f9c9ff57) -> none",
+  "fuzz/cases/lr_qap--sna--5d715c1f: value: {\"lr_qap\": [[-23.566068523450728, -9.453843121216915e-15, 8.8975989477... (6aec4d9bdb) -> none",
+  "fuzz/cases/lr_qap--sna--b9086284: not_runnable: the definition oracle has no estimate on an edgeless graph (every dyad... (e0f9c9ff57) -> none",
+  "fuzz/cases/lr_qap--sna--b9086284: value: {\"lr_qap\": [[-23.566068523450728, -9.453843121216915e-15, 8.8975989477... (6aec4d9bdb) -> none",
+  "fuzz/cases/lr_qap--sna--bf1344ce: not_runnable: the definition oracle has no estimate on an edgeless graph (every dyad... (e0f9c9ff57) -> none",
+  "fuzz/cases/lr_qap--sna--bf1344ce: value: {\"lr_qap\": [[-24.566068523509042, 4.0014230289448225e-15, 3.5466105603... (d9e56aefe8) -> none",
+]
+
+[[loosened]]
+from = "item"
+why = "Three places more. Two of seed 20270215999: the sampled betweenness with weights on 400 nodes and 79,800 ties, beside graph-tool as beside NetworkX, and graph-tool beside Gephi where the leading eigenvalue is there three times. One of seed 20261228000: igraph beside python-igraph on a network without a cycle and with weights below 0, where igraph's vector solves the equation to about 0.00001 and not to rounding. Each stands in open_pairs.tsv with its reason. Sixteen of seed 20261229100, on networks of 187 to 2,979 nodes, each worked out by hand on both sides first (fuzz/known/pins.toml says how): ten are degree and density with loops or parallel arcs, which the definition's script leaves above 200 nodes."
+items = [
+  "fuzz/known/pins.toml: open_pairs: 368 -> 387",
+]
+
+[[loosened]]
+from = "item"
+why = "An older line that begins at fewer nodes: the formula has no one value where the leading eigenvector is not the one answer, which a network of 41 nodes showed (seed 20270215999); the line says so."
+items = [
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_networkx: + eigenvector_networkx / rustworkx / graphtool / unjudged / 41",
+]
+
+[[loosened]]
+from = "item"
+why = "The rounding of graph-tool's sum of the lengths of all pairs passes the bound on 500 nodes with 102,686 ties, 1.2 MB, too large to record, so its key (H27) has no graph to be tried on. The cause gives graph-tool's value to its last places, and is planted on both sides on a star of 401 nodes (fuzz/tests/test_hosted_causes.py)."
+items = [
+  "fuzz/known/pins.toml: loose_keys: 42 -> 43",
+]
+
+[[loosened]]
+from = "item"
+why = "Lines that begin at the fewest nodes on which the limit was met in seed 20261228000: Gephi's million steps at 54 nodes in place of 60, and the search through every group of three nodes at 53 in place of 58. What meets the limit there is time, and no value is excused."
+items = [
+  "fuzz/known/silent.tsv: rows of gephi: + gephi / eigenvector_undirected / sometimes / 54",
+  "fuzz/known/stops.tsv: rows of r_resilience.R: + r_resilience.R / time limit: kpp_m_reach_optimum_k3 / / 53",
+]
+
+[[loosened]]
+from = "item"
+why = "The key works out both sides itself: graph-tool's value as the betweenness of the lengths 1 / w added in doubles, the other side's as that of the exact lengths. It no longer asks for the definition's reading of graph-tool, which its script does not reach on every large network in its time (2,377 nodes, seed 20261228000). A value that is not the one worked out is not excused."
+items = [
+  "known key betweenness_weighted_strength/graphtool/C9: cause: [\"lost_ties\", \"other_is_strength_betweenness\"] -> [\"lost_ties\", \"strength_routes_in_doubles\", \"other_is_strength_betweenness\"]",
+  "known key betweenness_weighted_strength/graphtool/C9: same_as: definition/betweenness_weighted_strength_as_graphtool -> none",
+]
+
+[[loosened]]
+from = "item"
+why = "The one long sum in a double is the same on a digraph: on 2,377 nodes igraph's value is that sum to its last places, and the other side's the sum without rounding, both worked out by the cause."
+items = [
+  "known key compactness_weighted/igraph/H27: when: [\"undirected\"] -> none",
+]
+
+[[loosened]]
+from = "item"
+why = "Renamed with what it asks: Words.test_an_undecided_side_is_at_its_word_and_is_counted holds that such a pair is not_judged, where the old one held that it stayed documented."
+items = [
+  "tests of scripts/tests: - Words.test_an_undecided_side_stays_documented_and_is_counted",
+]
+
+[[loosened]]
+from = "item"
+why = "What a rerun on macOS and Windows answered otherwise than Linux in run 52378332290, measured on entries and networks that no recorded run had: each row holds its size, a larger one fails again, and each measure has its cause in harness/platforms/reasons.tsv, or says there that the cause is open. No candidate is judged by these rows."
+items = [
+  "harness/platforms/differences.tsv: rows of macos: + macos / ergm / ergm_sim_dyadind_undirected / cut_node_multi / differs, macos / ergm / ergm_sim_dyadind_undirected / two_cliques / differs, macos / ergm / ergm_sim_dyadind_undirected / twomode_split / differs, macos / gephi / louvain_quality / two_cliques / differs, macos / graphtool / cx_cbc / real_small_activsg200 / differs, macos / graphtool / epi_seir_discrete / cut_node_multi / differs and 132 more (f10cdae3d4)",
+  "harness/platforms/differences.tsv: rows of windows: + windows / gephi / louvain_quality / two_triangles_isolate / removed, windows / networkit / leiden_seeds / davis_twomode / differs, windows / networkit / leiden_seeds / florentine / differs, windows / networkit / leiden_seeds / gnp_und_dense / differs, windows / networkit / leiden_seeds / gnp_und_sparse / differs, windows / networkit / leiden_seeds / karate / differs and 18 more (aa4c9c1bfb)",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A side of a one-sided row that is one draw of a seeded search is no bound within 1e-9: Infomap built for macOS, which draws other numbers from the same seed, failed in 16 of 21 cells, all inside the range of 200 draws on Linux. The bound is what 200 independent draws of the same call reach (runner/catalog/search_spread.tsv), and as far beyond the worst as that lies from the median; 3 of 4,000 fresh draws lay beyond the worst and none beyond the bound. It lets pass a search somewhat worse than the tool's own; one group, single nodes and a greedy search cut short still fail (runner/tests/test_spread.py), and an exact side still decides to 1e-9. A stated length is not held to a partition, for these entries return none: as before, one too short is seen only beside an exact side. In the same functions: a mean quality above another tool's window passes up to the proven optimum of the network (louvain_quality); a mean stated too high, up to that optimum, passes with it, and none where no optimum is proven. And where an exact side stands in the cell, a candidate that declares its draws is held beside another finite sample to the noise of both and not to the entry's 0.03: this lets pass a share up to 0.07 from graph-tool's 4,000 draws at 4,000 of its own, and up to 0.09 at 2,000 (sbm_posterior), which the exact side, at 0.03 and by the joint test, still refuses."
+items = [
+  "runner/verify.py: build(): does 84048c6f3975 -> 68ed92330b52",
+  "runner/verify.py: row_raw(): does 4225547e4c3a -> 43a07a5c0de1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A mean may be declared with the draws of a tool that is itself a side of the entry: ergm's own call draws 4,000 networks where the entry asks for 20,000, and could not say so. Its tolerance is scaled to the draws named, 2.2 times as wide at 4,000 against an exact value, so an error of up to that size passes where a candidate says that it draws so few; the row then counts as an estimate, never as agreed. A share still needs the draws of the entry."
+items = [
+  "runner/estimates.py: declared(): does 5a16188cb6fa -> e3cf0a3654f5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The new key `most` of an entry is known and checked (most_problems): it must name a proven optimum of the same weighting and resolution, on a mean over seeds."
+items = [
+  "harness/check_manifest.py: ENTRY_KEYS: does 5acfefc8b49f -> 263314fccd46",
+  "harness/check_manifest.py: check(): does 3ccfe6d44a5d -> 5b1ddf0d4d08",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "platforms.csv listed 115 entries of a script as failing on macOS because it was stopped in one cell; every one has values there of the networks before. The cell is recorded in harness/platforms/stopped.tsv, and only entries without any value are listed. No candidate is judged by this list; the script stays recorded as failing in differences.tsv."
+items = [
+  "scripts/agreement.py: platform_rows(): does b04e6fc8d40a -> 1da03c46a5ac",
+]
+
+[[loosened]]
+from = "item"
+why = "A mean above another tool's window is no error up to the proven optimum of the network: on twomode_random Gephi's mean is 0.29402 on macOS, where NetworkX reaches 0.27226 and the optimum is higher than both. Below the window, above the optimum, and on networks without a proven optimum nothing changes."
+items = [
+  "louvain_quality: most: none -> definition/optimal_modularity",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "On macOS the one call that did not return within 240 minutes, gt.subgraph_isomorphism on les_miserables (vf2pp_iso), is declined with its reason (finding F487), so that the rest of the script runs. On Linux, whose values are the committed ones, nothing changes."
+items = [
+  "harness/oracles/graphtool_more_oracle.py: the file: does 874d0a572ed5 -> 650edaf1f0c0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The body is as it was. It is marked as a rule that works out the other side's value too, which it always did (exact distances from node 0), so that graph-tool beside NetworkX is explained beyond 200 nodes, where the definition ends."
+items = [
+  "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The question whether the search came upon every row is a function of its own now (_come_upon), which one_iteration_short_of_stable asks too; every row of both sides has to be come upon, as before. What the search itself does more is under unseen()."
+items = [
+  "fuzz/causes.py: _stable_rows(): does 67842b0dcb7f -> c519996e00d8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On more than 400 nodes no search comes upon every stable division (each of 200 seeds has a row of its own on 2,979 nodes). NetworkX's 200 rows are still held to its one iteration seed by seed; the other side's are held to lie above them rank by rank and to a modularity that so many connected groups can have, and a third side has to bear it out. test_one_iteration_on_a_large_network plants numbers of groups that no division of that modularity has, a value between two that divisions have, a row below the tool's, other seeds and the two sides exchanged."
+items = [
+  "fuzz/causes.py: one_iteration_of_leiden_modularity(): does e130a88a5e7f -> 5ece40ea093a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Against the base, where a one-sided row had one draw of a seeded search for its bound: the bound is now what 200 independent draws of the same call reach, and as far beyond the worst as that lies from the median (runner/spread.py says why, with its measured rate of false alarms). That lets pass a search somewhat worse than the tool's own; an exact side still decides to 1e-9. It is narrower than when it was first written: a line of the table whose draws do not hold the reference's own value widens nothing, so a line of another network, call or release cannot. Plants DWH to DWR of the self-check hold it, each by a mutation."
+items = [
+  "runner/verify.py: raw_outcome(): does 67320922e4b0 -> d4350d6dc066",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An overlay row is refused where it is held less strictly than the manifest holds the output it reads in more ways: a one-sided row without the manifest's other side, or with a wider one; a row without the manifest's `scaled`, whose absolute tolerance then keeps its size on light weights; and a row that names an optimum, an object or a uniqueness of its own (`most`, `object`, `uniqueness`), which let an answer pass that the comparison refuses. A row is also refused where it is read otherwise than the manifest reads its source (as groups or sorted, whatever its block says of the comparison), and where it uses a word that is not on the short list of overlay_problem and does not stand in the manifest the same. Nothing that was refused is accepted. Each is a plant of the self-check (OR8, OR9, ORL, ORW, ORS, ORR, ORK)."
+items = [
+  "runner/references.py: overlay_problem(): does 1236677292bb -> ab02b24929f0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A cause can ask for the name of the tool on the other side. One does: barrat_infinite_beside_a_loop admits 0 at a node without a pair of neighbours from graph-tool alone, as the manifest declares it, and refuses it from every other side. No other cause reads the name, so nothing else moves."
+items = [
+  "fuzz/causes.py: Case.__init__(): does 3537161e9bc1 -> ea51818bdec8",
+  "fuzz/causes.py: holds(): does 7633192a1cfa -> 6b5a3b10b3b0",
+  "fuzz/triage.py: within_fn(): does 7ebc2853277c -> d646a36233ff",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "igraph's leading eigenvector division with the communities of two nodes left whole (F110) is found on networks where a community has too many nodes of component 0 to follow both choices for each: 27 of 31 on the tree of 136 nodes that showed it. Above 20,000 divisions the cause follows the two in which all those nodes go together, where it gave up before and explained nothing. The value it finds has to be igraph's as before: 1e-7 beside it is refused, on either side (fuzz/tests/test_computed_causes.py)."
+items = [
+  "fuzz/causes.py: _pair_divisions(): does 94f8a916f9b1 -> cb366b6474fd",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The step that turns one radius into cells stands in a function of its own, _cells_within, because the weighted Voronoi cells need it too. The order of the nodes, the radii and the tie-break by the first node are as they were."
+items = [
+  "fuzz/causes.py: _voronoi_cells(): does b8bbeb3fd736 -> 922ea9f067f8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Gephi's eigenvector centrality is held to its million steps followed past a change of the node with the largest sum, up to 400 nodes, where the reading of the definition does not have the tool's value. The reading is 1.3e-8 off on the network of 106 nodes that showed it, because it puts a polynomial through a corner; the value that is let pass now is Gephi's own iterate within 1e-9, which a million single steps give to 3e-16. It finds all 63 answers of Gephi at hand right, and an answer 2e-9 off wrong (runner/tests/test_at_least.py). Where the reading had no value and the pair was taken at its word, the same rule now refuses a wrong one."
+items = [
+  "runner/words.py: BESIDE: does 6c60f1d9e13b -> 2f0ccb9c8470",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Two entries are worked out a second time. The communicability betweenness where the least communicability is a rounding error of the largest, on a path of 12 nodes already, where runner/again.py gives up and nothing judged the value: from sums and products of numbers that are not negative, up to 250 nodes, with the bounds of the rule it stands in for (runner/tests/test_perron.py). And the personalized PageRank with weights, up to 1,400 nodes: the linear system solved whole, within 2e-9, the tolerance of the entry. Beside NetworkX, which counts an undirected loop once, nothing judged graph-tool's value where python-igraph gives none; on the network of 101 nodes that showed it graph-tool has the solution to 2.5e-15 of each number."
+items = [
+  "runner/proven.py: PROVEN: does 5c592e012286 -> 3a1e4c6d42c3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The error model has no maximum on a star whose centre is tied to all others either, and sna::lnam's search, which does not end there, may leave the entry out: with rho large the centre's own error goes to 0 and the likelihood rises towards a bound that it never reaches (worked out in the condition; at rho of 100 and 10,000 it is nearer and nearer to it on 6, 11 and 30 nodes). A star with the centre on the line of the others is still refused."
+items = [
+  "fuzz/conditions.py: error_model_without_maximum(): does 3b3755451da9 -> 63cb1d73fde0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A condition was added, one_path: the network is one path, whatever the directions. It lets a line speak of long paths alone, and one does: scikit-network's Fiedler vector of the normalized Laplacian may be left out on a path of 1,671 nodes or more, where the smallest eigenvalues lie within 0.0000018 of 0, and on no other network."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does 254ec014025d -> a4308d7cc1d6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, up to four times afresh, and comes upon all 133 rows of leidenalg and python-igraph and all 116 of leidenalg's alone. Each division found is still checked exactly, so a row passes only where a stable division has it: of NetworkX's 34 rows there, of one iteration, 33 are refused. It gives up where more than a tenth of the rows is missing after the first of these times, which refuses more and never less; and sooner where a third is missing and a tenth of the runs from igraph's start brings no row. What one search of a network has proved the next one of it need not look for again: a row found stands, since its division was checked, and a row that a search with half of its rows found has looked for in vain is refused at once."
+items = [
+  "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 4ac40798dff2",
+]
+
+[[loosened]]
+from = "commit"
+why = "sna's closeness centralization has no reading from 1,671 nodes on, where the script's time ends: on the directed path of 1,671 nodes of seed 20261229000 only the first node reaches all others, so graph-tool's 2 / 1671 is the definition and sna's 2 / 1670 follows its own divisor (n - 1)^2 / n, both worked out by hand."
+commits = ["2d353c704"]
+items = [
+  "fuzz/known/open_pairs.tsv: rows of centralization_closeness_sna: + centralization_closeness_sna / sna / * / untested / 1671",
+]
+
+[[loosened]]
+from = "commit"
+why = "Causes of the random networks of seed 20261229100. - R igraph's Barrat clustering is infinite at a node of one tie whose neighbour has a loop; its eigenvector centrality on two nodes with one loop names the other node (F430, in R as in Python). - NetworkX's Goldberg-Radzik search reports a negative cycle outside the source's reach (F004): the rule works out the right distances, so it needs no third side beyond 200 nodes, where the definition ends."
+commits = ["2cd01599b"]
+items = [
+  "fuzz/known/open_pairs.tsv: rows of krackhardt_lubness: + krackhardt_lubness / definition / sna / unjudged / 626",
+  "fuzz/known/stops.tsv: rows of structure_nx_networkx_oracle.py: + structure_nx_networkx_oracle.py / time limit: -,st_polynomials; from 20 ties / / 0",
+]
+
+[[loosened]]
+from = "commit"
+why = "Seed 20261229000: reasons for the entries that a tool or a definition leaves out on six more of its networks; a star whose centre is tied to all others has no maximum of the error model either."
+commits = ["47aaa7890"]
+items = [
+  "fuzz/known/pins.toml: sometimes_silences: 33 -> 35",
+]
+
+[[loosened]]
+from = "commit"
+why = "Causes that hold both sides hold them to a run that was carried out: Girvan and Newman's division of a forest by drawing the ties; every row of a Leiden sample come upon, none let off; the laws of many groups capped at what was measured; NetworkX's one iteration beside rows that so many groups can have."
+commits = ["2352b3650"]
+items = [
+  "known key girvan_newman/networkx/C24 (2): within derived: tied_division_spread -> none",
+]
+
+[[loosened]]
+from = "commit"
+why = "Seed 20261229100: tnet's betweenness is igraph's (F100), asked to its end; NetworkX's one iteration of Leiden beside a side that is held by itself; Louvain samples compared rank by rank alone."
+commits = ["e142571e1"]
+items = [
+  "known key louvain_seeds_weighted/*/C51: within abs: [0.1, 5] -> none",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/known/loose.tsv: rows of mean_distance_weighted_strength: + mean_distance_weighted_strength / graphtool / H27 / none",
+  "fuzz/known/open_pairs.tsv: rows of betweenness_weighted_strength: + betweenness_weighted_strength / tnet / * / untested / 2979",
+  "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled_weighted: + cx_bc_sampled_weighted / pyigraph / graphtool / unjudged / 1297",
+  "fuzz/known/open_pairs.tsv: rows of cx_edge_load_cutoff: + cx_edge_load_cutoff / networkx / definition / untested / 180",
+  "fuzz/known/open_pairs.tsv: rows of cx_laplacian_weighted: + cx_laplacian_weighted / networkx / networkit / unjudged / 1449",
+  "fuzz/known/open_pairs.tsv: rows of degree_all: + degree_all / sna / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of degree_all_noloops: + degree_all_noloops / bct / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of degree_in: + degree_in / bct / * / untested / 201, degree_in / sna / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of degree_out: + degree_out / bct / * / untested / 201, degree_out / sna / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of density: + density / ergm / * / untested / 201, density / gephi / * / untested / 201, density / igraph / * / untested / 201, density / networkx / * / untested / 201",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 98, eigenvector / networkit / igraph / unjudged / 2979",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted: + eigenvector_weighted / igraph / networkit / untested / 2979, eigenvector_weighted / igraph / pyigraph / untested / 0, eigenvector_weighted / networkit / igraph / untested / 2979",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted_networkx: + eigenvector_weighted_networkx / rustworkx / graphtool / unjudged / 187",
+  "fuzz/known/open_pairs.tsv: rows of walks_ppr_push_weighted: + walks_ppr_push_weighted / graphtool / networkx / unjudged / 1401",
+  "fuzz/known/silent.tsv: rows of igraph: + igraph / max_cliques_min3 / sometimes / 101",
+  "fuzz/known/stops.tsv: rows of *: + * / time limit; from 100000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of centrality_extra_definition_oracle.py: + centrality_extra_definition_oracle.py / ^declined: more shortest paths... (60312d35e9)",
+  "fuzz/known/stops.tsv: rows of combinatorial_definition_oracle.py: + combinatorial_definition_oracle.py / time limit: max_weight_clique; from 4000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: -; from 15500 ties / / 0, communities_definition_oracle.py / time limit: voronoi_membership,voro... (31b0f07eea)",
+  "fuzz/known/stops.tsv: rows of cycles_pyigraph_oracle.py: + cycles_pyigraph_oracle.py / ^refused: more than 2500 edges: too many c... (d07928fa6d)",
+  "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (2b71a241b6), graph_theory_pyigraph_oracle.py / ^refused: feedback_vertex_set did no... (18cccf2b2c)",
+  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / time limit: max_cliques,max_cliques_min3; from 6100 ties / / 0",
+  "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gm_incidence... (b57ea427b4), graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (80ad703658)",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^declined: gt.subgraph_isomorphism does not... (5cfa8afab7), graphtool_more_oracle.py / time limit: vf2pp_iso,vf2pp_iso_labels; from 58 ties / / 0",
+  "fuzz/known/stops.tsv: rows of graphtool_search_oracle.py: + graphtool_search_oracle.py / ^refused: MemoryError$; of trav_edge_dfs,... (8e52971ec8)",
+  "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / ^refused: MemoryError(: std::bad_alloc)?$; from 4000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of pyigraph_oracle.py: + pyigraph_oracle.py / ^refused: MemoryError$; of n_cliques_3_min4; from... (a6b4cf5ba4), pyigraph_oracle.py / time limit: -,kpp_distance_reach_optimum_k2 / / 626, pyigraph_oracle.py / time limit: -,n_clans_2 / / 194",
+  "fuzz/known/stops.tsv: rows of r_css.R: + r_css.R / no more error handlers available \\(recursive errors\\?\\); of ... (d4f0c1c153)",
+  "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term .*(time limit|elapsed); from 6100 ties / / 0, r_ergm.R / time limit: -; from 15500 ties / / 0",
+  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: (std::bad_alloc|cannot allocate vector of size .*)... (42224ab866)",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (fc53eafbea), r_subgroups.R / ^refused: .*Out of memory; of max_cliques_min3; from 100000 ties / / 0, r_subgroups.R / ^refused: cannot allocate vector of size .*; of modula... (623e4e8ad1), r_subgroups.R / no more error handlers available .recursive errors|cou... (3b8535105d)",
+  "fuzz/known/stops.tsv: rows of rem_definition_oracle.py: + rem_definition_oracle.py / time limit: -; from 6600 ties / / 0",
+  "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 427",
+  "fuzz/known/stops.tsv: rows of sknetwork_oracle.py: + sknetwork_oracle.py / ^refused: \\S*ArpackNoConvergence: ARPACK error -... (ae233416d3)",
+  "fuzz/known/stops.tsv: rows of subgroups_networkx_oracle.py: + subgroups_networkx_oracle.py / time limit: max_cliques; from 4000 ties / / 0",
+  "fuzz/nightly.tsv: rows: + 52299900474, 52318506162, 52377686242",
+  "harness/platforms/reasons.tsv: rows of macos: + macos / graphtool / cx_cbc, macos / graphtool / sbm_fit_dc_vs_graphtool, macos / graphtool / sbm_fit_vs_graphtool, macos / graphtool / sbm_posterior, macos / graphtool / sbm_posterior_dc, macos / graphtool / sbm_posterior_tempered and 17 more (c06e7c885e)",
+  "harness/platforms/reasons.tsv: rows of windows: + windows / networkit / leiden_seeds, windows / networkit / leiden_seeds_weighted, windows / psych / core_periphery_minres, windows / script:graphtool_centrality_oracle.py / *, windows / script:graphtool_matrices_oracle.py / *, windows / script:graphtool_more_oracle.py / * and 1 more (e1172c7809)",
+  "known key clustering_barrat/igraph/C21: + known",
+  "known key core_periphery_correlation/stats/H28 (2): + known",
+  "known key dm_periphery_reachable_weighted/graphtool/C63: + known",
+  "known key dm_periphery_weighted/graphtool/C63: + known",
+  "known key eig_adjacency_largest/networkit/O10: when: [\"symmetric_nodes\", \"disconnected\"] -> [\"symmetric_nodes\", \"disconnected\", \"multi_edges\"]",
+  "known key eig_adjacency_largest/networkit/O10: within abs: 0.23 -> 2.0",
+  "known key eigenvector_undirected/igraph/O52: + known",
+  "known key eigenvector_weighted/pyigraph/O67 (2): + known",
+  "known key girvan_newman/networkx/C24 (3): + known",
+  "known key girvan_newman/networkx/C24: cause: division_of_tied_edges -> runs_of_the_division_on_a_forest",
+  "known key gt_plfit_xmin/pyigraph/O40 (2): + known",
+  "known key hits_authorities_networkx/sknetwork/H31: + known",
+  "known key leiden_seeds_cpm/networkx/O42 (2): cause: one_iteration_beside_stable -> one_iteration_short_of_stable",
+  "known key leiden_seeds_cpm/networkx/O42 (3): + known",
+  "known key leiden_seeds_weighted/*/C34: cause: seed_laws_near -> seed_laws_near_of_many_groups",
+  "known key mean_distance_weighted_strength/graphtool/H27: + known",
+  "known key voronoi_weighted/pyigraph/H30: + known",
+  "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 869609a43728394c",
+]

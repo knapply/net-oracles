@@ -19,6 +19,7 @@ structure_nx_networkx_oracle.py	RecursionError	not_strongly_connected	330	tourna
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	twomode	0	NetworkX's normalization of bipartite betweenness is 0 where the other side has a single node
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	null_graph	0	NetworkX divides by the size of a side, 0 without nodes
 *	time limit		1000	the time limit of one graph or the budget of the script, on a graph of the large tier
+*	time limit; from 100000 ties		0	the same: a graph of the large tier can have few nodes and many ties (seed 20261228000, l001_gnp_dense: 500 nodes and 102,686 ties)
 approx_centrality_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 approximation_definition_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 approximation_networkx_oracle.py	time limit		213	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -351,6 +352,7 @@ graphtool_core_oracle.py	^declined: no edges: there is no neighbour to average o
 graphtool_core_oracle.py	^declined: no node with two neighbours: a mean of nothing$	no_two_paths	0	the formula divides by the value
 graphtool_core_oracle.py	^declined: graph-tool gives no number for the last bin$		0	no node has an edge at the largest degree asked for, and the histogram ends before it
 graphtool_more_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+graphtool_more_oracle.py	^declined: gt.subgraph_isomorphism does not return within 240 minutes in the macOS build of graph-tool 4.6 	never	0	finding F487: one committed network on macOS alone, named in the script; no generated graph meets it
 graphtool_matrices_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 graphtool_matrices_oracle.py	^declined: the weights add up to 0: 0/0, which graph-tool fills with zeros$		0	the formula divides by the value
 graphtool_centrality_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
@@ -544,7 +546,7 @@ communities_definition_oracle.py	time limit: optimal_modularity,optimal_modulari
 pyigraph_oracle.py	time limit: flow_betweenness,flow_betweenness_all_pairs,flow_betweenness_fractional,flow_betweenness_normalized,flow_betweenness_max,flow_betweenness_capacity		68	a maximum flow for every triple of nodes, one table for all of them and another for the weights
 pyigraph_oracle.py	time limit: kpp_distance_fragmentation_optimum_k2		313	every pair of nodes is taken out, and all distances measured
 pyigraph_oracle.py	time limit: kpp_m_reach_optimum_k3		127	every group of three nodes is tried
-r_resilience.R	time limit: kpp_m_reach_optimum_k3		58	every group of three nodes is tried
+r_resilience.R	time limit: kpp_m_reach_optimum_k3		53	every group of three nodes is tried
 similarity_networkx_oracle.py	time limit: ged,ged_labels		9	the edit distance is searched among all matchings of the nodes: n! of them
 similarity_networkx_oracle.py	time limit: simrank_converged; from 800 ties		0	every pair of neighbours of every pair of nodes, in Python, until nothing changes: 59 s on a clique of 48 nodes where nothing else runs, and four times that at 68
 similarity_networkx_oracle.py	time limit: simrank_pairwise; from 1350 ties		0	every pair of neighbours of every pair of nodes, in Python: the time goes with the square of the edges, 24 s at 1,200 of them on 80 nodes and 27 s on 150
@@ -573,7 +575,7 @@ graph_matrices_definition_oracle.py	^declined: the eigenvector is not determined
 matching_networkx_oracle.py	NetworkXUnfeasible: \{.*\} is not an independent set of G	loops	0	where every node has a self-loop no node may be in the set, and NetworkX refuses the one it starts from
 pyigraph_oracle.py	^refused: MemoryError: Error at src/core/vector\.c:\d+: Cannot initialize vector\. -- Out of memory$		100	igraph lists every maximal clique of the pairs within distance 3 at once: up to 3^(n/3) of them
 community_nx_networkx_oracle.py	failed to map segment from shared object$		100	the 4 GB of a script are full on a dense network, and the system refuses numpy's library its memory, which NetworkX loads only when a function needs it
-networkit_oracle.py	^refused: MemoryError: std::bad_alloc$; from 5700 ties		0	NetworKit gives the maximal cliques, and the clique number as the longest of them, in one list: on 93 nodes and 5,791 arcs, nine pairs in ten tied, there are more than 78 million maximal cliques, of 21 nodes in the mean
+networkit_oracle.py	^refused: MemoryError(: std::bad_alloc)?$; from 4000 ties		0	NetworKit gives the maximal cliques, and the clique number as the longest of them, in one list: 8,047,157 on 101 nodes and 4,090 of their 5,050 pairs tied; on 93 nodes and 5,791 arcs, nine pairs in ten tied, there are more than 78 million maximal cliques, of 21 nodes in the mean
 networkit_oracle.py	^declined: the eigenvalue of the largest modulus is not determined in double precision$	negative_weights	0	a limit of the script: with ties of both signs the eigenvalue that the attenuation is a fraction of can be repeated, or nearly so, and an eigensolver then has too few digits of it
 pyigraph_oracle.py	^refused: MemoryError: Error at src/core/vector\.c:\d+: Cannot initialize vector\. -- Out of memory$; from 5700 ties		0	igraph lists every maximal clique at once: on 93 nodes and 5,791 arcs, nine pairs in ten tied, there are more than 78 million maximal cliques, of 21 nodes in the mean
 graphtool_search_oracle.py	^declined: two nodes at the same distance: more than one order$		0	the sequence is the tool's choice among nodes at one distance: written where all distances differ or all lengths are equal
@@ -717,7 +719,7 @@ graphtool_more_oracle.py	^refused: ValueError: a cycle of length 0 on the shorte
 graphtool_more_oracle.py	^refused: ValueError: negative edge lengths: graph-tool's distance measures not called$	negative_weights	0	finding F127: one of the distance measures ends the process on a negative length
 graphtool_core_oracle.py	^refused: ValueError: the graph contains a negative cycle$; of distances_weighted	negative_closed_walk	0	no shortest distances where a walk back to its start is shorter than 0
 graphtool_core_oracle.py	^refused: ValueError: the graph contains a negative cycle$; of distances_weighted_strength	negative_closed_walk_strength	0	no shortest distances where a walk back to its start is shorter than 0, the lengths being 1 over the weights
-graphtool_matrices_oracle.py	^refused: MemoryError$; of gmx_non_backtracking; from 16000 ties		0	a dense matrix of the arcs by the arcs: 8 GB for 16,000 ties, above the memory limit (fuzz/run.py MEM_LIMIT_MB)
+graphtool_matrices_oracle.py	^refused: MemoryError$; of gmx_non_backtracking; from 15500 ties		0	a dense matrix of the arcs by the arcs: 7.7 GB for 15,500 ties, above the memory limit (fuzz/run.py MEM_LIMIT_MB)
 r_groups.R	^refused: Weight vector must be non-negative, got 	negative_weights	0	igraph takes no length below 0 here
 r_groups.R	^refused: invalid indexing$; of fast_greedy_weighted	edgeless	0	without an edge igraph joins nothing, and its R code indexes the table of joins
 r_signed.R	^refused: Lapack routine dgesv: system is exactly singular.*; of pn_centrality_coupled	two_nodes,tie_weight_below_0	0	signnet solves with I - (P - 2 N) / (2 n - 2), on two nodes joined by a tie below 0 the matrix of ones, which has no inverse
@@ -725,14 +727,14 @@ r_positions.R	^refused: 'x' is empty$; of concor_missing,concor_missing_depth2	n
 r_positions.R	^refused: concorR returned no block for some node$; of concor_missing,concor_missing_depth2	flat_profile,sometimes	0	finding F160: a node whose correlation with the first node of a block is missing gets no block. A correlation is missing at first where a profile does not vary, which is what is asked here; whether it still is when the iteration ends can be a matter of rounding
 r_positions.R	^refused: subscript out of bounds$; of concor_missing_depth2	flat_profile,sometimes	0	finding F160: the first split leaves nodes without a block, and the second looks them up
 cycles_pyigraph_oracle.py	^refused: may have more than \d+ simple cycles$; from 28 ties		0	a limit of the script: igraph lists every cycle, and their number can double with an edge
-graph_theory_pyigraph_oracle.py	^refused: feedback_vertex_set did not return within \d+ s of processor time$; from 150 ties		0	an exact search by an integer program, which grows exponentially with the cycles
+graph_theory_pyigraph_oracle.py	^refused: feedback_vertex_set did not return within \d+ s of processor time$; from 108 ties		0	an exact search by an integer program, which grows exponentially with the cycles
 communities_pyigraph_oracle.py	^refused: integer program not run above 36 nodes$; of optimal_modularity_resolution		37	size limit of the script: the exact search doubles in time with a few nodes more
 communities_pyigraph_oracle.py	^refused: no edges: the quality is 0 / 0$; of leiden_modularity_weighted	edgeless	0	the modularity divides by the total weight, 0
 pyigraph_oracle.py	^refused: .*(LAPACK error in tridiagonal eigenvalue calculation|Maximum number of iterations reached); of eigenvector,eigenvector_weighted	directed,sometimes	0	eigenvalues of one size, as on a cycle: the iteration ends at its limit on some, and gives a vector on others
 relations_pyigraph_oracle.py	^refused: \S*NotDecided: \d+ edge sets of tied removals tried, and more are left	symmetric_nodes	11	edges tied for removal are tried in every order until the work allowed (GN_WORK in runner/objects.py) is done; on a clique all are tied
 relations_pyigraph_oracle.py	^refused: \S*NotDecided: \d+ edge sets of tied removals tried, and more are left		16	edges tied for removal are tried in every order until the work allowed (GN_WORK in runner/objects.py) is done, which a few passes over so many edges are
 r_ergm.R	^refused: the term .*: cannot allocate vector of size 		700	one term for each node, and one change of each for each pair of nodes: above the memory limit (fuzz/run.py MEM_LIMIT_MB)
-r_ergm.R	^refused: the term .*(time limit|elapsed); from 8000 ties		0	time limit of the script: a term gets 20 seconds, and counts over triples of nodes take longer on so many ties
+r_ergm.R	^refused: the term .*(time limit|elapsed); from 6100 ties		0	time limit of the script: a term gets 20 seconds, and counts over triples of nodes take longer on so many ties
 r_subgroups.R	^refused: .*Out of memory; of louvain_quality,louvain_quality_weighted; from 8000 ties	sometimes	0	the maximal cliques of a dense graph, listed before in the same process, fill the memory limit (fuzz/run.py MEM_LIMIT_MB)
 automorphisms_nauty_oracle.py	time limit		730	a star has an automorphism for every order of its leaves, and nauty one generator for nearly each of them
 communities_definition_oracle.py	time limit: -		218	the budget of the whole script on one graph, not one entry of it (fuzz/run.py --timeout, --budget)
@@ -740,20 +742,20 @@ communities_definition_oracle.py	time limit: walktrap,walktrap_membership,walktr
 cycles_definition_oracle.py	time limit: cyc_simple; from 105 ties		0	every cycle is searched for, and a clique of 15 nodes has more than 10^11 of them: the limit of time came before the 200,000 at which the script stops itself
 graph_matrices_definition_oracle.py	time limit: gm_aperiodic		200	up to n^2 powers of the matrix are tried (Wielandt's bound), all of them on a cycle: 47,000 on 218 nodes
 graph_matrices_networkx_oracle.py	time limit: gm_fiedler_value_normalized_weighted	weights_1e7_apart	0	finding F481: the iteration that NetworkX makes with method tracemin_lu has no limit of steps, and with weights so far apart its residue stays above the tolerance
-graphtool_more_oracle.py	time limit: vf2pp_iso,vf2pp_iso_labels; from 130 ties		0	every isomorphism is listed or searched for, exponentially many steps where many nodes look alike
+graphtool_more_oracle.py	time limit: vf2pp_iso,vf2pp_iso_labels; from 58 ties		0	every isomorphism is listed or searched for, exponentially many steps where many nodes look alike
 graphtool_search_oracle.py	time limit: motif_census_4_directed; from 41000 ties		0	every connected set of four nodes, 68 million on a clique of 203
 groups_definition_oracle.py	time limit: core_periphery_correlation		427	the maximum is searched for from many random starts, over one coordinate for each node
 groups_definition_oracle.py	time limit: -,fast_greedy		730	every pair of groups is asked before each merger
 isomorphism_definition_oracle.py	time limit: vf2pp_induced_cycle4,vf2pp_mono_cycle4		730	a star has every pair of leaves tried as the ends of a path through its centre
 pyigraph_oracle.py	time limit: -; from 41000 ties		0	the budget of the whole script on one graph, not one entry of it (fuzz/run.py --timeout, --budget)
-pyigraph_oracle.py	time limit: -,kpp_distance_reach_optimum_k2		730	every pair of nodes is tried, and with the entries before it the budget of the script is spent
+pyigraph_oracle.py	time limit: -,kpp_distance_reach_optimum_k2		626	every pair of nodes is tried, and with the entries before it the budget of the script is spent
 similarity_networkx_oracle.py	time limit: simrank_converged		730	every pair of nodes, in Python, until nothing changes
-structure_nx_networkx_oracle.py	time limit: st_polynomials; from 20 ties		0	the polynomials take twice as long for each edge more
+structure_nx_networkx_oracle.py	time limit: -,st_polynomials; from 20 ties		0	the polynomials take twice as long for each edge more
 structure_nx_networkx_oracle.py	NotDecided: the best set of edges: the integer program did not end$; of st_mwm_pairs_valid; from 3700 ties	sometimes	0	whether a matching is one of the best is settled by an integer program with a limit of time, one variable for each edge
 trees_random_definition_oracle.py	time limit: -,rst_edge_freq_weighted,rst_pair_freq_weighted		730	a determinant in whole numbers for each edge and each pair of edges
 r_inference.R	^refused: lnam reached the limit of 300 s$; of network_error_model	error_model_without_maximum	5	the error of the one node that all others are tied to is a second constant for them: the nearer it is to 0 and the larger rho, the better the fit, so the likelihood has no maximum and the search of sna::lnam does not end; with a node that has no tie, or the centre on the line of the others, it ends
-r_rem.R	^refused: (std::bad_alloc|cannot allocate vector of size .*)$; from 7400 ties		0	remstats keeps a number for every event and every pair of nodes, 7,440 by 8,372 on 92 nodes, half a gigabyte for one statistic, and copies it: beyond the memory limit (fuzz/run.py MEM_LIMIT_MB)
-r_subgroups.R	no more error handlers available .recursive errors; of max_cliques,max_cliques_min3; from 5700 ties	sometimes	0	the maximal cliques of a dense graph fill the memory limit (fuzz/run.py MEM_LIMIT_MB): more than 78 million on 93 nodes and 5,791 arcs
+r_rem.R	^refused: (std::bad_alloc|cannot allocate vector of size .*)$; from 6600 ties		0	remstats keeps a number for every event and every pair of nodes, 6,642 by 6,642 on the 82 nodes of seed 20261229000, a third of a gigabyte for one statistic, and copies it: beyond the memory limit (fuzz/run.py MEM_LIMIT_MB)
+r_subgroups.R	no more error handlers available .recursive errors|could not allocate memory .*R_AllocStringBuffer; of max_cliques,max_cliques_min3; from 4000 ties	sometimes	0	the maximal cliques of a dense graph fill the memory limit (fuzz/run.py MEM_LIMIT_MB): 8,047,157 on 101 nodes and 4,090 of their 5,050 pairs tied (m006_gnp_dense of seed 20261229000), more than 78 million on 93 nodes and 5,791 arcs
 combinatorial_definition_oracle.py	time limit: all_cliques,node_clique_number; from 1600 ties		0	every clique is listed, not the maximal ones alone: 60 nodes with all but 132 of their 1,770 pairs tied
 communities_definition_oracle.py	time limit: voronoi_weighted		128	every distance and the cells of each radius tried, in fractions: on a directed cycle of 128 nodes every pair of nodes has a distance
 communities_definition_oracle.py	time limit: walktrap,walktrap_membership,walktrap_merges,walktrap_steps2; from 79000 ties		0	a walk from each node and a distance for each pair of tied groups, joined one pair at a time, in 80 digits
@@ -767,9 +769,28 @@ matching_definition_oracle.py	time limit: square_clustering; from 79000 ties		0	
 networkit_oracle.py	time limit: -; from 21000 ties		0	the budget of the whole script on one graph, not one entry of it (fuzz/run.py --timeout, --budget)
 r_descriptive_more.R	time limit: motif_census_4; from 79000 ties		0	every connected set of four nodes, a thousand million on a clique of 400
 r_tnet.R	time limit: -; from 79000 ties		0	the budget of the whole script on one graph, not one entry of it (fuzz/run.py --timeout, --budget)
-rem_definition_oracle.py	time limit: -; from 7400 ties		0	a number for every event and every pair of nodes: 62 million for one statistic on 92 nodes and 7,440 events
+rem_definition_oracle.py	time limit: -; from 6600 ties		0	a number for every event and every pair of nodes: 44 million for one statistic on 82 nodes and 6,642 events, 62 million on 92 and 7,440
 rewiring_definition_oracle.py	time limit: swap_double; from 79000 ties		0	no two ties can be swapped on a clique, so every pair is looked at, in both directions: 25 thousand million for 400 nodes
 temporal_definition_oracle.py	time limit: -; from 79000 ties		0	the budget of the whole script on one graph, not one entry of it (fuzz/run.py --timeout, --budget)
 topography_networkx_oracle.py	time limit: betweenness_networkx_weighted; from 79000 ties		0	a search by lengths from every node, over 79,800 edges each, in Python
 traversal_b_networkx_oracle.py	time limit: gb_cycle_count; from 66 ties		0	every cycle is listed one by one: 60 million on a clique of 12 nodes
 graphtool_matrices_oracle.py	^refused: MemoryError$; of gmx_non_backtracking_ones; from 79000 ties		0	the places of the ones are listed: 64 million on a clique of 400, above the memory limit (fuzz/run.py MEM_LIMIT_MB)
+communities_definition_oracle.py	time limit: -; from 15500 ties		0	the budget of the whole script on one graph: walks, groups and an exact search on 177 nodes all joined to each other
+r_ergm.R	time limit: -; from 15500 ties		0	the budget of the whole script on one graph: the change of each statistic at every pair of 177 nodes all joined to each other
+graphtool_core_oracle.py	time limit: max_cliques,max_cliques_min3; from 6100 ties		0	every maximal clique is listed, whose number grows exponentially with a dense network: 122 nodes with 6,144 of their 7,381 pairs tied
+similarity_networkx_oracle.py	time limit: simrank_converged		427	every pair of nodes in Python until nothing changes: a network of 427 nodes with 426 ties
+graph_theory_pyigraph_oracle.py	^refused: feedback_arc_set's integer program did not return within \d+ s of processor time$; from 735 ties		0	an exact search by an integer program, which grows exponentially with the cycles
+r_subgroups.R	^refused: .*Out of memory; of max_cliques,clique_number; from 100000 ties		0	the maximal cliques of a dense graph fill the memory limit (fuzz/run.py MEM_LIMIT_MB)
+pyigraph_oracle.py	time limit: -,n_clans_2		194	every 2-clique is listed before the ones of a larger diameter are left out, and their number doubles with a few nodes: 194 nodes of two kinds, 15 of them with 34 to 59 neighbours
+communities_definition_oracle.py	time limit: voronoi_membership,voronoi_modularity		626	the cells and the modularity of each radius are tried in fractions, one radius for every distance between two nodes
+r_css.R	no more error handlers available \(recursive errors\?\); of css_consensus_las_union,css_consensus_or_row		626	the memory limit of one graph (fuzz/run.py): an array of n x n x n numbers is 1.8 GiB at 626 nodes, two of them reach the limit of 4 GiB, and R then fails while it reports the error
+combinatorial_definition_oracle.py	time limit: max_weight_clique; from 4000 ties		0	every clique is listed, not the maximal ones alone: more than 3,000 million on 101 nodes with 4,090 of their 5,050 pairs tied (m006_gnp_dense of seed 20261229000), and the script lists some 270,000 a second
+subgroups_networkx_oracle.py	time limit: max_cliques; from 4000 ties		0	every maximal clique is listed, sorted and written in Python: 8,047,157 on 101 nodes with 4,090 of their 5,050 pairs tied (m006_gnp_dense of seed 20261229000)
+cycles_pyigraph_oracle.py	^refused: more than 2500 edges: too many cycles of at most \d+ nodes to list$; from 2501 ties		0	a limit of the script (EDGES): on a clique of 82 nodes and 6,642 arcs there are 10,674,801 cycles of at most four nodes
+centrality_extra_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$	negative_weights	0	with a length below 0, as with one of 0, the shortest paths are listed one by one, up to 2 million steps (l002_cycle of seed 20261229000: 221 nodes in a directed cycle, weights -2 to 3)
+sknetwork_oracle.py	^refused: \S*ArpackNoConvergence: ARPACK error -1: No convergence; of gm_fiedler_vector_normalized	one_path	1671	scikit-network asks ARPACK for the smallest eigenvalues of the normalized Laplacian, and its limit of rounds is met where they lie close together: on a path of 1,671 nodes the second is about 0.0000018
+graphtool_matrices_oracle.py	^refused: MemoryError$; of gm_incidence,gmx_incidence; from 124000 ties		0	the nodes by the edges, made dense: 2.7 GB for 2,690 nodes and 124,766 arcs, and copied: beyond the memory limit (fuzz/run.py MEM_LIMIT_MB)
+graphtool_search_oracle.py	^refused: MemoryError$; of trav_edge_dfs,trav_edge_dfs_reverse; from 124000 ties		0	the search is run on the graph whose nodes are the arcs, each tied to every arc that starts where it ends: 31,135,747 pairs of 124,766 arcs, listed in Python: beyond the memory limit (fuzz/run.py MEM_LIMIT_MB)
+pyigraph_oracle.py	^refused: MemoryError$; of n_cliques_3_min4; from 735 ties	sometimes	0	the maximal cliques of the pairs within distance 3 are listed at once: on 135 nodes with 740 arcs too many for the memory limit (fuzz/run.py MEM_LIMIT_MB)
+r_subgroups.R	^refused: .*Out of memory; of max_cliques_min3; from 100000 ties		0	the maximal cliques of a dense graph fill the memory limit (fuzz/run.py MEM_LIMIT_MB)
+r_subgroups.R	^refused: cannot allocate vector of size .*; of modularity,modularity_resolution; from 100000 ties	sometimes	0	the maximal cliques of a dense graph, listed before in the same process, fill the memory limit (fuzz/run.py MEM_LIMIT_MB)

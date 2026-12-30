@@ -252,6 +252,41 @@ class JudgeNotAtHand(Night):
         self.assertIn("MISSING graphtool:", said)
         self.assertIn("NEWOPEN e | definition | networkx x1", said)
 
+    def lost(self, *, rec=None, wrote=False, listed=True, big=(), others=(), sides=("definition", "networkx")) -> tuple[int, int, bool]:
+        """(lost to a time limit, new, whether the night fails) of the pairs beside networkx, whose reading the script `rec` of the
+        definition writes, or did not."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.pack(root, {o: {"definition": self.D, "networkx": self.X}[o] for o in sides})
+            if not wrote:
+                (root / "values" / "definition" / "g" / "e_as_networkx.csv").unlink()
+            stop = {"script": "m_definition_oracle.py", "output": triage.re.compile(triage.TIME_LIMIT), "when": set(), "min_n": 0 if listed else 3,
+                    "sometimes": False, "ties": 0, "of": set(), "slow": set(), "reason": "-"}
+            res = triage.triage(root, {"e": self.SPEC}, {}, ([stop], {}), {"m_definition_oracle.py": rec or {}, **{s: {} for s in others}},
+                                too_large=big, areas={"e_as_networkx": "m", "e": "other"})
+            text = triage.summary(res)
+            self.assertEqual("judge lost to a time limit" in text, any(x["ended"] for x in res["open"]))
+            self.assertEqual("NEWOPEN" in text, any(x["new"] for x in res["open"]))
+            return sum(x["ended"] for x in res["open"]), sum(x["new"] for x in res["open"]), triage.failing(res | {"missing": []}, {"open"})
+
+    def test_plant_a_reading_that_was_lost_to_a_time_limit_and_one_that_was_not(self):
+        late, one = {"timeouts": ["g"]}, {"errors": [{"graph": "g", "entry": "e_as_networkx", "tail": triage.TIME_LIMIT}]}
+        for rec in (late, one, {"over_budget": ["g"]}):
+            self.assertEqual(self.lost(rec=rec), (1, 0, False), rec)
+        said = {"graph": "g", "entry": "e_as_networkx", "oracle": "definition", "tail": "declined: no unique value"}
+        for why, how in (
+                ("the script ran to its end", {}),
+                ("it ended at its limit on another network", {"rec": {"timeouts": ["h"]}}),
+                ("another entry of it did", {"rec": {"errors": [{"graph": "g", "entry": "e2", "tail": triage.TIME_LIMIT}]}}),
+                ("it failed", {"rec": {"errors": [{"graph": "g", "entry": "-", "tail": "MemoryError: "}]}}),
+                ("it said why it writes none, before its limit", {"rec": late | {"declined": [said]}}),
+                ("no line expects the limit on so small a network", {"rec": late, "listed": False}),
+                ("the value was left out for its size", {"rec": late, "big": ["definition/g/e_as_networkx.csv"]}),
+                ("two scripts may write it, and one ran to its end", {"rec": late, "others": ["definition_oracle.py"]})):
+            self.assertEqual(self.lost(**how), (0, 1, True), why)
+        # the reading is there: the pair is judged by it, whatever ended later, and what is left open is the definition's value
+        self.assertEqual(self.lost(rec=late, wrote=True), (0, 1, True))
+
     def test_a_tool_that_is_declared_missing_is_counted_apart(self):
         sides = {"definition": self.D, "networkx": self.X}
         code, said, (x,) = self.run_of(sides, "--without", "graphtool,sna")

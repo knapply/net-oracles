@@ -122,7 +122,8 @@ jobs:
   plan:
     if: ${{ !github.event.inputs.judge_run }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The tests took 10.3 min in run 52535240179 and 13.6 in run 52573672067; run 52573667366 ended at the old limit of 15.
+    timeout-minutes: 45
     outputs:
       groups: ${{ steps.p.outputs.groups }}
       seed: ${{ steps.p.outputs.seed }}
@@ -391,7 +392,7 @@ jobs:
     needs: [plan, pack]
     if: ${{ always() && needs.pack.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 120    # the judging of 360 networks passed the old limit of 45 on a hosted machine (run 52468027300)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0

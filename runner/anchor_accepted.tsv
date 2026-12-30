@@ -1,4 +1,4 @@
 # The accepted states of the anchored files of a candidate (.github/workflows/runner-base.sh): the first 16 digits
 # of the sha256 of their `git ls-tree -r`, and why they changed. A branch run prints the line to add.
 candidate	digest	reason
-examples/candidate-networkx	4cbf537a70b5765b	the pack is cut again from the values of 28 December with the record of the edge swaps: pin.toml names its commit and digests, five lines; entries, overlay and expect are unchanged
+examples/candidate-networkx	869609a43728394c	the pack is cut again from the values of 29 December, after the bounds of seeded searches: pin.toml names its commit and digests, five lines; entries, overlay and expect are unchanged

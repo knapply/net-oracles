@@ -3,13 +3,13 @@
  "assets": {
   "mid": {
    "tag": "2026.12.6",
-   "commit": "84629f8b022ce8d85fbe4c0fe9a4f21ee8318cb9",
-   "sha256": "daf5cfb167ecaa607e0af5e11a31a8f9aba9ab4903998b1e98aae0d13e755434"
+   "commit": "b21a1020b81b34bc797611b7f3cc25002c6709bf",
+   "sha256": "75afc18034f8b60418030ad6a9960a02747746dd2ac3fb67e5bc1135c25c95b9"
   },
   "large": {
    "tag": "2026.12.6",
-   "commit": "84629f8b022ce8d85fbe4c0fe9a4f21ee8318cb9",
-   "sha256": "18609fb7e24a2be760c5a0fa2b714df7c4809de5e51accbf5e7dd0e032cd08b7"
+   "commit": "b21a1020b81b34bc797611b7f3cc25002c6709bf",
+   "sha256": "d4acb22204d2d986539d1c176ed89f2ec803d33e6457d2f659ee6a6d1864852d"
   }
  },
  "tiers": {
@@ -30,7 +30,8 @@
     "no_value": 10,
     "vacuous": 201,
     "bound": 32,
-    "documented": 1198,
+    "documented": 87,
+    "not_judged": 1111,
     "explained": 16
    },
    "at_their_word": {
@@ -56,7 +57,8 @@
     "agree_full": 98,
     "agree_summary": 358,
     "vacuous": 3,
-    "documented": 104
+    "documented": 6,
+    "not_judged": 98
    },
    "at_their_word": {
     "words_alone": 4,
@@ -67,7 +69,7 @@
    }
   }
  },
- "known_keys_sha256": "4572b50ba62452f458792449104a1bbd19d0f57c2cf867ba570b770311ebfcc3",
+ "known_keys_sha256": "aa5b064d96aacc05152964552f72bab9db060532df64353793607210ecab9581",
  "plants": [
   {
    "plant": "full far",
@@ -120,7 +122,7 @@
   }
  ],
  "table": {
-  "sha256": "0f9e9e75fb7c613071da3107208a1123b5ff7af3fe87f85ea57c1adf4a3077e3",
+  "sha256": "79b2c051ac361d7e1d67e2943c7c8496645cf68b56490190172b4ef572cd4044",
   "lines": 11398
  }
 }

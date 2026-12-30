@@ -461,9 +461,16 @@ PATTERNS = {
 }
 
 
+# (system, entry, network) in which gt.subgraph_isomorphism did not return: seen where it searches (data/findings.json F487)
+VF2_NO_RETURN = {("darwin", "vf2pp_iso", "les_miserables")}
+
+
 def isomorphism(e, fx):
     if e["fn"] != "vf2pp":
         return None
+    if e["problem"] == "iso" and not e.get("labels") and (sys.platform, "vf2pp_iso", fx.name) in VF2_NO_RETURN:
+        raise unit.Declined("gt.subgraph_isomorphism does not return within 240 minutes in the macOS build of graph-tool 4.6 "
+                            "(the search is still at work; on Linux it answers at once): not run on this system")
     n = fx.n
     g = graph_of(n, list(zip(fx.src, fx.tgt)), fx.directed)
     if e["problem"] == "iso":

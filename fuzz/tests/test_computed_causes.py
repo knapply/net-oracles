@@ -179,6 +179,61 @@ class DegreesReadAlike(unittest.TestCase):
         self.assertFalse(holds(name, 28, edges, tool, [right[2], *right[1:]]))
 
 
+class RunsOnAForest(unittest.TestCase):
+    """The modularity of Girvan and Newman's division where edges tie, each side held to a run that was carried out (fuzz.md, C24)."""
+    NAME = "runs_of_the_division_on_a_forest"
+
+    def test_every_run_of_small_trees_and_no_other_value(self):
+        import random
+        rng, several = random.Random(11), 0
+        for _ in range(25):
+            n = rng.randint(5, 11)
+            edges = [(rng.randrange(max(0, v - 3), v), v, 1.0) for v in range(1, n) if rng.random() < 0.9]
+            if not edges:
+                continue
+            may = {float(q) for q, _p in causes._divisions(n, tuple(sorted((u, v) for u, v, _w in edges)), 0)}
+            self.assertEqual({round(float(q), 12) for q in causes._runs_on_a_forest(causes.Case(n, edges, False, [], []), 400)}, {round(q, 12) for q in may})
+            several += len(may) > 1
+            one, unit = min(may), 1 / (4 * len(edges) ** 2)
+            for x in may:
+                self.assertTrue(holds(self.NAME, n, edges, [one], [x]))
+                for wrong in (x + unit, x - unit, x + 0.01):
+                    if all(abs(wrong - q) > 1e-9 for q in may):
+                        self.assertFalse(holds(self.NAME, n, edges, [one], [wrong]))
+                        self.assertFalse(holds(self.NAME, n, edges, [wrong], [one]))
+        self.assertGreater(several, 1)
+
+    def test_no_forest(self):
+        self.assertFalse(holds(self.NAME, 3, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)], [0.0], [0.0]))
+        self.assertFalse(holds(self.NAME, 3, [(0, 1, 1.0), (1, 2, 1.0), (1, 2, 1.0)], [0.0], [0.0]))
+
+
+class BarratBesideALoop(unittest.TestCase):
+    """igraph 1.6.0 in R on ties 0-1, 1-1 and 2-3: Inf, 7/6, NaN, NaN (fuzz.md, C21)."""
+
+    def test_values_of_igraph(self):
+        name, edges, nan = "barrat_infinite_beside_a_loop", [(0, 1, 1.0), (1, 1, 1.0), (2, 3, 1.0)], math.nan
+        for gave, may in (([math.inf, 7 / 6, nan, nan], True), ([nan, 7 / 6, nan, nan], False), ([math.inf, 1.0, nan, nan], False),
+                          ([math.inf, 7 / 6, math.inf, nan], False), ([-math.inf, 7 / 6, nan, nan], False)):
+            self.assertEqual(holds(name, 4, edges, gave, [nan, nan, nan, nan]), may, gave)
+        self.assertFalse(holds(name, 4, edges[::2], [nan] * 4, [nan] * 4))              # no loop: nothing to explain
+        for other, may in (([0.0] * 4, False), ([1.0, nan, nan, nan], False), ([nan, 7 / 6, nan, nan], False), ([math.inf, nan, nan, nan], False)):
+            self.assertEqual(holds(name, 4, edges, [math.inf, 7 / 6, nan, nan], other), may, other)
+
+    def test_the_other_side_at_a_node_with_a_pair(self):
+        # a triangle 0-1-2 and node 3 at node 0, which has a loop: node 1 has the coefficient (3 + 5) / 2 * 2 / (8 * 1) = 1
+        edges = [(0, 1, 3.0), (1, 2, 5.0), (0, 2, 2.0), (0, 3, 4.0), (0, 0, 1.0)]
+        from runner import tool_rules
+        case = causes.Case(4, edges, False, [], [])
+        tool = [*tool_rules.barrat_igraph(case)[:3], math.inf]
+        right = [(3 + 2) / (9 * 2), 1.0, 1.0, math.nan]                         # node 0: (3 + 2) / 2 for each order of 1 and 2
+        for other, may in ((right, True), ([*right[:3], 0.0], False), (tool_rules.barrat_pyigraph(case), True), (right[::-1], False),
+                           ([right[0], 1.0, 1.001, math.nan], False), ([0.0] * 4, False)):
+            self.assertEqual(holds("barrat_infinite_beside_a_loop", 4, edges, tool, other), may, other)
+        for other, may in (([*right[:3], 0.0], True), (right, False), ([0.0] * 4, False), ([right[0], 1.0, 1.001, 0.0], False)):
+            self.assertEqual(causes.holds("barrat_infinite_beside_a_loop", 4, edges, False, tool, other, 1e-12, 1e-14, other="graphtool"), may, other)
+
+
 class LeidenLaws(unittest.TestCase):
     """Two seed samples of the CPM quality at 0.1 (fuzz.md, C34 and O42)."""
 
@@ -194,6 +249,41 @@ class LeidenLaws(unittest.TestCase):
             self.assertFalse(holds(name, 15, edges, [wrong, *tool[1:]], other))
             self.assertFalse(holds(name, 15, edges, tool, [*other[:-1], (0.4375, 1.0)]))
         self.assertFalse(holds(name, 15, edges, tool, tool))
+
+    def test_laws_of_many_groups(self):
+        near = lambda n, k, q, of=703.0: holds("seed_laws_near_of_many_groups", n, [(0, 1, 1.0)], [(0.992594, of)] * 200, [(q, k)] * 200)
+        self.assertTrue(near(2979, 697.0, 0.992582))
+        self.assertFalse(near(2979, 696.0, 0.992582))                       # seven groups apart
+        self.assertFalse(near(100_000, 690.0, 0.992582))                    # the network's size allows no more
+        self.assertFalse(near(2979, 697.0, 0.99257))                        # the modularities are apart as well
+        self.assertFalse(near(999, 697.0, 0.992582))                        # the network is smaller
+        self.assertFalse(near(2979, 97.0, 0.992582, 103.0))                 # few groups
+        self.assertFalse(holds("seed_laws_near", 2979, [(0, 1, 1.0)], [(0.992594, 703.0)] * 200, [(0.992582, 699.0)] * 200))
+
+    def test_one_iteration_on_a_large_network(self):
+        import random
+        rng, name = random.Random(3), "one_iteration_of_leiden_modularity"
+        edges = [(u, v, 1.0) for u, v in sorted({tuple(sorted(rng.sample(range(420), 2))) for _ in range(700)})]
+        tool = [tuple(map(float, r)) for r in leiden_runs.networkx_rows(420, tuple(edges), ("modularity", 1.0), 12)]
+        unit = 1 / (4 * len(edges) ** 2)
+        other = [(q + 20_000 * unit, k) for q, k in tool]
+        self.assertTrue(holds(name, 420, edges, tool, other))
+        self.assertFalse(holds(name, 420, edges, tool[::-1], other))        # the rows of other seeds
+        self.assertFalse(holds(name, 420, edges, other, tool))              # the side that iterates lies lower
+        self.assertFalse(holds(name, 420, edges, tool, [(other[0][0] + unit / 2, other[0][1]), *other[1:]]))    # no division has it
+        for q, k in ((0.999, 2.0), (0.999, 420.0), (other[0][0], 1.0), (other[0][0], 419.0)):       # no such number of groups has it
+            self.assertFalse(holds(name, 420, edges, tool, [(round(q / unit) * unit, k)] * 12), (q, k))
+        low = min(tool)
+        self.assertFalse(holds(name, 420, edges, tool, [(low[0] - 20 * unit, low[1]), *other[1:]]))     # one row below the tool's
+
+    def test_a_row_the_search_did_not_come_upon(self):
+        from unittest import mock
+        edges, rows = [(i, i + 1, 1.0) for i in range(300)], [(i / 1000, 100.0) for i in range(120)]
+        side = [rows[i % 120] for i in range(200)]
+        for missed in (0, 1):
+            with mock.patch.object(causes, "_cpm_of_connected", return_value=True), \
+                    mock.patch.object(leiden_runs, "unseen", return_value=frozenset(rows[:missed])):
+                self.assertEqual(holds("stable_divisions_cpm", 301, edges, side, side), not missed)
 
     def test_the_number_of_groups_grows_with_the_network(self):
         # pairs of nodes, each a group of its own or halves: quality (2 e - S / 10) / 2 m
@@ -1066,6 +1156,14 @@ class OneIterationAmongStable(unittest.TestCase):
         self.assertFalse(holds(name, 8, tree, nx_[::-1], igraph))                             # the same law, other seeds
         self.assertFalse(holds(name, 8, tree, nx_, [best] * 199 + [(0.5, 3.0)]))              # no stable division has it
 
+    def test_the_other_side_by_itself(self):
+        name, tree = "one_iteration_short_of_stable", self.TREE
+        nx_ = [tuple(r) for r in leiden_runs.networkx_rows(8, tuple((u, v, 1) for u, v, _w in tree), ("cpm", 0.1), 200)]
+        best = max(nx_)
+        self.assertTrue(holds(name, 8, tree, nx_, [best] * 200))
+        self.assertFalse(holds(name, 8, tree, [best] * 200, nx_))                            # the sides exchanged
+        self.assertFalse(holds(name, 8, tree, nx_, [best] * 199 + [(0.5, 3.0)]))              # no stable division has it
+
 
 class StopByRounding(unittest.TestCase):
     """NetworKit's iteration with large weights (fuzz.md, H22): seed 20270104666, s036_isolates."""
@@ -1361,6 +1459,23 @@ class CutOffByTheGapBelow(unittest.TestCase):
                 self.assertEqual(holds("cutoff_by_gap_below", 49, [], [(float(tool),)], [(float(other),)]), ok, (tool, other))
 
 
+class CutOffByAShortFit(unittest.TestCase):
+    """igraph's cut-off where its exponent stops short of the best (fuzz.md, O40): the degrees of l002_gnp_dense, seed 20270216001."""
+    COUNTS = {327: 2, 328: 3, 329: 1, 331: 1, 332: 1, 333: 1, 334: 3, 336: 2, 337: 3, 338: 5, 339: 8, 340: 6, 341: 5, 342: 6,
+              343: 7, 344: 11, 345: 11, 346: 17, 347: 5, 348: 8, 349: 20, 350: 16, 351: 20, 352: 24, 353: 21, 354: 18, 355: 17, 356: 27,
+              357: 20, 358: 16, 359: 17, 360: 22, 361: 12, 362: 18, 363: 12, 364: 19, 365: 16, 366: 15, 367: 7, 368: 10, 369: 10, 370: 8,
+              371: 4, 372: 3, 373: 4, 374: 4, 375: 4, 376: 3, 377: 2, 378: 1, 379: 2, 381: 1, 383: 1}
+
+    def test_the_choice(self):
+        degrees = [d for d, k in self.COUNTS.items() for _ in range(k)]
+        with mock.patch.object(causes, "_degrees", lambda c: degrees):
+            for tool, other, ok in ((375, 364, True), (374, 364, False), (365, 364, False), (364, 364, False), (383, 364, False),
+                                    (375, 365, False), (375, 375, False), (375, 374, False)):
+                self.assertEqual(holds("cutoff_by_a_fit_stopped_short", 500, [], [(float(tool),)], [(float(other),)]), ok, (tool, other))
+        with mock.patch.object(causes, "_degrees", lambda c: degrees[-49:]):        # fewer than 50: another exponent, not looked at
+            self.assertFalse(holds("cutoff_by_a_fit_stopped_short", 49, [], [(375.0,)], [(364.0,)]))
+
+
 class GapBelowAtTheFoundExponent(unittest.TestCase):
     """The powerlaw package's distance at the exponent its optimizer stops at (fuzz.md, O44): seed 20270105777, m003_star."""
     def test_the_star(self):
@@ -1438,6 +1553,87 @@ class ListedPaths(unittest.TestCase):
                             by_hand[tuple(sorted(e))] += 0.5 / len(ps)
         for (u, v, _w), x in zip(ladder, listed):
             self.assertAlmostEqual(x, by_hand[u, v], places=9)
+
+
+class RoundOfSeed20261229000(unittest.TestCase):
+    def test_the_best_radius_passed_over(self):
+        """Every partition that some radius gives, on the tool's side and on the other: the second best and the best alone."""
+        n, edges, _d = saved_case("voronoi_weighted--pyigraph--d5622243")
+        held = lambda t, o: causes.holds("best_radius_passed_over", n, edges, False, [(float(x),) for x in t], [(float(x),) for x in o])     # noqa: E731
+        cells = causes._voronoi_weighted_cells(causes.Case(n, edges, False, [], []))
+        ranks = sorted({q for q, _x in cells}, reverse=True)
+        self.assertEqual([round(float(q), 7) for q in ranks[:2]], [0.1745939, 0.1489896])
+        best, second = ([x for q, x in cells if q == rank][0] for rank in ranks[:2])
+        every = sorted({x for _q, x in cells})
+        self.assertGreater(len(every), 5)
+        self.assertTrue(held(second, best))
+        self.assertEqual([x for x in every if held(x, best)], [second])
+        self.assertEqual([x for x in every if held(second, x)], [best])
+        moved = lambda x: [*x[:3], max(x) + 1, *x[4:]]                      # noqa: E731
+        self.assertFalse(held(moved(second), best) or held(second, moved(best)) or held(second[:-1], best) or held([math.nan] * n, best))
+
+    def test_a_mixture_of_two_singular_vectors(self):
+        """A cycle in two halves. An answer as far off the leading space as 7.9 units of rounding allow, one at 8.1, and the other side off by 1e-8."""
+        import numpy as np
+        from runner import hits_spectrum
+        n, edges, _d = saved_case("hits_authorities_networkx--sknetwork--99f8e84f")
+        a = hits_spectrum.hits_matrix(n, False, [(u, v) for u, v, _w in edges], "once")
+        values, q = np.linalg.eigh(a.T @ a)
+        self.assertLess(abs(values[-1] - values[-2]), 1e-13 * values[-1])
+        self.assertLess(values[-3], values[-1] * (1 - 1e-4))
+        lead = q[:, -2:] @ (q[:, -2:].T @ np.ones(n))
+        lead /= np.linalg.norm(lead)
+
+        def off(units, i=-3):
+            angle = math.sqrt(units * 2.0 ** -53 * values[-1] / (values[-1] - values[i]))
+            y = lead * math.sqrt(1 - angle * angle) + angle * q[:, i]
+            self.assertGreater(y.min(), 0)
+            return [(float(x),) for x in y / y.sum()]
+        held = lambda t, o: causes.holds("tied_singular_vector", n, edges, False, t, o)                      # noqa: E731
+        right = off(0)
+        for i in (-3, -7):
+            self.assertTrue(held(off(7.9, i), right))
+            self.assertFalse(held(off(8.1, i), right))
+        far = [(x + (1e-7 if k == 21 else 0),) for k, (x,) in enumerate(right)]
+        self.assertFalse(held(off(1), far) or held(far, right) or held(off(1), [(2 * x,) for (x,) in right]) or held([(2 * x,) for (x,) in right], right))
+        self.assertFalse(held(off(1), [(1 / n,)] * n) or held(off(1), right[:-1]) or held([(math.nan,)] * n, right))
+        path = edges[1:]                                     # no longer a cycle: whether or not repeated, these are not its vectors
+        self.assertFalse(causes.holds("tied_singular_vector", n, path, False, off(1), right))
+
+    def test_the_nodes_of_component_0_go_together_where_they_are_many(self):
+        """A tree whose community of 31 nodes has 27 such: 2^27 divisions. igraph's value, Newman's, and either one moved by 1e-7."""
+        n, edges, _d = saved_case("leading_eigen_weighted--igraph--ce71a860")
+        held = lambda t, o: causes.holds("pair_left_whole_weighted", n, edges, False, [(t,)], [(o,)])        # noqa: E731
+        igraph, right = 0.77621455816535, 0.7762499852387195
+        self.assertTrue(held(igraph, right))
+        for t, o in ((igraph + 1e-7, right), (igraph - 1e-7, right), (right, igraph), (right, right), (igraph, math.nan), (math.nan, right), (0.0, right)):
+            self.assertFalse(held(t, o), (t, o))
+
+    def test_a_copy_left_out_beside_parallel_ties(self):
+        """NetworKit's three on the merged cycle: with the copy left out alone; the third a little off, or the entry's own three, is another error."""
+        import numpy as np
+        n, edges, _d = saved_case("hits_authorities_networkx--sknetwork--99f8e84f")
+
+        def side(merged, take):
+            a = np.zeros((n, n))
+            for u, v, _w in edges:
+                a[u, v] = a[v, u] = 1 if merged else a[u, v] + 1
+            w, x = np.linalg.eigh(a)
+            w, x = w[::-1], x[:, ::-1]
+            alone = [bool(abs(np.delete(w, i) - w[i]).min() > 1e-8) for i in take]
+            first = lambda y: y[np.nonzero(abs(y) >= abs(y).max() * (1 - 1e-6))[0][0]]                      # noqa: E731
+            vectors = [x[:, i] * np.sign(first(x[:, i])) if one else [math.nan] * n for i, one in zip(take, alone)]
+            return [(float(w[i]),) for i in take], [(float(k),) for k in alone], [(float(y),) for v in vectors for y in v]
+        (t, tf, tv), (o, of, ov) = side(True, (0, 1, 3)), side(False, (0, 1, 2))
+        self.assertEqual([round(x, 3) for (x,) in t + o], [2, 1.975, 1.902, 2.502, 2.498, 1.989])
+        held = lambda t, o: causes.holds("adjacency_eigenvalue_repeated", n, edges, False, t, o)              # noqa: E731
+        self.assertEqual(held([*t, *tf, *tv], [*o, *of, *ov]), True)
+        for i in range(3):
+            moved = [(x + 1e-6 * (k == i),) for k, (x,) in enumerate(t)]
+            self.assertFalse(held([*moved, *tf, *tv], [*o, *of, *ov]), i)
+            moved = [(x + 1e-6 * (k == i),) for k, (x,) in enumerate(o)]
+            self.assertFalse(held([*t, *tf, *tv], [*moved, *of, *ov]), i)
+        self.assertFalse(held([*o, *of, *ov], [*t, *tf, *tv]))
 
 
 class RootOfFarWeights(unittest.TestCase):

@@ -114,7 +114,8 @@ that last condition a key on x would explain a new bug of y, wherever the two ar
 pair (x, y) of a key that blames x, the third sides with a value there are asked, the definition oracle
 alone where it answered, else every side that is not of the library of x or y (SAME_LIBRARY):
 
-    one agrees with x and not with y      the key is contradicted
+    one agrees with x and not with y      the key is contradicted, unless its `cause` works out the right value and holds y to it
+                                          and the one is not the definition: then it is wrong as x is
     one agrees with y and not with x      the blame is borne out (two answers of one leading singular subspace agree)
     the definition oracle agrees with neither   the pair of y with it is a key of its own, triaged there
     none decides                          the key explains the pair where its `cause` works out the right value too and
@@ -158,7 +159,7 @@ value is not unique, or the tool's answer is not reproducible, so the tools may 
 `not_unique` when the entry declares `uniqueness` and every pair of sides on the
 graph is `subspace` (below). `settled` says how the cause of the case's disagreement was removed, on our side or in
 the comparison: the case passes when no two sides differ any more, two of them having values or every one being
-declared undefined there. An unstable or not runnable case holds for the tool versions it was
+declared undefined there, or the script of every one declining for the reason in `declined`. An unstable or not runnable case holds for the tool versions it was
 measured with (`versions`: {tool: the VERSION it wrote}): a new release may have fixed the bug or learned
 to run the input, and only a measurement tells, so the case fails until it is measured again. fuzz/known/pins.toml
 holds how many cases, keys and silences are of these kinds that excuse without a comparison: more than
@@ -1340,7 +1341,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     subspace: dict[tuple[str, str], int] = defaultdict(int)
     metas: dict[str, dict] = {}
     quiet, wrote, broken = [], defaultdict(set), []
-    words = words_of(ran or {})
+    words, here, stopped = words_of(ran or {}), set(tool_versions(vdir)), {}
     for g in graphs:
         metas[g] = json.loads((gdir / g / "meta.json").read_text())
         with (gdir / g / "edges.csv").open() as f:
@@ -1348,6 +1349,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         if silences and ran is not None:
             metas[g]["met"] = conditions_met(silences, gdir / g, metas[g])
             metas[g]["untrue"] = untrue(words.get(g, set()), gdir / g, metas[g])
+    if silences and ran is not None:
+        stopped = {(r["script"], r["graph"], r["entry"]): (r["output"], r["status"]) for r in stop_rows(ran, metas, silences[0])}
     for g, j in zip(graphs, judge_graphs(graphs, gdir, jobs, vdir, manifest, known, law_alpha, named_laws, asked)):
         tags = tags_of(metas[g])
         for total, part in ((counts, j.counts), (sides, j.sides), (subspace, j.subspace), *([(spent, j.spent)] if spent is not None else [])):
@@ -1363,6 +1366,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         for row in j.rows:
             if without and row.get("open"):
                 row["away"] = judges_away(manifest[row["entry"]], row, g, tags, without)
+            if stopped and row.get("open"):
+                row["ended"] = readings_ended(manifest[row["entry"]], row, vdir, ran, stopped, areas or {}, here, frozenset(too_large))
             if row["outcome"] == "differs":
                 entry, a, b, status, detail = (row[k] for k in ("entry", "a", "b", "status", "detail"))
                 k = keys.setdefault((entry, a, b), {"entry": entry, "a": a, "b": b, "count": 0, "status": {},
@@ -1380,16 +1385,20 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         # the graphs, tags and detail of a line are those of the rows that give the key its status, not of rows
         # a known key explains
         k.update(k.pop("_seen")[k["key_status"]])
+    quiet_ones = silence(quiet, wrote, metas, silences or ([], {}), ran, areas or {}, set(too_large), here, without)
+    said_so: dict = {}
+    for r in quiet_ones["silent_rows"]:
+        if r["how"] == "declined" and r["status"] == "known":
+            said_so.setdefault((r["graph"], r["entry"]), {})[r["tool"]] = r["why"]
     return {"graphs": len(graphs), "without": sorted(without), "missing": sorted(gone - said), "not_missing": sorted(said - gone), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
             "broken": [dict(zip(("graph", "entry", "side", "cause", "error"), x)) for x in broken],
             "rows": rows, "open": open_pairs(rows, may_open or [], {g: m["n"] for g, m in metas.items()},
                                                {g: m.get("ties", 0) for g, m in metas.items()}), "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
                                                 lambda e, g, want: tolerance(scaled.settled(manifest[e], {"definition": want}, lambda: [
-                                                    w for *_uv, w in graph_of(gdir / g, metas[g], {})[0]]), {}))
+                                                    w for *_uv, w in graph_of(gdir / g, metas[g], {})[0]]), {}), said_so)
             + check_witnesses(graphs, per_graph, manifest, states),
-            **silence(quiet, wrote, metas, silences or ([], {}), ran, areas or {}, set(too_large),
-                      set(tool_versions(vdir)), without)}
+            **quiet_ones}
 
 
 def silence(quiet, wrote, metas, silences, ran, areas, too_large, here, without=frozenset()) -> dict:
@@ -1632,9 +1641,9 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         room = 0.0 if r["tool"] == ANY else other_room(r, names[1 - i], bound)
 
         def held_by(c):
-            k = (c, id(t), id(o), tol, room)
+            k = (c, id(t), id(o), tol, room, names[1 - i])
             if k not in memo:
-                memo[k] = timed(f"cause {c}", cmod.holds, c, n, edges, directed, t, o, *tol, room), t, o   # no id is reused
+                memo[k] = timed(f"cause {c}", cmod.holds, c, n, edges, directed, t, o, *tol, room, names[1 - i]), t, o   # no id is reused
             return memo[k][0]
 
         def reading_of_its_own():       # the other side is a tool with the same defect, and gives what its own key says
@@ -1722,7 +1731,8 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambd
         return tuple(found(w, x) in right or found(w, x) == "differs" and alike(*sorted((w, x))) for x in (t, other))
     votes = {vote(w) for w in asked}
     if (True, False) in votes:
-        return "contradicted"
+        # a tool with the fault of t is no witness against the right value, which a cause of the key worked out and found in `other`
+        return "borne out" if asked != [DEFINITION] and cmod.computes_other(cause_names(r)) else "contradicted"
     if (False, True) in votes or (asked == [DEFINITION] and t != DEFINITION and (True, True) not in votes):
         return "borne out"
     return "borne out" if other in r.get("alone", ()) or cmod.computes_other(cause_names(r)) else "open"
@@ -1872,15 +1882,18 @@ def load_case(path: Path) -> dict:
     return case
 
 
-def settled(case: dict, rows: list[dict], sides: dict) -> str:
+def settled(case: dict, rows: list[dict], sides: dict, said: dict | None = None) -> str:
     """The result of a case whose disagreement was removed at its cause (`settled` says how): the graph stays to
-    hold that no two sides differ on it, two of them having values or every one of them being declared undefined."""
+    hold that no two sides differ on it, two of them having values or every one of them being declared undefined, or the script of every one saying
+    that it has no value for the reason that the case names (`declined`)."""
     if rows:
         return "not reproduced: settled, and the sides differ again: " + "; ".join(
             f"{r['a']}/{r['b']} {r['outcome']} {r.get('detail', '')}" for r in rows)[:300]
     if sum(isinstance(s, list) for s in sides.values()) >= 2:
         return "settled: " + case["settled"]
     if sides and all(s == "undefined" for s in sides.values()):
+        return "settled (no value on any side): " + case["settled"]
+    if case.get("declined") and sides and all(s == "notrun" and (said or {}).get(o, "").startswith("declined: " + case["declined"]) for o, s in sides.items()):
         return "settled (no value on any side): " + case["settled"]
     return "not reproduced: settled, and fewer than two sides ran"
 
@@ -1891,8 +1904,8 @@ def theirs(r: dict, tool: str) -> bool:
     return r["outcome"] in pmod.AS_DECLARED and tool != ANY and bool(r.get("documented_by")) and tool not in r["documented_by"]
 
 
-def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=None, bound=None) -> list[dict]:
-    """`bound(entry, graph, values)`: the entry's (rel, abs) beside these values of the case (0 without it)."""
+def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=None, bound=None, said=None) -> list[dict]:
+    """`said`: {(graph, entry): {side: why its script says it gave nothing}}, of known reasons only. `bound(entry, graph, values)`: the entry's (rel, abs) beside these values of the case (0 without it)."""
     out = []
     for g in graphs:
         if not g.startswith("case-"):
@@ -1914,7 +1927,7 @@ def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=N
                 hit += [r for r in rows if r["outcome"] in pmod.AS_DECLARED
                         and case["tool"] in r.get("documented_by", [])]
             sides = (states or {}).get((g, case["entry"]), {})
-            reason = settled(case, [r for r in per_graph.get(g, []) if r["entry"] == entry], sides) \
+            reason = settled(case, [r for r in per_graph.get(g, []) if r["entry"] == entry], sides, (said or {}).get((g, entry), {})) \
                 if case.get("settled") else None if hit else excused(case, entry, sides, [r for r in per_graph.get(g, []) if r["entry"] == entry],
                                               versions or {}, lambda want, e=entry, g=g: bound(e, g, want) if bound else (0.0, 0.0))
             if reason is not None:
@@ -2089,6 +2102,34 @@ def judges_away(spec: dict, row: dict, graph: str, tags, away) -> list[str]:
     return sorted(out)
 
 
+def readings_ended(spec: dict, row: dict, vdir: Path, ran: dict, stopped: dict, areas: dict, here: set, too_large=frozenset()) -> list[str]:
+    """The outputs of the definition that this row waits for, where all of them were lost to a time limit: each reading that the sides
+    left open declare and that has no value on the network is of a script that ended there at its limit, by a line of stops.tsv
+    (`stopped`, as in silence_rows). [] where one of them is not: the script ran to its end, or said why it writes none, or failed
+    otherwise, or a tool's output is missing. So no pair is let pass where the definition ran, nor on a network where no script was
+    expected to meet its limit."""
+    g, lost = row["graph"], set()
+    for kind, sides in row.get("open", ()):
+        if kind not in ("untested", "unjudged"):
+            return []
+        for s in sides:
+            waits = {n.split("*")[-1].strip() for n in dmod.same_as((spec["oracles"].get(s) or {}).get("expect"))}
+            waits = {n for n in waits if not (vdir / n.partition("/")[0] / g / f"{n.partition('/')[2]}.csv").exists()}
+            for n in waits:
+                o, _, e = n.partition("/")
+                by = scripts_of(o, areas.get(e), ran, here) if o == DEFINITION else []
+                if len(by) != 1 or f"{o}/{g}/{e}.csv" in too_large or any((d["graph"], d["entry"], d["oracle"]) == (g, e, o)
+                                                                       for d in ran[by[0]].get("declined", [])):
+                    return []
+                at = [stopped[k] for k in ((by[0], g, "-"), (by[0], g, e)) if k in stopped]
+                if not at or any(out not in (TIME_LIMIT, OVER_BUDGET[-200:]) or status != "known" for out, status in at):
+                    return []
+            if not waits:
+                return []
+            lost |= waits
+    return sorted(lost)
+
+
 # Tools of the manifest that no pack holds: all their scripts are in LEFT_OUT of fuzz/run.py, with the reasons.
 IN_NO_PACK = frozenset({"cpnet", "eon", "published", "rsiena"})
 
@@ -2117,7 +2158,8 @@ def load_open(kdir: Path = KNOWN) -> list[dict]:
 def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int], ties: dict[str, int] | None = None) -> list[dict]:
     """The pairs that passed without a judgement of both values, one record per entry, side at fault, other side and
     kind: how often, some graphs, how often the tool that would judge it is not in the pack (`away`, and `judges`: those tools),
-    and how often else fuzz/known/open_pairs.tsv does not name it (`new`). `sizes`: the nodes of each graph, `ties` its edges."""
+    how often the readings that would test it were lost to a time limit (`ended`, and `readings`: those), and how often else
+    fuzz/known/open_pairs.tsv does not name it (`new`). `sizes`: the nodes of each graph, `ties` its edges."""
     room = {tuple(r[c] for c in OPEN_COLS[:4]): (int((x := r["min_n"].partition("-"))[0]), int(x[2] or sys.maxsize)) for r in listed}
     many = {tuple(r[c] for c in OPEN_COLS[:4]): r["ties"] for r in listed if r.get("ties") is not None}
     by: dict = {}
@@ -2125,7 +2167,7 @@ def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int], ties
         for kind, side in ((k, x) for k, sides in r.get("open", ()) for x in sides):
             other, n = r["b"] if side == r["a"] else r["a"], sizes[r["graph"]]
             x = by.setdefault((r["entry"], side, other, kind), {"entry": r["entry"], "side": side, "against": other, "kind": kind,
-                                                                "count": 0, "graphs": [], "new": 0, "new_graphs": [], "away": 0, "judges": [], "detail": r["detail"][:200]})
+                                                                "count": 0, "graphs": [], "new": 0, "new_graphs": [], "away": 0, "judges": [], "ended": 0, "readings": [], "detail": r["detail"][:200]})
             x["count"] += 1
             if len(x["graphs"]) < 5:
                 x["graphs"].append(r["graph"])
@@ -2134,6 +2176,10 @@ def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int], ties
                 if r.get("away"):
                     x["away"] += 1
                     x["judges"] = sorted({*x["judges"], *r["away"]})
+                    continue
+                if r.get("ended"):
+                    x["ended"] += 1
+                    x["readings"] = sorted({*x["readings"], *r["ended"]})
                     continue
                 x["new"] += 1
                 if len(x["new_graphs"]) < 5:
@@ -2152,6 +2198,9 @@ def open_lines(res: dict) -> list[str]:
     lines += [f"  {e}: {said(c)}" for e, c in sorted(by.items())]
     lines += [f"NEWOPEN {x['entry']} | {x['side']} | {x['against']} x{x['new']} ({x['kind']}; e.g. {x['new_graphs'][0]}): "
               f"{x['detail'][:140]}: not in fuzz/known/open_pairs.tsv" for x in res["open"] if x["new"]]
+    if late := [x for x in res["open"] if x.get("ended")]:
+        lines += [f"judge lost to a time limit (the definition's script ended at its limit on that network): {len(late)} pairs of sides, {sum(x['ended'] for x in late)} times"]
+        lines += [f"  {x['entry']} | {x['side']} | {x['against']} x{x['ended']}: {', '.join(x['readings'])}" for x in late]
     if res.get("without"):
         away = [x for x in res["open"] if x["away"]]
         lines += [f"judge not at hand (the pack is without {', '.join(res['without'])}): {len(away)} pairs of sides, {sum(x['away'] for x in away)} times"]

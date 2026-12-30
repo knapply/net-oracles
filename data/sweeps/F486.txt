@@ -1,0 +1,6 @@
+random lists of 60 numbers, 20 from each of five first numbers on: 100
+from 100: exponent off by 4.4e-05% to 0.0033%, log-likelihood lower by up to 3.5e-08; slope over the exponent at most 3.4e-06
+from 300: exponent off by 0.0013% to 0.017%, log-likelihood lower by up to 9e-07; slope over the exponent at most 2.0e-06
+from 1000: exponent off by 0.029% to 0.63%, log-likelihood lower by up to 0.0012; slope over the exponent at most 1.0e-05
+from 3000: exponent off by 0.74% to 2.6%, log-likelihood lower by up to 0.021; slope over the exponent at most 3.3e-06
+from 10000: exponent off by 25% to 33%, log-likelihood lower by up to 4.1; slope over the exponent at most 8.1e-06

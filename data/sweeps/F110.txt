@@ -1,3 +1,3 @@
-random trees of 12 to 20 nodes with three more edges, on which the method has one answer and igraph gives one: 3000
-modularity other than the method's: 25
+random trees of 12 to 20 nodes with three more edges, on which the method has one answer and igraph is asked until it gives one: 3000
+modularity other than the method's: 24
 modularity other than the method's with every community of two nodes left whole: 0

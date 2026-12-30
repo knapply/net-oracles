@@ -2,7 +2,7 @@
 runner/tests/test_perron.py holds them to it). They took the largest eigenvalue from a solver, which is off on weights that lie far apart
 round a cycle, so that a right vector was called wrong; these take it between proven bounds (runner/perron.py). The old ones still
 stand there because 20 scripts that compute reference values read runner/again.py, and their values would be due anew with any change
-of it."""
+of it. For that reason a rule of an entry that has none there (walks_ppr_push_weighted) stands here too."""
 from runner import again
 from runner.again import MOST, held
 
@@ -94,7 +94,72 @@ def katz(g):
     return list(x / np.linalg.norm(x))
 
 
+def communicability_betweenness(g):
+    """The measure of the same name in runner/again.py, which names its source: of the communicability G_pq = (e^A)_pq of two other nodes of one
+    component the share that is lost with the node's ties, the mean over all pairs. That rule takes the exponentials from eigenvalues and gives up where the least G_pq is a rounding
+    error of the largest, on a path of 12 nodes already. Here both are sums and products of numbers that are not negative: each element keeps
+    its digits however small it is, up to a few thousand units of rounding. Not above 250 nodes, nor where the sum leaves the doubles."""
+    import math
+
+    import numpy as np
+    n = g.n
+    if n > 250:
+        raise again.TooLarge
+    if n < 3:
+        return [math.nan] * n
+    a = np.zeros((n, n))
+    for x, y, _w in g.edges:
+        a[x, y] = a[y, x] = 1
+    halvings = math.ceil(math.log2(max(16 * a.sum(1).max(), 4 * n)))       # so that 2^halvings steps are above any path's length
+
+    def walks(m):
+        term, total = np.eye(n), np.eye(n)
+        for k in range(1, 17):
+            term = term @ m / (k * 2.0 ** halvings)
+            total += term
+        for _ in range(halvings):
+            with np.errstate(over="ignore", invalid="ignore"):
+                total = total @ total
+        if not np.isfinite(total).all():
+            raise again.TooLarge
+        return total
+    whole, out = walks(a), []
+    met = whole > 0
+    if whole[met].min() < 1e-280:           # below the doubles that keep all their digits a term may have been lost
+        raise again.TooLarge
+    for r in range(n):
+        less = a.copy()
+        less[r] = less[:, r] = 0
+        pairs = met & ~np.eye(n, dtype=bool)
+        pairs[r] = pairs[:, r] = False
+        out.append(math.fsum(1 - walks(less)[pairs] / whole[pairs]) / ((n - 1) * (n - 2)))
+    return out
+
+
+def personal_rank_weighted(g):
+    """The personalized PageRank of walks_ppr_push_weighted, solved whole: damping 0.7, a tie followed in proportion to its weight, an
+    undirected loop at both its ends, and a start again at the first node (2 of 3 times) or the last, as from a node without a weight out.
+    A negative weight is no transition probability."""
+    import numpy as np
+    if not 0 < g.n <= 2 * MOST or any(w < 0 for *_e, w in g.edges):
+        raise again.TooLarge
+    a, back = np.zeros((g.n, g.n)), np.zeros(g.n)
+    back[0] += 2 / 3
+    back[-1] += 1 / 3
+    if g.n == 1:
+        return [1.0]
+    for s, t, w in g.edges:
+        a[t, s] += w
+        if not g.directed:
+            a[s, t] += w
+    d = a.sum(axis=0)
+    p = np.where(d > 0, a / np.where(d > 0, d, 1), back[:, None])
+    return list(np.linalg.solve(np.eye(g.n) - 0.7 * p, 0.3 * back))
+
+
 PROVEN = {
+    "walks_ppr_push_weighted": held(personal_rank_weighted, 2e-9),
+    "cx_cbc": held(communicability_betweenness, 1e-7, 1e-9),
     "eigenvector": leading_vector(False, 2, True),
     "eigenvector_weighted": leading_vector(True, 2, True),
     "eigenvector_sna": leading_vector(False, 0, False, True),

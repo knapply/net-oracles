@@ -14071,47 +14071,16 @@
  {
   "measure": "cat_sir",
   "tool": "igraph",
-  "state": "checked-convention",
-  "why": "igraph's sir reads a multigraph's parallel edges as one contact (rate beta per infected neighbour); the definition counts each parallel edge (rate beta per infectious arc).",
-  "why_from": "manifest",
-  "reason_incomplete": true,
-  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
-  "variants": [
-   {
-    "variant": "epi_sir_continuous",
-    "outcome": "differs",
-    "reason": "igraph's sir reads a multigraph's parallel edges as one contact (rate beta per infected neighbour); the definition counts each parallel edge (rate beta per infectious arc).",
-    "tolerance": {
-     "abs": 0.04,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "multi_loops_und"
-     ]
-    }
-   }
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "multi_loops_und"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
+  "state": "not-judged",
+  "why": "It is documented to differ on cut_node_multi, multi_loops_und and twomode_split, and no other source can confirm its value there. On multi_loops_und it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there.",
+  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
+  "reason_incomplete": false,
   "tool_version": "2.3.4",
   "comparisons": {
    "agreeing": 23,
-   "differing": 1
+   "differing": 0
   },
-  "reason": "igraph's sir reads a multigraph's parallel edges as one contact (rate beta per infected neighbour); the definition counts each parallel edge (rate beta per infectious arc). igraph (R) 2.3.4 was run. Of 24 comparisons with the reference value 23 agree and 1 differs, on multi_loops_und.",
-  "short": "Different convention (not named): igraph's sir reads a multigraph's parallel edges as one contact (rate beta per infected neighbour); the definition counts each parallel edge (rate beta per infectious arc)."
+  "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi, multi_loops_und and twomode_split, and no other source can confirm its value there. On multi_loops_und it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there. Of 23 comparisons with the reference value 23 agree and 0 differ."
  },
  {
   "measure": "cat_smalldiff",
@@ -19499,7 +19468,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "why": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. Below three nodes graph-tool gives 0 where the formula has no value. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164.",
+   "why": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. Below three nodes graph-tool gives 0 where the formula has no value. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; the macOS build is up to 0.0073 off. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164.",
    "why_from": "manifest",
    "reason_incomplete": true,
    "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -19507,7 +19476,7 @@
     {
      "variant": "cx_cbc",
      "outcome": "differs",
-     "reason": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. Below three nodes graph-tool gives 0 where the formula has no value. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164.",
+     "reason": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. Below three nodes graph-tool gives 0 where the formula has no value. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; the macOS build is up to 0.0073 off. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164.",
      "tolerance": {
       "abs": 1e-11,
       "rel": 5e-09
@@ -19543,7 +19512,7 @@
     "agreeing": 20,
     "differing": 4
    },
-   "reason": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. Below three nodes graph-tool gives 0 where the formula has no value. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; on another processor up to 0.00367. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164. graph-tool 4.6 was run. Of 24 comparisons with the reference value 20 agree and 4 differ, on cut_node_multi, multi_loops_und, real_small_activsg200 and single_node.",
+   "reason": "graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once. Below three nodes graph-tool gives 0 where the formula has no value. On activsg200 nodes lie so far apart that the walk counts G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409): up to 0.0182 off, 0.0018 for 0.0200 at node 139, and below 0 at 64 of the 200 nodes; the macOS build is up to 0.0073 off. No closer form: the numerator is made of that rounding error, so no rule gives the tool's digits. A term is wrong by about 1 where the errors are as large as the count, and 324 such terms of the 19,701 that a node averages make 0.0164. graph-tool 4.6 was run. Of 24 comparisons with the reference value 20 agree and 4 differ, on cut_node_multi, multi_loops_und, real_small_activsg200 and single_node.",
    "short": "Different convention (not named): graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation says); the entry enters it once."
   }
  },
@@ -20272,7 +20241,7 @@
   "measure": "cx_load",
   "tool": "sna",
   "state": "checked-defect",
-  "reason": "sna gives a wrong result on some inputs. geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault (F101). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 5 comparisons with the reference value 1 agrees and 4 differ.",
+  "reason": "sna gives a wrong result on some inputs. geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault (F101). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 1 comparison with the reference value 1 agrees and 0 differ.",
   "short": "Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault (F101).",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -20284,60 +20253,19 @@
   ],
   "comparisons": {
    "agreeing": 1,
-   "differing": 4
+   "differing": 0
   },
   "beside": {
-   "state": "checked-convention",
-   "reason": "On weighted networks sna counts some shortest paths twice (F094; the distances are right), and the load is split by these counts. sna 2.8 was run. Of 5 comparisons with the reference value 1 agrees and 4 differ, on real_small_activsg200, real_small_osm_village, real_weights_dir and real_weights_und.",
-   "short": "Differs: On weighted networks sna counts some shortest paths twice (F094; the distances are right), and the load is split by these counts.",
+   "state": "not-judged",
+   "why": "It is documented to differ on real_small_activsg200, real_small_osm_village, real_weights_dir and real_weights_und, and no other source can confirm its value there. On real_small_activsg200, real_small_osm_village, real_weights_dir and real_weights_und it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there. Its value equals the reference on cut_node_multi, les_miserables, repeated_arc_dir, twomode_split, twomode_weighted, weighted_dir and 1 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
    "reason_incomplete": false,
    "tool_version": "2.8",
-   "variants": [
-    {
-     "variant": "cx_load_weighted_definition",
-     "outcome": "differs",
-     "reason": "sna's shortest-path counts on valued networks are wrong (finding F094; the distances are right): geodist(W, ignore.eval = FALSE) gives 2 shortest paths for 31 pairs of real_weights_und that have one (5 to 0, length 4.085337, one path through 9), and loadcent splits by these counts. A four-node graph with weights 0-1 2, 0-2 3, 0-3 1, 1-2 5, 1-3 5, 2-3 1 gives 2 paths from 1 to 2 where the only one of length 4 is 1-0-3-2. The same excess load shows on activsg200 (19 of 200 nodes, up to 279 above) and osm_village (72 of 106 nodes, up to 52 above, node 101 5181 against 5129), where a separate exact count (NetworkX's Dijkstra predecessor lists, rational arithmetic) gives the definition oracle's values on every node; the count sends the unit back from the target, which gives the same values as sending it forward on these networks, though not on every directed one (see cx_load). On the other weighted fixtures sna agrees with the definition oracle.",
-     "tolerance": {
-      "abs": 1e-12,
-      "rel": 1e-09
-     },
-     "differs_inputs": {
-      "tags": [],
-      "named": [
-       "real_small_activsg200",
-       "real_small_osm_village",
-       "real_weights_dir",
-       "real_weights_und"
-      ]
-     }
-    }
-   ],
-   "inputs": {
-    "differs": {
-     "tags": [],
-     "named": [
-      "real_small_activsg200",
-      "real_small_osm_village",
-      "real_weights_dir",
-      "real_weights_und"
-     ]
-    },
-    "no_value": {
-     "tags": [],
-     "named": []
-    }
-   },
    "comparisons": {
     "agreeing": 1,
-    "differing": 4
+    "differing": 0
    },
-   "why": "On weighted networks sna counts some shortest paths twice (F094; the distances are right), and the load is split by these counts.",
-   "convention": [
-    "defect F094"
-   ],
-   "findings": [
-    "F094"
-   ]
+   "reason": "sna 2.8 was run, but no comparison settles whether its value is right. It is documented to differ on real_small_activsg200, real_small_osm_village, real_weights_dir and real_weights_und, and no other source can confirm its value there. On real_small_activsg200, real_small_osm_village, real_weights_dir and real_weights_und it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there. Its value equals the reference on cut_node_multi, les_miserables, repeated_arc_dir, twomode_split, twomode_weighted, weighted_dir and 1 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. Of 1 comparison with the reference value 1 agrees and 0 differ."
   }
  },
  {
@@ -24989,7 +24917,7 @@
   "measure": "ergm_change_sums",
   "tool": "ergm",
   "state": "checked-convention",
-  "why": "Every term agrees except two. Symmetrize(~triangle, rule = \"weak\"), F420: ergm's change statistic counts the shared partners of a pair in the symmetrized network without the pairs tied both ways (multi_loops_dir: 332, the definition 382), while its own statistic, summary() with the tie less summary() without it, gives the definition's change at every pair. cycle(3:4) on three nodes: ergm writes no statistic for the longer cycle, where the definition counts none. F129: the changes of the statistics that ergm_terms_stats_directed_contested names, which are not those the help pages describe. Every term agrees except tripercent, which ergm computes in single precision: its ratio T / (T + O) is rounded to a 32-bit float before the factor 100 (karate: 100 x float32(3/38) = 7.8947365283966064 against 300/38 = 7.894736842105263), and which it writes as 0 where there is no two-path among the nodes of the term, 0 / 0 by the definition. A change statistic that starts from no two-path is the whole value in ergm and undefined here. ergm's change statistics for these terms are not the differences of its own statistics. opentriad: each change statistic of a pair that the toggle moves carries an offset of -2^32 (complete6: -15 x 2^32 - 60 over its 15 pairs, the definition's -60; an unsigned 32-bit count wrapping below zero). degcrossprod: the change is the new sum of d_i d_j over the edges divided by twice the old edge count (complete6: each removal changes summary()'s 25/2 to 155/14, a change of 10/7, but ergmMPLE reports 13/6 = 25/2 - 310/30). degcor: summary() is undefined on regular graphs (zero variance) and ergm's change sums are finite or infinite where the definition's are NaN, and differ elsewhere (star8: 7.444 against 294/99).",
+  "why": "Every term agrees except two. Symmetrize(~triangle, rule = \"weak\"), F420: ergm's change statistic counts the shared partners of a pair in the symmetrized network without the pairs tied both ways (multi_loops_dir: 332, the definition 382), while its own statistic, summary() with the tie less summary() without it, gives the definition's change at every pair. cycle(3:4) on three nodes: ergm writes no statistic for the longer cycle, where the definition counts none. F129: the changes of the statistics that ergm_terms_stats_directed_contested names, which are not those the help pages describe. Every term agrees except tripercent, which ergm computes in single precision: its ratio T / (T + O) is rounded to a 32-bit float before the factor 100 (karate: 100 x float32(3/38) = 7.8947365283966064 against 300/38 = 7.894736842105263), and which it writes as 0 where there is no two-path among the nodes of the term, 0 / 0 by the definition. A change statistic that starts from no two-path is the whole value in ergm and undefined here.",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -25021,8 +24949,7 @@
      "tags": [],
      "named": [
       "complete5_dir",
-      "cycle7_dir",
-      "multi_loops_dir"
+      "cycle7_dir"
      ]
     }
    },
@@ -25030,28 +24957,6 @@
     "variant": "ergm_terms_change_sums_undirected",
     "outcome": "differs",
     "reason": "Every term agrees except tripercent, which ergm computes in single precision: its ratio T / (T + O) is rounded to a 32-bit float before the factor 100 (karate: 100 x float32(3/38) = 7.8947365283966064 against 300/38 = 7.894736842105263), and which it writes as 0 where there is no two-path among the nodes of the term, 0 / 0 by the definition. A change statistic that starts from no two-path is the whole value in ergm and undefined here.",
-    "tolerance": {
-     "abs": 1e-14,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete6",
-      "florentine",
-      "kite",
-      "multi_loops_und",
-      "path10",
-      "star8",
-      "two_triangles_isolate",
-      "twomode_weighted"
-     ]
-    }
-   },
-   {
-    "variant": "ergm_terms_change_sums_undirected_contested",
-    "outcome": "differs",
-    "reason": "ergm's change statistics for these terms are not the differences of its own statistics. opentriad: each change statistic of a pair that the toggle moves carries an offset of -2^32 (complete6: -15 x 2^32 - 60 over its 15 pairs, the definition's -60; an unsigned 32-bit count wrapping below zero). degcrossprod: the change is the new sum of d_i d_j over the edges divided by twice the old edge count (complete6: each removal changes summary()'s 25/2 to 155/14, a change of 10/7, but ergmMPLE reports 13/6 = 25/2 - 310/30). degcor: summary() is undefined on regular graphs (zero variance) and ergm's change sums are finite or infinite where the definition's are NaN, and differ elsewhere (star8: 7.444 against 294/99).",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -25096,9 +25001,9 @@
   "tool_version": "4.12.0",
   "comparisons": {
    "agreeing": 40,
-   "differing": 20
+   "differing": 11
   },
-  "reason": "Every term agrees except two. Symmetrize(~triangle, rule = \"weak\"), F420: ergm's change statistic counts the shared partners of a pair in the symmetrized network without the pairs tied both ways (multi_loops_dir: 332, the definition 382), while its own statistic, summary() with the tie less summary() without it, gives the definition's change at every pair. cycle(3:4) on three nodes: ergm writes no statistic for the longer cycle, where the definition counts none. F129: the changes of the statistics that ergm_terms_stats_directed_contested names, which are not those the help pages describe. Every term agrees except tripercent, which ergm computes in single precision: its ratio T / (T + O) is rounded to a 32-bit float before the factor 100 (karate: 100 x float32(3/38) = 7.8947365283966064 against 300/38 = 7.894736842105263), and which it writes as 0 where there is no two-path among the nodes of the term, 0 / 0 by the definition. A change statistic that starts from no two-path is the whole value in ergm and undefined here. ergm's change statistics for these terms are not the differences of its own statistics. opentriad: each change statistic of a pair that the toggle moves carries an offset of -2^32 (complete6: -15 x 2^32 - 60 over its 15 pairs, the definition's -60; an unsigned 32-bit count wrapping below zero). degcrossprod: the change is the new sum of d_i d_j over the edges divided by twice the old edge count (complete6: each removal changes summary()'s 25/2 to 155/14, a change of 10/7, but ergmMPLE reports 13/6 = 25/2 - 310/30). degcor: summary() is undefined on regular graphs (zero variance) and ergm's change sums are finite or infinite where the definition's are NaN, and differ elsewhere (star8: 7.444 against 294/99). ergm (statnet) 4.12.0 was run. Of 60 comparisons with the reference value 40 agree and 20 differ, on complete5_dir, complete6, cycle7_dir, florentine, kite, multi_loops_dir and 5 more.",
+  "reason": "Every term agrees except two. Symmetrize(~triangle, rule = \"weak\"), F420: ergm's change statistic counts the shared partners of a pair in the symmetrized network without the pairs tied both ways (multi_loops_dir: 332, the definition 382), while its own statistic, summary() with the tie less summary() without it, gives the definition's change at every pair. cycle(3:4) on three nodes: ergm writes no statistic for the longer cycle, where the definition counts none. F129: the changes of the statistics that ergm_terms_stats_directed_contested names, which are not those the help pages describe. Every term agrees except tripercent, which ergm computes in single precision: its ratio T / (T + O) is rounded to a 32-bit float before the factor 100 (karate: 100 x float32(3/38) = 7.8947365283966064 against 300/38 = 7.894736842105263), and which it writes as 0 where there is no two-path among the nodes of the term, 0 / 0 by the definition. A change statistic that starts from no two-path is the whole value in ergm and undefined here. ergm (statnet) 4.12.0 was run. Of 51 comparisons with the reference value 40 agree and 11 differ, on complete5_dir, complete6, cycle7_dir, florentine, kite, multi_loops_dir and 5 more.",
   "short": "Different convention (not named): Every term agrees except two."
  },
  {
@@ -25252,7 +25157,7 @@
   "measure": "fast_greedy",
   "tool": "igraph",
   "state": "checked-defect",
-  "reason": "igraph (R) gives a wrong result on some inputs. Greedy communities: membership() stops before the last merger where the last one is the best (F232). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. Of 30 comparisons with the reference value 20 agree and 10 differ.",
+  "reason": "igraph (R) gives a wrong result on some inputs. Greedy communities: membership() stops before the last merger where the last one is the best (F232). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. Of 29 comparisons with the reference value 20 agree and 9 differ.",
   "short": "Wrong on some inputs: Greedy communities: membership() stops before the last merger where the last one is the best (F232).",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
@@ -25263,7 +25168,7 @@
   ],
   "comparisons": {
    "agreeing": 20,
-   "differing": 10
+   "differing": 9
   },
   "beside": {
    "state": "checked-convention",
@@ -25285,7 +25190,6 @@
       "named": [
        "complete6",
        "davis_twomode",
-       "gnp_und_sparse",
        "real_weights_und",
        "southern_women",
        "star8",
@@ -25317,7 +25221,6 @@
      "named": [
       "complete6",
       "davis_twomode",
-      "gnp_und_sparse",
       "real_weights_und",
       "southern_women",
       "star8",
@@ -25333,9 +25236,9 @@
    "tool_version": "2.3.4",
    "comparisons": {
     "agreeing": 20,
-    "differing": 10
+    "differing": 9
    },
-   "reason": "igraph's R function reports the partition before the last merger where the last one is the best (F232, a defect): on a network without community structure (complete6, star8, two nodes and one edge) the merges end in one group, of modularity 0, which cluster_fast_greedy()$modularity holds as its largest value, while membership() gives two groups of negative modularity. Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order, in floating point, and may reach a different dendrogram and best level (on activsg200 135 of the 199 mergers have several best ones, up to 35; 200 random orders reach 177 best modularities, 0.77209 to 0.79062). It also joins two groups that are not the best pair, with no tie or rounding behind it (F480, a defect): on 8 nodes and 10 edges the fourth merger gives 0.215 where 0.225 is there. The partition reported can then be worse or better than that of the best mergers (0.0847 against 0.0825 on a weighted network of 160 nodes), and by which rule it picks the pair is not known. igraph (R) 2.3.4 was run. Of 30 comparisons with the reference value 20 agree and 10 differ, on complete6, davis_twomode, gnp_und_sparse, real_weights_und, southern_women, star8 and 2 more.",
+   "reason": "igraph's R function reports the partition before the last merger where the last one is the best (F232, a defect): on a network without community structure (complete6, star8, two nodes and one edge) the merges end in one group, of modularity 0, which cluster_fast_greedy()$modularity holds as its largest value, while membership() gives two groups of negative modularity. Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order, in floating point, and may reach a different dendrogram and best level (on activsg200 135 of the 199 mergers have several best ones, up to 35; 200 random orders reach 177 best modularities, 0.77209 to 0.79062). It also joins two groups that are not the best pair, with no tie or rounding behind it (F480, a defect): on 8 nodes and 10 edges the fourth merger gives 0.215 where 0.225 is there. The partition reported can then be worse or better than that of the best mergers (0.0847 against 0.0825 on a weighted network of 160 nodes), and by which rule it picks the pair is not known. igraph (R) 2.3.4 was run. Of 29 comparisons with the reference value 20 agree and 9 differ, on complete6, davis_twomode, real_weights_und, southern_women, star8, uniform_weights and 1 more.",
    "short": "Different convention (not named): igraph's R function reports the partition before the last merger where the last one is the best (F232, a defect): on a network without community structure (complete6, star8, two nodes and one edge) the merges end in one group, of..."
   }
  },
@@ -31550,50 +31453,16 @@
  {
   "measure": "label_propagation",
   "tool": "pyigraph",
-  "state": "checked-convention",
-  "reason": "igraph's fast variant starts its queue with the nodes in the order of their numbers, where the paper and NetworkX start it in a random order, so the frequencies of the outcomes differ. igraph (Python) 1.0.0 was run. Of 57 comparisons with the reference value 55 agree and 2 differ, on karate and les_miserables.",
-  "short": "Different convention (random choices): igraph's fast variant starts its queue with the nodes in the order of their numbers, where the paper and NetworkX start it in a random order, so the frequencies of the outcomes differ.",
+  "state": "not-judged",
+  "why": "It is documented to differ on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 13 more, and no other source can confirm its value there. On karate and les_miserables it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there.",
+  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "variants": [
-   {
-    "variant": "label_prop_fast_seeds",
-    "outcome": "differs",
-    "reason": "Another start: igraph's fast variant follows the law of a queue that starts with the nodes in index order, where the paper (Traag and Subelj 2023, Algorithm 1) and NetworkX start it in a random order, so igraph's law depends on how the nodes are numbered. The definition oracle's rule run with the queue started in index order has igraph's law on every lane fixture, and started in random order it does not (runner/tests/test_layers.py, IgraphFastStart: on les_miserables Kolmogorov-Smirnov p about 1e-69 on the modularity of 200 seeds, igraph's mean 0.320 against NetworkX's 0.513). Elsewhere the gap is small (karate: chi-square p 2e-7 against NetworkX's sample, none against the definition's at 200 seeds), so the side is declared on every fixture rather than on those where 200 seeds happen to separate the laws.",
-    "tolerance": {
-     "abs": 0.0,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "karate",
-      "les_miserables"
-     ]
-    }
-   }
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "karate",
-     "les_miserables"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
   "comparisons": {
    "agreeing": 55,
-   "differing": 2
+   "differing": 0
   },
-  "why": "igraph's fast variant starts its queue with the nodes in the order of their numbers, where the paper and NetworkX start it in a random order, so the frequencies of the outcomes differ.",
-  "convention": [
-   "random choices"
-  ]
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 13 more, and no other source can confirm its value there. On karate and les_miserables it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there. Of 55 comparisons with the reference value 55 agree and 0 differ."
  },
  {
   "measure": "label_propagation",
@@ -32244,7 +32113,7 @@
   "measure": "leiden",
   "tool": "leidenalg",
   "state": "checked-defect",
-  "reason": "leidenalg gives a wrong result on some inputs. The refinement considers one random neighbouring community, where the documentation says that all are considered by default (F453); A node with two or more self-loops is left alone: diff_move announces a loss where quality() gains (F459). Each finding has a program that shows it, with what it prints and the versions it was run on. leidenalg 0.12.0 was run for the comparisons. Of 82 comparisons with the reference value 54 agree and 28 differ.",
+  "reason": "leidenalg gives a wrong result on some inputs. The refinement considers one random neighbouring community, where the documentation says that all are considered by default (F453); A node with two or more self-loops is left alone: diff_move announces a loss where quality() gains (F459). Each finding has a program that shows it, with what it prints and the versions it was run on. leidenalg 0.12.0 was run for the comparisons. Of 74 comparisons with the reference value 53 agree and 21 differ.",
   "short": "Wrong on some inputs: The refinement considers one random neighbouring community, where the documentation says that all are considered by default (F453); A node with two or more self-loops is left alone: diff_move announces a loss where quality() gains (F459).",
   "reason_incomplete": false,
   "tool_version": "0.12.0",
@@ -32255,12 +32124,12 @@
    "F459"
   ],
   "comparisons": {
-   "agreeing": 54,
-   "differing": 28
+   "agreeing": 53,
+   "differing": 21
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules. Both libraries' groups are connected and cannot be improved by moving one node, and their best values over 200 seeds are the same; the frequencies of the outcomes differ beyond chance. leidenalg 0.12.0 was run. Of 82 comparisons with the reference value 54 agree and 28 differ, on davis_twomode, florentine, gnp_und_sparse, karate, les_miserables, real_small_activsg200 and 6 more.",
+   "reason": "The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules. Both libraries' groups are connected and cannot be improved by moving one node, and their best values over 200 seeds are the same; the frequencies of the outcomes differ beyond chance. leidenalg 0.12.0 was run. Of 74 comparisons with the reference value 53 agree and 21 differ, on davis_twomode, florentine, gnp_und_sparse, karate, les_miserables, real_small_activsg200 and 6 more.",
    "short": "Different convention (random choices): The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules.",
    "reason_incomplete": false,
    "tool_version": "0.12.0",
@@ -32335,7 +32204,6 @@
        "real_weights_und",
        "southern_women",
        "twomode_random",
-       "twomode_weighted",
        "uniform_weights",
        "weighted_und"
       ]
@@ -32352,10 +32220,7 @@
      "differs_inputs": {
       "tags": [],
       "named": [
-       "gnp_und_sparse",
-       "les_miserables",
-       "real_small_activsg200",
-       "twomode_random"
+       "gnp_und_sparse"
       ]
      }
     },
@@ -32370,10 +32235,7 @@
      "differs_inputs": {
       "tags": [],
       "named": [
-       "real_small_activsg200",
-       "real_weights_und",
-       "uniform_weights",
-       "weighted_und"
+       "uniform_weights"
       ]
      }
     }
@@ -32402,8 +32264,8 @@
     }
    },
    "comparisons": {
-    "agreeing": 54,
-    "differing": 28
+    "agreeing": 53,
+    "differing": 21
    },
    "why": "The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules. Both libraries' groups are connected and cannot be improved by moving one node, and their best values over 200 seeds are the same; the frequencies of the outcomes differ beyond chance.",
    "convention": [
@@ -32449,13 +32311,10 @@
     "differs_inputs": {
      "tags": [],
      "named": [
-      "davis_twomode",
       "florentine",
       "real_small_activsg200",
       "real_weights_und",
-      "southern_women",
       "twomode_random",
-      "twomode_weighted",
       "uniform_weights",
       "weighted_und"
      ]
@@ -32472,7 +32331,6 @@
     "differs_inputs": {
      "tags": [],
      "named": [
-      "real_small_activsg200",
       "real_weights_und",
       "uniform_weights",
       "weighted_und"
@@ -32484,14 +32342,11 @@
    "differs": {
     "tags": [],
     "named": [
-     "davis_twomode",
      "florentine",
      "les_miserables",
      "real_small_activsg200",
      "real_weights_und",
-     "southern_women",
      "twomode_random",
-     "twomode_weighted",
      "uniform_weights",
      "weighted_und"
     ]
@@ -32504,16 +32359,16 @@
   "tool_version": "11.3",
   "comparisons": {
    "agreeing": 14,
-   "differing": 17
+   "differing": 13
   },
-  "reason": "As for python-igraph's side: the method ends at several values there. The library's most frequent outcome is python-igraph's (weighted_und: 0.42504, leidenalg in 49 of 200 seeds, NetworKit in 66). Not unique: past what a stable iteration guarantees, which every library's answers meet on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends on how the refinement picks the part a node merges into, and the three libraries pick differently: python-igraph draws among the merges that do not lower the quality at random (its beta, 0.01, the \"parameter affecting the randomness in the Leiden algorithm. This affects only the refinement step of the algorithm\"), leidenalg merges a node into one of its neighbouring communities that improves the quality (Optimiser.merge_nodes_constrained, refine_consider_comms ALL_NEIGH_COMMS) and documents no such draw, and NetworKit's ParallelLeiden moves a node to the neighbouring part of largest gain (its source, MIT). A fixture is listed, on every side, when any two of python-igraph 1.0.0, leidenalg 0.12.0 and NetworKit 11.3 reach the outcomes with frequencies that differ beyond chance (the lane's tests on the modularity and the groups of 200 seeds each, Holm over the pair's four tests; the smallest p of the pair): python-igraph against leidenalg on real_small_activsg200 (9.7e-5; means 0.79512 and 0.79459), real_weights_und (1.2e-5; 0.38960 and 0.38767) and twomode_weighted (3.3e-5; 0.21794 and 0.21711); NetworKit against both on davis_twomode and southern_women (3e-19 and 1.2e-21; its mean 0.32779 against 0.33218 and 0.33113) and florentine (8.4e-9 and 3.2e-10; 0.39799 against 0.39768 and 0.39765), against python-igraph on real_weights_und (2.1e-4; 0.38870) and against leidenalg on twomode_random (5.1e-8; 0.31315 against 0.30892). The best of 200 seeds is the same for the three on every listed fixture but davis_twomode and southern_women, where NetworKit's 200 seeds stop at 0.33449 and the other two reach 0.33601. Two more fixtures, uniform_weights and weighted_und, pass the pair test of the reference samples and are not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen): NetworKit against python-igraph (3.5e-8 and 4.5e-6) and against leidenalg (1.1e-6 and 2.3e-5) on uniform_weights, whose means there are 0.37303 against 0.37138 and 0.37158, and NetworKit against leidenalg on weighted_und (8.1e-4 and 3.7e-3; 0.34859 and 0.34696). The screen also separates python-igraph from leidenalg on davis_twomode and southern_women (5.4e-3 and 1.8e-3) and NetworKit from python-igraph on twomode_random and from leidenalg on real_small_activsg200 and twomode_weighted. python3 -m runner randomized --references lists every pair; a pair that agrees on a listed fixture is reported as such, and a listed fixture where no pair differs fails as a stale declaration. Not unique, as for leiden_seeds (the refinement's choice of merge, which the three libraries make differently; every answer of each meets the guarantees). The smallest p of each pair that differs: python-igraph 1.0.0 against leidenalg 0.12.0 on real_small_activsg200 (2.4e-24 on the modularity, 5.9e-9 on the groups; means 0.86620 and 0.86594), real_weights_und (8.7e-12; 0.42416 and 0.42409) and weighted_und (3e-8; 0.42516 and 0.42440); NetworKit 11.3 against python-igraph on real_small_activsg200 (1.6e-19; its mean 0.86626) and against leidenalg on all three (2.2e-48, 1.1e-9 and 2.2e-7; its means 0.86626, 0.42488 and 0.42463). The best of 200 seeds is the same for the three on all three fixtures (0.86630, 0.43069, 0.42606). uniform_weights passes the pair test of the reference samples and is not admitted by the screen (harness/randomized.md): NetworKit against python-igraph (3.2e-8 and 1.2e-6 in the two fresh blocks) and against leidenalg (1.1e-6 and 2.1e-5), as for leiden_seeds. NetworKit 11.3 was run. Of 31 comparisons with the reference value 14 agree and 17 differ, on davis_twomode, florentine, les_miserables, real_small_activsg200, real_weights_und, southern_women and 4 more.",
+  "reason": "As for python-igraph's side: the method ends at several values there. The library's most frequent outcome is python-igraph's (weighted_und: 0.42504, leidenalg in 49 of 200 seeds, NetworKit in 66). Not unique: past what a stable iteration guarantees, which every library's answers meet on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends on how the refinement picks the part a node merges into, and the three libraries pick differently: python-igraph draws among the merges that do not lower the quality at random (its beta, 0.01, the \"parameter affecting the randomness in the Leiden algorithm. This affects only the refinement step of the algorithm\"), leidenalg merges a node into one of its neighbouring communities that improves the quality (Optimiser.merge_nodes_constrained, refine_consider_comms ALL_NEIGH_COMMS) and documents no such draw, and NetworKit's ParallelLeiden moves a node to the neighbouring part of largest gain (its source, MIT). A fixture is listed, on every side, when any two of python-igraph 1.0.0, leidenalg 0.12.0 and NetworKit 11.3 reach the outcomes with frequencies that differ beyond chance (the lane's tests on the modularity and the groups of 200 seeds each, Holm over the pair's four tests; the smallest p of the pair): python-igraph against leidenalg on real_small_activsg200 (9.7e-5; means 0.79512 and 0.79459), real_weights_und (1.2e-5; 0.38960 and 0.38767) and twomode_weighted (3.3e-5; 0.21794 and 0.21711); NetworKit against both on davis_twomode and southern_women (3e-19 and 1.2e-21; its mean 0.32779 against 0.33218 and 0.33113) and florentine (8.4e-9 and 3.2e-10; 0.39799 against 0.39768 and 0.39765), against python-igraph on real_weights_und (2.1e-4; 0.38870) and against leidenalg on twomode_random (5.1e-8; 0.31315 against 0.30892). The best of 200 seeds is the same for the three on every listed fixture but davis_twomode and southern_women, where NetworKit's 200 seeds stop at 0.33449 and the other two reach 0.33601. Two more fixtures, uniform_weights and weighted_und, pass the pair test of the reference samples and are not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen): NetworKit against python-igraph (3.5e-8 and 4.5e-6) and against leidenalg (1.1e-6 and 2.3e-5) on uniform_weights, whose means there are 0.37303 against 0.37138 and 0.37158, and NetworKit against leidenalg on weighted_und (8.1e-4 and 3.7e-3; 0.34859 and 0.34696). The screen also separates python-igraph from leidenalg on davis_twomode and southern_women (5.4e-3 and 1.8e-3) and NetworKit from python-igraph on twomode_random and from leidenalg on real_small_activsg200 and twomode_weighted. python3 -m runner randomized --references lists every pair; a pair that agrees on a listed fixture is reported as such, and a listed fixture where no pair differs fails as a stale declaration. Not unique, as for leiden_seeds (the refinement's choice of merge, which the three libraries make differently; every answer of each meets the guarantees). The smallest p of each pair that differs: python-igraph 1.0.0 against leidenalg 0.12.0 on real_small_activsg200 (2.4e-24 on the modularity, 5.9e-9 on the groups; means 0.86620 and 0.86594), real_weights_und (8.7e-12; 0.42416 and 0.42409) and weighted_und (3e-8; 0.42516 and 0.42440); NetworKit 11.3 against python-igraph on real_small_activsg200 (1.6e-19; its mean 0.86626) and against leidenalg on all three (2.2e-48, 1.1e-9 and 2.2e-7; its means 0.86626, 0.42488 and 0.42463). The best of 200 seeds is the same for the three on all three fixtures (0.86630, 0.43069, 0.42606). uniform_weights passes the pair test of the reference samples and is not admitted by the screen (harness/randomized.md): NetworKit against python-igraph (3.2e-8 and 1.2e-6 in the two fresh blocks) and against leidenalg (1.1e-6 and 2.1e-5), as for leiden_seeds. NetworKit 11.3 was run. Of 27 comparisons with the reference value 14 agree and 13 differ, on florentine, les_miserables, real_small_activsg200, real_weights_und, twomode_random, uniform_weights and 1 more.",
   "short": "Different convention (not named): As for python-igraph's side: the method ends at several values there."
  },
  {
   "measure": "leiden",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. leiden_communities can return two communities whose merge raises the quality (F251). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 71 comparisons with the reference value 16 agree and 55 differ.",
+  "reason": "NetworkX gives a wrong result on some inputs. leiden_communities can return two communities whose merge raises the quality (F251). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 40 comparisons with the reference value 16 agree and 24 differ.",
   "short": "Wrong on some inputs: leiden_communities can return two communities whose merge raises the quality (F251).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -32524,7 +32379,7 @@
   ],
   "comparisons": {
    "agreeing": 16,
-   "differing": 55
+   "differing": 24
   },
   "beside": {
    "state": "checked-convention",
@@ -32545,16 +32400,12 @@
       "tags": [],
       "named": [
        "davis_twomode",
-       "florentine",
        "gnp_und_sparse",
        "karate",
        "kite",
-       "les_miserables",
        "path10",
-       "real_small_activsg200",
        "real_weights_und",
        "southern_women",
-       "twomode_random",
        "twomode_weighted",
        "uniform_weights",
        "weighted_und"
@@ -32582,7 +32433,6 @@
        "real_small_activsg200",
        "real_weights_und",
        "southern_women",
-       "twomode_random",
        "uniform_weights",
        "weighted_und"
       ]
@@ -32599,48 +32449,8 @@
      "differs_inputs": {
       "tags": [],
       "named": [
-       "davis_twomode",
        "florentine",
-       "gnp_und_dense",
-       "gnp_und_sparse",
-       "karate",
-       "les_miserables",
-       "path10",
-       "real_small_activsg200",
-       "real_weights_und",
-       "southern_women",
-       "twomode_random",
-       "twomode_weighted",
-       "uniform_weights",
-       "weighted_und"
-      ]
-     }
-    },
-    {
-     "variant": "leiden_seeds_cpm",
-     "outcome": "differs",
-     "reason": "NetworkX runs one iteration of the method (moving, refinement and aggregation until a level gains nothing) and offers no way to start another from its result; the reference tools iterate until an iteration changes nothing, and only then is no single node left that gains by moving. Its moving phase never offers a node a community of its own, its refinement visits the nodes in the order of a Python set and asks for a gain above 0 where the method asks for 0 or more. Finding F251; harness/randomized.md, \"NetworkX's Leiden\", changes these steps one at a time.",
-     "tolerance": {
-      "abs": 0.0,
-      "rel": 0.0
-     },
-     "differs_inputs": {
-      "tags": [],
-      "named": [
-       "davis_twomode",
-       "florentine",
-       "gnp_und_sparse",
-       "karate",
-       "kite",
-       "les_miserables",
-       "path10",
-       "real_small_activsg200",
-       "real_weights_und",
-       "southern_women",
-       "twomode_random",
-       "twomode_weighted",
-       "uniform_weights",
-       "weighted_und"
+       "twomode_random"
       ]
      }
     }
@@ -32674,9 +32484,9 @@
    "tool_version": "3.7",
    "comparisons": {
     "agreeing": 16,
-    "differing": 55
+    "differing": 24
    },
-   "reason": "NetworkX runs one iteration of the method (moving, refinement and aggregation until a level gains nothing) and offers no way to start another from its result; the reference tools iterate until an iteration changes nothing, and only then is no single node left that gains by moving. Its moving phase never offers a node a community of its own, its refinement visits the nodes in the order of a Python set and asks for a gain above 0 where the method asks for 0 or more. Finding F251; harness/randomized.md, \"NetworkX's Leiden\", changes these steps one at a time. NetworkX 3.7 was run. Of 71 comparisons with the reference value 16 agree and 55 differ, on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more.",
+   "reason": "NetworkX runs one iteration of the method (moving, refinement and aggregation until a level gains nothing) and offers no way to start another from its result; the reference tools iterate until an iteration changes nothing, and only then is no single node left that gains by moving. Its moving phase never offers a node a community of its own, its refinement visits the nodes in the order of a Python set and asks for a gain above 0 where the method asks for 0 or more. Finding F251; harness/randomized.md, \"NetworkX's Leiden\", changes these steps one at a time. NetworkX 3.7 was run. Of 40 comparisons with the reference value 16 agree and 24 differ, on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more.",
    "short": "Different convention (not named): NetworkX runs one iteration of the method (moving, refinement and aggregation until a level gains nothing) and offers no way to start another from its result."
   }
  },
@@ -32684,7 +32494,7 @@
   "measure": "leiden",
   "tool": "pyigraph",
   "state": "checked-convention",
-  "reason": "The result of the Leiden algorithm depends on the random order in which nodes are visited, so one network has several outcomes, reached with different frequencies. The reference value comes from one seed and is not always igraph's most frequent outcome. igraph and leidenalg also document different rules for the refinement. igraph (Python) 1.0.0 was run. Of 61 comparisons with the reference value 31 agree and 30 differ, on davis_twomode, florentine, gnp_und_sparse, karate, les_miserables, real_small_activsg200 and 6 more.",
+  "reason": "The result of the Leiden algorithm depends on the random order in which nodes are visited, so one network has several outcomes, reached with different frequencies. The reference value comes from one seed and is not always igraph's most frequent outcome. igraph and leidenalg also document different rules for the refinement. igraph (Python) 1.0.0 was run. Of 54 comparisons with the reference value 30 agree and 24 differ, on davis_twomode, florentine, gnp_und_sparse, karate, les_miserables, real_small_activsg200 and 6 more.",
   "short": "Different convention (random choices): The result of the Leiden algorithm depends on the random order in which nodes are visited, so one network has several outcomes, reached with different frequencies.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
@@ -32758,10 +32568,8 @@
       "davis_twomode",
       "florentine",
       "real_small_activsg200",
-      "real_weights_und",
       "southern_women",
       "twomode_random",
-      "twomode_weighted",
       "uniform_weights",
       "weighted_und"
      ]
@@ -32778,10 +32586,7 @@
     "differs_inputs": {
      "tags": [],
      "named": [
-      "gnp_und_sparse",
-      "les_miserables",
-      "real_small_activsg200",
-      "twomode_random"
+      "gnp_und_sparse"
      ]
     }
    },
@@ -32796,7 +32601,6 @@
     "differs_inputs": {
      "tags": [],
      "named": [
-      "real_small_activsg200",
       "real_weights_und",
       "uniform_weights",
       "weighted_und"
@@ -32828,8 +32632,8 @@
    }
   },
   "comparisons": {
-   "agreeing": 31,
-   "differing": 30
+   "agreeing": 30,
+   "differing": 24
   },
   "why": "The result of the Leiden algorithm depends on the random order in which nodes are visited, so one network has several outcomes, reached with different frequencies. The reference value comes from one seed and is not always igraph's most frequent outcome. igraph and leidenalg also document different rules for the refinement.",
   "convention": [
@@ -33086,7 +32890,7 @@
   "measure": "louvain_modularity",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. NetworkX 3.7 was run. Of 92 comparisons with the reference value 56 agree and 36 differ, on cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 12 more.",
+  "reason": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. NetworkX 3.7 was run. Of 87 comparisons with the reference value 55 agree and 32 differ, on cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 12 more.",
   "short": "Different convention (undefined values): Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -33126,8 +32930,8 @@
    }
   },
   "comparisons": {
-   "agreeing": 56,
-   "differing": 36
+   "agreeing": 55,
+   "differing": 32
   },
   "variants": [
    {
@@ -33189,38 +32993,6 @@
       "weighted_und"
      ]
     }
-   },
-   {
-    "variant": "louvain_seeds",
-    "outcome": "differs",
-    "reason": "Not unique: the law of the Louvain method's outcome depends on how ties between equal gains are broken and in which order nodes are visited, which neither tool documents. Here python-igraph 1.0.0 and NetworkX 3.7 reach the same outcomes with frequencies that differ beyond chance (florentine: Kolmogorov-Smirnov D 0.455, p 7e-19, on the modularity of 200 seeds each; twomode_random: D 0.320, p 1.5e-9), though their means agree within 0.013. On twomode_weighted the reference samples (seeds 0..199) pass the pair test (chi-square on the modularity p 3.2e-4 against 0.001 / 4), and the two fresh blocks of the screen do not (seeds 200..399 p 0.0025, seeds 400..599 p 4.7e-9; means 0.2115 and 0.2121 throughout): of 25 more blocks of NetworkX against python-igraph's reference sample, every one had p at most 6.0e-4 and 12 fell under the lane's first Holm threshold (harness/randomized.md, The screen); python3 -m runner randomized --references lists every pair.",
-    "tolerance": {
-     "abs": 0.0,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "florentine",
-      "twomode_random",
-      "twomode_weighted"
-     ]
-    }
-   },
-   {
-    "variant": "louvain_seeds_resolution",
-    "outcome": "differs",
-    "reason": "Not unique, as for louvain_seeds: the law of the Louvain method's outcome depends on how ties between equal gains are broken and in which order nodes are visited, which neither tool documents. At resolution 0.5 python-igraph 1.0.0 and NetworkX 3.7 reach florentine's outcomes with frequencies that differ beyond chance (chi-square p 1e-21 on the modularity of 200 seeds each; means 0.5771 and 0.5714), and agree on every other lane fixture (harness/tools/seed_laws.py; NetworKit 11.3's PLM has python-igraph's law there, p 0.36).",
-    "tolerance": {
-     "abs": 0.0,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "florentine"
-     ]
-    }
    }
   ],
   "why": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN."
@@ -33228,67 +33000,16 @@
  {
   "measure": "louvain_modularity",
   "tool": "pyigraph",
-  "state": "checked-convention",
-  "reason": "The outcome of the Louvain method depends on the order in which nodes are visited and on how equal gains are ordered, which neither igraph nor NetworkX documents: both reach the same outcomes, with frequencies that differ beyond chance. igraph (Python) 1.0.0 was run. Of 44 comparisons with the reference value 40 agree and 4 differ, on florentine, twomode_random and twomode_weighted.",
-  "short": "Different convention (random choices): The outcome of the Louvain method depends on the order in which nodes are visited and on how equal gains are ordered, which neither igraph nor NetworkX documents: both reach the same outcomes, with frequencies that differ beyond chance.",
+  "state": "not-judged",
+  "why": "It is documented to differ on florentine, twomode_random and twomode_weighted, and no other source can confirm its value there. On florentine, kite, twomode_random and twomode_weighted it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there.",
+  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "variants": [
-   {
-    "variant": "louvain_seeds",
-    "outcome": "differs",
-    "reason": "Not unique: the law of the Louvain method's outcome depends on how ties between equal gains are broken and in which order nodes are visited, which neither tool documents. Here python-igraph 1.0.0 and NetworkX 3.7 reach the same outcomes with frequencies that differ beyond chance (florentine: Kolmogorov-Smirnov D 0.455, p 7e-19, on the modularity of 200 seeds each; twomode_random: D 0.320, p 1.5e-9), though their means agree within 0.013. On twomode_weighted the reference samples (seeds 0..199) pass the pair test (chi-square on the modularity p 3.2e-4 against 0.001 / 4), and the two fresh blocks of the screen do not (seeds 200..399 p 0.0025, seeds 400..599 p 4.7e-9; means 0.2115 and 0.2121 throughout): of 25 more blocks of NetworkX against python-igraph's reference sample, every one had p at most 6.0e-4 and 12 fell under the lane's first Holm threshold (harness/randomized.md, The screen); python3 -m runner randomized --references lists every pair.",
-    "tolerance": {
-     "abs": 0.0,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "florentine",
-      "twomode_random",
-      "twomode_weighted"
-     ]
-    }
-   },
-   {
-    "variant": "louvain_seeds_resolution",
-    "outcome": "differs",
-    "reason": "Not unique, as for louvain_seeds: the law of the Louvain method's outcome depends on how ties between equal gains are broken and in which order nodes are visited, which neither tool documents. At resolution 0.5 python-igraph 1.0.0 and NetworkX 3.7 reach florentine's outcomes with frequencies that differ beyond chance (chi-square p 1e-21 on the modularity of 200 seeds each; means 0.5771 and 0.5714), and agree on every other lane fixture (harness/tools/seed_laws.py; NetworKit 11.3's PLM has python-igraph's law there, p 0.36).",
-    "tolerance": {
-     "abs": 0.0,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "florentine"
-     ]
-    }
-   }
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "florentine",
-     "twomode_random",
-     "twomode_weighted"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
   "comparisons": {
-   "agreeing": 40,
-   "differing": 4
+   "agreeing": 39,
+   "differing": 0
   },
-  "why": "The outcome of the Louvain method depends on the order in which nodes are visited and on how equal gains are ordered, which neither igraph nor NetworkX documents: both reach the same outcomes, with frequencies that differ beyond chance.",
-  "convention": [
-   "random choices"
-  ]
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on florentine, twomode_random and twomode_weighted, and no other source can confirm its value there. On florentine, kite, twomode_random and twomode_weighted it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there. Of 39 comparisons with the reference value 39 agree and 0 differ."
  },
  {
   "measure": "louvain_modularity",
@@ -33314,7 +33035,7 @@
   "measure": "louvain_quality",
   "tool": "gephi",
   "state": "checked-defect",
-  "reason": "Gephi toolkit gives a wrong result on some inputs. Louvain with setRandom(false) is not reproducible (F015, fixed in 0.11.4); Louvain sometimes does not return (F016, fixed in 0.11.4). Each finding has a program that shows it, with what it prints and the versions it was run on. Gephi toolkit 0.11.3 was run for the comparisons. Of 32 comparisons with the reference value 29 agree and 3 differ.",
+  "reason": "Gephi toolkit gives a wrong result on some inputs. Louvain with setRandom(false) is not reproducible (F015, fixed in 0.11.4); Louvain sometimes does not return (F016, fixed in 0.11.4). Each finding has a program that shows it, with what it prints and the versions it was run on. Gephi toolkit 0.11.3 was run for the comparisons. Of 30 comparisons with the reference value 29 agree and 1 differs.",
   "short": "Wrong on some inputs: Louvain with setRandom(false) is not reproducible (F015, fixed in 0.11.4); Louvain sometimes does not return (F016, fixed in 0.11.4).",
   "reason_incomplete": false,
   "tool_version": "0.11.3",
@@ -33327,11 +33048,11 @@
   ],
   "comparisons": {
    "agreeing": 29,
-   "differing": 3
+   "differing": 1
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Gephi's modularity treats self-loops differently from the standard definition for networks with loops and parallel edges, in which a loop adds 2 to the degree: with the loops its mean over 20 runs is 0.249, without them 0.321. Its resolution is the reciprocal of gamma, it reports the modularity at gamma = 1, and its runs cannot be repeated. Gephi toolkit 0.11.3 was run. Of 32 comparisons with the reference value 29 agree and 3 differ, on cut_node_multi and multi_loops_und.",
+   "reason": "Gephi's modularity treats self-loops differently from the standard definition for networks with loops and parallel edges, in which a loop adds 2 to the degree: with the loops its mean over 20 runs is 0.249, without them 0.321. Its resolution is the reciprocal of gamma, it reports the modularity at gamma = 1, and its runs cannot be repeated. Gephi toolkit 0.11.3 was run. Of 30 comparisons with the reference value 29 agree and 1 differs, on cut_node_multi.",
    "short": "Different convention (self-loops): Gephi's modularity treats self-loops differently from the standard definition for networks with loops and parallel edges, in which a loop adds 2 to the degree: with the loops its mean over 20 runs is 0.249, without them 0.321.",
    "reason_incomplete": false,
    "tool_version": "0.11.3",
@@ -33342,8 +33063,7 @@
     "differs": {
      "tags": [],
      "named": [
-      "cut_node_multi",
-      "multi_loops_und"
+      "cut_node_multi"
      ]
     },
     "no_value": {
@@ -33353,7 +33073,7 @@
    },
    "comparisons": {
     "agreeing": 29,
-    "differing": 3
+    "differing": 1
    },
    "findings": [
     "F015",
@@ -33361,23 +33081,6 @@
     "F022"
    ],
    "variants": [
-    {
-     "variant": "louvain_quality",
-     "relation": "Self-loops: a loop enters the neighbourhood; removing loops gives the simple-graph value. Meaning: reciprocal of gamma; modularity reported at gamma = 1; runs not reproducible, sometimes non-terminating.",
-     "outcome": "differs",
-     "reason": "With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops, 0.321 with the loops removed and parallel edges kept); NetworkX, igraph and the definition count a loop as degree 2, the standard modularity of a multigraph.",
-     "tolerance": {
-      "abs": 0.02,
-      "rel": 0.0
-     },
-     "differs_inputs": {
-      "tags": [],
-      "named": [
-       "cut_node_multi",
-       "multi_loops_und"
-      ]
-     }
-    },
     {
      "variant": "louvain_quality_weighted",
      "outcome": "differs",
@@ -35263,14 +34966,15 @@
   "measure": "network_autocorrelation",
   "tool": "sna",
   "state": "checked-defect",
-  "reason": "sna gives a wrong result on some inputs. lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 253 comparisons with the reference value 193 agree and 60 differ.",
-  "short": "Wrong on some inputs: lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482).",
+  "reason": "sna gives a wrong result on some inputs. lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482); lnam returns rho = 0, where the log-likelihood is lowest, when the slope there is 0 (F485). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 253 comparisons with the reference value 193 agree and 60 differ.",
+  "short": "Wrong on some inputs: lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482); lnam returns rho = 0, where the log-likelihood is lowest, when the slope there is 0 (F485).",
   "reason_incomplete": false,
   "tool_version": "2.8",
-  "observed": "F482: rho2 = 1.2626 with log-likelihood -6.6517 on two triangles and a node without a tie. Started at rho = 0.8 the same call gives 0.7940 with -6.5737, which is higher. No warning comes with the first answer, the result holds no convergence code, and summary() gives its rho2 a p-value of 5.8e-05.",
-  "expected": "F482: 0.7940: the help page calls rho2 \"the MLE for rho2\", and by the published log-likelihood of the model, which is lnam's own number at both answers, 0.794 is the highest of all rho between -100 and 100 and not only of those between -1 and 1.",
+  "observed": "F482: rho2 = 1.2626 with log-likelihood -6.6517 on two triangles and a node without a tie. Started at rho = 0.8 the same call gives 0.7940 with -6.5737, which is higher. No warning comes with the first answer, the result holds no convergence code, and summary() gives its rho2 a p-value of 5.8e-05. F485: rho2 = 0 with log-likelihood -10.6585 on a path of five nodes, by the plain call. The formula is higher on both sides of 0, and the same call started at rho = -0.3 gives -0.6474 with -10.1256. The warning \"NaNs produced\" comes with the answer, and summary() prints NaN for the standard errors of the coefficients and of rho2.",
+  "expected": "F482: 0.7940: the help page calls rho2 \"the MLE for rho2\", and by the published log-likelihood of the model, which is lnam's own number at both answers, 0.794 is the highest of all rho between -100 and 100 and not only of those between -1 and 1. F485: -0.647: the help page says that the parameters are estimated by maximum likelihood, and by the published log-likelihood of the model, which is lnam's own number at both answers, that is the highest of all rho between -100 and 100. Neither the page nor the warning says that a start has to be given.",
   "findings": [
-   "F482"
+   "F482",
+   "F485"
   ],
   "comparisons": {
    "agreeing": 193,
@@ -36036,7 +35740,7 @@
   "measure": "nxo_prominent",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115); prominent_group raises KeyError on directed graphs that are not strongly connected (F290); prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 58 comparisons with the reference value 54 agree and 4 differ.",
+  "reason": "NetworkX gives a wrong result on some inputs. prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115); prominent_group raises KeyError on directed graphs that are not strongly connected (F290); prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 56 comparisons with the reference value 54 agree and 2 differ.",
   "short": "Wrong on some inputs: prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115); prominent_group raises KeyError on directed graphs that are not strongly connected (F290); prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -36051,11 +35755,11 @@
   ],
   "comparisons": {
    "agreeing": 54,
-   "differing": 4
+   "differing": 2
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "On directed networks NetworkX's search can overstate the best group (F115), and with fractional weights it adds or drops shortest paths because it compares their lengths exactly (F001). With the weights scaled to whole numbers it gives the reference value on the two networks where it differs. NetworkX 3.7 was run. Of 58 comparisons with the reference value 54 agree and 4 differ, on cut_node_multi, real_weights_dir, real_weights_und and twomode_split.",
+   "reason": "On directed networks NetworkX's search can overstate the best group (F115), and with fractional weights it adds or drops shortest paths because it compares their lengths exactly (F001). With the weights scaled to whole numbers it gives the reference value on the two networks where it differs. NetworkX 3.7 was run. Of 56 comparisons with the reference value 54 agree and 2 differ, on cut_node_multi and twomode_split.",
    "short": "Differs: On directed networks NetworkX's search can overstate the best group (F115), and with fractional weights it adds or drops shortest paths because it compares their lengths exactly (F001).",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -36072,8 +35776,6 @@
       "tags": [],
       "named": [
        "cut_node_multi",
-       "real_weights_dir",
-       "real_weights_und",
        "twomode_split"
       ]
      }
@@ -36084,8 +35786,6 @@
      "tags": [],
      "named": [
       "cut_node_multi",
-      "real_weights_dir",
-      "real_weights_und",
       "twomode_split"
      ]
     },
@@ -36096,7 +35796,7 @@
    },
    "comparisons": {
     "agreeing": 54,
-    "differing": 4
+    "differing": 2
    },
    "why": "On directed networks NetworkX's search can overstate the best group (F115), and with fractional weights it adds or drops shortest paths because it compares their lengths exactly (F001). With the weights scaled to whole numbers it gives the reference value on the two networks where it differs.",
    "convention": [
@@ -38845,14 +38545,15 @@
   "measure": "power_law_fit",
   "tool": "pyigraph",
   "state": "checked-defect",
-  "reason": "igraph (Python) gives a wrong result on some inputs. power_law_fit's cut-off search does not return the cut-off of smallest distance (F108). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 67 comparisons with the reference value 62 agree and 5 differ.",
-  "short": "Wrong on some inputs: power_law_fit's cut-off search does not return the cut-off of smallest distance (F108).",
+  "reason": "igraph (Python) gives a wrong result on some inputs. power_law_fit's cut-off search does not return the cut-off of smallest distance (F108); power_law_fit stops short of the largest likelihood where the data are large numbers in a narrow range (F486). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 67 comparisons with the reference value 62 agree and 5 differ.",
+  "short": "Wrong on some inputs: power_law_fit's cut-off search does not return the cut-off of smallest distance (F108); power_law_fit stops short of the largest likelihood where the data are large numbers in a narrow range (F486).",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "observed": "F108: xmin 3 (D 0.2091), although its own fit at the cut-off 5 has D 0.1400 (1: 0.4868, 4: 0.3553).",
-  "expected": "F108: The cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5.",
+  "observed": "F108: xmin 3 (D 0.2091), although its own fit at the cut-off 5 has D 0.1400 (1: 0.4868, 4: 0.3553). F486: Twenty each of 10,000, 10,001 and 10,002: exponent 2146.77, with a log-likelihood of -111.55. From 500 on: 344.04.",
+  "expected": "F108: The cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5. F486: 6932.87, with a log-likelihood of -83.18, and 347.97 from 500 on: the docstring calls the discrete method exact maximum likelihood estimation.",
   "findings": [
-   "F108"
+   "F108",
+   "F486"
   ],
   "comparisons": {
    "agreeing": 62,
@@ -39829,284 +39530,16 @@
  {
   "measure": "rem_fit",
   "tool": "remstats",
-  "state": "checked-convention",
-  "reason": "Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). On a few dense networks the coefficients also differ without simultaneous events, by up to a few percent, because remstimate's optimizer stops early. remstats 4.1.0, remstimate 3.1.0, remify 4.1.0 was run. Of 185 comparisons with the reference value 151 agree and 34 differ, on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 21 more.",
-  "short": "Different convention (simultaneous events and the optimizer): Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093).",
+  "state": "not-judged",
+  "why": "It is documented to differ on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 21 more, and no other source can confirm its value there. On complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 21 more it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there.",
+  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "remstats 4.1.0, remstimate 3.1.0, remify 4.1.0",
-  "convention": [
-   "simultaneous events",
-   "the optimizer"
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "complete5_dir",
-     "complete6",
-     "cut_node_multi",
-     "gnp_dir_dense",
-     "gnp_dir_sparse",
-     "gnp_und_dense",
-     "gnp_und_sparse",
-     "karate",
-     "kite",
-     "les_miserables",
-     "multi_loops_dir",
-     "multi_loops_und",
-     "real_small_activsg200",
-     "real_small_bea_use71",
-     "real_small_borders_africa",
-     "real_small_borders_europe",
-     "real_small_go_slim",
-     "real_small_osm_village",
-     "real_small_state_migration",
-     "real_weights_dir",
-     "real_weights_und",
-     "repeated_arc_dir",
-     "two_cliques",
-     "two_triangles_isolate",
-     "uniform_weights",
-     "weighted_dir",
-     "weighted_und"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": [
-     "cycle7_dir",
-     "davis_twomode",
-     "florentine",
-     "gnp_dir_sparse",
-     "gnp_und_dense",
-     "gnp_und_sparse",
-     "karate",
-     "les_miserables",
-     "pair",
-     "path10",
-     "real_weights_dir",
-     "real_weights_und",
-     "southern_women",
-     "star8",
-     "twomode_random",
-     "twomode_weighted",
-     "uniform_weights",
-     "weighted_dir",
-     "weighted_und"
-    ]
-   }
-  },
   "comparisons": {
    "agreeing": 151,
-   "differing": 34
+   "differing": 0
   },
-  "variants": [
-   {
-    "variant": "rem_fit_activity",
-    "no_value_inputs": {
-     "tags": [],
-     "named": [
-      "cycle7_dir",
-      "davis_twomode",
-      "pair",
-      "path10",
-      "southern_women",
-      "star8",
-      "twomode_random",
-      "twomode_weighted"
-     ]
-    },
-    "no_value_reason": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value and the definition oracle report it as -999) and remstimate returns its last iterate.",
-    "outcome": "differs",
-    "reason": "remstimate stops short of the maximum: by the bound at its own coefficients (the note), which the definition's estimate confirms, up to the distance named, outside the tolerance (complete5_dir: 1.8e-3 on a coefficient of 0.61; gnp_dir_dense: 6.6e-4 on a coefficient of 0.012; cut_node_multi: 1.7e-4 on one of 0.28; repeated_arc_dir: 1.2e-4 on one of 0.13). The difference is in remstimate's optimizer.",
-    "tolerance": {
-     "abs": 0.0001,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete5_dir",
-      "cut_node_multi",
-      "gnp_dir_dense",
-      "repeated_arc_dir"
-     ]
-    }
-   },
-   {
-    "variant": "rem_fit_basic",
-    "no_value_inputs": {
-     "tags": [],
-     "named": [
-      "cycle7_dir",
-      "davis_twomode",
-      "florentine",
-      "pair",
-      "path10",
-      "southern_women",
-      "star8",
-      "twomode_random",
-      "twomode_weighted"
-     ]
-    },
-    "no_value_reason": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value and the definition oracle report it as -999) and remstimate returns its last iterate.",
-    "outcome": "differs",
-    "reason": "remstimate stops short of the maximum: by the bound at its own coefficients (the note), which the definition's estimate confirms, up to the distance named, outside the tolerance (complete5_dir: 6.6e-4 on a coefficient of 0.22; gnp_dir_dense: 2.7e-4). The difference is in remstimate's optimizer.",
-    "tolerance": {
-     "abs": 0.0001,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete5_dir",
-      "gnp_dir_dense"
-     ]
-    }
-   },
-   {
-    "variant": "rem_fit_closure",
-    "no_value_inputs": {
-     "tags": [],
-     "named": [
-      "cycle7_dir",
-      "davis_twomode",
-      "florentine",
-      "pair",
-      "path10",
-      "southern_women",
-      "star8",
-      "twomode_random",
-      "twomode_weighted"
-     ]
-    },
-    "no_value_reason": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value and the definition oracle report it as -999) and remstimate returns its last iterate.",
-    "outcome": "differs",
-    "reason": "remstimate stops short of the maximum: by the bound at its own coefficients (the note), which the definition's estimate confirms, up to the distance named, outside the tolerance (2.0e-2 on a coefficient of 0.35). The difference is in remstimate's optimizer.",
-    "tolerance": {
-     "abs": 0.0001,
-     "rel": 0.0002
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete5_dir"
-     ]
-    }
-   },
-   {
-    "variant": "rem_fit_ties",
-    "outcome": "differs",
-    "reason": "Tied events enter the likelihood differently. The definition gives each event of a time point its own term, its linear predictor minus the log of the sum over the shared risk set (Breslow's handling of ties); remstimate gives the time point one term, the sum of its events' predictors minus a single log-sum. remstimate's coefficients are a stationary point of that one-normalizer likelihood (largest gradient component 0.014 or less on the 15 fixtures where it converges, hosted run 48789087007) and not of the definition's (largest component 5.0 to 1108 on the same fixtures). Where remstimate is not at the maximum of its own likelihood, the note says why. Findings F093. Checked on the real networks listed with the definition's design: at remstimate's coefficients the largest gradient component of the one-normalizer likelihood is 0.0061 or less on activsg200, borders_africa, borders_europe, go_slim and osm_village (of the definition's Breslow likelihood 37.6 to 506), and at the definition's coefficients the Breslow gradient is below 2e-10; on bea_use71 and state_migration, where the one-normalizer likelihood has no maximum, its gradient has largest components 5.8e4 and 3.8e4 at remstimate's coefficients.",
-    "tolerance": {
-     "abs": 0.0001,
-     "rel": 0.0002
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete5_dir",
-      "complete6",
-      "cut_node_multi",
-      "gnp_dir_dense",
-      "gnp_dir_sparse",
-      "gnp_und_dense",
-      "gnp_und_sparse",
-      "karate",
-      "kite",
-      "les_miserables",
-      "multi_loops_dir",
-      "multi_loops_und",
-      "real_small_activsg200",
-      "real_small_bea_use71",
-      "real_small_borders_africa",
-      "real_small_borders_europe",
-      "real_small_go_slim",
-      "real_small_osm_village",
-      "real_small_state_migration",
-      "real_weights_dir",
-      "real_weights_und",
-      "repeated_arc_dir",
-      "two_cliques",
-      "two_triangles_isolate",
-      "uniform_weights",
-      "weighted_dir",
-      "weighted_und"
-     ]
-    }
-   },
-   {
-    "variant": "rem_fit_decay",
-    "tolerance": {
-     "rel": 0.001,
-     "abs": 0.0001
-    },
-    "outcome": "no-value",
-    "reason": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value and the definition oracle report it as -999) and remstimate returns its last iterate.",
-    "no_value_inputs": {
-     "tags": [],
-     "named": [
-      "cycle7_dir",
-      "davis_twomode",
-      "florentine",
-      "pair",
-      "path10",
-      "southern_women",
-      "star8",
-      "twomode_random",
-      "twomode_weighted"
-     ]
-    }
-   },
-   {
-    "variant": "rem_fit_recency",
-    "tolerance": {
-     "rel": 0.001,
-     "abs": 0.0001
-    },
-    "outcome": "no-value",
-    "reason": "remify rejects a stream this short (one edge).",
-    "no_value_inputs": {
-     "tags": [],
-     "named": [
-      "pair"
-     ]
-    }
-   },
-   {
-    "variant": "rem_fit_window",
-    "tolerance": {
-     "rel": 0.001,
-     "abs": 0.0001
-    },
-    "outcome": "no-value",
-    "reason": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value and the definition oracle report it as -999) and remstimate returns its last iterate.",
-    "no_value_inputs": {
-     "tags": [],
-     "named": [
-      "davis_twomode",
-      "gnp_dir_sparse",
-      "gnp_und_dense",
-      "gnp_und_sparse",
-      "karate",
-      "les_miserables",
-      "pair",
-      "real_weights_dir",
-      "real_weights_und",
-      "southern_women",
-      "twomode_random",
-      "twomode_weighted",
-      "uniform_weights",
-      "weighted_dir",
-      "weighted_und"
-     ]
-    }
-   }
-  ],
-  "why": "Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). On a few dense networks the coefficients also differ without simultaneous events, by up to a few percent, because remstimate's optimizer stops early.",
-  "findings": [
-   "F093"
-  ]
+  "reason": "remstats 4.1.0, remstimate 3.1.0, remify 4.1.0 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 21 more, and no other source can confirm its value there. On complete5_dir, complete6, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 21 more it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there. Of 151 comparisons with the reference value 151 agree and 0 differ."
  },
  {
   "measure": "rem_statistic",
@@ -43214,52 +42647,16 @@
  {
   "measure": "voronoi",
   "tool": "pyigraph",
-  "state": "checked-convention",
-  "reason": "igraph places a node at equal distance from two centres at random, the reference value by a fixed rule, so the groups are not unique. igraph also looks for the best radius with a local search, where the reference value tries every distance, and on directed networks its edge lengths come from the clustering coefficient of the arc and not of the undirected edge. igraph (Python) 1.0.0 was run. Of 33 comparisons with the reference value 31 agree and 2 differ, on complete5_dir and real_small_osm_village.",
-  "short": "Different convention (several valid answers, random choices and direction): igraph places a node at equal distance from two centres at random, the reference value by a fixed rule, so the groups are not unique. igraph also looks for the best radius with a local search, where the reference value tries every...",
+  "state": "not-judged",
+  "why": "It is documented to differ on complete5_dir and real_small_osm_village, and no other source can confirm its value there. On complete5_dir and real_small_osm_village it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there. It agrees on empty, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "variants": [
-   {
-    "variant": "voronoi_radius1",
-    "outcome": "differs",
-    "reason": "Directed networks: on complete5_dir igraph's edge clustering coefficient of each arc is 1 (length 1: its partition changes between radius 0.99 and 1.01), the definition's is that of the underlying undirected K5, 4/3 (length 3/4, one community); on osm_village (measured with python-igraph) igraph's arc lengths make every node its own generator at radius 1 (106 communities against 76).",
-    "tolerance": {
-     "abs": 0.0,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "complete5_dir",
-      "real_small_osm_village"
-     ]
-    }
-   }
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "complete5_dir",
-     "real_small_osm_village"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
   "comparisons": {
    "agreeing": 31,
-   "differing": 2
+   "differing": 0
   },
-  "why": "igraph places a node at equal distance from two centres at random, the reference value by a fixed rule, so the groups are not unique. igraph also looks for the best radius with a local search, where the reference value tries every distance, and on directed networks its edge lengths come from the clustering coefficient of the arc and not of the undirected edge.",
-  "convention": [
-   "several valid answers",
-   "random choices",
-   "direction"
-  ]
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir and real_small_osm_village, and no other source can confirm its value there. On complete5_dir and real_small_osm_village it differs from another tool, and nothing judges either: the difference is stated in words that no rule tests, or rounding decides the law of a seeded search there. It agrees on empty, but the reference value is the same number on every network, so agreeing with it says nothing. Of 31 comparisons with the reference value 31 agree and 0 differ."
  },
  {
   "measure": "walk_embeddings",
@@ -43353,7 +42750,7 @@
   "measure": "walktrap",
   "tool": "igraph",
   "state": "checked-defect",
-  "reason": "igraph (R) gives a wrong result on some inputs. Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010); Walktrap chooses its groups by a modularity that leaves self-loops out of the groups and the degrees (F471). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. Of 117 comparisons with the reference value 82 agree and 35 differ.",
+  "reason": "igraph (R) gives a wrong result on some inputs. Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010); Walktrap chooses its groups by a modularity that leaves self-loops out of the groups and the degrees (F471). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. Of 115 comparisons with the reference value 82 agree and 33 differ.",
   "short": "Wrong on some inputs: Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010); Walktrap chooses its groups by a modularity that leaves self-loops out of the groups and the degrees (F471).",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
@@ -43365,11 +42762,11 @@
   ],
   "comparisons": {
    "agreeing": 82,
-   "differing": 35
+   "differing": 33
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule of its own. How its random walk treats self-loops and parallel edges was not found either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined. igraph (R) 2.3.4 was run. Of 117 comparisons with the reference value 82 agree and 35 differ, on complete6, cut_node_multi, davis_twomode, gnp_und_sparse, karate, kite and 10 more.",
+   "reason": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule of its own. How its random walk treats self-loops and parallel edges was not found either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined. igraph (R) 2.3.4 was run. Of 115 comparisons with the reference value 82 agree and 33 differ, on complete6, cut_node_multi, davis_twomode, gnp_und_sparse, karate, kite and 9 more.",
    "short": "Differs: Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule of its own.",
    "reason_incomplete": false,
    "tool_version": "2.3.4",
@@ -43399,7 +42796,6 @@
       "two_cliques",
       "two_triangles_isolate",
       "twomode_random",
-      "twomode_weighted",
       "weighted_und"
      ]
     },
@@ -43416,7 +42812,7 @@
    },
    "comparisons": {
     "agreeing": 82,
-    "differing": 35
+    "differing": 33
    },
    "findings": [
     "F010"
@@ -43493,7 +42889,6 @@
        "gnp_und_sparse",
        "karate",
        "path10",
-       "real_small_senate_month",
        "southern_women",
        "star8",
        "two_triangles_isolate"
@@ -43611,8 +43006,7 @@
        "cut_node_multi",
        "davis_twomode",
        "multi_loops_und",
-       "southern_women",
-       "twomode_weighted"
+       "southern_women"
       ]
      }
     },

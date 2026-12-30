@@ -545,5 +545,18 @@ class ExitCode(unittest.TestCase):
         self.assertEqual(len({verify.EXIT_PASS, verify.EXIT_FAIL, verify.EXIT_INFRA, verify.EXIT_UNVERIFIED}), 4)
 
 
+class Survivors(unittest.TestCase):
+    """verify.survivors: what still passes when every answer was changed (a mutation run)."""
+
+    def test_a_finite_answer_that_passes_changed_is_a_hole(self):
+        row = {"id": "g/e/o", "canary": False, "klass": "pass", "outcome": "match", "class": "match", "ours_n": 3, "ours_inf": False}
+        why = lambda **kw: [x["why"] for x in verify.survivors([dict(row, **kw)])]
+        self.assertEqual(why(), ["unexplained"])
+        self.assertEqual(why(**{"class": "documented"}), ["unexplained"])
+        self.assertEqual((why(ours_n=0), why(ours_inf=True), why(**{"class": verify.BOUNDED})), (["empty"], ["infinite"], ["one_sided"]))
+        for kw in ({"klass": "FAIL"}, {"canary": True}, {"class": verify.ONE_SOURCE}, {"class": verify.SIZE_LIMITED}):
+            self.assertEqual(why(**kw), [], kw)
+
+
 if __name__ == "__main__":
     unittest.main()

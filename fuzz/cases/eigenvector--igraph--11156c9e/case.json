@@ -1,5 +1,6 @@
 {
- "class": "convention",
+ "class": "oracle_bug",
  "entry": "eigenvector",
+ "group": "O15",
  "tool": "igraph"
 }

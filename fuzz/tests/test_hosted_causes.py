@@ -2,9 +2,11 @@
 O46, O60, O63 to O65, C39, C52): each holds the answer it was written for and refuses it with a small fault put in, on the
 tool's side and on the other."""
 import math
+import json
 import random
 import sys
 import unittest
+import unittest.mock
 from fractions import Fraction
 from pathlib import Path
 
@@ -404,6 +406,71 @@ class SeedOfThe27th(Held):
         self.assertGreater(abs(tool - right), 4e-13 * right)
         self.both("reciprocals_in_one_sum", n, star, [tool], [right], [[right], [tool * (1 + 1e-12)]], [[tool], [right * (1 + 1e-11)]])
 
+    def test_one_sum_on_a_digraph_and_of_the_lengths(self):
+        """The star with an arc each way: the same terms. And the lengths themselves, of weights 1 / 0.7, over the pairs that a path joins."""
+        n, leg = 401, 1 / (1 / 0.7)
+        star = [(a, b, 0.7) for i in range(1, n) for a, b in ((0, i), (i, 0))]
+        one = math.fsum([0.0])
+        for ds in ([1 + 0.7] * (n - 1), *[[1 + 0.7] + [1 + 0.7 + 0.7] * (n - 2)] * (n - 1)):
+            for d in ds:
+                one += 1 / (d - 1)
+        right, tool = ((2 * n - 2) / 0.7 + (n - 1) * (n - 2) / 1.4) / (n * (n - 1)), one / (n * (n - 1))
+        self.both("reciprocals_in_one_sum", n, star, [tool], [right], [[right], [tool * (1 + 1e-12)]], [[tool], [right * (1 + 1e-11)]], directed=True)
+        self.assertFalse(holds("reciprocals_in_one_sum", n, star[2:], [tool], [right], True))
+        light, one = [(a, b, 1 / 0.7) for a, b, _w in star], 0.0
+        for ds in ([leg] * (n - 1), *[[leg] + [leg + leg] * (n - 2)] * (n - 1)):
+            for d in ds:
+                one += d
+        right, tool = ((2 * n - 2) * leg + (n - 1) * (n - 2) * 2 * leg) / (n * (n - 1)), one / (n * (n - 1))
+        self.assertGreater(abs(tool - right), 4e-13 * right)
+        for edges, directed in (light, True), (light[::2], False):
+            self.both("lengths_in_one_sum", n, edges, [tool], [right], [[right], [tool * (1 + 1e-12)], [tool / 2]], [[tool], [right * (1 + 1e-11)]], directed)
+        few = light[:20]                                # on 11 nodes nothing adds up
+        self.assertFalse(holds("lengths_in_one_sum", 11, few, [tool], [right], True))
+
+    def test_a_search_that_ends_at_a_lesser_maximum(self):
+        teeth = json.loads((ROOT / "fuzz/known/teeth.json").read_text())
+        edges = [(int(a), int(b), float(w)) for a, b, w in (e.split(",") for e in teeth["graphs"]["44ff2729f29a"]["edges"][1:])]
+        tool, right = 0.18157482450483425, 0.18171353755684194
+        self.both("stopped_at_a_lesser_maximum", 54, edges, [tool], [right], [[tool - 1e-6], [tool * 0.99], [right], [0.0], [0.17]],
+                  [[tool], [right + 1e-6], [0.19], [1.0]], directed=True)
+        self.assertFalse(holds("stopped_at_a_lesser_maximum", 54, edges[:-60], [tool], [right], True))
+
+    def test_the_eigenvalue_zero_of_a_digraph_without_a_cycle(self):
+        """0 -> 1 -> 2 with weights -1 and 1, and 1 -> 3 with -2: x = (0, 1, 0, 0) leaves B x = (0, 0, 1, -2), the eigenvector, and B B x = 0."""
+        arcs, gephi = [(0, 1, -1.0), (1, 2, 1.0), (1, 3, -2.0)], None
+        x, z = [1.0] * 4, [0.0] * 4
+        for _ in range(10 ** 6):
+            z = [z[0], z[1] + x[0], z[2] + x[1], z[3] + x[1]]
+            x = [y / max(z) for y in z]
+        gephi = x
+        self.assertFalse(holds("other_is_vector_of_0_weighted", 4, arcs, gephi, [y + 1e-5 * (i == 1) for i, y in enumerate(gephi)], True))
+        other = "other_is_vector_of_0_weighted"
+        for right in ([0.0, 0.0, -0.5, 1.0], [0.0, 0.0, 0.5, -1.0], gephi):
+            self.assertTrue(holds(other, 4, arcs, gephi, right, True), right)
+        for bad in ([0.0, 1.0, 0.0, 0.0], [0.0, 0.0, -0.25, 0.5], [0.0] * 4, [math.nan] * 4, [0.0, 0.01, -0.5, 1.0]):
+            self.assertFalse(holds(other, 4, arcs, gephi, bad, True), bad)
+        rule = "second_vector_without_a_cycle_weighted"
+        self.assertTrue(holds(rule, 4, arcs, [0.0, 1.0, 0.0, 0.0], gephi, True))
+        for bad in ([0.0, 0.0, -0.5, 1.0], [1.0, 0.0, 0.0, 0.0], [0.0] * 4, [0.0, 2.0, 0.0, 0.0], [0.01, 1.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.01]):
+            # an eigenvector; B B x is not 0; none; another size twice; not at right angles
+            self.assertFalse(holds(rule, 4, arcs, bad, gephi, True), bad)
+        self.assertFalse(holds(rule, 4, [(a, b, abs(w)) for a, b, w in arcs], [0.0, 1.0, 0.0, 0.0], gephi, True))
+        self.assertFalse(holds(rule, 4, [*arcs, (2, 1, 1.0)], [0.0, 1.0, 0.0, 0.0], gephi, True))       # with a cycle
+
+    def test_the_routes_that_doubles_part(self):
+        """Two ways from 0 to 2: 1/10 + 1/5 by node 1 and 1/4 + 1/20 by node 3, equal in fractions and not in doubles, so the tool has one route
+        where there are two."""
+        self.assertNotEqual(1 / 10 + 1 / 5, 1 / 4 + 1 / 20)
+        ties = [(0, 1, 10.0), (1, 2, 5.0), (0, 3, 4.0), (3, 2, 20.0)]
+        c = causes.Case(4, ties, False, [], [])
+        tool = causes._infinite_lengths(c, False, 0, False, 0, lambda w: 1 / w)
+        right = causes._infinite_lengths(c, False, 0, False, 0, lambda w: 1 / Fraction(w))
+        self.assertNotEqual([float(x) for x in right], tool)
+        self.assertTrue(holds("strength_routes_in_doubles", 4, ties, tool, right))
+        self.assertFalse(holds("strength_routes_in_doubles", 4, ties, right, tool))
+        self.assertFalse(holds("strength_routes_in_doubles", 4, ties, [x + (i == 0) for i, x in enumerate(tool)], right))
+
     def test_a_search_that_misses_the_limit(self):
         ties = [(1, 2), (0, 11), (5, 7), (6, 9), (9, 11), (5, 8), (6, 7), (4, 9), (6, 10), (1, 10)]
         edges = [(*e, 1.0) for e in ties]
@@ -546,6 +613,30 @@ class SeedOfThe28th(Held):
         self.assertEqual({q for q, _k in rows - left}, {round(q, 10) for q in got})
         planted = (round(got[0] + 1 / (400 * len(edges)), 10), 3)                    # no division has that quality
         self.assertIn(planted, leiden_runs.unseen(n, edges, ("cpm", 0.1), frozenset({*(rows - left), planted})))
+
+    def test_the_search_keeps_what_it_proved_and_no_more(self):
+        """A row found, or looked for in vain by a search that found half of its rows, is not looked for again; nothing else is kept."""
+        from fuzz import leiden_runs
+        n, edges, cpm = 33, tuple((h, 3 + i, 1) for i in range(30) for h in ((0, 1), (0, 2), (1, 2))[i % 3]), ("cpm", 0.1)
+        got = leiden_runs.stable_span(n, edges, cpm)
+        every = frozenset((round(got[1], 10), k) for k in range(1, n + 1))
+        planted = (round(got[0] + 1 / (400 * len(edges)), 10), 3)
+        with unittest.mock.patch.dict(leiden_runs.PROVED, clear=True):
+            leiden_runs.unseen.cache_clear()
+            true = every - leiden_runs.unseen(n, edges, cpm, every)
+            found, vain = leiden_runs.PROVED[n, edges, cpm]
+            self.assertTrue(true)
+            self.assertEqual((found, vain), (true, set()))                      # most of its rows were missing: none of them is kept
+            self.assertEqual(leiden_runs.unseen(n, edges, cpm, frozenset({*true, planted})), {planted})
+            self.assertEqual((found, vain), (true, {planted}))
+            with unittest.mock.patch.object(leiden_runs, "_settle", side_effect=AssertionError("searched again")):
+                self.assertEqual(leiden_runs.unseen(n, edges, cpm, true), frozenset())
+                self.assertEqual(leiden_runs.unseen(n, edges, cpm, frozenset({planted, *every})), {planted})
+                with self.assertRaises(AssertionError):                          # another network, objective or row is searched
+                    leiden_runs.unseen(n, edges, ("cpm", 0.2), true)
+                with self.assertRaises(AssertionError):
+                    leiden_runs.unseen(n, edges[1:], cpm, true)
+            leiden_runs.unseen.cache_clear()
 
     def test_walktrap_beyond_the_search(self):
         from runner import again, in_words

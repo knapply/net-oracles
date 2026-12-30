@@ -11,11 +11,16 @@ each alarm in turn and requires a plant to miss; a mutation that no plant misses
     J*   the judge's comparison and verdict (runner/judge.py)
     L*   the load proof (runner/run.py) and the layered checks (runner/layers.py)
     Z*   the sized summary comparison (runner/sized.py), check by check
+    D*   the rules for answers that rest on random draws (runner/spread.py, runner/estimates.py, a manifest entry's
+         `most`): a small reference directory is planned by verify.build, and each answer is judged as a run judges it
 
 Each function returns [(pid, expect, got, note, ok)].
 """
+import json
 import math
+import os
 import random
+import tempfile
 
 from runner import cells, config, judge as judgemod, layers, plan as planmod, run as runmod, schema, \
     sized as sizedmod
@@ -373,4 +378,170 @@ def summary_plants():
     y[5], y[dfree[40]] = (dist[dfree[40]][0],) + dist[5][1:], (math.inf,) + dist[dfree[40]][1:]
     got = detail(y, {k: v for k, v in sd.items() if k != "sha"}, 1.0e-2, 1e3)
     plant("ZGN", "positions of NaN or infinite group members", got, "the unreachable pair in another group")
+    return out
+
+
+# ------------------------------------------------------------------ answers that rest on draws
+
+DRAWS_MANIFEST = """
+infomap_native:
+  compare: le
+  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  oracles:
+    definition: {other_side: {abs: 1.0e-9, rel: 1.0e-9}, only_on: [weighted_und]}
+    infomap: {other_side: {abs: 0, rel: 1}}
+louvain_quality:
+  tolerance: {rel: 0, abs: 0.02}
+  most: definition/optimal_modularity
+  oracles:
+    networkx: {}
+sbm_posterior:
+  tolerance: {rel: 0, abs: 0.03}
+  oracles:
+    definition: {precision: {abs: 1.0e-9, rel: 0}}
+    graphtool: {}
+rw_end:
+  tolerance: {rel: 0, abs: 0.018}
+  oracles:
+    definition: {precision: {rel: 1.0e-10, abs: 1.0e-12}}
+ergm_sim_undirected:
+  tolerance: {rel: 0, abs: 0.1}
+  oracles:
+    definition: {}
+"""
+DRAWS_NODES = 6                         # 15 dyads: the definition enumerates the networks of ergm_sim_undirected
+SEARCHED = "weighted_und"               # a network whose line of runner/catalog/search_spread.tsv has a spread
+OTHER_ENTRY = "real_small_borders_africa"       # a line with a spread for infomap_partition, none for infomap_native
+OTHER_CALL = "real_weights_und"         # its reference here is a value that is not among the draws of its line
+SHARES = [0.5] * 6 + [0.01] + [0.2] * 5         # of a posterior: they need no sum
+WALK = [1 / 40] * 40                    # the ends of a walk: one node a draw
+MEAN = [4.0, 2.0]
+LENGTH, QUALITY, TOP = 4.0, 0.25, 0.30
+
+
+def draws_world(tmp, table):
+    """A reference directory of three networks named after lines of the table of draws, and the plan (verify.build) of a
+    candidate that maps its entries, as a function of the draws it declares."""
+    from runner import candidate as candmod, verify
+    refs_dir, cand = os.path.join(tmp, "refs"), os.path.join(tmp, "cand")
+    nets = [SEARCHED, OTHER_ENTRY, OTHER_CALL]
+    line = table["infomap_native", "infomap", SEARCHED]
+    refs = {("infomap", SEARCHED, "infomap_native"): [line["median"]], ("definition", SEARCHED, "infomap_native"): [line["median"]],
+            ("infomap", OTHER_ENTRY, "infomap_native"): [table["infomap_partition", "infomap", OTHER_ENTRY]["median"]],
+            ("infomap", OTHER_CALL, "infomap_native"): [LENGTH],
+            ("networkx", SEARCHED, "louvain_quality"): [QUALITY], ("networkx", OTHER_CALL, "louvain_quality"): [QUALITY],
+            ("definition", SEARCHED, "optimal_modularity"): [TOP],
+            ("definition", SEARCHED, "sbm_posterior"): SHARES, ("graphtool", SEARCHED, "sbm_posterior"): SHARES,
+            ("definition", SEARCHED, "rw_end"): WALK, ("definition", SEARCHED, "ergm_sim_undirected"): MEAN}
+    os.makedirs(os.path.join(refs_dir, "manifest"))
+    os.makedirs(os.path.join(refs_dir, "golden"))
+    os.makedirs(cand)
+    cells.write_format(os.path.join(refs_dir, "golden"))
+    with open(os.path.join(refs_dir, "manifest", "draws.yaml"), "w") as f:
+        f.write(DRAWS_MANIFEST)
+    for net in nets:
+        d = os.path.join(refs_dir, "fixtures", net)
+        os.makedirs(d)
+        with open(os.path.join(d, "meta.json"), "w") as f:
+            json.dump({"n": DRAWS_NODES, "directed": False, "weighted": False, "tags": []}, f)
+        with open(os.path.join(d, "edges.csv"), "w") as f:
+            f.write("from,to\n0,1\n1,2\n2,3\n3,4\n4,5\n")
+    for (tool, net, entry), vals in refs.items():
+        d = os.path.join(refs_dir, "golden", tool, net)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, entry + ".csv"), "w") as f:
+            f.write("value\n" + "".join(f"{x!r}\n" for x in vals))
+    with open(os.path.join(cand, "candidate.toml"), "w") as f:
+        f.write('name = "selftest-draws"\nprotocol = 1\nbuild = "selftest"\ncmd = ["{python}", "-c", "pass"]\n')
+
+    def plan(**draws):
+        with open(os.path.join(cand, "entries.toml"), "w") as f:
+            f.write("[verify]\n" + "".join(f'{e} = {{fn = "{e}"}}\n' for e in (
+                "infomap_native", "louvain_quality", "sbm_posterior", "rw_end", "ergm_sim_undirected"))
+                + "[estimates]\n" + "".join(f"{e} = {{draws = {n}}}\n" for e, n in draws.items()))
+        return verify.build(candmod.load(cand), refs_dir, "selftest", {}, {}, emit=lambda s: None)
+    return plan
+
+
+def draws_plants():
+    """An answer for a search, a mean quality or an estimate from draws, held to what draws allow and to no more: each
+    judged by verify.settle on the row that verify.build plans, with the table and the catalog the runner ships."""
+    from runner import references as refsmod, spread, verify
+    out = []
+    table = spread.load()
+    with tempfile.TemporaryDirectory(prefix="runner-draws-") as tmp:
+        plan = draws_world(tmp, table)
+        said = plan(sbm_posterior=4000, rw_end=20000, ergm_sim_undirected=4000)
+        silent = plan()
+        try:
+            plan(ergm_sim_undirected=3999)
+            few = "accepted"
+        except refsmod.ReferenceError_ as e:
+            few = str(e)
+
+    def judged(b, net, entry, oracle, ours):
+        rid = f"{net}/{entry}/{oracle}"
+        m, tol = b.meta[rid], next(r["tol"] for r in b.spec["rows"] if r["id"] == rid)
+        return verify.settle(m, ours, b.flats[m["ref"]["cell"]], tol, None, None)[0]
+
+    def plant(pid, expect, note, net, entry, oracle, ours, b=said):
+        out.append(_row(pid, expect, judged(b, net, entry, oracle, ours), note))
+    wrong, right = Outcome.mismatch_value, Outcome.match
+
+    # the bound of a seeded search: worst + (worst - median)
+    line = table["infomap_native", "infomap", SEARCHED]
+    most = 2 * line["worst"] - line["median"]
+    search = lambda pid, expect, x, note, net=SEARCHED, oracle="infomap": plant(pid, expect, note, net, "infomap_native", oracle, [x])
+    search("DWH", right, line["worst"], "the worst of the tool's own draws")
+    search("DWO", wrong, most + 3e-9 * (1 + most), "a search just outside the bound of the draws")
+    search("DWF", wrong, 1.5 * most, "a search far outside the bound of the draws")
+    search("DWS", wrong, -1.0, "a length below 0, on the open side of the bound")
+    search("DWX", wrong, most, "the exact side, which has no draws, beside the bound of the tool's", oracle="definition")
+    search("DWE", wrong, table["infomap_partition", "infomap", OTHER_ENTRY]["worst"],
+           "no line for the network but another entry's", net=OTHER_ENTRY)
+    search("DWR", wrong, table["infomap_native", "infomap", OTHER_CALL]["median"],
+           "a line whose draws do not hold the reference", net=OTHER_CALL)
+    # a line of the table that cannot be one
+    good = "e\to\tn\t200\t1.0\t2.0\t3.0\n"
+    for pid, text, words, note in (
+            ("DLO", good.replace("2.0", "4.0"), "the median is not between", "a median beyond the worst draw"),
+            ("DLT", good + good.replace("3.0", "9.0"), "is listed twice", "two lines for one cell"),
+            ("DLI", good.replace("3.0", "inf"), "no finite number", "a worst draw without a limit"),
+            ("DLN", good.replace("200", "20"), "20 draws", "a line of too few draws")):
+        with tempfile.TemporaryDirectory(prefix="runner-draws-") as tmp:
+            path = os.path.join(tmp, "table.tsv")
+            with open(path, "w") as f:
+                f.write(text)
+            try:
+                got = str(spread.load(path))
+            except ValueError as e:
+                got = str(e).replace(path, "table")
+        out.append((pid, f"refused: {words}", got[:90], note, words in got))
+    # a mean quality above the reference's window, up to the proven optimum of the network
+    quality = lambda pid, expect, x, note, net=SEARCHED: plant(pid, expect, note, net, "louvain_quality", "networkx", [x])
+    quality("DMH", right, TOP, "a mean quality at the proven optimum")
+    quality("DMO", wrong, TOP + 1e-6, "a mean quality above the proven optimum")
+    quality("DML", wrong, QUALITY - 0.021, "a mean quality below the window")
+    quality("DMN", wrong, TOP, "a mean above the window where no optimum is proven", net=OTHER_CALL)
+    # shares from draws: beside the tool's draws, beside the exact side, and by an answer that names no draws
+    shares = lambda i, d: [p + d * (j == i) for j, p in enumerate(SHARES)]
+    share = lambda pid, expect, i, d, note, oracle, b=said: plant(pid, expect, note, SEARCHED, "sbm_posterior", oracle, shares(i, d), b)
+    share("DSH", right, 0, 0.04, "a share 0.04 off, 4000 draws beside 4000", "graphtool")
+    share("DSO", wrong, 0, 0.08, "a share 0.08 off, 4000 draws beside 4000", "graphtool")
+    share("DSI", wrong, 6, 0.04, "a share of 0.01 given as 0.05: its own bound", "graphtool")
+    share("DSR", wrong, 6, -0.0102, "a share of 0.01 given as -0.0002, within its bound", "graphtool")
+    share("DSX", wrong, 0, 0.04, "the same 0.04 beside the exact side", "definition")
+    share("DSU", wrong, 0, 0.04, "the same 0.04 of an answer that names no draws", "graphtool", silent)
+    share("DSE", wrong, 0, 1e-6, "an answer that names no draws, 1e-6 off the exact side", "definition", silent)
+    biased = [p + 0.004 * (-1) ** i for i, p in enumerate(WALK)]        # the sum is kept, no index stands out
+    plant("DSB", wrong, "a biased sampler: 40 shares, each within its own bound", SEARCHED, "rw_end", "definition", biased)
+    # means of simulated networks: 4000 draws have sqrt(5) times the room of the 20000 the entry asks for, no more
+    room = 0.1 * 5 ** 0.5
+    mean = lambda pid, expect, d, note, b=said: plant(pid, expect, note, SEARCHED, "ergm_sim_undirected", "definition",
+                                                      [MEAN[0] + d, MEAN[1]], b)
+    mean("DEH", right, 0.75 * room, "a mean of 4000 networks, inside the room of its draws")
+    mean("DEO", wrong, 1.25 * room, "a mean of 4000 networks, outside the room of its draws")
+    mean("DEU", wrong, 0.05, "a mean that names no draws, 0.05 off the exact one", silent)
+    words = "asks for 4000 draws, not 3999"
+    out.append(("DEF", f"refused: {words}", few[:90], "fewer networks declared than any side draws", words in few))
     return out

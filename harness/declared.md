@@ -125,7 +125,10 @@ reading (section 5).
   no reference output, or whose property is not decided, documents nothing: the pair is `untested` and names it. A
   form that reads the tool's value alone (`same_as`, `values`, `instead`, `property`, a direction) says nothing of the
   other side; where no other source judges that one, the pair is `other_unjudged`, counted apart and listed per entry
-  in data/agreement/unjudged.csv (runner/pairs.py, one rule for this lane and the fuzz triage). The blocks of a
+  in data/agreement/unjudged.csv (runner/pairs.py, one rule for this lane and the fuzz triage). A pair whose side
+  states its difference in words that no rule judged is `not_judged`, on the large networks also where the form cannot be
+  asked, and so is a pair of seeded searches whose law rounding decides there (runner/rounding.py): the detail says which, and
+  no `convention` rests on such a pair. The blocks of a
   pack cut before `expect` existed have none and are judged as before; the reference outputs of
   the tree are held by scripts/declared.py meanwhile.
 - **Verify lane (runner/verify.py, settle).** The reference of a waived row is the tool's value t.

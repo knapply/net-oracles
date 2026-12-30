@@ -59,6 +59,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -258,7 +259,7 @@ PARTS = ("script", "helpers", "lock", "fixtures", "manifest")     # what a recor
 # entries through its source (else the whole entry is an input) and neither the script nor a helper names the key
 # (as a string, or after R's `$`): groups_networkx_oracle.py asks `differs_on`, which stays. No other key is ever left out.
 # scripts/unread_keys.py shows it by running: with other text under these keys the script writes the same bytes.
-JUDGED_KEYS = ("call", "conditioned", "differs_on", "differs_when", "everywhere", "expect", "note", "reason",
+JUDGED_KEYS = ("call", "conditioned", "differs_on", "differs_when", "everywhere", "expect", "most", "note", "reason",
                "rerun_reason", "scaled", "size_reason", "tolerance", "undefined_reason", "witness")
 
 
@@ -519,13 +520,17 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
     # A script that does not end must not hold its job for hours: after this many
     # minutes it is stopped and reported as FAILED (its outputs stay as they were).
     limit = float(os.environ.get("NETORACLES_SCRIPT_MAX_MINUTES", "150")) * 60
-    try:
-        p = subprocess.run(cmd + [str(script)], cwd=ROOT, capture_output=True, text=True,
-                           env={**os.environ, **SCRIPT_ENV, **(env or {})}, timeout=limit)
-    except subprocess.TimeoutExpired as exc:
-        secs = time.monotonic() - t0
-        got = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")
-        return script.name, f"FAILED ({secs:.0f}s)", (got or "") + f"\nstopped: no end after {limit / 60:.0f} min"
+    with tempfile.TemporaryDirectory() as tmp:
+        progress = Path(tmp) / "progress"       # harness/unit.py starting(): the cell under way, said by the script itself
+        try:
+            p = subprocess.run(cmd + [str(script)], cwd=ROOT, capture_output=True, text=True, timeout=limit,
+                               env={**os.environ, **SCRIPT_ENV, "NETORACLES_PROGRESS": str(progress), **(env or {})})
+        except subprocess.TimeoutExpired as exc:
+            secs = time.monotonic() - t0
+            got = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")
+            cell = (progress.read_text().splitlines() or [""])[-1] if progress.is_file() else ""
+            return script.name, f"FAILED ({secs:.0f}s)", (got or "") + f"\nstopped: no end after {limit / 60:.0f} min" + (
+                f", in the cell {cell}" if cell else "")
     secs = time.monotonic() - t0
     out = (p.stdout + p.stderr).rstrip()
     if p.returncode < 0:
