@@ -445,9 +445,9 @@ runner.garbage` answers every small cell (a network of at most 60 nodes and a me
 that carries a documented difference with a vector that is no answer, pins it and
 declares every form there is. No cell may be held on it. The cells left without a
 failing row are listed by name in `runner/garbage.tsv`, and a new one fails. They are
-1,486 of the 9,663 cells asked. **In these a wrong answer of any kind goes unrefused**,
+1,453 of the 9,663 cells asked. **In these a wrong answer of any kind goes unrefused**,
 because no source gives an established value to hold it to, so no answer there is
-counted as agreed: it is counted as not judged. By reason: 1,040 have values and no two
+counted as agreed: it is counted as not judged. By reason: 1,007 have values and no two
 independent sources that agree on one (`one_source_differs`); 380 are declared undefined
 (`undefined`); 1 was not computed by any source (`not_computed`); 26 belong to a
 measure that a tool answers on other networks alone (`only_on`); 18 have sources that
