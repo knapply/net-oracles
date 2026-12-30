@@ -304,18 +304,18 @@ class RepeatedAndPooled(unittest.TestCase):
 
         def again(times):
             return lambda t: rng.sample((t[:-(-len(t) // times)] * times)[:len(t)], len(t))
-        for times in (2, 10):
-            rows = {r.id.split("/", 2)[2]: r for r in self.rows(key, "leidenalg", 1, again(times))}
-            self.assertEqual(rows["all/pooled:repeats"].outcome, FAIL, times)
-            self.assertIn("answers given twice", rows["all/pooled:repeats"].detail)
-            if times == 2:
-                self.assertFalse([k for k, r in rows.items() if r.outcome == FAIL and "repeated pairs" in r.detail])
+        self.assertIn(FAIL, {r.outcome for r in self.rows(key, "leidenalg", 1, again(10))})
+        rows = {r.id.split("/", 2)[2]: r for r in self.rows(key, "leidenalg", 1, again(2))}
+        self.assertEqual(rows["all/pooled:repeats"].outcome, FAIL)
+        self.assertIn("answers given twice", rows["all/pooled:repeats"].detail)
+        self.assertFalse([k for k, r in rows.items() if r.outcome == FAIL and "repeated pairs" in r.detail])
         rows = {r.id.split("/", 2)[2]: r for r in self.rows(key, "leidenalg", 1, again(3))}
         self.assertEqual(rows["all/pooled:repeats"].outcome, FAIL)
         self.assertIn("answers given three times", rows["all/pooled:repeats"].detail)
 
     def test_no_established_tool_is_refused_for_answers_given_again(self):
-        for key, oracle in (("leiden_seeds_cpm", "pyigraph"), ("louvain_seeds_weighted", "networkx"), ("leiden_seeds", "leidenalg")):
+        for key, oracle in (("leiden_seeds_cpm", "pyigraph"), ("louvain_seeds_weighted", "networkx"), ("leiden_seeds", "leidenalg"),
+                            ("label_prop_fast_seeds", "pyigraph")):       # with fewer outcomes than the definition: 2 rows were refused beside that alone
             for block in (1, 2):
                 r = next(r for r in self.rows(key, oracle, block) if r.id.endswith("/pooled:repeats"))
                 self.assertEqual(r.outcome, MATCH, (key, oracle, block))
@@ -339,7 +339,7 @@ class RepeatedAndPooled(unittest.TestCase):
         rng = random.Random(9)
         for draw in (lambda: 0, lambda: rng.randrange(2), lambda: rng.randrange(20), lambda: rng.randrange(3000),
                      lambda: 0 if rng.random() < 0.7 else rng.random()):
-            got = [randomized.given_again([([draw() for _ in range(40)], [draw() for _ in range(40)]) for _net in range(3)]) for _ in range(200)]
+            got = [randomized.given_again([([draw() for _ in range(40)], [[draw() for _ in range(40)]]) for _net in range(3)]) for _ in range(200)]
             for times in randomized.AGAIN:
                 self.assertLessEqual(sum(x[times][1] <= 0.05 for x in got), 20, times)
 
@@ -379,6 +379,29 @@ class RepeatedAndPooled(unittest.TestCase):
         self.assertEqual(honest.outcome, MATCH)
         self.assertLess(honest.info["least_share"], 0.125)
         self.assertIn("of answers from a worse search", honest.detail)
+
+    def test_the_share_stated_for_all_networks_is_the_one_refused_in_half_of_the_runs(self):
+        """Drawn: at the stated share 15 to 85 of 100 samples are refused, at half of it none, at one and a half times it nearly all. The number was half
+        of that, for the ranks that the candidate's own better answers gain had been counted as lost."""
+        import random
+        key, oracle, rng = "louvain_seeds_weighted", "networkx", random.Random(6)
+        spec, level = self.specs[key], 0.001 / 76
+        size, own = randomized.block_size(spec), self.sample(key, oracle, 1)
+        self.assertEqual(randomized.family_size(HARNESS, key, spec, self.corpus, {}), 76)
+        share = next(r for r in self.rows(key, oracle, 1) if r.id.endswith("/pooled:quality")).info["least_share"]
+        refs_ = {g: {o: randomized.reference_sample(HARNESS, o, g, key, size) for o in spec["oracles"]} for g in own}
+
+        def refused(times):
+            n = 0
+            for _ in range(25):
+                held = {g: ({"quality": [min(rng.choice(s["quality"]) for _k in range(randomized.WORST_OF)) if rng.random() < times * share else x
+                                         for x in s["quality"]]}, ["quality"], refs_[g]) for g, s in own.items()}
+                (_stat, z, room), = randomized.pooled(held, [(0, "quality")], lambda o, g: randomized.reference_blocks(HARNESS, o, g, key, size))
+                n += randomized.pooled_p(z, room) <= level
+            return n
+        self.assertEqual(refused(0.5), 0)
+        self.assertTrue(4 <= refused(1) <= 21)
+        self.assertGreaterEqual(refused(1.5), 23)
 
     def test_an_established_tool_is_not_refused_for_standing_where_another_does_not(self):
         """leidenalg and igraph differ by some three standard deviations over all networks."""

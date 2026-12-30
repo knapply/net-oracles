@@ -68,13 +68,15 @@ answered, each given ten times, is refused by them in 8 of 200 samples with 37 o
 the statistics in 199 and 111. What shows it is how often each outcome comes: answers that are all given twice come an even number of
 times each, where half of the outcomes of a right sample come an odd one. A whole run counts, over all networks together, the
 outcomes that come a number of times that is no multiple of 2, and of 3, and holds the count to its exact law over every split of the
-candidate's and the first reference's answers (`randomized.given_again`, the row `ENTRY/all/pooled:repeats`): nothing is assumed of
-the law of the measure. In 20 of 20 samples of each entry but one, half of the seeds answered twice and a tenth ten times are refused
-there, and none of the fresh blocks of the established tools. The one is `leiden_seeds_weighted`, with too few networks of
+candidate's and a reference's answers (`randomized.given_again`, the row `ENTRY/all/pooled:repeats`): nothing is assumed of
+the law of the measure but that the two have one. Not all established tools do, and beside a law of more outcomes a right sample seems to
+lack some (python-igraph's fast label propagation beside the definition's), so on each network the count is held beside the reference
+that makes it the least odd, and beside none whose own row the candidate fails. In 5 of 5 samples of each entry but one, half of the seeds each answered twice and a third each three times are refused
+there, and none of the 52 fresh blocks of the established tools; a tenth ten times is refused by the tests of one network. The one is `leiden_seeds_weighted`, with too few networks of
 too few outcomes: its row says so.
 
 What still passes: a part of the answers given again. Three quarters of the seeds answered and a quarter of these given twice is
-refused where the laws have many outcomes, and on `leiden_seeds_cpm` in none of 20 samples and on `louvain_seeds_weighted` in 2. And a
+refused where the laws have many outcomes, and on `leiden_seeds_cpm` in none of 5 samples and on `louvain_seeds_weighted` in 2. And a
 run of some of the networks has no such row. On a network where nearly every seed gives one answer, repeats are what the law asks for
 and nothing can be seen.
 
@@ -90,8 +92,9 @@ statistic is what this sees; a change that leaves the mean rank where it was is 
 Every passing row says the least fault of two kinds that would have been refused, computed from the run's own answers: how
 many answers given in turn, and the share of answers from a worse search (each the worst of 20 of the
 candidate's own) at which half of the runs would fail. The last lines of a run sum this up per entry. On the
-samples of the tracked tools the share is 5 to 20% over all networks together, and 30% and more on one network alone;
-a worse search in fewer answers than that passes.
+samples of the tracked tools the share is 4 to 43% (1% for one sample) over all networks together, and 30% and more on one network alone;
+a worse search in fewer answers than that passes. The share of all networks was stated as half of what it is until 30 December 2026: of
+60 runs drawn at the share it gave, none was refused on any of three entries; of 40 at the share stated now, 18 to 27 on six samples of five entries.
 
 ### The screen
 

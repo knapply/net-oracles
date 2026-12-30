@@ -49,6 +49,7 @@ search) and RNOND (the answers of the seeds rotated by a draw from the operating
 system: each answer correct, the run not reproducible). Each must be flagged at the row it names.
 """
 import argparse
+import bisect
 import hashlib
 import json
 import math
@@ -495,17 +496,19 @@ def not_multiple(a, b, times):
     return sum(i % times != 0 for i, _j in count.values()), law[:, n] / law[:, n].sum()
 
 
-def given_again(pairs):
-    """{times: (outcomes that come no multiple of `times`, p, the p of none at all)} over the networks of an entry together, `pairs`
-    the (sample, reference sample) of each, one hashable outcome per seed. A candidate that answers a part of its seeds and gives each
-    answer that many times has none, in whatever order it gives them, where of two samples of one law about half (two thirds) of the outcomes that
-    are seen more than once or twice have some. On one network of few outcomes chance does that too; over all of them it does not."""
+def given_again(nets):
+    """{times: (outcomes that come no multiple of `times`, p, the p of none at all)} over the networks of an entry together, `nets`
+    (the sample, [the sample of each reference]) of each, one hashable outcome per seed. A candidate that answers a part of its seeds and
+    gives each answer that many times has none, in whatever order it gives them, where of two samples of one law about half (two
+    thirds) of the outcomes that are seen more than once or twice have some. On one network of few outcomes chance does that too; over all of
+    them it does not. The established tools have not all one law, and beside a law of more outcomes than its own a right sample
+    seems to lack some: a reference whose law the sample is refused beside is left out, and each network is held to the reference beside which the count is the least odd."""
     import numpy as np
     out = {}
     for times in AGAIN:
         seen, law = 0, np.ones(1)
-        for a, b in pairs:
-            k, own = not_multiple(a, b, times)
+        for a, refs_ in nets:
+            k, own = max((not_multiple(a, b, times) for b in refs_), key=lambda x: float(x[1][:x[0] + 1].sum()))
             seen, law = seen + k, np.convolve(law, own)
         out[times] = seen, min(1.0, float(law[:seen + 1].sum())), float(law[0])
     return out
@@ -552,18 +555,15 @@ def least_mixture(sample, ref, level):
 
 
 def least_mixture_pooled(held, si, stat, oracle, need):
-    """The same of the networks together: the share that lowers the pooled rank sum by `need` standard deviations."""
+    """The same of the networks together: the share that lowers the pooled rank sum by `need` standard deviations. A worse answer moves the
+    rank sum by the reference's answers that it falls below and by no others: those of the candidate's own that it falls below move up."""
     shift = var = 0.0
     for sample, judged, refs_ in held.values():
         if stat not in judged or oracle not in refs_:
             continue
         a, b = sample[stat], [t[si] for t in refs_[oracle] if len(t) > si]
-        both = sorted(a + b)
-        rank = {}
-        for i, x in enumerate(both):
-            lo, hi = rank.get(x, (i, i))
-            rank[x] = (lo, i)
-        shift += len(a) * sum(d * (rank[x][0] + rank[x][1]) / 2 for x, d in worse(a).items())
+        beside = sorted(b)
+        shift += len(a) * sum(d * (bisect.bisect_left(beside, x) + bisect.bisect_right(beside, x)) / 2 for x, d in worse(a).items())
         var += layers.rank_shift(a, b)[1]
     share = need * var ** 0.5 / -shift if shift < 0 else None
     return share if share is not None and share <= 1 else None
@@ -646,10 +646,13 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, la
             "judged": list(r["statistics"]), "last_place": True}))
     again = {}
     if together:
-        # beside one reference a network, the first: the test asks how often the outcomes come, and hardly of which law they are
-        beside = {gid: next(iter(sorted(refs_.items()))) for gid, (_s, _j, refs_) in held.items() if refs_}
-        again = given_again([(signature(held[gid][0], held[gid][1]), [tuple(t[r["statistics"].index(s)] for s in held[gid][1]) for t in ref])
-                             for gid, (_o, ref) in beside.items()])
+        # beside a law that is not the candidate's the count means nothing, and the row of that network and reference is refused by its own tests
+        apart = {k for k, _d, p in tests if p <= float(r["alpha"]) / family}
+        beside: dict = {}
+        for k, gid, _oracle, mine, _answers, theirs in level_rows:
+            if k not in apart:
+                beside.setdefault(gid, (mine, []))[1].append(theirs)
+        again = given_again(list(beside.values()))
         for times, (seen, p, _none) in again.items():
             tests.append((len(rows), f"answers given {AGAIN[times]}: {seen} outcomes on {len(beside)} networks come a number of times that is no "
                           f"multiple of {times}, p {p:.2g}", p))
