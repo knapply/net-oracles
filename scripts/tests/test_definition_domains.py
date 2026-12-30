@@ -299,5 +299,35 @@ class ShortestSimplePaths(unittest.TestCase):
             paths.ENUM_MAX_STEPS = limit
 
 
+class Factors(unittest.TestCase):
+    """A k-factor with k odd needs an even number of nodes in every connected part: there the program is not asked."""
+
+    def test_odd_parts(self):
+        from unittest import mock
+        import structure_nx_definition_oracle as structure
+        na = structure.NA
+        triangle, edge = [(0, 1), (1, 2), (0, 2)], [(3, 4)]
+        complete4 = [(a, b) for a in range(4) for b in range(a)]
+        # nodes, edges, the answer, whether a part has an odd number of nodes
+        cases = [(3, triangle, [na, 3, na], True), (5, triangle + edge, [na, na, na], True), (4, complete4, [2, 4, 6], False),
+                 (4, [(0, 1), (1, 2), (2, 3)], [2, na, na], False), (6, triangle + [(3, 4), (4, 5), (3, 5)], [na, 6, na], True)]
+        program = structure.edge_program
+        for n, edges, due, odd in cases:
+            asked = []
+
+            def counted(nodes, pairs, cost, low, high, total=None):
+                asked.append(low)
+                return program(nodes, pairs, cost, low, high, total)
+
+            with mock.patch.object(structure, "edge_program", counted):
+                self.assertEqual(structure.MEASURES["st_kfactor"](Graph(n, edges, False), {}), due, edges)
+            self.assertEqual(asked, [2] if odd else [1, 2, 3], edges)
+            # and the program, asked all the same, finds none there either
+            for k in (1, 3):
+                if due[k - 1] is na:
+                    pairs, _ = structure.simple_weighted(Graph(n, edges, False))
+                    self.assertIsNone(program(n, pairs, [0.0] * len(pairs), k, k))
+
+
 if __name__ == "__main__":
     unittest.main()
