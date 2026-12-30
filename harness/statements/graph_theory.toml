@@ -28,7 +28,7 @@ returns = "A list of n numbers, one per node, in the order of building and not o
 
 [gt_threshold_valid]
 computes = "An order in which a threshold graph is built. The network is read as simple and undirected: directions, weights, loops and repeated edges are dropped. A threshold graph can be built by adding the nodes one at a time, each joined either to none or to all of the nodes already there; equally, no four of its nodes have among them just two edges without a common node, just a path of three edges, or just a cycle of four edges. Any order and types that give exactly the edges of the network are right."
-returns = "A list of lists of 1 numbers, one list [node, type] per position of the order: type 1 for a node joined to every node before it, 0 for one joined to none; the type of the first node may be either. None alone where the network is no threshold graph."
+returns = "A list of lists of 2 numbers, one list [node, type] per position of the order: type 1 for a node joined to every node before it, 0 for one joined to none; the type of the first node may be either. None alone where the network is no threshold graph."
 
 [gt_fas_size]
 computes = "The size of a smallest feedback arc set: the least number of edges whose removal leaves no cycle. A cycle on a directed network follows the arcs; a loop is a cycle of one arc, and arcs both ways between two nodes are a cycle. On an undirected network a loop and two parallel edges are cycles too. Weights are ignored. Parallel edges are counted one by one. On an undirected network the value is m - n + c, with c the number of connected parts. The exact minimum is asked, not that of a heuristic."
@@ -44,7 +44,7 @@ returns = "A list of numbers, the numbers of the edges, counted from 0 in the or
 
 [gt_fas_eades_bound]
 computes = "A feedback arc set by the heuristic of Eades, Lin and Smyth: a set of arcs whose removal leaves no directed cycle. The heuristic repeatedly takes sinks to the end of an order, sources to its front, and then the node with the largest out-degree less in-degree to the front, and removes the arcs that point backward. Any set is right that leaves no cycle and has at most m / 2 - n / 6 arcs, with m the arcs and n the nodes with at least one arc of the network described under input."
-returns = "A list of lists of 1 numbers, one list [source, target] per removed arc, each an arc of that network; an empty list where nothing need be removed. The order of the lists does not matter."
+returns = "A list of lists of 2 numbers, one list [source, target] per removed arc, each an arc of that network; an empty list where nothing need be removed. The order of the lists does not matter."
 input = "The network without weights, loops and repeated arcs; where two nodes have an arc each way, only the arc from the lower to the higher node number is kept."
 
 [gt_fvs_size]
