@@ -29,7 +29,9 @@ open_silences = 0
 # an integer program out of time (one)
 # 32 to 33 (seed 20270214888): the maximal cliques of 92 nodes and 7,440 arcs, which R ends for want of memory; another network of as many
 # ties can have few of them
-sometimes_silences = 33
+# 33 to 35 (seed 20261229000): the modularity of R igraph, one line of two entries, where the cliques listed before it have taken the memory (124,766 arcs), and
+# python-igraph's 3-cliques, whose number the ties alone do not tell (135 nodes, 740 arcs)
+sometimes_silences = 35
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
