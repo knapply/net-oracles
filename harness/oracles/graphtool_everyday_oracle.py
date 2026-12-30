@@ -237,7 +237,7 @@ def answer(spec, fx):
     if fn == "compactness":
         return compactness(fx)
     if fn == "gb_cycle_count":
-        unit.within(fx.n, e["max_nodes"])
+        unit.within(fx.n, e.get("max_nodes", 12))
         return [len(circuits(fx))]
     if fn == "random_spanning_tree":
         return random_trees(fx, bool(e.get("weighted")))

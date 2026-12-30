@@ -355,6 +355,8 @@ networkit_oracle.py	^refused: \S*ArpackNoConvergence: ARPACK error -1: No conver
 nx_order_definition_oracle.py	^declined: a negative weight: the shares a node passes on divide by its strength$		0	the root of a negative strength does not exist
 communities_definition_oracle.py	^refused: the measure has no value on this input$	edgeless	0	the code length and the modularity divide by the total weight, which is 0
 graphtool_core_oracle.py	^declined: the weights at some degree add up to 0: a mean of nothing$		0	the formula divides by the value
+graphtool_core_oracle.py	^declined: more than one topological order: which is given is a choice of the tool$	acyclic	0	the order is one value only where an arc joins each node of it to the next
+graphtool_core_oracle.py	^declined: no edges: 0 / 0$	edgeless	0	the scores are of a matrix of zeros, and their scale is 0 / 0
 graphtool_core_oracle.py	^declined: two components share the leading eigenvalue: no one vector$		0	the measure is not one value there
 graphtool_core_oracle.py	^declined: no edges: no leading eigenvector$		0	the measure is of what the graph lacks
 graphtool_core_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
@@ -363,6 +365,7 @@ graphtool_core_oracle.py	^declined: no node with two neighbours: a mean of nothi
 graphtool_core_oracle.py	^declined: graph-tool gives no number for the last bin$		0	no node has an edge at the largest degree asked for, and the histogram ends before it
 graphtool_more_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 graphtool_more_oracle.py	^declined: gt.subgraph_isomorphism does not return within 240 minutes in the macOS build of graph-tool 4.6 	never	0	finding F487: one committed network on macOS alone, named in the script; no generated graph meets it
+graphtool_more_oracle.py	^declined: too many cycles to list$	never	0	networks of the corpus that the entry names; no generated graph has their names
 graphtool_matrices_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 graphtool_matrices_oracle.py	^declined: the weights add up to 0: 0/0, which graph-tool fills with zeros$		0	the formula divides by the value
 graphtool_centrality_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
@@ -373,6 +376,7 @@ graphtool_centrality_oracle.py	^declined: a negative weight$	negative_weights	0	
 graphtool_centrality_oracle.py	^declined: a resistance of 0$	zero_weights	0	the formula divides by the value
 graphtool_centrality_oracle.py	^declined: no edge, or no pair of nodes$		0	the measure is of what the graph lacks
 graphtool_centrality_oracle.py	^declined: a length of 0 or below$		0	shortest paths are counted along lengths above 0
+graphtool_centrality_oracle.py	^declined: fewer than three nodes: division by n - 2$		0	the formula divides by the number of other nodes less one, which is 0 on two nodes
 graphtool_core_oracle.py	time limit		127	the time limit of one graph: a dense graph of 127 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
 graphtool_core_oracle.py	^declined: the eigenvalue of the largest modulus is not determined in double precision$	negative_weights	0	a limit of the script: with ties of both signs the eigenvalue that the attenuation is a fraction of can be repeated, or nearly so, and an eigensolver then has too few digits of it
 graphtool_more_oracle.py	time limit		107	the time limit of one graph: five graphs of 107 to 140 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
@@ -814,5 +818,13 @@ r_subgroups.R	^refused: .*Out of memory; of max_cliques_min3; from 100000 ties		
 r_subgroups.R	^refused: cannot allocate vector of size .*; of modularity,modularity_resolution; from 100000 ties	sometimes	0	the maximal cliques of a dense graph, listed before in the same process, fill the memory limit (fuzz/run.py MEM_LIMIT_MB)
 r_centrality_extra.R	An irrecoverable exception occurred\. R is aborting now \.\.\.; of cx_load_weighted_definition	one_arc,sometimes	0	sna::loadcent of a digraph with a single arc gives a value in some runs and ends R with a segmentation fault in others (F101; why is not known): sna 2.8 on s003_path of seed 20261230200, two nodes; sna 2.7.2 in 12 runs of 12 on two nodes and on three, and in none with a second arc or without any
 graphtool_core_oracle.py	^refused: ValueError: the Katz centrality diverges: alpha must be smaller than the inverse of the largest eigenvalue of the adjacency matrix$; of katz_weighted,katz_alpha_080_weighted	attenuated_walks_grow	0	it does not diverge (F488): a digraph without a cycle has the eigenvalue 0 alone and no walk longer than n - 1 arcs, so the sum ends, and the definition, NetworkX and rustworkx have it; graph-tool takes such a path for a series without end from 31 nodes on, where alpha times the weights is above 1
+graphtool_everyday_oracle.py	^declined: no nodes$	null_graph	0	the measure is of what the graph lacks
+graphtool_everyday_oracle.py	^declined: from a node to itself graph-tool lists the cycles through it, not the path of no edge$	one_node	0	one node: the first is the last, and graph-tool answers another question there
+graphtool_everyday_oracle.py	^declined: an odd cycle: no two sides$		0	the graph is not bipartite
+graphtool_everyday_oracle.py	^declined: a tie within a side$		0	graph-tool joins the neighbours among the nodes it takes out alone, so it answers only where every tie joins the two sides
+graphtool_everyday_oracle.py	^declined: a directed graph$	directed	0	graph-tool's weights of a projection but the count are for undirected graphs
+graphtool_everyday_oracle.py	^declined: both partitions have one group: 0 / 0$		0	a quotient 0 / 0
+graphtool_everyday_oracle.py	^declined: a weight below 0 is no conductance$	negative_weights	0	a tree is drawn in proportion to its weights, which are not negative
+graphtool_everyday_oracle.py	^declined: more than 12 nodes$		13	every cycle is listed one by one, and the entry asks up to 12 nodes
 r_inference.R	^refused: cannot allocate vector of size .*$; of lr_qap,lr_qap_p,lr_qap_p_netlogit,lr_qap_y_p,lr_qap_y_p_netlogit		2321	sna::netlogit fits its model to one row for each pair of nodes: 5,384,720 rows on 2,321 nodes, 41 MB for one number of each and 123 MB for the three covariates, and a fit holds many such copies at once: beyond the memory limit (fuzz/run.py MEM_LIMIT_MB)
 r_temporal.R	time limit: -,temporal_earliest_arrival,temporal_earliest_arrival_in,temporal_earliest_arrival_instantaneous,temporal_fastest; from 3000 ties		0	tsna::tPath goes through all contacts in R, once for each node, and for temporal_fastest once for each node and each of the 1,028 times at which a contact starts: 57,568 walks through 3,080 contacts on 56 nodes all joined both ways; the network with 359 contacts was within the limit

@@ -163,7 +163,7 @@ LEAST = {"minimum_cycle_basis", "all_pairs_dijkstra_path_length", "all_pairs_dij
 LARGEST = {"max_weight_matching", "k_factor", "global_reaching_centrality", "local_reaching_centrality"}      # strengths, and matchings
 ALLOWED = {**{f: {"sum", "number"} for f in SUM}, **{f: {"least", "1/largest"} for f in LEAST}, **{f: {"largest"} for f in LARGEST}}
 # They read no weight, so the one that their graph happens to carry says nothing
-NO_WEIGHTS = {"triadic_census", "reciprocity", "transitivity", "triangles", "chain_decomposition", "tree_broadcast_time"}
+NO_WEIGHTS = {"bfs_edges", "triadic_census", "reciprocity", "transitivity", "triangles", "chain_decomposition", "tree_broadcast_time"}
 
 
 def wrongly_handed(found: dict) -> list[str]:
