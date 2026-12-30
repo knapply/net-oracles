@@ -6708,9 +6708,9 @@ from = "item"
 lets_pass = "more"
 why = "A saved case may say that its pairs are open where its key rests on rows of a sample alone: it passes only while a pair of the entry there is open for that reason and none is unknown or changed. One case and seven pairs of the Leiden entries, which were known by such a key and have no third library, are listed and pinned as open."
 items = [
-  "fuzz/triage.py: check_cases(): does a0fe1c5c8b9a -> 847618d42207",
   "fuzz/cases/leiden_seeds_cpm--networkx--6b7bb219: open: none -> leidenalg and python-igraph differ in law there, and each is held to s... (c43033f646)",
   "fuzz/known/pins.toml: open_pairs: 376 -> 383",
+  "fuzz/triage.py: check_cases(): does a0fe1c5c8b9a -> 847618d42207",
 ]
 
 [[loosened]]
