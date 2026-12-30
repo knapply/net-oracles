@@ -16,29 +16,29 @@ returns = "One number, at least 0; 0 where the largest part has fewer than three
 
 [layout_stress_properties]
 computes = "Four checks of the candidate's own drawing by a stress layout, weights ignored: every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least the mean length of the edges in the drawing apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
-returns = "One row of four numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
 
 [layout_stress_properties_weighted]
 computes = "Four checks of the candidate's own drawing by a stress layout, with the weights of the network used: every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least the mean length of the edges in the drawing apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
-returns = "One row of four numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
 
 [layout_fr_properties]
 computes = "Four checks of the candidate's own drawing by the force-directed layout of Fruchterman and Reingold, weights ignored: every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least 1 apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
-returns = "One row of four numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
 
 [layout_fr_properties_weighted]
 computes = "Four checks of the candidate's own drawing by the force-directed layout of Fruchterman and Reingold, with the weights of the network used: every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least 1 apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
-returns = "One row of four numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
 
 [layout_fr_barnes_hut_properties]
 computes = "Four checks of the candidate's own drawing by the force-directed layout of Fruchterman and Reingold with the repulsion taken from groups of far nodes (Barnes and Hut), weights ignored: every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least 1 apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
-returns = "One row of four numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
 
 [layout_random_properties]
 computes = "Four checks of the candidate's own random layout, which draws every node uniformly in the square with both coordinates from -1 to 1: every coordinate is finite, at least -1 and below 1; the same seed once more gives the same coordinates; the network with the same number of nodes and no edges gives the same coordinates for that seed; and another seed gives different ones. The edges are not used, and the coordinates themselves are not compared. All four are asked to hold."
-returns = "One row of four numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
 
 [layout_random_distribution]
 computes = "Five checks that the candidate's own random layout is uniform on the square with both coordinates from -1 to 1. Map the coordinates to the unit square, u = (x + 1) / 2, and let N = 20000. (1) and (2): for x and for y the largest difference between the shares of the sample and the uniform distribution function (Kolmogorov and Smirnov, two-sided) is below 1.95 / sqrt(N). (3) The means of both are within 5 sqrt(1 / (12 N)) of 1/2. (4) The absolute correlation of x and y is below 5 / sqrt(N). (5) More than 99 of 100 x values are different when rounded to 12 decimals. All five are asked to hold."
-returns = "One row of five numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1, 1] is right."
+returns = "A list of 1 lists of 5 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1, 1] is right."
 input = "A network of 20000 nodes and no edges, whatever network is given."

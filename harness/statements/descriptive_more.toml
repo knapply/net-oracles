@@ -1,119 +1,119 @@
 [dyad_census]
 computes = "Counts the pairs of different nodes by the arcs between them. Loops are left out, parallel arcs count once and weights are ignored. A pair with an arc each way is mutual, with an arc one way only asymmetric, with none null. A tie of an undirected network is mutual."
-returns = "Three numbers: the mutual, the asymmetric and the null pairs. They add up to n (n - 1) / 2."
+returns = "A list of 3 numbers: the mutual, the asymmetric and the null pairs. They add up to n (n - 1) / 2."
 
 [degree_distribution]
 computes = "The distribution of the degrees and five summaries of it. The degree of a node counts its edge ends, parallel edges each; on a directed network it is the number of arcs out plus the number of arcs in. A loop counts 2. Weights are ignored. The mean and the variance are over all nodes; the variance divides the sum of squared deviations by n. With the degrees sorted in increasing order as x_1, ..., x_n, the Gini coefficient is the sum of (2 i - n - 1) x_i divided by n times the sum of all x_i."
-returns = "One flat list: the number of nodes of degree 0, 1, 2, ... up to the largest degree, then the mean, the variance, the smallest degree, the largest degree and the Gini coefficient, which is nan where every degree is 0."
+returns = "A list of numbers: the number of nodes of degree 0, 1, 2, ... up to the largest degree, then the mean, the variance, the smallest degree, the largest degree and the Gini coefficient, which is NaN where every degree is 0."
 
 [degree_distribution_noloops]
 computes = "The distribution of the degrees and five summaries of it. The degree of a node counts its edge ends, parallel edges each; on a directed network it is the number of arcs out plus the number of arcs in. Loops are left out. Weights are ignored. The mean and the variance are over all nodes; the variance divides the sum of squared deviations by n. With the degrees sorted in increasing order as x_1, ..., x_n, the Gini coefficient is the sum of (2 i - n - 1) x_i divided by n times the sum of all x_i."
-returns = "One flat list: the number of nodes of degree 0, 1, 2, ... up to the largest degree, then the mean, the variance, the smallest degree, the largest degree and the Gini coefficient, which is nan where every degree is 0."
+returns = "A list of numbers: the number of nodes of degree 0, 1, 2, ... up to the largest degree, then the mean, the variance, the smallest degree, the largest degree and the Gini coefficient, which is NaN where every degree is 0."
 
 [degree_distribution_in]
 computes = "The distribution of the degrees and five summaries of it. The degree here is the in-degree, the number of arcs that enter a node, parallel arcs each. A loop counts 1. Weights are ignored. The mean and the variance are over all nodes; the variance divides the sum of squared deviations by n. With the degrees sorted in increasing order as x_1, ..., x_n, the Gini coefficient is the sum of (2 i - n - 1) x_i divided by n times the sum of all x_i."
-returns = "One flat list: the number of nodes of degree 0, 1, 2, ... up to the largest degree, then the mean, the variance, the smallest degree, the largest degree and the Gini coefficient, which is nan where every degree is 0."
+returns = "A list of numbers: the number of nodes of degree 0, 1, 2, ... up to the largest degree, then the mean, the variance, the smallest degree, the largest degree and the Gini coefficient, which is NaN where every degree is 0."
 
 [degree_distribution_out]
 computes = "The distribution of the degrees and five summaries of it. The degree here is the out-degree, the number of arcs that leave a node, parallel arcs each. A loop counts 1. Weights are ignored. The mean and the variance are over all nodes; the variance divides the sum of squared deviations by n. With the degrees sorted in increasing order as x_1, ..., x_n, the Gini coefficient is the sum of (2 i - n - 1) x_i divided by n times the sum of all x_i."
-returns = "One flat list: the number of nodes of degree 0, 1, 2, ... up to the largest degree, then the mean, the variance, the smallest degree, the largest degree and the Gini coefficient, which is nan where every degree is 0."
+returns = "A list of numbers: the number of nodes of degree 0, 1, 2, ... up to the largest degree, then the mean, the variance, the smallest degree, the largest degree and the Gini coefficient, which is NaN where every degree is 0."
 
 [krackhardt_dimensions]
 computes = "Three of Krackhardt's graph-theoretic dimensions, as the sna package documents them. Loops are left out, parallel arcs count once and weights are ignored. An undirected edge is taken as two arcs, one each way. The parts are the connected parts with directions ignored; N_i is the number of nodes of part i. Connectedness: the pairs of nodes in one part divided by all n (n - 1) / 2 pairs. Hierarchy: 1 - M / R, with R the unordered pairs of different nodes of which at least one reaches the other along arcs, and M those that reach each other. Efficiency: 1 - X / Y, with X the sum over the parts of (arcs in the part - (N_i - 1)) and Y the sum of (N_i (N_i - 1) - (N_i - 1)). Because an undirected edge is two arcs, an undirected tree does not have efficiency 1; that is one of two readings."
-returns = "Three numbers: connectedness, hierarchy, efficiency. Each is nan where its divisor is 0: one node; no arcs; no part of two nodes or more."
+returns = "A list of 3 numbers: connectedness, hierarchy, efficiency. Each is NaN where its divisor is 0: one node; no arcs; no part of two nodes or more."
 
 [krackhardt_lubness]
 computes = "Krackhardt's least upper boundedness, as the sna package documents it. Loops are left out, parallel arcs count once and weights are ignored. An undirected edge is taken as two arcs, one each way. A node reaches itself and every node it has a directed path to. An upper bound of two nodes i and j is a node that reaches both. A least upper bound is an upper bound that every upper bound of the two reaches. V is the number of pairs of different nodes in one connected part (directions ignored) that have no least upper bound; a pair without any upper bound is one of them. The value is 1 - V / Y, Y the sum of (c - 1)(c - 2) / 2 over the parts of c nodes."
-returns = "One number; nan where no part has three nodes or more."
+returns = "One number; NaN where no part has three nodes or more."
 
 [ego_composition]
 computes = "The composition of each node's neighborhood by category. Node v is in category v mod 3. The alters of v are the different nodes joined to v by an edge in either direction, v itself left out; parallel edges do not count twice and weights are ignored. p_c is the share of the alters of v in category c. K is the number of categories that occur in the whole network (3, or n on a network of fewer nodes). Blau's index is 1 - the sum of p_c^2. Shannon's entropy is - the sum of p_c ln p_c, natural logarithm, over the c with p_c > 0. The index of qualitative variation is Blau's index divided by (1 - 1 / K). The last value is the share of alters in the category of v."
-returns = "One flat list of six blocks: the number of alters of every node 0, 1, ..., n - 1; Blau's index of every node; Shannon's entropy of every node; the index of qualitative variation of every node; the share in the node's own category for every node; then for each node in turn its K shares p_0, p_1, .... A node without alters has 0 alters and nan elsewhere; the index of qualitative variation is nan also where K = 1."
+returns = "A list of numbers in six blocks: the number of alters of every node 0, 1, ..., n - 1; Blau's index of every node; Shannon's entropy of every node; the index of qualitative variation of every node; the share in the node's own category for every node; then for each node in turn its K shares p_0, p_1, .... A node without alters has 0 alters and NaN elsewhere; the index of qualitative variation is NaN also where K = 1."
 
 [ego_composition_out]
 computes = "The composition of each node's neighborhood by category. Node v is in category v mod 3. The alters of v are the different nodes that v has an arc to, v itself left out; parallel edges do not count twice and weights are ignored. p_c is the share of the alters of v in category c. K is the number of categories that occur in the whole network (3, or n on a network of fewer nodes). Blau's index is 1 - the sum of p_c^2. Shannon's entropy is - the sum of p_c ln p_c, natural logarithm, over the c with p_c > 0. The index of qualitative variation is Blau's index divided by (1 - 1 / K). The last value is the share of alters in the category of v."
-returns = "One flat list of six blocks: the number of alters of every node 0, 1, ..., n - 1; Blau's index of every node; Shannon's entropy of every node; the index of qualitative variation of every node; the share in the node's own category for every node; then for each node in turn its K shares p_0, p_1, .... A node without alters has 0 alters and nan elsewhere; the index of qualitative variation is nan also where K = 1."
+returns = "A list of numbers in six blocks: the number of alters of every node 0, 1, ..., n - 1; Blau's index of every node; Shannon's entropy of every node; the index of qualitative variation of every node; the share in the node's own category for every node; then for each node in turn its K shares p_0, p_1, .... A node without alters has 0 alters and NaN elsewhere; the index of qualitative variation is NaN also where K = 1."
 
 [ego_composition_in]
 computes = "The composition of each node's neighborhood by category. Node v is in category v mod 3. The alters of v are the different nodes that have an arc to v, v itself left out; parallel edges do not count twice and weights are ignored. p_c is the share of the alters of v in category c. K is the number of categories that occur in the whole network (3, or n on a network of fewer nodes). Blau's index is 1 - the sum of p_c^2. Shannon's entropy is - the sum of p_c ln p_c, natural logarithm, over the c with p_c > 0. The index of qualitative variation is Blau's index divided by (1 - 1 / K). The last value is the share of alters in the category of v."
-returns = "One flat list of six blocks: the number of alters of every node 0, 1, ..., n - 1; Blau's index of every node; Shannon's entropy of every node; the index of qualitative variation of every node; the share in the node's own category for every node; then for each node in turn its K shares p_0, p_1, .... A node without alters has 0 alters and nan elsewhere; the index of qualitative variation is nan also where K = 1."
+returns = "A list of numbers in six blocks: the number of alters of every node 0, 1, ..., n - 1; Blau's index of every node; Shannon's entropy of every node; the index of qualitative variation of every node; the share in the node's own category for every node; then for each node in turn its K shares p_0, p_1, .... A node without alters has 0 alters and NaN elsewhere; the index of qualitative variation is NaN also where K = 1."
 
 [symmetrize_max]
 computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is the larger of a and b."
-returns = "One row [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no row."
+returns = "A list of lists of 3 numbers, one list [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no list. An empty list where every value is 0."
 
 [symmetrize_min]
 computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is the smaller of a and b."
-returns = "One row [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no row."
+returns = "A list of lists of 3 numbers, one list [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no list. An empty list where every value is 0."
 
 [symmetrize_sum]
 computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is a + b."
-returns = "One row [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no row."
+returns = "A list of lists of 3 numbers, one list [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no list. An empty list where every value is 0."
 
 [symmetrize_mean]
 computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is (a + b) / 2."
-returns = "One row [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no row."
+returns = "A list of lists of 3 numbers, one list [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no list. An empty list where every value is 0."
 
 [symmetrize_product]
 computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is a b."
-returns = "One row [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no row."
+returns = "A list of lists of 3 numbers, one list [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no list. An empty list where every value is 0."
 
 [symmetrize_upper]
-computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is a, the entry above the diagonal."
-returns = "One row [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no row."
+computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is a, the cell above the diagonal."
+returns = "A list of lists of 3 numbers, one list [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no list. An empty list where every value is 0."
 
 [symmetrize_lower]
-computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is b, the entry below the diagonal."
-returns = "One row [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no row."
+computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is b, the cell below the diagonal."
+returns = "A list of lists of 3 numbers, one list [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no list. An empty list where every value is 0."
 
 [symmetrize_strong]
 computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is 1 when a and b are both different from 0, else 0."
-returns = "One row [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no row."
+returns = "A list of lists of 3 numbers, one list [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no list. An empty list where every value is 0."
 
 [symmetrize_weak]
 computes = "Turns the network into an undirected one. W[i][j] is the sum of the weights of all edges from i to j, 0 where there is none; every edge weighs 1 on a network without weights. An undirected edge counts in both W[i][j] and W[j][i]. Loops are left out. For each pair i < j let a = W[i][j] and b = W[j][i]. The value of the pair is 1 when a or b is different from 0, else 0."
-returns = "One row [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no row."
+returns = "A list of lists of 3 numbers, one list [i, j, value] for each pair i < j whose value is not 0, in increasing order of i, then of j. A pair with an edge whose value comes to 0 has no list. An empty list where every value is 0."
 
 [dichotomize_ge]
 computes = "Keeps the ties whose weight is at least 2. The edges between the same two nodes are one tie, whose weight is the sum of their weights; every edge weighs 1 on a network without weights. On a directed network a -> b and b -> a are different ties. Loops are ties too. Pairs of nodes without an edge are never kept."
-returns = "One row [a, b] per tie kept, in increasing order of a, then of b; a < b (or a = b for a loop) on an undirected network, source and target on a directed one."
+returns = "A list of lists of 2 numbers, one list [a, b] per tie kept, in increasing order of a, then of b; a < b (or a = b for a loop) on an undirected network, source and target on a directed one. An empty list where no tie is kept."
 
 [dichotomize_lt]
 computes = "Keeps the ties whose weight is below 2. The edges between the same two nodes are one tie, whose weight is the sum of their weights; every edge weighs 1 on a network without weights. On a directed network a -> b and b -> a are different ties. Loops are ties too. Pairs of nodes without an edge are never kept."
-returns = "One row [a, b] per tie kept, in increasing order of a, then of b; a < b (or a = b for a loop) on an undirected network, source and target on a directed one."
+returns = "A list of lists of 2 numbers, one list [a, b] per tie kept, in increasing order of a, then of b; a < b (or a = b for a loop) on an undirected network, source and target on a directed one. An empty list where no tie is kept."
 
 [dichotomize_ne]
 computes = "Keeps the ties whose weight is different from 1. The edges between the same two nodes are one tie, whose weight is the sum of their weights; every edge weighs 1 on a network without weights. On a directed network a -> b and b -> a are different ties. Loops are ties too. Pairs of nodes without an edge are never kept."
-returns = "One row [a, b] per tie kept, in increasing order of a, then of b; a < b (or a = b for a loop) on an undirected network, source and target on a directed one."
+returns = "A list of lists of 2 numbers, one list [a, b] per tie kept, in increasing order of a, then of b; a < b (or a = b for a loop) on an undirected network, source and target on a directed one. An empty list where no tie is kept."
 
 [dichotomize_density]
 computes = "Keeps the heaviest ties up to a density of 0.3. The edges between the same two nodes are one tie, whose weight is the sum of their weights; every edge weighs 1 on a network without weights. On a directed network a -> b and b -> a are different ties. Loops are left out. The limit is floor(0.3 P), with P = n (n - 1) on a directed and n (n - 1) / 2 on an undirected network. Go through the different weights from the largest down and take all ties of a weight together; stop at the first weight whose ties would bring the number kept above the limit, and keep none of them."
-returns = "One row [a, b] per tie kept, in increasing order of a, then of b; a < b on an undirected network, source and target on a directed one."
+returns = "A list of lists of 2 numbers, one list [a, b] per tie kept, in increasing order of a, then of b; a < b on an undirected network, source and target on a directed one. An empty list where no tie is kept."
 
 [simmelian_ties]
 computes = "The Simmelian ties. Loops are left out, parallel arcs count once and weights are ignored. Two nodes are tied when they are joined by an edge, on a directed network by an arc each way. A tie between i and j is Simmelian when some third node is tied to both."
-returns = "One row [i, j] with i < j per Simmelian tie, in increasing order of i, then of j."
+returns = "A list of lists of 2 numbers, one list [i, j] with i < j per Simmelian tie, in increasing order of i, then of j. An empty list where there is none."
 
 [cocitation]
 computes = "Cocitation counts. Loops are left out, parallel arcs count once and weights are ignored. An undirected edge is taken as two arcs, one each way. The count of two different nodes i and j is the number of nodes k with an arc to both."
-returns = "One row [i, j, count] for each pair i < j with a count above 0, in increasing order of i, then of j."
+returns = "A list of lists of 3 numbers, one list [i, j, count] for each pair i < j with a count above 0, in increasing order of i, then of j. An empty list where there is none."
 
 [coupling]
 computes = "Bibliographic coupling counts. Loops are left out, parallel arcs count once and weights are ignored. An undirected edge is taken as two arcs, one each way. The count of two different nodes i and j is the number of nodes k to which both have an arc."
-returns = "One row [i, j, count] for each pair i < j with a count above 0, in increasing order of i, then of j."
+returns = "A list of lists of 3 numbers, one list [i, j, count] for each pair i < j with a count above 0, in increasing order of i, then of j. An empty list where there is none."
 
 [partition_quality]
 computes = "Coverage and performance of a given partition: node v is in block v mod 3. Loops are left out, parallel arcs count once and weights are ignored. On a directed network the pairs are the ordered pairs of different nodes, on an undirected one the unordered pairs; a pair is tied when there is an edge from the first to the second. Coverage is the number of tied pairs inside a block divided by the number of all tied pairs. Performance is the number of tied pairs inside a block plus the number of untied pairs across two blocks, divided by the number of all pairs."
-returns = "Two numbers: coverage, performance. Coverage is nan without a tied pair, performance is nan on one node."
+returns = "A list of 2 numbers: coverage, performance. Coverage is NaN without a tied pair, performance is NaN on one node."
 
 [motif_census_3]
 computes = "Counts the sets of three nodes by the edges among them. Weights, loops and repeated edges are dropped. An open path has exactly two of the three edges, a triangle all three."
-returns = "Two numbers: the open paths, the triangles."
+returns = "A list of 2 numbers: the open paths, the triangles."
 
 [motif_census_4]
 computes = "Counts the sets of four nodes whose edges among themselves (all of them taken) join them into one part, by shape. Weights, loops and repeated edges are dropped."
-returns = "Six numbers in this order: star (3 edges at one node), path (3 edges in a line), cycle (4 edges in a ring), paw (a triangle with one more edge to the fourth node), diamond (5 edges), clique (6 edges)."
+returns = "A list of 6 numbers in this order: star (3 edges at one node), path (3 edges in a line), cycle (4 edges in a ring), paw (a triangle with one more edge to the fourth node), diamond (5 edges), clique (6 edges)."
 
 [motif_census_3_directed]
 computes = "Counts the sets of three nodes by the arcs among them, for the 13 types in which the three nodes hang together. Weights, loops and repeated edges are dropped. Two nodes with an arc each way are a mutual pair, with an arc one way an asymmetric pair. The three digits of a type are its numbers of mutual, asymmetric and null pairs. 021D: one node has arcs to both others. 021U: both others have arcs to one node. 021C: a path of two arcs, a -> b -> c. 111D: a mutual pair and an arc from the third node into it. 111U: a mutual pair and an arc from it to the third node. 030T: a -> b, b -> c, a -> c. 030C: a directed cycle. 120D: a mutual pair and a third node with arcs to both. 120U: a mutual pair, both with arcs to the third node. 120C: a mutual pair a, b with a -> c and c -> b."
-returns = "13 numbers, the counts of 021D, 021U, 021C, 111D, 111U, 030T, 030C, 201, 120D, 120U, 120C, 210, 300 in this order."
+returns = "A list of 13 numbers, the counts of 021D, 021U, 021C, 111D, 111U, 030T, 030C, 201, 120D, 120U, 120C, 210, 300 in this order."

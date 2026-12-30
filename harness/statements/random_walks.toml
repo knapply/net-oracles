@@ -1,31 +1,31 @@
 [rw_valid]
 computes = "Checks of the candidate's own random walks of six steps. Every walk starts at node 0. A step from a node takes one of the arcs out of it (undirected: one of its edges, a loop once), each with the same probability, weights ignored; parallel edges count each. A walk ends early only at a node with no way out. The walks themselves are not compared. The four checks: every step follows an arc, on a directed network in its direction; every walk has seven nodes or ends at a node with no way out; every walk begins at its start; the same seed gives the same walks, on one thread and on four."
-returns = "Four numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+returns = "A list of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
 
 [rw_valid_weighted]
 computes = "Checks of the candidate's own random walks of six steps. Every walk starts at node 0. A step from a node takes one of the arcs out of it (undirected: one of its edges, a loop once), with probability proportional to its weight; parallel edges count each, and an edge of weight 0 is never taken. Weights are not negative. A walk ends early only at a node with no way out, that is no arc of positive weight. The walks themselves are not compared. The four checks: every step follows an arc of positive weight, on a directed network in its direction; every walk has seven nodes or ends at a node with no way out; every walk begins at its start; the same seed gives the same walks, on one thread and on four."
-returns = "Four numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+returns = "A list of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
 
 [rw_end]
 computes = "Where a random walk of four steps ends. Every walk starts at node 0. A step from a node takes one of the arcs out of it (undirected: one of its edges, a loop once), each with the same probability, weights ignored; parallel edges count each. At a node with no way out the walk stops, and that node is its end. The exact probabilities are asked; shares from many random walks are right within the tolerance."
-returns = "One number per node, in the order of the node numbers: the probability that the walk ends there. They add up to 1."
+returns = "A list of n numbers, one per node, in the order of the node numbers: the probability that the walk ends there. They add up to 1."
 
 [rw_end_weighted]
 computes = "Where a random walk of four steps ends. Every walk starts at node 0. A step from a node takes one of the arcs out of it (undirected: one of its edges, a loop once), with probability proportional to its weight; parallel edges count each, and an edge of weight 0 is never taken. Weights are not negative. At a node with no way out the walk stops, and that node is its end. The exact probabilities are asked; shares from many random walks are right within the tolerance."
-returns = "One number per node, in the order of the node numbers: the probability that the walk ends there. They add up to 1."
+returns = "A list of n numbers, one per node, in the order of the node numbers: the probability that the walk ends there. They add up to 1."
 
 [rws_visits]
 computes = "How often a random walk with restart is at each node, in the long run. Every walk starts at node 0. A step from a node takes one of the arcs out of it (undirected: one of its edges, a loop once), each with the same probability, weights ignored; parallel edges count each. Before every move the walk jumps back to node 0 with probability 0.2 and takes a step with probability 0.8; at a node with no way out it always goes back to node 0. The values solve p = 0.2 e + 0.8 p P, with e = 1 at node 0 and 0 elsewhere and P the matrix of the step probabilities, whose row for a node with no way out is e. The exact values are asked; shares from a long random walk are right within the tolerance."
-returns = "One number per node, in the order of the node numbers. They add up to 1."
+returns = "A list of n numbers, one per node, in the order of the node numbers. They add up to 1."
 
 [rws_visits_weighted]
 computes = "How often a random walk with restart is at each node, in the long run. Every walk starts at node 0. A step from a node takes one of the arcs out of it (undirected: one of its edges, a loop once), with probability proportional to its weight; parallel edges count each, and an edge of weight 0 is never taken. Weights are not negative. Before every move the walk jumps back to node 0 with probability 0.2 and takes a step with probability 0.8; at a node with no way out it always goes back to node 0. The values solve p = 0.2 e + 0.8 p P, with e = 1 at node 0 and 0 elsewhere and P the matrix of the step probabilities, whose row for a node with no way out is e. The exact values are asked; shares from a long random walk are right within the tolerance."
-returns = "One number per node, in the order of the node numbers. They add up to 1."
+returns = "A list of n numbers, one per node, in the order of the node numbers. They add up to 1."
 
 [rws_nodes]
 computes = "Checks of the candidate's own sample of up to five nodes: a random walk that starts at node 0, follows the arcs in their direction (undirected: the edges both ways) and jumps back to node 0 now and then, the sample being the nodes in the order of their first visit. The sample itself is not compared. The first number checks that its nodes are all different, that node 0 is first, that every later one is reached by an arc from an earlier one, and that one and four threads give the same sample. The second is its size, which must be the smaller of 5 and the number of nodes that can be reached from node 0, node 0 included. Weights are ignored."
-returns = "Two numbers: 1 when the checks hold (else 0), then the size of the sample."
+returns = "A list of 2 numbers: 1 when the checks hold (else 0), then the size of the sample."
 
 [rws_nodes_weighted]
 computes = "Checks of the candidate's own sample of up to five nodes: a random walk that starts at node 0, follows the arcs of positive weight in their direction (undirected: the edges both ways) and jumps back to node 0 now and then, the sample being the nodes in the order of their first visit. The sample itself is not compared. The first number checks that its nodes are all different, that node 0 is first, that every later one is reached by an arc from an earlier one, and that one and four threads give the same sample. The second is its size, which must be the smaller of 5 and the number of nodes that can be reached from node 0, node 0 included. Weights are not negative."
-returns = "Two numbers: 1 when the checks hold (else 0), then the size of the sample."
+returns = "A list of 2 numbers: 1 when the checks hold (else 0), then the size of the sample."
