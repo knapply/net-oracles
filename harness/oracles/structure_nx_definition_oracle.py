@@ -652,9 +652,12 @@ def _kfactor(fx, e):
     if fx.n == 0:
         return [0, 0, 0]                # the graph itself: no node lacks an edge
     pairs, _ = simple_weighted(fx)
+    # a k-factor has k / 2 edges for each node of a connected part, so with k odd no part has an odd number of nodes: there
+    # the program is not asked, which would search long for what the count of ends rules out
+    odd = any(len(c) % 2 for c in forced.components(neighbours(fx)))
     out = []
     for k in (1, 2, 3):
-        r = edge_program(fx.n, pairs, [0.0] * len(pairs), k, k)
+        r = None if k % 2 and odd else edge_program(fx.n, pairs, [0.0] * len(pairs), k, k)
         out.append(NA if r is None else k * fx.n // 2)
     return out
 

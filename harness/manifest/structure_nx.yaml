@@ -83,11 +83,16 @@ st_kl:
 st_tournament:
   non_numbers: [NA]
   params: {fn: st_tournament}
-  applies_to: any
+  applies_to: directed
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "[exactly one arc per pair and no loops, every node reaching every other]"
+      note: >-
+        Asked on directed networks only. An undirected network has no arcs: read as arcs both ways it is a
+        tournament only with fewer than two nodes, and read as one arc for each tie as the list writes it, which
+        both scripts did, the answer follows the order in which the two ends of a tie stand in the file
+        (complete6 came out a tournament), which is no property of the network.
     networkx:
       call: "[nx.tournament.is_tournament(G), nx.tournament.is_strongly_connected(G) if nx.tournament.is_tournament(G) else NA] on the simple DiGraph"
 
@@ -346,12 +351,14 @@ st_kfactor:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "for k = 1, 2, 3: k n / 2 if an integer program finds a spanning k-regular subgraph, else NA"
-      undefined_on: [real_small_bea_use71]
-      undefined_reason: >-
-        bea_use71 (71 nodes, 3881 edges): the measure is an exhaustive search (its cost
-        grows exponentially or with a high power of the size), and it did not finish within
-        90 s in a measured run on this network, so it is not computed here.
+      call: >-
+        for k = 1, 2, 3: k n / 2 if an integer program finds a spanning k-regular subgraph, else NA; with k odd
+        and a connected part of an odd number of nodes NA without the program, since a k-factor has k / 2
+        edges for each node of a part
+      note: >-
+        bea_use71 has 71 nodes in one part: no 1-factor and no 3-factor by that count, which the program
+        did not prove within 90 s, and a 2-factor, which it finds at once. NetworkX did not end there, so the
+        value has this one source.
     networkx:
       call: "for k = 1, 2, 3: the number of edges of nx.k_factor(G, k), NA if NetworkX finds none"
       undefined_on: [real_small_bea_use71, real_small_state_migration]

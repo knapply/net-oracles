@@ -806,6 +806,11 @@ bonacich_weighted:
       call: "igraph::power_centrality(g, exponent = 0.5 / lambda_max(W)) on the graph with its weight attribute"
       expect: [{same_as: definition/bonacich_weighted_as_igraph}]
       differs_when: [weighted]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition and for bonacich_weighted_as_igraph, the reading this block is held to:
+        negative weights are outside the measure's domain, so there is no value to differ from,
+        although igraph::power_centrality returns numbers there.
       reason: >-
         igraph::power_centrality has no weights argument and reads the graph as edge counts:
         on a graph carrying a weight attribute it returns the unweighted scores (checked:
@@ -836,6 +841,11 @@ bonacich_weighted_negative:
       call: "igraph::power_centrality(g, exponent = -0.5 / lambda_max(W)) on the graph with its weight attribute"
       expect: [{same_as: definition/bonacich_weighted_negative_as_igraph}]
       differs_when: [weighted]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition and for bonacich_weighted_negative_as_igraph, the reading this block is held to:
+        negative weights are outside the measure's domain, so there is no value to differ from,
+        although igraph::power_centrality returns numbers there.
       reason: >-
         igraph::power_centrality has no weights argument and reads the graph as edge counts:
         on a graph carrying a weight attribute it returns the unweighted scores (checked:
@@ -866,6 +876,11 @@ bonacich_weighted_rescale:
       call: "igraph::power_centrality(g, exponent = 0.5 / lambda_max(W), rescale = TRUE) on the graph with its weight attribute"
       expect: [{same_as: definition/bonacich_weighted_rescale_as_igraph}]
       differs_when: [weighted]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition and for bonacich_weighted_rescale_as_igraph, the reading this block is held to:
+        negative weights are outside the measure's domain, so there is no value to differ from,
+        although igraph::power_centrality returns numbers there.
       reason: >-
         igraph::power_centrality has no weights argument and reads the graph as edge counts:
         on a graph carrying a weight attribute it returns the unweighted scores (checked:

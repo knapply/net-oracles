@@ -857,7 +857,7 @@ nxo_directed_clustering_weighted_as_graphblas:
 square_clustering_as_graphblas:
   non_numbers: [inf]
   params: {fn: reading, of: square_clustering, tool: graphblas, rule: graphblas_square_clustering}
-  applies_to: any
+  applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
@@ -1037,8 +1037,6 @@ cyc_min_basis_weights_as_networkx:
       call: >-
         the definition of cyc_min_basis_weights on the network as networkx reads it: parallel
         edges as one
-      undefined_on: [real_small_senate_month]
-      undefined_reason: As for the definition of cyc_min_basis_weights, whose undefined_reason says why.
 
 cyc_min_basis_weights_weighted_as_networkx:
   params: {fn: reading, of: cyc_min_basis_weights_weighted, tool: networkx, graph: [least_edge]}
@@ -2332,8 +2330,6 @@ cyc_min_basis_check_as_networkx:
       call: >-
         the definition of cyc_min_basis_check on the network as networkx reads it: parallel
         edges as one
-      undefined_on: [real_small_senate_month]
-      undefined_reason: As for networkx's side of cyc_min_basis_check, whose undefined_reason says why.
 
 cyc_girth_as_networkx:
   non_numbers: [inf]

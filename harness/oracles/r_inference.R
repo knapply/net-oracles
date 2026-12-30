@@ -146,14 +146,31 @@ lrqap_cells <- function(fx) {
 # cross products of the distinct rows are all there is to try, in whole numbers.
 no_maximum <- function(x, y) {
   if (qr(x)$rank < ncol(x)) return(TRUE)
-  s <- unique(x * (2 * y - 1))
-  for (i in seq_len(nrow(s) - 1)) for (j in (i + 1):nrow(s)) {
-    a <- s[i, ]
-    b <- s[j, ]
-    v <- s %*% c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1])
-    if (any(v != 0) && (all(v >= 0) || all(v <= 0))) return(TRUE)
-  }
-  FALSE
+  s <- x * (2 * y - 1)
+  if (nrow(s) > 64) s <- unique(s)      # the same rows need no second look; on few rows finding them costs more than it saves
+  if (nrow(s) < 2) return(TRUE)
+  if (6 * max(abs(s))^3 >= 2^53) stop("the cross products of the rows are not whole numbers in double precision")
+  ij <- which(upper.tri(diag(nrow(s))), arr.ind = TRUE)      # every two rows once
+  a <- s[ij[, 1], , drop = FALSE]
+  b <- s[ij[, 2], , drop = FALSE]
+  v <- cbind(a[, 2] * b[, 3] - a[, 3] * b[, 2], a[, 3] * b[, 1] - a[, 1] * b[, 3], a[, 1] * b[, 2] - a[, 2] * b[, 1]) %*% t(s)
+  any((rowSums(v >= 0) == ncol(v) | rowSums(v <= 0) == ncol(v)) & rowSums(v != 0) > 0)
+}
+
+# The residuals of `col` on the two columns `others`, all of whole numbers, times a positive number that makes them whole:
+# det(G) col - others adj(G) others' col with G = others' others, divided by their greatest common divisor. Whether the
+# likelihood has a maximum does not change when a column is multiplied by a positive number.
+whole_residuals <- function(others, col) {
+  g <- crossprod(others)
+  det <- g[1, 1] * g[2, 2] - g[1, 2] * g[2, 1]
+  if (det <= 0) stop("the other two columns are collinear")
+  b <- crossprod(others, col)
+  coef <- c(g[2, 2] * b[1] - g[1, 2] * b[2], g[1, 1] * b[2] - g[2, 1] * b[1])
+  res <- as.vector(det * col - others %*% coef)
+  if (max(abs(res)) >= 2^53) stop("the whole residuals do not fit double precision")
+  k <- 0
+  for (v in abs(res)) while (v != 0) { r <- k %% v; k <- v; v <- r }
+  if (k == 0) res else res / k
 }
 NO_MAXIMUM <- "the logistic likelihood has no maximum: separated or collinear covariates"
 
@@ -288,15 +305,18 @@ compute <- function(variant, spec, fx) {
 # the nodes (Heap's algorithm): Y-permutation relabels the response; double
 # semi-partialling relabels the residuals of each predictor regressed on the
 # others (lm.fit) and refits with them as the last column. A draw counts when
-# glm.fit converges with every coefficient within 50 in absolute value (a
-# finite estimate, the definition oracle's bound); the tails count z <=
+# its likelihood has a maximum, which is decided in whole numbers (no_maximum,
+# for the residuals on whole_residuals) and not by where glm.fit ends: on
+# cut_node_multi one relabeling of the residuals of the third column has none,
+# and glm.fit converges there with every coefficient within 50. glm.fit must
+# then converge where there is one; the tails count z <=
 # observed, z >= observed and |z| >= |observed| within 1e-10 max(1, |observed|).
 
 z_of <- function(x, y) {
   f <- suppressWarnings(stats::glm.fit(x, y, family = stats::binomial(),
                                        control = stats::glm.control(epsilon = 1e-14, maxit = 100)))
-  if (!f$converged || f$rank < ncol(x) || any(abs(f$coefficients) > 50))
-    return(rep(NA_real_, ncol(x)))
+  if (!f$converged || f$rank < ncol(x))
+    stop("the likelihood has a maximum that glm.fit did not reach")
   p <- ncol(x)
   r <- f$qr$qr[seq_len(p), seq_len(p), drop = FALSE]
   r[lower.tri(r)] <- 0
@@ -334,21 +354,31 @@ tails <- function(draws, observed) {
 }
 
 exact_p <- function(fx, m, cells, x, y, method) {
+  if (no_maximum(x, y)) return(decline(NO_MAXIMUM))
   observed <- z_of(x, y)
-  if (anyNA(observed)) return(decline(NO_MAXIMUM))
   perms <- permutations(fx$n)
   k <- ncol(x)
   tl <- matrix(NA_real_, 3, k)
   if (identical(method, "y")) {
-    draws <- t(vapply(perms, function(p) z_of(x, m[p, p][cells]), numeric(k)))
+    draws <- t(vapply(perms, function(p) {
+      yp <- m[p, p][cells]
+      if (no_maximum(x, yp)) rep(NA_real_, k) else z_of(x, yp)
+    }, numeric(k)))
     for (col in seq_len(k)) tl[, col] <- tails(draws[, col], observed[col])
   } else {
     for (col in seq_len(k)) {
       others <- x[, -col, drop = FALSE]
       res <- matrix(0, fx$n, fx$n)
       res[cells] <- stats::lm.fit(others, x[, col])$residuals
-      if (!fx$directed) res <- res + t(res)
-      draws <- vapply(perms, function(p) z_of(cbind(others, res[p, p][cells]), y)[k], 0)
+      whole <- matrix(0, fx$n, fx$n)
+      whole[cells] <- whole_residuals(others, x[, col])
+      if (!fx$directed) {
+        res <- res + t(res)
+        whole <- whole + t(whole)
+      }
+      draws <- vapply(perms, function(p) {
+        if (no_maximum(cbind(others, whole[p, p][cells]), y)) NA_real_ else z_of(cbind(others, res[p, p][cells]), y)[k]
+      }, 0)
       tl[, col] <- tails(draws, observed[col])
     }
   }

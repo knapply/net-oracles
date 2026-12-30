@@ -117,11 +117,13 @@ ergm_mple_undirected:
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
-      only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
-                gnp_und_sparse, les_miserables, uniform_weights, real_weights_und,
-                weighted_und]
+      only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense, gnp_und_sparse,
+                les_miserables, uniform_weights, real_weights_und, weighted_und, cut_node_multi]
       undefined_reason: >-
-        The other fixtures have no finite estimate (as for ergm).
+        On the other networks the pseudo-likelihood has no finite maximum (complete, empty, or
+        perfectly separated change statistics: the script's test of that, a linear programme), or the
+        network is beyond what this script recounts in a minute (real_small_activsg200 and
+        real_small_senate_month).
     ergm:
       tolerance: {rel: 5.0e-8, abs: 1.0e-11}
       note: >-
@@ -133,8 +135,9 @@ ergm_mple_undirected:
                 gnp_und_sparse, les_miserables, uniform_weights, real_weights_und,
                 weighted_und]
       undefined_reason: >-
-        On the other fixtures the pseudo-likelihood has no finite maximum
-        (complete, empty, or perfectly separated change statistics).
+        ergm is run on these networks. On most of the others the pseudo-likelihood has no finite
+        maximum; where it has one (the definition's block names those networks) the definition's value
+        is the only one.
 
 ergm_mple_directed:
   params: {fn: ergm_mple, terms: [edges, mutual, "gwesp:0.5", "nodematch:mod3"]}
@@ -148,9 +151,14 @@ ergm_mple_directed:
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
-      only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
+      only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir,
+                repeated_arc_dir, real_small_borders_europe, real_small_borders_africa,
+                real_small_bea_use71]
       undefined_reason: >-
-        The other fixtures have no finite estimate (as for ergm).
+        On the other networks the pseudo-likelihood has no finite maximum (complete, empty, without
+        any mutual pair, or perfectly separated change statistics: the script's test of that, a linear
+        programme), or the network is beyond what this script recounts in a minute
+        (real_small_go_slim and real_small_osm_village).
     ergm:
       tolerance: {rel: 5.0e-8, abs: 1.0e-11}
       note: >-
@@ -160,8 +168,9 @@ ergm_mple_directed:
       call: coef(ergm(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
       undefined_reason: >-
-        On the other fixtures the pseudo-likelihood has no finite maximum
-        (complete, empty, or without any mutual pair).
+        ergm is run on these networks. On most of the others the pseudo-likelihood has no finite
+        maximum; where it has one (the definition's block names those networks) the definition's value
+        is the only one.
 
 ergm_sim_dyadind_undirected:
   params:
@@ -351,10 +360,13 @@ ergm_fit_mple:
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
-      only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
-                gnp_und_sparse, les_miserables]
+      only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense, gnp_und_sparse,
+                les_miserables, uniform_weights, real_weights_und, weighted_und, cut_node_multi]
       undefined_reason: >-
-        The other fixtures have no finite estimate (as for ergm).
+        On the other networks the pseudo-likelihood has no finite maximum (complete, empty, or
+        perfectly separated change statistics: the script's test of that, a linear programme), or the
+        network is beyond what this script recounts in a minute (real_small_activsg200 and
+        real_small_senate_month).
     ergm:
       tolerance: {rel: 5.0e-8, abs: 1.0e-11}
       note: >-
@@ -365,9 +377,9 @@ ergm_fit_mple:
       only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
                 gnp_und_sparse, les_miserables]
       undefined_reason: >-
-        On the other fixtures the pseudo-likelihood has no finite maximum
-        (complete, empty, or perfectly separated change statistics); a
-        selection of the fixtures of ergm_mple_undirected.
+        ergm is run on these networks. On most of the others the pseudo-likelihood has no finite
+        maximum; where it has one (the definition's block names those networks) the definition's value
+        is the only one.
 
 ergm_fit_dyadind_loglik:
   params: {fn: ergm_fit, method: auto, loglik: true, terms: [edges, "nodematch:mod3", "nodecov:num7"]}
@@ -383,8 +395,14 @@ ergm_fit_dyadind_loglik:
   oracles:
     definition:
       call: "maximum likelihood by logistic regression, dyads independent; sum over dyads of y eta - log(1 + e^eta) (ergm_definition_oracle.py)"
-      only_on: [florentine, karate, kite, gnp_und_dense, gnp_und_sparse, les_miserables]
-      undefined_reason: Fixtures where the likelihood has a finite maximum, a selection.
+      only_on: [florentine, karate, kite, gnp_und_dense, gnp_und_sparse, les_miserables,
+                cut_node_multi, davis_twomode, multi_loops_und, real_weights_und, southern_women,
+                star8, two_cliques, twomode_random, twomode_split, twomode_weighted,
+                uniform_weights, weighted_und]
+      undefined_reason: >-
+        The networks where the likelihood has a finite maximum (complete separation and linearly
+        dependent terms are tested for), without the two largest, which take this script more than a
+        minute (real_small_activsg200, real_small_senate_month).
     ergm:
       call: >-
         fit <- ergm(nw ~ edges + nodematch("mod3") + nodecov("num7"));
@@ -556,17 +574,23 @@ ergm_fit_mple_directed:
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
-      only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
+      only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir,
+                repeated_arc_dir, real_small_borders_europe, real_small_borders_africa,
+                real_small_bea_use71]
       undefined_reason: >-
-        The other fixtures have no finite estimate (as for ergm).
+        On the other networks the pseudo-likelihood has no finite maximum (complete, empty, without
+        any mutual pair, or perfectly separated change statistics: the script's test of that, a linear
+        programme), or the network is beyond what this script recounts in a minute
+        (real_small_go_slim and real_small_osm_village).
     ergm:
       tolerance: {rel: 5.0e-8, abs: 1.0e-11}
       note: The distance from the maximum is bounded as for ergm_mple_directed.
       call: coef(ergm(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
       undefined_reason: >-
-        On the other fixtures the pseudo-likelihood has no finite maximum
-        (complete, empty, or without any mutual pair).
+        ergm is run on these networks. On most of the others the pseudo-likelihood has no finite
+        maximum; where it has one (the definition's block names those networks) the definition's value
+        is the only one.
 
 ergm_fit_dyadind_loglik_directed:
   params: {fn: ergm_fit, method: auto, loglik: true, terms: [edges, mutual, "nodematch:mod3"]}
@@ -582,8 +606,11 @@ ergm_fit_dyadind_loglik_directed:
   oracles:
     definition:
       call: "exact maximum likelihood over independent unordered pairs, four states each (ergm_definition_oracle.py)"
-      only_on: [gnp_dir_dense, gnp_dir_sparse, weighted_dir, real_weights_dir, multi_loops_dir]
-      undefined_reason: Fixtures with a finite maximum (some mutual pair, not all).
+      only_on: [gnp_dir_dense, gnp_dir_sparse, weighted_dir, real_weights_dir, multi_loops_dir,
+                repeated_arc_dir, real_small_borders_europe, real_small_borders_africa]
+      undefined_reason: >-
+        Networks where the likelihood has a finite maximum (some mutual pair, not all), of those
+        that this script fits within half a minute.
     ergm:
       call: >-
         fit <- ergm(nw ~ edges + mutual + nodematch("mod3"), control = control.ergm(seed = 1, MCMLE.maxit = 30, MCMC.samplesize = 4096));
