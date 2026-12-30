@@ -2478,19 +2478,19 @@ def graph_of(b, gid):
 
 
 def object_checks(b, meta, ours):
-    """What the runner finds of the candidate's object (runner/objects.py judged), in a process of its own with
+    """What the runner finds of the candidate's object (runner/objects.py judged_and_told), in a process of its own with
     a limit on time and memory (runner/guarded.py): {"values": the checks as a flat vector in the entry's
-    mode, "only": why they prove nothing, or ""}, {"refused": why the object cannot be read},
+    mode, "only": why they prove nothing, or "", "told": what the check says of this answer, or ""}, {"refused": why the object cannot be read},
     {"undecided": why the runner cannot tell} or {"broken": how the check itself failed}. Kept per answer: the entry's rows ask it once."""
     gid = meta["fixture"]
     key = (gid, meta["entry"], exact_digest(ours))
     if key in b.object_answers:
         return b.object_answers[key]
     name = meta["object"].get("check")
-    how, got = guarded.call(objmod.judged, meta["object"], graph_of(b, gid), meta.get("params"), ours,
+    how, got = guarded.call(objmod.judged_and_told, meta["object"], graph_of(b, gid), meta.get("params"), ours,
                             known=(objmod.NotDecided, objmod.TooLarge, objmod.ObjectError))
     if how == guarded.OK:
-        out = {"values": refs.mode_values(got[0], meta["mode"]), "only": got[1]}
+        out = {"values": refs.mode_values(got[0], meta["mode"]), "only": got[1], "told": got[2]}
     elif how == "NotDecided":
         out = {"undecided": f"the runner's check cannot decide this answer ({name}): {got}"}
     elif how == guarded.STOPPED:
@@ -2562,7 +2562,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             r.info["class"] = str(r.outcome)
             continue
         tol = _tol(j.tol)
-        only = ""
+        only = told = ""
         if m.get("object") and objmod.to_check(m["object"], ours, m["decl"] == "undefined"):
             found = object_checks(b, m, ours)
             if "refused" in found:
@@ -2581,7 +2581,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
                 else:
                     r.outcome, r.detail, r.info["class"] = Outcome.undecided, found["undecided"], UNDECIDED
                 continue
-            ours, only = found["values"], found["only"]
+            ours, only, told = found["values"], found["only"], found.get("told", "")
             if m["decl"] == "undefined" and m["object"]["check"] in objmod.ALWAYS_AN_ANSWER and 0.0 in ours:
                 r.outcome = Outcome.mismatch_value
                 r.detail = "no reference here, and the runner's check finds the answer wrong whatever it would be"
@@ -2606,8 +2606,10 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         r.outcome, r.detail, r.info["class"] = out, detail, value_class(m, cls, ref)
         if only and r.info["class"] == OBJECT_CHECKED:
             r.outcome, r.detail, r.info["class"] = Outcome.valid_only, "valid only: " + only, VALID_ONLY
-        elif r.info["class"] == OBJECT_CHECKED and m["object"].get("proves"):
-            r.detail = "shows " + m["object"]["proves"]
+        elif r.info["class"] == OBJECT_CHECKED:
+            r.detail = "; ".join(x for x in (m["object"].get("proves") and "shows " + m["object"]["proves"], told) if x)
+        elif told and r.klass != "pass":
+            r.detail = f"{told} ({r.detail})"
         elif r.info["class"] == WITHIN_SAMPLING:
             r.detail = estimate_says(m["estimate"])
         elif r.info["class"] == COARSE:

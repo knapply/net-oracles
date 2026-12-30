@@ -37,7 +37,7 @@ import random
 from fractions import Fraction
 from itertools import combinations, product
 
-from runner import cells, layers, optima, planarity, program, tool_rules
+from runner import cells, layers, optima, planarity, program, tool_rules, tree_law
 
 
 class ObjectError(ValueError):
@@ -1525,9 +1525,10 @@ TREES_DRAWN, TREES_AGAIN = 50, 5
 @check("spanning_trees_valid")
 def _spanning_trees(g, params, lines):
     """[every one of the 50 trees is a spanning tree: n - 1 distinct input positions of edges, no
-    cycle, so every node is met; the five trees drawn again equal the first five, and the 50 are neither
+    cycle, so every node is met; the five trees drawn again equal the first five, the 50 are neither
     too few different trees nor one of them too often, where a sample has that with a probability under
-    1e-12 (sample_unlikely)] of 55 answered trees. A tree is drawn in proportion to the product of its
+    1e-12 (sample_unlikely), and every edge lies in as many of them as its exact probability allows, on a small network
+    every tree and every shape of tree too (runner/tree_law.py)] of 55 answered trees. A tree is drawn in proportion to the product of its
     weights (1 each in the unweighted sample), so edges of weight 0 are in no tree of a weighted sample.
     Object: a line per tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time."""
     if len(lines) != TREES_DRAWN + TREES_AGAIN:
@@ -1545,7 +1546,37 @@ def _spanning_trees(g, params, lines):
         count[tuple(tree)] = count.get(tuple(tree), 0) + 1
     drawn = all(ok for ok, _ in trees[:TREES_DRAWN])
     return [b(drawn), b(all(trees[i][1] == trees[TREES_DRAWN + i][1] for i in range(TREES_AGAIN))
-                        and not (drawn and sample_unlikely(g, weighted, len(count), max(count.values()))))]
+                        and not (drawn and (sample_unlikely(g, weighted, len(count), max(count.values()))
+                                            or off_the_law(g, weighted, [t for _ok, t in trees[:TREES_DRAWN]]))))]
+
+
+def tree_readings(g, weighted):
+    """[(edges as (end, end, weight), {input position: its number among them})]: parallel edges as they are and as one
+    edge, of their largest or of their summed weight."""
+    many = [(i, min(a, c), max(a, c), w if weighted else 1.0) for i, (a, c, w) in enumerate(g.edges) if a != c]
+    pairs = sorted({(a, c) for _i, a, c, _w in many})
+    out = [([(a, c, w) for _i, a, c, w in many], {i: k for k, (i, *_e) in enumerate(many)})]
+    if len(pairs) < len(many):
+        at = {e: k for k, e in enumerate(pairs)}
+        for merge in (max, math.fsum) if weighted else (max,):
+            out.append(([(a, c, merge([w for _i, x, y, w in many if (x, y) == (a, c)])) for a, c in pairs],
+                        {i: at[a, c] for i, a, c, _w in many}))
+    return out
+
+
+def tree_laws(g, weighted):
+    """[(runner/tree_law.py Law, the numbers of its edges)] of the readings, kept with the network; [] where a negative
+    weight leaves no law."""
+    if ("tree laws", weighted) not in g.found:
+        lawful = not weighted or all(w >= 0 for a, c, w in g.edges if a != c)
+        g.found["tree laws", weighted] = [(tree_law.Law(g.n, edges), at) for edges, at in tree_readings(g, weighted)] if lawful else []
+    return g.found["tree laws", weighted]
+
+
+def off_the_law(g, weighted, trees):
+    """Why the drawn trees are no sample of the law in any reading of the parallel edges, or "" where they are in one."""
+    whys = [law.refused([tuple(sorted(at[i] for i in t)) for t in trees]) for law, at in tree_laws(g, weighted)]
+    return whys[0] if whys and all(whys) else ""
 
 
 def sample_unlikely(g, weighted, kinds, often, under=1e-12):
@@ -1744,8 +1775,8 @@ def _tournament_path(g, params, lines):
 
 @check("random_answers_valid")
 def _random_answers(g, params, lines):
-    """[the first set is independent and no node can be added; the count of closed pairs is one of 200 draws, 0 without
-    a triangle; the diameter found is no more than the diameter and no less than half of it, NA where the graph is
+    """[the first set is independent and no node can be added; the count of closed pairs is one that 200 draws can
+    give (closed_pairs); the diameter found is no more than the diameter and no less than half of it, NA where the graph is
     not connected; the first cut has the stated number of edges; so has the second, and moving no single node
     enlarges it]. Object: the size and the nodes of the independent set, the count, the diameter, then twice the
     number of edges cut, the size of one side and its nodes. The simple undirected graph."""
@@ -1767,7 +1798,6 @@ def _random_answers(g, params, lines):
         cuts.append((side, side is not None and size == sum(w not in side for v in side for w in adj[v])))
     if i != len(flat):
         raise ObjectError(f"{len(flat) - i} values after the last set")
-    triangle = any(adj[v] & adj[w] for v in adj for w in adj[v])
     reach = [_distances({v: dict.fromkeys(x, 1) for v, x in adj.items()}, v) for v in range(g.n)]
     if g.n and all(len(r) == g.n for r in reach):
         wide = max(max(r.values()) for r in reach)
@@ -1777,7 +1807,7 @@ def _random_answers(g, params, lines):
     last = cuts[1][0]
     settled = last is not None and all(2 * sum((w in last) != (v in last) for w in adj[v]) >= len(adj[v]) for v in adj)
     return [b(independent(adj, s) and all(v in s or adj[v] & s for v in adj)),
-            b(index(closed, 201) is not None and (triangle or closed == 0)), b(found), b(cuts[0][1]),
+            b(closed_pairs(adj, closed)), b(found), b(cuts[0][1]),
             b(cuts[1][1] and settled)]
 
 
@@ -2937,6 +2967,15 @@ def _binomial_unlikely(k, n, p, under=1e-12):
 CLUSTERING_DRAWS = 200           # of the average clustering coefficient, as the entry asks
 
 
+def closed_pairs(adj, closed):
+    """Whether `closed` is a count of closed pairs that 200 draws can give, each a random node and two of its neighbours
+    (the chance of a count as far out is 1e-12 or more; the mean clustering coefficient is that of one draw)."""
+    share = sum((Fraction(sum(len(adj[a] & adj[v]) for a in adj[v]), len(adj[v]) * (len(adj[v]) - 1))
+                 for v in adj if len(adj[v]) > 1), Fraction(0)) / max(len(adj), 1)
+    k = index(closed, CLUSTERING_DRAWS + 1)
+    return k is not None and not _binomial_unlikely(k, CLUSTERING_DRAWS, float(share))
+
+
 @check("random_approximations")
 def _random_approximations(g, params, lines):
     """[the set is independent and no node can join it; the count of closed pairs is one that 200 draws can give, each a
@@ -2963,10 +3002,7 @@ def _random_approximations(g, params, lines):
         raise ObjectError(f"{len(flat) - i} values after the last cut")
     s = node_set(g, chosen)
     out = [b(independent(adj, s) and all(v in s or adj[v] & s for v in adj))]
-    share = sum((Fraction(sum(len(adj[a] & adj[v]) for a in adj[v]), len(adj[v]) * (len(adj[v]) - 1))
-                 for v in adj if len(adj[v]) > 1), Fraction(0)) / max(g.n, 1)
-    k = index(closed, CLUSTERING_DRAWS + 1)
-    out.append(b(k is not None and not _binomial_unlikely(k, CLUSTERING_DRAWS, float(share))))
+    out.append(b(closed_pairs(adj, closed)))
     if len(pieces(adj)) > 1:
         out.append(cells.NA if cells.is_na(bound) else 0.0)
     else:
@@ -3047,6 +3083,31 @@ def judged(spec, graph, params, flat):
     from runner import standing
     checks = evaluate(spec, graph, params, flat)
     return checks, standing.of(spec, graph, params, lines_of(flat), checks)
+
+
+def _trees_told(g, params, lines, checks):
+    if checks[0] == 0.0:
+        return ""
+    weighted = bool(params.get("weighted"))
+    if checks[1] == 1.0:
+        laws = tree_laws(g, weighted)
+        return laws[0][0].says(TREES_DRAWN) if laws else ""
+    trees = [sorted(int(x) for x in group(ln)) for ln in lines]
+    if trees[TREES_DRAWN:] != trees[:TREES_AGAIN]:
+        return "the trees drawn again with the first five seeds are not the first five"
+    return off_the_law(g, weighted, trees[:TREES_DRAWN]) or "too few different trees, or one of them too often"
+
+
+# What the check of a network's answer can say beyond its ones and zeros, in the words of the row: check -> function of
+# the network, the parameters, the lines and the checks.
+TOLD = {"spanning_trees_valid": _trees_told}
+
+
+def judged_and_told(spec, graph, params, flat):
+    """judged, and what this answer was held to on this network, or what refused it, where the check can say it (TOLD)."""
+    checks, only = judged(spec, graph, params, flat)
+    fn = TOLD.get(spec["check"])
+    return checks, only, fn(graph, params or {}, lines_of(flat), checks) if fn else ""
 
 
 def of_fixture(spec, fx, lines):
