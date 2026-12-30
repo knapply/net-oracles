@@ -324,7 +324,9 @@ among many can be off by more than the tolerance and not show: `runner/JUDGE_YOU
 says by how much), agrees in part, repeats a tool's documented departure, is valid only (an object with the property asked for,
 which one that takes no work has too, `runner/standing.py`), is undecided (the runner's own check stopped), differs as the manifest documents, differs by the candidate's own
 declaration, was not judged or was declined, and the last line of a run counts each
-apart: "gate passes with A rows agreed with the established answer, E lie within the
+apart. It leads with the cells (a measure on a network) and then gives the rows (such a cell against
+one source): "gate passes with H of N cells (a measure on a network) held to a value, J not judged,
+K declined; of M rows (such a cell against one source) A agreed with the established answer, E lie within the
 sampling error of an estimate, which holds no value, R equal a reference that is rounded or coarser
 than the measure asks, B agree in part, W repeat a tool's value where the manifest documents
 that it departs, which agrees with nothing established,
@@ -332,7 +334,8 @@ V valid only, U undecided, C differ as the manifest documents (T of them tested 
 S inside a stated window, which is no test of the value), D
 differ by the candidate's own tested declaration (P% of the rows held to a value, at
 most 10% in a pass), E unverified by its author's word, F not judged, G declined by
-the candidate" (rows of the candidate's own overlay are apart, in none of these numbers), then the same by cell (fixture, measure). "Agreed" counts the rows
+the candidate" (rows of the candidate's own overlay are apart, in none of these numbers; a part without a cell or a row is left out, and a run
+without `--gate` says "verify" for "gate"). A run that fails begins "verify fails: " with the reason and gives the same numbers, the failed cells and rows first. "Agreed" counts the rows
 checked by value alone; "in part" are a partial table (its published entries match),
 a match on a measure that is one constant everywhere, and a value between two proven bounds.
 An answer that equals the one of a tool which departs from the established value there is
@@ -373,19 +376,19 @@ elements that are scaled do not mix (0 fits both).
 
 What a candidate cannot pass on. Its own declarations explain a difference; they do
 not make a pass, whatever its budget allows. The limits are in the runner
-(`runner/verify.py` not_a_pass) and no file of a candidate moves them. A gate in
-which no row failed is still no pass, and exits 3, when any row rests on its
+(`runner/verify.py` not_a_pass) and no file of a candidate moves them. A run in
+which no row failed is still no pass, and exits 3, with `--gate` or without it, when any row rests on its
 author's word (a declaration without a reading, with one that tests nothing, or with
 one the manifest does not know for that measure: a reading is known when an oracle of
 the measure documents that form, or it is `same_as` an oracle of the measure or an
 output its blocks name); when more than 10% of the rows held to a value (agreed, or
 differing by the candidate's own tested reading) are of the second kind; when no row
 agreed with an established answer; or when the candidate declined more than half of
-the rows. The line begins "gate does not pass: no row failed, and" and gives each
+the rows. The line begins "verify does not pass: no row failed, and" ("gate does not pass" in a gate) and gives each
 reason with its number. The exit codes of `verify`: 0 the run passes, 1 a row or a check
 failed, 2 the run could not be made (usage, references, the candidate's
 files) or the runner's own check broke on an answer (`check_failed`: the
-runner's error, which says nothing of the candidate), 3 (gate only) no row failed and one of these limits is passed. A
+runner's error, which says nothing of the candidate), 3 no row failed and one of these limits is passed. A
 script or workflow that stops on a nonzero code stops on 3 as on 1; nothing
 but 0 is a pass. Before the verdict the run prints the share of the manifest the candidate
 maps, by area (a gate says nothing about a measure the candidate left out),
@@ -411,9 +414,9 @@ measure that a tool answers on other networks alone (`only_on`); 71 have sources
 each document their answer as their own (`pinned`); 41 have a declared difference that
 nothing tests there (`untested`); 2 have one tool with a value and another that has none
 (`one_sided`); 1 is held to a property alone (`property`). The last line of every
-`verify` run, passed or failed, gives the same two numbers for the run itself: how many
-rows agreed with the established answer, and how many were not judged, with the reasons
-in brackets.
+`verify` run, passed or failed, says the same of the run itself: how many
+of its cells were held to a value and how many were not judged, with the reasons
+in brackets, and then how many rows agreed with the established answer.
 
 Sized tier. A candidate whose `pin.toml` has `[sized.mid]` or `[sized.large]`
 (tag, commit, sha256) is judged in gate mode on that sized asset too
