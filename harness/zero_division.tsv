@@ -100,6 +100,7 @@ number	harmonic	sum of 1 / exact distance over other nodes	a sum over the other 
 number	ord_bidir_bfs	textbook search	the path from a node to itself is that node; nothing is divided
 number	ord_bidir_dijkstra	textbook search	the path from a node to itself is that node; nothing is divided
 number	ord_astar	textbook search	the path from a node to itself is that node; nothing is divided
+number	paths_simple_cutoff4	without repeated nodes	the path from a node to itself is that node, 0; nothing is divided, and graph-tool lists the cycles through the node instead
 number	dag_longest_path	node of greatest length	without an arc the longest path is a node; nothing is divided, and several tie, which is why rustworkx is not asked
 number	cx_cfb_raw	unnormalized	a sum over the pairs of other nodes, of which one node has none; the division by (n - 1)(n - 2) / 2 is that of cx_cfb
 site	approx_centrality.closeness_mean_bound	m > 1 -> 0	a single distance does not vary: the variance of a sample of it is 0

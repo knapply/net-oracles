@@ -28,6 +28,8 @@ pl_planar:
       call: "nx.is_planar(G)"
     boost:
       call: "boyer_myrvold_planarity_test(g) (oracles/system/boost/planarity.cpp)"
+    graphtool:
+      call: "gt.is_planar(simple undirected graph) (graphtool_everyday_oracle.py)"
 
 pl_embedding:
   non_numbers: [NA]

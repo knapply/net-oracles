@@ -994,6 +994,18 @@ hits_authorities:
         Without edges the scores are undefined (0 / 0); igraph fills in values. On every
         fixture with edges whose leading singular value is simple python-igraph agrees with
         the definition.
+    graphtool:
+      call: >-
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), authority vector, signed to a positive sum and
+        scaled to largest 1 (graphtool_core_oracle.py)
+      undefined_when: [edgeless]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
+        real_small_senate_month]
+      undefined_reason: >-
+        Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
+        the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
+        answer.
 
 hits_hubs:
   non_numbers: [nan]
@@ -1110,6 +1122,18 @@ hits_hubs:
         Without edges the scores are undefined (0 / 0); igraph fills in values. On every
         fixture with edges whose leading singular value is simple python-igraph agrees with
         the definition.
+    graphtool:
+      call: >-
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), hub vector, signed to a positive sum and scaled to
+        largest 1 (graphtool_core_oracle.py)
+      undefined_when: [edgeless]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
+        real_small_senate_month]
+      undefined_reason: >-
+        Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
+        the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
+        answer.
 
 hits_authorities_networkx:
   non_numbers: [nan]
@@ -1279,6 +1303,18 @@ hits_authorities_networkx:
         pair of nodes counts once however many edges join it; the definition counts each edge.
         Without edges it returns 0 for every node, where hubs and authorities are undefined
         (0/0).
+    graphtool:
+      call: >-
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), authority vector, signed to a positive sum and
+        scaled to sum 1; an undirected network as arcs, a loop once (graphtool_core_oracle.py)
+      undefined_when: [edgeless]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
+        real_small_senate_month]
+      undefined_reason: >-
+        Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
+        the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
+        answer.
 
 hits_hubs_networkx:
   non_numbers: [nan]
@@ -1448,6 +1484,18 @@ hits_hubs_networkx:
         pair of nodes counts once however many edges join it; the definition counts each edge.
         Without edges it returns 0 for every node, where hubs and authorities are undefined
         (0/0).
+    graphtool:
+      call: >-
+        gt.hits(g, epsilon = 1e-15, max_iter = 200000), hub vector, signed to a positive sum and scaled to
+        sum 1; an undirected network as arcs, a loop once (graphtool_core_oracle.py)
+      undefined_when: [edgeless]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, twomode_split, real_small_glottolog_chibchan,
+        real_small_senate_month]
+      undefined_reason: >-
+        Without edges the value is 0 / 0. The listed fixtures: not uniquely defined, as for the definition:
+        the largest singular value of A is repeated, and any nonnegative vector of its subspace is an
+        answer.
 
 assortativity_degree:
   non_numbers: [nan]

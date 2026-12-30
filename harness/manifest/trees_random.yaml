@@ -57,6 +57,13 @@ rst_valid:
         node NetworkX's sampler has no edge to draw and the tree is the empty one; senate_month is a
         size skip: NetworkX's sampler draws one of its trees in 60 s (2,791 edges, measured), and
         the check draws 55, far beyond the protocol's 600 s cell limit
+    graphtool:
+      call: >-
+        our two checks on 50 draws of gt.random_spanning_tree(g), gt.seed_rng(k) and np.random.seed(k)
+        before each, and seeds 1 to 5 drawn again (graphtool_everyday_oracle.py)
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        a disconnected network has no spanning tree: graph-tool raises ValueError
 
 rst_valid_weighted:
   non_numbers: [NA]
@@ -85,6 +92,14 @@ rst_valid_weighted:
         over the spanning trees (senate_month's 836 votes against are -1), and the
         effective-resistance "probabilities" fall outside [0, 1] (-1.96 to 1.29 by the
         definition, to 2.32 by NetworkX, which differ besides)
+    graphtool:
+      call: >-
+        our two checks on 50 draws of gt.random_spanning_tree(g, weights = g.ep.w), gt.seed_rng(k) and
+        np.random.seed(k) before each, and seeds 1 to 5 drawn again (graphtool_everyday_oracle.py)
+      undefined_when: [disconnected, negative_weights]
+      undefined_reason: >-
+        a disconnected network has no spanning tree (graph-tool raises ValueError); a tree is drawn with
+        probability in proportion to the product of its weights, which is none where weights are negative
 
 rst_edge_freq:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000}

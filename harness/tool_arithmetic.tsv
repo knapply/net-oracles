@@ -116,6 +116,7 @@ graphtool_centrality_oracle.py	left[a] -= p	input	-	the weight of the self-loop 
 graphtool_centrality_oracle.py	left[b] -= p	input	-	the weight of the self-loop given to the tool: what is left of 1
 graphtool_centrality_oracle.py	return [at.get(x, 0.0) / ends.count(x) for x in ends] # split among parallel edges	scale	cx_ebc_sampled	split equally among its parallel edges	the value of a pair of nodes divided equally among its parallel edges	one value for the pair of nodes: it was given the network without parallel edges
 graphtool_centrality_oracle.py	return [float(x) * scale for x in eb.a]	scale	cx_ecfb,cx_ecfb_raw,cx_ecfb_subset	over (n - 1)(n - 2) | halved	divided by (n - 1)(n - 2), or halved for the unnormalized form	the sum over ordered pairs of ends, not divided
+graphtool_centrality_oracle.py	states = g.new_vp("double", vals=[(37 * v) % 11 / 10 for v in range(fx.n)])	input	-	attribute given to the tool
 graphtool_core_oracle.py	(v, t, 2 * sum(c for _, b, c in arcs if b == v) or 1.0) for v in (n - 2, n - 1)]	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed
 graphtool_core_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 graphtool_core_oracle.py	arcs += [(s, v, 2 * sum(c for a, _, c in arcs if a == v) or 1.0) for v in (0, 1)] + [	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed
@@ -125,12 +126,14 @@ graphtool_core_oracle.py	c = [x if r == n else 0.0 for x, r in zip(c, reached)]	
 graphtool_core_oracle.py	if not all(math.isfinite(mean[k]) for k in used):	input	-	no value is written where graph-tool gives inf or nan at a bin with edges; none is replaced
 graphtool_core_oracle.py	inv.a = np.where(g.ep.weight.a != 0, 1.0 / np.where(g.ep.weight.a != 0, g.ep.weight.a, 1.0), 0.0)	input	-	edge lengths given to the tool: reciprocal weights
 graphtool_core_oracle.py	key = g.new_ep("double", vals=-w if e.get("maximum") else w)	input	-	input, numbering or bound: no answer is changed
+graphtool_core_oracle.py	key[i] = float(place + 1)	input	-	the weight given to the tool: the place of the edge in the entry's order
 graphtool_core_oracle.py	mean = gt.avg_neighbor_corr(g, at, to, bins=np.arange(max(here) + 2),	input	-	bins given to the tool
 graphtool_core_oracle.py	out.append((outside - inside) / (outside + inside) if inside + outside else math.nan)	formula	-	(E - I) / (E + I) from the tool's table of counts
 graphtool_core_oracle.py	outside = row[i + 1:].sum() if scope == "group" else row.sum() - inside	formula	-	(E - I) / (E + I) from the tool's table of counts
 graphtool_core_oracle.py	read.append((math.fsum(sign * (x - r) for sign, x, r in over), math.fsum(math.ulp(x) for _s, x, r in over if 0 < r < x)))	formula	-	value of the flow: capacity less residual, out less in over the arcs that leave a set with the source
 graphtool_core_oracle.py	return [0.0 if v == 0 else float(dom[v]) if reach[v] else MISSING for v in range(n)]	input	-	a node the search does not reach has no dominator
 graphtool_core_oracle.py	return [float(v) for v in (x / top if top else x)]	scale	eigenvector,eigenvector_networkx,eigenvector_weighted,eigenvector_weighted_networkx,eigenvector_undirected	scaled to largest 1 | scaled to unit length	divided by its largest entry, or by its length for the unit-length form	a vector of another length: the definition leaves the length free
+graphtool_core_oracle.py	return [float(v) for v in x / (x.max() if e["scale"] == "max" else x.sum())]	scale	hits_authorities,hits_hubs,hits_authorities_networkx,hits_hubs_networkx	scaled to largest 1 | scaled to sum 1	divided by its largest entry, or by its sum	a vector in a scale of its own
 graphtool_core_oracle.py	return [float(x) - 1 for x in gt.count_reachable(g).a[:n]]	scale	reachability,reachability_in,reachability_all	- 1	1 subtracted	the number of nodes reached with the node itself counted
 graphtool_core_oracle.py	return [sum(c) / n]	formula	-	mean over the nodes
 graphtool_core_oracle.py	return [sum(kept) / len(kept)]	formula	-	mean over the nodes with two neighbours or more
@@ -139,10 +142,26 @@ graphtool_core_oracle.py	return math.fsum(max(c) - x for x in c) / top	formula	-
 graphtool_core_oracle.py	room = len(arcs) * math.fsum(lost for _v, lost in read) + len(arcs) * math.ulp(max(abs(v) for v, _l in read))	input	-	tolerance or guard
 graphtool_core_oracle.py	top = math.fsum(1 - 2 * (n - 1) / ((i + 1) * (2 * n - 2 - i)) for i in range(1, n))	formula	-	the entry's divisor, the largest sum of differences of a digraph
 graphtool_core_oracle.py	x = -x # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	eigenvector,eigenvector_networkx,eigenvector_weighted,eigenvector_weighted_networkx,eigenvector_undirected	signed to a positive sum	turned to a positive sum	a vector of either sign: the definition leaves the sign free
+graphtool_core_oracle.py	x = -x if x.sum() < 0 else x	scale	hits_authorities,hits_hubs,hits_authorities_networkx,hits_hubs_networkx	signed to a positive sum	turned to a positive sum	a vector of either sign
 graphtool_core_oracle.py	zero_sum = fn == "closeness" and wt and e.get("normalized") and any(np.isinf(c))	input	-	no value is written where graph-tool gives inf or nan (the call or fuzz/known/silent.tsv says so); none is replaced
+graphtool_everyday_oracle.py	1 - area / (n * total) if total else math.nan]	formula	-	Gini coefficient of the degrees from the counts of the histogram
+graphtool_everyday_oracle.py	area += c * (2 * below + c * d)	formula	-	area under the Lorenz curve, from the counts of the histogram
+graphtool_everyday_oracle.py	below += c * d	formula	-	area under the Lorenz curve, from the counts of the histogram
+graphtool_everyday_oracle.py	count = gt.distance_histogram(g, bins=np.arange(n + 1))[0]	input	-	bins given to the tool
+graphtool_everyday_oracle.py	count = gt.vertex_hist(g, "total" if mode == "all" else mode, bins=np.arange(top + 2), float_count=False)[0]	input	-	bins given to the tool
+graphtool_everyday_oracle.py	if method == "nmi" and math.isnan(value):	input	-	no value is written where graph-tool gives nan; none is replaced
+graphtool_everyday_oracle.py	lengths = {"path": [n], "ladder": [n, 2], "lattice": [n, 3], "hypercube": [2] * min(n, 8)}[shape]	input	-	lengths of the lattice given to the tool
+graphtool_everyday_oracle.py	mean = total / n	formula	-	mean degree from the counts of the histogram
+graphtool_everyday_oracle.py	return [float(c) for c in count] + [mean, math.fsum(c * (d - mean) ** 2 for d, c in enumerate(count)) / n,	formula	-	variance of the degrees from the counts of the histogram
+graphtool_everyday_oracle.py	return [math.fsum(float(c) / d for d, c in enumerate(count) if d) / (n * (n - 1))]	formula	-	mean of 1 / d over the ordered pairs, from the counts of the histogram
+graphtool_everyday_oracle.py	return [tuple(a * fx.n + b for a, b in block) for block in blocks(fx)]	input	-	count, numbering or bound: no answer is changed
+graphtool_everyday_oracle.py	total = sum(d * c for d, c in enumerate(count))	formula	-	sum of the degrees from the counts of the histogram
+graphtool_everyday_oracle.py	x = np.array([3 * v // fx.n for v in range(fx.n)])	input	-	the partition given to the tool
+graphtool_everyday_oracle.py	y = np.array([7 * v % 4 for v in range(fx.n)])	input	-	the partition given to the tool
 graphtool_matrices_oracle.py	m = m + m.T - np.diag(np.diag(m)) # an edge between classes in both cells	scale	gm_class_matrix,gm_class_matrix_weighted	the two cells of a pair of classes added | as gm_class_matrix	the two cells of a pair of classes added on undirected networks	every edge counted in one cell only, from its first end to its second
 graphtool_matrices_oracle.py	r = math.sqrt(sum(x * x for x in d) / sum(d) - 1) # given: the default is never below 1 (F408)	input	-	the regularizer given to the tool, from the degrees
 graphtool_more_oracle.py	big = 2.0 * float(np.abs(g.ep.w.a).sum()) + 1.0	input	-	input, numbering or bound: no answer is changed
+graphtool_more_oracle.py	found = [c for pairs, most in ((once, longest), (twice * 2, 2)) if pairs	input	-	the edges given to the tool: a pair with parallel edges twice
 graphtool_more_oracle.py	h = graph_of(n, [(n - 1 - a, n - 1 - b) for a, b in zip(fx.src, fx.tgt)][::-1], fx.directed)	input	-	input, numbering or bound: no answer is changed
 graphtool_more_oracle.py	if math.isinf(reach[t]):	input	-	the diagonal, a loop or an unreached node, which has no answer, or an argument given to the tool
 graphtool_more_oracle.py	k = int(core.a.max()) - (1 if e["which"] == "crust" else 0)	input	-	input, numbering or bound: no answer is changed

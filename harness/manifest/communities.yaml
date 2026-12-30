@@ -1840,6 +1840,11 @@ compare_vi:
       call: >-
         cdlib.evaluation.variation_of_information(blocks, stripes) times ln
         2 (cdlib takes logarithms to base 2, this entry natural ones)
+    graphtool:
+      call: "gt.variation_information(a, b) (graphtool_everyday_oracle.py)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        no nodes: the script does not ask
 
 compare_nmi:
   params: {fn: compare_partitions, method: nmi}
@@ -1856,6 +1861,12 @@ compare_nmi:
         value.
     cdlib:
       call: "cdlib.evaluation.normalized_mutual_information(blocks, stripes)"
+    graphtool:
+      call: "gt.mutual_information(a, b, norm = True) (graphtool_everyday_oracle.py)"
+      undefined_when: [null_graph, one_node]
+      undefined_reason: >-
+        graph-tool gives nan where both partitions have one group, as its documentation says (0 / 0);
+        without nodes it is not asked
 
 compare_split_join:
   params: {fn: compare_partitions, method: split_join}
@@ -1870,6 +1881,11 @@ compare_split_join:
       undefined_reason: >-
         Two partitions of no nodes: the measure is 0 / 0, undefined, where igraph gives a
         value.
+    graphtool:
+      call: "gt.split_join_distance(a, b) (graphtool_everyday_oracle.py)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        no nodes: the script does not ask
 
 compare_rand:
   non_numbers: [nan]
@@ -1886,6 +1902,16 @@ compare_rand:
         igraph raises an error for fewer than two nodes, where the measure is 0 / 0.
     cdlib:
       call: "cdlib.evaluation.rand_index(blocks, stripes)"
+    graphtool:
+      call: "gt.rand_index(a, b) (graphtool_everyday_oracle.py)"
+      expect: [{values: [1]}]
+      differs_when: [one_node]
+      reason: >-
+        graph-tool defines the index as one for fewer than two nodes (its documentation), where no pair is
+        and the entry has no value (0 / 0).
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        no nodes: the script does not ask
 
 compare_adjusted_rand:
   non_numbers: [nan]
@@ -1909,6 +1935,17 @@ compare_adjusted_rand:
         nodes, where Hubert and Arabie's formula is 0 / 0. cdlib (through scikit-learn) returns 1,
         its value for identical partitions; this catalogue gives 0 / 0 no value, and igraph writes NaN. Declared by
         the tags, so that every graph of that size is covered (single_node and the fuzz lane's).
+    graphtool:
+      call: "gt.rand_index(a, b, adjusted = True) (graphtool_everyday_oracle.py)"
+      expect: [{values: [1]}]
+      differs_when: [one_node, two_nodes, three_nodes]
+      reason: >-
+        On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0,
+        which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer
+        than two nodes and where the denominator vanishes.
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        no nodes: the script does not ask
 
 compare_ami:
   non_numbers: [nan]
@@ -1926,3 +1963,9 @@ compare_ami:
         On one, two and three nodes (and on no larger number) both fixed partitions are all single
         nodes, where the adjusted value is 0 / 0. cdlib (through scikit-learn) returns 1, its value for
         identical partitions; no second tool gives one, and compare_adjusted_rand has no value there either.
+    graphtool:
+      call: >-
+        gt.mutual_information(a, b, adjusted = True), arithmetic mean (graphtool_everyday_oracle.py)
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        no nodes: the script does not ask
