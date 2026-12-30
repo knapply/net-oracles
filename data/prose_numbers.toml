@@ -322,12 +322,12 @@ says = "-0.0 as {0}), so any change"
 record = "zero, which is one number with either sign"
 
 [[number]]
-says = "Of {2,121} of the 119,118 files the run"
+says = "Of {1,911} of the 121,119 files the run"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
 [[number]]
-says = "Of 2,121 of the {119,118} files the run"
+says = "Of 1,911 of the {121,119} files the run"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tvalue files$'
 
@@ -337,27 +337,27 @@ file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\twritten by a job that failed$'
 
 [[number]]
-says = "For {2,099} the last job"
+says = "For {1,277} the last job"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tcomputed again last by a job that failed$'
 
 [[number]]
-says = "{2,057} of them were written by a job that succeeded"
+says = "{1,253} of them were written by a job that succeeded"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, written by a job that succeeded$'
 
 [[number]]
-says = "and the other {42} are among"
+says = "and the other {24} are among"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
 
 [[number]]
-says = "are among the {2,121}, so that"
+says = "are among the {1,911}, so that"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
 [[number]]
-says = "so that for these {42} only"
+says = "so that for these {24} only"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
 
