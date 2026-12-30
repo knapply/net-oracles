@@ -19,7 +19,7 @@ computes = "The network is read with parallel ties counted once; loops stay, and
 returns = "A list of lists of 3 numbers, with one list only, [1, 1, m]; or None alone where there is no result."
 
 [small_world_sigma]
-computes = "Weights are not used, loops are left out and parallel ties count once. sigma = (C / Cr) / (L / Lr). C is the transitivity of the network, 3 times the number of triangles over the number of paths of two ties (not the mean of the local coefficients), and L is the mean distance over all pairs of nodes. Cr and Lr are the means of the same two numbers over 20 random networks with the same degrees that are connected, each made from the network by random swaps of two ties, 20 per tie. The answer is the mean of sigma over 10 independent rounds, so it is an estimate and is compared within a tolerance. A network that is not connected or has one node has no answer."
+computes = "Weights are not used, loops are left out and parallel ties count once. sigma = (C / Cr) / (L / Lr). C is the transitivity of the network, 3 times the number of triangles over the number of paths of two ties (not the mean of the local coefficients), and L is the mean distance over all pairs of nodes. Cr and Lr are the means of the same two numbers over 20 random networks with the same degrees that are connected, each made from the network by random swaps of two ties, 20 per tie. The answer is the mean of sigma over 10 independent rounds, so it is an estimate, and it is held to the estimate of a reference tool within 0.15 and no closer. A network that is not connected or has one node has no answer."
 returns = "One number, NaN where Cr is 0."
 
 [small_world_omega]

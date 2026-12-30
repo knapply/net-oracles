@@ -285,6 +285,11 @@ def needs_input(area: str, key: str, spec: dict) -> bool:
 CHECKED = re.compile(r"\b(?:is|are) (?:checked|reduced)\b")
 
 
+# An entry whose answer is drawn at random, or is held to a bound: a number of its own is no right answer, so the text says what
+# the answer is held to
+JUDGED = re.compile(r"\b(?:held|judged|compared|checked|must|passes)\b|\b(?:is|are) right\b")
+
+
 def entry_problems(area: str, key: str, spec: dict, said, names: set[str], refs: dict, size=None, fixtures=None) -> list[str]:
     """Problems of one statement."""
     if not isinstance(said, dict):
@@ -311,6 +316,9 @@ def entry_problems(area: str, key: str, spec: dict, said, names: set[str], refs:
         if spec.get("object") and not CHECKED.search(said["returns"]):
             out.append("returns does not say that the answer is checked and what the reference holds: the reference of an "
                        "entry with an object holds the results of the checks, which an author takes for the answer")
+    whole = " ".join(v for v in said.values() if isinstance(v, str))
+    if (spec.get("randomized") or spec.get("compare") in ("ge", "le", "distribution")) and not JUDGED.search(whole):
+        out.append("is drawn at random or held to a bound, and does not say what an answer is held to")
     return out + limit_problems(" ".join(v for v in said.values() if isinstance(v, str)), spec, fixtures)
 
 

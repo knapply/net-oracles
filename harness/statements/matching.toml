@@ -29,7 +29,7 @@ returns = "A list of 3 numbers, 1 for yes and 0 for no: [matching, maximal match
 input = "The matching is built from the network: go through the nodes u = 0, 1, ..., n - 1, and for each through its neighbours v in the order in which the pair {u, v} first comes in the edge list; take the pair (u, v) if u and v are different, and neither is in a pair taken before."
 
 [color_largest_first]
-computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network; loops are left out, parallel ties count once and weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet. The order is by falling degree, among equals the smaller node number first; the degree, which here counts every tie end: a parallel tie each time, a loop twice, and on a directed network in-arcs and out-arcs."
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network; loops are left out, parallel ties count once and weights are not used. The nodes are coloured one after another, and each takes the smallest colour that none of its neighbours has yet. The order is by falling degree, among equals the smaller node number first; the degree, which here counts every tie end: a parallel tie each time, a loop twice, and on a directed network in-arcs and out-arcs. The order among nodes of equal degree is a choice made here and no part of the method: where another order of them gives other colours, a colouring that some such order gives is right too."
 returns = "A list of n numbers, the colour of each node in node order."
 
 [color_largest_first_successors]

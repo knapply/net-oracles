@@ -205,6 +205,20 @@ class Limits(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertIn("does not say that the answer is checked", found[0])
 
+    def test_an_answer_drawn_at_random_says_what_it_is_held_to(self):
+        """The planted fault: the sentences on the judging taken out of an entry that one seeded run answers."""
+        manifest = st.common.load_manifest_by_area()["communities"]
+        spec, stated = manifest["leiden_modularity"], st.read("communities")["leiden_modularity"]
+        refs = st.references("leiden_modularity", spec)
+        self.assertEqual(st.entry_problems("communities", "leiden_modularity", spec, stated, set(), refs), [])
+        at = stated["computes"].index("What is returned is the Q of one run")
+        planted = {**stated, "computes": stated["computes"][:at] + "The answer is the Q at which most runs end. It is asked only where a tie is."}
+        found = st.entry_problems("communities", "leiden_modularity", spec, planted, set(), refs)
+        self.assertEqual([p for p in found if "held to" in p], ["is drawn at random or held to a bound, and does not say what an answer is held to"])
+        for compare in ("ge", "le", "distribution"):
+            self.assertTrue(any("held to" in p for p in st.entry_problems("core", "deg_all", {"params": {"fn": "f"}, "compare": compare},
+                                                                          {"computes": COMPUTES, "returns": "One number."}, set(), {}, fixtures=())))
+
     def test_a_sentence_taken_out_of_the_tree_is_missed(self):
         """The planted fault on the real manifest and networks: the entry on which the gap was found."""
         manifest = st.common.load_manifest_by_area()["resilience"]
