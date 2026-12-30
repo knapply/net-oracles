@@ -108,7 +108,7 @@ returns = "One number: how many groups there are at the end."
 
 [gb_spanner_ok]
 computes = "A 3-spanner of an undirected network: a set of its edges such that along them the distance between the two ends of every edge of the network is at most 3 times the weight of that edge. Distances are sums of weights, of parallel edges the lightest is used. Edges of a network without weights weigh 1. Any such set is right, but one that leaves out no edge where one could go is not an answer. A loop may be in the set and changes nothing. It is asked only where no weight is negative."
-returns = "A list of lists of numbers, one list [a, b] per edge of the spanner, in any order and none twice. It is empty without edges."
+returns = "A list of lists of numbers, one list [a, b] per edge of the spanner, in any order and none twice. It is empty without edges. What you return is checked, and the reference holds the result, 1: that the lists are different edges of the network and that the distances along them are within the bound. An answer that holds every edge of the network where one could be left out passes, and is counted apart from the answers that agreed."
 
 [gb_k_edge_subgraphs]
 computes = "The division of the nodes of an undirected network into maximal sets whose own edges connect them so well that no single edge's removal separates them (2-edge-connected subgraphs). A node in no such set of two or more is a part by itself. Only edges inside a set count, not paths through other nodes; parallel edges count each, loops do not matter and weights are ignored."

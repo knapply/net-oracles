@@ -16,7 +16,7 @@ returns = "A list of lists of 3 numbers, one list [u, v, weight] with u < v per 
 
 [tree_mst_forest]
 computes = "The edges of any minimum spanning forest: edges of the network that join all nodes of every part without a cycle and have the least total weight. Which one is given where several have the same total weight does not matter. Of parallel edges the lightest can be used; loops are never used. Weights are 1 on a network without weights."
-returns = "A list of lists of 3 numbers, one list [u, v, weight] per edge of the forest in any order, u and v in either order; an empty list where there is none."
+returns = "A list of lists of 3 numbers, one list [u, v, weight] per edge of the forest in any order, u and v in either order; an empty list where there is none. What you return is checked, and the reference holds two numbers: 1 where the lists are a spanning forest of the network, each edge with its weight, and the total weight, which must be the least."
 
 [tree_maxst_edges_kruskal]
 computes = "The edges of a maximum spanning forest, where equal weights are taken in a fixed order. List the edges so: for every node a = 0, 1, ... in turn its neighbors b in the order in which the network's list of edges first joins them to a, and for each b all edges between a and b in the order of that list, unless they are listed already. Sort this list by decreasing weight, equal weights staying in their order. Go through it and keep every edge whose two ends the kept edges do not join yet (Kruskal); a loop is never kept. Weights are 1 on a network without weights."

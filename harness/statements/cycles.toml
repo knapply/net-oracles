@@ -1,6 +1,6 @@
 [cyc_basis]
 computes = "A cycle basis of the undirected network in which parallel edges, and repeated loops at a node, are merged into one: a smallest set of cycles from which every cycle arises by adding edge sets modulo 2. With m edges left after merging, loops counted as edges, it has m - n + c cycles, where c is the number of its components, isolated nodes included. A loop is a cycle of one node. Every cycle must be one of the network, repeat no node, and be independent of the others modulo 2; any such set is right."
-returns = "A list of lists: for each cycle its nodes in the order they are passed, each once; [v] for a loop at node v. The empty list where there is no cycle."
+returns = "A list of lists: for each cycle its nodes in the order they are passed, each once; [v] for a loop at node v. The empty list where there is no cycle. What you return is reduced to three numbers, and these are what the reference holds: the number of cycles, 1 when every list is a cycle of the network that repeats no node, and the rank of their edge sets modulo 2. A basis gives the number of its cycles, 1, and that number again."
 
 [cyc_basis_check]
 computes = "The size of a cycle basis of an undirected network, and whether the basis found is one. All edges count: parallel edges each, loops as cycles of one edge. A basis of m edges on n nodes has m - n + c cycles, where c is the number of its components, isolated nodes included. The basis is right when every member is a cycle of the network and no member is a sum of others modulo 2; weights are ignored."

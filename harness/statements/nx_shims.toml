@@ -65,7 +65,7 @@ input = "The network without weights and with every arc once: repeated arcs are 
 
 [nxs_cycle_basis]
 computes = "A cycle basis of an undirected network: a set of cycles from which every cycle can be made by adding edge sets modulo 2, none of them superfluous. It has m - n + c cycles, with m the edges, n the nodes and c the connected parts. Any basis is right whose every member is a cycle of three nodes or more that repeats no node."
-returns = "A list of lists, one per cycle: its nodes in the order in which the cycle passes them, without the first again at the end; an empty list where there is no cycle."
+returns = "A list of lists, one per cycle: its nodes in the order in which the cycle passes them, without the first again at the end; an empty list where there is no cycle. What you return is reduced to three numbers, and these are what the reference holds: the number of cycles, 1 when every list is a cycle of the network that repeats no node, and the rank of their edge sets modulo 2. A basis gives the number of its cycles, 1, and that number again."
 input = "The network as a simple graph: loops and repeated edges are dropped, weights are not used."
 
 [nxs_cycle_basis_check]
@@ -290,10 +290,10 @@ input = "The directed network without weights, loops and repeated arcs."
 
 [nxs_euler_circuit]
 computes = "An Euler circuit from node 0: a closed walk that starts and ends at node 0 and takes every edge exactly once, every arc in its direction. Any such walk is right. Asked only on networks in one part, directions ignored. A network without nodes has no answer."
-returns = "A list of lists, one per step in the order walked: [a, b] for a step from a to b, or [a, b, k] with a number k that is different for each of the parallel edges between a and b. An empty list where there is no edge."
+returns = "A list of lists, one per step in the order walked: [a, b] for a step from a to b, or [a, b, k] with a number k that is different for each of the parallel edges between a and b. An empty list where there is no edge. What you return is checked, and the reference holds the three results, each 1: every edge is taken once; every step starts where the one before ended; the walk starts and ends at node 0."
 input = "The network without weights, made so that such a walk exists: on an undirected network every edge is there twice, loops too; on a directed network every arc a -> b comes with one more arc b -> a, a loop with one more loop. Parallel edges are kept, each doubled in this way."
 
 [nxs_euler_valid]
 computes = "An Euler circuit from node 0: a closed walk that starts and ends at node 0 and takes every edge exactly once, every arc in its direction. Any such walk is right. Asked only where every edge lies in the part of the network that holds node 0."
-returns = "A list of lists, one per step in the order walked: [a, b] for a step from a to b, or [a, b, k] with a number k that is different for each of the parallel edges between a and b. An empty list where there is no edge."
+returns = "A list of lists, one per step in the order walked: [a, b] for a step from a to b, or [a, b, k] with a number k that is different for each of the parallel edges between a and b. An empty list where there is no edge. What you return is checked, and the reference holds the three results, each 1: every edge is taken once; every step starts where the one before ended; the walk starts and ends at node 0."
 input = "The network without weights, made so that such a walk exists: on an undirected network every edge is there twice, loops too; on a directed network every arc a -> b comes with one more arc b -> a, a loop with one more loop. Parallel edges are kept, each doubled in this way."

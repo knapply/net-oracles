@@ -1,6 +1,6 @@
 [bipartite_color]
 computes = "Color every node so that the two ends of every edge have different colors, with at most two colors. Directions, weights and repeated edges do not matter. Asked only on networks that have such a coloring (no loop, no cycle of odd length). In each connected part the two colors can be swapped, and any such coloring is right."
-returns = "A list of numbers, one per node, in the order of the node numbers: its color, for example 0 or 1."
+returns = "A list of numbers, one per node, in the order of the node numbers: its color, for example 0 or 1. What you return is checked, and the reference holds the two results, 1 and 1: that the two ends of every edge have different colors, and that there are at most two colors."
 
 [projection_count]
 computes = "A projection onto one side of the network. Weights, loops and repeated edges are dropped. The nodes projected are those of the first mode (type 0) on a network with two modes, and the even node numbers on any other. S(u) is the set of nodes that u has an edge to and P(v) the set of nodes that have an edge to v; on an undirected network both are the neighbors. For each projected node u, each other node v that is two steps away (u -> x -> v for some x) gives a row; v may be any node, projected or not, and may also be adjacent to u. The value is the number of nodes in both S(u) and P(v)."

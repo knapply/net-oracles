@@ -193,6 +193,18 @@ class Limits(unittest.TestCase):
         self.refused(COMPUTES, "uniqueness", uniqueness="hits")
         self.assertEqual(self.of(COMPUTES + " Not asked where the largest singular value is repeated.", uniqueness="hits"), [])
 
+    def test_an_object_says_what_is_checked_of_it(self):
+        """The planted fault: the sentence on the check taken out of an entry whose reference holds three results."""
+        manifest = st.common.load_manifest_by_area()["structure_nx"]
+        spec, stated = manifest["st_junction_valid"], st.read("structure_nx")["st_junction_valid"]
+        refs = st.references("st_junction_valid", spec)
+        self.assertEqual(st.entry_problems("structure_nx", "st_junction_valid", spec, stated, set(), refs), [])
+        at = stated["returns"].index("What you return is checked")
+        found = st.entry_problems("structure_nx", "st_junction_valid", spec, {**stated, "returns": stated["returns"][:at].strip()},
+                                  set(), refs)
+        self.assertEqual(len(found), 1)
+        self.assertIn("does not say that the answer is checked", found[0])
+
     def test_a_sentence_taken_out_of_the_tree_is_missed(self):
         """The planted fault on the real manifest and networks: the entry on which the gap was found."""
         manifest = st.common.load_manifest_by_area()["resilience"]

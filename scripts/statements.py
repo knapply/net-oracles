@@ -281,6 +281,10 @@ def needs_input(area: str, key: str, spec: dict) -> bool:
     return any(k in params and (values is None or params[k] in values) for k, values in INPUT_PARAMS.items())
 
 
+# An entry with an `object`: the candidate hands over the object, and the reference holds what the checks of it give
+CHECKED = re.compile(r"\b(?:is|are) (?:checked|reduced)\b")
+
+
 def entry_problems(area: str, key: str, spec: dict, said, names: set[str], refs: dict, size=None, fixtures=None) -> list[str]:
     """Problems of one statement."""
     if not isinstance(said, dict):
@@ -304,6 +308,9 @@ def entry_problems(area: str, key: str, spec: dict, said, names: set[str], refs:
         out += [f"{k} {why}" for why in elsewhere(text, names)]
     if isinstance(said.get("returns"), str) and said["returns"].strip():
         out += returns_problems(said["returns"], spec, refs, size)
+        if spec.get("object") and not CHECKED.search(said["returns"]):
+            out.append("returns does not say that the answer is checked and what the reference holds: the reference of an "
+                       "entry with an object holds the results of the checks, which an author takes for the answer")
     return out + limit_problems(" ".join(v for v in said.values() if isinstance(v, str)), spec, fixtures)
 
 
