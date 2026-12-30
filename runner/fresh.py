@@ -1,4 +1,4 @@
-"""Networks that stand in no file: made in the run from its seed, and answered by the definitions.
+"""Networks that stand in no file: made in the run, and answered by the definitions.
 
     python3 -m runner verify --candidate DIR ...      # the `fresh networks` line of a run (runner/verify.py run_fresh)
 
@@ -6,7 +6,9 @@ Every reference of the corpus stands in a public file, and a candidate that look
 nodes are renamed (runner/verify.py run_relabel), by matching its structure. So the run draws a few small networks of its own
 (`draw`), has the definition scripts of the harness compute the answers on them (`definitions`: exact and slow, this repository's own
 code, which needs Python, NumPy, SciPy and PyYAML and nothing else), and asks the candidate the same measures there. The seed is
-drawn when the run starts, so that nothing written before can hold the answers.
+drawn from the system just before they are made (runner/verify.py run_fresh). No option sets it, and it is told only once the candidate
+has answered, so that nothing written before can hold the answers. A run is repeated with the networks themselves, which it leaves in
+its output (fresh/NAME.csv), and not with a seed.
 
 The networks are plain on purpose: one simple connected network of each kind of KINDS, 9 to 12 nodes, no two nodes alike to colour
 refinement, weights from 0.25 to 4 that are all different. A definition of the measures asked (runner/catalog/renaming.tsv: those whose answer does not

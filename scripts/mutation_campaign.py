@@ -517,6 +517,8 @@ TESTED = [
      "runner.tests.test_candidate_env.Variables.test_what_the_runner_sets_is_refused", 'a candidate does not set the number of threads itself'),
     ("tree-law", 'runner/objects.py', 'return whys[0] if whys and all(whys) else ""', 'return ""',
      "runner.tests.test_tree_law.Samples", 'a sample of trees is held to its law'),
+    ("fresh-seed", 'runner/verify.py', '    seed = secrets.token_hex(16)', '    seed = "chosen"',
+     "runner.tests.test_fresh.Found", 'no table made beforehand holds the networks made in the run'),
     ("fresh-judged", 'runner/verify.py', '"failed": [it["id"] for it in items if it["outcome"] not in RELABEL_PASSED]}', '"failed": []}',
      "runner.tests.test_fresh.Found", 'a wrong answer on a network made in the run fails'),
     ("no-network-wrong", 'runner/objects.py', 'ALWAYS_AN_ANSWER = frozenset({"girvan_newman", "degree_realization_valid"})',

@@ -48,11 +48,12 @@ entries and checked objects are asked again, a value of the whole graph is the s
 table kept by the counts of nodes and edges, or by the degrees, still holds there, and so does one that matches the
 graph to a public one by its structure.
 
-Those fail on the networks the run makes itself (run_fresh, runner/fresh.py): up to four small plain ones drawn from the same seed,
-unlike every fixture in their degrees, on which the candidate is asked each measure of the same list, and each object, that it had
+Those fail on the networks the run makes itself (run_fresh, runner/fresh.py): up to four small plain ones drawn from a seed of
+their own, which the system gives after the renamed inputs were asked, which no option sets and which is told only once the
+candidate has answered, unlike every fixture in their degrees, on which the candidate is asked each measure of the same list, and each object, that it had
 right against the definition on a corpus network of the same kind (directed or not, weighted or not). The definition scripts of
 harness/oracles compute what is due there only after the candidate has answered. A wrong answer or none is a
-problem of the run; the rows are written to fresh.jsonl, and the measures not asked so are counted by reason (no definition was
+problem of the run; the rows are written to fresh.jsonl, the networks to fresh/ (to ask them again), and the measures not asked so are counted by reason (no definition was
 compared, the candidate or the definition itself has no one answer on ordinary networks, no definition scripts beside this runner,
 as in the runner asset). Together the two show that the candidate has code that computes the measures asked. They do not show that
 every answer came from it: a candidate that looks up the public networks and computes on any other passes, and no network here has
@@ -1254,25 +1255,29 @@ def load_relabel(path=RELABEL_CATALOG, renaming=RENAMING):
             "excluded_tags": frozenset(t["rules"]["excluded_tags"])}
 
 
+def asks_again(rules, r, m):
+    """Whether the measure of a row can be asked on a network with other nodes, as far as the row itself says: a planned row of the
+    small corpus, no parameter that names nodes, and an entry of runner/catalog/renaming.tsv or an object whose check does not
+    read the numbering. The one rule of both probes: the renamed inputs (relabel_kind) and the networks made in the run (fresh_asked)."""
+    return not (m.get("overlay") or r.canary or m.get("sized") or set(m.get("params") or {}) & rules["excluded_params"]
+                or (m["object"]["check"] in rules["excluded_checks"] if m.get("object") else m["entry"] not in rules["kinds"]))
+
+
 def relabel_kind(rules, r, m, g, ours, ref, tol):
     """"object" or a kind of runner/renamed.py when the row can be asked again on a renamed input, else None. "object":
     the runner checked the candidate's object and passed it (agreed or valid only), and the check is none of
-    those that read the numbering. Else a plain value-checked row (no declaration, no special rule, not
-    sized, not an overlay row, not a constant reference) whose entry is in runner/catalog/renaming.tsv, with no
-    parameter that names nodes, whose vectors have the shape of its kind, and whose tolerance can absorb another
+    those that read the numbering. Else a plain value-checked row (no declaration, no special rule, not a constant
+    reference). Both can be asked again at all (asks_again), and the vectors have the shape of its kind, and whose tolerance can absorb another
     summation order (a zero tolerance is kept only for whole numbers)."""
-    p = m.get("params") or {}
-    if (m.get("overlay") or r.canary or set(p) & rules["excluded_params"]
-            or set(g.get("tags") or ()) & rules["excluded_tags"]):
+    if not asks_again(rules, r, m) or set(g.get("tags") or ()) & rules["excluded_tags"]:
         return None
     if m.get("object"):
         passed = r.info.get("class") in (OBJECT_CHECKED, VALID_ONLY) and m["special"] is None and m["decl"] is None
-        return "object" if (passed and not m.get("sized") and ours and ref is not None and g["n"] >= 3
-                            and m["object"]["check"] not in rules["excluded_checks"]) else None
+        return "object" if passed and ours and ref is not None and g["n"] >= 3 else None
     if not _plain(r, m) or m.get("constant"):
         return None
-    kind = rules["kinds"].get(m["entry"])
-    if kind is None or ours is None or ref is None or len(ours) != len(ref):
+    kind = rules["kinds"][m["entry"]]
+    if ours is None or ref is None or len(ours) != len(ref):
         return None
     if g["n"] < 3 or not ref or len(ref) == 1 and ref[0] != ref[0]:
         return None
@@ -1487,14 +1492,14 @@ def fresh_text(fr):
     """The line of a run about the networks it made itself."""
     left = "; not asked so: " + ", ".join(f"{len(ks)} where {w}" for w, ks in sorted(fr["not_asked"].items())) if fr["not_asked"] else ""
     return (f"networks made in this run (seed {fr['seed']}): {fr['entries']} measures asked on {len(fr['networks'])} networks that "
-            f"stand in no file ({fr['rows']} answers, held to definitions computed after the candidate had answered), "
+            f"stood in no file before ({fr['rows']} answers, held to definitions computed after the candidate had answered), "
             f"{len(fr['failed'])} failed" + left)
 
 
 def fresh_asked(verdict, b, refs_dir):
     """({(entry, directed, weighted): the row it is taken from}, {why: entries not asked}): what a run asks on the networks it
-    makes itself (runner/fresh.py). An entry counts when the renamed-input probe could ask it (relabel_kind) of a row held to
-    its definition on a network of the same kind, unless the candidate's answers are a documented difference from that
+    makes itself (runner/fresh.py). An entry counts when it can be asked on other nodes at all (asks_again, the rule of the renamed inputs too) and a row holds
+    it to its definition on a network of the same kind, unless the candidate's answers are a documented difference from that
     definition on a network without any of PLAIN_NOT (there its answer is another one on the new networks too), or the manifest names
     such a network as one where the measure has no value or more than one: whether a new network is another is not known."""
     from runner import fresh
@@ -1504,13 +1509,10 @@ def fresh_asked(verdict, b, refs_dir):
     other, seen, elsewhere, loose = set(), set(), set(), set()
     for r in verdict.rows:
         m = b.meta.get(r.id)
-        if m is None or r.canary or m.get("sized") or m.get("overlay"):
+        if m is None or not asks_again(rules, r, m):
             continue
         key, g = m["entry"], b.spec["graphs"][m["fixture"]]
         object_, cls = bool(m.get("object")), r.info.get("class")
-        if (object_ and m["object"]["check"] in rules["excluded_checks"] or not object_ and key not in rules["kinds"]
-                or set(m.get("params") or {}) & rules["excluded_params"]):
-            continue
         if m["oracle"] != "definition":
             if cls in ("match", OBJECT_CHECKED, VALID_ONLY):
                 elsewhere.add(key)
@@ -1540,12 +1542,15 @@ def fresh_asked(verdict, b, refs_dir):
     return asked, why
 
 
-def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, seed, gate=False, build_id=None):
-    """Ask the candidate on networks made now from `seed` (runner/fresh.py), and only then have the definitions answer there:
-    nothing with those answers exists while the candidate runs. Returns (items, info, problems) as run_relabel does. A measure
+def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, build_id=None):
+    """Ask the candidate on networks made now (runner/fresh.py), and only then have the definitions answer there: nothing with
+    those answers exists while the candidate runs. The seed is drawn here and nowhere else, whatever seed the renamed inputs have:
+    one that could be given would let a table be made for it beforehand. It is in no file, line or call before the candidate has
+    answered. Returns (items, info, problems) as run_relabel does. A measure
     that a definition declines there, or is not done with in time, is counted and named, and no failure of the candidate."""
     from runner import fresh, known, scaled
     asked, why = fresh_asked(verdict, b, refs_dir)
+    seed = secrets.token_hex(16)
     rng = random.Random("fresh:" + seed)
     taken = {(g["n"], g.get("degree_digest")) for g in b.spec["graphs"].values()}
     areas, specs = {k: a for a, k, _x in b.manifest}, {k: x for _a, k, x in b.manifest}
@@ -1616,7 +1621,7 @@ def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, seed, gate=F
                       "outcome": str(outcome), "detail": detail[:300]})
         if outcome not in RELABEL_PASSED:
             problems.append(f"fresh: {key}: {detail}" if outcome == Outcome.check_failed else
-                            f"fresh: {key}: {outcome} on a network made in this run ({name}, seed {seed}), where its definition "
+                            f"fresh: {key}: {outcome} on a network made in this run (fresh/{name}.csv), where its definition "
                             f"was computed after the candidate had answered" + (f" ({detail[:160]})" if detail else ""))
     done = {it["entry"] for it in items}
     why = {w: left for w, ks in why.items() if (left := sorted(set(ks) - done))}
@@ -2923,7 +2928,8 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
     the planned rows (size_limited sized rows included); the canaries are rows of the verdict but
     are counted apart (summary). `sized`: the sized directories (build_sized). The candidate loads
     opaque copies of the inputs (stage_inputs); with canaries it is also asked again on renamed
-    inputs (run_relabel; `relabel_seed` repeats a run's permutations)."""
+    inputs (run_relabel; `relabel_seed` repeats a run's permutations, and nothing of the networks run_fresh makes)."""
+    from runner import fresh
     t_start = time.time()
     bad = refs.check_dir(refs_dir)
     if bad:
@@ -2998,8 +3004,12 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                  f"{len(relabel_info['fixtures'])} fixtures, {relabel_info['moved']} of them rows whose first answer "
                  f"the renaming makes wrong; {len(relabel_info['failed'])} failed")
             fresh_items, fresh_info, fresh_problems = run_fresh(cfg, ex, records, blobs, run_rows, b, stage, refs_dir,
-                                                                relabel_info["seed"], gate, build_id)
+                                                                build_id)
             _write_jsonl(os.path.join(out_dir, "fresh.jsonl"), fresh_items)
+            shutil.rmtree(os.path.join(out_dir, "fresh"), ignore_errors=True)       # of a run before into the same directory
+            for name, net in fresh_info["networks"].items():
+                os.makedirs(os.path.join(out_dir, "fresh"), exist_ok=True)
+                fresh.write_edges(os.path.join(out_dir, "fresh", name + ".csv"), net)
             relabel_problems = relabel_problems + fresh_problems
         final = judgemod.Verdict(rows, verdict.required, verdict.judged)
         items = _row_items(final, plan, records, blobs, b)
@@ -3949,7 +3959,8 @@ def main(argv=None):
                     help="sessions on sized fixtures at once (default: config pool.sized_jobs); within --jobs")
     ap.add_argument("--no-canaries", action="store_true")
     ap.add_argument("--relabel-seed", default=None, metavar="SEED",
-                    help="the seed of the renamed-input probe (default: fresh each run; a run prints its own)")
+                    help="the seed of the renamed-input probe (default: fresh each run; a run prints its own); the networks made "
+                         "in the run have a seed that no option sets, and are left in OUT/fresh")
     ap.add_argument("--write-expect", action="store_true",
                     help="regenerate the candidate's expect/rows.toml from the plan (no run) and stop")
     ap.add_argument("--tree-plan", default=None, metavar="DIR",
