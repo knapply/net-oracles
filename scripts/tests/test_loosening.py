@@ -367,6 +367,18 @@ class NoLoosening(unittest.TestCase):
             with self.subTest("a loosening", new=new):
                 self.assertTrue(self.items({path: text}, {path: new}))
 
+    def test_a_label_of_the_base_is_corrected_beside_it(self):
+        WHY = "The bound is the one that the stopping rule of the tool leaves, as its documentation says of it."
+        old = {"from": "item", "lets_pass": "the same", "why": WHY, "items": ["f: does a -> b"]}
+        right = {"item": "f: does a -> b", "said": "the same", "lets_pass": "more", "why": WHY}
+        self.assertEqual(L.miscorrected([right], [], [old]), [])
+        self.assertEqual(L.miscorrected([right], [right], [old]), [])
+        self.assertEqual(L.corrections(L.correction_text(right)), [right])
+        for wrong in ({**right, "item": "f: does a -> c"}, {**right, "said": "fewer"}, {**right, "lets_pass": "the same"},
+                      {**right, "lets_pass": "less"}, {**right, "why": "It was wrong."}, {k: v for k, v in right.items() if k != "why"}):
+            self.assertTrue(L.miscorrected([wrong], [], [old]), wrong)
+        self.assertTrue(L.miscorrected([], [right], [old]))                  # history stays
+
     def test_a_renamed_test(self):
         suite = SUITE.replace("def test_b(self):\n        pass", "def test_b(self):\n        self.assertTrue(f())")
         self.pairs("scripts/tests/test_x.py", suite, [suite.replace("test_b", "test_c")],

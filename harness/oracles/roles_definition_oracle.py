@@ -518,7 +518,8 @@ def hierarchy(fx, weighted):
         c = [x * x for x in invested(z, tot, i, contacts)[0]]           # the divisor is the same for all, and leaves the ratio
         big_c, nn, h = sum(c), len(contacts), 0.0
         if not big_c:
-            raise unit.Declined("a negative weight: the tie values of a node add up to 0, and it has no shares of them")
+            raise unit.Declined("a negative weight: the tie values of a node add up to 0, and it has no shares of them" if not tot[i] else
+                                "a negative weight: a node's constraint by each of its contacts is 0, and its hierarchy 0/0")
         for cj in c:
             r = cj * nn / big_c             # of whole numbers: rounded once
             h += r * math.log(r) if r else 0.0      # its limit

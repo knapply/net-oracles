@@ -1098,7 +1098,7 @@ what = "The mean of 20 seeds, each at one of the stable divisions, at each at th
 # Found by a round of seed 20270103555 (s078_power_law); fuzz.md, C34 and O42.
 [[key]]
 entry = "leiden_seeds_cpm"
-# where NetworkX's one iteration ends in stable divisions only, no side is at fault
+# where NetworkX's one iteration returns rows of stable divisions only, the samples do not show a side at fault
 tool = "*"
 against = ["leidenalg", "networkx", "pyigraph"]
 class = "convention"
@@ -1106,7 +1106,7 @@ group = "C34"
 # as for the keys above: the cause computes NetworkX's row for every seed and judges every row of the other side
 within = {derived = "group_number_span"}
 cause = "one_iteration_among_stable"
-what = "NetworkX makes one iteration (O42), and on a tree of 8 nodes and 7 edges it ends in one of the two stable divisions for every seed: the lesser one, 0.5714 for 0.6143, in 36 of 200, leidenalg's in 12 and python-igraph's in 3"
+what = "NetworkX makes one iteration (O42), and on a tree of 8 nodes and 7 edges every seed returns the quality and number of groups of one of the two stable divisions: the lesser, 0.5714 for 0.6143, in 36 of 200, leidenalg's in 12 and python-igraph's in 3. Of the 36, 12 stand for another division of that quality, which a node's move improves (O42)"
 
 # Found by a deep fuzz of seed 20270107999 (s077_gnm); fuzz.md, C54.
 [[key]]

@@ -188,6 +188,15 @@ class Teeth(unittest.TestCase):
         self.assertEqual(kt.left_out(dict(key, when=["disconnected"]), spec(undefined_when=["disconnected"])), [])
         self.assertEqual(kt.left_out(dict(key, when=["disconnected", "loops"]), spec(undefined_when=["disconnected"])), ["y"])
 
+    def test_a_tool_may_be_named_by_another_key_of_the_group(self):
+        spec = {"oracles": {"definition": {}, "x": {}, "y": {}}}
+        key = {"entry": ENTRY, "tool": "x", "group": "C0", "against": ["definition"]}
+        beside = dict(key, against=["y"])
+        self.assertEqual(kt.left_out(key, spec, [key, beside]), [])
+        self.assertEqual(kt.left_out(beside, spec, [key, beside]), [])
+        for other in (dict(beside, group="C1"), dict(beside, when=["loops"])):                 # another fault; other networks
+            self.assertEqual(kt.left_out(key, spec, [key, other]), ["y"])
+
     def test_a_small_error_of_the_other_side_is_flagged_and_one_beneath_the_bound_is_counted_apart(self):
         """The planted case: a key whose size covers 1% excuses it on either side; a cause that holds the other side does
         not. An error of the tool below the bound that is computed for it is no gap of the key, and no agreement either."""

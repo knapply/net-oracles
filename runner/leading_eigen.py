@@ -219,6 +219,7 @@ class Divisions:
         for v in self.isolates:
             if labels[v] not in held:
                 return False, f"node {v}, without ties, is in no group with a node of the network"
+        self.work = 0                    # each answer has the whole limit, whichever came before
         return self._valid(frozenset(self.linked), labels)
 
     def _valid(self, g, labels):
@@ -361,7 +362,7 @@ _CACHE: dict = {}
 def not_unique(params: dict, fixture_dir) -> Divisions | None:
     """of_graph of a fixture directory (meta.json, edges.csv)."""
     from runner import hits_spectrum
-    key = (str(fixture_dir), json.dumps(params, sort_keys=True))
+    key = (hits_spectrum.contents(fixture_dir), json.dumps(params, sort_keys=True))
     if key not in _CACHE:
         with open(os.path.join(fixture_dir, "meta.json"), encoding="utf-8") as f:
             meta = json.load(f)

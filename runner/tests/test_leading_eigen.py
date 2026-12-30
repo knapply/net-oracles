@@ -249,6 +249,13 @@ class PlantedWrongPartitions(unittest.TestCase):
                 wrong[at], wrong[at + 1] = wrong[at] + 2, wrong[at + 1] - 2
                 self.assertFalse(div.valid(labels(wrong))[0], (s, at))
 
+    def test_the_limit_is_each_answers_own(self):
+        """A path of nine nodes, a right partition of which takes three assignments: judged a second time it is as right."""
+        div = le.of_graph({"output": "membership"}, 9, [(i, i + 1) for i in range(8)], None, False)
+        with mock.patch.object(le, "MAX_WORK", 3):
+            for _ in range(3):
+                self.assertTrue(le.check(div, {"output": "membership"}, [0, 0, 0, 0, 1, 1, 2, 2, 2], 0, 0)[0])
+
     def test_wrong_partitions_of_the_graph_of_seed_28492(self):
         div = le.of_graph(self.PARAMS, *S007, False)
         for why, bad in (("node 3, of negative component, with 0 and 4", [0, 0, 1, 0, 0, 0]),

@@ -1796,8 +1796,11 @@ def _by_rule(name):
         got = [one(x) for x in lines]
         if len(got) != len(due):
             raise ObjectError(f"{len(got)} numbers where the rule gives {len(due)}")
-        return [b((x != x) == (y != y) and (x != x or x == y or abs(x - y) <= abs_ + rel * max(abs(x), abs(y)) < math.inf))      # an infinity is itself alone
+        fits = [(x != x) == (y != y) and (x != x or x == y or abs(x - y) <= abs_ + rel * max(abs(x), abs(y)) < math.inf)      # an infinity is itself alone
                 for x, y in zip(got, due)]
+        if not all(fits) and all(ok or isinstance(y, tool_rules.Rounded) and y.may(x) for ok, x, y in zip(fits, got, due)):
+            raise NotDecided(f"{name}: what is left where the weights of a node cancel in doubles hangs on the order of the sum")
+        return [b(ok) for ok in fits]
     return held
 
 

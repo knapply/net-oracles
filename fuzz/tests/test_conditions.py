@@ -113,6 +113,41 @@ class Conditions(unittest.TestCase):
             n, edges, weights, directed = [*net, None, False][:4] if len(net) == 2 else [*net, False][:4]
             self.assertEqual(c.untrue([word], n, directed is True, edges, weights), {word} if wrong else set(), (word, net))
 
+    def test_the_hierarchy_says_which_0_it_divides_by(self):
+        """The triangle of weights 2, 2 and -1: no node's ties add up to 0, and every constraint is 0. A path of 1 and -1: the ties of
+        its middle do. Either reason said of the other network, or of one with a constraint, is wrong; on drawn networks the script's
+        reason is true wherever it gives one."""
+        import random
+        sys.path.insert(0, str(Path(c.__file__).resolve().parents[1] / "harness" / "oracles"))
+        import roles_definition_oracle as roles
+        from types import SimpleNamespace
+
+        def said(n, edges, weights):
+            fx = SimpleNamespace(n=n, directed=False, src=[a for a, _b in edges], tgt=[b for _a, b in edges], weights=weights)
+            try:
+                roles.hierarchy(fx, True)
+            except roles.unit.Declined as e:
+                return f"declined: {e}"
+            return None
+        ring, path = (3, [(0, 1), (0, 2), (1, 2)], [2.0, 2.0, -1.0]), (3, PATH, [1.0, -1.0])
+        whole, none = said(*ring), said(*path)
+        self.assertIn("constraint", whole)
+        self.assertIn("add up to 0", none)
+        for word, right, others in ((whole, ring, (path, (3, PATH, [1.0, -2.0]))), (none, path, (ring, (3, PATH, [1.0, -2.0])))):
+            self.assertEqual(c.untrue([word], right[0], False, *right[1:]), set())
+            for net in others:
+                self.assertEqual(c.untrue([word], net[0], False, *net[1:]), {word}, (word, net))
+        rng, seen = random.Random(5), set()
+        for _ in range(3000):
+            n = rng.randint(3, 5)
+            edges = [(a, b) for a in range(n) for b in range(a) if rng.random() < 0.7]
+            weights = [float(rng.choice((2, 1, -1, 0.5, -2))) for _e in edges]
+            word = said(n, edges, weights)
+            if word:
+                seen.add(word)
+                self.assertEqual(c.untrue([word], n, False, edges, weights), set(), (word, n, edges, weights))
+        self.assertEqual(seen, {whole, none})
+
 
 if __name__ == "__main__":
     unittest.main()

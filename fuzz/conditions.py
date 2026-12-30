@@ -523,6 +523,25 @@ def _negative_somewhere(g: Network) -> bool:
     return any(w < 0 for w in g.weights)
 
 
+def constraints_of_0(g: Network, shares: bool) -> bool:
+    """Whether some node of two contacts or more has the constraint 0 by each of them: its tie values add up to 0 and it has no
+    shares of them, or, with `shares`, they do not, and at each contact the shares p_ij and p_iq p_qj add up to 0."""
+    cells: list[dict] = [defaultdict(Fraction) for _ in range(g.n)]
+    for a, b, w in g.ties:
+        cells[a][b] += w
+        cells[b][a] += w
+    total = [sum(x.values()) for x in cells]
+
+    def p(a, b):
+        return cells[a].get(b, Fraction(0)) / total[a] if total[a] else 0
+    for i, row in enumerate(cells):
+        contacts = [j for j, x in row.items() if x]
+        if len(contacts) > 1 and bool(total[i]) == shares and not any(
+                p(i, j) + sum(p(i, q) * p(q, j) for q in contacts if q != j) for j in contacts):
+            return True
+    return False
+
+
 # What a script says itself of a network it has no value on ("declined: no nodes"), each with what must then be so. Said of a network where it
 # is not, the reason hides that the script lost a value, whatever line of stops.tsv lists the words.
 # An edge of weight 0 may be read as none, a self-loop as none, and a length as the weight or 1 over it.
@@ -536,6 +555,8 @@ SAID = [(re.compile(p), so) for p, so in (
      lambda g, m: not any(a % 2 == 0 or not g.directed and b % 2 == 0 for a, b in g.edges) or not any(b % 2 == 0 or not g.directed and a % 2 == 0 for a, b in g.edges)),
     (r"^(?:the graph has )?(?:no edges?\b(?!: there is no neighbour to average over$)|no ties?\b(?!,| or\b))", lambda g, m: not any(w for *_ab, w in g.ties)),
     (r"^a negative (?:weight|length)\b", lambda g, m: _negative_somewhere(g)),
+    (r"^a negative weight: the tie values of a node add up to 0\b", lambda g, m: constraints_of_0(g, False)),
+    (r"^a negative weight: a node's constraint by each of its contacts is 0\b", lambda g, m: constraints_of_0(g, True)),
     (r"^a (?:strength|capacity) below 0\b", lambda g, m: _negative_somewhere(g)),
     (r"^a cycle of negative length\b", lambda g, m: negative_closed_walk(g) or negative_closed_walk(g, True)),
     (r"^parallel edges:", lambda g, m: any(len(ws) > 1 for ws in g.pairs().values())),

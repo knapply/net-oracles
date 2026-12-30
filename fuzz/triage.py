@@ -114,12 +114,14 @@ that last condition a key on x would explain a new bug of y, wherever the two ar
 pair (x, y) of a key that blames x, the third sides with a value there are asked, the definition oracle
 alone where it answered, else every side that is not of the library of x or y (SAME_LIBRARY):
 
-    one agrees with x and not with y      the key is contradicted, unless its `cause` works out the right value and holds y to it
-                                          and the one is not the definition: then it is wrong as x is
+    one agrees with x and not with y      the key is contradicted, unless its `cause` works out the right value and holds y to it,
+                                          or to all that the method asks where it leaves several answers right, and the one
+                                          is not the definition: then it is wrong as x is, or right as y is
     one agrees with y and not with x      the blame is borne out (two answers of one leading singular subspace agree)
     the definition oracle agrees with neither   the pair of y with it is a key of its own, triaged there
-    none decides                          the key explains the pair where its `cause` works out the right value too and
-                                          holds y to it (causes.computes_other), which is all that a third side could say,
+    none decides                          the key explains the pair where its `cause` holds y so as well
+                                          (causes.computes_other: a rule that looks at y and may let a wrong answer pass is
+                                          marked `in_part` and does not count), which is all that a third side could say,
                                           else only where its `alone` names y, the sides it was triaged against with
                                           nobody else to ask
 
@@ -1148,8 +1150,6 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                 asked: set) -> Judged:
     """Every pair of sides of every entry on the graph, judged from its own files and nothing of another graph's: the
     graphs of a run may be judged in any order and in several processes."""
-    from fuzz import leiden_runs
-    leiden_runs.forget()
     out = Judged()
     began = time.perf_counter()
     SPENT.clear()
@@ -1733,7 +1733,7 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambd
         return tuple(found(w, x) in right or found(w, x) == "differs" and alike(*sorted((w, x))) for x in (t, other))
     votes = {vote(w) for w in asked}
     if (True, False) in votes:
-        # a tool with the fault of t is no witness against the right value, which a cause of the key worked out and found in `other`
+        # a tool with the fault of t is no witness against a right answer, which a cause of the key found in `other`
         return "borne out" if asked != [DEFINITION] and cmod.computes_other(cause_names(r)) else "contradicted"
     if (False, True) in votes or (asked == [DEFINITION] and t != DEFINITION and (True, True) not in votes):
         return "borne out"
