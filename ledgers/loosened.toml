@@ -6141,16 +6141,16 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: Nine conditions were added, each for lines that name what it asks. one_arc: for sna's load, which ends R on a single arc. one_ring: for the exact compactness and Voronoi search on a directed ring. arcs_in_tell_more and over_1500_isolates: for nauty's search, in place of a line that let it be silent on every network of 88 nodes and more. attenuated_walks_grow: for graph-tool's Katz scores, refused where they are finite (F488). pair_sums_below_0: for signnet's index on two nodes, in place of a condition that also held where it answers. cliques_of_120_million_members: for the lists of maximal cliques that fill the memory limit, counted here without listing them. isolates_change_parity: for graph-tool's search for a mapping that cannot exist, where nodes without an edge can be tried in a thousand million ways or more. strong_part_of_600_arcs: for the exact search for a feedback set, in place of every network of 735 ties, one without a cycle among them.)"
+lets_pass = "more"
+why = "Six conditions were added, each for lines that name what it asks. one_arc: for sna's load, which ends R on a single arc. attenuated_walks_grow: for graph-tool's Katz scores, refused where they are finite (F488). pair_sums_below_0: for signnet's index on two nodes, in place of a condition that also held where it answers. cliques_of_120_million_members: for the lists of maximal cliques that fill the memory limit, counted here without listing them. isolates_change_parity: for graph-tool's search for a mapping that cannot exist. strong_part_of_600_arcs: for the exact search for a feedback set, in place of a number of ties. Those made for nauty's search and for exact sums on a ring are not here: these searches end now."
 items = [
   "fuzz/conditions.py: CONDITIONS: does a4308d7cc1d6 -> 1e800b96e0e8",
 ]
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: The scripts write new entries and leave the values of the old ones as they were. python-igraph's own generators answer three entries of the implicit graphs; NetworkX answers gb_d_separated_sets and hands over the edges it adds for st_fill_valid, which the runner tests; the definition says why st_fill_valid is [1, 1].)"
+lets_pass = "the same"
+why = "The definition says for a new entry, st_fill_valid, what a right answer is ([1, 1]), and triads are counted with less work. Old and new gave the same digits on the fixtures and on random networks with loops, parallel ties and weights of 0 and below; no value of an entry that was there before changed."
 items = [
   "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> 2ce8f2406e72",
 ]
