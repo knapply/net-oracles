@@ -5849,3 +5849,9 @@ items = [
   "known key voronoi_weighted/pyigraph/H30: + known",
   "runner/anchor_accepted.tsv: rows of examples/candidate-networkx: + examples/candidate-networkx / 869609a43728394c",
 ]
+
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/nightly.tsv: rows: + 52535240179",
+]
