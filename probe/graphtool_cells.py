@@ -26,23 +26,17 @@ import common  # noqa: E402
 import unit  # noqa: E402
 import graphtool_core_oracle as core  # noqa: E402
 import graphtool_everyday_oracle as everyday  # noqa: E402
-import graphtool_more_oracle as more  # noqa: E402
+import graphtool_centrality_oracle as centrality  # noqa: E402
 
 START = time.time()
 DEADLINE = 11 * 60
 CELL = 60
-EVERYDAY = """construct_complete construct_complete_dir construct_cycle construct_path construct_ladder construct_lattice
-construct_hypercube construct_union construct_intersection construct_difference construct_line_graph paths_simple_cutoff4
-bipartite_color bicomponents nxo_biconnected projection_count projection_newman projection_jaccard projection_min
-lp_jaccard_all lp_jaccard_non_edges lp_adamic_adar_all lp_adamic_adar_non_edges lp_resource_allocation_all
-lp_resource_allocation_non_edges compare_vi compare_nmi compare_ami compare_split_join compare_rand pl_planar st_planar
-degree_distribution degree_distribution_noloops degree_distribution_in degree_distribution_out compactness gb_cycle_count
-rst_valid rst_valid_weighted""".split()
-CORE = """dag_topological_sort dag_generations dag_lexicographic tree_mst_edges_kruskal tree_maxst_edges_kruskal
-tree_mst_forest centralization_betweenness hits_authorities hits_hubs hits_authorities_networkx hits_hubs_networkx""".split()
-MORE = "mis_check cyc_simple cyc_simple_bound4 cyc_simple_bound4_digest".split()
-DOCUMENTED = """topological_generations rand_index split_join_distance percolation_centrality centralization named_graph
-dag_longest_path""".split()
+EVERYDAY = """lp_jaccard_all lp_jaccard_non_edges lp_adamic_adar_all lp_adamic_adar_non_edges
+lp_resource_allocation_all lp_resource_allocation_non_edges construct_hypercube compactness compare_nmi compare_rand
+compare_adjusted_rand rst_valid rst_valid_weighted""".split()
+CORE = """centralization_betweenness hits_authorities_networkx hits_hubs_networkx""".split()
+CENTRALITY = ["cx_percolation"]
+DOCUMENTED = """seed_rng""".split()
 
 
 def forked(call, seconds):
@@ -139,23 +133,23 @@ def small_answers():
     def run(title, call):
         print(f"  > {title}: {forked(lambda: repr(call())[:600], 20)}", flush=True)
 
-    one, two, none = [everyday.graph_of(n, e, False) for n, e in ((1, []), (2, [(0, 1)]), (4, []))]
-    for g, title in ((one, "one vertex"), (two, "two vertices"), (none, "no edges")):
-        run(f"central_point_dominance, {title}", lambda: gt.central_point_dominance(g, gt.betweenness(g)[0]))
-        run(f"hits, {title}", lambda: [x if isinstance(x, float) else x.a.tolist() for x in gt.hits(g)])
-    for x, y in (([0], [0]), ([0, 0], [0, 1]), ([], [])):
-        for f in ("rand_index", "split_join_distance"):
-            run(f"{f}({x}, {y})", lambda: getattr(gt, f)(np.array(x, dtype=int), np.array(y, dtype=int)))
-    run("lattice([])", lambda: everyday.listed(gt.lattice([])))
-    rng = np.random.default_rng(1)
-    big = [(int(a), int(b)) for a, b in rng.integers(0, 10000, (100000, 2))]
-    for eps in (1e-6, 1e-12, 1e-14, 1e-15):
-        def timed(eps=eps):
-            g = everyday.graph_of(10000, big, True)
-            t = time.time()
-            value = gt.hits(g, epsilon=eps, max_iter=200000)[0]
-            return value, time.time() - t
-        run(f"hits, 10000 vertices, 100000 edges, epsilon {eps}", timed)
+    none = everyday.graph_of(4, [], False)
+    ring = everyday.graph_of(6, [(a, b) for a in range(6) for b in range(a)], False)
+
+    def twice(numpy, **more):
+        trees = []
+        for _ in range(2):
+            gt.seed_rng(3)
+            if numpy:
+                np.random.seed(3)
+            trees.append(gt.random_spanning_tree(ring, **more).a.tolist())
+        return trees[0] == trees[1], trees
+    run("one seed twice, graph-tool's generator alone", lambda: twice(False))
+    run("one seed twice, graph-tool's generator alone, a root given", lambda: twice(False, root=ring.vertex(0)))
+    run("one seed twice, both generators", lambda: twice(True))
+    for x, title in ((everyday.graph_of(3, [(0, 1), (1, 2)], False), "path"), (none, "no edges")):
+        run(f"percolation_centrality, all states 0, {title}",
+            lambda: gt.percolation_centrality(x, states=x.new_vp("double")).a.tolist())
 
 
 def main():
@@ -167,7 +161,7 @@ def main():
     small_answers()
     manifest = common.load_manifest()
     networks = [common.load_fixture(p.name) for p in sorted(common.FIXTURES.iterdir()) if p.is_dir()]
-    for module, names in ((everyday, EVERYDAY), (core, CORE), (more, MORE)):
+    for module, names in ((everyday, EVERYDAY), (core, CORE), (centrality, CENTRALITY)):
         for name in names:
             try_entry(module, name, manifest[name], networks)
     print(f"\n{time.time() - START:.0f} s", "STOPPED AT THE DEADLINE" if time.time() - START > DEADLINE else "")
