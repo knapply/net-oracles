@@ -148,6 +148,7 @@ skipped	assortativity.compute	s / d	a degree whose nodes have no neighbour to av
 skipped	assortativity.compute	sum((s / d for s, d in c)) / len(c)	a degree whose nodes have no neighbour to average over has nan beside it; the numbers are the degrees
 site	backbone.pvalues	k <= 1 -> 1	an end with a single tie: whatever its share, the power has no factor and is 1; nothing is divided by 0
 skipped	backbone.pvalues	w / s	our reading of the formula, with no paper opened for it: a single tie is the whole strength of its end, and (1 - 1)^0 is a product of no factor, 1; nothing is divided by 0, and backbone gives 1 too
+skipped	between_exact._along	Fraction(y, whole)	no arc from one node to another: no path takes a loop, and a sum without a term is 0; the divisor is the least common multiple of the numbers of shortest paths, each 1 or more
 skipped	nx_order.consistent_scores	w / pivot[v]	no tie joins two nodes: a node alone keeps its own seed, and no equation is solved; a divisor is the strength of a node that has a tie, above 0
 skipped	nx_order.consistent_scores	(due[v][x] + sum((w * G[b][x] for b, w in left[v].items()), Decimal(0))) / pivot[v]	no tie joins two nodes: a node alone keeps its own seed, and no equation is solved; a divisor is the strength of a node that has a tie, above 0
 skipped	bmatching.optimum	1000000.0 / w.max()	no usable edge: the matching is empty and the solver is not run
