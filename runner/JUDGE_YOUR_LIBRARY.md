@@ -115,9 +115,12 @@ adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__f
 adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weighted` and, on a network of two modes,
 `type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. After the run your
 library is asked again on copies of some of them whose nodes are renamed. That finds an answer kept by a network's file, its order or
-the names of its nodes. It is no proof that an answer was computed: the networks and their reference values are public, one number for a
-whole network is the same under any names, so a table by the numbers of nodes and edges and the degrees still gives it, and a value per node can be
-matched by structure. A pass says that the answers are right; that they were worked out, only a reading of the code shows.
+the names of its nodes. It is then asked on up to four small networks that the run makes from its seed (9 to 12 nodes, connected, no
+loops or parallel edges), each measure it had right against the definition; what is due there is computed by the definition scripts of this
+repository after your library has answered. That finds a table of the public answers, however the network is looked up. The report's line
+`networks made in this run` counts the measures asked so and names why others were not; from the runner archive alone, which has no
+definition scripts, none is. It is still no proof that every answer was computed: a library that looked up the public networks and computed
+on all others would pass. A pass says that the answers are right and that there is code behind the measures asked.
 Some measures ask for an object, a tour or an embedding, instead of a value: section 7
 says how to write one down. Where a measure of yours refuses a graph (negative weights,
 say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They fail the run until

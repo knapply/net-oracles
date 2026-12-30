@@ -607,7 +607,7 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, la
             rows[k].outcome = FAIL
             rows[k].detail = (rows[k].detail + "; " if rows[k].detail else "") + d
     n, m = len(tests), max(len(tests), family)
-    level = float(r["alpha"]) / m
+    level = float(r["alpha"]) / max(1, m)
     for row in rows:
         if row.outcome == MATCH:
             row.detail = f"no test rejects at family-wise {r['alpha']} (Holm over {m} tests)" if n == m else (

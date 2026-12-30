@@ -44,9 +44,18 @@ shuffled (and the ends of an undirected row), so neither name, file nor order le
 candidate that looks its answers up by any of them fails; the rows are written to relabel.jsonl and a
 failure is a problem of the run. What it does not show: only value-checked rows (class match) of the listed
 entries and checked objects are asked again, a value of the whole graph is the same either way, so that a
-table kept by the counts of nodes and edges, or by the degrees, still holds there, and a candidate that knows a public graph by
-its content and computes on any other, or matches the graph to a public one by its structure, passes. It
-shows that the candidate has code for the measures probed, not that every answer came from it.
+table kept by the counts of nodes and edges, or by the degrees, still holds there, and so does one that matches the
+graph to a public one by its structure.
+
+Those fail on the networks the run makes itself (run_fresh, runner/fresh.py): up to four small plain ones drawn from the same seed,
+unlike every fixture in their degrees, on which the candidate is asked each measure of the same list, and each object, that it had
+right against the definition on a corpus network of the same kind (directed or not, weighted or not). The definition scripts of
+harness/oracles compute what is due there only after the candidate has answered. A wrong answer or none is a
+problem of the run; the rows are written to fresh.jsonl, and the measures not asked so are counted by reason (no definition was
+compared, the candidate or the definition itself has no one answer on ordinary networks, no definition scripts beside this runner,
+as in the runner asset). Together the two show that the candidate has code that computes the measures asked. They do not show that
+every answer came from it: a candidate that looks up the public networks and computes on any other passes, and no network here has
+loops, parallel edges, isolates or more than 12 nodes.
 
 `--gate` is the form a release gate runs: it reads a pack only, held to the candidate's pin.toml
 (the archive's sha256, PACK.json's tag and harness commit; a pack without PACK.json and
@@ -1287,6 +1296,24 @@ def write_renamed(src, dest, perm, rng, directed, order=None):
     return rows
 
 
+def object_on(b, m, gid, graph, ours, ref, tol):
+    """(outcome, detail) of an object answered for the network `gid`, which the run itself made, as settle_rows would say it."""
+    if not objmod.to_check(m["object"], ours):              # a refusal, no object
+        return judgemod.compare(ours, ref, [], tol)
+    b.object_graphs[gid] = graph
+    found = object_checks(b, dict(m, fixture=gid), ours)
+    if "refused" in found:
+        return Outcome.mismatch_shape, found["refused"]
+    if "broken" in found:
+        return Outcome.check_failed, found["broken"]
+    if "undecided" in found:
+        return Outcome.undecided, found["undecided"]
+    outcome, detail = judgemod.compare(found["values"], ref, [], tol)
+    if outcome == Outcome.match and found["only"]:
+        return Outcome.valid_only, "valid only: " + found["only"]
+    return outcome, detail
+
+
 def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=False, build_id=None):
     """Ask the candidate again on renamed inputs (module doc). Returns (items, info, problems): one
     item per probed row with its outcome against the renamed reference at the row's own tolerance (an
@@ -1342,22 +1369,7 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
         by_fx[gid] = [x for x in rows if want(b.meta[x[0].id], x[1], x[2], same) is not None]
     by_fx = {gid: rows for gid, rows in by_fx.items() if rows}
 
-    def object_outcome(m, gid, graph, ours, ref, tol):
-        """(outcome, detail) of an object on the renamed graph `gid`, as settle_rows would say it."""
-        if not objmod.to_check(m["object"], ours):          # a refusal, no object
-            return judgemod.compare(ours, ref, [], tol)
-        b.object_graphs[gid] = graph
-        found = object_checks(b, dict(m, fixture=gid), ours)
-        if "refused" in found:
-            return Outcome.mismatch_shape, found["refused"]
-        if "broken" in found:
-            return Outcome.check_failed, found["broken"]
-        if "undecided" in found:
-            return Outcome.undecided, found["undecided"]
-        outcome, detail = judgemod.compare(found["values"], ref, [], tol)
-        if outcome == Outcome.match and found["only"]:
-            return Outcome.valid_only, "valid only: " + found["only"]
-        return outcome, detail
+    object_outcome = functools.partial(object_on, b)
 
     def stale_objects(gid, perm, all_of_them):
         """The object rows (all, or the first found) whose answer on `gid` is wrong once the nodes are renamed."""
@@ -1451,6 +1463,154 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
     if gate and not n_moved and any(kind != "graph" for rows in by_fx.values() for _r, kind, *_x in rows):
         problems.append("relabel: the plan has rows that follow the numbering, but no renamed input could be asked "
                         "(no permutation moved a reference or made an object wrong)")
+    return items, info, problems
+
+
+PLAIN_NOT = {"loops", "multi_edges", "zero_weights", "negative_weights", "negative_cycle", "disconnected", "isolates",
+             "edge_case", "edgeless", "twomode", "not_strongly_connected"}
+
+
+def fresh_text(fr):
+    """The line of a run about the networks it made itself."""
+    left = "; not asked so: " + ", ".join(f"{len(ks)} where {w}" for w, ks in sorted(fr["not_asked"].items())) if fr["not_asked"] else ""
+    return (f"networks made in this run (seed {fr['seed']}): {fr['entries']} measures asked on {len(fr['networks'])} networks that "
+            f"stand in no file ({fr['rows']} answers, held to definitions computed after the candidate had answered), "
+            f"{len(fr['failed'])} failed" + left)
+
+
+def fresh_asked(verdict, b, refs_dir):
+    """({(entry, directed, weighted): the row it is taken from}, {why: entries not asked}): what a run asks on the networks it
+    makes itself (runner/fresh.py). An entry counts when the renamed-input probe could ask it (relabel_kind) of a row held to
+    its definition on a network of the same kind, unless the candidate's answers are a documented difference from that
+    definition on a network without any of PLAIN_NOT (there its answer is another one on the new networks too), or the manifest names
+    such a network as one where the measure has no value or more than one: whether a new network is another is not known."""
+    from runner import fresh
+    rules, asked, why = load_relabel(), {}, {}
+    specs = {k: (a, x) for a, k, x in b.manifest}
+    here = {k: x for _a, k, x in refs.load_manifest(fresh.HARNESS)} if os.path.isdir(fresh.ORACLES) else {}
+    other, seen, elsewhere, loose = set(), set(), set(), set()
+    for r in verdict.rows:
+        m = b.meta.get(r.id)
+        if m is None or r.canary or m.get("sized") or m.get("overlay"):
+            continue
+        key, g = m["entry"], b.spec["graphs"][m["fixture"]]
+        object_, cls = bool(m.get("object")), r.info.get("class")
+        if (object_ and m["object"]["check"] in rules["excluded_checks"] or not object_ and key not in rules["kinds"]
+                or set(m.get("params") or {}) & rules["excluded_params"]):
+            continue
+        if m["oracle"] != "definition":
+            if cls in ("match", OBJECT_CHECKED, VALID_ONLY):
+                elsewhere.add(key)
+            continue
+        if m["special"] or m.get("constant") or m.get("estimate"):
+            continue
+        seen.add(key)
+        if cls in ("match", OBJECT_CHECKED, VALID_ONLY):
+            asked.setdefault((key, bool(g["directed"]), bool(g["weighted"])), r)
+        elif not set(g.get("tags") or ()) & PLAIN_NOT:
+            by_tag = set(g.get("tags") or ()) & set((specs[key][1]["oracles"]["definition"] or {}).get("undefined_when") or ())
+            if m["decl"] not in ("undefined", "subspace"):
+                other.add(key)
+            elif not by_tag and m.get("why") in (None, "undefined"):
+                loose.add(key)
+    for key in sorted(seen | elsewhere):
+        area, spec = specs.get(key, (None, None))
+        reason = ("no definition was compared" if key not in seen else
+                  "the candidate differs from the definition" if key in other else
+                  "the measure has no value, or more than one, on some ordinary network" if key in loose else
+                  "no script of the definition stands beside this runner" if area is None or not fresh.script(area) else
+                  "the measure stands otherwise in this tree than in the references" if any(
+                      (here.get(key) or {}).get(x) != spec.get(x) for x in ("params", "compare", "object")) else None)
+        if reason or not any(k[0] == key for k in asked):
+            why.setdefault(reason or "no row was held to the definition", []).append(key)
+            asked = {k: r for k, r in asked.items() if k[0] != key}
+    return asked, why
+
+
+def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, seed, gate=False, build_id=None):
+    """Ask the candidate on networks made now from `seed` (runner/fresh.py), and only then have the definitions answer there:
+    nothing with those answers exists while the candidate runs. Returns (items, info, problems) as run_relabel does. A measure
+    that a definition declines there, or is not done with in time, is counted and named, and no failure of the candidate."""
+    from runner import fresh, known, scaled
+    asked, why = fresh_asked(verdict, b, refs_dir)
+    rng = random.Random("fresh:" + seed)
+    taken = {(g["n"], g.get("degree_digest")) for g in b.spec["graphs"].values()}
+    areas, specs = {k: a for a, k, _x in b.manifest}, {k: x for _a, k, x in b.manifest}
+    nets, graphs, rows_spec, expect = {}, {}, [], {}
+    spec_rows = {x["id"]: x for x in b.spec["rows"]}
+    for name, directed, weighted in fresh.KINDS:
+        mine = {k: r for (k, d, w), r in asked.items() if d == directed and w == weighted}
+        if not mine:
+            continue
+        while True:
+            net = fresh.network(rng, directed, weighted)
+            degrees = known.degree_digest(net["n"], [e[:2] for e in net["edges"]])
+            if (net["n"], degrees) not in taken:        # no network of the corpus, whatever its nodes are called
+                break
+        path = runmod.staged_path(stage)
+        fresh.write_edges(path, net)
+        gid = "g" + secrets.token_hex(8)
+        g = {"path": path, "n": net["n"], "m": len(net["edges"]), "directed": directed, "weighted": weighted,
+             "tags": net["tags"], "sha256": _sha(path), "degree_digest": degrees,
+             "edge_digest": runmod.graphio.edge_digest(net["edges"], directed, weighted)}
+        like = b.spec["graphs"][b.meta[next(iter(mine.values())).id]["fixture"]]
+        nets[name], graphs[gid] = net, {k: g[k] if k in g else like[k] for k in like}
+        on = objmod.Graph(net["n"], directed, [e if len(e) == 3 else e + (1.0,) for e in net["edges"]], weighted)
+        for key, r in sorted(mine.items()):
+            pid = f"fresh/{name}/{key}"
+            row = spec_rows[r.id]
+            rows_spec.append(dict(row, id=pid, graph=gid, lane="plant", ref={"value": []}, documented=None, undefined=False,
+                                  settings=dict(row["settings"], fixture=gid, fixture_meta=g["sha256"])))
+            expect[pid] = (name, key, r.id, gid, on)
+    answers, items, problems = {}, [], []
+    if rows_spec:
+        cplan = planmod.expand({"tools": tools_spec(b.cand, None, build_id), "graphs": graphs, "rows": rows_spec},
+                               planmod.host_context(cfg))
+        crecs = ex.run_cells(cplan.cells)
+        records.update(crecs)
+        answers = {j.id: crecs.get(j.subject) for j in cplan.judgements}
+        with tempfile.TemporaryDirectory(prefix="verify-fresh-") as tmp:
+            due, notes = fresh.definitions(tmp, nets, {a: sorted({k for k, _d, _w in asked if areas[k] == a})
+                                                       for a in {areas[k] for k, _d, _w in asked}},
+                                           jobs=int(cfg["pool"]["jobs"]))
+        problems += [f"fresh: {x}, an error of the harness and not of the candidate" for x in notes["broken"]]
+    late = {k for a in (notes["late"] if rows_spec else ()) for k, x in areas.items() if x == a}
+    for pid, (name, key, orig, gid, on) in expect.items():
+        m, spec = b.meta[orig], specs[key]
+        raw = due.get((name, key))
+        oracle = (spec["oracles"].get("definition") or {})
+        tags = set(nets[name]["tags"]) | {"directed" if on.directed else "undirected", "small"}
+        if raw is None or tags & set(oracle.get("undefined_when") or ()) or tags & declmod.difference_tags(oracle, name):
+            why.setdefault("the definition was not done in time" if key in late else
+                           "the definition gives nothing on such a network", []).append(key)
+            continue
+        ref, side = refs.mode_values(raw, m["mode"]), oracle.get("tolerance") or spec.get("tolerance") or {}
+        tol = {x: float(side.get(x, 0)) for x in ("abs", "rel")}
+        if spec.get("scaled"):
+            tol["abs"] *= scaled.size(spec, raw, lambda on=on: [e[2] for e in on.edges])
+        tol = dict(judgemod.DEFAULT_TOL, **tol)
+        rec = answers.get(pid)
+        if rec is None or rec["status"] != Status.ok:
+            outcome = Outcome.missing if rec is None else schema.blocked(rec["status"])
+            detail = "" if rec is None else str(rec.get("detail", ""))[:200]
+        elif (ours := judgemod._values(rec, blobs)) is None:
+            outcome, detail = schema.blocked(Status.garbage), "value blob missing or corrupt"
+        elif m.get("object"):
+            outcome, detail = object_on(b, m, gid, on, ours, ref, tol)
+        else:
+            outcome, detail = judgemod.compare(ours, ref, [], tol)
+        items.append({"id": pid, "network": name, "entry": key, "row": orig, "object": bool(m.get("object")),
+                      "outcome": str(outcome), "detail": detail[:300]})
+        if outcome not in RELABEL_PASSED:
+            problems.append(f"fresh: {key}: {detail}" if outcome == Outcome.check_failed else
+                            f"fresh: {key}: {outcome} on a network made in this run ({name}, seed {seed}), where its definition "
+                            f"was computed after the candidate had answered" + (f" ({detail[:160]})" if detail else ""))
+    done = {it["entry"] for it in items}
+    why = {w: left for w, ks in why.items() if (left := sorted(set(ks) - done))}
+    info = {"seed": seed, "networks": {k: {"n": v["n"], "directed": v["directed"], "weighted": v["weighted"], "edges": v["edges"]}
+                                       for k, v in nets.items()},
+            "rows": len(items), "entries": len(done), "not_asked": why,
+            "failed": [it["id"] for it in items if it["outcome"] not in RELABEL_PASSED]}
     return items, info, problems
 
 
@@ -2809,7 +2969,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
             canary_rows, not_planted = run_canaries(cfg, ex, plan, records, blobs, run_rows, b, gate, pins, reasons,
                                                     build_id)
             rows += canary_rows
-        relabel_items, relabel_info, relabel_problems = [], None, []
+        relabel_items, relabel_info, relabel_problems, fresh_info = [], None, [], None
         if canaries and not mutate:
             relabel_items, relabel_info, relabel_problems = run_relabel(
                 cfg, ex, plan, records, blobs, run_rows, b, stage, relabel_seed or secrets.token_hex(8), gate,
@@ -2818,6 +2978,10 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
             emit(f"[verify] renamed inputs (seed {relabel_info['seed']}): {relabel_info['rows']} rows asked again on "
                  f"{len(relabel_info['fixtures'])} fixtures, {relabel_info['moved']} of them rows whose first answer "
                  f"the renaming makes wrong; {len(relabel_info['failed'])} failed")
+            fresh_items, fresh_info, fresh_problems = run_fresh(cfg, ex, records, blobs, run_rows, b, stage, refs_dir,
+                                                                relabel_info["seed"], gate, build_id)
+            _write_jsonl(os.path.join(out_dir, "fresh.jsonl"), fresh_items)
+            relabel_problems = relabel_problems + fresh_problems
         final = judgemod.Verdict(rows, verdict.required, verdict.judged)
         items = _row_items(final, plan, records, blobs, b)
         _write_jsonl(os.path.join(out_dir, "rows.jsonl"), items)
@@ -2866,7 +3030,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         summary["platform"] = {"os": portable.OS, "limitations": portable.limitations()}
         summary["mapped"] = mapped_share(b, refs_dir)
         summary["held_to"] = held_to(cand, getattr(cand, "anchored", None), held_by)
-        summary["relabel"] = relabel_info
+        summary["relabel"], summary["fresh"] = relabel_info, fresh_info
         summary["sized"] = {"sources": list(b.sized_labels), "rows": b.counts["sized_rows"] + len(b.size_limited),
                             "size_limited": len(b.size_limited), "refused": list(b.sized_refused),
                             "refused_in_assets": list(b.sized_stale), "pins_unchecked": len(unchecked_pins),
@@ -3881,6 +4045,9 @@ def main(argv=None):
               f"({rl['rows'] - rl['object_rows'] - rl['graph_rows']} that follow the nodes, {rl['object_rows']} objects, {rl['graph_rows']} "
               f"of the whole network{', which no renaming changes, so that a kept answer holds there too' if rl['graph_rows'] else ''}; the first answer of {rl['moved']} is wrong after the renaming), {len(rl['failed'])} failed"
               + (f"; {len(rl['not_asked'])} of these measures found no network that tells" if rl["not_asked"] else ""))
+    fr = summary.get("fresh")
+    if fr:
+        print(fresh_text(fr))
     left = summary.get("unplanned") or {}
     print(f"listed by the manifest and given no row: {sum(left.values())}"
           + (" (" + ", ".join(f"{n} {why}" for why, n in left.items()) + ")" if left else ""))
