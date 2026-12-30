@@ -620,15 +620,16 @@ fuzz/compare.py	tolerance()	5c34e5b0731c
 fuzz/compare.py	undefined()	0659ec14a94e
 fuzz/compare.py	uniform()	53e5bfb7edff
 fuzz/compare.py	weighted_edges()	9b52879f7eac
-fuzz/conditions.py	CONDITIONS	1e800b96e0e8
+fuzz/conditions.py	CONDITIONS	09448878755a
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
-fuzz/conditions.py	SAID	be251bb8aa1d
+fuzz/conditions.py	SAID	214bc8ef4788
 fuzz/conditions.py	_negative_somewhere()	afc230ba90bd
 fuzz/conditions.py	acyclic()	9f7e188ec247
 fuzz/conditions.py	attenuated_walks_grow()	7ed8d790ca21
 fuzz/conditions.py	class Network	f865256c77f3
+fuzz/conditions.py	clique_and_independent_set()	813b0f8d5eed
 fuzz/conditions.py	cliques()	d8f9354b1251
 fuzz/conditions.py	cliques_have_members()	fd620f53be90
 fuzz/conditions.py	constraints_of_0()	7c9ec1b29c91
@@ -636,6 +637,7 @@ fuzz/conditions.py	degeneracy()	f11d52aa41f8
 fuzz/conditions.py	error_model_without_maximum()	63cb1d73fde0
 fuzz/conditions.py	flat_profile()	fe1582047f83
 fuzz/conditions.py	isolates_change_parity()	b853434cb6a9
+fuzz/conditions.py	leading_parts_in_a_row()	cd5a0f6d829d
 fuzz/conditions.py	length_below()	f17a0f5b8c38
 fuzz/conditions.py	met()	1487f7305938
 fuzz/conditions.py	negative_closed_walk()	bad6a8cc2f7c
@@ -650,6 +652,7 @@ fuzz/conditions.py	ring_of_length_0()	a08f6a7e54c9
 fuzz/conditions.py	shortest()	197721230d41
 fuzz/conditions.py	strong_part_of()	0b055d226665
 fuzz/conditions.py	triangle()	390bad31d440
+fuzz/conditions.py	typed_event_numbers()	81b3c4b38535
 fuzz/conditions.py	untrue()	d8937b09b28d
 fuzz/conditions.py	walk_gets_stuck()	7207960704f3
 fuzz/conditions.py	ways_out()	a9e97b87cbd9
@@ -1144,7 +1147,7 @@ harness/oracles/generators_ext_definition_oracle.py	the file	4294b064852d
 harness/oracles/generators_ext_networkx_oracle.py	the file	68cac187f0d7
 harness/oracles/generators_ext_rustworkx_oracle.py	the file	7622eb0a86b8
 harness/oracles/gephi_oracle.py	the file	ed5f39160342
-harness/oracles/graph_matrices_definition_oracle.py	the file	779380ab2444
+harness/oracles/graph_matrices_definition_oracle.py	the file	aad8de26b8eb
 harness/oracles/graph_matrices_networkx_oracle.py	the file	965e4522d625
 harness/oracles/graph_theory_definition_oracle.py	the file	8da08829d67d
 harness/oracles/graph_theory_networkx_oracle.py	the file	9e7ac7243d1c
