@@ -137,7 +137,7 @@ small_world_sigma:
       note: >-
         A mean over 200 random graphs is itself a draw: on florentine it moves by 0.05 (one standard deviation, 12 repetitions
         with python-igraph), so two right means can lie 0.15 apart and the tolerance cannot be smaller. What it does not see:
-        one swap for each edge in place of twenty lies within it on every network compared (two for each edge give the same
+        one swap for each edge in place of twenty lies within it on the networks of at most 34 nodes (two for each edge give the same
         mean as twenty). The clustering averaged over the nodes in place of the transitivity is told on karate and
         cut_node_multi alone.
       undefined_when: [disconnected, null_graph, one_node]
