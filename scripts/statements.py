@@ -73,16 +73,13 @@ WAITING = {
     "isomorphism",
     "latent_space",
     "layout",
-    "linkpred",
     "matching",
     "models_fit",
     "motifs_directed4",
     "nx_order",
     "nx_power",
     "nx_shims",
-    "orderings",
     "paths",
-    "planarity",
     "positions",
     "random_walks",
     "readings",
@@ -114,6 +111,7 @@ WAITING = {
 # areas, the settings (params) that name such a thing. A setting is named with the values that need it, or None for all.
 INPUT_AREAS = {"construct", "generators_ext", "implicit", "inference", "io_formats", "nx_shims", "rem", "sbm", "temporal", "latent_space"}
 INPUT_PARAMS: dict[str, tuple | None] = {
+    "method": ("cn_sh", "ra_sh", "wic"),
     "colors": ("parity",),
 }
 # Entries of INPUT_AREAS that are asked on the network itself
