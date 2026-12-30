@@ -159,6 +159,14 @@ def compute(spec, fx):
         if n < 3:
             return NONE
         return answered(lambda: [float(nx.is_d_separator(M, 0, n - 1, {1}))])
+    if fn == "gb_d_separated_sets":
+        if n < 3:
+            return NONE
+        D = nx.DiGraph()
+        D.add_nodes_from(range(n))
+        D.add_edges_from((min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b)
+        return [float(nx.is_d_separator(D, 0, y, z))
+                for y in range(1, n - 1) for z in (set(), {n - 1}, set(range(n)) - {0, y})]
     if fn == "gb_quotient_internal":
         k = min(3, n)
         if k == 0:

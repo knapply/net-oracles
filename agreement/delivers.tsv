@@ -237,6 +237,10 @@ block_fit	stats	value	stats::lm
 blockmodel_criterion_generalized	blockmodeling	value	-
 blockmodel_criterion_regular	blockmodeling	value	-
 blockmodel_criterion_structural	blockmodeling	value	-
+blockmodel_least_generalized_k3	blockmodeling	value	-
+blockmodel_least_regular	blockmodeling	value	-
+blockmodel_least_structural	blockmodeling	value	-
+blockmodel_least_structural_k3	blockmodeling	value	-
 blockmodel_search_generalized_k3	blockmodeling	value	-
 blockmodel_search_regular	blockmodeling	value	-
 blockmodel_search_structural	blockmodeling	value	-
@@ -1178,6 +1182,7 @@ gb_chain_count	networkx	value	-
 gb_cycle_count	ergm	value	-
 gb_cycle_count	networkx	value	-
 gb_d_separated	networkx	value	-
+gb_d_separated_sets	networkx	value	-
 gb_dedensify	networkx	value	-
 gb_edge_disjoint	networkx	value	-
 gb_edge_disjoint	pyigraph	value	-
@@ -1425,11 +1430,14 @@ hopcroft_karp	networkx	value	-
 implicit_circulant	networkx	value	-
 implicit_complete_bipartite	networkx	value	-
 implicit_complete_bipartite_dir	networkx	steps	the undirected graph; the direction of every edge is the script's
+implicit_complete_bipartite_dir	pyigraph	value	-
 implicit_complete_multipartite	networkx	value	-
 implicit_de_bruijn	networkx	steps	the line graph, applied again and again; the words and the numbering of the nodes are the script's
+implicit_de_bruijn	pyigraph	value	-
 implicit_hypercube	networkx	value	-
 implicit_hypercube_q0	pyigraph	value	-
 implicit_kautz	networkx	steps	the line graph, applied again and again; the words and the numbering of the nodes are the script's
+implicit_kautz	pyigraph	value	-
 implicit_path	networkx	value	-
 implicit_path_dir	networkx	value	-
 implicit_star	networkx	value	-
@@ -2304,6 +2312,7 @@ st_edge_cover	networkx	value	-
 st_embedding	networkx	value	-
 st_embedding_euler	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_fill	networkx	value	-
+st_fill_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_hampath	networkx	value	-
 st_hampath_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_intersection	networkx	value	-

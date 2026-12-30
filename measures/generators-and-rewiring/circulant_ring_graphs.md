@@ -174,7 +174,7 @@ Measure id: `cat_harary_hnm`. Original family: Generators and rewiring.
 
 ## Implicit family {#implicit_family}
 
-**Not established for every form.** `implicit_complete_bipartite_dir`, `implicit_de_bruijn`, `implicit_kautz`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+**Not established for every form.** `implicit_complete_bipartite_dir`, `implicit_de_bruijn`, `implicit_kautz`: a value of it is still to be written by the next run of the tools.
 
 Measure id: `implicit_family`. Original family: Graph theory and combinatorics.
 
@@ -184,10 +184,10 @@ Measure id: `implicit_family`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is only one comparison, and it agrees. <a href="#why-implicit_family-pyigraph">details</a></td><td></td><td></td></tr></tbody></table></div>
 
-<details><summary>Values computed here for this measure: 12 (entries of the manifest, by tool)</summary>
+<details><summary>Values computed here for this measure: 15 (entries of the manifest, by tool)</summary>
 <ul>
 <li>NetworkX: <code>implicit_circulant</code>, <code>implicit_complete_bipartite</code>, <code>implicit_complete_bipartite_dir</code>, <code>implicit_complete_multipartite</code>, <code>implicit_de_bruijn</code>, <code>implicit_hypercube</code>, <code>implicit_kautz</code>, <code>implicit_path</code>, <code>implicit_path_dir</code>, <code>implicit_star</code>, <code>implicit_wheel</code></li>
-<li>igraph (Python): <code>implicit_hypercube_q0</code></li>
+<li>igraph (Python): <code>implicit_complete_bipartite_dir</code>, <code>implicit_de_bruijn</code>, <code>implicit_hypercube_q0</code>, <code>implicit_kautz</code></li>
 </ul>
 </details>
 

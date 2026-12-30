@@ -49,7 +49,7 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 ## Direct blockmodel search (structural, regular, generalised block types) {#blockmodel_search}
 
-**Not established: limit established.** Only a limit is compared, and two independent sources give the same one (`blockmodel_search_generalized_k3`, `blockmodel_search_regular`, `blockmodel_search_structural`, `blockmodel_search_structural_k3`).
+**Not established: limit established.** A value of it is still to be written by the next run of the tools (`blockmodel_least_generalized_k3`, `blockmodel_least_regular`, `blockmodel_least_structural`, `blockmodel_least_structural_k3`). Only a limit is compared, and two independent sources give the same one (`blockmodel_search_generalized_k3`, `blockmodel_search_regular`, `blockmodel_search_structural`, `blockmodel_search_structural_k3`).
 
 Measure id: `blockmodel_search`. Original family: Roles and positions.
 
@@ -59,9 +59,9 @@ Measure id: `blockmodel_search`. Original family: Roles and positions.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-blockmodel_search-ucinet">details</a></td><td></td><td>published documentation</td></tr><tr><td><a href="../../tools/blockmodeling.html">blockmodeling</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: there is no independent value to compare it with. <a href="#why-blockmodel_search-blockmodeling">details</a></td><td><code>optParC; optRandomParC</code></td><td></td></tr></tbody></table></div>
 
-<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<details><summary>Values computed here for this measure: 8 (entries of the manifest, by tool)</summary>
 <ul>
-<li>blockmodeling: <code>blockmodel_search_generalized_k3</code>, <code>blockmodel_search_regular</code>, <code>blockmodel_search_structural</code>, <code>blockmodel_search_structural_k3</code></li>
+<li>blockmodeling: <code>blockmodel_least_generalized_k3</code>, <code>blockmodel_least_regular</code>, <code>blockmodel_least_structural</code>, <code>blockmodel_least_structural_k3</code>, <code>blockmodel_search_generalized_k3</code>, <code>blockmodel_search_regular</code>, <code>blockmodel_search_structural</code>, <code>blockmodel_search_structural_k3</code></li>
 </ul>
 </details>
 

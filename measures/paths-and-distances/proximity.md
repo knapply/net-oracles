@@ -40,7 +40,9 @@ Family: [Paths and distances](index.html). Subfamily: Geometry. Concept id: `pro
 
 ## Proximity {#proximity}
 
-**Not established for every form.** `spatial_knn_c1`, `spatial_knn_c2_p1`, `spatial_knn_c2_p1_5`, `spatial_knn_c3_manhattan`, `spatial_knn_c4_p3`, `spatial_knn_c5_chebyshev`, `spatial_knn_ll2_chord`, `spatial_knn_ll3_chord`, `spatial_knn_ll3_surface`, `spatial_knn_pl3`, `spatial_within_ll2_chord`, `spatial_within_ll3_chord`, `spatial_within_ll3_surface`, `spatial_within_ll3_surface_tie`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+**Not established for every form.** `spatial_knn_ll2_chord`, `spatial_knn_ll3_chord`, `spatial_knn_ll3_surface`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
+**One source on some networks:** `spatial_knn_c1` on 33 of 41, `spatial_knn_c2_p1` on 33 of 41, `spatial_knn_c2_p1_5` on 33 of 41, `spatial_knn_c3_manhattan` on 33 of 41, `spatial_knn_c4_p3` on 33 of 41, `spatial_knn_c5_chebyshev` on 33 of 41, `spatial_knn_pl3` on 33 of 41, `spatial_within_ll2_chord` on 34 of 41, `spatial_within_ll3_chord` on 34 of 41, `spatial_within_ll3_surface` on 34 of 41, `spatial_within_ll3_surface_tie` on 34 of 41.
 
 Measure id: `proximity`. Original family: Paths and distances.
 

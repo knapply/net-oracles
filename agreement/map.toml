@@ -104,6 +104,7 @@ map = [
     { entry = "dichotomize_density", tool = "sna", measure = "symmetrize_methods" },
     { entry = "trav_edge_bfs_source", tool = "networkx", measure = "trav_edge_bfs" },
     { entry = "wl_hash_equal", tool = "networkx", measure = "wl_hash" },
+    { entry = "gb_d_separated_sets", tool = "networkx", measure = "gb_d_separated" },
     { entry = "simmelian_ties", tool = "manynet", measure = "simmelian" },
     { entry = "simmelian_ties", tool = "networkx", measure = "simmelian" },
     { entry = "eig_signless_largest", tool = "networkit", measure = "eigenvectors_matrix" },

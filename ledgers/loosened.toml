@@ -6075,3 +6075,68 @@ items = [
   "known key eigenvector_weighted/igraph/O15 (3): + known",
   "known key rem_shared_in_binary_decay/remstats/O68: + known",
 ]
+
+[[loosened]]
+from = "item"
+why = "Lines that begin at the fewest nodes on which the limit was met in seed 20261228000: Gephi's million steps at 54 nodes in place of 60, and the search through every group of three nodes at 53 in place of 58. What meets the limit there is time, and no value is excused."
+items = [
+  "fuzz/known/silent.tsv: rows of gephi: + gephi / eigenvector_weighted / sometimes / 56",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Five conditions were added, each for lines that name what it asks. one_arc: for sna's load, which ends R on a single arc. one_ring: for the exact compactness and Voronoi search on a directed ring. arcs_in_tell_more and over_1500_isolates: for nauty's search, in place of a line that let it be silent on every network of 88 nodes and more. attenuated_walks_grow: for graph-tool's Katz scores, refused where they are finite (F488)."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does a4308d7cc1d6 -> d81559884bfd",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The scripts write new entries and leave the values of the old ones as they were. python-igraph's own generators answer three entries of the implicit graphs; NetworkX answers gb_d_separated_sets and hands over the edges it adds for st_fill_valid, which the runner tests; the definition says why st_fill_valid is [1, 1]."
+items = [
+  "harness/oracles/pyigraph_oracle.py: the file: does 39f3f6965879 -> 09602f2c478f",
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> c5d07ff0a1a0",
+  "harness/oracles/structure_nx_networkx_oracle.py: the file: does fab9b048a91f -> 970aac660238",
+  "harness/oracles/traversal_b_networkx_oracle.py: the file: does dd9f2f0cb5e4 -> 5d61f7c1b63d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "gb_d_separated is worked out from the moral graph of the ancestors, as gb_d_separated_sets is. Its value is the same on every directed network of the corpus, and the new function is held to every path between the nodes on small and random networks (scripts/tests/test_definition_rules.py, Separation)."
+items = [
+  "harness/oracles/traversal_b_definition_oracle.py: the file: does 4493fb008198 -> 2cdf79e21a4a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A new object check, minimal_fill, has the answers that take no work named: no added pair, and every absent pair. An answer of that kind counts for nothing where it is not the only right one; no other check is touched."
+items = [
+  "runner/lazy.py: answers(): does f0bdec9a406f -> 5b792f25b721",
+]
+
+[[loosened]]
+from = "item"
+why = "A raise that ends with the hosted update. Six new entries have their scripts and no values yet, and three have a second tool, python-igraph, whose values are not made yet; no entry lost a source. The six and the three are named beside the pins."
+items = [
+  "agreement/corroboration_pin.toml: no_reference_entries: 32 -> 38",
+  "agreement/corroboration_pin.toml: unexplained_entries: 0 -> 9",
+]
+
+[[loosened]]
+from = "item"
+why = "The new entry asks the question of gb_d_separated on every network with its edges pointed from the lower to the higher node, so both sides answer the measure gb_d_separated and it gets no measure of its own."
+items = [
+  "agreement/map.toml: [[map]]: + entry=gb_d_separated_sets measure=gb_d_separated tool=networkx",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/known/stops.tsv: rows of automorphisms_nauty_oracle.py: + automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (c59f2c5e50), automorphisms_nauty_oracle.py / ^refused: pynauty's search did not ret... (536eb10a04)",
+  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: voronoi_weighted / one_ring / 124",
+  "harness/constant_references.tsv: rows: + st_fill_valid",
+]

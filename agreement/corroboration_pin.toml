@@ -92,7 +92,9 @@
 # 194 to 180 (the update of 25 December 2026): the values it brought.
 # 180 to 121 (the values of the update of 25 December 2026, counted): 59 entries gained a second source, 27 of them on every
 # network they have.
-uncorroborated_entries = 121
+# 121 to 88 (second-sources): answers worked by hand on small networks (answers/families/*_by_hand.toml and
+# laplacian_and_ihara_closed_forms.toml) are the second source of 33 entries whose tool gave only parts of the value.
+uncorroborated_entries = 88
 # 37 to 42 (single-fix with batch-5), a raise: bcapprox_spread is a bound; gen_havel_hakimi, gen_kleitman_wang,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted have no value until the hosted update writes them.
 # 42 to 41 (the same): the two generators and the two frequencies of node pairs have values; ap_nx_anneal, ap_nx_random,
@@ -103,7 +105,9 @@ uncorroborated_entries = 121
 # holds the networks with one right answer.
 # 42 to 34: eight entries whose limit two independent sources share have a status of their own (limit_entries).
 # 34 to 32: infomap_native and infomap_native_weighted, whose limit two sources give alike now (limit_entries).
-no_reference_entries = 32
+# 32 to 38 (second-sources), a raise that ends with the hosted update: six new entries whose scripts are written and whose
+# values are not made yet: gb_d_separated_sets, st_fill_valid and the four blockmodel_least_*.
+no_reference_entries = 38
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -453,12 +457,16 @@ no_reference_entries = 32
 # assortativity coefficients, igraph and graph-tool list it from both. Twelve entries take it as NetworkX does, and on the two
 # undirected networks with a loop their definition had counted as a second source for that reading. It no longer does
 # ([[loops_once]] of agreement/lineage.toml): 23 rows. What would end it: a second tool that takes the pair once.
-uncorroborated_rows = 6599
+# 6599 to 6421 (second-sources): the rows of the same answers worked by hand.
+uncorroborated_rows = 6421
 # 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
 # (agreement/no_second_source.toml), so they are counted here.
 # 5 to 0: the five have their values, and st_tsp has its reason.
-unexplained_entries = 0
+# 0 to 9 (second-sources), a raise that ends with the hosted update: the six new entries without values, and
+# implicit_complete_bipartite_dir, implicit_de_bruijn and implicit_kautz, whose second tool, python-igraph, has no value yet.
+# Waiting is no reason (agreement/no_second_source.toml), so they are counted here.
+unexplained_entries = 9
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
 # partition, 1, computed by the runner: harness/constant_references.tsv outcome b).
@@ -498,4 +506,6 @@ limit_entries = 10
 # trivial_entries: entries with sources that agree on some networks, none of which takes work (scripts/corroboration.py
 # takes_work: 0 or one number at every node, the components, one bag of all nodes, one or two nodes). In neither count of
 # the established entries. 14 at the start (no-free-credit): all had been counted as partial.
-trivial_entries = 14
+# 14 to 9 (second-sources): ei_index_group, ei_index_group_out, ei_index_node_homophily, rst_edge_freq and rst_pair_freq
+# have a hand-worked answer that takes work.
+trivial_entries = 9

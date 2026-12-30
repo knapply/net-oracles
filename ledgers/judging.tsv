@@ -1186,7 +1186,7 @@ harness/oracles/planarity_networkx_oracle.py	the file	ae10137a4d67
 harness/oracles/positions_definition_oracle.py	the file	6eff36afe6c8
 harness/oracles/positions_networkx_oracle.py	the file	0286e8974787
 harness/oracles/published_oracle.py	the file	e1b022fcfdc2
-harness/oracles/pyigraph_oracle.py	the file	39f3f6965879
+harness/oracles/pyigraph_oracle.py	the file	09602f2c478f
 harness/oracles/r_automorphisms.R	the file	6c4d1a42b3b9
 harness/oracles/r_backbone.R	the file	2aec2a2f7a4b
 harness/oracles/r_blockmodeling.R	the file	fd7ea37d3b0b
@@ -1250,8 +1250,8 @@ harness/oracles/spectral_networkx_oracle.py	the file	e8d9b9d3bc16
 harness/oracles/steiner_definition_oracle.py	the file	8b4850cc64e3
 harness/oracles/steiner_exact.py	the file	439da826409a
 harness/oracles/steiner_networkx_oracle.py	the file	be610fd03039
-harness/oracles/structure_nx_definition_oracle.py	the file	6494a553af5f
-harness/oracles/structure_nx_networkx_oracle.py	the file	fab9b048a91f
+harness/oracles/structure_nx_definition_oracle.py	the file	c5d07ff0a1a0
+harness/oracles/structure_nx_networkx_oracle.py	the file	970aac660238
 harness/oracles/subgroups_definition_oracle.py	the file	e29ba60237a6
 harness/oracles/subgroups_networkx_oracle.py	the file	99f01ce5be06
 harness/oracles/system/bct/oracle.m	the file	8fdc6124dbf7
@@ -1269,8 +1269,8 @@ harness/oracles/temporal_reticula_oracle.py	the file	f8e575844193
 harness/oracles/tool_common.py	the file	9325c7ae4e27
 harness/oracles/topography_definition_oracle.py	the file	bd09f90728b9
 harness/oracles/topography_networkx_oracle.py	the file	a0fe19f3be85
-harness/oracles/traversal_b_definition_oracle.py	the file	4493fb008198
-harness/oracles/traversal_b_networkx_oracle.py	the file	dd9f2f0cb5e4
+harness/oracles/traversal_b_definition_oracle.py	the file	2cdf79e21a4a
+harness/oracles/traversal_b_networkx_oracle.py	the file	5d61f7c1b63d
 harness/oracles/traversal_b_pyigraph_oracle.py	the file	f951d87637e6
 harness/oracles/traversal_definition_oracle.py	the file	994c755d3940
 harness/oracles/traversal_networkx_oracle.py	the file	3e58aa3675c0
@@ -2072,7 +2072,7 @@ runner/lazy.py	_energy()	b381d8b2db10
 runner/lazy.py	_first_tree()	a92a6cd22099
 runner/lazy.py	_of_edges()	c40894a7fda4
 runner/lazy.py	_tour()	c1915ee12d4b
-runner/lazy.py	answers()	f0bdec9a406f
+runner/lazy.py	answers()	5b792f25b721
 runner/leading_eigen.py	(ZERO, SMALL, GAP, POSITIVE)	fd3d866272f5
 runner/leading_eigen.py	Divisions.__init__()	a0f457425a15
 runner/leading_eigen.py	Divisions._reach()	19ab26705436
@@ -2139,6 +2139,7 @@ runner/objects.py	_bipartite_matching()	b1ae8696c33a
 runner/objects.py	_bisection()	888d6c726fb5
 runner/objects.py	_by_rule()	a513809f7596
 runner/objects.py	_by_saturation()	33a3e2891cc1
+runner/objects.py	_chordal()	318034e07885
 runner/objects.py	_chordal_cliques()	8d82bb0f7536
 runner/objects.py	_christofides()	afbdcfa33d98
 runner/objects.py	_classical_scaling()	5f6c10d618f4
@@ -2202,6 +2203,7 @@ runner/objects.py	_maximal_cliques()	e908ba53286b
 runner/objects.py	_maximal_matching()	ab464d81def1
 runner/objects.py	_maximum_flow()	c069f558d715
 runner/objects.py	_merge_optimum()	c6870df2a3d9
+runner/objects.py	_minimal_fill()	675ec81b6210
 runner/objects.py	_minimal_filling()	9f2c09f26a91
 runner/objects.py	_mis()	612d8bed4ee3
 runner/objects.py	_nearest_neighbour()	27614018fa1b

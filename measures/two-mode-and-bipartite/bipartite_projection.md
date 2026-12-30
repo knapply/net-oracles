@@ -56,7 +56,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Project {#project}
 
-**Not established for every form.** `project_first_correlation`, `project_first_cosine`, `project_first_covariance`, `project_first_loops`, `project_first_product`, `project_second_correlation`, `project_second_cosine`, `project_second_covariance_loops`, `project_second_product`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+**One source on some networks:** `project_first_correlation` on 4 of 5, `project_first_cosine` on 4 of 5, `project_first_covariance` on 4 of 5, `project_first_loops` on 4 of 5, `project_first_product` on 2 of 3, `project_second_correlation` on 4 of 5, `project_second_cosine` on 4 of 5, `project_second_covariance_loops` on 4 of 5, `project_second_product` on 2 of 3.
 
 Measure id: `project`. Original family: Two-mode and bipartite.
 

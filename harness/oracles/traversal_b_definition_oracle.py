@@ -94,6 +94,41 @@ def lex_topo(fx):
     return order
 
 
+def d_separated(arcs, x, y, z):
+    """Whether the set z separates node x from node y in the acyclic network of these arcs: every path between them, whichever way
+    its arcs point, is blocked, by a node of z that is no collider of the path or by a collider with neither itself nor a
+    descendant in z.
+
+    Exact, by Lauritzen's criterion: z separates the two exactly when it cuts them in the graph kept on x, y, z and all their
+    ancestors, with a line between any two parents of one node and every arc a line. The lines between parents are not listed:
+    from a node the search steps to its parents, its children and the other parents of its children, which are those lines.
+    scripts/tests/test_definition_rules.py holds it to the paths themselves, listed one by one and each read by the rule
+    above, on every acyclic network of up to four nodes and every set z."""
+    parents, children = {}, {}
+    for a, b in arcs:
+        parents.setdefault(b, set()).add(a)
+        children.setdefault(a, set()).add(b)
+    kept, stack = set(), [x, y, *z]
+    while stack:
+        v = stack.pop()
+        if v not in kept:
+            kept.add(v)
+            stack.extend(parents.get(v, ()))
+    seen, met, stack = {x}, set(), [x]          # met: the nodes whose parents are all joined already
+    while stack:
+        v = stack.pop()
+        near = set(parents.get(v, ()))
+        for c in children.get(v, set()) & kept:
+            near.add(c)
+            if c not in met:
+                met.add(c)
+                near |= parents[c]
+        for u in near - seen - z:
+            seen.add(u)
+            stack.append(u)
+    return y not in seen
+
+
 def components(n, adj):
     seen, comps = set(), []
     for v in range(n):
@@ -539,35 +574,14 @@ def compute(spec, fx):
     if fn == "gb_d_separated":
         if n < 3 or has_cycle(fx):
             return NONE
-        x, y, z = 0, n - 1, {1}
-        inc = pred_sets(fx)
-        anc = set()
-        stack = [x, y, *z]
-        while stack:
-            v = stack.pop()
-            if v in anc:
-                continue
-            anc.add(v)
-            stack.extend(inc[v])
-        und = {v: set() for v in anc}
-        for a, b in zip(fx.src, fx.tgt):
-            if a in anc and b in anc and a != b:
-                und[a].add(b)
-                und[b].add(a)
-        for v in anc:
-            parents = [p for p in inc[v] if p in anc]
-            for p, q in combinations(parents, 2):
-                if p != q:
-                    und[p].add(q)
-                    und[q].add(p)
-        seen, stack = {x}, [x]
-        while stack:
-            v = stack.pop()
-            for u in und[v]:
-                if u not in seen and u not in z:
-                    seen.add(u)
-                    stack.append(u)
-        return [0.0 if y in seen else 1.0]
+        arcs = {(a, b) for a, b in zip(fx.src, fx.tgt) if a != b}
+        return [1.0 if d_separated(arcs, 0, n - 1, {1}) else 0.0]
+    if fn == "gb_d_separated_sets":
+        if n < 3:
+            return NONE
+        arcs = {(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b}
+        return [1.0 if d_separated(arcs, 0, y, z) else 0.0
+                for y in range(1, n - 1) for z in (set(), {n - 1}, set(range(n)) - {0, y})]
     if fn == "gb_quotient_internal":
         k = min(3, n)
         counts = [0] * k

@@ -42,7 +42,7 @@ A smallest set of nodes whose removal disconnects the network.
 
 ## Min node cut {#min_node_cut}
 
-**Not established for every form.** `flow_min_node_cut_weighted`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+**One source on some networks:** `flow_min_node_cut_weighted` on 24 of 31.
 
 Measure id: `min_node_cut`. Original family: Components and connectivity.
 

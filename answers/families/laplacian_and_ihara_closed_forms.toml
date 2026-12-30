@@ -1,0 +1,299 @@
+# Known answers: Laplacian eigenvalues and vectors and the Ihara zeta determinant in closed form. Format: answers/README.md.
+# Checked by scripts/corroboration.py.
+
+[family]
+id = "laplacian_and_ihara_closed_forms"
+title = "Spectra of the signless and the normalized Laplacian, and the determinant of the non-backtracking matrix, on paths, stars and complete networks"
+area = "spectral_matrices"
+measure = "gsp_signless_laplacian, gmx_ihara_bass (spectral_matrices.yaml), eig_normalized_laplacian and eig_normalized_laplacian_lanczos (eigenvectors.yaml)"
+covers = ["simple and repeated eigenvalues", "an isolated node", "the sign rule of a vector", "several parts"]
+source = """The definitions are those of the entries; the determinant is that of I - u B with B the non-backtracking matrix,
+equal to (1 - u^2)^(m - n) det(I - u A + u^2 (D - I)). No published worked example covers these networks; the values
+are worked here."""
+method = """Each case names the vectors and leaves a multiplication to check them. cos x is written sin(pi/2 - x). For the
+eigenvectors: three eigenvalues, three marks (1 simple, 0 repeated), then the vectors, NA for a repeated value. For
+the determinant: sign and logarithm at u = 0.1 and u = 0.2."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "gsp_signless_laplacian"
+derivation = """A path is bipartite, so D + A has the eigenvalues of D - A: 2 - 2 cos(k pi / 10) = 4 sin(k pi / 20)^2 for k = 0 to
+9."""
+value = ["4*sin(0*3.141592653589793/20)**2", "4*sin(1*3.141592653589793/20)**2", "4*sin(2*3.141592653589793/20)**2",
+         "4*sin(3*3.141592653589793/20)**2", "4*sin(4*3.141592653589793/20)**2", "4*sin(5*3.141592653589793/20)**2",
+         "4*sin(6*3.141592653589793/20)**2", "4*sin(7*3.141592653589793/20)**2", "4*sin(8*3.141592653589793/20)**2",
+         "4*sin(9*3.141592653589793/20)**2"]
+[[case.plant]]
+why = "the adjacency spectrum plus 2"
+value = ["2 - 2*sin(3.141592653589793/2 - 1*3.141592653589793/11)",
+         "2 - 2*sin(3.141592653589793/2 - 2*3.141592653589793/11)",
+         "2 - 2*sin(3.141592653589793/2 - 3*3.141592653589793/11)",
+         "2 - 2*sin(3.141592653589793/2 - 4*3.141592653589793/11)",
+         "2 - 2*sin(3.141592653589793/2 - 5*3.141592653589793/11)",
+         "2 - 2*sin(3.141592653589793/2 - 6*3.141592653589793/11)",
+         "2 - 2*sin(3.141592653589793/2 - 7*3.141592653589793/11)",
+         "2 - 2*sin(3.141592653589793/2 - 8*3.141592653589793/11)",
+         "2 - 2*sin(3.141592653589793/2 - 9*3.141592653589793/11)",
+         "2 - 2*sin(3.141592653589793/2 - 10*3.141592653589793/11)"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "gsp_signless_laplacian"
+derivation = """A star is bipartite, so D + A has the eigenvalues of D - A: 0, six times 1, and 8."""
+value = [0, 1, 1, 1, 1, 1, 1, 8]
+[[case.plant]]
+why = "the zero left as 1"
+value = [1, 1, 1, 1, 1, 1, 1, 8]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "gsp_signless_laplacian"
+derivation = """D + A = 4 I + J with J all ones: 4 five times and 10."""
+value = [4, 4, 4, 4, 4, 10]
+[[case.plant]]
+why = "the Laplacian D - A"
+value = [0, 6, 6, 6, 6, 6]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "gsp_signless_laplacian"
+derivation = """On a triangle D + A = I + J: 1, 1, 4. Twice, and 0 for the node without a tie."""
+value = [0, 1, 1, 1, 1, 4, 4]
+[[case.plant]]
+why = "the Laplacian D - A"
+value = [0, 0, 0, 3, 3, 3, 3]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "eig_normalized_laplacian"
+derivation = """D^-1/2 A D^-1/2 of a path has the eigenvectors x_i = sqrt(d_i) cos(k i pi / 9) with the eigenvalues cos(k pi / 9), k
+= 0 to 9 (the neighbours of an inner node give cos(a - b) + cos(a + b) = 2 cos a cos b, an end its one neighbour),
+so the Laplacian has 1 - cos(k pi / 9) = 2 sin(k pi / 18)^2. All are simple. The sum of d_i cos(k i pi / 9)^2 is 9
+for k = 1 and 2 and 18 for k = 0. The largest entry of k = 1 is the one of node 1, positive as it stands; that of k
+= 2 is the one of node 4, cos(160 degrees), so the vector is turned round."""
+value = ["2*sin(0*3.141592653589793/18)**2", "2*sin(1*3.141592653589793/18)**2", "2*sin(2*3.141592653589793/18)**2", 1, 1, 1,
+         "sqrt(1/18)", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "sqrt(1/18)",
+         "sin(3.141592653589793/2 - 1*0*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*1*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*2*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*3*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*4*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*5*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*6*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*7*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*8*3.141592653589793/9)/3",
+         "sin(3.141592653589793/2 - 1*9*3.141592653589793/9)/3", "-sin(3.141592653589793/2 - 2*0*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*1*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*2*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*3*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*4*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*5*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*6*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*7*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*8*3.141592653589793/9)/3",
+         "-sin(3.141592653589793/2 - 2*9*3.141592653589793/9)/3"]
+[[case.plant]]
+why = "the vector of k = 2 with the sign of its first entry positive"
+value = ["2*sin(0*3.141592653589793/18)**2", "2*sin(1*3.141592653589793/18)**2", "2*sin(2*3.141592653589793/18)**2", 1, 1, 1,
+         "sqrt(1/18)", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "sqrt(1/18)",
+         "sin(3.141592653589793/2 - 1*0*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*1*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*2*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*3*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*4*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*5*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*6*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*7*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*8*3.141592653589793/9)/3",
+         "sin(3.141592653589793/2 - 1*9*3.141592653589793/9)/3", "sin(3.141592653589793/2 - 2*0*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*1*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*2*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*3*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*4*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*5*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*6*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*7*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*8*3.141592653589793/9)/3",
+         "sin(3.141592653589793/2 - 2*9*3.141592653589793/9)/3"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "eig_normalized_laplacian"
+derivation = """I - A/5 has 0 with the constant vector and 1 + 1/5 five times: the two that follow are repeated, so their vectors
+are not asked for."""
+value = [0, "6/5", "6/5", 1, 0, 0, "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "NA", "NA",
+         "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "the Laplacian not normalized"
+value = [0, 6, 6, 1, 0, 0, "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "NA", "NA", "NA",
+         "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "eig_normalized_laplacian"
+derivation = """The matrix D^-1/2 A D^-1/2 of a star has 1, -1 and six times 0, so the Laplacian has 0, six times 1, and 2. The
+vector of 0 is sqrt(d / 14): sqrt(1/2) at the hub and sqrt(1/14) at a leaf."""
+value = [0, 1, 1, 1, 0, 0, "sqrt(1/2)", "sqrt(1/14)", "sqrt(1/14)", "sqrt(1/14)", "sqrt(1/14)", "sqrt(1/14)", "sqrt(1/14)",
+         "sqrt(1/14)", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "the constant vector"
+value = [0, 1, 1, 1, 0, 0, "1/sqrt(8)", "1/sqrt(8)", "1/sqrt(8)", "1/sqrt(8)", "1/sqrt(8)", "1/sqrt(8)", "1/sqrt(8)",
+         "1/sqrt(8)", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "eig_normalized_laplacian"
+derivation = """One 0 for each triangle and one for the row of zeros of the node without a tie: 0 three times, repeated, so no
+vector is asked for."""
+value = [0, 0, 0, 0, 0, 0, "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA",
+         "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "1 on the diagonal of the node without a tie"
+value = [0, 0, "3/2", 0, 0, 0, "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA",
+         "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "eig_normalized_laplacian_lanczos"
+derivation = """D^-1/2 A D^-1/2 of a path has the eigenvectors x_i = sqrt(d_i) cos(k i pi / 9) with the eigenvalues cos(k pi / 9), k
+= 0 to 9 (the neighbours of an inner node give cos(a - b) + cos(a + b) = 2 cos a cos b, an end its one neighbour),
+so the Laplacian has 1 - cos(k pi / 9) = 2 sin(k pi / 18)^2. All are simple. The sum of d_i cos(k i pi / 9)^2 is 9
+for k = 1 and 2 and 18 for k = 0. The largest entry of k = 1 is the one of node 1, positive as it stands; that of k
+= 2 is the one of node 4, cos(160 degrees), so the vector is turned round."""
+value = ["2*sin(0*3.141592653589793/18)**2", "2*sin(1*3.141592653589793/18)**2", "2*sin(2*3.141592653589793/18)**2", 1, 1, 1,
+         "sqrt(1/18)", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "sqrt(1/18)",
+         "sin(3.141592653589793/2 - 1*0*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*1*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*2*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*3*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*4*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*5*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*6*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*7*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*8*3.141592653589793/9)/3",
+         "sin(3.141592653589793/2 - 1*9*3.141592653589793/9)/3", "-sin(3.141592653589793/2 - 2*0*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*1*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*2*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*3*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*4*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*5*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*6*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*7*3.141592653589793/9)/3",
+         "-sqrt(2)*sin(3.141592653589793/2 - 2*8*3.141592653589793/9)/3",
+         "-sin(3.141592653589793/2 - 2*9*3.141592653589793/9)/3"]
+[[case.plant]]
+why = "the vector of k = 2 with the sign of its first entry positive"
+value = ["2*sin(0*3.141592653589793/18)**2", "2*sin(1*3.141592653589793/18)**2", "2*sin(2*3.141592653589793/18)**2", 1, 1, 1,
+         "sqrt(1/18)", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "1/3", "sqrt(1/18)",
+         "sin(3.141592653589793/2 - 1*0*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*1*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*2*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*3*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*4*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*5*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*6*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*7*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 1*8*3.141592653589793/9)/3",
+         "sin(3.141592653589793/2 - 1*9*3.141592653589793/9)/3", "sin(3.141592653589793/2 - 2*0*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*1*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*2*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*3*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*4*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*5*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*6*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*7*3.141592653589793/9)/3",
+         "sqrt(2)*sin(3.141592653589793/2 - 2*8*3.141592653589793/9)/3",
+         "sin(3.141592653589793/2 - 2*9*3.141592653589793/9)/3"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "eig_normalized_laplacian_lanczos"
+derivation = """I - A/5 has 0 with the constant vector and 1 + 1/5 five times: the two that follow are repeated, so their vectors
+are not asked for."""
+value = [0, "6/5", "6/5", 1, 0, 0, "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "NA", "NA",
+         "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "the Laplacian not normalized"
+value = [0, 6, 6, 1, 0, 0, "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "NA", "NA", "NA",
+         "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "eig_normalized_laplacian_lanczos"
+derivation = """The matrix D^-1/2 A D^-1/2 of a star has 1, -1 and six times 0, so the Laplacian has 0, six times 1, and 2. The
+vector of 0 is sqrt(d / 14): sqrt(1/2) at the hub and sqrt(1/14) at a leaf."""
+value = [0, 1, 1, 1, 0, 0, "sqrt(1/2)", "sqrt(1/14)", "sqrt(1/14)", "sqrt(1/14)", "sqrt(1/14)", "sqrt(1/14)", "sqrt(1/14)",
+         "sqrt(1/14)", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "the constant vector"
+value = [0, 1, 1, 1, 0, 0, "1/sqrt(8)", "1/sqrt(8)", "1/sqrt(8)", "1/sqrt(8)", "1/sqrt(8)", "1/sqrt(8)", "1/sqrt(8)",
+         "1/sqrt(8)", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "eig_normalized_laplacian_lanczos"
+derivation = """One 0 for each triangle and one for the row of zeros of the node without a tie: 0 three times, repeated, so no
+vector is asked for."""
+value = [0, 0, 0, 0, 0, 0, "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA",
+         "NA", "NA", "NA", "NA", "NA"]
+[[case.plant]]
+why = "1 on the diagonal of the node without a tie"
+value = [0, 0, "3/2", 0, 0, 0, "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA", "NA",
+         "NA", "NA", "NA", "NA", "NA", "NA"]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "gmx_ihara_bass"
+derivation = """No closed way without turning back exists on a tree, so every power of the non-backtracking matrix B has trace 0 and
+det(I - u B) = 1: sign 1, logarithm 0."""
+value = [1, 0, 1, 0]
+[[case.plant]]
+why = "the factor (1 - u^2)^(m - n) = 1/(1 - u^2) left out"
+value = [1, "ln(0.99)", 1, "ln(0.96)"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "gmx_ihara_bass"
+derivation = """No closed way without turning back exists on a tree, so det(I - u B) = 1: sign 1, logarithm 0."""
+value = [1, 0, 1, 0]
+[[case.plant]]
+why = "the factor (1 - u^2)^(m - n) = 1/(1 - u^2) left out"
+value = [1, "ln(0.99)", 1, "ln(0.96)"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "gmx_ihara_bass"
+derivation = """B only turns the walker round a triangle: four cycles of three arcs, two for each triangle. Each gives the factor 1
+- u^3."""
+value = [1, "4*ln(1 - 0.1**3)", 1, "4*ln(1 - 0.2**3)"]
+[[case.plant]]
+why = "one direction round each triangle"
+value = [1, "2*ln(1 - 0.1**3)", 1, "2*ln(1 - 0.2**3)"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "gmx_ihara_bass"
+derivation = """All degrees are 5, and A has 5 once and -1 five times, so the determinant is (1 - u^2)^9 (1 - 5 u + 4 u^2) (1 + u +
+4 u^2)^5: at 0.1 with 0.99, 0.54 and 1.14, at 0.2 with 0.96, 0.16 and 1.36, all positive."""
+value = [1, "9*ln(0.99) + ln(0.54) + 5*ln(1.14)", 1, "9*ln(0.96) + ln(0.16) + 5*ln(1.36)"]
+[[case.plant]]
+why = "the factor (1 - u^2)^(m - n) left out"
+value = [1, "ln(0.54) + 5*ln(1.14)", 1, "ln(0.16) + 5*ln(1.36)"]

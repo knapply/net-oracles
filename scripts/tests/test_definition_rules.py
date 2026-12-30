@@ -406,6 +406,158 @@ class NothingToDivide(Base):
         self.assertGreater(unlike, 60)
 
 
+class Separation(Base):
+    """Pearl's d-separation, from the paths themselves."""
+
+    @staticmethod
+    def by_paths(arcs, n, x, y, z):
+        """Every path between x and y on distinct nodes, whichever way its arcs point, is blocked: at a node of z that is no
+        collider of it, or at a collider that is not in z and has no descendant there."""
+        below = {v: {v} for v in range(n)}
+        for _ in range(n):
+            for a, b in arcs:
+                below[a] |= below[b]
+
+        def blocked(path):
+            return any((not below[v] & z) if (u, v) in arcs and (w, v) in arcs else v in z
+                       for u, v, w in zip(path, path[1:], path[2:]))
+
+        def paths(path):
+            if path[-1] == y:
+                yield path
+                return
+            for u in range(n):
+                if u not in path and ((path[-1], u) in arcs or (u, path[-1]) in arcs):
+                    yield from paths(path + [u])
+        return all(blocked(p) for p in paths([x]))
+
+    def test_the_moral_graph_says_what_the_paths_say(self):
+        """Every acyclic network of 2 to 4 nodes up to its node numbers, every pair, every set of the others: 1586 questions, and
+        a random sample on 6 nodes. Three wrong rules differ from the paths: a collider that never opens, a node of z that never
+        blocks, and the undirected cut."""
+        import itertools
+        import traversal_b_definition_oracle as tb
+        asked, wrong = 0, [0, 0, 0]
+        rng = random.Random(4)
+        nets = [(n, set(c)) for n in (2, 3, 4) for pairs in [list(itertools.combinations(range(n), 2))]
+                for k in range(len(pairs) + 1) for c in itertools.combinations(pairs, k)]
+        nets += [(6, {p for p in itertools.combinations(range(6), 2) if rng.random() < 0.4}) for _ in range(30)]
+        for n, arcs in nets:
+            lines = {q for a, b in arcs for q in ((a, b), (b, a))}
+            for x, y in itertools.combinations(range(n), 2):
+                rest = [v for v in range(n) if v not in (x, y)]
+                for k in range(len(rest) + 1):
+                    for z in map(set, itertools.combinations(rest, k)):
+                        want = self.by_paths(arcs, n, x, y, z)
+                        self.assertEqual(tb.d_separated(arcs, x, y, z), want, (arcs, x, y, z))
+                        self.assertEqual(tb.d_separated(arcs, y, x, z), want)
+                        asked += n < 5
+                        wrong[0] += tb.d_separated(arcs, x, y, set()) != want
+                        wrong[1] += self.by_paths(arcs, n, x, y, set()) and not want
+                        reached, stack = {x}, [x]
+                        while stack:
+                            v = stack.pop()
+                            for a, b in lines:
+                                if a == v and b not in reached | z:
+                                    reached.add(b)
+                                    stack.append(b)
+                        wrong[2] += (y not in reached) != want
+        self.assertEqual(asked, 1586)
+        self.assertTrue(all(wrong), wrong)
+
+    def test_the_three_sets(self):
+        """The path 0-1-2-3 pointed upwards: 0 reaches 1 and 2 whatever is given of the last node, and 1 blocks 2. The star with
+        its middle last, 0 -> 3, 1 -> 3, 2 -> 3: a collider separates the leaves until it is given."""
+        entry = "gb_d_separated_sets"
+        self.same(value("traversal_b", entry, net([(0, 1, 1), (2, 1, 1), (2, 3, 1)], 4)), [0, 0, 0, 0, 0, 1])
+        star = net([(3, 0, 1), (3, 1, 1), (3, 2, 1), (3, 3, 1)], 4)
+        self.same(value("traversal_b", entry, star), [1, 0, 0, 1, 0, 0])
+        self.same(value("traversal_b", entry, net([(0, 1, 1)], 2)), [math.nan])
+
+    def test_a_wrong_tool_is_caught(self):
+        """The tool's side with a wrong rule put in the place of NetworkX's: always 1, the undirected cut, the nodes above alone."""
+        import networkx as nx
+        import traversal_b_networkx_oracle as tool
+        entry = "gb_d_separated_sets"
+        spec = common.load_area("traversal_b")[entry]
+        nets = [common.load_fixture(f) for f in ("path10", "kite", "karate", "two_cliques", "florentine")]
+        want = [flat(value("traversal_b", entry, fx)) for fx in nets]
+        right = nx.is_d_separator
+
+        def cut(g, x, y, z):
+            h = g.to_undirected()
+            h.remove_nodes_from(z)
+            return not nx.has_path(h, x, y)
+
+        def caught(rule):
+            nx.is_d_separator = rule
+            try:
+                return sum(flat(tool.compute(spec, fx)) != w for fx, w in zip(nets, want))
+            finally:
+                nx.is_d_separator = right
+        self.assertEqual(caught(right), 0)
+        self.assertEqual(caught(lambda g, x, y, z: True), 5)
+        self.assertGreater(caught(cut), 0)
+        self.assertGreater(caught(lambda g, x, y, z: not nx.has_path(g, x, y)), 0)
+
+
+class LeastBlockmodel(Base):
+    """The least number of inconsistencies over every division, held to equality and not as a limit."""
+
+    def test_the_path_of_four(self):
+        """The path 0-1-2-3 in two groups with null and complete blocks. {0, 2} and {1, 3}: no tie inside a group, 3 of the 4 pairs
+        across tied, so 1 is missing in either direction, 2 in all. {0, 3} and {1, 2}: 2 of 4 across, 4 in all. {0} and the rest: 1 of 3
+        across, and one pair of the three untied, 2 + 2. {1} and the rest: 2 of 3 across and one tie among the three, 2 + 2. {0, 1} and
+        {2, 3}: one tie across, 2 in all. So 2; three groups, {0, 2}, {1}, {3}: 1 tie of 2 between 3 and {0, 2}, 2 again."""
+        path = net([(0, 1, 1), (1, 2, 1), (2, 3, 1)], 4)
+        self.same(value("blockmodels", "blockmodel_least_structural", path), [2])
+        self.same(value("blockmodels", "blockmodel_least_structural_k3", path), [2])
+        ring = net([(i, (i + 1) % 4, 1) for i in range(4)], 4)
+        self.same(value("blockmodels", "blockmodel_least_structural", ring), [0])
+
+    def test_a_number_that_is_not_the_least_is_wrong(self):
+        """Both sides are compared by value with nothing allowed; the search entries, a limit, take any larger or no smaller number."""
+        specs = common.load_area("blockmodels")
+        for kind in ("structural", "structural_k3", "regular", "generalized_k3"):
+            spec = specs["blockmodel_least_" + kind]
+            self.assertEqual((spec.get("compare", "values"), spec["tolerance"]), ("values", {"rel": 0, "abs": 0}))
+            sides = spec["oracles"]
+            self.assertEqual([set(s) & {"compare", "tolerance"} for s in sides.values()], [set(), set()])
+            self.assertEqual(sides["definition"]["only_on"], sides["blockmodeling"]["only_on"])
+            asked = {k: v for k, v in spec["params"].items() if k != "least"}
+            self.assertEqual(asked, specs["blockmodel_search_" + kind]["params"])
+
+
+class WordGraphs(Base):
+    """The de Bruijn and Kautz graphs and the arcs of a complete bipartite network, against lists written out by hand."""
+
+    LISTS = {
+        # the words 00, 01, 10, 11 are 0 to 3: drop the first letter, append any
+        ("de_bruijn", (2, 2)): (4, [(0, 0), (0, 1), (1, 2), (1, 3), (2, 0), (2, 1), (3, 2), (3, 3)]),
+        # the words 01, 02, 10, 12, 20, 21 are 0 to 5: append a letter that is not the last one
+        ("kautz", (2, 1)): (6, [(0, 2), (0, 3), (1, 4), (1, 5), (2, 0), (2, 1), (3, 4), (3, 5), (4, 0), (4, 1), (5, 2), (5, 3)]),
+        ("complete_bipartite", (2, 3)): (5, [(0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4)]),
+    }
+
+    def blocks(self, family, values):
+        """{case: (nodes, arcs)} of the packed lines."""
+        from derived import implicit
+        rows, out = [tuple(int(x) for x in row) for row in values], {}
+        for case in implicit.cases(family):
+            nodes, size = rows.pop(0)
+            out[case], rows = (nodes, rows[:size]), rows[size:]
+        self.assertEqual(rows, [])
+        return out
+
+    def test_the_lists(self):
+        for (family, case), (nodes, arcs) in self.LISTS.items():
+            entry = "implicit_" + family + ("_dir" if family == "complete_bipartite" else "")
+            got = self.blocks(family, value("implicit", entry, common.load_fixture("pair")))[case]
+            self.assertEqual((got[0], sorted(got[1])), (nodes, arcs), entry)
+            for wrong in ([(b, a) for a, b in arcs], arcs[:-1], [(a, b) for a, b in arcs if a != b][1:]):
+                self.assertNotEqual(sorted(got[1]), sorted(wrong), entry)      # against the arrows; one arc short; without a first arc or the loops
+
+
 class ToolProcedures(Base):
     def test_load_splits_forward(self):
         """0 -> 1, 0 -> 2, 1 -> 3, 1 -> 4, 2 -> 3, 3 -> 5, 4 -> 5. Of the unit from 0 to 5 half goes to 1 and half to 2, and node
