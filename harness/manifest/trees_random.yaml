@@ -26,6 +26,16 @@
 # entry's `object`): the runner checks them, so an answer that draws nothing or
 # draws a cycle fails (runner/tests/test_objects.py plants both), and so does one that
 # draws from a law far enough from the right one (runner/tests/test_tree_law.py).
+# Fifty trees tell gross laws alone: breadth-first and, on most networks, depth-first trees, an edge forced
+# into every tree, one tree in five. Minimum spanning trees of random weights (Kruskal's
+# method on the edges in a random order) pass, and no better test of the same fifty trees would change that on
+# small networks: the relative entropy of that law to the right one is 0.005 on complete6 and 0.020 on
+# kite (both laws computed tree by tree), so that a test with a false alarm of 1 in 1,000,000 a
+# network refuses it with a chance of at most 0.03 and 0.10. Trees grown from a node by a random edge of
+# the frontier (Prim's method) pass on networks of up to 15 nodes too. The laws are told apart by the entries with more
+# draws: rst_edge_freq (20,000) refuses both on kite, florentine, cut_node_multi, karate and
+# les_miserables, where an edge is 0.02 to 0.16 from its probability; on complete6, where every edge has
+# the same probability in all three laws, rst_chi_square (100,000) refuses both.
 
 rst_valid:
   non_numbers: [NA]
@@ -37,7 +47,7 @@ rst_valid:
     lines: "one line per drawn tree, the input positions of its n - 1 edges: the trees of 50 seeds, then the first five seeds drawn again; NA NA where the network has no spanning tree"
   oracles:
     definition:
-      call: "the runner's checks of the answered trees (runner/objects.py spanning_trees_valid): every draw is a spanning tree (n - 1 distinct edge positions, acyclic); equal seeds give equal trees, and the fifty can be a sample of the law (runner/tree_law.py): neither so few different trees nor one tree so often that the chance is below 1e-12, every edge in as many trees as its exact probability by Kirchhoff allows, all edges together too, and on networks of at most 3000 trees every tree and every shape of tree as often as its exact probability allows; a right sampler is refused anywhere in a run with a chance of at most 1 in 10,000, and what fifty trees cannot tell apart passes; the oracle writes two ones, and NA on a disconnected network, which has no spanning tree"
+      call: "the runner's checks of the answered trees (runner/objects.py spanning_trees_valid): every draw is a spanning tree (n - 1 distinct edge positions, acyclic); equal seeds give equal trees, and the fifty can be a sample of the law (runner/tree_law.py): neither so few different trees nor one tree so often that the chance is below 1e-12, every edge in as many trees as its exact probability by Kirchhoff allows, all edges together too, and on networks of at most 3000 trees every tree and every shape of tree as often as its exact probability allows; a right sampler is refused anywhere in a run with a chance of at most 1 in 10,000. Fifty trees tell gross errors alone: minimum spanning trees of random weights pass on most networks of under 80 nodes, and trees grown edge by edge from a node on those of up to 15; rst_edge_freq (20,000 draws) refuses both on kite, florentine and karate, and rst_chi_square (100,000 draws) on complete6; the oracle writes two ones, and NA on a disconnected network, which has no spanning tree"
     networkx:
       call: "our two checks on 50 draws of nx.random_spanning_tree(G, weight = None, seed = k): each a spanning tree of G, and seeds 0..4 redrawn give the same trees (trees_random_networkx_oracle.py); the trees are NetworkX's, the checks ours"
       undefined_when: [disconnected]
@@ -59,7 +69,7 @@ rst_valid_weighted:
     lines: "one line per drawn tree, the input positions of its n - 1 edges: the trees of 50 seeds, then the first five seeds drawn again; NA NA where the network has no spanning tree"
   oracles:
     definition:
-      call: "as rst_valid, weighted"
+      call: "as rst_valid, weighted. Where the weights are few and near each other fifty trees do not tell them from other weights: on cut_node_multi a sample drawn without the weights, or with their squares, passes; rst_edge_freq_weighted (20,000 draws) refuses both there"
       undefined_when: [negative_weights]
       undefined_reason: >-
         negative weights are not conductances: the product of the weights is no distribution

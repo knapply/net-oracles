@@ -500,7 +500,7 @@ def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None, m
     `graph`: its number of nodes and the largest |weight|, for the bounds given per pair or per weight, and
     a function giving its weighted edges and whether it is directed, without which no key with a cause fits.
     `tol`: the pair's {abs, rel}. A key with `same_as` explains nothing here: the manifest's own `expect`
-    names the fixtures."""
+    names the fixtures. Nor does one that holds a side by the rows of its sample alone (fuzz/causes.py ROWS)."""
     fits = None
     if values is not None:
         va, vb, pa, pb = values
@@ -516,6 +516,8 @@ def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None, m
                 continue
             if fits is None or "within" not in r or not fits(r):
                 continue
+            if fuzz_triage().cmod.held_by_rows(fuzz_triage().cause_names(r)):
+                continue            # it stands only where a third side bears it out, and none is asked here
             if r.get("gives") is not None:
                 own = values[i] if values is not None and i < 2 else None
                 if not own or not all(any(x == c or (x != x and c != c) for c in r["gives"]) for x in own):

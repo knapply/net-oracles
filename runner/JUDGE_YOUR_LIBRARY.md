@@ -115,9 +115,10 @@ adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__f
 adapter from its own directory. `prepare` is told `path`, `n`, `directed`, `weighted` and, on a network of two modes,
 `type`, a list with 0 or 1 for each node: which mode it is of. Nothing it is told names the network. After the run your
 library is asked again on copies of some of them whose nodes are renamed. That finds an answer kept by a network's file, its order or
-the names of its nodes. It is then asked on up to four small networks that the run makes from its seed (9 to 12 nodes, connected, no
-loops or parallel edges), each measure it had right against the definition; what is due there is computed by the definition scripts of this
-repository after your library has answered. That finds a table of the public answers, however the network is looked up. The report's line
+the names of its nodes. It is then asked on up to four small networks that the run makes (9 to 12 nodes, connected, no
+loops or parallel edges), from a seed that nobody can give or know beforehand, each measure it had right against the definition; what is due there is computed by the definition scripts of this
+repository after your library has answered. That finds a table of the public answers, however the network is looked up. The networks are left in
+the run's output (`fresh/und.csv` and the like), so that a wrong answer can be looked into. The report's line
 `networks made in this run` counts the measures asked so and names why others were not; from the runner archive alone, which has no
 definition scripts, none is. It is still no proof that every answer was computed: a library that looked up the public networks and computed
 on all others would pass. A pass says that the answers are right and that there is code behind the measures asked.
@@ -164,7 +165,9 @@ them has the class `match_summary` and is counted apart from `match`, because on
 hide in the sum of its block. Its `detail` says how large that error can be for your vector and that tolerance, if the
 values beside it are exact, and `reach` in `rows.jsonl` holds the numbers. At a tolerance of 1e-9 on 5,000 nodes with values
 of very different size, an error of 1e-8 in one such value passed 200 times of 200, one of 1e-7 126 times, one of 1e-6 3
-times, and one of 1e-5 never. A right library can fail such a sum by chance: at most 1 in 10,000 runs of 10,000 such rows.
+times, and one of 1e-5 never. All of this is said of one wrong value. The weights are public, and three or four errors in one block
+can be made to cancel in its sums: an answer made so passes with errors nearly as large as the values. The summary shows a mistake;
+it shows nothing against an answer built to pass it. A right library can fail such a sum by chance: at most 1 in 10,000 runs of 10,000 such rows.
 Where the reference is made of whole numbers its SHA-256 decides instead: every value is held to the tolerance, and the row
 is a `match`. The small networks are compared value by value.
 
@@ -196,7 +199,7 @@ Below the lines by measure stand `outcomes` and `classes`: every row under one w
 | class | the row |
 |---|---|
 | `match` | your value is the established one, within the tolerance |
-| `match_summary` | your value agrees with every number of the summary that is kept of a long reference; the row says how large an error of one value that can miss |
+| `match_summary` | your value agrees with every number of the summary that is kept of a long reference; the row says how large an error of one value that can miss (several made to cancel in the sums can be far larger) |
 | `mismatch.value`, `mismatch.shape` | your value is another, or has another length: the row fails |
 | `documented` | this source differs from the established value here, as the manifest says; your value was held to what the manifest says of it |
 | `undefined` | the measure, or this source, has no value here |

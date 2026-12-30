@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from runner import candidate, config, judge as judgemod, plan as planmod, references as refs, run as runmod, schema, verify
 
@@ -232,10 +233,11 @@ class RunTests(unittest.TestCase):
             runmod.HOLD_VALUES, runmod.Executor._hold = hold, counting
             try:
                 out = tempfile.mkdtemp()
-                _v, items, summary = verify.run_verify(config.load(), candidate.load(EXAMPLE), REFS, out,
-                                                       fixtures={"karate", "les_miserables", "multi_loops_dir"},
-                                                       entries="^(degree|closeness|betweenness)", emit=lambda s: None,
-                                                       relabel_seed="held")   # the same renamed inputs both times
+                # the same renamed inputs both times, and the same networks made in the run, whose seed no option sets
+                with mock.patch.object(verify.secrets, "token_hex", lambda n, real=verify.secrets.token_hex: "held" if n == 16 else real(n)):
+                    _v, items, summary = verify.run_verify(config.load(), candidate.load(EXAMPLE), REFS, out,
+                                                           fixtures={"karate", "les_miserables", "multi_loops_dir"},
+                                                           entries="^(degree|closeness|betweenness)", emit=lambda s: None, relabel_seed="held")
                 self.assertFalse(os.path.exists(os.path.join(out, "held")))   # scratch, removed at the end
                 summary.pop("seconds")
                 return items, text(summary, out), sorted(held)

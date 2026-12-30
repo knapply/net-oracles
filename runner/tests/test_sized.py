@@ -109,6 +109,53 @@ class Reach(unittest.TestCase):
         self.assertLess(got["most", 1.02], 0.05)
         self.assertLess(len(sized.reach_text(r)), 300)               # rows.jsonl keeps so much of a detail
 
+    def test_errors_made_to_cancel_pass_and_the_row_says_so(self):
+        """Four wrong values of one block whose errors leave its two weighted sums and the sum of the vector as they were: nothing that
+        is kept of the reference shows them, so what the row says of one wrong value must not read as said of the answer."""
+        import numpy as np
+        x = [self.rng.lognormvariate(0, 1.5) for _ in range(5000)]
+        s = sized.summarize(x)
+        lo, hi = sized._blocks(5000)[7]
+        order = sorted((i for i in range(lo, hi) if i not in set(s["idx"]) and x[i] not in s["top"]), key=lambda i: -x[i])[:4]
+        rows = np.array([[1.0] * 4] + [[sized._mix_py(i, j) for i in order] for j in range(sized.PROJ_K)])
+        way = np.linalg.svd(rows)[2][-1]
+        for grow in range(60, 0, -1):
+            y = list(x)
+            for i, d in zip(order, way / max(abs(way / [x[i] for i in order])) * 0.99 * grow / 60):
+                y[i] += float(d)
+            ok, why, _shape = sized.summary_agree(y, s, 1e-9, 0.0)
+            if ok:
+                break
+        r = sized.held(x, s, 1e-9, 0.0)[1]
+        off = max(abs(y[i] - x[i]) / (1e-9 * x[i]) for i in order)
+        self.assertTrue(ok, why)
+        self.assertGreater(off, 1e4 * r["half"])
+        self.assertIn("several made to cancel in the sums, if off by far more", sized.reach_text(r))
+        self.assertLess(len(sized.reach_text({"n": 10 ** 7, "sampled": 256, "half": 123456, "most": 1234567, "most_abs": 1.2e-10})), 300)
+
+    def test_large_numbers_are_judged_and_no_error(self):
+        """The square of a tolerance of 1e191 is past the range of a number."""
+        x = [self.rng.random() + 1 for _ in range(2000)]
+        x[700] = 1e200
+        s = sized.summarize(x)
+        self.assertEqual(sized.summary_agree(x, s, 1e-9, 0.0), (True, "", False))
+        self.assertGreater(sized.held(x, s, 1e-9, 0.0)[1]["most"], 1)
+        self.assertFalse(sized.summary_agree(x[:700] + [1.1e200] + x[701:], s, 1e-9, 0.0)[0])
+
+    def test_errors_of_the_whole_tolerance_have_room_for_the_rounding_of_the_sum(self):
+        """Every value one whole tolerance below the reference: the two sums differ by all the tolerances and the rounding."""
+        for rel, abs_ in ((1e-9, 0.0), (0.0, 1e-12)):
+            for seed in range(30):
+                rng = random.Random(seed)
+                x = [rng.random() + 1 if rel else rng.random() * 1e-12 for _ in range(1001)]
+                y = [v - abs_ - rel * v for v in x]
+                y = [w if sized._close(v, w, rel, abs_) else math.nextafter(w, v) for v, w in zip(x, y)]
+                self.assertTrue(all(sized._close(v, w, rel, abs_) for v, w in zip(x, y)))
+                s = sized.summarize(x)
+                self.assertEqual(sized.summary_agree(y, s, rel, abs_), (True, "", False), seed)
+                self.assertEqual(sized.summaries_agree(s, sized.summarize(y), {"rel": rel, "abs": abs_}), (True, ""), seed)
+        self.assertEqual((sized._room(0, 0, 5.0), sized._room(1e-9, 0, 5.0)), (0.0, 5.0 * sized.PROJ_ROUND))
+
     def test_the_reach_grows_with_the_root_of_the_length(self):
         """100,000 values: by the sum of the tolerances one of them could be off by more than 1,000 at half of the positions."""
         x = [self.rng.random() * 10 + 1 for _ in range(100_000)]
