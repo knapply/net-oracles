@@ -53,7 +53,7 @@ returns = "A list of n numbers, one per node in the order of the node numbers."
 input = "The directed network D on the same nodes with an arc a -> b for every edge that the network lists with a first and b second and a < b. All other edges are left out, on an undirected network too, also those listed with the larger number first. Repeated arcs count once."
 
 [dag_lexicographic]
-computes = "The topological order of D that always takes the smallest node number among the nodes whose predecessors have all been taken."
+computes = "The topological order of D that always takes the largest node number among the nodes whose predecessors have all been taken."
 returns = "A list of n numbers: the nodes in this order."
 input = "The directed network D on the same nodes with an arc a -> b for every edge that the network lists with a first and b second and a < b. All other edges are left out, on an undirected network too, also those listed with the larger number first. Repeated arcs count once."
 
