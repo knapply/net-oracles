@@ -5644,8 +5644,8 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "the same"
-why = "The body is as it was. It is marked as a rule that works out the other side's value too, which it always did (exact distances from node 0), so that graph-tool beside NetworkX is explained beyond 200 nodes, where the definition ends."
+lets_pass = "more"
+why = "The body is as it was. It is marked as a rule that works out the other side's value too, which it always did (exact distances from node 0), so that graph-tool beside NetworkX is explained beyond 200 nodes, where the definition ends: a pair that waited for a third side there, or that one contradicted, is now borne out by the rule itself."
 items = [
   "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97",
 ]
