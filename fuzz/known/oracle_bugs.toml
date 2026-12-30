@@ -1779,7 +1779,7 @@ entry = "eigenvector_weighted"
 tool = "igraph"
 class = "oracle_bug"
 group = "O15"
-against = ["pyigraph"]
+against = ["definition", "pyigraph"]
 when = ["negative_weights"]
 # two vectors whose largest element is 1 in size
 within = {abs = 2.0}
