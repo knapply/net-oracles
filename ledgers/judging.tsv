@@ -1158,7 +1158,7 @@ harness/oracles/groups_definition_oracle.py	the file	dbffaa3ae23e
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
-harness/oracles/inference_definition_oracle.py	the file	4172a98eb8bb
+harness/oracles/inference_definition_oracle.py	the file	4b4b3ae926e0
 harness/oracles/infomap_oracle.py	the file	5914c17ce410
 harness/oracles/io_formats_cases.py	the file	57113fa59828
 harness/oracles/io_formats_common.py	the file	e8f3386d4baf
@@ -1199,7 +1199,7 @@ harness/oracles/nx_shims_networkx_oracle.py	the file	b5bcaf779732
 harness/oracles/orderings_definition_oracle.py	the file	ed40d7559731
 harness/oracles/orderings_networkx_oracle.py	the file	c532e5f7c1e4
 harness/oracles/partitions_exact.py	the file	d4a156f2e1c7
-harness/oracles/paths_definition_oracle.py	the file	ab33deb9961a
+harness/oracles/paths_definition_oracle.py	the file	dff998d7ba5e
 harness/oracles/paths_networkx_oracle.py	the file	ceb88b5abfab
 harness/oracles/paths_pyigraph_oracle.py	the file	562afafc17df
 harness/oracles/planarity_boost_oracle.py	the file	9c448474ae5a
@@ -1223,7 +1223,7 @@ harness/oracles/r_egor.R	the file	98ad0ee1ae05
 harness/oracles/r_epidemics.R	the file	00bac38743cd
 harness/oracles/r_ergm.R	the file	5cef4e3102fc
 harness/oracles/r_groups.R	the file	5792fa155ff7
-harness/oracles/r_inference.R	the file	d23076993c3b
+harness/oracles/r_inference.R	the file	40a21f5f9e64
 harness/oracles/r_influencer.R	the file	efde7f37ae12
 harness/oracles/r_latentnet.R	the file	250b3b75089e
 harness/oracles/r_lib/declared.R	the file	6676c058957a
@@ -1272,7 +1272,7 @@ harness/oracles/spectral_networkx_oracle.py	the file	e8d9b9d3bc16
 harness/oracles/steiner_definition_oracle.py	the file	8b4850cc64e3
 harness/oracles/steiner_exact.py	the file	439da826409a
 harness/oracles/steiner_networkx_oracle.py	the file	be610fd03039
-harness/oracles/structure_nx_definition_oracle.py	the file	2ce8f2406e72
+harness/oracles/structure_nx_definition_oracle.py	the file	028962d502e7
 harness/oracles/structure_nx_networkx_oracle.py	the file	970aac660238
 harness/oracles/subgroups_definition_oracle.py	the file	e29ba60237a6
 harness/oracles/subgroups_networkx_oracle.py	the file	99f01ce5be06
@@ -2173,7 +2173,7 @@ runner/objects.py	ALWAYS_AN_ANSWER	1a8aea5c1b30
 runner/objects.py	Graph.__init__()	c2f6c6a3c1ab
 runner/objects.py	Graph.from_csv()	1c270cdf2483
 runner/objects.py	Graph.simple_adj()	9e39cf2b3413
-runner/objects.py	NONE_IS_AN_ANSWER	c5d35199e25d
+runner/objects.py	NONE_IS_AN_ANSWER	ef8155688bd8
 runner/objects.py	READS_NO_NETWORK	ef0d1b5e7698
 runner/objects.py	TOLD	fac050d01956
 runner/objects.py	TOOL_RULES	4fc8b660d725
@@ -2288,7 +2288,7 @@ runner/objects.py	_seeded_labels_valid()	c25ce575dbdd
 runner/objects.py	_simple_arcs()	d2c961658642
 runner/objects.py	_simple_weights()	62c189f8d93e
 runner/objects.py	_spanner()	60aa39b2d65a
-runner/objects.py	_spanning_trees()	44415e824a45
+runner/objects.py	_spanning_trees()	08c92e8ceaa7
 runner/objects.py	_st_colouring()	3c9168237a1b
 runner/objects.py	_stated_tours()	26d4dc37e651
 runner/objects.py	_steiner()	7236251b441e

@@ -6172,9 +6172,9 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "the same"
-why = "The definition says for a new entry, st_fill_valid, what a right answer is ([1, 1]), and triads are counted with less work. Old and new gave the same digits on the fixtures and on random networks with loops, parallel ties and weights of 0 and below; no value of an entry that was there before changed."
+why = "The definition says for a new entry, st_fill_valid, what a right answer is ([1, 1]), and triads are counted with less work. Old and new gave the same digits on the fixtures and on random networks with loops, parallel ties and weights of 0 and below; no value of an entry that was there before changed. For an odd k the search for a k-factor is skipped where a connected part has an odd number of nodes, since the degrees of a part add up to twice its ties: the 40 stored rows of st_kfactor are as they were, and real_small_bea_use71 has its answer in under a second."
 items = [
-  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> 2ce8f2406e72",
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> 028962d502e7",
 ]
 
 [[loosened]]
@@ -6358,7 +6358,6 @@ why = "A sample of spanning trees is held to the law it is drawn from, edge by e
 items = [
   "runner/objects.py: ALWAYS_AN_ANSWER: does 2aca780260d3 -> 1a8aea5c1b30",
   "runner/objects.py: _random_answers(): does 2c8f1bdd0d0d -> 619a02ba1d37",
-  "runner/objects.py: _spanning_trees(): does 9660bc3adacf -> 44415e824a45",
 ]
 
 [[loosened]]
@@ -7008,6 +7007,66 @@ items = [
   "harness/zero_division.tsv: rows of skipped: + skipped / along_exact._along / Fraction(y, whole), skipped / centrality_extra.load / flow[w] / len(preds[w]), skipped / partitions_exact.voronoi / Fraction(universe[limit]) / one",
   "known key cx_bc_sampled_weighted/pyigraph/O46 (2): + known",
   "known key eigenvector/igraph/O15 (3): + known",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A network in several parts has no spanning tree, and the reference says so with NA: the check now reads the answer NA alone, right where the network is in several parts and two zeros where it has a spanning tree, where it had refused every answer that was not 55 lines, so that no candidate could pass there. Beside that, as before on this branch: the sample of trees is held to the law it is drawn from, edge by edge and, on a small network, tree by tree."
+items = [
+  "runner/objects.py: NONE_IS_AN_ANSWER: does c5d35199e25d -> ef8155688bd8",
+  "runner/objects.py: _spanning_trees(): does 9660bc3adacf -> 08c92e8ceaa7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Whether a permuted logistic fit has a finite maximum is decided exactly, in whole numbers (no direction in which no pair is on the wrong side), where a coefficient beyond 50 had been the sign; a disagreement between the two stops the script. The stored rows are as they were to the last digit (cycle7_dir, star8, two_triangles_isolate), and the entries are asked on three more networks, on one of which (cut_node_multi) the old sign had let R count one fit that has no maximum."
+items = [
+  "harness/oracles/inference_definition_oracle.py: the file: does 4172a98eb8bb -> 4b4b3ae926e0",
+  "harness/oracles/r_inference.R: the file: does d23076993c3b -> 40a21f5f9e64",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The k shortest simple paths are found shortest first, with the exact distance to the target as the bound, where every simple path had been listed up to 10 nodes: both are run and compared up to 10 nodes, the 17 stored rows are as they were, and the definition now answers on the larger networks, where it agrees with all 162 stored answers of the tools."
+items = [
+  "harness/oracles/paths_definition_oracle.py: the file: does ab33deb9961a -> dff998d7ba5e",
+]
+
+[[loosened]]
+from = "item"
+why = "igraph's bonacich with weights is not asked where a weight is negative, as its text has always said: the three entries said so for NetworkX's side and not for igraph's, whose files on the two such networks are no longer compared."
+items = [
+  "bonacich_weighted/igraph: undefined_when: + negative_weights",
+  "bonacich_weighted_negative/igraph: undefined_when: + negative_weights",
+  "bonacich_weighted_rescale/igraph: undefined_when: + negative_weights",
+]
+
+[[loosened]]
+from = "item"
+why = "The definition of the k shortest paths declines where its search passes its cap of steps and, with weights, where a cycle of negative length reaches the target, which leaves it no bound to list the simple paths by; before, it declined on every network of more than 10 nodes, a line that is gone. The answer exists on real_small_senate_month and is not computed, so the table of cells not computed has the row."
+items = [
+  "fuzz/known/stops.tsv: rows of paths_definition_oracle.py: + paths_definition_oracle.py / ^declined: a cycle of negative length rea... (dd773fe19f), paths_definition_oracle.py / ^declined: more than 2000000 simple paths... (c74c2457bf)",
+  "runner/catalog/not_computed.tsv: rows of paths_k_shortest_weighted: + paths_k_shortest_weighted / definition / real_small_senate_month",
+]
+
+[[loosened]]
+from = "item"
+why = "The three entries of requests that are to be refused are answered by a list of ones on every network and have one source, which writes [1 for every request]: a program that returns ones without reading a request passes. They were listed as right; they are listed as holding the form only, which is what they show."
+items = [
+  "harness/trivial_references.tsv: rows of gen_invalid: + gen_invalid / one number / fixtures",
+  "harness/trivial_references.tsv: rows of implicit_invalid: + implicit_invalid / one number / fixtures",
+  "harness/trivial_references.tsv: rows of io_invalid: + io_invalid / one number / fixtures",
+]
+
+[[loosened]]
+from = "item"
+why = "Two entries leave the undirected networks. A tournament is a directed network: on an undirected one the answer changed when a tie was written the other way round, so the question had no answer there, and its 48 references are gone. The square clustering as GraphBLAS reads it is defined by its text for undirected networks only, and had no reference on a directed one."
+items = [
+  "square_clustering_as_graphblas: applies_to: any -> undirected",
+  "st_tournament: applies_to: any -> directed",
 ]
 
 [[corrected]]
