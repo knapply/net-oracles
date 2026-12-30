@@ -716,7 +716,7 @@ fuzz/leiden_runs.py	networkx_rows()	f35a855d8b1f
 fuzz/leiden_runs.py	on_a_path()	daede181ef96
 fuzz/leiden_runs.py	quality()	01c4a6055b36
 fuzz/leiden_runs.py	stable_span()	ed18cf17d8eb
-fuzz/leiden_runs.py	unseen()	521589c44fff
+fuzz/leiden_runs.py	unseen()	4ac40798dff2
 fuzz/not_reached.py	(BEGIN, END)	926cb064ae2b
 fuzz/not_reached.py	DIRECTIONS	83998be92bfc
 fuzz/not_reached.py	HERE	bf4a0309f6d5

@@ -6,6 +6,7 @@ import json
 import random
 import sys
 import unittest
+import unittest.mock
 from fractions import Fraction
 from pathlib import Path
 
@@ -612,6 +613,30 @@ class SeedOfThe28th(Held):
         self.assertEqual({q for q, _k in rows - left}, {round(q, 10) for q in got})
         planted = (round(got[0] + 1 / (400 * len(edges)), 10), 3)                    # no division has that quality
         self.assertIn(planted, leiden_runs.unseen(n, edges, ("cpm", 0.1), frozenset({*(rows - left), planted})))
+
+    def test_the_search_keeps_what_it_proved_and_no_more(self):
+        """A row found, or looked for in vain by a search that found half of its rows, is not looked for again; nothing else is kept."""
+        from fuzz import leiden_runs
+        n, edges, cpm = 33, tuple((h, 3 + i, 1) for i in range(30) for h in ((0, 1), (0, 2), (1, 2))[i % 3]), ("cpm", 0.1)
+        got = leiden_runs.stable_span(n, edges, cpm)
+        every = frozenset((round(got[1], 10), k) for k in range(1, n + 1))
+        planted = (round(got[0] + 1 / (400 * len(edges)), 10), 3)
+        with unittest.mock.patch.dict(leiden_runs.PROVED, clear=True):
+            leiden_runs.unseen.cache_clear()
+            true = every - leiden_runs.unseen(n, edges, cpm, every)
+            found, vain = leiden_runs.PROVED[n, edges, cpm]
+            self.assertTrue(true)
+            self.assertEqual((found, vain), (true, set()))                      # most of its rows were missing: none of them is kept
+            self.assertEqual(leiden_runs.unseen(n, edges, cpm, frozenset({*true, planted})), {planted})
+            self.assertEqual((found, vain), (true, {planted}))
+            with unittest.mock.patch.object(leiden_runs, "_settle", side_effect=AssertionError("searched again")):
+                self.assertEqual(leiden_runs.unseen(n, edges, cpm, true), frozenset())
+                self.assertEqual(leiden_runs.unseen(n, edges, cpm, frozenset({planted, *every})), {planted})
+                with self.assertRaises(AssertionError):                          # another network, objective or row is searched
+                    leiden_runs.unseen(n, edges, ("cpm", 0.2), true)
+                with self.assertRaises(AssertionError):
+                    leiden_runs.unseen(n, edges[1:], cpm, true)
+            leiden_runs.unseen.cache_clear()
 
     def test_walktrap_beyond_the_search(self):
         from runner import again, in_words
