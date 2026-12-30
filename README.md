@@ -2,11 +2,50 @@
 
 [![pages](https://github.com/knapply/net-oracles/actions/workflows/pages.yml/badge.svg)](https://github.com/knapply/net-oracles/actions/workflows/pages.yml) [![website](https://img.shields.io/badge/website-knapply.github.io%2Fnet--oracles-2340c8)](https://knapply.github.io/net-oracles/) [![license: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](LICENSE) [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--3284--4972-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0003-3284-4972) [![last commit](https://img.shields.io/github/last-commit/knapply/net-oracles)](https://github.com/knapply/net-oracles/commits/main) [![visitors](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fnet-oracles.goatcounter.com%2Fcounter%2FTOTAL.json&query=%24.count&label=visitors&color=2340c8)](https://knapply.github.io/net-oracles/) [![data: JSON + CSV](https://img.shields.io/badge/data-JSON%20%2B%20CSV-0b8a82)](llms.txt)
 
-A survey of network-analysis software: which tool implements which measure, how their conventions differ (normalization, direction, weights, self-loops, ties, defaults, tolerances) and which bugs and disagreements were found. It is unfinished: most measures are listed from the documentation of the tools and not yet checked, and many have no written definition or cited paper. The [home page](https://knapply.github.io/net-oracles/#coverage) counts how many do.
+Tools for network analysis, such as igraph and NetworkX, often give different numbers for the same measure on the same network. This repository runs the tools on the same networks, works out what the published definition gives wherever that can be done directly, and says of each difference whether it is a choice the definition leaves open, a bug, or a value that nothing settles yet. A library of your own, in any language, can be judged by the same rules.
 
-To judge a library of your own, in any language, start with [Judge your own library](runner/JUDGE_YOUR_LIBRARY.md): three small files and one command.
+It is unfinished: most measures are listed from the documentation of the tools and not yet checked, and many have no written definition or cited paper. The [home page](https://knapply.github.io/net-oracles/#coverage) counts how many do.
 
-Browse it at <https://knapply.github.io/net-oracles/>. Programs can load the data directly; [llms.txt](llms.txt) lists every file, its schema and how the files join.
+**Where to begin**
+
+| You are | Go to |
+|---|---|
+| new here | [Start here](https://knapply.github.io/net-oracles/start.html): one example from beginning to end, a map of the parts, ten words |
+| a researcher whose two tools disagree | [Why do my two tools disagree?](https://knapply.github.io/net-oracles/start.html#path-disagree) |
+| the author of a library | [Judge your own library](runner/JUDGE_YOUR_LIBRARY.md): three small files and one command |
+| doubtful of a number | [Why should I believe this?](https://knapply.github.io/net-oracles/start.html#path-believe) |
+| a program | [llms.txt](llms.txt) lists every data file, its schema and how the files join |
+
+The website is <https://knapply.github.io/net-oracles/>. Every page of it is generated from the files here.
+
+## The folders
+
+| Folder | What it holds |
+|---|---|
+| `data/` | The source of truth of the pages, as JSON and CSV with a JSON Schema per file: tools, measures, definitions, the state of every tool for every measure with its reason, findings, timings. [The files of `data/`](#the-files-of-data), below. |
+| `harness/` | What the reference values are computed with: the networks (`fixtures/`), one manifest per area of measures (`manifest/`), the scripts that call each tool or evaluate a definition (`oracles/`), and what they printed (`golden/`). [Run the oracles](#run-the-oracles). |
+| `agreement/` | The rules of the comparison between sources: which sources count as independent (`lineage.toml`), which pack is judged (`pin.toml`). |
+| `answers/` | Exact answers derived by hand, with the derivation, for measures that no second tool offers. |
+| `runner/` | The program that judges a library against the reference values, and its guide, `JUDGE_YOUR_LIBRARY.md`. [Judge a candidate implementation](#judge-a-candidate-implementation). |
+| `examples/` | One library set up to be judged, as a pattern. |
+| `bench/` | The runner for speed and memory, and its protocol. |
+| `fuzz/` | The tools against each other on random graphs, and the disagreements this found. |
+| `scripts/` | The generator of the pages (`build.py`) and the checks that the workflows run, with their tests. |
+| `ledgers/` | Why something was changed, and what is held to what it was. |
+| `packs/` | How a reference pack, the stored outputs of one commit, is built and locked. [Reference packs](#reference-packs). |
+| `measures/`, `tools/` and the `.md` files at the top | The generated pages of the website. Do not edit them. |
+| `research/`, `watch/` | A weekly scan of new papers and releases, and the script that makes it. |
+| `_includes/`, `_sass/`, `assets/` | The look of the website. |
+
+## Five files, in this order
+
+To understand how it works, read these:
+
+1. [`start.md`](start.md), the page "Start here": betweenness on a network of ten nodes, from the definition to a verdict.
+2. [`data/method.md`](data/method.md): what is compared with what, on which networks, within which tolerance, and what each state means.
+3. [`harness/README.md`](harness/README.md): the manifest, where every measure is an entry with its parameters, its sources and its documented differences, and the format of a reference output.
+4. [`scripts/agreement.py`](scripts/agreement.py), its first lines: how the tools are judged against the reference and against each other.
+5. [`runner/JUDGE_YOUR_LIBRARY.md`](runner/JUDGE_YOUR_LIBRARY.md): how any other library is judged, and how to read the answer.
 
 ## What this is for
 
@@ -18,7 +57,7 @@ This repository is meant to become a ruler: a neutral public instrument that set
 4. Measure speed and memory fairly: one thread against one thread, all cores against all cores, machine load recorded and busy runs refused.
 5. Make every claim defensible: pinned inputs, reproducible runs, verdicts traceable to their sources, and planted faults proving every alarm fires.
 
-## How to navigate
+## The files of `data/`
 
 - `data/` is the source of truth (JSON and CSV only, with a JSON Schema per file in `data/schema/`):
   - `tools.json`: tools, versions tested, licenses, how each was run. Its record `definition` is no tool but our own evaluation of the definitions.
@@ -32,9 +71,9 @@ This repository is meant to become a ruler: a neutral public instrument that set
     `findings_rule.md`; `findings_withdrawn.json` and `findings_history.json` keep what left or was reworded.
   - `benchmarks/`: `method.md`, `hosted.csv` (first timings of the surveyed tools; the `flag` of a row says what was wrong with its run, and a row without a memory figure did not finish, is a fit or the building of a network, for which none is taken, or has a figure that the kernel's own counts do not bear out) and `results.csv`, which is withdrawn (`method.md` says why).
   - `corroboration/`: how many independent sources agree on each reference value, per entry, per measure and per lane, and which values are not established (generated by `scripts/corroboration.py`; independence rule in `agreement/lineage.toml`, gate in `agreement/corroboration_pin.toml`).
+  - `references.bib`: every cited key.
 - `ledgers/`: why something was changed, and what is held to what it was: every rule held less strictly than before (`loosened.toml`), the digests of the code that judges (`judging.tsv`), who read a source that is said to leave something out (`unsaid.tsv`). No judge reads them (`scripts/tests/test_ledgers.py`).
 - `answers/`: known-answer families, exact values derived by hand with the derivation printed, for measures no second tool offers (format and rules in `answers/README.md`), and `answers/lanes.md`, the entries that still have one source, by lane, each with a suggested second source.
-  - `references.bib`: every cited key.
 - `index.md`, `matrix.md`, `findings.md`, `benchmarks.md`, `references.md`, `not-established.md` (every entry with one source, no reference value, sources that agree only where the answer takes no work, or a reference that checks nothing), `data.md`, `tools/` and `measures/` are generated pages for the Jekyll site. `measures/` has one folder per family (an overview with a section per subfamily) and one page per concept, with a section per measure whose anchor is the measure id.
 
 ## Regenerate
@@ -324,7 +363,9 @@ among many can be off by more than the tolerance and not show: `runner/JUDGE_YOU
 says by how much), agrees in part, repeats a tool's documented departure, is valid only (an object with the property asked for,
 which one that takes no work has too, `runner/standing.py`), is undecided (the runner's own check stopped), differs as the manifest documents, differs by the candidate's own
 declaration, was not judged or was declined, and the last line of a run counts each
-apart: "gate passes with A rows agreed with the established answer, E lie within the
+apart. It leads with the cells (a measure on a network) and then gives the rows (such a cell against
+one source): "gate passes with H of N cells (a measure on a network) held to a value, J not judged,
+K declined; of M rows (such a cell against one source) A agreed with the established answer, E lie within the
 sampling error of an estimate, which holds no value, R equal a reference that is rounded or coarser
 than the measure asks, B agree in part, W repeat a tool's value where the manifest documents
 that it departs, which agrees with nothing established,
@@ -332,7 +373,8 @@ V valid only, U undecided, C differ as the manifest documents (T of them tested 
 S inside a stated window, which is no test of the value), D
 differ by the candidate's own tested declaration (P% of the rows held to a value, at
 most 10% in a pass), E unverified by its author's word, F not judged, G declined by
-the candidate" (rows of the candidate's own overlay are apart, in none of these numbers), then the same by cell (fixture, measure). "Agreed" counts the rows
+the candidate" (rows of the candidate's own overlay are apart, in none of these numbers; a part without a cell or a row is left out, and a run
+without `--gate` says "verify" for "gate"). A run that fails begins "verify fails: " with the reason and gives the same numbers, the failed cells and rows first. "Agreed" counts the rows
 checked by value alone; "in part" are a partial table (its published entries match),
 a match on a measure that is one constant everywhere, and a value between two proven bounds.
 An answer that equals the one of a tool which departs from the established value there is
@@ -373,19 +415,19 @@ elements that are scaled do not mix (0 fits both).
 
 What a candidate cannot pass on. Its own declarations explain a difference; they do
 not make a pass, whatever its budget allows. The limits are in the runner
-(`runner/verify.py` not_a_pass) and no file of a candidate moves them. A gate in
-which no row failed is still no pass, and exits 3, when any row rests on its
+(`runner/verify.py` not_a_pass) and no file of a candidate moves them. A run in
+which no row failed is still no pass, and exits 3, with `--gate` or without it, when any row rests on its
 author's word (a declaration without a reading, with one that tests nothing, or with
 one the manifest does not know for that measure: a reading is known when an oracle of
 the measure documents that form, or it is `same_as` an oracle of the measure or an
 output its blocks name); when more than 10% of the rows held to a value (agreed, or
 differing by the candidate's own tested reading) are of the second kind; when no row
 agreed with an established answer; or when the candidate declined more than half of
-the rows. The line begins "gate does not pass: no row failed, and" and gives each
+the rows. The line begins "verify does not pass: no row failed, and" ("gate does not pass" in a gate) and gives each
 reason with its number. The exit codes of `verify`: 0 the run passes, 1 a row or a check
 failed, 2 the run could not be made (usage, references, the candidate's
 files) or the runner's own check broke on an answer (`check_failed`: the
-runner's error, which says nothing of the candidate), 3 (gate only) no row failed and one of these limits is passed. A
+runner's error, which says nothing of the candidate), 3 no row failed and one of these limits is passed. A
 script or workflow that stops on a nonzero code stops on 3 as on 1; nothing
 but 0 is a pass. Before the verdict the run prints the share of the manifest the candidate
 maps, by area (a gate says nothing about a measure the candidate left out),
@@ -411,9 +453,9 @@ measure that a tool answers on other networks alone (`only_on`); 71 have sources
 each document their answer as their own (`pinned`); 41 have a declared difference that
 nothing tests there (`untested`); 2 have one tool with a value and another that has none
 (`one_sided`); 1 is held to a property alone (`property`). The last line of every
-`verify` run, passed or failed, gives the same two numbers for the run itself: how many
-rows agreed with the established answer, and how many were not judged, with the reasons
-in brackets.
+`verify` run, passed or failed, says the same of the run itself: how many
+of its cells were held to a value and how many were not judged, with the reasons
+in brackets, and then how many rows agreed with the established answer.
 
 Sized tier. A candidate whose `pin.toml` has `[sized.mid]` or `[sized.large]`
 (tag, commit, sha256) is judged in gate mode on that sized asset too
