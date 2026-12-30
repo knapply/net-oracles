@@ -2646,12 +2646,12 @@ runner/readings.py	as_a_tool()	d53a15e05785
 runner/readings.py	choose()	80c12badc673
 runner/readings.py	declarable()	c2320672e9d4
 runner/readings.py	explain()	40e7a66689df
-runner/readings.py	first_line()	734b9fadb805
+runner/readings.py	first_line()	4f775ef1b9a4
 runner/readings.py	fits()	e359dd1dbb12
 runner/readings.py	names_for()	0646357e6251
 runner/readings.py	output()	70941b2f463a
 runner/readings.py	report()	1cb40f0d9534
-runner/readings.py	screen()	3652128f1e99
+runner/readings.py	screen()	ea7d6f8934fb
 runner/readings.py	tool_note()	d72d35960209
 runner/readings.py	why()	b4aac97e733c
 runner/references.py	CONSTANT_LIST	0469df2c23eb
