@@ -1,0 +1,107 @@
+[dm_center]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. On a directed network paths follow the arcs. The eccentricity of a node is the largest of its distances to the other nodes (0 on a network of one node). The answer is the set of all nodes whose eccentricity is the smallest in the network. If some node does not reach some other, along the arcs on a directed network, the set is empty."
+returns = "A list of numbers, the nodes of the set, ascending; an empty list if some node does not reach some other."
+
+[dm_center_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. On a directed network paths follow the arcs. The eccentricity of a node is the largest of its distances to the other nodes (0 on a network of one node). The answer is the set of all nodes whose eccentricity is the smallest in the network, compared exactly, without rounding. If some node does not reach some other, along the arcs on a directed network, the set is empty. Where a cycle has a negative length (a tie of negative weight on an undirected network is one, walked to and fro) there are no shortest paths and no answer."
+returns = "A list of numbers, the nodes of the set, ascending; an empty list if some node does not reach some other."
+
+[dm_center_reachable]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. On a directed network paths follow the arcs. The eccentricity of a node is the largest of its distances to the nodes it reaches, itself included at distance 0; nodes it does not reach are left out. The answer is the set of all nodes whose eccentricity is the smallest in the network. No eccentricity is below 0, so nodes that reach no other have the smallest and are in the set if there are any."
+returns = "A list of numbers, the nodes of the set, ascending."
+
+[dm_center_reachable_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. On a directed network paths follow the arcs. The eccentricity of a node is the largest of its distances to the nodes it reaches, itself included at distance 0; nodes it does not reach are left out. The answer is the set of all nodes whose eccentricity is the smallest in the network, compared exactly, without rounding. No eccentricity is below 0, so nodes that reach no other have the smallest and are in the set if there are any. Where a cycle has a negative length (a tie of negative weight on an undirected network is one, walked to and fro) there are no shortest paths and no answer."
+returns = "A list of numbers, the nodes of the set, ascending."
+
+[dm_periphery]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. On a directed network paths follow the arcs. The eccentricity of a node is the largest of its distances to the other nodes (0 on a network of one node). The answer is the set of all nodes whose eccentricity is the largest in the network. If some node does not reach some other, along the arcs on a directed network, the set is empty."
+returns = "A list of numbers, the nodes of the set, ascending; an empty list if some node does not reach some other."
+
+[dm_periphery_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. On a directed network paths follow the arcs. The eccentricity of a node is the largest of its distances to the other nodes (0 on a network of one node). The answer is the set of all nodes whose eccentricity is the largest in the network, compared exactly, without rounding. If some node does not reach some other, along the arcs on a directed network, the set is empty. Where a cycle has a negative length (a tie of negative weight on an undirected network is one, walked to and fro) there are no shortest paths and no answer."
+returns = "A list of numbers, the nodes of the set, ascending; an empty list if some node does not reach some other."
+
+[dm_periphery_reachable]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. On a directed network paths follow the arcs. The eccentricity of a node is the largest of its distances to the nodes it reaches, itself included at distance 0; nodes it does not reach are left out. The answer is the set of all nodes whose eccentricity is the largest in the network. A network without nodes has no answer."
+returns = "A list of numbers, the nodes of the set, ascending."
+
+[dm_periphery_reachable_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. On a directed network paths follow the arcs. The eccentricity of a node is the largest of its distances to the nodes it reaches, itself included at distance 0; nodes it does not reach are left out. The answer is the set of all nodes whose eccentricity is the largest in the network, compared exactly, without rounding. A network without nodes has no answer. Where a cycle has a negative length (a tie of negative weight on an undirected network is one, walked to and fro) there are no shortest paths and no answer."
+returns = "A list of numbers, the nodes of the set, ascending."
+
+[dm_barycenter]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. On a directed network paths follow the arcs. The answer is the set of all nodes for which the sum of the distances from the node to all others is the smallest in the network. If some node does not reach some other, along the arcs on a directed network, the set is empty."
+returns = "A list of numbers, the nodes of the set, ascending; an empty list if some node does not reach some other."
+
+[dm_barycenter_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. On a directed network paths follow the arcs. The answer is the set of all nodes for which the sum of the distances from the node to all others is the smallest in the network. If some node does not reach some other, along the arcs on a directed network, the set is empty. Sums are compared exactly, without rounding. Where a cycle has a negative length (a tie of negative weight on an undirected network is one, walked to and fro) there are no shortest paths and no answer."
+returns = "A list of numbers, the nodes of the set, ascending; an empty list if some node does not reach some other."
+
+[dm_wiener]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. On a directed network paths follow the arcs. The Wiener index is the sum of the distances of all pairs of different nodes: on an undirected network over the unordered pairs, on a directed one over the ordered pairs (u, v) and (v, u), both. It is 0 on a network of one node."
+returns = "One number; infinity if some node does not reach some other."
+
+[dm_wiener_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. On a directed network paths follow the arcs. The Wiener index is the sum of the distances of all pairs of different nodes: on an undirected network over the unordered pairs, on a directed one over the ordered pairs (u, v) and (v, u), both. It is 0 on a network of one node. On a directed network arcs of negative weight are taken as they are. Where a cycle has a negative length (a tie of negative weight on an undirected network is one, walked to and fro) there are no shortest paths and no answer."
+returns = "One number; infinity if some node does not reach some other."
+
+[dm_wiener_strength]
+computes = "Weights are strengths: the length of a tie is 1 / weight, a tie of weight 0 is on no path, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. On a directed network paths follow the arcs. The Wiener index is the sum of the distances of all pairs of different nodes: on an undirected network over the unordered pairs, on a directed one over the ordered pairs (u, v) and (v, u), both. It is 0 on a network of one node. On a directed network arcs of negative weight are taken as they are. Where a cycle has a negative length (a tie of negative weight on an undirected network is one, walked to and fro) there are no shortest paths and no answer."
+returns = "One number; infinity if some node does not reach some other, along paths that have a length."
+
+[dm_schultz]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. The degree of a node is its number of tie ends: a loop counts twice and every parallel tie counts. The answer is the sum over the unordered pairs {u, v} of different nodes of (deg(u) + deg(v)) d(u, v). It is 0 on a network of one node."
+returns = "One number; infinity if some node does not reach some other."
+
+[dm_schultz_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. The degree of a node is its number of tie ends: a loop counts twice, every parallel tie counts, and weights do not enter the degree. The answer is the sum over the unordered pairs {u, v} of different nodes of (deg(u) + deg(v)) d(u, v). It is 0 on a network of one node. Where a cycle has a negative length (a tie of negative weight on an undirected network is one, walked to and fro) there are no shortest paths and no answer."
+returns = "One number; infinity if some node does not reach some other."
+
+[dm_gutman]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. The degree of a node is its number of tie ends: a loop counts twice and every parallel tie counts. The answer is the sum over the unordered pairs {u, v} of different nodes of deg(u) deg(v) d(u, v). It is 0 on a network of one node."
+returns = "One number; infinity if some node does not reach some other."
+
+[dm_gutman_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. The degree of a node is its number of tie ends: a loop counts twice, every parallel tie counts, and weights do not enter the degree. The answer is the sum over the unordered pairs {u, v} of different nodes of deg(u) deg(v) d(u, v). It is 0 on a network of one node. Where a cycle has a negative length (a tie of negative weight on an undirected network is one, walked to and fro) there are no shortest paths and no answer."
+returns = "One number; infinity if some node does not reach some other."
+
+[dm_hyper_wiener]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. The answer is half the sum over the unordered pairs {u, v} of different nodes of d(u, v) + d(u, v)^2. It is 0 on a network of one node."
+returns = "One number; infinity if some node does not reach some other."
+
+[dm_hyper_wiener_networkx]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. The answer is the sum over the unordered pairs {u, v} of different nodes of d(u, v) + d(u, v)^2, without the factor 1/2 of the published hyper-Wiener index: it is NetworkX's reading and twice that index. It is 0 on a network of one node."
+returns = "One number; infinity if some node does not reach some other."
+
+[dm_harmonic_diameter]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. On a directed network paths follow the arcs. The answer is n (n - 1) divided by the sum over all ordered pairs of different nodes of 1 / d(u, v), the harmonic mean of the distances. A pair without a path from u to v adds 0."
+returns = "One number; infinity if there are two nodes or more and none reaches another, and NaN on a network of one node or none."
+
+[dm_harmonic_diameter_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. On a directed network paths follow the arcs. The answer is n (n - 1) divided by the sum over all ordered pairs of different nodes of 1 / d(u, v), the harmonic mean of the distances. A pair without a path from u to v adds 0. Where two different nodes are at distance 0, through ties of length 0, the sum has no value."
+returns = "One number; infinity if there are two nodes or more and none reaches another, and NaN on a network of one node or none, or where two different nodes are at distance 0 or a cycle has a negative length."
+
+[dm_global_efficiency]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. On a directed network paths follow the arcs. The answer is the mean of 1 / d(u, v) over all n (n - 1) ordered pairs of different nodes. A pair without a path from u to v adds 0."
+returns = "One number; NaN on a network of one node or none, which has no pair."
+
+[dm_global_efficiency_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. On a directed network paths follow the arcs. The answer is the mean of 1 / d(u, v) over all n (n - 1) ordered pairs of different nodes. A pair without a path from u to v adds 0. Where two different nodes are at distance 0, through ties of length 0, the sum has no value."
+returns = "One number; NaN on a network of one node or none, or where two different nodes are at distance 0 or a cycle has a negative length."
+
+[dm_local_efficiency]
+computes = "Weights are not used, and parallel ties count once. The neighbours of a node are the nodes it has a tie to, the node itself among them if it has a loop. Take the network of a node's k neighbours and the ties among them (with the node itself in it only if it has a loop). Its efficiency is the mean of 1 / d(u, v) over the k (k - 1) ordered pairs of different neighbours, with d the distance in steps inside this network and 0 for a pair without a path in it. A node with fewer than 2 neighbours has efficiency 0. The answer is the mean of the efficiencies over all n nodes."
+returns = "One number; NaN on a network without nodes."
+
+[dm_local_efficiency_definition]
+computes = "Weights are not used, and parallel ties count once. The neighbours of a node are the nodes it has a tie to, never the node itself, also with a loop. Take the network of a node's k neighbours and the ties among them, without the node. Its efficiency is the mean of 1 / d(u, v) over the k (k - 1) ordered pairs of different neighbours, with d the distance in steps inside this network and 0 for a pair without a path in it. A node with fewer than 2 neighbours has efficiency 0. The answer is the mean of the efficiencies over all n nodes."
+returns = "One number; NaN on a network without nodes."
+
+[dm_closeness_vitality]
+computes = "Distances are numbers of ties on a shortest path; weights are not used. On a directed network paths follow the arcs. The Wiener index W of a network is the sum of the distances of all pairs of different nodes, over the unordered pairs on an undirected network and over the ordered pairs on a directed one; it is infinite if some node does not reach some other, and 0 for one node. The answer for a node v is W of the network minus W of the network without v and its ties."
+returns = "A list of n numbers, one per node in node order. Infinity where only the first W is infinite, minus infinity where only the second is, and NaN where both are, and on a network of one node."
+
+[dm_closeness_vitality_weighted]
+computes = "The length of a tie is its weight, of parallel ties the shortest counts, and the distance from u to v is the length of a shortest path. On a directed network paths follow the arcs. The Wiener index W of a network is the sum of the distances of all pairs of different nodes, over the unordered pairs on an undirected network and over the ordered pairs on a directed one; it is infinite if some node does not reach some other, and 0 for one node. The answer for a node v is W of the network minus W of the network without v and its ties. On a directed network arcs of negative weight are taken as they are. Where a cycle has a negative length (a tie of negative weight on an undirected network is one, walked to and fro) there are no shortest paths and no answer."
+returns = "A list of n numbers, one per node in node order. Infinity where only the first W is infinite, minus infinity where only the second is, and NaN where both are, and on a network of one node."
