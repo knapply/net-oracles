@@ -288,8 +288,14 @@ def looped() -> frozenset:
     return frozenset(g for g, m in metas.items() if not m["directed"] and "loops" in m.get("tags", []))
 
 
+def with_arcs() -> frozenset:
+    """The directed networks of harness/fixtures that have an arc: the ones an [[arcs_read]] table is about."""
+    metas = {p.parent.name: json.loads(p.read_text()) for p in (HARNESS / "fixtures").glob("*/meta.json")}
+    return frozenset(g for g, m in metas.items() if m["directed"] and "edgeless" not in m.get("tags", []))
+
+
 def load_lineage(path: Path = LINEAGE) -> dict:
-    return {**linmod.load(path), "looped": looped()}
+    return {**linmod.load(path), "looped": looped(), "arcs": with_arcs()}
 
 
 def takes_work(spec: dict, values, markers_only: bool, graph) -> bool:
@@ -600,6 +606,40 @@ def loops_review(lin: dict, manifest: dict, by_tools: dict) -> list[str]:
                 problems.append(f"{where}: {e} does not show it: no two tools give its value on an undirected network with a loop")
     return problems + [f"agreement/lineage.toml: {e} takes an undirected self-loop once and one tool alone confirms it on the "
                        f"networks with one: name it in a [[loops_once]] table" for e in sorted(alone - set(listed))]
+
+
+def arcs_review(lin: dict, manifest: dict, by_tools: dict) -> list[str]:
+    """Problems of the [[arcs_read]] tables, which say whose reading it is of the directions of the arcs where the measure
+    was published for undirected networks. `by_tools` as in loops_review, over the directed networks with an arc. Three forms:
+    `lineage` names the tool whose reading the definition takes there, so that the two are one source on those networks and
+    on no other; `shown_by` names entries where another tool gives the same reading; `given_to` names a tool that is handed the
+    network our script made of the arcs: it confirms the arithmetic and not the reading, which the entry's words state. A
+    table's own claim is held to the values."""
+    problems, listed = [], set()
+    whole = restated_of(lin)
+    on = collections.defaultdict(set)
+    for (e, _g), tools in by_tools.items():
+        on[e] |= tools
+    for i, r in enumerate(lin.get("arcs_read", [])):
+        where = f"agreement/lineage.toml: [[arcs_read]] {i + 1}"
+        if set(r) not in ({"lineage", "entries", "why", "corroborated_by"}, {"shown_by", "entries", "why"}, {"given_to", "entries", "why"}):
+            problems.append(f"{where}: takes entries and why, and lineage and corroborated_by, or shown_by, or given_to")
+            continue
+        problems += [f"{where}: {k} must say it in at least {MIN_RESTATED_WORDS} words" for k in ("why", "corroborated_by")
+                     if k in r and len(r[k].split()) < MIN_RESTATED_WORDS]
+        for e in r["entries"]:
+            if e in listed or e in whole:
+                problems.append(f"{where}: {e} is listed twice, or is [[restated]] on every network")
+            listed.add(e)
+            if e not in manifest or manifest[e].get("applies_to") == "undirected":
+                problems.append(f"{where}: {e} is no entry that is asked on directed networks")
+            elif not on[e]:
+                problems.append(f"{where}: no tool gives the value of {e} on a directed network: there is no reading to name")
+            elif (tool := r.get("lineage", r.get("given_to"))) and on[e] != {tool}:
+                problems.append(f"{where}: {e} is confirmed there by {', '.join(sorted(on[e]))}, not by {tool} alone")
+            elif "shown_by" in r and not set().union(*(on[x] for x in r["shown_by"])) - on[e]:
+                problems.append(f"{where}: {', '.join(r['shown_by'])} shows nothing for {e}: no other tool gives its value on a directed network")
+    return problems
 
 
 # ------------------------------------------------------------------ markers
@@ -996,6 +1036,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
         problems += delivers_review(lin, manifest)
     problems += restated_review(lin, manifest, area, every_area=harness == HARNESS)
     unsettled = {e for r in lin.get("unsettled", []) for e in r["entries"]}
+    one_tools_arcs = {e for r in lin.get("arcs_read", []) if "lineage" in r for e in r["entries"]}
     if harness == HARNESS:
         problems += unsettled_review(lin, manifest, area)
         problems += [f"agreement/lineage.toml: [[same]] names {e}, no entry of the manifest"
@@ -1075,12 +1116,12 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
         # a definition that restates a tool stands for it only on a row where that tool has a value:
         # elsewhere it is our own script alone (the sources of a row are the sides with a value on it)
         given = {s["lin"] for o, s in sides.items() if s["own"]}
-        whose = restated[e]["lineage"] if e in restated else linmod.loop_reading(lin, e, g)
+        whose = restated[e]["lineage"] if e in restated else linmod.reading_there(lin, e, g)
         if whose is not None:
             for s in sides.values():
                 if not s["own"] and s["lin"] == whose and s["lin"] not in given:
                     s["lin"] = DEFINITION
-        if g in lin["looped"] and DEFINITION in sides and harness == HARNESS:
+        if g in lin["looped"] | lin["arcs"] and DEFINITION in sides and harness == HARNESS:
             d = sides[DEFINITION]
             confirmed[e, g] = {s["lin"] for o, s in sides.items() if s["own"] and agr.compare_sides(
                 spec, d["values"], s["values"], d["partial"], s["partial"],
@@ -1124,7 +1165,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                                             "expect": want, "outcome": got, "ok": got == want})
                         planted_areas.add(area[e])
         case_ids = []
-        open_reading = e in unsettled and json.loads((harness / "fixtures" / g / "meta.json").read_text())["directed"]
+        open_reading = e in unsettled and json.loads((harness / "fixtures" / g / "meta.json").read_text())["directed"] or (
+            g in lin["arcs"] and e in one_tools_arcs)        # a case worked out from the one reading says nothing of the reading
         for f, c in cases.get((g, e), []):
             cid = f"answers:{f['id']}"
             hit = None
@@ -1217,7 +1259,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                       "marker": "+".join(sorted(set(found.values()))) if found and all(found.values()) else "-",
                       "work": int(work), "tool_area": int(basis == "definition_tool" and lin["tool_area"].get(area[e]) == outside)})
     if harness == HARNESS and plant is None:
-        problems += loops_review(lin, manifest, confirmed)
+        problems += loops_review(lin, manifest, {(e, g): t for (e, g), t in confirmed.items() if g in lin["looped"]})
+        problems += arcs_review(lin, manifest, {(e, g): t for (e, g), t in confirmed.items() if g in lin["arcs"]})
     for e, gs in sorted(unnamed.items()):
         problems.append(f"{e} writes only -1 on {len(gs)} fixtures ({', '.join(gs[:4])}): say in "
                         f"agreement/no_value.toml whether that is a result or a marker of our scripts")
