@@ -6000,6 +6000,48 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The scripts write new entries and leave the values of the old ones as they were. python-igraph's own generators answer three entries of the implicit graphs; NetworkX answers gb_d_separated_sets and hands over the edges it adds for st_fill_valid, which the runner tests; the definition says why st_fill_valid is [1, 1]."
+items = [
+  "harness/oracles/pyigraph_oracle.py: the file: does 39f3f6965879 -> 09602f2c478f",
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does 6494a553af5f -> c5d07ff0a1a0",
+  "harness/oracles/structure_nx_networkx_oracle.py: the file: does fab9b048a91f -> 970aac660238",
+  "harness/oracles/traversal_b_networkx_oracle.py: the file: does dd9f2f0cb5e4 -> 5d61f7c1b63d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "gb_d_separated is worked out from the moral graph of the ancestors, as gb_d_separated_sets is. Its value is the same on every directed network of the corpus, and the new function is held to every path between the nodes on small and random networks (scripts/tests/test_definition_rules.py, Separation)."
+items = [
+  "harness/oracles/traversal_b_definition_oracle.py: the file: does 4493fb008198 -> 2cdf79e21a4a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A new object check, minimal_fill, has the answers that take no work named: no added pair, and every absent pair. An answer of that kind counts for nothing where it is not the only right one; no other check is touched."
+items = [
+  "runner/lazy.py: answers(): does f0bdec9a406f -> 5b792f25b721",
+]
+
+[[loosened]]
+from = "item"
+why = "A raise that ends with the hosted update. Six new entries have their scripts and no values yet, and three have a second tool, python-igraph, whose values are not made yet; no entry lost a source. The six and the three are named beside the pins."
+items = [
+  "agreement/corroboration_pin.toml: no_reference_entries: 32 -> 38",
+  "agreement/corroboration_pin.toml: unexplained_entries: 0 -> 9",
+]
+
+[[loosened]]
+from = "item"
+why = "The new entry asks the question of gb_d_separated on every network with its edges pointed from the lower to the higher node, so both sides answer the measure gb_d_separated and it gets no measure of its own."
+items = [
+  "agreement/map.toml: [[map]]: + entry=gb_d_separated_sets measure=gb_d_separated tool=networkx",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "fuzz/known/open_pairs.tsv: rows of betweenness_weighted_strength: + betweenness_weighted_strength / networkx / * / untested / 1449",
@@ -6021,6 +6063,7 @@ items = [
   "fuzz/known/stops.tsv: rows of roles_definition_oracle.py: + roles_definition_oracle.py / ^declined: a negative weight: the tie val... (e022f1e50b), roles_definition_oracle.py / ^declined: more than 2000000 pairs of con... (1815d591f2)",
   "fuzz/known/stops.tsv: rows of spatial_definition_oracle.py: + spatial_definition_oracle.py / ^declined: more than 25000 edges$ / / 201, spatial_definition_oracle.py / ^declined: more than 25000 nodes$ / / 25001",
   "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 5000 nodes$ / / 5001",
+  "harness/constant_references.tsv: rows: + st_fill_valid",
   "harness/zero_division.tsv: rows of site: + site / positions.holes / len(row) < n - 1 -> 0",
   "harness/zero_division.tsv: rows of skipped: + skipped / paths.relax / Fraction(x) / scale, skipped / positions.holes / Fraction(sum(shared), total[i] * largest[j])",
   "known key eigenvector_weighted/igraph/O15 (3): + known",
