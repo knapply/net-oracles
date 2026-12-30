@@ -5875,14 +5875,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "The definitions answer beyond 200 nodes wherever their cost lets them, so that tools are held to them where nothing was said before; each other limit is one of the work, told before it begins. Up to 200 nodes every value is as it was: on the 41 fixtures and on random networks with loops, parallel arcs and weights of 0 and below old and new gave the same digits, and the holes, the hierarchy, the clustering, reachability, components and brokerage are held there to their formulas written out. Where a negative weight leaves a share of 0 the holes and the hierarchy are declined with that reason; before, they ended in a division by 0. With such weights a tie of no investment adds its limit, 0, to the hierarchy, where the logarithm of 0 ended the script."
-items = [
-  "harness/oracles/distance_measures_definition_oracle.py: the file: does 50ea48bd95b0 -> fb8872b7adea",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "An infinity equals itself alone. A bound that grows with the values compared is infinite beside one, so |x - y| <= bound let any number pass for an infinity, and an infinity for any number; every such comparison now asks that its bound be finite, or that both values are. No pair that these causes and rules explained on the recorded networks changes. The cause of a node whose weights cancel also holds an infinity to the sign of the sum it is made of. scripts/key_teeth.py plants infinities in every pair that a key explains, and scripts/tests/test_an_infinity_is_itself.py tries every comparison and finds a new one. A sum of weights beyond the range of doubles is no longer an error of Barrat's rules but not decided."
 items = [
   "fuzz/causes.py: _current_of_loops_at(): does 5d24127c8ed7 -> 24321b148258",
@@ -6313,6 +6305,21 @@ lets_pass = "the same"
 why = "Edge betweenness, betweenness over lengths and the bridging coefficient come from modules that work in whole arrays, exactly, so networks have a value that had none; and a hierarchy that divides by 0 says which 0 it is, the tie values or the constraints. No value and no refusal of a network that was answered before changed on the committed networks or on random ones."
 items = [
   "harness/oracles/roles_definition_oracle.py: the file: does 143276579e6b -> 7449f5879f9b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+items = [
+  "fuzz/causes.py: second_order_digits_loops_lost(): does fdf418c87e81 -> 0896962bb1a1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The distances that the script keeps for the next question are found by the number of nodes and the arcs, and no longer by the name of the network, so that two networks of one name could not share them. The committed networks have each a name of their own, so no value moves."
+items = [
+  "harness/oracles/distance_measures_definition_oracle.py: the file: does 50ea48bd95b0 -> 6b62c4be8858",
 ]
 
 [[loosened]]
