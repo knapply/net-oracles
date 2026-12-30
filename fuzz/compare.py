@@ -51,7 +51,7 @@ from pathlib import Path
 
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parents[1]))
-from runner import cells, declared  # noqa: E402
+from runner import cancels, cells, declared  # noqa: E402
 
 BOUNDS = ("ge", "le")
 LAW_ALPHA = 0.001     # every compare: distribution entry's randomized.alpha (harness/randomized.md)
@@ -174,7 +174,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # scale: no digits are left to judge.
 CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "current_flow", "second_order", "kemeny", "eigenvector", "eigenpairs", "pagerank", "hits",
                "group_endpoints", "assortativity", "reciprocal_mean", "nx_power",
-               "path_sums", "modularity_matrix", "classical_scaling", "eigenvector_centralization", "spectrum")
+               "path_sums", "modularity_matrix", "classical_scaling", "eigenvector_centralization", "spectrum", "change_sums", "vitality")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
 # declares `power_step: t` when it falls below t (see _eigen_bound, _hits_bound); every other side
@@ -277,6 +277,8 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _classical_scaling_bound(n, edges, params)
         if kind == PATH_SUMS:
             return _path_sums_bound(n, edges, directed, params, offset)
+        if kind in cancels.KINDS:
+            return cancels.bound(kind, n, edges, directed, params)
         if kind in ("current_flow", "second_order", "kemeny"):
             return _walk_bound(kind, n, edges, directed, params, cap)
         return _laplacian_bound(kind, n, edges, directed, params, cap)

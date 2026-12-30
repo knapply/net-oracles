@@ -165,7 +165,7 @@ from runner import readings as readmod  # noqa: E402
 from runner import renamed  # noqa: E402
 from runner import proven, words  # noqa: E402
 from runner import emit as emitmod  # noqa: E402
-from runner import scaled  # noqa: E402
+from runner import cancels, scaled  # noqa: E402
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -594,6 +594,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 if spec.get("scaled"):
                     whole_raw = raw if raw is None or "lines" not in os_ else refs.lines_of(raw, os_["lines"])
                     abs_ *= scaled.size(spec, whole_raw, functools.partial(weights_of, g["path"]))
+                more = left_by_cancelling(spec, g, len(refs.mode_values(raw, mode))) if raw is not None and decl is None else {}
                 est, room = None, None
                 if key in estimated:
                     n_own, behind = own_draws.get(key, 0), estmod.draws_behind(estimated[key], src, g["n"], g["directed"])
@@ -672,7 +673,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                     "id": rid, "tool": SUBJECT, "graph": gid, "entry": key,
                     "settings": {"call": call, "mode": mode, "fixture": gid, "fixture_meta": g["meta_sha256"]},
                     "lane": "verify", "judge": "verify", "overlay": area == refs.OVERLAY_AREA,
-                    "tol": {"abs": abs_, "rel": rel}, "documented": documented, "undefined": decl == "undefined",
+                    "tol": {"abs": abs_, "rel": rel, **more}, "documented": documented, "undefined": decl == "undefined",
                     "limits": {"wall_s": wall_for("small")}})
                 other = os_.get("other_side", spec.get("other_side")) if special in ("ge", "le") else None
                 b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
@@ -1664,7 +1665,8 @@ def run_fresh(cfg, ex, records, blobs, verdict, b, stage, refs_dir, build_id=Non
         tol = {x: float(side.get(x, 0)) for x in ("abs", "rel")}
         if spec.get("scaled"):
             tol["abs"] *= scaled.size(spec, raw, lambda on=on: [e[2] for e in on.edges])
-        tol = dict(judgemod.DEFAULT_TOL, **tol)
+        more = cancels.room(spec, on.n, lambda on=on: on.edges, on.directed, len(ref))
+        tol = dict(judgemod.DEFAULT_TOL, **tol, **({"more": more} if more else {}))
         rec = answers.get(pid)
         if rec is None or rec["status"] != Status.ok:
             outcome = Outcome.missing if rec is None else schema.blocked(rec["status"])
@@ -2001,6 +2003,18 @@ def exact_side(rec, oracle, os_, g):
 
 # A side's own tolerance above the entry's from which a match says less than the entry asks
 COARSE_FROM = 1e-6
+
+
+def left_by_cancelling(spec, g, count):
+    """{"more": the room beside the tolerance of each number} of an entry that is a difference of two large numbers, else {}."""
+    if spec.get("conditioned") not in cancels.KINDS:
+        return {}
+
+    def edges():
+        with open(g["path"], newline="") as f:
+            return [(int(r["from"]), int(r["to"]), float(r.get("weight") or 1)) for r in csv.DictReader(f)]
+    more = cancels.room(spec, g["n"], edges, bool(g["directed"]), count)
+    return {"more": more} if more else {}
 
 
 def weights_of(path: str) -> list[float]:
@@ -3335,7 +3349,7 @@ def _tol_pick(pid, rows, jmap, records, blobs, b):
             continue
         tol = _tol(j.tol)
         for i, x in enumerate(ref):
-            if not math.isfinite(x) or judgemod.planted(x, tol, 2) is None:
+            if not math.isfinite(x) or judgemod.at(tol, i) is not tol or judgemod.planted(x, tol, 2) is None:
                 continue
             a, rr = tol["abs"], tol["rel"] * abs(x)
             score = rr / (a + rr) if pid.startswith("P1") and not pid.startswith("P1A") else a / (a + rr)
