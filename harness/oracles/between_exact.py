@@ -1,10 +1,10 @@
-"""Betweenness of every node, and of every arc (`along`), in exact numbers, by whole arrays where double precision holds each number exactly.
+"""Betweenness of every node in exact numbers, by whole arrays where double precision holds each number exactly.
 
 For every ordered pair (s, t) the share of its shortest paths that go through each other node is added up. Lengths are whole numbers
 above 0 (of one unit, exact_lengths), parallel arcs are paths of their own. Exact, because no step rounds:
 
 * a distance is a sum of at most n - 1 lengths, below 2^53 where (n - 1) times the largest length is, and doubles add and compare whole
-  numbers below 2^53 exactly: SciPy's search of Dijkstra's kind then gives the distances themselves, and the tests
+  numbers below 2^53 exactly: SciPy's search of Dijkstra's kind then gives the distances themselves, which `proved` checks without it, and the tests
   d(s, u) + l(u, v) = d(s, v) and d(s, v) + d(v, t) = d(s, t) are those of the whole numbers;
 * the numbers of paths are counted in Python's whole numbers along the arcs that pass the first test, in the order of the distance;
 * a node v between s and t holds p = sigma(s, v) sigma(v, t) of the sigma(s, t) paths, so p is no more than sigma(s, t), and
@@ -14,7 +14,6 @@ above 0 (of one unit, exact_lengths), parallel arcs are paths of their own. Exac
 Where a length or a number of paths is too large for this, `through` says so by None, and the caller goes the long way."""
 from __future__ import annotations
 
-import math
 from fractions import Fraction
 
 import numpy as np
@@ -22,7 +21,6 @@ import numpy as np
 import unit
 
 MOST_BETWEEN = 25_000_000       # (pair, node between them on a shortest path): 10 s, and four bytes for each until they are added up
-MOST_ALONG = 25_000_000         # (pair, arc on a shortest path of it): 2 to 12 s, and 700 MB at most on networks of up to 1,000 nodes
 KEPT = 3                        # results kept: the measure and its normalized form, or its centralization, ask for the same sums
 _kept: list = []                # newest first: [(function, number of nodes, `least`, sums)]
 
@@ -38,7 +36,26 @@ def distances(n: int, arcs: dict):
     if not arcs:
         return np.where(np.eye(n, dtype=bool), 0.0, np.inf)
     a, b = np.array(list(arcs)).T
-    return dijkstra(csr_matrix((np.array(lengths, dtype=float), (a, b)), shape=(n, n)))
+    d = dijkstra(csr_matrix((np.array(lengths, dtype=float), (a, b)), shape=(n, n)))
+    if not proved(d, a, b, np.array(lengths, dtype=float)):
+        raise ArithmeticError("the distances that the search gave are not the distances")
+    return d
+
+
+def proved(d, a, b, length) -> bool:
+    """Whether d is the matrix of distances over the arcs a -> b, whoever made it. From s: 0 to itself; no arc leads to a node by less than its
+    d, so no path is shorter; and into every other node with a finite d comes an arc that gives it exactly. Lengths are above 0, so
+    going back along such arcs d falls until it is 0, which only s has: a path of that length."""
+    n = len(d)
+    for s in range(n):
+        by = d[s][a] + length
+        attained = np.zeros(n, dtype=bool)
+        attained[b[by == d[s][b]]] = True
+        attained[s] = True
+        others = np.arange(n) != s
+        if d[s][s] != 0 or not (d[s][others] > 0).all() or (by < d[s][b]).any() or not attained[np.isfinite(d[s])].all():
+            return False
+    return True
 
 
 def least(arcs) -> dict:
@@ -137,68 +154,3 @@ def _sums(n: int, arcs: dict):
             here, count = sums[k // len(known)], int(known[k % len(known)])
             here[count] = here.get(count, 0) + x
     return [sum((Fraction(x, count) for count, x in here.items()), Fraction(0)) for here in sums]
-
-
-def along(n: int, arcs):
-    """{(a, b): the sum over the ordered pairs (s, t) of the share of their shortest paths that take one arc a -> b of the least length},
-    a Fraction, for arcs (a, b, whole length); None where the numbers are too large (module docstring), of which the same holds here:
-    sigma(s, a) sigma(b, t) paths of the sigma(s, t) take the arc. Declines beyond MOST_ALONG, before a path is counted. The sums for
-    each sigma(s, t) are brought to the least common multiple of all of these, in Python's whole numbers."""
-    sums = kept(_along, n, least(arcs))
-    return None if sums is None else dict(sums)
-
-
-def _along(n: int, arcs: dict):
-    d = distances(n, arcs)
-    if d is None:
-        return None
-    if not arcs:
-        return {}
-    a, b, length = ends(arcs)
-    past, last, seen = [], [], 0            # by source s: v n + t for each node t and v on the way to it, t itself too; the arcs into each v
-    for s in range(n):
-        with np.errstate(invalid="ignore"):
-            on = d[s][:, None] + d == d[s]
-        on &= np.isfinite(d[s])
-        on[s] = False
-        past.append(np.flatnonzero(on).astype(np.int32))
-        into = tight(d, s, a, b, length)
-        last.append(into[np.argsort(b[into], kind="stable")].astype(np.int32))
-        seen += int(on.sum(axis=1) @ np.bincount(b[into], minlength=n))
-        if n > 200:
-            unit.within(seen, MOST_ALONG, "arcs on the shortest paths of the pairs")
-    paths = numbers_of_paths(n, arcs, d)
-    if paths is None:
-        return None
-    known = np.unique(paths)
-    known = known[known > 0]
-    keys, sums, waiting = [np.zeros(0, dtype=np.int64)], [np.zeros(0, dtype=np.int64)], 0
-
-    def added():
-        key, x = np.concatenate(keys), np.concatenate(sums)
-        order = np.argsort(key, kind="stable")
-        key = key[order]
-        first = np.flatnonzero(np.r_[len(key) > 0, key[1:] != key[:-1]])
-        return [key[first]], [np.add.reduceat(x[order], first) if len(first) else x]
-
-    for s in range(n):
-        v, t = np.divmod(past[s], n)
-        into = last[s]
-        many = np.bincount(b[into], minlength=n)            # the arcs into v, in one run from start[v] of `into`
-        start = np.cumsum(many) - many
-        times = many[v]
-        row = np.repeat(np.arange(len(v)), times)
-        arc = into[start[v[row]] + np.arange(len(row)) - np.repeat(np.cumsum(times) - times, times)].astype(np.int64)
-        keys.append(arc * len(known) + np.searchsorted(known, paths[s][t])[row])
-        sums.append(paths[s][a[arc]] * paths[v, t][row])
-        waiting += len(row)
-        if waiting > 4_000_000:
-            keys, sums = added()
-            waiting = 0
-    (key,), (x,) = added()
-    whole = math.lcm(*known.tolist())
-    parts = [whole // k for k in known.tolist()]
-    out = [0] * len(arcs)
-    for i, k, y in zip((key // len(known)).tolist(), (key % len(known)).tolist(), x.tolist()):
-        out[i] += y * parts[k]
-    return {pair: Fraction(y, whole) for pair, y in zip(arcs, out)}

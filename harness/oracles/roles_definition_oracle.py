@@ -55,7 +55,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from common import DEFINITION_VERSION  # noqa: E402
-import between_exact  # noqa: E402
+import along_exact  # noqa: E402
 import exact_lengths  # noqa: E402
 import laplacian  # noqa: E402
 import unit  # noqa: E402
@@ -68,7 +68,7 @@ MAX_NODES = 200         # every entry that no line below names: distances over a
 ONE_PASS = {"bridging_coefficient", "edge_lengths", "group_geometry"}   # over the edges, or over the nodes of a group: no limit
 MAX_PAIRS_OF_CONTACTS = 2_000_000       # hierarchy beyond that many nodes: two contacts of one node, whole numbers, 2 s
 MAX_NODES_ORBITS = 8     # automorphic equivalence: every permutation is tried
-MAX_NODES_EDGE_BETWEENNESS = 1000       # n matrices of n x n are compared; and by the work, between_exact.py; MAX_NODES the long way
+MAX_NODES_EDGE_BETWEENNESS = 1000       # n matrices of n x n are compared; and by the work, along_exact.py; MAX_NODES the long way
 MAX_NODES_INFORMATION = 600     # information centrality alone (exact_inverse_diagonal), seconds at this size
 ENUM_MAX_STEPS = 2_000_000  # path steps listed_edge_betweenness takes before giving up
 EARTH_RADIUS_M = 6371008.7714
@@ -254,9 +254,9 @@ def edge_betweenness(fx, weighted, strength, normalized):
     if not loops and all(length > 0 for _, _, _, length in al):         # no cycle of length 0 or below
         unit_length = exact_lengths.scale_of(length for _, _, _, length in al)
         whole = [(u, v, e, exact_lengths.whole(length, unit_length)) for u, v, e, length in al]
-        shares = between_exact.along(n, [(u, v, length) for u, v, _, length in whole])
+        shares = along_exact.along(n, [(u, v, length) for u, v, _, length in whole])
         if shares is not None:
-            shortest, eb = between_exact.least([(u, v, length) for u, v, _, length in whole]), [Fraction(0)] * m
+            shortest, eb = along_exact.least([(u, v, length) for u, v, _, length in whole]), [Fraction(0)] * m
             for u, v, e, length in whole:
                 if length == shortest[u, v][0]:
                     eb[e] += shares[u, v]

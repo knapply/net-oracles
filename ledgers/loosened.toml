@@ -6081,12 +6081,13 @@ why = "Betweenness of nodes and of edges and the triad census are worked out in 
 items = [
   "harness/oracles/core_definition_oracle.py: the file: does 7334e0f3b174 -> b662d123bc5e",
   "harness/oracles/readings_definition_oracle.py: the file: does c9af2fe85b50 -> fe6938971f13",
-  "harness/oracles/roles_definition_oracle.py: the file: does 143276579e6b -> ce758f8d8ecd",
+  "harness/oracles/roles_definition_oracle.py: the file: does 143276579e6b -> 6252c1b73431",
 ]
 
 [[loosened]]
 from = "beside"
 items = [
+  "agreement/lineage.toml: [[reviewed]]: + area=core imports=[\"scipy\", \"scipy.sparse.csgraph.dijkstra\", \"scipy.sparse.csr_matrix\"], area=rem imports=[\"numpy.linalg.inv\", \"numpy.linalg.solve\", \"scipy\", \"... (15813aeeec), area=roles imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh\", \"num... (73f5da8ba7), area=topography imports=[\"numpy.linalg.eig\", \"numpy.linalg.eigh\", \"num... (34a501d136)",
   "fuzz/known/open_pairs.tsv: rows of betweenness: + betweenness / bct / * / untested / 370",
   "fuzz/known/open_pairs.tsv: rows of betweenness_normalized: + betweenness_normalized / networkx / * / untested / 370",
   "fuzz/known/open_pairs.tsv: rows of betweenness_weighted: + betweenness_weighted / bct / * / untested / 201, betweenness_weighted / bctpy / * / untested / 201",
@@ -6109,8 +6110,10 @@ items = [
   "fuzz/known/stops.tsv: rows of roles_definition_oracle.py: + roles_definition_oracle.py / ^declined: a negative weight: the tie val... (e022f1e50b), roles_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, roles_definition_oracle.py / ^declined: more than 2000000 pairs of con... (1815d591f2), roles_definition_oracle.py / ^declined: more than 25000000 arcs on the... (3386a51281)",
   "fuzz/known/stops.tsv: rows of spatial_definition_oracle.py: + spatial_definition_oracle.py / ^declined: more than 25000 edges$ / / 201, spatial_definition_oracle.py / ^declined: more than 25000 nodes$ / / 25001",
   "fuzz/known/stops.tsv: rows of topography_definition_oracle.py: + topography_definition_oracle.py / ^declined: more than 1000 nodes$ / / 1001, topography_definition_oracle.py / ^declined: more than 25000000 nodes ... (d37572ba53), topography_definition_oracle.py / ^declined: more than 5000 nodes$ / / 5001",
+  "harness/tool_arithmetic.tsv: rows of communities_pyigraph_oracle.py: + communities_pyigraph_oracle.py / asked.append(before + (d - before) / 2) / input / -",
+  "harness/tool_arithmetic.tsv: rows of nauty_reduce.py: + nauty_reduce.py / join(v, len(near) - 1) / input / -, nauty_reduce.py / order *= len(moved) / formula / -, nauty_reduce.py / order *= more / formula / -, nauty_reduce.py / order *= size ** len(copies) * math.factorial(len(copies)) / formula / -",
   "harness/zero_division.tsv: rows of site: + site / positions.holes / len(row) < n - 1 -> 0",
-  "harness/zero_division.tsv: rows of skipped: + skipped / between_exact._along / Fraction(y, whole), skipped / centrality_extra.load / flow[w] / len(preds[w]), skipped / partitions_exact.voronoi / Fraction(universe[limit]) / one, skipped / paths.relax / Fraction(x) / scale, skipped / positions.holes / Fraction(sum(shared), total[i] * largest[j])",
+  "harness/zero_division.tsv: rows of skipped: + skipped / along_exact._along / Fraction(y, whole), skipped / centrality_extra.load / flow[w] / len(preds[w]), skipped / partitions_exact.voronoi / Fraction(universe[limit]) / one, skipped / paths.relax / Fraction(x) / scale, skipped / positions.holes / Fraction(sum(shared), total[i] * largest[j])",
   "known key eigenvector_weighted/igraph/O15 (3): + known",
   "known key rem_shared_in_binary_decay/remstats/O68: + known",
 ]

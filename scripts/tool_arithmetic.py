@@ -58,8 +58,8 @@ HEAD = "file\tline\tkind\tentries\twords\tstep\ttool_returns"
 # Modules whose calls are not a tool's answer: the standard library, NumPy and the harness's own.
 OWN = set(sys.stdlib_module_names) | {
     "numpy", "unit", "common", "tool_common", "runner", "derived", "cpu_limit", "cell_limit",
-    "nauty_limit", "nauty_reduce", "system_run", "aut_reduce", "partitions_exact", "map_equation", "codelength_exact", "steiner_exact"}
-SHARED = {"partitions_exact.py", "map_equation.py", "codelength_exact.py", "steiner_exact.py"}       # definitions other scripts share; no tool
+    "nauty_limit", "nauty_reduce", "system_run", "aut_reduce", "along_exact", "between_exact", "partitions_exact", "map_equation", "codelength_exact", "steiner_exact"}
+SHARED = {"along_exact.py", "between_exact.py", "partitions_exact.py", "map_equation.py", "codelength_exact.py", "steiner_exact.py"}       # definitions other scripts share; no tool
 # A call that asks whether an answer is a number, or puts another value in its place.
 ASKS = {"isfinite", "isinf", "isnan", "isposinf", "isneginf"}
 REWRITES = {"nan_to_num", "abs", "fabs", "absolute", "clip", "maximum", "minimum", "fmax", "fmin", "round", "around",

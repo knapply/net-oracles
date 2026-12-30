@@ -1036,6 +1036,7 @@ harness/exact_lengths.py	the file	dcde4784083a
 harness/forced.py	the file	97e361cc3ea1
 harness/laplacian.py	the file	e9944061895d
 harness/listed_paths.py	the file	26636289e9e4
+harness/oracles/along_exact.py	the file	9a9590fe26b4
 harness/oracles/approx_centrality_definition_oracle.py	the file	2c4031a91676
 harness/oracles/approx_centrality_networkx_oracle.py	the file	4ee576f8d88f
 harness/oracles/approximation_definition_oracle.py	the file	006062a21856
@@ -1049,7 +1050,7 @@ harness/oracles/automorphisms_networkx_oracle.py	the file	0a04a9974068
 harness/oracles/backbone_definition_oracle.py	the file	86a97e23cbee
 harness/oracles/bct_oracle.py	the file	137568ddbacc
 harness/oracles/bctpy_oracle.py	the file	7a3695f56874
-harness/oracles/between_exact.py	the file	b9a2c29f547d
+harness/oracles/between_exact.py	the file	3e92e21e53ce
 harness/oracles/bipartite_nx_definition_oracle.py	the file	c18a3bb62e2a
 harness/oracles/bipartite_nx_networkx_oracle.py	the file	8e87ff41ecda
 harness/oracles/blockmodels_definition_oracle.py	the file	e70e3882fa86
@@ -1224,7 +1225,7 @@ harness/oracles/resilience_definition_oracle.py	the file	73ef09b70234
 harness/oracles/resilience_networkx_oracle.py	the file	1d649100e2b6
 harness/oracles/rewiring_definition_oracle.py	the file	897281a99719
 harness/oracles/rewiring_networkx_oracle.py	the file	6463e717d192
-harness/oracles/roles_definition_oracle.py	the file	ce758f8d8ecd
+harness/oracles/roles_definition_oracle.py	the file	6252c1b73431
 harness/oracles/roles_networkx_oracle.py	the file	37aaa9920ad8
 harness/oracles/rustworkx_oracle.py	the file	d8fd09435bef
 harness/oracles/sbm_definition_oracle.py	the file	b8d8bff5228d

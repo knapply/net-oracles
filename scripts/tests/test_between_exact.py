@@ -10,6 +10,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+import along_exact  # noqa: E402
 import between_exact  # noqa: E402
 import common  # noqa: E402
 import core_definition_oracle as core  # noqa: E402
@@ -79,11 +80,27 @@ class Between(unittest.TestCase):
         for _ in range(250):
             n = rng.randint(1, 7)
             arcs = [(rng.randrange(n), rng.randrange(n), rng.choice((1, 1, 2, 3, 2 ** 40 + 1))) for _ in range(rng.randint(0, 3 * n))]
-            got = {k: {x} for k, x in between_exact.along(n, arcs).items() if x}
+            got = {k: {x} for k, x in along_exact.along(n, arcs).items() if x}
             self.assertEqual(got, one_by_one_along(n, arcs), (n, arcs))
-        self.assertEqual(between_exact.along(*ladder(40)), {(i, i + 1): Fraction((i + 1) * (40 - i), 2) for i in range(40)})
-        self.assertIsNone(between_exact.along(*ladder(60)))
-        self.assertIsNone(between_exact.along(3, [(0, 1, 0), (1, 2, 1)]))
+        self.assertEqual(along_exact.along(*ladder(40)), {(i, i + 1): Fraction((i + 1) * (40 - i), 2) for i in range(40)})
+        self.assertIsNone(along_exact.along(*ladder(60)))
+        self.assertIsNone(along_exact.along(3, [(0, 1, 0), (1, 2, 1)]))
+
+    def test_distances_are_proved_and_not_believed(self):
+        """Every entry of a right table moved by one, up or down, to infinity or from it: refused."""
+        rng = random.Random(11)
+        for _ in range(40):
+            n = rng.randint(2, 6)
+            arcs = between_exact.least([(rng.randrange(n), rng.randrange(n), rng.randint(1, 4)) for _ in range(2 * n)])
+            if not arcs:
+                continue
+            d, (a, b, length) = between_exact.distances(n, arcs), between_exact.ends(arcs)
+            self.assertTrue(between_exact.proved(d, a, b, length))
+            for s, t in itertools.product(range(n), repeat=2):
+                for x in {d[s, t] + 1, d[s, t] - 1, float("inf"), 3.0} - {d[s, t]}:
+                    wrong = d.copy()
+                    wrong[s, t] = x
+                    self.assertFalse(between_exact.proved(wrong, a, b, length), (n, arcs, s, t, x))
 
     def test_the_triad_census_beside_every_triple(self):
         rng = random.Random(10)

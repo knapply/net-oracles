@@ -19,6 +19,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+import along_exact  # noqa: E402
 import between_exact  # noqa: E402
 import common  # noqa: E402
 import contacts  # noqa: E402
@@ -444,7 +445,7 @@ class Large(unittest.TestCase):
                 (core, "MAX_SEARCHED", "betweenness_weighted", wide, n * (n - 1), "steps along an arc from the nodes"),
                 (core, "MAX_BETWEEN", "betweenness_weighted", wide, math.comb(n + 2, 3), "nodes on the shortest paths of the pairs"),
                 (core, "MAX_TIES_AT_ENDS", "triad_census", both, 66 * 11, "ties at the ends of the tied pairs"),
-                (between_exact, "MOST_ALONG", "edge_betweenness", path, math.comb(n + 1, 3), "arcs on the shortest paths of the pairs"),
+                (along_exact, "MOST_ALONG", "edge_betweenness", path, math.comb(n + 1, 3), "arcs on the shortest paths of the pairs"),
                 (desc, "MAX_PAIRS_OF_TIES", "clustering", knot, pairs, "pairs of ties at one node"),
                 (desc, "MAX_PAIRS_OF_TIES", "transitivity", knot, pairs, "pairs of ties at one node"),
                 (desc, "MAX_WEIGHTED_TRIANGLES", "clustering_barrat", knot, 12 * 11 * 10, "pairs of ties whose ends are joined"),
@@ -461,7 +462,7 @@ class Large(unittest.TestCase):
                 (spatial, "MAX_EDGES", "spatial_edge_lengths_pl3", path, n - 1, "edges"),
                 (spatial, "MAX_NODES_PLACED", "spatial_group_geometry_pl3", path, n, "nodes")):
             with self.subTest(module=module.__name__, limit=limit, entry=entry):
-                script = {"betweenness": core, "edge_betweenness": roles}[entry] if module is between_exact else module
+                script = {"betweenness": core, "edge_betweenness": roles}[entry] if module in (between_exact, along_exact) else module
                 with mock.patch.object(module, limit, work):
                     self.assertTrue(ask(script, entry, fx))
                 between_exact._kept.clear()         # else the sums just made are given again

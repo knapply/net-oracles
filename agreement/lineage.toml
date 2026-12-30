@@ -143,6 +143,11 @@ entries = ["cx_cfb_approx"]
 why = "the sampled pairs of the approximate current-flow betweenness come from networkx.utils.reverse_cuthill_mckee_ordering and NetworkX's draw; the other entries of the script do not call NetworkX"
 
 [[reviewed]]
+area = "core"
+imports = ["scipy", "scipy.sparse.csgraph.dijkstra", "scipy.sparse.csr_matrix"]
+why = "between_exact.py takes the distances from SciPy's search and proves them without it: no arc shortens one and an arc attains each (proved), so the answer rests on whole-number comparisons and not on the routine; NetworkX, igraph, graph-tool and the other tools search with code of their own"
+
+[[reviewed]]
 area = "bipartite_nx"
 imports = ["numpy.linalg.eigh", "scipy.optimize.milp"]
 why = "milp (HiGHS) solves the covers and the maximum matching of an integer program, whose optimum NetworkX finds with its own combinatorial search; eigh gives the spectrum of the spectral bipartivity, which NetworkX takes from scipy.linalg.expm, another routine; min_weight_full_matching, where NetworkX solves with SciPy too, calls neither: its script finds the cheapest alternating paths in whole numbers"
@@ -214,13 +219,13 @@ why = "the readings of single tools, each counted as that tool's lineage and nev
 
 [[reviewed]]
 area = "rem"
-imports = ["numpy.linalg.inv", "numpy.linalg.solve"]
-why = "the Newton steps and the standard errors of the relational event model; remstimate and survival are R packages that maximize the likelihood in their own compiled code"
+imports = ["numpy.linalg.inv", "numpy.linalg.solve", "scipy", "scipy.sparse.csr_array"]
+why = "the Newton steps and the standard errors of the relational event model; remstimate and survival are R packages that maximize the likelihood in their own compiled code; csr_array holds the counts of events and multiplies them as whole numbers in double precision: a store of the ties there are and no method of network analysis"
 
 [[reviewed]]
 area = "roles"
-imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy", "scipy.linalg.ldl"]
-why = "inv starts an inverse that is corrected in exact integers until its residual is below 2^-100 (exact_inverse_diagonal); eigh gives the eigenvector of the centralization, corrected in whole numbers and proved by its residual (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here), which igraph finds with ARPACK, graph-tool by power iteration and sna with R's eigen, another LAPACK driver, so that three separate routines meet"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy", "scipy.linalg.ldl", "scipy.sparse.csgraph.dijkstra", "scipy.sparse.csr_matrix"]
+why = "inv starts an inverse that is corrected in exact integers until its residual is below 2^-100 (exact_inverse_diagonal); eigh gives the eigenvector of the centralization, corrected in whole numbers and proved by its residual (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here), which igraph finds with ARPACK, graph-tool by power iteration and sna with R's eigen, another LAPACK driver, so that three separate routines meet; along_exact.py takes, through between_exact.py, the distances from SciPy's search and proves them without it: no arc shortens one and an arc attains each (proved), so the answer rests on whole-number comparisons and not on the routine; NetworkX, igraph, graph-tool and the other tools search with code of their own"
 
 [[reviewed]]
 area = "spectral"
@@ -244,8 +249,8 @@ why = "the best matchings, covers and factors as integer programs (HiGHS), round
 
 [[reviewed]]
 area = "topography"
-imports = ["numpy.linalg.eig", "numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy.linalg.ldl"]
-why = "the leading eigenvector by a full decomposition, written only where double precision determines it (determined, with inv for the bound); the tools of the area find it with ARPACK or by power iteration, none with these routines; the vector is worked out from the exact matrix by Newton's method, for which inv gives the step alone, and proved to 1e-18 by its residual (harness/eigen_check.py, whose eigvalsh and ldl are not used here)"
+imports = ["numpy.linalg.eig", "numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy.linalg.ldl", "scipy.sparse.csgraph.dijkstra", "scipy.sparse.csr_matrix"]
+why = "the leading eigenvector by a full decomposition, written only where double precision determines it (determined, with inv for the bound); the tools of the area find it with ARPACK or by power iteration, none with these routines; the vector is worked out from the exact matrix by Newton's method, for which inv gives the step alone, and proved to 1e-18 by its residual (harness/eigen_check.py, whose eigvalsh and ldl are not used here); between_exact.py takes the distances from SciPy's search and proves them without it: no arc shortens one and an arc attains each (proved), so the answer rests on whole-number comparisons and not on the routine; NetworkX, igraph, graph-tool and the other tools search with code of their own"
 
 [[reviewed]]
 area = "twomode"
