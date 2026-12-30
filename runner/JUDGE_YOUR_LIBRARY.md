@@ -244,7 +244,7 @@ python3 -m runner verify --candidate mylib --out mylib-out --pin
 python3 -m runner verify --candidate mylib --out mylib-out
 ```
 
-For the library above the declared run ends with "verify does not pass: no row failed, and ..." and exit code 0. Its rows
+For the library above the declared run ends with "verify does not pass: no row failed, and ..." and exit code 3. Its rows
 that equal `bct` are `own_tested`, and they are more than the tenth of the rows held to a value that a pass allows; the others, on graphs with
 loops or parallel edges, are `own_unlisted` ("2 times gephi" is a fit, and no tool's documented convention), and no run with such a row passes.
 So the way to a pass here is the change: with `return total if g["directed"] else [x / 2 for x in total]` the last line is "verify passes with ...".
@@ -277,11 +277,11 @@ The exit code says the same to a script:
 |---|---|
 | 0 | the run passes |
 | 1 | a row or a check failed |
-| 2 | the run could not be made (usage, references, your files), or the runner's own check broke on an answer |
-| 3 | with `--gate` only: no row failed, but rows rest on their author's word alone, or your own declarations or refusals carry too much of the run |
+| 2 | the run could not be made: usage, references, or your files (one that cannot be read, an adapter that does not start; the last line names it), or the runner's own check broke on an answer (`CHECK FAILED`) |
+| 3 | no row failed, but rows rest on their author's word alone, or your own declarations or refusals carry too much of the run |
 
-Nothing but 0 is a pass. Without `--gate` the code stays 0 in the last case, and for rows not judged; only the printed
-lines say it. `--gate` is the strict run: a row that is not judged for want of a pin fails there, and a declaration
+Nothing but 0 is a pass, and the code, the last line and `summary.json` never differ. Rows that are not judged leave the code at 0; the last line
+counts them. `--gate` is the strict run: a row that is not judged for want of a pin fails there, and a declaration
 that gives no reading rests on your word. So does a reading that the manifest does not know for the measure: it must be
 a form that one of the measure's sources documents, or the output of one of them. Even readings that hold
 may explain at most a tenth of the rows held to a value, at least one row must agree with an established answer, and at

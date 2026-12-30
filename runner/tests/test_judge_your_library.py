@@ -71,7 +71,7 @@ class Page(unittest.TestCase):
         rc, text = self.run_verify()
         self.assertNotIn("WRONG", text)
         self.assertNotIn("FAIL", text)
-        self.assertEqual(rc, 0, text)
+        self.assertEqual(rc, 3, text)
         # what the page says of it: no pass, some rows as a tool here documents, the others on the author's word
         self.assertIn('"verify does not pass: no row failed, and ..."', self.page())
         self.assertEqual(self.verdict(text), "does not pass")

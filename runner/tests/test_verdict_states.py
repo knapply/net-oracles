@@ -538,9 +538,9 @@ class ExitCode(unittest.TestCase):
         self.assertEqual(rc, 1, text)
         self.assertIn("gate fails", text)
 
-    def test_outside_the_gate_the_line_says_it_and_the_code_is_0(self):
+    def test_outside_the_gate_the_code_says_what_the_line_says(self):
         rc, text, _ = self.run_gate([self.AGREE, self.WORD], gate=False)
-        self.assertEqual(rc, 0, text)
+        self.assertEqual(rc, 3, text)
         self.assertIn("verify does not pass", text)
 
     def test_the_codes_are_distinct(self):

@@ -83,7 +83,7 @@ def _documented(cand=None):
     with open(os.path.join(CAT, "documented.toml"), "rb") as f:
         rows = [(r["tool"], r) for r in tomllib.load(f).get("documented", [])]
     if cand is not None and os.path.exists(cand.expect_path("known.toml")):
-        with open(cand.expect_path("known.toml"), "rb") as f:
+        with candmod.reading(cand.expect_path("known.toml")), open(cand.expect_path("known.toml"), "rb") as f:
             rows += [(SUBJECT, r) for r in tomllib.load(f).get("documented", [])]
     out = {}
     for tool, r in rows:
@@ -123,7 +123,7 @@ def shape_problems(cand, spec):
     if not os.path.exists(path):
         return [f"plan: the candidate has no expect/known_rows.toml (python3 -m runner known --candidate DIR "
                 "--write-expect)"]
-    with open(path, "rb") as f:
+    with candmod.reading(path), open(path, "rb") as f:
         want = tomllib.load(f)
     have = plan_shape(spec["rows"])
     if (want.get("rows"), want.get("ids")) != (have["rows"], have["ids"]):
@@ -403,11 +403,16 @@ def main(argv=None, out=None):
         elif why.get("unexplained"):
             print(f"mutation run fails: {why['unexplained']} changed answers still pass, unexplained")
         return 1 if why.get("unexplained") or n == 0 or blocked else 0
-    problems = shape_problems(cand, build_spec(tools=(), cand=cand)) if cand is not None else []
+    try:
+        problems = shape_problems(cand, build_spec(tools=(), cand=cand)) if cand is not None else []
+        budget = candmod.load_budget(cand) if cand is not None else None
+    except candmod.CandidateError as e:
+        print(f"INFRA known: {e}")
+        return 2
     verdict, recs, counts, out_dir = run_known(out_dir=args.out, tools=[t for t in args.tools.split(",") if t],
                                                cache=not args.no_cache, cand=cand, build=args.build)
     if cand is not None:
-        problems += candmod.budget_problems(candmod.load_budget(cand), "known", budget_counts(verdict))
+        problems += candmod.budget_problems(budget, "known", budget_counts(verdict))
         problems += not_a_pass(verdict)
     for tool, c in sorted(counts.items()):
         print(f"{tool}: " + ", ".join(f"{n} {o}" for o, n in sorted(c.items(), key=lambda x: -x[1])))
@@ -426,4 +431,8 @@ def main(argv=None, out=None):
     print(f"records: {os.path.join(out_dir, 'records.jsonl')}")
     for line in lines:
         print(line)
+    never = candmod.not_started(r for r in verdict.rows if not r.canary and r.id.startswith(SUBJECT + "/")) if cand is not None else None
+    if never:
+        print("gate fails: " + candmod.NOT_STARTED + never)
+        return 2
     return 0 if verdict.passed and not problems else 1

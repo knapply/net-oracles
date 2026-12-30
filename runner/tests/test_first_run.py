@@ -1,12 +1,13 @@
 """What an author sees who follows runner/JUDGE_YOUR_LIBRARY.md for the first time (runner/tests/first_run_world.py): each
 test is a run of a small candidate, right or with one slip, and what the run says of it."""
+import os
 import unittest
 from unittest import mock
 
-from runner import randomized, verify
+from runner import randomized, references as refs, verify
 from runner.judge import Row
 from runner.schema import Outcome
-from runner.tests.first_run_world import run, write
+from runner.tests.first_run_world import ADAPTER, REFS, run, write
 
 
 class Plants(unittest.TestCase):
@@ -36,6 +37,61 @@ class Plants(unittest.TestCase):
         self.assertEqual((code, s["exit"], s["passed"], s["says"]), (1, 1, False, "fails"))
         self.assertRegex(lines[-1], r"^verify fails: \d+ rows failed")
         self.assertRegex(s["why"][0], r"^\d+ rows failed$")
+
+
+class ExitCodes(unittest.TestCase):
+    """0 is a pass and nothing else is; what is wrong with the candidate's own files is exit 2 with the name of the file."""
+    DEGREE = '[verify]\ndegree_all = {fn = "degree"}\n'
+
+    def test_a_run_that_does_not_pass_is_not_0(self):
+        d = write('[verify]\npagerank = {fn = "pagerank", times = "n"}\n',
+                  '[[documented]]\nfixture = "karate"\nmeasure = "pagerank"\noracle = "definition"\nreason = "x"\n')
+        with open(d + "/expect/documented.toml") as f:
+            one = f.read()
+        oracles = refs.load_manifest(REFS, {"pagerank"})[0][2]["oracles"]
+        with open(d + "/expect/documented.toml", "w") as f:
+            f.write("".join(one.replace('"definition"', f'"{o}"') for o in oracles))
+        code, lines, s, _o = run(d, "--fixtures", "karate")
+        self.assertEqual((code, s["exit"], s["passed"], s["says"]), (3, 3, False, "does not pass"), lines[-3:])
+        self.assertTrue(any(x.startswith("verify does not pass: no row failed, and ") for x in lines), lines[-3:])
+
+    def test_an_adapter_that_does_not_start_is_exit_2(self):
+        for adapter in ("import a_module_that_is_not_there\n", "def (\n", None):
+            code, lines, s, _o = run(write(self.DEGREE, adapter=adapter), "--fixtures", "karate")
+            self.assertEqual((code, s["exit"], s["passed"]), (2, 2, False), lines[-1])
+            self.assertIn("verify fails: the candidate could not be started, which is a matter of its own files", lines[-1])
+
+    def test_a_file_that_cannot_be_read_is_named_and_is_no_error_of_the_runner(self):
+        for name, text, said in (("candidate.toml", "name = ", "candidate.toml"), ("entries.toml", "[verify\n", "entries.toml"),
+                                 ("entries.toml", "verify = 3\n", "table of measure"), ("expect/documented.toml", "[[documented]]\n", "no 'reason'"),
+                                 ("expect/declined.toml", "declined = 1\n", "declined.toml"), ("expect/budget.toml", "[verify]\na = 'x'\n", "budget.toml"),
+                                 ("expect/reasons.toml", "[[reason]]\n", "no 'fixtures'"), ("expect/pins.tsv", "a\tb\tvalues\tx\n", "pins.tsv")):
+            with self.subTest(name + text):
+                d = write(self.DEGREE, documented="")
+                with open(f"{d}/{name}", "w") as f:
+                    f.write(text)
+                code, lines, _s, _o = run(d, "--fixtures", "karate")
+                self.assertEqual(code, 2)
+                self.assertTrue(lines[-1].startswith("INFRA verify: ") and said in lines[-1], lines[-1])
+
+    def test_a_reading_that_cannot_be_tested_is_the_files_fault_and_no_check_of_the_runner_breaks(self):
+        d = write('[verify]\npagerank = {fn = "pagerank", times = "n"}\n', '[[documented]]\nfixture = "karate"\nmeasure = "pagerank"\n'
+                  'oracle = "definition"\nreason = "x"\nreading = [{scale = "k"}]\n')
+        code, lines, s, _o = run(d, "--fixtures", "karate")
+        self.assertEqual(code, 1)
+        self.assertFalse([x for x in lines if "CHECK FAILED" in x])
+        self.assertTrue(any(x.startswith("FAIL expect/documented.toml: karate/pagerank/definition: reading: ") for x in lines))
+
+    def test_nothing_is_left_in_the_candidates_directory(self):
+        d = write(self.DEGREE, adapter="import os, sys\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport helper\n"
+                  + ADAPTER)
+        with open(d + "/helper.py", "w") as f:
+            f.write("X = 1\n")
+        before = sorted(os.listdir(d))
+        with mock.patch.dict(os.environ):
+            os.environ.pop("PYTHONDONTWRITEBYTECODE", None)
+            self.assertEqual(run(d, "--fixtures", "karate")[0], 0)
+        self.assertEqual(sorted(os.listdir(d)), before)
 
 
 class RandomizedPlants(unittest.TestCase):

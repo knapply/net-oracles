@@ -714,7 +714,8 @@ def load_pins(cand):
         for line in f:
             if line.startswith("#") or not line.strip():
                 continue
-            key, gid, digest = line.rstrip("\n").split("\t")
+            with candmod.reading(path):
+                key, gid, digest = line.rstrip("\n").split("\t")
             out[(key, gid)] = digest
     return out
 
@@ -1133,7 +1134,11 @@ def main(argv=None):
             print("mutation run fails: " + (f"{len(unexplained)} changed answers still pass, unexplained" if unexplained else
                                             "no row failed" if rows else "no row was run"))
         return 1 if unexplained or not rows or not failing else 0
-    pins = load_pins(cand) if (fixtures is None and args.seeds is None) else None
+    try:
+        pins = load_pins(cand) if (fixtures is None and args.seeds is None) else None
+    except candmod.CandidateError as e:
+        print(f"INFRA randomized: {e}")
+        return 2
     rows, _ = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, pins=pins, quiet=args.quiet)
     left = {}
     if not args.no_canaries and rows:
@@ -1221,7 +1226,11 @@ def _report(rows, t0, left=None):
     why = ([f"{len(mine)} rows failed, the first: {mine[0].id} {mine[0].outcome}"] if mine else []) + (
         [f"{len(holes)} planted wrong answers were not flagged or found no place ({', '.join(holes)})"] if holes else []) or [
         "no row was run: entries.toml [randomized] names no measure of this run"]
+    never = candmod.not_started(r for r in rows if not r.canary)
+    why = [candmod.NOT_STARTED + never] if never else why
     print(("randomized passes" if passed else "randomized fails: " + "; ".join(why)) + f"  ({time.monotonic() - t0:.0f} s)")
+    if never:
+        return 2
     return 0 if passed else 1
 
 

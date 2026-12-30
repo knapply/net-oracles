@@ -108,7 +108,7 @@ value: AGREED), those that agree in part (IN_PART: partial, match_constant, boun
 a tool where the manifest documents that it departs (repeats: waived_match, which is no agreement with anything established), those
 that differ as the manifest documents (documented_fit: held to the established value of the cell), those that differ by the candidate's own tested
 declaration,those unverified by its author's word, and those not judged, each with its number. A run in which no
-row failed is not called a pass, and its gate exits 3, past a limit of not_a_pass, which no file of a
+row failed is not called a pass, and exits 3, past a limit of not_a_pass, which no file of a
 candidate moves: a row on its author's word, more than OWN_SHARE of the rows held to a value explained by the
 candidate's own readings, no agreed row, or more than DECLINED_SHARE of the rows declined (exit_code: 0
 passes, 1 fails, 2 could not be run or the runner's own check broke, 3 no row failed and it is no pass). The cells, one per (fixture, measure), are counted by
@@ -345,7 +345,7 @@ def load_declared(path):
     if not os.path.exists(path):
         return {}
     out = {}
-    with open(path, "rb") as f:
+    with candmod.reading(path), open(path, "rb") as f:
         for r in tomllib.load(f).get("documented", []):
             d = Declaration(r["reason"])
             d.reading = r.get("reading")
@@ -523,6 +523,9 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
     sampled, whole = set(getattr(cand, "randomized_entries", {}) or {}), None
     n_unavail = 0
     declared = load_declared(cand.expect_path("documented.toml"))
+    # a reading nobody can test declares nothing: the row is judged as if it were not there, and the run fails with the reason
+    unreadable = own_reading_problems(declared, manifest)
+    declared = {k: d for k, d in declared.items() if not any(x.startswith("/".join(k) + ": ") for x in unreadable)}
     b.declared = declared
     b.manifest = manifest
     b.own_documented = cand.expect_path("documented.toml")
@@ -716,7 +719,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
         known_keys |= set(sized_specs)
     every = manifest + [("sized", k, v) for k, v in sized_specs.items() if k not in {x for _a, x, _s in manifest}]
     b.declared_problems = declared_problems(declared, every, b.catalog) + [
-        "expect/documented.toml: " + x for x in own_reading_problems(declared, every)]
+        "expect/documented.toml: " + x for x in unreadable + own_reading_problems(declared, every)]
     b.counts = {"rows": len(b.spec["rows"]), "refs": len(b.refs), "unavailable_refs": n_unavail,
                 "entries_not_in_manifest": sorted(set(cand.verify_entries) - known_keys),
                 "sized_rows": sum(1 for r in b.spec["rows"] if r.get("sized")),
@@ -2187,7 +2190,7 @@ def load_pins(path):
     and no digest, and fails as unpinned until it is re-pinned."""
     out = {}
     try:
-        with open(path) as f:
+        with candmod.reading(path), open(path) as f:
             for line in f:
                 if line.startswith("#") or not line.strip():
                     continue
@@ -2230,15 +2233,10 @@ def write_pins(path, pins):
 def load_reasons(path):
     """{(fixture, measure, oracle): reason} for declared-undefined cells that differ from their golden."""
     try:
-        with open(path, "rb") as f:
-            rows = tomllib.load(f).get("reason", [])
+        with candmod.reading(path), open(path, "rb") as f:
+            return {(fx, r["measure"], r["oracle"]): r["reason"] for r in tomllib.load(f).get("reason", []) for fx in r["fixtures"]}
     except FileNotFoundError:
         return {}
-    out = {}
-    for r in rows:
-        for fx in r["fixtures"]:
-            out[(fx, r["measure"], r["oracle"])] = r["reason"]
-    return out
 
 
 VALUE_CLASSES = ("match",)                 # equality within tolerance at every index
@@ -2978,14 +2976,15 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
             if rec["value"] is not None:
                 if ex.keep_blob(b.flats[rk]) != rec["value"]["digest"]:
                     raise RuntimeError(f"reference record {rk[:12]}: its digest is not its values'")
+        # the candidate's own files are read before anything of it runs: one that cannot be read costs its author no run
+        pins_path, budget = cand.expect_path("pins.tsv"), candmod.load_budget(cand)
+        pins, reasons = load_pins(pins_path), load_reasons(cand.expect_path("reasons.toml"))
         records = ex.run_cells(plan.cells)
         for rk, rec in b.refs.items():
             records[rk] = rec
             if rec["value"] is not None:
                 ex._blob(b.flats[rk], rec["value"]["digest"])
         blobs = ex.blob_getter()
-        pins_path, reasons_path = cand.expect_path("pins.tsv"), cand.expect_path("reasons.toml")
-        pins, reasons = load_pins(pins_path), load_reasons(reasons_path)
         verdict = judge_all(plan, records, blobs, cfg, b, pins, reasons)
         planned = {r["id"] for r in b.spec["rows"]}
         pinned_tiers = set(((cand.pin or {}).get("sized") or {}))
@@ -3054,7 +3053,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                      f"{', '.join(missing)} not given) are not checked for staleness")
         if gate:
             try:
-                with open(cand.expect_path("rows.toml")) as f:
+                with candmod.reading(cand.expect_path("rows.toml")), open(cand.expect_path("rows.toml")) as f:
                     expected = parse_shape(f.read())
             except FileNotFoundError:
                 expected = {}
@@ -3064,7 +3063,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         if whole:
             problems += [] if declined_bad else [f"expect/{declinedmod.FILE}: {x}" for x in declinedmod.unused(b)]
             counts = waiver_counts(final, b, reasons)
-            problems += candmod.budget_problems(candmod.load_budget(cand), "verify", counts, required=gate)
+            problems += candmod.budget_problems(budget, "verify", counts, required=gate)
         if mutate:
             # the floor: a mutation run judges values, so every row's candidate cell must have answered
             blocked_n = sum(1 for r in final.rows if not r.canary and (r.outcome.startswith("blocked:")
@@ -3073,6 +3072,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                 problems.append(f"mutation: {blocked_n} of {len(final.rows)} rows were not judged on a value "
                                 "(blocked, missing, or the runner's own check broke); a mutation run must judge every row")
         summary = summarize(final, n_main, t_start, b, pin, {"not_planted": not_planted, "problems": problems})
+        summary["not_started"] = candmod.not_started(r for r in final.rows if not r.canary and r.info.get("class") != SIZE_LIMITED)
         summary["judged_by_seeds"] = list(b.by_seeds)
         summary["unplanned"] = dict(sorted(b.unplanned.items()))
         summary["platform"] = {"os": portable.OS, "limitations": portable.limitations()}
@@ -3096,7 +3096,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
             summary["mutated"]["rows"] -= summary["mutated"]["declined"]
         summary["screen"] = [] if mutate else readmod.report(items, b, refs_dir, out_dir)
         if not mutate:
-            conclude(summary, gate)
+            conclude(summary)
         write_summary(out_dir, summary)
         return final, items, summary
     finally:
@@ -3838,8 +3838,8 @@ def held_text(h):
 
 
 # The exit codes of `verify`: 0 the run passes; 1 a row or a check failed; 2 the run could not be
-# made (usage, references, candidate) or the runner's own check broke on an answer, whatever else failed; 3, in gate mode only, no row failed and the run leans on its
-# author (not_a_pass). 3 is not a pass: a workflow that reads the exit code stops on it as it
+# made (usage, references, candidate) or the runner's own check broke on an answer, whatever else failed; 3 no row failed and the run leans on its
+# author (not_a_pass), with --gate and without. 3 is not a pass: a workflow that reads the exit code stops on it as it
 # does on 1, and one that wants to tell the two apart can.
 EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, 3
 
@@ -3869,13 +3869,18 @@ def not_a_pass(groups):
     return out
 
 
-def exit_code(gate, ok, groups):
+def exit_code(ok, groups):
+    """Nothing but a pass is 0, in a run at hand as under --gate."""
     if not ok:
         return EXIT_INFRA if groups.get(CHECK_FAILED) else EXIT_FAIL
-    return EXIT_UNVERIFIED if gate and not_a_pass(groups) else EXIT_PASS
+    return EXIT_UNVERIFIED if not_a_pass(groups) else EXIT_PASS
 
 
 WORDS = {EXIT_PASS: "passes", EXIT_FAIL: "fails", EXIT_INFRA: "fails", EXIT_UNVERIFIED: "does not pass"}
+
+
+def broke_text(n):
+    return f"the runner's own check broke on {n} rows, an error of the runner that says nothing of the candidate"
 
 
 def failures(verdict, problems):
@@ -3885,7 +3890,7 @@ def failures(verdict, problems):
     broke = sum(r.outcome == Outcome.check_failed for r in main)
     out = [f"{len(main) - broke} rows failed"] if len(main) > broke else []
     if broke:
-        out.append(f"the runner's own check broke on {broke} rows, an error of the runner that says nothing of the candidate")
+        out.append(broke_text(broke))
     holes = [r for r in failed if r.canary]
     if holes:
         out.append(f"{len(holes)} planted wrong answers did not come out as planted ({', '.join(r.id.split('/')[0] for r in holes)})")
@@ -3898,10 +3903,12 @@ def failures(verdict, problems):
     return out
 
 
-def conclude(summary, gate):
+def conclude(summary):
     """What the run says of itself, once: the exit code, the word of the verdict line and `passed` of summary.json all follow
     from it. Needs summary `rows_ok` and `why` (summarize) and the groups."""
-    code = exit_code(gate, summary["rows_ok"], summary["verdict"])
+    code = exit_code(summary["rows_ok"], summary["verdict"])
+    if summary.get("not_started"):
+        code, summary["why"] = EXIT_INFRA, [candmod.NOT_STARTED + summary["not_started"]]
     summary["exit"], summary["says"], summary["passed"] = code, WORDS[code], code == EXIT_PASS
     if code == EXIT_UNVERIFIED:
         summary["why"] = not_a_pass(summary["verdict"])
@@ -3923,7 +3930,8 @@ def verdict_line(word, ok, groups, cells=None, why=()):
     n = {g: sum(groups[g].values()) for g in groups}
     parts = lambda g: ", ".join(f"{v} {k}" for k, v in groups[g].items())
     if not ok:
-        why = list(why) or [f"{n['failed']} rows failed"]
+        broke = n.get(CHECK_FAILED, 0)
+        why = list(why) or [f"{n['failed']} rows failed"] * (n["failed"] > 0 or not broke) + [broke_text(broke)] * (broke > 0)
         return (f"{word} fails: " + "; ".join(why) + f"; of the rows that did not fail {n.get('agreed', 0)} agreed "
                 f"with the established answer and {n.get('not_judged', 0)} were not judged"
                 + (f" ({parts('not_judged')})" if n.get("not_judged") else ""))
@@ -4138,7 +4146,7 @@ def main(argv=None):
             tree_dir = os.path.abspath(args.tree_plan)
             refused: list = []      # entries of the overlay that the tree no longer carries: their rows are lost, and why
             tree = build(cand, tree_dir, refs.label(tree_dir), {}, {}, emit=lambda s: None, refused=refused)
-        except refs.ReferenceError_ as e:
+        except (candmod.CandidateError, refs.ReferenceError_) as e:
             print(f"INFRA verify: {e}")
             return 2
         problems, added = tree_plan_problems(plan_ids(held.spec["rows"]), plan_ids(tree.spec["rows"]))
@@ -4156,7 +4164,7 @@ def main(argv=None):
             ap.error("--write-expect describes the whole plan; it refuses filters")
         try:
             b = build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None, sized=sized_dirs)
-        except (refs.ReferenceError_, sizedmod.SizedError) as e:
+        except (candmod.CandidateError, refs.ReferenceError_, sizedmod.SizedError) as e:
             print(f"INFRA verify: {e}")
             return 2
         os.makedirs(cand.expect, exist_ok=True)
@@ -4182,7 +4190,7 @@ def main(argv=None):
                                              gate=args.gate, pin_mode=args.pin, build_id=args.build,
                                              mutate=args.mutate, sized=sized_dirs, relabel_seed=args.relabel_seed,
                                              held_by=args.held_by)
-    except (RuntimeError, refs.ReferenceError_, sizedmod.SizedError) as e:
+    except (RuntimeError, candmod.CandidateError, refs.ReferenceError_, sizedmod.SizedError) as e:
         print(f"INFRA verify: {e}")
         return 2
     if args.mutate:
@@ -4205,7 +4213,7 @@ def main(argv=None):
         if code:
             print("mutation run fails: " + "; ".join(([f"{len(bad)} changed answers still pass, unexplained"] if bad else []) + floor))
         return code
-    ok, code = summary["rows_ok"], conclude(summary, args.gate)
+    ok, code = summary["rows_ok"], conclude(summary)
     if args.gate:
         summary["anchor"] = {"base": os.path.abspath(args.base), "accepted_change": bool(args.accept_expect_change)}
         write_summary(args.out, summary)

@@ -211,7 +211,7 @@ class CheckFailed(unittest.TestCase):
             for w in words:
                 self.assertIn(w, line)
             self.assertEqual("broke" in line, row in rows)
-            self.assertEqual(verify.exit_code(False, verdict.passed, groups), code)
+            self.assertEqual(verify.exit_code(verdict.passed, groups), code)
         self.assertEqual(verify.cell_states(judgemod.Verdict([row, other], 2, 2), b),
                          {("g", "e"): "check_failed", ("g", "f"): "failed"})
 
