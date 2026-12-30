@@ -23,6 +23,7 @@ CASES = {
     "weights_sum_to_0": ([(3, PATH, [1, -1])], [(3, PATH, [1, -2])]),
     "edges_sum_to_0": ([(3, PATH, [1, -1])], [(3, [], []), (3, PATH, [1, 1])]),
     "pair_sums_to_0": ([(2, [(0, 1), (1, 0)], [1, -1])], [(3, PATH, [1, -1])]),
+    "pair_sums_below_0": ([(2, [(0, 1), (1, 0)], [1, -3])], [(2, [(0, 1), (1, 0)], [-1, 3]), (2, [(0, 1)])]),
     "strength_0": ([(3, PATH, [1, -1])], [(3, PATH, [1, 1])]),
     "strength_below_0": ([(3, PATH, [1, -2])], [(3, PATH, [1, 1])]),
     "tie_weight_0": ([(3, PATH, [1, 0])], [(3, [*PATH, (0, 0)], [1, 1, 0])]),
@@ -49,6 +50,12 @@ CASES = {
                                     [(5, [(v, 3) for v in (0, 1, 2, 4)], None, True), (5, [(3, v) for v in (0, 1, 2, 4)], None, True),
                                      (5, [(4, 0), (4, 1), (4, 3)], None, True), (5, [(0, 1), (2, 1), (2, 3), (4, 3)], None, True), (5, [(0, 4), (1, 4), (3, 4)], None, True),
                                      (5, [(v, 4) for v in range(4)]), (5, [*((v, 4) for v in range(4)), (4, 0)], None, True), (3, [], None, True)]),
+    # fifteen groups of three nodes, every two of different groups tied: 3^15 cliques of 15 nodes, and with fourteen 3^14 of 14
+    "cliques_of_120_million_members": ([(45, [(a, b) for a in range(45) for b in range(a) if a // 3 != b // 3])],
+                                       [(42, [(a, b) for a in range(42) for b in range(a) if a // 3 != b // 3]), (48, [(a, b) for a in range(48) for b in range(a)]), (0, [])]),
+    # 8 even nodes and 7 odd ones without an edge; as many of each; an odd number of nodes; too few of them
+    "isolates_change_parity": ([(24, [(1, 3), (3, 5), (5, 7), (7, 9), (9, 0), (0, 2), (2, 4), (4, 1)])],
+                               [(24, [(0, 1), (2, 3), (4, 5)]), (23, [(1, 3), (3, 5)]), (8, [(0, 2), (2, 1)]), (3, [])]),
     "degeneracy_over_60": ([(62, [(a, b) for a in range(62) for b in range(a)])], [(61, [(a, b) for a in range(61) for b in range(a)])]),
     "one_path": ([(3, PATH), (2, [(1, 0), (0, 1)]), (4, [(0, 1), (2, 1), (2, 3), (3, 3)], None, True)],
                  [(3, [*PATH, (2, 0)]), (4, [(0, 1), (0, 2), (0, 3)]), (4, PATH), (1, []), (5, [(0, 1), (2, 3), (3, 4), (4, 2)])]),

@@ -2132,6 +2132,44 @@ def _missed_leading(c, weighted) -> bool:
     return _of_another_eigenvalue(a, [(y,) for y in (x if x.sum() >= 0 else -x)], 1e-3)
 
 
+@cause
+def vector_of_a_near_eigenvalue(c) -> bool:
+    """The tool's vector x belongs to a complex number z that double precision cannot tell from an eigenvalue of the adjacency matrix, B the arcs
+    into each node, though it is none: B y = z y holds to n u ||B||_2 (the least singular value of B - z), where the largest eigenvalue r lies elsewhere.
+    A digraph of long paths has such numbers all around 0: along k arcs without a way back an error e at the first node lets every z of size e^(1 / k) through.
+    x is the real part of y, its negative values set to 0 and its largest to 1. It is worked out so: at a node where x is above 0, as at all
+    that lead there in one step and in two, B B x - s B x + p x = 0 with s = z + z*, p = |z|^2, which gives z where three such nodes or more agree; then y is the
+    one vector that B - z sends to 0, its turn in the complex plane fitted to x. Every element of x has to be the one worked
+    out to 1e-8. (The residual of a finished iteration would be rounding; on a path of 115 nodes the tool's is 3e-9, seen and not derived.)"""
+    import numpy as np
+    x = np.array(c.flat(c.t), dtype=float)
+    if not c.directed or len(x) != c.n or not 4 <= c.n <= 1000 or not np.isfinite(x).all() or x.min() < 0 or abs(x.max() - 1) > 1e-9:
+        return False
+    b = _matrix(c, False).T
+    from runner import in_words
+    r = max(z.real for p in in_words._parts(b) for z in np.linalg.eigvals(b[np.ix_(p, p)]))
+    size, on = float(np.linalg.norm(b, 2)), x > 0
+    one = on & ~(b @ ~on > 0)                       # nothing that leads there is 0, or below 0 and written as 0
+    two = one & ~(b @ ~one > 0)
+    first, second = b @ x, b @ (b @ x)
+    two &= first > 1e-3                             # the others say little of z
+    if two.sum() < 3:
+        return False
+    s, p = np.linalg.lstsq(np.c_[first, -x][two], second[two], rcond=None)[0]
+    if not p > s * s / 4:
+        return False                                # a real number, or none
+    z = complex(s / 2, math.sqrt(p - s * s / 4))
+    if abs(z - r) ** 2 <= 1e-5 * size ** 2 or abs(z) >= r:
+        return False
+    _left, sizes, right = np.linalg.svd(b - z * np.eye(c.n))
+    if sizes[-1] > c.n * 2.0 ** -53 * size or sizes[-2] <= 1e-3 * size:
+        return False                                # no eigenvalue even in double precision, or more than one vector
+    y = right[-1].conj()
+    parts = np.c_[y.real, -y.imag]
+    due = np.maximum(parts @ np.linalg.lstsq(parts[on], x[on], rcond=None)[0], 0)
+    return bool(np.abs(due - x).max() <= 1e-8)
+
+
 def _leading_verdict(weighted, c, rows) -> str | None:
     """What the rule of runner/in_words.py says of the rows as a leading eigenvector with the largest number 1."""
     from runner import in_words
@@ -7566,10 +7604,10 @@ def _ends_of_a_search(c, as_defined=False) -> list[float]:
 def stopped_at_a_lesser_maximum(c) -> bool:
     """The largest correlation of the ties, an arc and its reverse two numbers, with c_i c_j, c at least 0. The other side has the largest at
     which searches from the definition's starts end, and the tool the end of others of them: a maximum of its neighbourhood alone. Both
-    ends are found here again, to 1e-9 and 1e-8. The greater can have a small basin: 5 of 2,650 starts on a network of 54 nodes. At most 60
-    nodes, some pairs tied and some not."""
+    ends are found here again, to 1e-9 and 1e-8. The greater can have a small basin: 5 of 2,650 starts on a network of 54 nodes, 7 of 72 on
+    one of 124. At most 130 nodes, beyond which stats has no value (size_limit of its manifest entry), some pairs tied and some not."""
     t, o, tied = c.flat(c.t), c.flat(c.o), {(u, v) if c.directed else (min(u, v), max(u, v)) for u, v, _w in c.ties}
-    if len(t) != 1 or len(o) != 1 or not 2 < c.n <= 60 or not 0 < t[0] < o[0] <= 1 or not 0 < len(tied) < c.n * (c.n - 1) // (2 - c.directed):
+    if len(t) != 1 or len(o) != 1 or not 2 < c.n <= 130 or not 0 < t[0] < o[0] <= 1 or not 0 < len(tied) < c.n * (c.n - 1) // (2 - c.directed):
         return False
     ends = _ends_of_a_search(c, True)
     return abs(max(ends) - o[0]) <= 1e-9 and any(abs(x - t[0]) <= 1e-8 for x in ends)

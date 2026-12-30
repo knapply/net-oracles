@@ -307,6 +307,19 @@ within = {abs = 2.0}
 cause = ["missed_leading_vector", "other_is_leading_vector"]
 what = "R igraph's eigen_centrality of a directed network misses the leading eigenvector where no eigenvalue shares its modulus as well, and its answer changes from call to call: on a network of 104 nodes with the eigenvalues 1.124 and 1.096 in size it gave 0 at every node, and in three calls of version 1.6.0 the right vector twice and that of the eigenvalue 0.5 once; on three nodes whose leading eigenvalue 1 is repeated (1, 5.5e-5, 0), which is no eigenvector"
 
+# Hosted fuzz of seed 20261230100 (m001_path); fuzz.md, O15.
+[[key]]
+entry = "eigenvector"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["definition", "graphtool", "pyigraph"]
+when = ["not_strongly_connected"]
+# the bound: two vectors of numbers from 0 to 1; the cause works out igraph's to 1e-8 and holds the other side
+within = {abs = 1.0}
+cause = ["vector_of_a_near_eigenvalue", "other_is_leading_vector"]
+what = "R igraph's eigen_centrality gives the vector of a number that is no eigenvalue, though double precision cannot tell it from one: on a path of 115 nodes with loops at two of them the eigenvalues are 1, twice, and 0, and igraph has the real part of the vector of 0.718 + 0.136 i, its negative values set to 0: 0 at 14 of the 24 nodes whose score is 1. Version 1.6.0 gives the right vector there in 2,732 of 3,000 calls and 0 at every node in the others"
+
 # Found when the vectors that igraph documents as not unique were held to the leading eigenspace; fuzz.md, O15.
 [[key]]
 entry = "eigenvector_weighted"

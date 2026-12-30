@@ -437,6 +437,33 @@ class SeedOfThe27th(Held):
                   [[tool], [right + 1e-6], [0.19], [1.0]], directed=True)
         self.assertFalse(holds("stopped_at_a_lesser_maximum", 54, edges[:-60], [tool], [right], True))
 
+    def test_the_vector_of_a_number_that_is_nearly_an_eigenvalue(self):
+        """The path 0 -> 1 -> ... -> 114 with loops at 27 and 50: the eigenvalues are 0 and, twice, 1, whose one vector is 0 before node 50 and 1 from
+        there on. For any z but those y_k = y_(k - 1) / z, over z - 1 at a loop, fails at node 0 alone, where 0 = z y_0: by 1e-16 of the length of y for z = 0.72 + 0.14 i."""
+        import numpy as np
+        n, loops, z = 115, (27, 50), 0.72 + 0.14j
+        arcs = [(k, k + 1, 1.0) for k in range(n - 1)] + [(k, k, 1.0) for k in loops]
+
+        def vector(z, turn=0.4):
+            y = [1 + 0j]
+            for k in range(1, n):
+                y.append(y[-1] / (z - (k in loops)))
+            x = np.maximum((np.array(y) / abs(y[-1]) * complex(math.cos(turn), math.sin(turn))).real, 0)
+            return (x / x.max()).tolist()
+        x, right, near = vector(z), [float(k >= 50) for k in range(n)], "vector_of_a_near_eigenvalue"
+        for turn in (0.4, 2.0, 5.0):
+            self.assertTrue(holds(near, n, arcs, vector(z, turn), right, True), turn)
+        at = [k for k in range(n) if x[k] == 0]
+        off = [[v + e * (k == i) for k, v in enumerate(x)] for e in (1e-6, 1e-3) for i in (0, 40, at[-1], next(k for k in range(100, n) if 0 < x[k] < 0.9))]
+        for bad in (*off, right, [0.0] * n, [1.0] * n, [v / 2 for v in x], vector(1.2 + 0.4j), vector(0.7 + 0j), [math.nan] * n):
+            # a planted error at one node; the right vector; none; another size; a number further off that rounding does not hide; a real one
+            self.assertFalse(holds(near, n, arcs, bad, right, True))
+        self.assertFalse(holds(near, n, arcs, x, right, False))
+        other = "other_is_leading_vector"
+        self.assertTrue(holds(other, n, arcs, x, right, True))
+        for bad in (x, [v + 1e-6 * (k == 60) for k, v in enumerate(right)], [v + 1e-6 * (k == 3) for k, v in enumerate(right)], [0.0] * n):
+            self.assertFalse(holds(other, n, arcs, x, bad, True))
+
     def test_the_eigenvalue_zero_of_a_digraph_without_a_cycle(self):
         """0 -> 1 -> 2 with weights -1 and 1, and 1 -> 3 with -2: x = (0, 1, 0, 0) leaves B x = (0, 0, 1, -2), the eigenvector, and B B x = 0."""
         arcs, gephi = [(0, 1, -1.0), (1, 2, 1.0), (1, 3, -2.0)], None

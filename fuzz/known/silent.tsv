@@ -8,7 +8,7 @@ tool	entry	when	min_n	reason
 boost	layout_random_properties	never	0	positions drawn at random from committed inputs, by a script of its own outside the lane (layout_random_boost_oracle.py)
 cdlib	modularity	edgeless	0	cdlib divides by the number of edges, 0
 gephi	eigenvector	sometimes	40	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
-gephi	eigenvector_undirected	sometimes	54	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
+gephi	eigenvector_undirected	sometimes	48	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
 gephi	eigenvector_weighted	sometimes	56	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph (oracles/system/gephi/Oracle.java LIMIT)
 gephi	louvain_quality	never	0	oracles/gephi_oracle.py leaves Louvain out on generated graphs: a draw that no seed fixes (F015), of a search that sometimes does not return (F016)
 gephi	louvain_quality_weighted	never	0	oracles/gephi_oracle.py leaves Louvain out on generated graphs: a draw that no seed fixes (F015), of a search that sometimes does not return (F016)
@@ -50,7 +50,7 @@ pyigraph	reciprocity	no_tie	0	the share of ties that are returned, of no tie bet
 pyigraph	reciprocity_ratio	no_tie	0	the share of ties that are returned, of no tie between two nodes: 0/0, and the script writes nothing
 pyigraph	transitivity	no_two_paths	0	the share of connected triples that are closed, of no triple: 0/0, and the script writes nothing
 rustworkx	layout_random_properties	never	0	positions drawn at random from committed inputs, by a script of its own outside the lane (layout_random_rustworkx_oracle.py)
-signnet	pn_centrality	two_nodes,tie_weight_below_0	0	signnet solves with I - (P - 2 N) / (2 n - 2), on two nodes joined by a tie below 0 the matrix of ones, which has no inverse
+signnet	pn_centrality	two_nodes,pair_sums_below_0	0	signnet solves with I - (P - 2 N) / (2 n - 2), P and N the signs of the summed weights of each pair: on two nodes whose ties add up to less than 0 the matrix of ones, and on a digraph I - A A' / (2 n - 2)^2 with a row of zeros, which have no inverse
 pyigraph	cx_bc_sampled_weighted	length_below_1e-9_of_a_distance	0	igraph takes two path lengths within 1e-10 of each other for equal: the script does not ask it where an edge is shorter than 1e-9 of the largest distance
 pyigraph	cx_bc_subset_nx_weighted	length_below_1e-9_of_a_distance	0	igraph takes two path lengths within 1e-10 of each other for equal: the script does not ask it where an edge is shorter than 1e-9 of the largest distance
 networkx	hits_authorities_networkx	sometimes	70	the two largest singular values lie close together (0.003% apart on a star of 730 nodes): NetworkX's 200,000 steps do not meet 1e-13, and the script writes nothing

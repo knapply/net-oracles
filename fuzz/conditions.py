@@ -382,6 +382,79 @@ def flat_profile(g: Network) -> bool:
     return False
 
 
+def cliques(g: Network, work=100_000) -> tuple[int, int] | None:
+    """(the number of maximal cliques of the simple network without directions, their members added up), counted and not listed:
+    the cliques of nodes that fall into parts, every node of one tied to every node of another, are those of the parts put together. None
+    after `work` steps."""
+    near, steps, known = [0] * g.n, 0, {}
+    for a, b, _w in g.ties:
+        near[a] |= 1 << b
+        near[b] |= 1 << a
+
+    def ones(s):
+        while s:
+            low = s & -s
+            yield low.bit_length() - 1
+            s ^= low
+
+    def count(may, out):
+        """Of the cliques within `may` to which no other node of `may` and none of `out` can be added."""
+        nonlocal steps
+        if (may, out) in known:
+            return known[may, out]
+        steps += 1
+        if steps > work:
+            raise OverflowError
+        number, members, left, first = 1, 0, may | out, (may, out)
+        while left and number:
+            part = todo = left & -left
+            while todo:
+                v = (todo & -todo).bit_length() - 1
+                new = left & ~near[v] & ~part
+                part |= new
+                todo = todo & (todo - 1) | new
+            left &= ~part
+            p, x = may & part, out & part
+            if not p:
+                number = members = 0
+            elif p & (p - 1) or x:
+                c = m = 0
+                pivot = max(ones(part), key=lambda u: (p & near[u]).bit_count())
+                for v in ones(p & ~near[pivot]):
+                    a, b = count(p & near[v], x & near[v])
+                    c, m = c + a, m + a + b
+                    p, x = p & ~(1 << v), x | 1 << v
+                number, members = number * c, members * c + number * m
+            else:
+                members += number
+        known[first] = number, members
+        return known[first]
+    try:
+        return count((1 << g.n) - 1, 0) if g.n else (0, 0)
+    except OverflowError:
+        return None
+
+
+def cliques_have_members(g: Network, least=120_000_000) -> bool:
+    """Whether the maximal cliques of the simple network without directions have `least` members in all, counted within the work of
+    `cliques`. With d the degeneracy there are at most (n - d) 3^(d / 3) of them (Eppstein, Loeffler and Strash 2010), of d + 1 members at most."""
+    d = degeneracy(g)
+    if (g.n - d) * 3 ** (d / 3) * (d + 1) < least:
+        return False
+    found = cliques(g)
+    return found is not None and found[1] >= least
+
+
+def isolates_change_parity(g: Network, ways=10 ** 9) -> bool:
+    """Whether the nodes without an edge, each labelled by its number modulo 2, are not as many of each label once the nodes are numbered
+    the other way round, so that no numbering takes the network to its copy, while those of a label can be laid on those of the copy, as far as they
+    go, in `ways` ways."""
+    bare = set(range(g.n)) - {v for e in g.edges for v in e}
+    even = sum(v % 2 == 0 for v in bare)
+    odd = len(bare) - even
+    return g.n % 2 == 0 and even != odd and math.perm(max(even, odd), min(even, odd)) ** 2 >= ways
+
+
 CONDITIONS = {
     "no_tie": lambda g: not g.ties,                                                       # no edge between two different nodes
     "no_tie_first_bare": lambda g: g.n > 0 and not g.ties and not any(a == 0 for a, _b in g.edges),     # nor a loop at the first node
@@ -392,6 +465,7 @@ CONDITIONS = {
     "weights_sum_to_0": lambda g: g.weighted and sum(g.weights) == 0,
     "edges_sum_to_0": lambda g: g.weighted and bool(g.edges) and sum(g.weights) == 0,
     "pair_sums_to_0": lambda g: g.weighted and any(sum(ws) == 0 for ws in g.pairs().values()),
+    "pair_sums_below_0": lambda g: g.weighted and any(sum(ws) < 0 for ws in g.pairs().values()),
     "strength_0": lambda g: g.weighted and any(s == 0 for d in g.strengths() for s in d.values()),
     "strength_below_0": lambda g: g.weighted and any(s < 0 for d in g.strengths() for s in d.values()),
     "tie_weight_0": lambda g: g.weighted and any(w == 0 for _a, _b, w in g.ties),
@@ -429,6 +503,8 @@ CONDITIONS = {
     "ring_of_length_0_to_last": lambda g: g.weighted and ring_of_length_0(g, True),
     "walk_gets_stuck": lambda g: g.weighted and walk_gets_stuck(g),
     "flat_profile": flat_profile,
+    "cliques_of_120_million_members": cliques_have_members,
+    "isolates_change_parity": isolates_change_parity,
 }
 
 
