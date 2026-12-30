@@ -3226,6 +3226,8 @@ def _row_items(verdict, plan, records, blobs, b):
               "decl": m.get("decl"), "special": m.get("special"), "area": m.get("area"), "waiver": m.get("waiver")}
         if m.get("declined"):
             it["declined"] = m["declined"]
+        if r.klass == "pass":                       # what the row holds, as the verdict counts it (GROUPS)
+            it["group"], it["reason"] = row_group(it["class"], m, r.detail)
         if j is not None:
             it["subject_key"] = j.subject
             subj = records.get(j.subject)

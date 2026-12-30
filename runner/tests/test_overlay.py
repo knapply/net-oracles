@@ -145,7 +145,7 @@ class Counted(World):
         line = verify.verdict_line("gate", True, s["verdict"], s["cells"])
         self.assertIn("passes with 1 rows agreed", line)
         self.assertIn("1 rows of the candidate's own overlay are apart, in no number above; of 1 cells", line)
-        self.assertTrue(s["screen"][0].startswith("1 measure judged: 1 with no wrong row"), s["screen"])
+        self.assertTrue(s["screen"][0].startswith("1 measure judged, each with at least one row held to a value: 1 with no wrong row"), s["screen"])
         self.assertTrue(s["screen"][1].startswith("OWN OVERLAY: 1 row of degree_preset"), s["screen"])
 
     def test_agreement_with_the_own_overlay_alone_is_no_pass(self):

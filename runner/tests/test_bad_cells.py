@@ -64,7 +64,7 @@ class Objects(unittest.TestCase):
 class Rules(unittest.TestCase):
     def test_a_vector_with_the_head_of_a_table_and_no_table(self):
         for v in HEADS:
-            if v != HEADS[7]:                              # a table of two rows, whatever stands in them
+            if v not in HEADS[7:]:                         # tables of two and of one row, whatever stands in them
                 self.assertEqual(len(emit.unflatten(v)), len(v), v)
         self.assertEqual(emit.unflatten([-INF, 1.0, 2.0, 5.0, 6.0]), [(5.0, 6.0)])
 

@@ -134,7 +134,10 @@ python3 -m runner verify --candidate mylib --out mylib-out
 
 ## 3. Read the answer
 
-The first lines are your library by measure:
+The first line counts your measures. `judged` are those with at least one row on which your value was compared with an
+established one (or fits a reading that you declared and the runner tested); they have no wrong row or some. Apart from
+them, by name, stand the measures that your library declines on every input and those that no row held to a value, each with what its rows
+were instead (no value there, a bound, one source, an estimate). Then your library by measure:
 
 - `WRONG` names a measure, how many of its rows failed and on how many graphs, and what your value turned out to be.
   "All equal n times the reference" or "All equal bct (its reason)" is a convention you follow and have not

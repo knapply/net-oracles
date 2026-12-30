@@ -254,6 +254,50 @@ def declarable(it, label, found, spec):
     return label, dict(fit)[label], False
 
 
+NAMED = 8              # measures that the first line names before it counts the rest
+
+
+def _names(keys, words=None):
+    keys = sorted(keys)
+    return ", ".join(k + (f": {words[k]}" if words else "") for k in keys[:NAMED]) + (
+        f" and {len(keys) - NAMED} more" if len(keys) > NAMED else "")
+
+
+def first_line(by, wrong, halted, meta):
+    """The measures of a run (`by`: {measure: its rows}) in one line. Judged is a measure with a wrong row, or with at least
+    one row on which a value was held: it agrees with the established answer, or fits a reading that the runner tested
+    (verify.row_group). A measure that the candidate declined on every input, and one whose every row holds less than a value
+    (a bound, an estimate, no reference, one source), are no such measures: each kind has its number and its names."""
+    from runner import verify               # verify imports this module
+    held, declined, loose = set(wrong), set(), {}
+    for key, its in by.items():
+        groups = {}
+        for it in its:
+            if it["klass"] == "pass":
+                group, why = (it["group"], it["reason"]) if "group" in it else verify.row_group(
+                    it["class"], meta.get(it["id"]) or {}, it["detail"] or "")
+                groups.setdefault(why if group in ("not_judged", "manifest", "in_part", "estimate") else group, group)
+        if key in wrong or groups.keys() & {"agreed", "own_tested"} or groups.get("tested") == "manifest":
+            held.add(key)
+        elif groups and all(it["class"] == "declined" for it in its):
+            declined.add(key)
+        elif key not in halted:
+            loose[key] = " and ".join(sorted(WHY_LOOSE.get(w, w.replace("_", " ")) for w in groups))
+    return (f"{_count(len(held), 'measure')} judged, each with at least one row held to a value: {len(held - set(wrong))} with no wrong row, "
+            f"{len(wrong)} with wrong rows. {len(declined)} not judged because the library declines every input"
+            + (f" ({_names(declined)})" if declined else "")
+            + f"; {len(loose)} with no row held to a value" + (f" ({_names(loose, loose)})" if loose else "")
+            + f"; {len(halted)} with rows that gave no answer or one where the library declines")
+
+
+WHY_LOOSE = {"only_on": "the source is compared on other networks", "undefined": "no value there", "unpinned": "no reference and no pin",
+             "one_source": "one source", "one_source_differs": "one source", "one_sided": "a bound on one side",
+             "bounded": "a bound on both sides", "tool_draws": "an estimate", "own_draws": "an estimate", "no_exact_side": "an estimate",
+             "match_constant": "a constant", "vacuous": "nothing to compare", "size_limited": "not run at that size",
+             "not_computed": "not computed there", "outside_domain": "outside the domain", "cannot_tell": "a tolerance as wide as the values",
+             "cannot_fail": "no answer could fail", "pinned": "held by its pin alone", "coarse": "a rounded reference"}
+
+
 def screen(items, b, refs_dir):
     """(lines, declarations) of a run by measure. `declarations`: the rows an author could declare, as
     dicts of expect/documented.toml."""
@@ -276,10 +320,8 @@ def screen(items, b, refs_dir):
             else:
                 wrong.setdefault(key, []).append(it)
     halted = {it["entry"] for its in stopped.values() for it in its} | {it["entry"] for it in broken}
-    right = [k for k in by if k not in wrong and k not in halted]
     own = {it["entry"] for it in main if it.get("area") == refs.OVERLAY_AREA}
-    lines.append(f"{_count(len(set(by) - own), 'measure')} judged: {len(set(right) - own)} with no wrong row, {len(set(wrong) - own)} with wrong rows, "
-                 f"{len(halted - own)} with rows that gave no answer or one where the library declines")
+    lines.append(first_line({k: its for k, its in by.items() if k not in own}, set(wrong) - own, halted - own, b.meta))
     if own:
         lines.append(f"OWN OVERLAY: {_count(sum(len(by[k]) for k in own), 'row')} of {', '.join(sorted(own))}, held to a tool's output "
                      "that the candidate chose: no agreement with an established answer, and counted apart")
