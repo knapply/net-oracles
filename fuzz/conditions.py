@@ -309,6 +309,64 @@ def one_path(g: Network) -> bool:
     return g.n > 1 and pieces(g, g.ties) == 1 and sorted(map(len, near.values())) == [1, 1] + [2] * (g.n - 2)
 
 
+def one_arc(g: Network) -> bool:
+    """Whether a digraph has one arc and no more, as a matrix of lengths holds it: of parallel arcs the shortest, and none where that is 0."""
+    return g.directed and sum(min(ws) != 0 for ws in g.pairs().values()) == 1
+
+
+def one_ring(g: Network) -> bool:
+    """Whether a digraph is one ring: in one piece, one arc out of each node and one into it (loops and parallel arcs left out)."""
+    arcs = {(a, b) for a, b, _w in g.ties}
+    return g.directed and g.n > 1 and len(arcs) == g.n == len({a for a, _b in arcs}) == len({b for _a, b in arcs}) and pieces(g, g.ties) == 1
+
+
+def _kinds(near: list) -> int:
+    """How many kinds of nodes there are once two of one kind have as many neighbours of each kind, in every list of `near`."""
+    n = len(near[0]) if near else 0
+    kind, count = [0] * n, min(n, 1)
+    while True:
+        seen = [(kind[v], *(tuple(sorted(kind[u] for u in to[v])) for to in near)) for v in range(n)]
+        name = {x: i for i, x in enumerate(sorted(set(seen)))}
+        if len(name) == count:
+            return count
+        kind, count = [name[x] for x in seen], len(name)
+
+
+def arcs_in_tell_more(g: Network, more=20) -> bool:
+    """Whether in a digraph the arcs out of the nodes leave `more` kinds of nodes together that the arcs into them tell apart."""
+    if not g.directed or g.n <= more:
+        return False
+    out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
+    for a, b in g.edges:
+        out[a].add(b)
+        into[b].add(a)
+    return _kinds([out, into]) - _kinds([out]) >= more
+
+
+def attenuated_walks_grow(g: Network, steps=30, alpha=0.5) -> bool:
+    """Whether in a digraph without a cycle the walks of k arcs, each weighed by the product of its weights and alpha^k, add up to more
+    and more for over `steps` steps running. Their sum over all k ends all the same: no walk is longer than n - 1 arcs. graph-tool refused
+    all but one of 9,131 such random networks of 25 to 119 nodes (F488)."""
+    if not g.directed or g.n <= steps or any(w < 0 for w in g.weights) or not acyclic(g):
+        return False
+    arcs = [(a, b, alpha * float(w)) for a, b, w in g.ties]
+    x, run = [1 / g.n] * g.n, 0
+    while True:
+        new = [0.0] * g.n
+        for a, b, w in arcs:
+            new[b] += w * x[a]
+        size = math.fsum(new)
+        if size <= 1:                   # x adds up to 1: these walks are no more than those before
+            run = 0
+            if size == 0:
+                return False
+        else:
+            run += 1
+            if run > steps:
+                return True
+        x = [y / size for y in new]
+
+
 def flat_profile(g: Network) -> bool:
     """Whether the ties of some node to all the others but one, there and back, are all there or all not (isolates and parallel
     edges left out): its correlation with that one is 0 / 0."""
@@ -351,6 +409,10 @@ CONDITIONS = {
     "not_from_basal_weighted": lambda g: g.directed and not_from_basal(g, True),
     "returned_arc": lambda g: g.directed and bool({(b, a) for a, b, _w in g.ties} & {(a, b) for a, b, _w in g.ties}),
     "one_path": one_path,
+    "one_arc": one_arc,
+    "one_ring": one_ring,
+    "arcs_in_tell_more": arcs_in_tell_more,
+    "attenuated_walks_grow": attenuated_walks_grow,
     "acyclic": lambda g: g.directed and acyclic(g),
     "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,
     "error_model_without_maximum": error_model_without_maximum,

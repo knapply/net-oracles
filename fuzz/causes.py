@@ -1898,35 +1898,55 @@ def other_is_perron_loops_twice_unweighted(c) -> bool:
     return not c.directed and _is_perron(a + np.diag(np.diag(a)), c.o)
 
 
+def _complex_pairs(c):
+    """(a, the eigenvalues of the weight matrix a of a digraph, the largest of them in size, z): z the one of largest real part, one of a
+    complex pair and of no other's real part. None where it is real, where another shares it, or where the spectrum is not known to 1e-7."""
+    if not c.directed or not 1 < c.n <= 200 or all(w >= 0 for *_e, w in c.edges):
+        return None
+    a = _matrix(c, True)
+    from runner import perron
+    known = perron.values(a)
+    if known is None or known[1] > 1e-7 * abs(known[0]).max():
+        return None
+    values = known[0]
+    z = max(values, key=lambda y: (y.real, y.imag))
+    size = abs(values).max()
+    if abs(z.imag) <= 1e-6 * size or sum(abs(y.real - z.real) <= 1e-6 * size for y in values) != 2:
+        return None
+    return a, values, size, z
+
+
+def _in_plane(a, rows, z, size) -> bool:
+    """Whether the values, their element of largest size 1, are a vector x of the real plane that belongs to the complex pair of z:
+    a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0, and no eigenvector of a^T."""
+    import numpy as np
+    x = np.array([r[0] for r in rows])
+    if len(x) != len(a) or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9 or x.min() < -1 - 1e-9:
+        return False
+    x = x / np.linalg.norm(x)
+    one = a.T @ x
+    return bool(np.abs(a.T @ one - 2 * z.real * one + abs(z) ** 2 * x).max() <= 1e-9 * size ** 2 and np.linalg.norm(one - (x @ one) * x) > 1e-6 * size)
+
+
 @cause
 def plane_of_a_complex_pair(c) -> bool:
     """The eigenvalue z of largest real part of the weight matrix a of a digraph is one of a complex pair, so there is no
     leading eigenvector in real numbers. Both sides give a vector of the real plane that belongs to the pair:
     a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0, its element of largest size 1, and neither is an eigenvector of a^T. Only with a weight below 0 (Perron and
     Frobenius: without one the root is real)."""
-    import numpy as np
-    if not c.directed or not 1 < c.n <= 200 or all(w >= 0 for *_e, w in c.edges):
+    known = _complex_pairs(c)
+    return known is not None and all(_in_plane(known[0], rows, known[3], known[2]) for rows in (c.t, c.o))
+
+
+@both
+def plane_of_another_pair(c) -> bool:
+    """As plane_of_a_complex_pair, but the tool's vector is of the plane of another complex pair of eigenvalues, whose real part is
+    smaller; the other side's is of the pair of largest real part."""
+    known = _complex_pairs(c)
+    if known is None:
         return False
-    a = _matrix(c, True)
-    from runner import perron
-    known = perron.values(a)
-    if known is None or known[1] > 1e-7 * abs(known[0]).max():
-        return False
-    values = known[0]
-    z = max(values, key=lambda y: (y.real, y.imag))
-    size = abs(values).max()
-    if abs(z.imag) <= 1e-6 * size or sum(abs(y.real - z.real) <= 1e-6 * size for y in values) != 2:
-        return False
-    for rows in (c.t, c.o):
-        x = np.array([r[0] for r in rows])
-        if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9 or x.min() < -1 - 1e-9:
-            return False
-        x = x / np.linalg.norm(x)
-        one = a.T @ x
-        if np.abs(a.T @ one - 2 * z.real * one + abs(z) ** 2 * x).max() > 1e-9 * size ** 2 \
-                or np.linalg.norm(one - (x @ one) * x) <= 1e-6 * size:
-            return False
-    return True
+    a, values, size, z = known
+    return _in_plane(a, c.o, z, size) and any(y.imag > 1e-6 * size and y.real < z.real - 1e-6 * size and _in_plane(a, c.t, y, size) for y in values)
 
 
 @cause
@@ -7780,3 +7800,55 @@ def group_updated_twice(c) -> bool:
     named, true = _greedy_by_networkx(c, k, [int(v) for v in t[1:]]), _greedy(c, k)
     return named is not None and true is not None and true[0] == o[1:] \
         and abs(t[0] - named[1] / div) <= 0.005 + 1e-9 and abs(o[0] - true[1] / div) <= 1e-9
+
+
+def _events(c) -> list[tuple[int, int]]:
+    """(sender, receiver) of the events that the event entries make of a network's edges, the k-th of them at time k + 1, as the
+    entries' own description says (harness/derived/rem.py): a loop makes none; edge e happens 1 + (7 e + 3) mod 3 times, the j-th time
+    from its second end to its first where (5 e + 3 j) mod 4 = 3; and all are put in the order of (131 e + 71 j + 17) 2654435761 mod 2^32."""
+    out = []
+    for e, (u, v, _w) in enumerate(c.edges):
+        if u != v:
+            out += [((131 * e + 71 * j + 17) * 2654435761 % 2 ** 32, e, j, *((v, u) if (5 * e + 3 * j) % 4 == 3 else (u, v)))
+                    for j in range(1 + (7 * e + 3) % 3)]
+    return [x[3:] for x in sorted(out)]
+
+
+def _shared_senders(n, events, age) -> list[tuple[int, int, int]]:
+    """For each event s -> r, of the pairs (a, b) of two nodes the number of other nodes that sent to both a and b before it, `age` time
+    units back at most (None: ever): that of (s, r), the sum over all pairs, and the sum of the squares."""
+    import numpy as np
+    sent, shared = np.zeros((n, n), dtype=np.int64), np.zeros((n, n), dtype=np.int64)
+    total = squares = 0
+    last, out = {}, []
+
+    def turn(h, a, by):
+        nonlocal total, squares
+        to = np.flatnonzero(sent[h])
+        to = to[to != a]
+        old = shared[a, to]
+        total += 2 * by * len(to)
+        squares += 2 * int((2 * by * old + 1).sum())
+        shared[a, to] += by
+        shared[to, a] += by
+        sent[h, a] = by > 0
+    for t, (s, r) in enumerate(events):
+        if age is not None and t - 1 - age >= 0 and last[events[t - 1 - age]] == t - 1 - age:
+            turn(*events[t - 1 - age], -1)
+        out.append((int(shared[s, r]), total, squares))
+        if not sent[s, r]:
+            turn(s, r, 1)
+        last[s, r] = t
+    return out
+
+
+@both
+def old_events_forgotten(c) -> bool:
+    """The nodes that sent to both of two nodes, whenever they did: weights that halve every 5 time units stay above 0. The tool counts an
+    event only while the double of 2^(-(t - 1 - t_e) / 5) is above 0, for 5,376 time units (F107); the other side counts all."""
+    age = 5 * 1075 + 1          # t - 1 - t_e of the first that is lost: 2^-1074 is the least double, and what lies below 2^-1075 rounds to 0
+    events = _events(c)
+    if c.n > 200 or not age < len(events) <= 100_000 or len(c.t) != len(events) or len(c.o) != len(events):
+        return False
+    right, short = _shared_senders(c.n, events, None), _shared_senders(c.n, events, age)
+    return right != short and all(len(x) == len(y) == 3 and all(map(c.same, x, y)) for x, y in [*zip(c.o, right), *zip(c.t, short)])

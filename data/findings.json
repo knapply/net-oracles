@@ -5054,5 +5054,28 @@
    "version": "4.6",
    "date": "2026-12-29"
   }
+ },
+ {
+  "id": "F488",
+  "tool": "graphtool",
+  "version": "4.6",
+  "measure": "katz",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "katz refuses, as diverging, a directed network without a cycle whose scores are finite",
+  "affected_if": "you use graph-tool's katz on a directed network without a cycle that has a path of more than 30 arcs, with alpha times the weights above 1",
+  "reproduction": "import graph_tool.all as gt\nimport numpy as np\n\n\ndef katz(n):                      # the path 0 -> 1 -> ... of n nodes, each arc of weight 3\n    g = gt.Graph([(i, i + 1) for i in range(n - 1)], directed=True)\n    try:\n        x = gt.katz(g, alpha=0.5, weight=g.new_ep(\"double\", val=3.0), norm=False).a\n    except ValueError as e:\n        return str(e)\n    right = [1.0]                 # x_v = 0.5 * 3 * x_(v-1) + 1, and nothing comes before node 0\n    while len(right) < n:\n        right.append(1.5 * right[-1] + 1)\n    return \"right: \" + str(bool(np.allclose(x, right, rtol=1e-9)))\n\n\nfor n in (30, 31, 200):\n    print(n, \"nodes,\", katz(n))",
+  "reproduction_env": "graph-tool",
+  "reproduction_output": "30 nodes, right: True\n31 nodes, the Katz centrality diverges: alpha must be smaller than the inverse of the largest eigenvalue of the adjacency matrix\n200 nodes, the Katz centrality diverges: alpha must be smaller than the inverse of the largest eigenvalue of the adjacency matrix",
+  "observed": "On the directed path whose arcs weigh 3, with alpha 0.5, the right scores up to 30 nodes and an exception from 31 nodes on: 'the Katz centrality diverges: alpha must be smaller than the inverse of the largest eigenvalue of the adjacency matrix'.",
+  "expected": "A network without a cycle has the eigenvalue 0 alone, so every alpha meets the condition that the documentation sets, 'smaller than the inverse of the largest eigenvalue'. No walk is longer than n - 1 arcs, so the sum of the walks ends: 1 at the first node, and 1.5 times the score before it and 1 more at each later one.",
+  "evidence": "Met on a path of 151 nodes with weights from 1 to 9, where the definition, NetworkX and rustworkx give the scores. The same from 31 nodes on with alpha times the weight 1.2, 1.5, 2, 3, 5 and 10, from 32 on with 1.1, and never up to 151 nodes with 1 or 0.9; the epsilon of the call, 1e-6 or 1e-15, changes nothing there. Of random directed paths, trees and networks without a cycle of 25 to 119 nodes on which the walks of k arcs add up to more with each k for over 30 steps running it refused all but one of 9,131. The documentation says that a directed system is solved with GMRES, and that the condition on alpha is checked by whether the solution is nonnegative: that the solution found has a value below 0 there, where the exact one has none, is likely and not shown, as is a restart of the method after 30 steps. Run as a black box.",
+  "references": [
+   "katz1953new"
+  ],
+  "last_tested": {
+   "version": "4.6",
+   "date": "2026-12-30"
+  }
  }
 ]
