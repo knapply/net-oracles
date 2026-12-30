@@ -2,11 +2,50 @@
 
 [![pages](https://github.com/knapply/net-oracles/actions/workflows/pages.yml/badge.svg)](https://github.com/knapply/net-oracles/actions/workflows/pages.yml) [![website](https://img.shields.io/badge/website-knapply.github.io%2Fnet--oracles-2340c8)](https://knapply.github.io/net-oracles/) [![license: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](LICENSE) [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--3284--4972-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0003-3284-4972) [![last commit](https://img.shields.io/github/last-commit/knapply/net-oracles)](https://github.com/knapply/net-oracles/commits/main) [![visitors](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fnet-oracles.goatcounter.com%2Fcounter%2FTOTAL.json&query=%24.count&label=visitors&color=2340c8)](https://knapply.github.io/net-oracles/) [![data: JSON + CSV](https://img.shields.io/badge/data-JSON%20%2B%20CSV-0b8a82)](llms.txt)
 
-A survey of network-analysis software: which tool implements which measure, how their conventions differ (normalization, direction, weights, self-loops, ties, defaults, tolerances) and which bugs and disagreements were found. It is unfinished: most measures are listed from the documentation of the tools and not yet checked, and many have no written definition or cited paper. The [home page](https://knapply.github.io/net-oracles/#coverage) counts how many do.
+Tools for network analysis, such as igraph and NetworkX, often give different numbers for the same measure on the same network. This repository runs the tools on the same networks, works out what the published definition gives wherever that can be done directly, and says of each difference whether it is a choice the definition leaves open, a bug, or a value that nothing settles yet. A library of your own, in any language, can be judged by the same rules.
 
-To judge a library of your own, in any language, start with [Judge your own library](runner/JUDGE_YOUR_LIBRARY.md): three small files and one command.
+It is unfinished: most measures are listed from the documentation of the tools and not yet checked, and many have no written definition or cited paper. The [home page](https://knapply.github.io/net-oracles/#coverage) counts how many do.
 
-Browse it at <https://knapply.github.io/net-oracles/>. Programs can load the data directly; [llms.txt](llms.txt) lists every file, its schema and how the files join.
+**Where to begin**
+
+| You are | Go to |
+|---|---|
+| new here | [Start here](https://knapply.github.io/net-oracles/start.html): one example from beginning to end, a map of the parts, ten words |
+| a researcher whose two tools disagree | [Why do my two tools disagree?](https://knapply.github.io/net-oracles/start.html#path-disagree) |
+| the author of a library | [Judge your own library](runner/JUDGE_YOUR_LIBRARY.md): three small files and one command |
+| doubtful of a number | [Why should I believe this?](https://knapply.github.io/net-oracles/start.html#path-believe) |
+| a program | [llms.txt](llms.txt) lists every data file, its schema and how the files join |
+
+The website is <https://knapply.github.io/net-oracles/>. Every page of it is generated from the files here.
+
+## The folders
+
+| Folder | What it holds |
+|---|---|
+| `data/` | The source of truth of the pages, as JSON and CSV with a JSON Schema per file: tools, measures, definitions, the state of every tool for every measure with its reason, findings, timings. [The files of `data/`](#the-files-of-data), below. |
+| `harness/` | What the reference values are computed with: the networks (`fixtures/`), one manifest per area of measures (`manifest/`), the scripts that call each tool or evaluate a definition (`oracles/`), and what they printed (`golden/`). [Run the oracles](#run-the-oracles). |
+| `agreement/` | The rules of the comparison between sources: which sources count as independent (`lineage.toml`), which pack is judged (`pin.toml`). |
+| `answers/` | Exact answers derived by hand, with the derivation, for measures that no second tool offers. |
+| `runner/` | The program that judges a library against the reference values, and its guide, `JUDGE_YOUR_LIBRARY.md`. [Judge a candidate implementation](#judge-a-candidate-implementation). |
+| `examples/` | One library set up to be judged, as a pattern. |
+| `bench/` | The runner for speed and memory, and its protocol. |
+| `fuzz/` | The tools against each other on random graphs, and the disagreements this found. |
+| `scripts/` | The generator of the pages (`build.py`) and the checks that the workflows run, with their tests. |
+| `ledgers/` | Why something was changed, and what is held to what it was. |
+| `packs/` | How a reference pack, the stored outputs of one commit, is built and locked. [Reference packs](#reference-packs). |
+| `measures/`, `tools/` and the `.md` files at the top | The generated pages of the website. Do not edit them. |
+| `research/`, `watch/` | A weekly scan of new papers and releases, and the script that makes it. |
+| `_includes/`, `_sass/`, `assets/` | The look of the website. |
+
+## Five files, in this order
+
+To understand how it works, read these:
+
+1. [`start.md`](start.md), the page "Start here": betweenness on a network of ten nodes, from the definition to a verdict.
+2. [`data/method.md`](data/method.md): what is compared with what, on which networks, within which tolerance, and what each state means.
+3. [`harness/README.md`](harness/README.md): the manifest, where every measure is an entry with its parameters, its sources and its documented differences, and the format of a reference output.
+4. [`scripts/agreement.py`](scripts/agreement.py), its first lines: how the tools are judged against the reference and against each other.
+5. [`runner/JUDGE_YOUR_LIBRARY.md`](runner/JUDGE_YOUR_LIBRARY.md): how any other library is judged, and how to read the answer.
 
 ## What this is for
 
@@ -18,7 +57,7 @@ This repository is meant to become a ruler: a neutral public instrument that set
 4. Measure speed and memory fairly: one thread against one thread, all cores against all cores, machine load recorded and busy runs refused.
 5. Make every claim defensible: pinned inputs, reproducible runs, verdicts traceable to their sources, and planted faults proving every alarm fires.
 
-## How to navigate
+## The files of `data/`
 
 - `data/` is the source of truth (JSON and CSV only, with a JSON Schema per file in `data/schema/`):
   - `tools.json`: tools, versions tested, licenses, how each was run. Its record `definition` is no tool but our own evaluation of the definitions.
@@ -32,9 +71,9 @@ This repository is meant to become a ruler: a neutral public instrument that set
     `findings_rule.md`; `findings_withdrawn.json` and `findings_history.json` keep what left or was reworded.
   - `benchmarks/`: `method.md`, `hosted.csv` (first timings of the surveyed tools; the `flag` of a row says what was wrong with its run, and a row without a memory figure did not finish, is a fit or the building of a network, for which none is taken, or has a figure that the kernel's own counts do not bear out) and `results.csv`, which is withdrawn (`method.md` says why).
   - `corroboration/`: how many independent sources agree on each reference value, per entry, per measure and per lane, and which values are not established (generated by `scripts/corroboration.py`; independence rule in `agreement/lineage.toml`, gate in `agreement/corroboration_pin.toml`).
+  - `references.bib`: every cited key.
 - `ledgers/`: why something was changed, and what is held to what it was: every rule held less strictly than before (`loosened.toml`), the digests of the code that judges (`judging.tsv`), who read a source that is said to leave something out (`unsaid.tsv`). No judge reads them (`scripts/tests/test_ledgers.py`).
 - `answers/`: known-answer families, exact values derived by hand with the derivation printed, for measures no second tool offers (format and rules in `answers/README.md`), and `answers/lanes.md`, the entries that still have one source, by lane, each with a suggested second source.
-  - `references.bib`: every cited key.
 - `index.md`, `matrix.md`, `findings.md`, `benchmarks.md`, `references.md`, `not-established.md` (every entry with one source, no reference value, sources that agree only where the answer takes no work, or a reference that checks nothing), `data.md`, `tools/` and `measures/` are generated pages for the Jekyll site. `measures/` has one folder per family (an overview with a section per subfamily) and one page per concept, with a section per measure whose anchor is the measure id.
 
 ## Regenerate
