@@ -94,7 +94,6 @@ WAITING = {
     "structure_nx",
     "subgroups",
     "temporal",
-    "topography",
     "traversal",
     "trees",
     "trees_random",
