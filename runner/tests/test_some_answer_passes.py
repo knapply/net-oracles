@@ -21,14 +21,14 @@ import unittest
 from fractions import Fraction
 from unittest import mock
 
-from runner import cells, objects, references as refs
+from runner import cells, config, objects, references as refs
 from runner.tests.test_delivered_objects import IN_PROCESS, judged
 from runner.tests.test_objects import HARNESS, _harness, graph_of, lines_of_json, same
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 LIST = os.path.join(DATA, "no_passing_answer.tsv")
 SMALL = 12
-EVERY = bool(os.environ.get("NETORACLES_EVERY_NETWORK"))
+EVERY = bool(config.env("NETORACLES_EVERY_NETWORK"))
 NA = cells.NA
 
 
@@ -287,7 +287,7 @@ class SomeAnswerPasses(unittest.TestCase):
                     without[entry, name] = "no object to send" if not made else "the object of a script does not pass"
                 elif not all(good):
                     without[entry, name] = "an object of a script does not pass"
-        if os.environ.get("NETORACLES_PRINT_WITHOUT"):
+        if config.env("NETORACLES_PRINT_WITHOUT"):
             for (entry, name), why in sorted(without.items()):
                 print(entry, name, why, sep="\t")
         known = {k: v for k, v in listed().items() if k[1] in self.loaded}
