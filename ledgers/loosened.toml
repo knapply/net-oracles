@@ -7486,7 +7486,8 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = ""
+lets_pass = "the same"
+why = "sized_build() lays two more modules of the runner beside the harness of the commit, which harness/sizes/sized.py imports; the networks it builds are the same. ALLOWED_ENV names the two switches by which a test reads every network and prints its list: no lane reads them."
 items = [
   "runner/config.py: ALLOWED_ENV: does 9f410d1f09e6 -> 9507daf311d0",
   "scripts/refpack.py: sized_build(): does bde9f708f587 -> 698c95be00cf",
@@ -7494,8 +7495,8 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = ""
-why = "(before: graph-tool answers more entries here (hits, spanning forests, orders and generations of an acyclic network, biconnected components, percolation centrality and others). The calls of the entries it already answered are as they were, so none of their values is held to less. graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged.)"
+lets_pass = "more"
+why = "Where the largest singular value is repeated graph-tool gives hub and authority scores below 0, which its random start decides, and the script gives none there: no row was held to those values, and none is lost. graph-tool answers more entries here (hits, spanning forests, orders and generations of an acyclic network, biconnected components, percolation centrality and others). The calls of the entries it already answered are as they were, so none of their values is held to less. graph-tool's flow is read from the side of a cut whose arcs have lost the fewest digits, where the difference of 45,312.6 and its residual left 8 digits of a flow of 0.003: more right answers pass. Two sides that differ by more than the rounding of their arcs are no flow, and the first is read as before, so a wrong flow still fails. The spectral radius that the attenuation is a fraction of is worked out for each strong component by one function (harness/spectral_radius.py and its form in R, held to exact values), no longer from the eigenvalues of the whole matrix, which were off by up to 4e-4 where equal components feed one another: every tool shared that error. The comparison is unchanged."
 items = [
   "harness/oracles/graphtool_core_oracle.py: the file: does 85d176d5a420 -> 1f2d5c490808",
 ]

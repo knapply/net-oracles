@@ -40,6 +40,7 @@ WAITING lists the areas whose statements are not written yet: they are named as 
 an area leaves it with its file, and it is empty when the work is done."""
 from __future__ import annotations
 
+import math
 import re
 import sys
 import tomllib
@@ -338,7 +339,7 @@ def as_equal(a: list[list], b: list[list], one: dict, two: dict) -> bool:
             u, v = float(x), float(y)
         except ValueError:
             return False
-        if not abs(u - v) <= abs_ + rel * max(abs(u), abs(v)):
+        if not abs(u - v) <= abs_ + rel * max(abs(u), abs(v)) < math.inf:
             return False
     return True
 

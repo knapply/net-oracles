@@ -260,7 +260,7 @@ class Areas(unittest.TestCase):
         tol = {"tolerance": {"rel": 1e-9, "abs": 0}}
         self.assertTrue(st.as_equal(close, off, tol, tol))
         self.assertFalse(st.as_equal(close, off, tol, {}))                                   # one of the two asks for the very number
-        for wrong in ([["0.1000001", "2"], ["nan"]], [["0.1", "2"], ["NA"]], [["0.1", "2"]], [["0.1", "nan"], ["nan"]]):
+        for wrong in ([["0.1000001", "2"], ["nan"]], [["0.1", "2"], ["NA"]], [["0.1", "2"]], [["0.1", "nan"], ["nan"]], [["inf", "2"], ["nan"]]):
             self.assertFalse(st.as_equal(close, wrong, tol, tol), wrong)
 
     def test_the_files_and_the_waiting(self):
