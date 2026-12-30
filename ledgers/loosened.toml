@@ -5727,14 +5727,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, up to four times afresh, and comes upon all 133 rows of leidenalg and python-igraph and all 116 of leidenalg's alone. Each division found is still checked exactly, so a row passes only where a stable division has it: of NetworkX's 34 rows there, of one iteration, 33 are refused. It gives up where more than a tenth of the rows is missing after the first of these times, which refuses more and never less; and sooner where a third is missing and a tenth of the runs from igraph's start brings no row."
-items = [
-  "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 521589c44fff",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "The error model has no maximum on a star whose centre is tied to all others either, and sna::lnam's search, which does not end there, may leave the entry out: with rho large the centre's own error goes to 0 and the likelihood rises towards a bound that it never reaches (worked out in the condition; at rho of 100 and 10,000 it is nearer and nearer to it on 6, 11 and 30 nodes). A star with the centre on the line of the others is still refused."
 items = [
   "fuzz/conditions.py: error_model_without_maximum(): does 3b3755451da9 -> 63cb1d73fde0",
@@ -5746,6 +5738,14 @@ lets_pass = "more"
 why = "A condition was added, one_path: the network is one path, whatever the directions. It lets a line speak of long paths alone, and one does: scikit-network's Fiedler vector of the normalized Laplacian may be left out on a path of 1,671 nodes or more, where the smallest eigenvalues lie within 0.0000018 of 0, and on no other network."
 items = [
   "fuzz/conditions.py: CONDITIONS: does 254ec014025d -> a4308d7cc1d6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On seed 20261229100's network of 194 nodes every division python-igraph returned (its 200 seeds reproduced here row for row) has each guarantee of the method, and the search from random starts found 1 of its 23 rows. It goes on from igraph's own start now, up to four times afresh, and comes upon all 133 rows of leidenalg and python-igraph and all 116 of leidenalg's alone. Each division found is still checked exactly, so a row passes only where a stable division has it: of NetworkX's 34 rows there, of one iteration, 33 are refused. It gives up where more than a tenth of the rows is missing after the first of these times, which refuses more and never less; and sooner where a third is missing and a tenth of the runs from igraph's start brings no row. What one search of a network has proved the next one of it need not look for again: a row found stands, since its division was checked, and a row that a search with half of its rows found has looked for in vain is refused at once."
+items = [
+  "fuzz/leiden_runs.py: unseen(): does 7755ead11189 -> 4ac40798dff2",
 ]
 
 [[loosened]]
