@@ -6716,6 +6716,38 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A property may be a check of runner/several.py too, and the process that runs a check starts from that module, so that a system without fork finds these checks; it hands the answer to the same function as before. No check of runner/objects.py says anything else than it did."
+items = [
+  "runner/declared.py: has_property(): does 938924080738 -> 245f254b8514",
+  "runner/declared.py: problems(): does 13d989b2828c -> a3d6366de284",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A match on an entry that asks for an estimate with a stated error (cx_cfb_approx_exact) holds no value on any side, the exact one included, and is counted as coarse; before, only a match with the tool's side was. Which answers match does not follow from this."
+items = [
+  "runner/verify.py: build(): does 68ed92330b52 -> c357735f9242",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "An entry that asks for an estimate with a stated error is not asked for a reference above that error on every network, as the other entries with room for draws are not: a match there is said to hold no value, and zeros are refused by the exact side on each of its networks. That the tool's side alone had the wide bound kept it out before."
+items = [
+  "scripts/golden_audit.py: main(): does d5be2d8a8219 -> c2782a229500",
+]
+
+[[loosened]]
+from = "item"
+why = "The test has another name and asks more: the entry leaves the room that the source promises, on both sides, and the exact measure has an entry of its own at full precision (cx_cfb). Before, it asked that the exact side refuse every estimate."
+items = [
+  "tests of runner/tests: - SamplingCatalog.test_a_promised_error_is_the_side_s_tolerance_and_beside_an_exact_side",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/no_second_source.toml: [[entry]]: + entry=conn_st_edge_cut kind=one_of_many, entry=flow_gomory_hu_tree kind=one_of_many",
