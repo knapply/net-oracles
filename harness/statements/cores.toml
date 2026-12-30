@@ -1,0 +1,51 @@
+[core_k2]
+computes = "The degree of a node counts every tie end at it: a parallel tie counts each time and a loop counts 2. On a directed network it is the out-degree plus the in-degree, so arcs both ways count 2 and a loop also counts 2. Weights are not used. The k-core is what is left after deleting, again and again, every node whose degree among the nodes left is below k; the core number of a node is the largest k whose k-core contains it, 0 for a node without a tie. The answer is the nodes with a core number of at least 2."
+returns = "The numbers of the nodes, ascending, one per row; an empty list where no node qualifies."
+
+[core_shell]
+computes = "The degree of a node counts every tie end at it: a parallel tie counts each time and a loop counts 2. On a directed network it is the out-degree plus the in-degree, so arcs both ways count 2 and a loop also counts 2. Weights are not used. The k-core is what is left after deleting, again and again, every node whose degree among the nodes left is below k; the core number of a node is the largest k whose k-core contains it, 0 for a node without a tie. The answer is the nodes whose core number equals the largest core number of the network. Without ties that is every node (all have 0)."
+returns = "The numbers of the nodes, ascending, one per row; an empty list where no node qualifies."
+
+[core_shell_k1]
+computes = "The degree of a node counts every tie end at it: a parallel tie counts each time and a loop counts 2. On a directed network it is the out-degree plus the in-degree, so arcs both ways count 2 and a loop also counts 2. Weights are not used. The k-core is what is left after deleting, again and again, every node whose degree among the nodes left is below k; the core number of a node is the largest k whose k-core contains it, 0 for a node without a tie. The answer is the nodes with a core number of exactly 1."
+returns = "The numbers of the nodes, ascending, one per row; an empty list where no node qualifies."
+
+[core_crust]
+computes = "The degree of a node counts every tie end at it: a parallel tie counts each time and a loop counts 2. On a directed network it is the out-degree plus the in-degree, so arcs both ways count 2 and a loop also counts 2. Weights are not used. The k-core is what is left after deleting, again and again, every node whose degree among the nodes left is below k; the core number of a node is the largest k whose k-core contains it, 0 for a node without a tie. The answer is the nodes whose core number is below the largest core number of the network. It is empty where all nodes have the same core number, so also without ties."
+returns = "The numbers of the nodes, ascending, one per row; an empty list where no node qualifies."
+
+[core_crust_k1]
+computes = "The degree of a node counts every tie end at it: a parallel tie counts each time and a loop counts 2. On a directed network it is the out-degree plus the in-degree, so arcs both ways count 2 and a loop also counts 2. Weights are not used. The k-core is what is left after deleting, again and again, every node whose degree among the nodes left is below k; the core number of a node is the largest k whose k-core contains it, 0 for a node without a tie. The answer is the nodes with a core number of at most 1, those with 0 included."
+returns = "The numbers of the nodes, ascending, one per row; an empty list where no node qualifies."
+
+[core_corona_k1]
+computes = "The degree of a node counts every tie end at it: a parallel tie counts each time and a loop counts 2. On a directed network it is the out-degree plus the in-degree, so arcs both ways count 2 and a loop also counts 2. Weights are not used. The k-core is what is left after deleting, again and again, every node whose degree among the nodes left is below k; the core number of a node is the largest k whose k-core contains it, 0 for a node without a tie. The answer is the nodes of the 1-core whose degree inside the 1-core, counted in the same way (tie ends, not distinct neighbours), is exactly 1."
+returns = "The numbers of the nodes, ascending, one per row; an empty list where no node qualifies."
+
+[core_corona_k2]
+computes = "The degree of a node counts every tie end at it: a parallel tie counts each time and a loop counts 2. On a directed network it is the out-degree plus the in-degree, so arcs both ways count 2 and a loop also counts 2. Weights are not used. The k-core is what is left after deleting, again and again, every node whose degree among the nodes left is below k; the core number of a node is the largest k whose k-core contains it, 0 for a node without a tie. The answer is the nodes of the 2-core whose degree inside the 2-core, counted in the same way (tie ends, not distinct neighbours), is exactly 2."
+returns = "The numbers of the nodes, ascending, one per row; an empty list where no node qualifies."
+
+[truss_numbers]
+computes = "The network is read as a simple undirected graph: direction is ignored, arcs both ways and parallel ties are one tie, loops are left out, and weights are not used. A triangle is three nodes joined pairwise. For k = 2, 3, 4, ... the k-truss is what is left after deleting, again and again, every tie that lies in fewer than k - 2 triangles made of ties still left. The value of a tie is the largest k whose k-truss contains it: at least 2, and 2 for a tie in no triangle. A loop has the value 0."
+returns = "A list of whole numbers, one per row of the network's edge list and in its order: parallel ties and arcs both ways repeat the value of their pair, and a loop has 0. An empty list without ties."
+
+[k_truss_3_edges]
+computes = "The network is read as a simple undirected graph: direction is ignored, arcs both ways and parallel ties are one tie, loops are left out, and weights are not used. A triangle is three nodes joined pairwise. The 3-truss is what is left after deleting, again and again, every tie that lies in fewer than 1 triangle made of ties still left. The answer is the ties of the 3-truss."
+returns = "The positions of the ties in the network's edge list, counted from 0 and ascending, one per row. Every row of the edge list whose pair is in the truss is listed, so parallel ties and arcs both ways are all there; loops never are. An empty list where nothing is left."
+
+[k_truss_3_nodes]
+computes = "The network is read as a simple undirected graph: direction is ignored, arcs both ways and parallel ties are one tie, loops are left out, and weights are not used. A triangle is three nodes joined pairwise. The 3-truss is what is left after deleting, again and again, every tie that lies in fewer than 1 triangle made of ties still left. The answer is the nodes that are an end of at least one tie of the 3-truss."
+returns = "The numbers of the nodes, ascending, one per row; an empty list where nothing is left."
+
+[k_truss_4_edges]
+computes = "The network is read as a simple undirected graph: direction is ignored, arcs both ways and parallel ties are one tie, loops are left out, and weights are not used. A triangle is three nodes joined pairwise. The 4-truss is what is left after deleting, again and again, every tie that lies in fewer than 2 triangles made of ties still left. The answer is the ties of the 4-truss."
+returns = "The positions of the ties in the network's edge list, counted from 0 and ascending, one per row. Every row of the edge list whose pair is in the truss is listed, so parallel ties and arcs both ways are all there; loops never are. An empty list where nothing is left."
+
+[k_truss_4_nodes]
+computes = "The network is read as a simple undirected graph: direction is ignored, arcs both ways and parallel ties are one tie, loops are left out, and weights are not used. A triangle is three nodes joined pairwise. The 4-truss is what is left after deleting, again and again, every tie that lies in fewer than 2 triangles made of ties still left. The answer is the nodes that are an end of at least one tie of the 4-truss."
+returns = "The numbers of the nodes, ascending, one per row; an empty list where nothing is left."
+
+[onion_layers]
+computes = "The network is read as a simple undirected graph: direction is ignored, arcs both ways and parallel ties are one tie, loops are left out, and weights are not used. Nodes are removed in rounds, and a node's layer is the number of the round that removes it, counted from 1. If there are nodes without a tie to another node, they alone are round 1. Every later round takes the degrees among the nodes still left, raises the threshold c (at first 1) to the smallest of these degrees if that is larger, and removes at once all nodes whose degree is at most c. This goes on until no node is left; the threshold never falls."
+returns = "A list of n whole numbers, one layer per node in node order."
