@@ -3563,9 +3563,7 @@ def _row_items(verdict, plan, records, blobs, b):
 #                has the established value, or stands in the declared relation to the tool's; `direction`:
 #                it lies on the declared side; `window`: it lies within the distance that the block states, which is more than a
 #                thousandth of the value, and no rule tells whether it is an answer of the method; `property`: it has the property the block names, which a
-#                right answer must have and a wrong one can; `untested`: the block's `expect` reads the tool alone, or
-#                names an output that is missing; `pinned`: the block states its difference in words alone, and no rule of
-#                runner/words.py judged the answer)
+#                right answer must have and a wrong one can)
 #   own_tested   it differs by the candidate's own declaration, whose reading held and is a convention
 #                the manifest knows for the measure (listed_reading)
 #   own_untested it differs, and only the author's word says why; or its reading holds and is no
@@ -3575,7 +3573,10 @@ def _row_items(verdict, plan, records, blobs, b):
 #                answer, the search was not run, the side belongs to other fixtures), within a bound
 #                with an open side, nothing to compare, size-limited, pending review, a row that
 #                cannot tell an answer from a constant, one that no answer could fail (cannot_fail), or a value
-#                that rests on one source (one_source, one_source_differs), which establishes no answer
+#                that rests on one source (one_source, one_source_differs), which establishes no answer; or waived by the
+#                manifest and held by the candidate's own pin alone, which holds a wrong value as well as a right one
+#                (`untested`: the block's `expect` reads the tool alone, or names an output that is missing; `pinned`: the
+#                block states its difference in words alone, and no rule of runner/words.py judged the answer)
 #   declined     the candidate refused, as expect/declined.toml says it does on that kind of input
 #   overlay      a row of the candidate's own overlay.yaml: its author chose the tool's output it reads, so whatever it
 #                agrees with, it is no agreement with an established answer, holds no cell and is in no share
@@ -3619,8 +3620,10 @@ def _row_group(cls, meta, detail):
         return "own_untested", cls
     if cls == "documented" and meta.get("decl") == "differs":
         # a direction alone (ge, le) admits every value on its side: no hold on the cell
-        return "manifest", next((w for w, said in (("tested", AS_DECLARED), ("window", IN_WINDOW), ("direction", BY_DIRECTION), ("property", HAS_PROPERTY),
-                                                   ("untested", NOT_READ)) if said in detail), "pinned")
+        how = next((w for w, said in (("tested", AS_DECLARED), ("window", IN_WINDOW), ("direction", BY_DIRECTION), ("property", HAS_PROPERTY),
+                                      ("untested", NOT_READ)) if said in detail), "pinned")
+        # what only its pin holds is the candidate's own value: a wrong one, once pinned, differs from the manifest's tool and nothing more
+        return "manifest" if how not in ("untested", "pinned") else "not_judged", how
     if cls == "documented":
         return "not_judged", "pending"
     if cls == "undefined":

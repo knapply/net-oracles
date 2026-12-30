@@ -332,7 +332,8 @@ whichever side drew it, and says so where no side is exact. A row the
 manifest documents as a tool's departure is held to the established value where the
 corpus has one for that graph and measure; without one, to the documented form if
 that form reads the candidate's value; a form that reads only the tool, or that
-takes in every possible answer, tests nothing, and the row is said to be `untested`. A row is declined where the candidate refuses a kind of
+takes in every possible answer, tests nothing: the row is `untested` and counts as not judged, with
+or without a pin, for a pin holds a wrong value as well as a right one. A row is declined where the candidate refuses a kind of
 input that `expect/declined.toml` says it does not take, with its reason
 (`runner/declined.py`): a limitation, as for the tools compared here, so it fails
 nothing, and never an agreement, so its share of the rows is printed; a value or

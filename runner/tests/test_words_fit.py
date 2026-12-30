@@ -46,7 +46,7 @@ class WordsFit(unittest.TestCase):
             ok, why = fit(m, [HALF, 7.0, HALF], [HALF, 1.0, HALF])
             self.assertIsNone(ok)
             self.assertIn(verify.IN_WORDS, why)
-            self.assertEqual(verify.row_group("documented", m, why), ("manifest", "pinned"))
+            self.assertEqual(verify.row_group("documented", m, why), ("not_judged", "pinned"))
 
     def test_the_tools_own_value_is_asked_where_the_cell_is_established(self):
         ours = [0.5, HALF, 0.5]
