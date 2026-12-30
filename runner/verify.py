@@ -724,7 +724,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
                                "spread": spreadmod.lines_for(load_spread(), key, oracle, gid) if special in ("ge", "le") else None,
-                               "most": None if "most" not in spec else named_output(
+                               "most": None if "most" not in spec or not proven_on(manifest_entries, spec["most"], gid) else named_output(
                                    refs_dir, spec["most"], key, gid, manifest_entries, golden_cache, mode),
                                **held_forms(spec, os_, key, gid, declared_on(declared, (gid, key, oracle), g), decl, waiver, special,
                                             tags, g, named_here),
@@ -862,6 +862,14 @@ def named_output(refs_dir, name, key, gid, specs, cache, mode, tags=None):
     if raw is not None and "lines" in o and "/" not in name:
         raw = refs.lines_of(raw, o["lines"])
     return None if raw is None else refs.mode_values(raw, mode)
+
+
+def proven_on(specs, name, gid) -> bool:
+    """Whether the side that an entry's `most` names (ORACLE/ENTRY) holds a proven optimum on the network: not where the
+    side is declared to hold none there, whatever file lies in the pack."""
+    oracle, _, entry = str(name).partition("/")
+    o = ((specs.get(entry) or {}).get("oracles") or {}).get(oracle) or {}
+    return not (gid in o.get("undefined_on", ()) or "only_on" in o and gid not in o["only_on"])
 
 
 def named_at(refs_dir, key, gid, specs, cache, mode, name, tags=None):

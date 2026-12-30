@@ -193,6 +193,37 @@ class Most(unittest.TestCase):
         self.assertEqual(self.judged(top + 1e-6), Outcome.mismatch_value)
         self.assertEqual(self.judged(0.29402, most=False), Outcome.mismatch_value)
 
+    def test_every_mean_quality_of_a_search_names_the_optimum_of_its_quality(self):
+        """A mean over seeds of a search for the most: every such entry, weighted or not, and no other."""
+        means = {k for k, v in MANIFEST.items() if "seeds" in (v.get("params") or {}) and k.endswith(("_quality", "_quality_weighted"))
+                 and v.get("compare", "values") == "values"}
+        self.assertEqual(means, {"leiden_quality", "leiden_cpm_quality", "louvain_quality", "louvain_quality_weighted", "spinglass_quality"})
+        for k in sorted(means):
+            self.assertIn("most", MANIFEST[k], k)
+            self.assertEqual(check_manifest.most_problems(MANIFEST, MANIFEST[k]), [], k)
+
+    def test_the_best_on_every_run_passes_beside_a_tool_that_ends_lower(self):
+        """spinglass_quality on cut_node_multi: the largest Q of the 203 partitions is 28/121, 0.0207 above igraph's mean of
+        10 seeds, and the entry's 0.02 refused it. The CPM mean on path10 likewise up to the largest H."""
+        for entry, oracle, network, most in (("spinglass_quality", "igraph", "cut_node_multi", "optimal_modularity"),
+                                             ("leiden_cpm_quality", "igraph", "path10", "leiden_cpm")):
+            ref, top, tol = value(entry, oracle, network), value(most, "definition", network), MANIFEST[entry]["tolerance"]
+            self.assertTrue(verify.proven_on(MANIFEST, MANIFEST[entry]["most"], network))
+            meta = {"special": None, "mode": "values", "most": top}
+            self.assertEqual(verify.row_raw(meta, top, ref, tol)[0], Outcome.match, entry)
+            self.assertEqual(verify.row_raw(meta, [max(top[0], ref[0] + tol["abs"]) + 1e-6], ref, tol)[0], Outcome.mismatch_value, entry)
+            self.assertEqual(verify.row_raw(meta, [ref[0] - tol["abs"] - 1e-6], ref, tol)[0], Outcome.mismatch_value, entry)
+        top, = value("optimal_modularity", "definition", "cut_node_multi")
+        ref, = value("spinglass_quality", "igraph", "cut_node_multi")
+        self.assertAlmostEqual(top, 28 / 121, places=12)
+        self.assertGreater(top - ref, 0.02)
+        self.assertEqual(verify.row_raw({"special": None, "mode": "values", "most": None}, [top], [ref], MANIFEST["spinglass_quality"]["tolerance"])[0],
+                         Outcome.mismatch_value)
+
+    def test_an_optimum_is_read_only_where_its_side_holds_one(self):
+        self.assertTrue(verify.proven_on(MANIFEST, "definition/leiden_cpm", "path10"))
+        self.assertFalse(verify.proven_on(MANIFEST, "definition/leiden_cpm", "karate"))
+
     def test_a_worse_mean_still_fails(self):
         ref, = value("louvain_quality", "networkx", "twomode_random")
         fx = load_fixture("twomode_random")
