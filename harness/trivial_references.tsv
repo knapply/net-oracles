@@ -9,9 +9,9 @@ color_smallest_last	one node	unsettled	which of several nodes of least degree is
 components_strong	strong	right	the strong components are the measure itself, so that answer is the right one and no other passes
 components_weak	components	right	the weak components are the measure itself, so that answer is the right one and no other passes
 conn_strong_partition	strong	right	the strong components are the measure itself, so that answer is the right one and no other passes
-gen_invalid	one number	right	a refusal for each parameter set a generator must refuse: the same answer is right in every case
-implicit_invalid	one number	right	a refusal for each parameter set a family must refuse: the same answer is right in every case
-io_invalid	one number	right	a refusal for each malformed text a reader must refuse: the same answer is right in every case
+gen_invalid	one number	fixtures	every parameter set listed is one to refuse, so a program that answers 1 without reading its request passes; sets inside a family's definition among them, with the answer 0, would show that it looks. A match shows only that nothing listed was accepted by a program that does look
+implicit_invalid	one number	fixtures	every parameter set listed is one to refuse, so a program that answers 1 without reading its request passes; sets inside a family's definition among them, with the answer 0, would show that it looks. A match shows only that nothing listed was accepted by a program that does look
+io_invalid	one number	fixtures	every text listed is one to refuse, so a program that answers 1 without reading the text passes; well-formed texts among them, with the answer 0, would show that it reads. A match shows only that nothing listed was accepted by a program that does read
 latent_posterior_d1	one node	right	the exact posterior of a network of two nodes is four numbers from an integral, which no answer without work gives; larger networks have no exact value
 latent_posterior_d2	one node	right	the exact posterior of a network of two nodes is four numbers from an integral, which no answer without work gives; larger networks have no exact value
 nx_kernighan_lin_valid	one number	right	three properties every answer of the method has, computed by the runner from the candidate's bisection (object check kernighan_lin_valid), not taken from its word
