@@ -213,8 +213,8 @@ Two exceptions, counted in `harness/provenance/summary.tsv`:
   (`made` is `-`). A recorded run has computed each of them again and found the same value within the tolerance of a rerun.
 - Some jobs named here failed. A job runs many scripts, goes on after one that fails, and the
   update takes what the others wrote; a sized job also fails when one of its values moved. 8,793 files were written in
-  such a job, and 8,793 of these were computed again by a job that succeeded. For 6,744 the last job to compute them again failed:
-  6,677 of them were written by a job that succeeded, and the other 67 are among the 1,902, so that for these 67
+  such a job, and 8,793 of these were computed again by a job that succeeded. For 2,042 the last job to compute them again failed:
+  2,042 of them were written by a job that succeeded, and the other 0 are among the 1,902, so that for these 0
   only their own script is known to have ended well. The check refuses a value of a failed job where neither holds.
 
 The artifacts of a run, with the files as its jobs wrote them, are kept for 14 days, and GitHub drops the log some time
@@ -445,13 +445,13 @@ runner.garbage` answers every small cell (a network of at most 60 nodes and a me
 that carries a documented difference with a vector that is no answer, pins it and
 declares every form there is. No cell may be held on it. The cells left without a
 failing row are listed by name in `runner/garbage.tsv`, and a new one fails. They are
-1,668 of the 9,758 cells asked. **In these a wrong answer of any kind goes unrefused**,
+1,486 of the 9,663 cells asked. **In these a wrong answer of any kind goes unrefused**,
 because no source gives an established value to hold it to, so no answer there is
-counted as agreed: it is counted as not judged. By reason: 1,057 have values and no two
-independent sources that agree on one (`one_source_differs`); 311 are declared undefined
-(`undefined`); 95 were not computed by any source (`not_computed`); 90 belong to a
-measure that a tool answers on other networks alone (`only_on`); 71 have sources that
-each document their answer as their own (`pinned`); 41 have a declared difference that
+counted as agreed: it is counted as not judged. By reason: 1,040 have values and no two
+independent sources that agree on one (`one_source_differs`); 380 are declared undefined
+(`undefined`); 1 were not computed by any source (`not_computed`); 26 belong to a
+measure that a tool answers on other networks alone (`only_on`); 18 have sources that
+each document their answer as their own (`pinned`); 20 have a declared difference that
 nothing tests there (`untested`); 2 have one tool with a value and another that has none
 (`one_sided`); 1 is held to a property alone (`property`). The last line of every
 `verify` run, passed or failed, says the same of the run itself: how many

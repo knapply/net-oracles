@@ -2,10 +2,10 @@
 count	what
 121075	value files
 1902	no run is known to have written these very bytes
-1835	of those, computed again within the tolerance by a job that succeeded
-67	of those, computed again within the tolerance by a job in which another script failed
+1902	of those, computed again within the tolerance by a job that succeeded
+0	of those, computed again within the tolerance by a job in which another script failed
 0	of those, never computed by a recorded run
 8793	written by a job that failed
 8793	of those, computed again by a job that succeeded
-6744	computed again last by a job that failed
-6677	of those, written by a job that succeeded
+2042	computed again last by a job that failed
+2042	of those, written by a job that succeeded

@@ -337,17 +337,17 @@ file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\twritten by a job that failed$'
 
 [[number]]
-says = "For {6,744} the last job"
+says = "For {2,042} the last job"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tcomputed again last by a job that failed$'
 
 [[number]]
-says = "{6,677} of them were written by a job that succeeded"
+says = "{2,042} of them were written by a job that succeeded"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, written by a job that succeeded$'
 
 [[number]]
-says = "and the other {67} are among"
+says = "and the other {0} are among"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
 
@@ -357,7 +357,7 @@ file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tno run is known to have written these very bytes$'
 
 [[number]]
-says = "so that for these {67} only"
+says = "so that for these {0} only"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again within the tolerance by a job in which another script failed$'
 
@@ -377,42 +377,42 @@ file = "runner/garbage.py"
 pattern = '^MAX_NODES = (\d+)$'
 
 [[number]]
-says = "They are {1,668} of the"
+says = "They are {1,486} of the"
 file = "runner/garbage.tsv"
 pattern = '^# (\d+) of \d+ cells asked'
 
 [[number]]
-says = "of the {9,758} cells asked"
+says = "of the {9,663} cells asked"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of (\d+) cells asked'
 
 [[number]]
-says = "{1,057} have values and no two independent sources that agree on one"
+says = "{1,040} have values and no two independent sources that agree on one"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) one_source_differs\b'
 
 [[number]]
-says = "{311} are declared undefined"
+says = "{380} are declared undefined"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) undefined\b'
 
 [[number]]
-says = "{95} were not computed by any source"
+says = "{1} were not computed by any source"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) not_computed\b'
 
 [[number]]
-says = "{90} belong to a measure that a tool answers on other networks alone"
+says = "{26} belong to a measure that a tool answers on other networks alone"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) only_on\b'
 
 [[number]]
-says = "{71} have sources that each document their answer as their own"
+says = "{18} have sources that each document their answer as their own"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) pinned\b'
 
 [[number]]
-says = "{41} have a declared difference that nothing tests there"
+says = "{20} have a declared difference that nothing tests there"
 file = "runner/garbage.tsv"
 pattern = '^# \d+ of \d+ cells asked:.* (\d+) untested\b'
 
