@@ -389,17 +389,6 @@ cause = "equal_votes"
 what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way; the election may then end a node sooner or later"
 
 [[key]]
-entry = "steiner_mehlhorn_weighted"
-tool = "rustworkx"
-class = "convention"
-group = "C9"
-against = ["networkx"]
-alone = ["networkx"]
-within = {labels = true}
-cause = "two_steiner_trees_weighted"
-what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
-
-[[key]]
 entry = "betweenness_weighted_strength"
 tool = "*"
 class = "convention"
@@ -455,17 +444,6 @@ alone = ["igraph"]
 within = {shape = true}
 cause = "division_into_three"
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
-
-[[key]]
-entry = "steiner_mehlhorn"
-tool = "rustworkx"
-class = "convention"
-group = "C9"
-against = ["networkx"]
-alone = ["networkx"]
-within = {labels = true}
-cause = "two_steiner_trees"
-what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
 [[key]]
 entry = "grpcl_greedy"

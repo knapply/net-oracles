@@ -3824,32 +3824,6 @@ def first_node_of_a_lower_bound(c) -> bool:
     return keeps("group_closeness_greedy", c.o) and keeps("group_closeness_cut", c.t) and not keeps("group_closeness_greedy", c.t)
 
 
-def _steiner(c, weighted) -> bool:
-    from runner import objects
-    g = objects.Graph(c.n, c.directed, c.edges, weighted)
-    for rows in (c.t, c.o):
-        ids = [r[0] for r in rows]
-        if c.directed or any(len(r) != 1 or not math.isfinite(r[0]) for r in rows) or ids != sorted(set(ids)):
-            return False
-        if objects.CHECKS["steiner_mehlhorn_valid"](g, {"weighted": weighted, "terminals": "third"}, ids) != [1.0, 1.0]:
-            return False
-    return True
-
-
-@cause
-def two_steiner_trees(c) -> bool:
-    """Both lists are what Mehlhorn's construction proves of its tree however its ties are broken: a tree that joins the
-    terminals (every third node) and ends only in terminals, no longer than a least spanning tree of the terminals'
-    distances (runner/objects.py, steiner_mehlhorn_valid)."""
-    return _steiner(c, False)
-
-
-@cause
-def two_steiner_trees_weighted(c) -> bool:
-    """As two_steiner_trees, by weight."""
-    return _steiner(c, True)
-
-
 def _branchings(c, sign, transform):
     """(arcs of a largest branching, cheapest weight a branching of k arcs could have, the constant added per
     arc) under the weights sign * w."""
@@ -4283,7 +4257,7 @@ def long_cycle(c) -> bool:
     adj = c.nbrs(_simple(c), False)
     d = c.n // 2
     return c.n >= 26 and len(_simple(c)) == c.n and all(len(a) == 2 for a in adj) and len(c.reach(c.ties, False)[0]) == c.n \
-        and c.flat(c.o) == [2.0] + [1.0] * (2 * d - 2) + [2.0 - c.n % 2] and c.t == [(-1.0,)]
+        and c.flat(c.o) == [2.0] + [1.0] * (2 * d - 2) + [2.0 - c.n % 2] and len(c.t) == 1 and all(map(math.isnan, c.t[0]))
 
 
 @cause

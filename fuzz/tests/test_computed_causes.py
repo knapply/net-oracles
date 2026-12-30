@@ -1257,19 +1257,23 @@ class SignOfAnEigenvector(unittest.TestCase):
         self.assertAlmostEqual(causes.leading_vector_top(3, True, self.EDGES), 1.6673312049041, places=11)
 
 
-class TwoSteinerTrees(unittest.TestCase):
-    """Mehlhorn's tree under two orders of its ties (fuzz.md, C9): the square 0-1-3-2 with its terminals 0 and 3."""
-    EDGES = [(0, 1, 1.0), (1, 3, 1.0), (0, 2, 1.0), (2, 3, 1.0), (0, 3, 5.0)]
+class LongCycle(unittest.TestCase):
+    """NetworkX finds no intersection array on a cycle of 26 or more nodes (fuzz.md, O8), and the script writes NA."""
 
-    def test_both_lists(self):
-        name = "two_steiner_trees_weighted"
-        one, two = [(0.0,), (1.0,)], [(2.0,), (3.0,)]
-        self.assertTrue(holds(name, 4, self.EDGES, one, two))
-        for bad in ([(4.0,)], [(0.0,), (1.0,), (2.0,)], [(0.0,)], [(1.0,), (0.0,)], [(math.nan,), (1.0,)], [], [(0.0,), (9.0,)]):
-            self.assertFalse(holds(name, 4, self.EDGES, bad, two), bad)          # too long (5 for 2), a loose end, no tree, no list
-            self.assertFalse(holds(name, 4, self.EDGES, one, bad), bad)
-        self.assertTrue(holds("two_steiner_trees", 4, self.EDGES, [(4.0,)], [(4.0,)]))
-        self.assertFalse(holds("two_steiner_trees", 4, self.EDGES, one, [(4.0,)]))
+    def test_no_answer_on_a_long_cycle(self):
+        def said(n, tool, other=None, chord=()):
+            d = n // 2
+            right = [2.0] + [1.0] * (2 * d - 2) + [2.0 - n % 2]
+            edges = [(k, (k + 1) % n, 1.0) for k in range(n)] + [(*c, 1.0) for c in chord]
+            return holds("long_cycle", n, edges, tool, [(x,) for x in (right if other is None else other)])
+        none = [(math.nan,)]
+        self.assertTrue(said(26, none))
+        self.assertTrue(said(27, none))
+        self.assertFalse(said(25, none))                                    # NetworkX answers there
+        self.assertFalse(said(26, none, chord=[(0, 5)]))                    # no cycle
+        self.assertFalse(said(26, none, other=[2.0] + [1.0] * 25))          # another array than the cycle's
+        for bad in ([(-1.0,)], [(2.0,), (1.0,)], [], none * 2):
+            self.assertFalse(said(26, bad), bad)
 
 
 class PairsOfEnds(unittest.TestCase):

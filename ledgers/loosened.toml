@@ -7502,6 +7502,17 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "long_cycle reads NA, which the script writes where NetworkX finds no intersection array; it read the -1 the script wrote before, so the key explained nothing any more. The causes of two Steiner trees go with their keys: rustworkx's tree is held to the property of the construction itself."
+items = [
+  "fuzz/causes.py: _steiner(): does 71191dcc5341 -> gone",
+  "fuzz/causes.py: long_cycle(): does 7e2f5ffe5f70 -> 01e6c7d48f27",
+  "fuzz/causes.py: two_steiner_trees(): does 76f98b38e265 -> gone",
+  "fuzz/causes.py: two_steiner_trees_weighted(): does 59ce37a33b0b -> gone",
+]
+
+[[loosened]]
 from = "commit"
 why = "The nine entries have their values: pins lowered, and three fixed questions listed as such."
 commits = ["75353f9ee"]
@@ -7528,6 +7539,19 @@ items = [
 
 [[loosened]]
 from = "commit"
+items = [
+  "known key hits_authorities/igraph/O27: against: [\"definition\"] -> [\"definition\", \"graphtool\"]",
+  "known key hits_authorities/pyigraph/O27: against: [\"definition\"] -> [\"definition\", \"graphtool\"]",
+  "known key hits_authorities_networkx/sknetwork/H31: against: [\"definition\", \"networkx\", \"graphblas\", \"rustworkx\"] -> [\"definition\", \"networkx\", \"graphblas\", \"rustworkx\", \"graphtool\"]",
+  "known key hits_authorities_networkx/sknetwork/O31: against: [\"definition\", \"networkx\", \"graphblas\", \"rustworkx\"] -> [\"definition\", \"networkx\", \"graphblas\", \"rustworkx\", \"graphtool\"]",
+  "known key hits_hubs/igraph/O27: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
+  "known key hits_hubs/pyigraph/O27: against: [\"definition\", \"igraph\"] -> [\"definition\", \"igraph\", \"graphtool\"]",
+  "known key hits_hubs_networkx/sknetwork/O31: against: [\"definition\", \"networkx\", \"graphblas\", \"rustworkx\"] -> [\"definition\", \"networkx\", \"graphblas\", \"rustworkx\", \"graphtool\"]",
+  "tests of fuzz/tests: - TwoSteinerTrees.test_both_lists",
+]
+
+[[loosened]]
+from = "commit"
 why = "Reciprocity as a correlation has the bound of its sums over the ordered pairs, derived and held to sna on random digraphs."
 commits = ["0daec16d4"]
 items = [
@@ -7544,6 +7568,23 @@ items = [
   "steiner_mehlhorn_weighted/rustworkx: differs_when: + undirected",
   "walks_ppr_push: params: {\"alpha\": 0.15, \"eps\": 1e-13, \"fn\": \"walks_ppr\", \"method\": \"push\"} -> {\"alpha\": 0.15, \"eps\": 1e-15, \"fn\": \"walks_ppr\", \"method\": \"push\"}",
   "walks_ppr_push_weighted: params: {\"alpha\": 0.3, \"eps\": 1e-13, \"fn\": \"walks_ppr\", \"method\": \"push\", \"weighted\": true} -> {\"alpha\": 0.3, \"eps\": 1e-15, \"fn\": \"walks_ppr\", \"method\": \"push\", \"weighted\": true}",
+]
+
+[[loosened]]
+from = "commit"
+why = "The list of answers that are none, made anew."
+commits = ["12a4cdec1"]
+items = [
+  "runner/garbage.tsv: rows of cx_dispersion: + cx_dispersion / undefined / complete5_dir, cut_node_multi, cycle7_dir,... (e0d318f4c2)",
+  "runner/garbage.tsv: rows of cx_dispersion_params: + cx_dispersion_params / undefined / complete5_dir, cut_node_multi, cycl... (70a424610c)",
+  "runner/garbage.tsv: rows of cx_dispersion_raw: + cx_dispersion_raw / undefined / complete5_dir, cut_node_multi, cycle7_... (303473fd79)",
+  "runner/garbage.tsv: rows of eigenvector: + eigenvector / undefined / empty, pair, real_small_glottolog_chibchan, single_node",
+  "runner/garbage.tsv: rows of eigenvector_networkx: + eigenvector_networkx / undefined / empty, pair, real_small_glottolog_chibchan, single_node",
+  "runner/garbage.tsv: rows of eigenvector_undirected: + eigenvector_undirected / undefined / empty",
+  "runner/garbage.tsv: rows of infomap_quality: + infomap_quality / pinned / single_node, infomap_quality / undefined / cut_node_multi, multi_loops_und",
+  "runner/garbage.tsv: rows of louvain_modularity_resolution: + louvain_modularity_resolution / only_on / cut_node_multi, davis_twomod... (7b7d8c94f9)",
+  "runner/garbage.tsv: rows of nxo_prominent_group_options: + nxo_prominent_group_options / undefined / cut_node_multi, real_small_s... (dc506545cf)",
+  "runner/garbage.tsv: rows of square_clustering: + square_clustering / undefined / complete5_dir, cycle7_dir, empty, gnp_... (256e69429c)",
 ]
 
 [[loosened]]

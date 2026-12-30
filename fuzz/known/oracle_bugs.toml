@@ -537,7 +537,7 @@ entry = "hits_hubs"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition", "igraph"]
+against = ["definition", "igraph", "graphtool"]
 when = ["two_nodes"]
 within = {abs = 2.0}
 gives = [0, 1]
@@ -549,7 +549,7 @@ entry = "hits_hubs"
 tool = "igraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition", "pyigraph"]
+against = ["definition", "pyigraph", "graphtool"]
 when = ["two_nodes"]
 within = {abs = 2.0}
 gives = [0, 1]
@@ -561,7 +561,7 @@ entry = "hits_authorities"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition"]
+against = ["definition", "graphtool"]
 when = ["two_nodes"]
 within = {abs = 2.0}
 gives = [0, 1]
@@ -573,7 +573,7 @@ entry = "hits_authorities"
 tool = "igraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition"]
+against = ["definition", "graphtool"]
 when = ["two_nodes"]
 within = {nonfinite = "tool"}
 gives = [nan]
@@ -854,7 +854,7 @@ entry = "hits_hubs_networkx"
 tool = "sknetwork"
 class = "oracle_bug"
 group = "O31"
-against = ["definition", "networkx", "graphblas", "rustworkx"]
+against = ["definition", "networkx", "graphblas", "rustworkx", "graphtool"]
 # scores that add to 1: the residue, scaled to sum 1, against the vector
 # two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do
 within = {abs = 1.0}
@@ -866,7 +866,7 @@ entry = "hits_authorities_networkx"
 tool = "sknetwork"
 class = "oracle_bug"
 group = "O31"
-against = ["definition", "networkx", "graphblas", "rustworkx"]
+against = ["definition", "networkx", "graphblas", "rustworkx", "graphtool"]
 # scores that add to 1: the residue, scaled to sum 1, against the vector
 # two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do
 within = {abs = 1.0}
