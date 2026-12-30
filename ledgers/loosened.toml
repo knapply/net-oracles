@@ -7510,6 +7510,8 @@ items = [
 
 [[loosened]]
 from = "commit"
+why = "Weighted information centrality has room for the rounding of its own formula: 1.3e-11 at most on the network with the heaviest ties."
+commits = ["a2c9b3ee4"]
 items = [
   "information_centrality_weighted: tolerance rel: 1e-12 -> 5e-11",
   "information_centrality_weighted_as_sna: tolerance rel: 1e-12 -> 5e-11",
