@@ -920,7 +920,7 @@ fuzz/triage.py	free_of()	4cfeebd9d95d
 fuzz/triage.py	gives()	8b3f34bace94
 fuzz/triage.py	graph_of()	fcf6cd01e111
 fuzz/triage.py	judge_cell()	9fb8cd4c3223
-fuzz/triage.py	judge_graph()	38ed4f9820cf
+fuzz/triage.py	judge_graph()	80ae0d9ebd9b
 fuzz/triage.py	judge_graphs()	f56724febbf7
 fuzz/triage.py	judges_away()	30b725470625
 fuzz/triage.py	labels()	ff272bb3bcea
@@ -969,7 +969,7 @@ fuzz/triage.py	silence_rows()	08c0064fc095
 fuzz/triage.py	slowest()	ffd07f24b24a
 fuzz/triage.py	speaks_of()	ea17f4975f44
 fuzz/triage.py	stop_rows()	bd83e8bc15a6
-fuzz/triage.py	subspace_pair()	1789ce0cee46
+fuzz/triage.py	subspace_pair()	273c1a8667ac
 fuzz/triage.py	summary()	2b8d930b8c1f
 fuzz/triage.py	table()	cd1eab3fc597
 fuzz/triage.py	tags_of()	ac43f0b0f3c7
