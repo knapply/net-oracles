@@ -2286,13 +2286,15 @@ def diameter(g):
 
 
 def girth(g):
-    """The fewest ties of a cycle: a self-loop 1, a parallel pair 2, else for each tie what it takes to go back without it;
-    -2 where there is none."""
+    """The fewest ties of a cycle: a self-loop 1, a parallel pair 2, an arc and its return 2, else for each tie what it takes to
+    go back without it; -2 where there is none."""
     if any(a == b for a, b, _w in g.edges):
         return [1.0]
     ties = Counter((a, b) if g.directed else (min(a, b), max(a, b)) for a, b, _w in g.edges)
     if not g.directed and any(k > 1 for k in ties.values()):
         return [2.0]
+    if g.directed and any((b, a) in ties for a, b in ties):
+        return [2.0]                    # no loop is left, so no cycle has fewer arcs than an arc and its return, at any size
     if len(ties) * (len(ties) + g.n) > 2 * WORK:
         raise TooLarge
     near, best = near_of(g, "out"), math.inf
@@ -2473,7 +2475,7 @@ def greedy_group(g, v, rel=0.0, _abs=0.0):
     group's without endpoints over (n - 3)(n - 4)."""
     if g.n < 5:
         return compared([NAN] * len(v), v) or ("" if v else "no value is due")
-    if len(v) != 4 or not all(x == int(x) and 0 <= x < g.n for x in v[1:] if x == x) or any(x != x for x in v):
+    if len(v) != 4 or any(x != x for x in v) or not all(float(x).is_integer() and 0 <= x < g.n for x in v[1:]):
         return "a value and three nodes are due"
     if 3 * g.n * g.n * (len(g.edges) + g.n) > WORK:
         return None
@@ -2494,7 +2496,7 @@ def best_pair(g, v, rel=0.0, _abs=0.0):
     """The largest group betweenness of two nodes over (n - 2)(n - 3), and two nodes that have it."""
     if g.n < 4:
         return compared([NAN] * len(v), v) or ("" if v else "no value is due")
-    if len(v) != 3 or not all(x == x and x == int(x) and 0 <= x < g.n for x in v[1:]) or v[1] >= v[2]:
+    if len(v) != 3 or not all(float(x).is_integer() and 0 <= x < g.n for x in v[1:]) or v[1] >= v[2]:
         return "a value and two nodes in order are due"
     try:
         top = best_group(2)(g)

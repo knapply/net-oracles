@@ -120,8 +120,7 @@ def compute(spec, fx):
             return sets_digest(cycles)
         return [canonical(c, fx.directed) for c in cycles]
     if fn == "girth":
-        gi = nx.girth(simple(fx))
-        return [-2.0 if gi == float("inf") else float(gi)]
+        return [float(nx.girth(simple(fx)))]
     if fn == "find_cycle":
         orient = {"original": None, "reverse": "reverse", "ignore": "ignore"}[
             e.get("orientation", "original")]

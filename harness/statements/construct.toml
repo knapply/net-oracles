@@ -1,0 +1,107 @@
+[construct_empty]
+computes = "The network of n nodes without any edge, where n is the number of nodes of the network asked about."
+returns = "One number: n, the number of nodes. No edge follows it."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_complete]
+computes = "The complete undirected graph on n nodes: every two different nodes are joined by one edge, and there are no loops. With one node there is no edge."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a < b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_complete_dir]
+computes = "The complete directed graph on n nodes: from every node goes one arc to every other node, so two nodes are joined by two arcs, and there are no loops. With one node there is no edge."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] for each arc from a to b, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_complete_bipartite]
+computes = "The complete bipartite undirected graph on n nodes with parts of sizes h = floor(n / 2) and n - h. The first part is the nodes 0 to h - 1, the second the nodes h to n - 1, and every node of the first is joined to every node of the second. With one node the first part is empty and there is no edge."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a < b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_star]
+computes = "The undirected star on n nodes in all: node 0, the centre, is joined to each of the nodes 1 to n - 1, and there is no other edge. With one node there is no edge."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a < b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_star_dir]
+computes = "The directed star on n nodes in all: an arc goes from node 0, the centre, to each of the nodes 1 to n - 1, and there is no other arc. With one node there is no edge."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] for each arc from a to b, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_path]
+computes = "The undirected path on n nodes: node i is joined to node i + 1 for i = 0 to n - 2. With one node there is no edge."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a < b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_path_dir]
+computes = "The directed path on n nodes: an arc goes from node i to node i + 1 for i = 0 to n - 2. With one node there is no edge."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] for each arc from a to b, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_cycle]
+computes = "The undirected cycle on n nodes: node i is joined to node (i + 1) mod n for i = 0 to n - 1. With two nodes this is one edge, not two; with one node it is a loop, the edge [0, 0]."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a <= b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_cycle_dir]
+computes = "The directed cycle on n nodes: an arc goes from node i to node (i + 1) mod n for i = 0 to n - 1. With two nodes these are the arcs both ways; with one node it is a loop, the arc [0, 0]."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] for each arc from a to b, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_wheel]
+computes = "The undirected wheel on n nodes in all: the hub, node 0, is joined to every node of the rim, 1 to n - 1, and the rim is the cycle 1, 2, ..., n - 1, 1. A rim of two nodes is one edge (so three nodes give a triangle), and a rim of one node has none: two nodes give one edge, one node gives none."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a < b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_lattice]
+computes = "The undirected grid of 3 rows and n columns, 3 n nodes in all. The node in row r (0 to 2) and column c (0 to n - 1) has the number r n + c. It is joined to its neighbours in the same row (c + 1) and in the same column (r + 1); the grid does not wrap round."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a < b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_tree_binary]
+computes = "The complete binary tree of height h = min(n, 5), undirected: the root is node 0, every node above the lowest level has 2 children, and all leaves are h edges from the root, which gives 2^(h + 1) - 1 nodes. The nodes are numbered level by level, so the parent of node i > 0 is floor((i - 1) / 2)."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a < b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_tree_ternary]
+computes = "The complete ternary tree of height h = min(n, 4), undirected: the root is node 0, every node above the lowest level has 3 children, and all leaves are h edges from the root, which gives (3^(h + 1) - 1) / 2 nodes. The nodes are numbered level by level, so the parent of node i > 0 is floor((i - 1) / 3)."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a < b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_hypercube]
+computes = "The undirected hypercube of dimension d = min(n, 8): its nodes are the numbers 0 to 2^d - 1, and two are joined when their binary forms differ in exactly one digit."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a < b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_ladder]
+computes = "The undirected ladder of n rungs, 2 n nodes in all: one side is the path 0, 1, ..., n - 1, the other the path n, n + 1, ..., 2 n - 1, and each rung joins node i to node i + n. With n = 1 it is the single edge [0, 1]."
+returns = "A list of lists: first the number of nodes alone, then one list of 2 numbers [a, b] with a < b for each edge, sorted by a and then by b."
+input = "Only the number n of nodes of the network; its edges are not used."
+
+[construct_union]
+computes = "The union of two graphs A and B on the same nodes: every edge that is in A, in B or in both, once. Loops are edges like the others, and an arc from a to b is another edge than one from b to a."
+returns = "A list of lists: first the number n of nodes alone, then one list of 2 numbers [a, b] for each edge, sorted by a and then by b; an undirected edge has a <= b, an arc goes from a to b. Only [n] where no edge is left."
+input = "Two graphs A and B on the nodes of the network. A is the network with parallel edges merged into one, loops kept, directed where the network is; weights are not used. To make B, sort the edges of A by their ends (an undirected edge written with its smaller end first), number them from 0, keep those with an even number, and add, where n is at least 2, the ring: an edge from i to (i + 1) mod n for every node i. Edges that are then there twice are one."
+
+[construct_intersection]
+computes = "The intersection of two graphs A and B on the same nodes: every edge that is in both, once. Loops are edges like the others, and an arc from a to b is another edge than one from b to a."
+returns = "A list of lists: first the number n of nodes alone, then one list of 2 numbers [a, b] for each edge, sorted by a and then by b; an undirected edge has a <= b, an arc goes from a to b. Only [n] where no edge is left."
+input = "Two graphs A and B on the nodes of the network. A is the network with parallel edges merged into one, loops kept, directed where the network is; weights are not used. To make B, sort the edges of A by their ends (an undirected edge written with its smaller end first), number them from 0, keep those with an even number, and add, where n is at least 2, the ring: an edge from i to (i + 1) mod n for every node i. Edges that are then there twice are one."
+
+[construct_difference]
+computes = "The difference of two graphs A and B on the same nodes: every edge of A that is not in B, once. Loops are edges like the others, and an arc from a to b is another edge than one from b to a."
+returns = "A list of lists: first the number n of nodes alone, then one list of 2 numbers [a, b] for each edge, sorted by a and then by b; an undirected edge has a <= b, an arc goes from a to b. Only [n] where no edge is left."
+input = "Two graphs A and B on the nodes of the network. A is the network with parallel edges merged into one, loops kept, directed where the network is; weights are not used. To make B, sort the edges of A by their ends (an undirected edge written with its smaller end first), number them from 0, keep those with an even number, and add, where n is at least 2, the ring: an edge from i to (i + 1) mod n for every node i. Edges that are then there twice are one."
+
+[construct_compose]
+computes = "The relational composition of two directed graphs A and B on the same nodes, A first: there is an arc from u to w when some node v has an arc from u to v in A and an arc from v to w in B. Each arc is there once, however many nodes v serve. Loops of A and B take part like other arcs, and u and w may be the same node, which gives a loop."
+returns = "A list of lists: first the number n of nodes alone, then one list of 2 numbers [a, b] for each arc from a to b, sorted by a and then by b. Only [n] without arcs."
+input = "Two graphs A and B on the nodes of the network. A is the network with parallel edges merged into one, loops kept; weights are not used. To make B, sort the edges of A by their ends, number them from 0, keep those with an even number, and add, where n is at least 2, the ring: an edge from i to (i + 1) mod n for every node i. Edges that are then there twice are one."
+
+[construct_line_graph]
+computes = "The line graph of the network without its loops and with parallel edges merged. Its nodes are the edges of the network, numbered from 0 in sorted order (by first end, then second; an undirected edge is written with its smaller end first). In an undirected network two different edges are joined when they share an end. In a directed network there is an arc from edge (a, b) to edge (c, d) when b = c, so the arcs (a, b) and (b, a) are joined both ways. Weights are ignored."
+returns = "A list of lists: first the number of nodes of the line graph alone, then one list of 2 numbers [i, j] for each of its edges, sorted by i and then by j; i < j where the network is undirected, an arc from i to j where it is directed. Only [0] where the network has no edge that is not a loop."
+
+[paths_simple_cutoff4]
+computes = "Every path from node 0 to node n - 1 that visits no node twice and has at most 4 edges. Loops play no part, parallel edges count once (a path is its nodes), arcs are followed in their direction only, and weights are ignored. A path ends when it first reaches node n - 1. With one node the only path is node 0 itself, without an edge."
+returns = "A list of lists: the nodes of each path from 0 to n - 1, 2 to 5 of them, the paths in lexicographic order. The empty list where there is no such path; [[0]] with one node."

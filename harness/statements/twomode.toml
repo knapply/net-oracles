@@ -1,0 +1,159 @@
+[ego_size]
+computes = "One step goes along a tie in either direction, also on a directed network. The answer for a node v is the number of different nodes that can be reached from v in at most 1 step, v itself included. Loops, parallel ties and weights change nothing. A node without ties has 1."
+returns = "A list of n numbers, one per node in node order."
+
+[ego_size_out]
+computes = "One step goes along an arc from its source to its target. The answer for a node v is the number of different nodes that can be reached from v in at most 1 step, v itself included. Loops, parallel ties and weights change nothing. A node without ties has 1."
+returns = "A list of n numbers, one per node in node order."
+
+[ego_size_in]
+computes = "One step goes along an arc against its direction, from its target to its source. The answer for a node v is the number of different nodes that can be reached from v in at most 1 step, v itself included. Loops, parallel ties and weights change nothing. A node without ties has 1."
+returns = "A list of n numbers, one per node in node order."
+
+[ego_size_order2]
+computes = "One step goes along a tie in either direction, also on a directed network. The answer for a node v is the number of different nodes that can be reached from v in at most 2 steps, v itself included. Loops, parallel ties and weights change nothing. A node without ties has 1."
+returns = "A list of n numbers, one per node in node order."
+
+[ego_alters_order2_out]
+computes = "One step goes along an arc from its source to its target. The answer for a node v is the set of nodes, v itself left out, that can be reached from v in at most 2 steps. Loops, parallel ties and weights change nothing."
+returns = "A list of n lists, one per node in node order. The list of a node holds the numbers of the nodes reached, ascending; it is empty for a node that reaches none."
+
+[ego_alters]
+computes = "One step goes along a tie in either direction, also on a directed network. The answer for a node v is the set of nodes, v itself left out, that can be reached from v in at most 1 step. Loops, parallel ties and weights change nothing."
+returns = "A list of n lists, one per node in node order. The list of a node holds the numbers of the nodes reached, ascending; it is empty for a node that reaches none."
+
+[ego_ties]
+computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The answer for v is the number of ties between two alters of v; ties of v itself do not count. On a directed network every arc between two alters counts, whatever its direction, so arcs both ways count 2."
+returns = "A list of n numbers, one per node in node order."
+
+[ego_ties_out]
+computes = "One step goes along an arc from its source to its target. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The answer for v is the number of ties between two alters of v; ties of v itself do not count. On a directed network every arc between two alters counts, whatever its direction, so arcs both ways count 2."
+returns = "A list of n numbers, one per node in node order."
+
+[ego_ties_order2]
+computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 2 steps; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The answer for v is the number of ties between two alters of v; ties of v itself do not count. On a directed network every arc between two alters counts, whatever its direction, so arcs both ways count 2."
+returns = "A list of n numbers, one per node in node order."
+
+[ego_density]
+computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. With a alters and t ties between two of them (ties of v itself not counted) the answer is t / (a (a - 1) / 2) on an undirected network and t / (a (a - 1)) on a directed one, where t counts every arc between alters, arcs both ways as 2."
+returns = "A list of n numbers, one per node in node order. A node with fewer than 2 alters has 0 / 0 and is NaN."
+
+[ego_density_out]
+computes = "One step goes along an arc from its source to its target. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. With a alters and t arcs between two of them, in whatever direction (arcs both ways count 2, arcs of v itself do not count), the answer is t / (a (a - 1))."
+returns = "A list of n numbers, one per node in node order. A node with fewer than 2 alters has 0 / 0 and is NaN."
+
+[ego_components]
+computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The answer for v is the number of connected parts of the network made of the alters and the ties between them, with v and its ties taken away. Two alters are in one part if a chain of ties among alters joins them, in whatever direction the ties point; an alter without a tie to another alter is a part of its own."
+returns = "A list of n numbers, one per node in node order. A node without alters has 0."
+
+[ego_components_in]
+computes = "One step goes along an arc against its direction, from its target to its source. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The answer for v is the number of connected parts of the network made of the alters and the ties between them, with v and its ties taken away. Two alters are in one part if a chain of ties among alters joins them, in whatever direction the ties point; an alter without a tie to another alter is a part of its own."
+returns = "A list of n numbers, one per node in node order. A node without alters has 0."
+
+[ego_betweenness]
+computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The ego network of v is v, its alters and all ties between any of these nodes. The answer is the betweenness of v in it: the sum over ordered pairs (s, t) of different alters with a path from s to t inside the ego network of (number of shortest paths from s to t through v) / (number of shortest paths from s to t), halved on an undirected network, so that each pair counts once. Paths follow the direction of arcs on a directed network, though the alters were found without it; it is not divided by the number of pairs."
+returns = "A list of n numbers, one per node in node order. A node with fewer than 2 alters has 0."
+
+[ego_betweenness_out]
+computes = "One step goes along an arc from its source to its target. The alters of a node v are the other nodes that can be reached from v in at most 1 step; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The ego network of v is v, its alters and all ties between any of these nodes. The answer is the betweenness of v in it: the sum over ordered pairs (s, t) of different alters with a path from s to t inside the ego network of (number of shortest paths from s to t through v) / (number of shortest paths from s to t); paths follow the direction of the arcs; it is not divided by the number of pairs."
+returns = "A list of n numbers, one per node in node order. A node with fewer than 2 alters has 0."
+
+[ego_betweenness_order2]
+computes = "One step goes along a tie in either direction, also on a directed network. The alters of a node v are the other nodes that can be reached from v in at most 2 steps; v itself is none of them, also with a loop. Loops, parallel ties and weights are left out. The ego network of v is v, its alters and all ties between any of these nodes. The answer is the betweenness of v in it: the sum over ordered pairs (s, t) of different alters with a path from s to t inside the ego network of (number of shortest paths from s to t through v) / (number of shortest paths from s to t), halved on an undirected network, so that each pair counts once. Paths follow the direction of arcs on a directed network, though the alters were found without it; it is not divided by the number of pairs."
+returns = "A list of n numbers, one per node in node order. A node with fewer than 2 alters has 0."
+
+[twomode_density]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The answer is the number of pairs of a first-mode and a second-mode node that are joined, divided by n1 n2, the product of the numbers of nodes of the two modes. A network without modes has no answer."
+returns = "One number, NaN where a mode has no nodes."
+
+[twomode_degree]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The answer for a node is the number of nodes it is joined to, divided by the number of nodes of the other mode (not by n - 1). A network without modes has no answer."
+returns = "A list of n numbers, one per node in node order. Nodes of both modes are listed; a node whose other mode is empty has NaN."
+
+[twomode_degree_raw]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The answer for a node is the number of nodes it is joined to, not divided by anything. A network without modes has no answer."
+returns = "A list of n numbers, one per node in node order. Nodes of both modes are listed."
+
+[twomode_closeness]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. Distances are numbers of ties on a shortest path. For a node v let S be the sum of its distances to the r other nodes it reaches, of both modes, let n_own be the number of nodes of its own mode, v included, and n_other the number of nodes of the other mode. The answer is (n_other + 2 (n_own - 1)) / S times r / (n - 1): the smallest possible sum over the sum found, times the share of the other nodes that is reached. A network without modes has no answer."
+returns = "A list of n numbers, one per node in node order. Nodes of both modes are listed; a node that reaches no other has 0."
+
+[twomode_closeness_ignore]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. Distances are numbers of ties on a shortest path. For a node v let S be the sum of its distances to the r other nodes it reaches, of both modes, let n_own be the number of nodes of its own mode, v included, and n_other the number of nodes of the other mode. The answer is (n_other + 2 (n_own - 1)) / S. Nodes that are not reached are left out of S and nothing makes up for them: the numerator is that of the whole network, so the value can be above 1; a network without modes has no answer."
+returns = "A list of n numbers, one per node in node order. Nodes of both modes are listed; a node that reaches no other has NaN."
+
+[twomode_closeness_raw]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. Distances are numbers of ties on a shortest path. The answer for a node is 1 / S, with S the sum of its distances to the other nodes it reaches, of both modes; nodes that are not reached are left out. A network without modes has no answer."
+returns = "A list of n numbers, one per node in node order. Nodes of both modes are listed; a node that reaches no other has NaN."
+
+[twomode_betweenness]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The betweenness of a node v is the sum over unordered pairs of other nodes, of any modes, that are joined by a path, of (number of shortest paths between them through v) / (number of shortest paths between them). The answer is this sum divided by the largest value a node of its mode can have: with p nodes in the mode of v, v included, q in the other mode, s = floor((p - 1) / q) and t = (p - 1) mod q, it is (q^2 (s + 1)^2 + q (s + 1) (2 t - s - 1) - t (2 s - t + 3)) / 2. A network without modes has no answer."
+returns = "A list of n numbers, one per node in node order. Nodes of both modes are listed; NaN where the largest possible value is 0 or the other mode is empty."
+
+[twomode_betweenness_raw]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The betweenness of a node v is the sum over unordered pairs of other nodes, of any modes, that are joined by a path, of (number of shortest paths between them through v) / (number of shortest paths between them). It is not divided by anything. A network without modes has no answer."
+returns = "A list of n numbers, one per node in node order. Nodes of both modes are listed."
+
+[twomode_eigenvector]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. Let B be the 0/1 matrix with a row per first-mode node and a column per second-mode node. The answer is the pair of singular vectors of the largest singular value of B, the left one for the first mode and the right one for the second. Each of the two is scaled by itself so that its squares add up to 1 (the squares of the whole list add up to 2), and all entries are taken as 0 or above. Where the two largest singular values are equal (a relative difference of at most 1e-8), as when two parts of the network share the largest, or where there are no ties, there is no answer, nor on a network without modes."
+returns = "A list of n numbers, one per node in node order. Nodes of both modes are listed; nodes outside the part of the network that has the largest singular value have 0."
+
+[project_first]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the first mode are compared by their partners, the nodes of the second mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is the number c of their common partners. Pairs without a common partner are not listed. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_second]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the second mode are compared by their partners, the nodes of the first mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is the number c of their common partners. Pairs without a common partner are not listed. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_first_loops]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the first mode are compared by their partners, the nodes of the second mode they are joined to. Two nodes i < j, or i and j the same node, with at least one common partner are a pair of the answer, and its number is the number c of their common partners. The pair of a node with itself is there for every node with a partner, and by the same formula has its number of partners; pairs without a common partner are not listed. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i <= j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_first_newman]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the first mode are compared by their partners, the nodes of the second mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is the sum over their common partners e of 1 / (d(e) - 1), d(e) being the number of nodes e is joined to. Pairs without a common partner are not listed. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_second_newman]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the second mode are compared by their partners, the nodes of the first mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is the sum over their common partners e of 1 / (d(e) - 1), d(e) being the number of nodes e is joined to. Pairs without a common partner are not listed. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_first_product]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes; the ties have no direction. The nodes of the first mode are compared by their partners, the nodes of the second mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is the sum over their common partners e of w(i, e) w(j, e), where w(i, e) is the sum of the weights of the parallel ties between i and e, with their sign. Pairs without a common partner are not listed, but a pair is listed if its number happens to be 0. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_second_product]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes; the ties have no direction. The nodes of the second mode are compared by their partners, the nodes of the first mode they are joined to. Two nodes i < j, or i and j the same node, with at least one common partner are a pair of the answer, and its number is the sum over their common partners e of w(i, e) w(j, e), where w(i, e) is the sum of the weights of the parallel ties between i and e, with their sign. The pair of a node with itself is there for every node with a partner, and by the same formula has the sum of its squared summed weights; pairs without a common partner are not listed, but a pair is listed if its number happens to be 0. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i <= j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_first_jaccard]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the first mode are compared by their partners, the nodes of the second mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is c / (d(i) + d(j) - c), with c the number of their common partners and d the number of partners of a node. Pairs without a common partner are not listed. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_first_overlap]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the first mode are compared by their partners, the nodes of the second mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is c / min(d(i), d(j)), with c the number of their common partners and d the number of partners of a node. Pairs without a common partner are not listed. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_first_cosine]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the first mode are compared by their partners, the nodes of the second mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is c / sqrt(d(i) d(j)), with c the number of their common partners and d the number of partners of a node. Pairs without a common partner are not listed. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_second_cosine]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the second mode are compared by their partners, the nodes of the first mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is c / sqrt(d(i) d(j)), with c the number of their common partners and d the number of partners of a node. Pairs without a common partner are not listed. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair."
+
+[project_first_covariance]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the first mode are compared by their partners, the nodes of the second mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is (c - d(i) d(j) / N) / (N - 1), with c the number of their common partners, d the number of partners of a node and N the number of all nodes of the other mode, joined to them or not: the sample covariance of their two rows of zeros and ones. Pairs without a common partner are not listed, but a pair is listed if its number happens to be 0. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair. The number is NaN where N is 1."
+
+[project_first_correlation]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the first mode are compared by their partners, the nodes of the second mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is (c - d(i) d(j) / N) / sqrt((d(i) - d(i)^2 / N) (d(j) - d(j)^2 / N)), with c the number of their common partners, d the number of partners of a node and N the number of all nodes of the other mode, joined to them or not: the Pearson correlation of their two rows of zeros and ones. Pairs without a common partner are not listed, but a pair is listed if its number happens to be 0. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair. The number is NaN where one of the two nodes is joined to all N nodes of the other mode."
+
+[project_second_correlation]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the second mode are compared by their partners, the nodes of the first mode they are joined to. Two different nodes i < j with at least one common partner are a pair of the answer, and its number is (c - d(i) d(j) / N) / sqrt((d(i) - d(i)^2 / N) (d(j) - d(j)^2 / N)), with c the number of their common partners, d the number of partners of a node and N the number of all nodes of the other mode, joined to them or not: the Pearson correlation of their two rows of zeros and ones. Pairs without a common partner are not listed, but a pair is listed if its number happens to be 0. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i < j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair. The number is NaN where one of the two nodes is joined to all N nodes of the other mode."
+
+[project_second_covariance_loops]
+computes = "Every node of the network has a mode, 0 (the first) or 1 (the second), given with the network, and ties only join nodes of different modes. The ties have no direction, and parallel ties count once; weights are not used. The nodes of the second mode are compared by their partners, the nodes of the first mode they are joined to. Two nodes i < j, or i and j the same node, with at least one common partner are a pair of the answer, and its number is (c - d(i) d(j) / N) / (N - 1), with c the number of their common partners, d the number of partners of a node and N the number of all nodes of the other mode, joined to them or not: the sample covariance of their two rows of zeros and ones. The pair of a node with itself is there for every node with a partner, and by the same formula has the sample variance (d - d^2 / N) / (N - 1); pairs without a common partner are not listed, but a pair is listed if its number happens to be 0. A network without modes has no answer."
+returns = "A list of lists [i, j, number] with i <= j, the node numbers those of the whole network, in ascending order of i and then j; an empty list where there is no pair. The number is NaN where N is 1."

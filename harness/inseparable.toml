@@ -35,7 +35,29 @@
 # become one edge, a path of four nodes with a loop at either end, and no network of the corpus has such a swap.
 # 68 to 67: the orbits and the communicability betweenness part on one node, where the second has no value.
 # 67 to 63: the two planar embeddings are in harness/trivial_references.tsv now; again no pair is parted that was not.
-open_pairs = 63
+# 63 to 64, a rise: the least criterion of a structural blockmodel has its first values, on networks of at most 12 nodes. The
+# one of them with weights and arcs is repeated_arc_dir, where NetworkX's reading of the minimal branching is 5 as well.
+# 64 still: group_closeness_weighted and louvain_modularity_resolution share no network any more, and the last has a reference only
+# where every order of its procedure ends at one modularity, which is the largest there: a pair with optimal_modularity_resolution.
+open_pairs = 64
+
+# ------------------------------------------------------------------ one least criterion
+
+[[equal]]
+entries = ["blockmodel_least_structural", "blockmodel_search_structural"]
+reason = "One quantity: the smallest criterion over every partition. The first is held to it as a value, on the networks where every partition is recounted; the second holds the answer of a search to it as a limit."
+
+[[equal]]
+entries = ["blockmodel_least_regular", "blockmodel_search_regular"]
+reason = "One quantity: the smallest criterion over every partition. The first is held to it as a value, on the networks where every partition is recounted; the second holds the answer of a search to it as a limit."
+
+[[equal]]
+entries = ["blockmodel_least_structural_k3", "blockmodel_search_structural_k3"]
+reason = "One quantity: the smallest criterion over every partition. The first is held to it as a value, on the networks where every partition is recounted; the second holds the answer of a search to it as a limit."
+
+[[equal]]
+entries = ["blockmodel_least_generalized_k3", "blockmodel_search_generalized_k3"]
+reason = "One quantity: the smallest criterion over every partition. The first is held to it as a value, on the networks where every partition is recounted; the second holds the answer of a search to it as a limit."
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -552,8 +574,8 @@ with = ["pagerank_weighted_as_jgrapht", "pagerank_weighted_as_rustworkx"]
 reason = "One rule on every network with an edge, an undirected loop counted once. They part on a weighted network without edges, where graphblas-algorithms gives 0 to every node and the others 1 / n; no network of the corpus is weighted and without edges."
 
 [[open]]
-entries = ["group_closeness_weighted", "louvain_modularity_resolution"]
-reason = "Two unrelated numbers that are both one half on the one network both cover: a further weighted undirected network on which every Louvain run ends at one modularity and the group reaches every node."
+entries = ["louvain_modularity_resolution", "optimal_modularity_resolution"]
+reason = "The Louvain entry has a reference only where every order of the nodes ends at one modularity, and on the seven networks of the harness where that is so it is the largest: one where every order ends below the largest."
 
 [[open]]
 entries = ["ap_node_connectivity_any", "conn_node"]
@@ -740,7 +762,7 @@ reason = "The tool's iteration stops in a mixture where the two leading singular
 
 [[open]]
 entries = ["tree_minimal_branching_as_networkx"]
-with = ["factions_errors_k2", "factions_errors_k3"]
+with = ["blockmodel_least_structural", "factions_errors_k2", "factions_errors_k3"]
 reason = "A count of ties out of place and a sum of weights: a second directed network that both cover."
 
 [[open]]

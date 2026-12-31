@@ -27,6 +27,7 @@ import unit  # noqa: E402
 from runner import again, leading_eigen  # noqa: E402
 
 NAN = math.nan
+NO_CLASS = common.NA
 
 MANIFEST = common.load_manifest()
 
@@ -139,13 +140,13 @@ class StrengthsFarApart(unittest.TestCase):
     def test_no_seed_reaches_a_node_by_the_ties_alone(self):
         # 1 - 2 are tied to each other, 3 to none; 5 - 6 by a tie of weight 0 to the seed 4
         fx = graph(7, [(1, 2), (4, 5), (5, 6)], weights=[1e-300, 0.0, 1.0])
-        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [0.0, -1.0, -1.0, -1.0, 1.0, -1.0, -1.0])
+        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [0.0, NO_CLASS, NO_CLASS, NO_CLASS, 1.0, NO_CLASS, NO_CLASS])
         fx = graph(7, [(1, 2), (4, 5), (5, 6)], weights=[1e-300, 1e-300, 1e300])
-        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [0.0, -1.0, -1.0, -1.0, 1.0, 1.0, 1.0])
+        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx), [0.0, NO_CLASS, NO_CLASS, NO_CLASS, 1.0, 1.0, 1.0])
 
     def test_two_seeds_as_near_as_each_other(self):
         fx = graph(5, [(0, 2), (2, 4)], weights=[1e-9, 1e-9])
-        self.assertEqual(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx)[2], -1.0)
+        self.assertIs(cell("nx_order_definition_oracle", "nxo_local_global_weighted", fx)[2], NO_CLASS)
 
     def test_a_group_whose_division_gains_little_is_not_called_whole(self):
         # three pairs, each a part of the network: the best division parts them, whatever two of them weigh
@@ -508,6 +509,47 @@ class ShortestCodelength(unittest.TestCase):
         one = Fraction(1)
         for n, links in ((0, []), (3, []), (2, [(0, 1, Fraction(0))]), (2, [(0, 1, -one)]), (11, [(0, 1, one)])):
             self.assertIsNone(codelength_exact.shortest(n, links, False))
+
+
+class ShortestCodelengthBothWays(unittest.TestCase):
+    """infomap_quality: every link walked in both directions, with jumps. igraph's codelength is that of its partition on networks
+    without parallel links, and of none with them (F489): there the least over every partition is the reference."""
+
+    def least(self, fx):
+        import communities_definition_oracle as cd
+        return cd.cell("infomap_quality", MANIFEST["infomap_quality"], fx)[0]
+
+    def test_two_nodes_need_one_bit_however_many_links_join_them(self):
+        spec = {**MANIFEST["infomap_quality"], "oracles": {"definition": {}}}
+        import communities_definition_oracle as cd
+        for links in (1, 2, 3):                         # igraph: 1, 0.5252, 1
+            self.assertAlmostEqual(cd.cell("infomap_quality", spec, graph(2, [(0, 1)] * links))[0], 1.0, delta=1e-14)
+
+    def test_igraph_reaches_it_where_no_links_are_parallel(self):
+        sides, seen = MANIFEST["infomap_quality"]["oracles"], 0
+        for name in sides["definition"]["only_on"]:
+            fx = common.load_fixture(name)
+            if "multi_edges" not in fx.tags:
+                self.assertAlmostEqual(common.read_values("igraph", name, "infomap_quality")[0], self.least(fx), delta=1e-8)
+                seen += 1
+        self.assertEqual(seen, 6)
+
+    def test_the_bound_takes_a_right_length_and_neither_of_igraphs(self):
+        from runner import verify
+        spec, fx = MANIFEST["infomap_quality"], common.load_fixture("twomode_split")
+        side, least = spec["oracles"]["definition"], self.least(fx)
+        said = lambda x: str(verify.ordered_outcome(spec["compare"], [x], [least], spec["tolerance"], side["other_side"])[0])  # noqa: E731
+        self.assertAlmostEqual(least, 2.576343555514188, delta=1e-12)
+        self.assertEqual([said(x) for x in (least, least + 0.019)], ["match"] * 2)
+        # igraph's length with the parallel link; the one of one module; 1e-6 below the least; the walk without jumps
+        self.assertEqual([said(x) for x in (2.9496102234629107, 3.17, least - 0.021, 2.1258145836939115)], ["mismatch.value"] * 4)
+
+    def test_igraph_has_no_value_on_any_network_with_parallel_links(self):
+        for name in common.fixture_names():
+            fx = common.load_fixture(name)
+            if not fx.directed and "multi_edges" in fx.tags:
+                self.assertIn(name, MANIFEST["infomap_quality"]["oracles"]["igraph"]["undefined_on"])
+                self.assertIsNone(common.read_values("igraph", name, "infomap_quality"), name)
 
 
 class SteinerOptimum(unittest.TestCase):

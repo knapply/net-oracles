@@ -619,11 +619,15 @@ derivation = """NetworkX's minimum degree decomposition, traced under
 ap_tw_min_degree above, is one bag of all six nodes. (1) Every node and every edge lies in a bag. (2) The bags holding any
 one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
 neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
-bag's size less one. All three hold: [1, 1, 1]."""
-value = [1, 1, 1]
+bag's size less one. (4) No bag holds a whole part of the network that is not complete: the one bag holds the whole network, which is complete.
+All four hold: [1, 1, 1, 1]."""
+value = [1, 1, 1, 1]
 [[case.plant]]
 why = "the width check failed"
-value = [1, 1, 0]
+value = [1, 1, 0, 1]
+[[case.plant]]
+why = "one bag of all nodes, which joins every network and says nothing"
+value = [1, 1, 1, 0]
 
 [[case]]
 graph = "pair"
@@ -633,11 +637,15 @@ derivation = """NetworkX's minimum degree decomposition, traced under
 ap_tw_min_degree above, is one bag {0, 1}. (1) Every node and every edge lies in a bag. (2) The bags holding any
 one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
 neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
-bag's size less one. All three hold: [1, 1, 1]."""
-value = [1, 1, 1]
+bag's size less one. (4) No bag holds a whole part of the network that is not complete: the one bag holds the whole network, which is complete.
+All four hold: [1, 1, 1, 1]."""
+value = [1, 1, 1, 1]
 [[case.plant]]
 why = "the width check failed"
-value = [1, 1, 0]
+value = [1, 1, 0, 1]
+[[case.plant]]
+why = "one bag of all nodes, which joins every network and says nothing"
+value = [1, 1, 1, 0]
 
 [[case]]
 graph = "star8"
@@ -647,11 +655,15 @@ derivation = """NetworkX's minimum degree decomposition, traced under
 ap_tw_min_degree above, is the bags {0, k} joined to {0, 7}. (1) Every node and every edge lies in a bag. (2) The bags holding any
 one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
 neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
-bag's size less one. All three hold: [1, 1, 1]."""
-value = [1, 1, 1]
+bag's size less one. (4) No bag holds a whole part of the network that is not complete: every bag has two of the eight nodes, and the network is one part.
+All four hold: [1, 1, 1, 1]."""
+value = [1, 1, 1, 1]
 [[case.plant]]
 why = "the width check failed"
-value = [1, 1, 0]
+value = [1, 1, 0, 1]
+[[case.plant]]
+why = "one bag of all nodes, which joins every network and says nothing"
+value = [1, 1, 1, 0]
 
 [[case]]
 graph = "path10"
@@ -661,11 +673,15 @@ derivation = """NetworkX's minimum degree decomposition, traced under
 ap_tw_min_degree above, is the bags {v, v+1} joined in a path. (1) Every node and every edge lies in a bag. (2) The bags holding any
 one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
 neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
-bag's size less one. All three hold: [1, 1, 1]."""
-value = [1, 1, 1]
+bag's size less one. (4) No bag holds a whole part of the network that is not complete: every bag has two of the ten nodes, and the network is one part.
+All four hold: [1, 1, 1, 1]."""
+value = [1, 1, 1, 1]
 [[case.plant]]
 why = "the width check failed"
-value = [1, 1, 0]
+value = [1, 1, 0, 1]
+[[case.plant]]
+why = "one bag of all nodes, which joins every network and says nothing"
+value = [1, 1, 1, 0]
 
 [[case]]
 graph = "cycle7_dir"
@@ -675,11 +691,15 @@ derivation = """NetworkX's minimum degree decomposition, traced under
 ap_tw_min_degree above, is the chain {4,5,6} - {3,4,6} - {2,3,6} - {1,2,6} - {0,1,6}. (1) Every node and every edge lies in a bag. (2) The bags holding any
 one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
 neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
-bag's size less one. All three hold: [1, 1, 1]."""
-value = [1, 1, 1]
+bag's size less one. (4) No bag holds a whole part of the network that is not complete: every bag has three of the seven nodes, and the network is one part.
+All four hold: [1, 1, 1, 1]."""
+value = [1, 1, 1, 1]
 [[case.plant]]
 why = "the width check failed"
-value = [1, 1, 0]
+value = [1, 1, 0, 1]
+[[case.plant]]
+why = "one bag of all nodes, which joins every network and says nothing"
+value = [1, 1, 1, 0]
 
 [[case]]
 graph = "two_triangles_isolate"
@@ -689,11 +709,15 @@ derivation = """NetworkX's minimum degree decomposition, traced under
 ap_tw_min_degree above, is {3,4,5} joined to {2} and {6}, {2} - {1,2} - {0,1,2}. (1) Every node and every edge lies in a bag. (2) The bags holding any
 one node are joined into a subtree (each eliminated node's bag is attached to a bag holding its remaining
 neighbours, and the bags of a node form a path of such attachments). (3) The reported width is the largest
-bag's size less one. All three hold: [1, 1, 1]."""
-value = [1, 1, 1]
+bag's size less one. (4) No bag holds a whole part of the network that is not complete: {3,4,5} and {0,1,2} hold a whole triangle and {6} the node without ties, all complete.
+All four hold: [1, 1, 1, 1]."""
+value = [1, 1, 1, 1]
 [[case.plant]]
 why = "the width check failed"
-value = [1, 1, 0]
+value = [1, 1, 0, 1]
+[[case.plant]]
+why = "one bag of all nodes, which joins every network and says nothing"
+value = [1, 1, 1, 0]
 
 [[case]]
 graph = "complete6"

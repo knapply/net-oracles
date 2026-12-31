@@ -3275,16 +3275,6 @@
  },
  {
   "measure": "bicomponents",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
- },
- {
-  "measure": "bicomponents",
   "tool": "jgrapht",
   "state": "reported-in-docs",
   "reason": "Not compared yet. JGraphT 1.5.2 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*).",
@@ -3346,12 +3336,16 @@
  {
   "measure": "bipartite_color",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
+  "why": "It agrees on davis_twomode, empty, pair, path10, real_small_glottolog_chibchan, real_small_senate_month and 6 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: it agrees only where the reference value is the same number on every network.",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. It agrees on davis_twomode, empty, pair, path10, real_small_glottolog_chibchan, real_small_senate_month and 6 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "bipartite_color",
@@ -3469,16 +3463,222 @@
  {
   "measure": "blockmodel_search",
   "tool": "blockmodeling",
-  "state": "not-judged",
-  "why": "No other tool, and no independent evaluation of the definition, has a value on davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse and 21 more.",
-  "short": "Not judged: there is no independent value to compare it with.",
-  "reason_incomplete": false,
+  "state": "checked-convention",
+  "why": "A search shows no partition to be the best: its number is held to the least criterion where every partition is recounted, on the fixtures of at most 12 nodes that have a node for each cluster.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "blockmodel_least_generalized_k3",
+    "outcome": "differs",
+    "reason": "A search shows no partition to be the best: its number is held to the least criterion where every partition is recounted, on the fixtures of at most 12 nodes that have a node for each cluster.",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "davis_twomode",
+      "florentine",
+      "gnp_dir_dense",
+      "gnp_dir_sparse",
+      "gnp_und_dense",
+      "gnp_und_sparse",
+      "karate",
+      "les_miserables",
+      "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_activsg200",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_glottolog_chibchan",
+      "real_small_go_slim",
+      "real_small_osm_village",
+      "real_small_senate_month",
+      "real_small_state_migration",
+      "real_weights_dir",
+      "real_weights_und",
+      "southern_women",
+      "twomode_random",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_dir",
+      "weighted_und"
+     ]
+    }
+   },
+   {
+    "variant": "blockmodel_least_regular",
+    "outcome": "differs",
+    "reason": "A search shows no partition to be the best: its number is held to the least criterion where every partition is recounted, on the fixtures of at most 12 nodes that have a node for each cluster.",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "davis_twomode",
+      "florentine",
+      "gnp_dir_dense",
+      "gnp_dir_sparse",
+      "gnp_und_dense",
+      "gnp_und_sparse",
+      "karate",
+      "les_miserables",
+      "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_activsg200",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_glottolog_chibchan",
+      "real_small_go_slim",
+      "real_small_osm_village",
+      "real_small_senate_month",
+      "real_small_state_migration",
+      "real_weights_dir",
+      "real_weights_und",
+      "southern_women",
+      "twomode_random",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_dir",
+      "weighted_und"
+     ]
+    }
+   },
+   {
+    "variant": "blockmodel_least_structural",
+    "outcome": "differs",
+    "reason": "A search shows no partition to be the best: its number is held to the least criterion where every partition is recounted, on the fixtures of at most 12 nodes that have a node for each cluster.",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "davis_twomode",
+      "florentine",
+      "gnp_dir_dense",
+      "gnp_dir_sparse",
+      "gnp_und_dense",
+      "gnp_und_sparse",
+      "karate",
+      "les_miserables",
+      "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_activsg200",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_glottolog_chibchan",
+      "real_small_go_slim",
+      "real_small_osm_village",
+      "real_small_senate_month",
+      "real_small_state_migration",
+      "real_weights_dir",
+      "real_weights_und",
+      "southern_women",
+      "twomode_random",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_dir",
+      "weighted_und"
+     ]
+    }
+   },
+   {
+    "variant": "blockmodel_least_structural_k3",
+    "outcome": "differs",
+    "reason": "A search shows no partition to be the best: its number is held to the least criterion where every partition is recounted, on the fixtures of at most 12 nodes that have a node for each cluster.",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "davis_twomode",
+      "florentine",
+      "gnp_dir_dense",
+      "gnp_dir_sparse",
+      "gnp_und_dense",
+      "gnp_und_sparse",
+      "karate",
+      "les_miserables",
+      "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_activsg200",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_glottolog_chibchan",
+      "real_small_go_slim",
+      "real_small_osm_village",
+      "real_small_senate_month",
+      "real_small_state_migration",
+      "real_weights_dir",
+      "real_weights_und",
+      "southern_women",
+      "twomode_random",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_dir",
+      "weighted_und"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "davis_twomode",
+     "florentine",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "les_miserables",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_activsg200",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_senate_month",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "real_weights_und",
+     "southern_women",
+     "twomode_random",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_dir",
+     "weighted_und"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
   "tool_version": "1.1.8",
   "comparisons": {
-   "agreeing": 0,
-   "differing": 0
+   "agreeing": 50,
+   "differing": 108
   },
-  "reason": "blockmodeling 1.1.8 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse and 21 more."
+  "reason": "A search shows no partition to be the best: its number is held to the least criterion where every partition is recounted, on the fixtures of at most 12 nodes that have a node for each cluster. blockmodeling 1.1.8 was run. Of 158 comparisons with the reference value 50 agree and 108 differ, on davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse and 21 more.",
+  "short": "Different convention (not named): A search shows no partition to be the best: its number is held to the least criterion where every partition is recounted, on the fixtures of at most 12 nodes that have a node for each cluster."
  },
  {
   "measure": "blockmodel_search",
@@ -14624,6 +14824,51 @@
  },
  {
   "measure": "centralization:betweenness",
+  "tool": "graphtool",
+  "state": "checked-convention",
+  "why": "Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "centralization_betweenness",
+    "outcome": "differs",
+    "reason": "Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-10
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "pair"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "pair"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 39,
+   "differing": 1
+  },
+  "reason": "Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0. graph-tool 4.6 was run. Of 40 comparisons with the reference value 39 agree and 1 differs, on pair.",
+  "short": "Different convention (not named): Two nodes have no third to lie between, so the greatest possible sum is 0 and the entry has no value (0 / 0). graph-tool divides the sum of the differences, 0, by n - 1 and gives 0."
+ },
+ {
+  "measure": "centralization:betweenness",
   "tool": "sna",
   "state": "checked-convention",
   "reason": "sna works on an adjacency matrix, so parallel edges count as one tie; the reference value counts each edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_dir and multi_loops_und). sna 2.8 was run. Of 39 comparisons with the reference value 36 agree and 3 differ, on multi_loops_dir, multi_loops_und and twomode_split.",
@@ -17028,6 +17273,68 @@
  },
  {
   "measure": "compare_partitions",
+  "tool": "graphtool",
+  "state": "checked-convention",
+  "why": "On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0, which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer than two nodes and where the denominator vanishes. graph-tool defines the index as one for fewer than two nodes (its documentation), where no pair is and the entry has no value (0 / 0).",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "compare_adjusted_rand",
+    "outcome": "differs",
+    "reason": "On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0, which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer than two nodes and where the denominator vanishes.",
+    "tolerance": {
+     "abs": 1e-14,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "pair",
+      "single_node"
+     ]
+    }
+   },
+   {
+    "variant": "compare_rand",
+    "outcome": "differs",
+    "reason": "graph-tool defines the index as one for fewer than two nodes (its documentation), where no pair is and the entry has no value (0 / 0).",
+    "tolerance": {
+     "abs": 1e-14,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "single_node"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "pair",
+     "single_node"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 240,
+   "differing": 3
+  },
+  "reason": "On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0, which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer than two nodes and where the denominator vanishes. graph-tool defines the index as one for fewer than two nodes (its documentation), where no pair is and the entry has no value (0 / 0). graph-tool 4.6 was run. Of 243 comparisons with the reference value 240 agree and 3 differ, on pair and single_node.",
+  "short": "Different convention (not named): On one, two and three nodes both fixed partitions are all single nodes and the formula is 0 / 0, which the entry gives no value. graph-tool's documentation defines the index as one there: for fewer than two nodes and where the denominator..."
+ },
+ {
+  "measure": "compare_partitions",
   "tool": "networkit",
   "state": "reported-in-docs",
   "reason": "Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.",
@@ -17483,15 +17790,15 @@
   "measure": "core_periphery_continuous",
   "tool": "cpnet",
   "state": "not-judged",
-  "why": "No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse and 30 more.",
-  "short": "Not judged: there is no independent value to compare it with.",
+  "why": "It is documented to differ on star8, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse and 29 more.",
+  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "0.0.21",
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "cpnet 0.0.21 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse and 30 more."
+  "reason": "cpnet 0.0.21 was run, but no comparison settles whether its value is right. It is documented to differ on star8, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse and 29 more."
  },
  {
   "measure": "core_periphery_continuous",
@@ -18288,7 +18595,7 @@
   "measure": "could_be_iso",
   "tool": "pyigraph",
   "state": "checked-convention",
-  "why": "NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither.",
+  "why": "The entry is NetworkX's test, which takes no directed network, so no answer of it stands there. Our script asks igraph without that question: on a directed network it counts a node's arcs in and out together and the triangles of the network with the directions dropped, which answers for that undirected network and not for the entry; what it writes there is no reference. A network without nodes has no node 0 and no node n - 1 to join, and the script writes nothing. The entry is NetworkX's test, which takes no directed network, so no answer of it stands there. Our script asks igraph without that question: on a directed network it counts a node's arcs in and out together and the triangles and maximal cliques of the network with the directions dropped, which answers for that undirected network and not for the entry; what it writes there is no reference. A network without nodes has no node 0 and no node n - 1 to join, and the script writes nothing.",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -18296,7 +18603,7 @@
    {
     "variant": "could_be_iso_dt_perturbed",
     "outcome": "differs",
-    "reason": "NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither",
+    "reason": "The entry is NetworkX's test, which takes no directed network, so no answer of it stands there. Our script asks igraph without that question: on a directed network it counts a node's arcs in and out together and the triangles of the network with the directions dropped, which answers for that undirected network and not for the entry; what it writes there is no reference. A network without nodes has no node 0 and no node n - 1 to join, and the script writes nothing.",
     "tolerance": {
      "abs": 0.0,
      "rel": 0.0
@@ -18320,7 +18627,7 @@
    {
     "variant": "could_be_iso_dtc_perturbed",
     "outcome": "differs",
-    "reason": "NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither",
+    "reason": "The entry is NetworkX's test, which takes no directed network, so no answer of it stands there. Our script asks igraph without that question: on a directed network it counts a node's arcs in and out together and the triangles and maximal cliques of the network with the directions dropped, which answers for that undirected network and not for the entry; what it writes there is no reference. A network without nodes has no node 0 and no node n - 1 to join, and the script writes nothing.",
     "tolerance": {
      "abs": 0.0,
      "rel": 0.0
@@ -18368,8 +18675,8 @@
    "agreeing": 0,
    "differing": 20
   },
-  "reason": "NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither. igraph (Python) 1.0.0 was run. Of 20 comparisons with the reference value 0 agree and 20 differ, on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 4 more.",
-  "short": "Different convention (not named): NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither."
+  "reason": "The entry is NetworkX's test, which takes no directed network, so no answer of it stands there. Our script asks igraph without that question: on a directed network it counts a node's arcs in and out together and the triangles of the network with the directions dropped, which answers for that undirected network and not for the entry; what it writes there is no reference. A network without nodes has no node 0 and no node n - 1 to join, and the script writes nothing. The entry is NetworkX's test, which takes no directed network, so no answer of it stands there. Our script asks igraph without that question: on a directed network it counts a node's arcs in and out together and the triangles and maximal cliques of the network with the directions dropped, which answers for that undirected network and not for the entry; what it writes there is no reference. A network without nodes has no node 0 and no node n - 1 to join, and the script writes nothing. igraph (Python) 1.0.0 was run. Of 20 comparisons with the reference value 0 agree and 20 differ, on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 4 more.",
+  "short": "Different convention (not named): The entry is NetworkX's test, which takes no directed network, so no answer of it stands there."
  },
  {
   "measure": "css_accuracy",
@@ -18549,10 +18856,10 @@
   },
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 77,
+   "agreeing": 55,
    "differing": 29
   },
-  "reason": "Where S and T overlap NetworkX 3.7 counts an arc twice (F340): its directed cut_size adds the boundary from S to T and the boundary from T to S, and edge_boundary matches an arc with either end in either set, so an arc from a node of both sets to a node of S or of T is in both. One arc 4 -> 0 on 5 nodes (S the even nodes, T = {1, 4}): one arc crosses, and NetworkX returns a cut of 2; complete5_dir: 10 arcs cross, NetworkX 13. The ratios built on the cut follow it. Disjoint sets (cut_measures) and undirected graphs agree. NetworkX divides the weighted cut by twice the number of edges, as its documentation says (\"the quotient of the cut size and twice the number of edges in the graph\"), so the weights enter the cut and not the total. The result is no share of the weight: it changes with the unit of the weights and can pass 1/2 (real_small_bea_use71: 1112.17), where a cut edge counted against the whole weight cannot. With every weight 1 the two are equal. NetworkX 3.7 was run. Of 106 comparisons with the reference value 77 agree and 29 differ, on complete5_dir, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, les_miserables, multi_loops_dir and 17 more.",
+  "reason": "Where S and T overlap NetworkX 3.7 counts an arc twice (F340): its directed cut_size adds the boundary from S to T and the boundary from T to S, and edge_boundary matches an arc with either end in either set, so an arc from a node of both sets to a node of S or of T is in both. One arc 4 -> 0 on 5 nodes (S the even nodes, T = {1, 4}): one arc crosses, and NetworkX returns a cut of 2; complete5_dir: 10 arcs cross, NetworkX 13. The ratios built on the cut follow it. Disjoint sets (cut_measures) and undirected graphs agree. NetworkX divides the weighted cut by twice the number of edges, as its documentation says (\"the quotient of the cut size and twice the number of edges in the graph\"), so the weights enter the cut and not the total. The result is no share of the weight: it changes with the unit of the weights and can pass 1/2 (real_small_bea_use71: 1112.17), where a cut edge counted against the whole weight cannot. With every weight 1 the two are equal. NetworkX 3.7 was run. Of 84 comparisons with the reference value 55 agree and 29 differ, on complete5_dir, cut_node_multi, gnp_dir_dense, gnp_dir_sparse, les_miserables, multi_loops_dir and 17 more.",
   "short": "Different convention (not named): Where S and T overlap NetworkX 3.7 counts an arc twice (F340): its directed cut_size adds the boundary from S to T and the boundary from T to S, and edge_boundary matches an arc with either end in either set, so an arc from a node of both..."
  },
  {
@@ -20269,16 +20576,6 @@
   }
  },
  {
-  "measure": "cx_percolation",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
- },
- {
   "measure": "cx_reaching",
   "tool": "networkx",
   "state": "not-judged",
@@ -21299,12 +21596,47 @@
  {
   "measure": "deterministic_generators",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "state": "checked-convention",
+  "why": "gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring of one node has no edge; the entry closes it to a loop, as NetworkX does.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "construct_cycle",
+    "outcome": "differs",
+    "reason": "gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring of one node has no edge; the entry closes it to a loop, as NetworkX does.",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "single_node"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "single_node"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 286,
+   "differing": 1
+  },
+  "reason": "gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring of one node has no edge; the entry closes it to a loop, as NetworkX does. graph-tool 4.6 was run. Of 287 comparisons with the reference value 286 agree and 1 differs, on single_node.",
+  "short": "Different convention (not named): gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring of one node has no edge; the entry closes it to a loop, as NetworkX does."
  },
  {
   "measure": "deterministic_generators",
@@ -25525,20 +25857,6 @@
   "short": "Different convention (not named): A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel edges are none; every longer cycle is counted alike."
  },
  {
-  "measure": "gb_d_separated",
-  "tool": "networkx",
-  "state": "not-judged",
-  "why": "On complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair and 8 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on empty, real_small_glottolog_chibchan and real_small_go_slim, but the reference value is the same number on every network, so agreeing with it says nothing.",
-  "short": "Not judged: it agrees only where neither side has a value.",
-  "reason_incomplete": false,
-  "tool_version": "3.7",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. On complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair and 8 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on empty, real_small_glottolog_chibchan and real_small_go_slim, but the reference value is the same number on every network, so agreeing with it says nothing."
- },
- {
   "measure": "gb_dedensify",
   "tool": "networkx",
   "state": "checked-defect",
@@ -26863,7 +27181,7 @@
   "measure": "girth",
   "tool": "networkx",
   "state": "checked-convention",
-  "why": "Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges them. The shortest cycle left is never shorter; -2 when none is left.",
+  "why": "Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges them. The shortest cycle left is never shorter; infinite when none is left.",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -26871,7 +27189,7 @@
    {
     "variant": "cyc_girth",
     "outcome": "differs",
-    "reason": "Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges them. The shortest cycle left is never shorter; -2 when none is left.",
+    "reason": "Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges them. The shortest cycle left is never shorter; infinite when none is left.",
     "tolerance": {
      "abs": 0.0,
      "rel": 0.0
@@ -26901,7 +27219,7 @@
    "agreeing": 23,
    "differing": 1
   },
-  "reason": "Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges them. The shortest cycle left is never shorter; -2 when none is left. NetworkX 3.7 was run. Of 24 comparisons with the reference value 23 agree and 1 differs, on twomode_split.",
+  "reason": "Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges them. The shortest cycle left is never shorter; infinite when none is left. NetworkX 3.7 was run. Of 24 comparisons with the reference value 23 agree and 1 differs, on twomode_split.",
   "short": "Different convention (not named): Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges them."
  },
  {
@@ -27217,7 +27535,7 @@
   "measure": "gm_fiedler",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. algebraic_connectivity with method='tracemin_lu' never returns where rounding keeps its residue above tol (F481). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 111 comparisons with the reference value 109 agree and 2 differ.",
+  "reason": "NetworkX gives a wrong result on some inputs. algebraic_connectivity with method='tracemin_lu' never returns where rounding keeps its residue above tol (F481). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 89 comparisons with the reference value 87 agree and 2 differ.",
   "short": "Wrong on some inputs: algebraic_connectivity with method='tracemin_lu' never returns where rounding keeps its residue above tol (F481).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -27227,12 +27545,12 @@
    "F481"
   ],
   "comparisons": {
-   "agreeing": 109,
+   "agreeing": 87,
    "differing": 2
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 111 comparisons with the reference value 109 agree and 2 differ, on pair.",
+   "reason": "An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 89 comparisons with the reference value 87 agree and 2 differ, on pair.",
    "short": "Different convention (normalization): An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -27259,7 +27577,7 @@
     }
    },
    "comparisons": {
-    "agreeing": 109,
+    "agreeing": 87,
     "differing": 2
    },
    "variants": [
@@ -27652,6 +27970,180 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "gomory_hu",
+  "tool": "networkx",
+  "state": "checked-convention",
+  "why": "Several trees are Gomory-Hu trees of a network, and which one a tool builds follows the order in which it takes the nodes: with the nodes numbered otherwise NetworkX's is another tree on most of these networks. So the answer is not compared with this one; it is judged by the property that both tools document: a tree on all nodes, the smallest weight on the path between two nodes being the least capacity of a cut between them. flow_gomory_hu_values holds those values.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "flow_gomory_hu_tree",
+    "outcome": "differs",
+    "reason": "Several trees are Gomory-Hu trees of a network, and which one a tool builds follows the order in which it takes the nodes: with the nodes numbered otherwise NetworkX's is another tree on most of these networks. So the answer is not compared with this one; it is judged by the property that both tools document: a tree on all nodes, the smallest weight on the path between two nodes being the least capacity of a cut between them. flow_gomory_hu_values holds those values.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete6",
+      "cut_node_multi",
+      "davis_twomode",
+      "florentine",
+      "gnp_und_dense",
+      "gnp_und_sparse",
+      "karate",
+      "kite",
+      "les_miserables",
+      "multi_loops_und",
+      "path10",
+      "real_small_activsg200",
+      "real_weights_und",
+      "southern_women",
+      "star8",
+      "two_cliques",
+      "two_triangles_isolate",
+      "twomode_random",
+      "twomode_split",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_und"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "complete6",
+     "cut_node_multi",
+     "davis_twomode",
+     "florentine",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "kite",
+     "les_miserables",
+     "multi_loops_und",
+     "path10",
+     "real_small_activsg200",
+     "real_weights_und",
+     "southern_women",
+     "star8",
+     "two_cliques",
+     "two_triangles_isolate",
+     "twomode_random",
+     "twomode_split",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_und"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 22
+  },
+  "reason": "Several trees are Gomory-Hu trees of a network, and which one a tool builds follows the order in which it takes the nodes: with the nodes numbered otherwise NetworkX's is another tree on most of these networks. So the answer is not compared with this one; it is judged by the property that both tools document: a tree on all nodes, the smallest weight on the path between two nodes being the least capacity of a cut between them. flow_gomory_hu_values holds those values. NetworkX 3.7 was run. Of 22 comparisons with the reference value 0 agree and 22 differ, on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more.",
+  "short": "Different convention (not named): Several trees are Gomory-Hu trees of a network, and which one a tool builds follows the order in which it takes the nodes: with the nodes numbered otherwise NetworkX's is another tree on most of these networks."
+ },
+ {
+  "measure": "gomory_hu",
+  "tool": "pyigraph",
+  "state": "checked-convention",
+  "why": "as for networkx; the two take the nodes in the same order and give the same tree.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "flow_gomory_hu_tree",
+    "outcome": "differs",
+    "reason": "as for networkx; the two take the nodes in the same order and give the same tree",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-12
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete6",
+      "cut_node_multi",
+      "davis_twomode",
+      "florentine",
+      "gnp_und_dense",
+      "gnp_und_sparse",
+      "karate",
+      "kite",
+      "les_miserables",
+      "multi_loops_und",
+      "path10",
+      "real_small_activsg200",
+      "real_weights_und",
+      "southern_women",
+      "star8",
+      "two_cliques",
+      "two_triangles_isolate",
+      "twomode_random",
+      "twomode_split",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_und"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "complete6",
+     "cut_node_multi",
+     "davis_twomode",
+     "florentine",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "kite",
+     "les_miserables",
+     "multi_loops_und",
+     "path10",
+     "real_small_activsg200",
+     "real_weights_und",
+     "southern_women",
+     "star8",
+     "two_cliques",
+     "two_triangles_isolate",
+     "twomode_random",
+     "twomode_split",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_und"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 22
+  },
+  "reason": "as for networkx; the two take the nodes in the same order and give the same tree. igraph (Python) 1.0.0 was run. Of 22 comparisons with the reference value 0 agree and 22 differ, on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more.",
+  "short": "Different convention (not named): as for networkx; the two take the nodes in the same order and give the same tree."
  },
  {
   "measure": "graph_complement",
@@ -29105,16 +29597,6 @@
  },
  {
   "measure": "hits",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
- },
- {
-  "measure": "hits",
   "tool": "igraph",
   "state": "checked-convention",
   "reason": "Hub and authority scores are not unique when the largest singular value of the adjacency matrix is repeated, as on undirected two-mode networks, networks with equal components and the directed cycle: which vector a tool returns then depends on its start. Without edges the scores are undefined, and igraph returns numbers. igraph (R) 2.3.4 was run. Of 78 comparisons with the reference value 56 agree and 22 differ, on cycle7_dir, davis_twomode, empty, path10, single_node, southern_women and 5 more.",
@@ -29653,20 +30135,6 @@
   "documentation": "rustworkx public functions and generators"
  },
  {
-  "measure": "implicit_family",
-  "tool": "pyigraph",
-  "state": "not-judged",
-  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
-  "short": "Not judged: there is only one comparison, and it agrees.",
-  "reason_incomplete": false,
-  "tool_version": "1.0.0",
-  "comparisons": {
-   "agreeing": 1,
-   "differing": 0
-  },
-  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
- },
- {
   "measure": "induced_centrality",
   "tool": "ucinet",
   "state": "reported-in-docs",
@@ -29679,16 +30147,32 @@
  {
   "measure": "infomap",
   "tool": "igraph",
-  "state": "not-judged",
-  "why": "It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more.",
-  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
+  "state": "checked-defect",
+  "reason": "igraph (R) gives a wrong result on some inputs. cluster_infomap states a codelength that no partition has where two ties join a pair of nodes (F489). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: cluster_infomap states a codelength that no partition has where two ties join a pair of nodes (F489).",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
+  "observed": "F489: 2.309 bits on a network of six nodes in which one pair is joined by two ties.",
+  "expected": "F489: At least 2.5103 bits, the codelength of the shortest of all 203 partitions of the six nodes, each worked out by the map equation with every tie walked in both directions and a jump to a random node, counted, with probability 0.15: the flow with which igraph's codelength is the exact one, to 1e-8 bits, on networks without parallel ties. No reading of the two loops brings the least below that.",
+  "findings": [
+   "F489"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more."
+  "beside": {
+   "state": "not-judged",
+   "why": "It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, les_miserables and 9 more.",
+   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
+   "reason_incomplete": false,
+   "tool_version": "2.3.4",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. It is documented to differ on single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, les_miserables and 9 more."
+  }
  },
  {
   "measure": "infomap",
@@ -29894,7 +30378,7 @@
     "reason": "On a directed network sna::infocent symmetrizes first (cmode = \"weak\"), and unless the matrix of values is symmetric already the result is the 0/1 matrix of the pairs joined by a tie of non-zero weight: the tie values are lost, and its scores are Stephenson and Zelen's for the unweighted network. That reading gives sna's values on weighted_dir, real_weights_dir, osm_village and state_migration to 3e-15 (on the first three the entry information_centrality; state_migration has 254 arcs of weight 0, which make no tie). Isolates: sna solves on the nodes that have a tie and divides the last term of the formula by the number of all nodes (F473), so an isolate changes the others' scores (24/7 in place of 4 for the ends of one tie of weight 2 beside an isolate). More than one component with ties: its matrix is singular and its scores are rounding. On connected undirected valued networks the two agree.",
     "tolerance": {
      "abs": 1e-14,
-     "rel": 1e-12
+     "rel": 5e-11
     },
     "differs_inputs": {
      "tags": [],
@@ -32129,7 +32613,7 @@
   "measure": "leiden",
   "tool": "leidenalg",
   "state": "checked-defect",
-  "reason": "leidenalg gives a wrong result on some inputs. The refinement considers one random neighbouring community, where the documentation says that all are considered by default (F453); A node with two or more self-loops is left alone: diff_move announces a loss where quality() gains (F459). Each finding has a program that shows it, with what it prints and the versions it was run on. leidenalg 0.12.0 was run for the comparisons. Of 74 comparisons with the reference value 53 agree and 21 differ.",
+  "reason": "leidenalg gives a wrong result on some inputs. The refinement considers one random neighbouring community, where the documentation says that all are considered by default (F453); A node with two or more self-loops is left alone: diff_move announces a loss where quality() gains (F459). Each finding has a program that shows it, with what it prints and the versions it was run on. leidenalg 0.12.0 was run for the comparisons. Of 59 comparisons with the reference value 49 agree and 10 differ.",
   "short": "Wrong on some inputs: The refinement considers one random neighbouring community, where the documentation says that all are considered by default (F453); A node with two or more self-loops is left alone: diff_move announces a loss where quality() gains (F459).",
   "reason_incomplete": false,
   "tool_version": "0.12.0",
@@ -32140,69 +32624,16 @@
    "F459"
   ],
   "comparisons": {
-   "agreeing": 53,
-   "differing": 21
+   "agreeing": 49,
+   "differing": 10
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules. Both libraries' groups are connected and cannot be improved by moving one node, and their best values over 200 seeds are the same; the frequencies of the outcomes differ beyond chance. leidenalg 0.12.0 was run. Of 74 comparisons with the reference value 53 agree and 21 differ, on davis_twomode, florentine, gnp_und_sparse, karate, les_miserables, real_small_activsg200 and 6 more.",
+   "reason": "The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules. Both libraries' groups are connected and cannot be improved by moving one node, and their best values over 200 seeds are the same; the frequencies of the outcomes differ beyond chance. leidenalg 0.12.0 was run. Of 59 comparisons with the reference value 49 agree and 10 differ, on davis_twomode, florentine, gnp_und_sparse, real_small_activsg200, real_weights_und, southern_women and 3 more.",
    "short": "Different convention (random choices): The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules.",
    "reason_incomplete": false,
    "tool_version": "0.12.0",
    "variants": [
-    {
-     "variant": "leiden_cpm",
-     "outcome": "differs",
-     "reason": "As for python-igraph's side: the method ends at several values there. leidenalg's most frequent outcome is python-igraph's (davis_twomode and southern_women 0.54719 in 121 of 200 seeds, florentine 0.5475 in 136, path10 0.61111 in 159).",
-     "tolerance": {
-      "abs": 1e-14,
-      "rel": 1e-12
-     },
-     "differs_inputs": {
-      "tags": [],
-      "named": [
-       "davis_twomode",
-       "florentine",
-       "karate",
-       "les_miserables",
-       "southern_women",
-       "twomode_random",
-       "twomode_weighted",
-       "uniform_weights"
-      ]
-     }
-    },
-    {
-     "variant": "leiden_modularity",
-     "outcome": "differs",
-     "reason": "Not unique: Leiden's result depends on the random order in which nodes are visited, and the value is that of one seed's run. Listed is every fixture where igraph's own 200 runs end at more than one value, whichever tool is judged: davis_twomode and southern_women at 12 values (0.33601 in 74 runs), florentine at 2 (0.3975 in 172, 0.39875 in 28), multi_loops_und at 2 (0.35735 in 185, 0.35561 in 15), real_weights_und at 60, twomode_random at 8, twomode_weighted at 11. On the other fixtures all 200 runs end at one. Every one of the 200 lies within 0.06 of the value stated (twomode_random 0.256 to 0.315 against 0.315), and a run of another tool is held to that. No closer form: where a random search stops has no rule.",
-     "tolerance": {
-      "abs": 1e-14,
-      "rel": 1e-12
-     },
-     "differs_inputs": {
-      "tags": [],
-      "named": [
-       "real_weights_und"
-      ]
-     }
-    },
-    {
-     "variant": "leiden_modularity_weighted",
-     "outcome": "differs",
-     "reason": "As for python-igraph's side: the method ends at several values there. The library's most frequent outcome is python-igraph's (weighted_und: 0.42504, leidenalg in 49 of 200 seeds, NetworKit in 66).",
-     "tolerance": {
-      "abs": 1e-14,
-      "rel": 1e-12
-     },
-     "differs_inputs": {
-      "tags": [],
-      "named": [
-       "les_miserables",
-       "weighted_und"
-      ]
-     }
-    },
     {
      "variant": "leiden_seeds",
      "outcome": "differs",
@@ -32263,13 +32694,10 @@
       "davis_twomode",
       "florentine",
       "gnp_und_sparse",
-      "karate",
-      "les_miserables",
       "real_small_activsg200",
       "real_weights_und",
       "southern_women",
       "twomode_random",
-      "twomode_weighted",
       "uniform_weights",
       "weighted_und"
      ]
@@ -32280,8 +32708,8 @@
     }
    },
    "comparisons": {
-    "agreeing": 53,
-    "differing": 21
+    "agreeing": 49,
+    "differing": 10
    },
    "why": "The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules. Both libraries' groups are connected and cannot be improved by moving one node, and their best values over 200 seeds are the same; the frequencies of the outcomes differ beyond chance.",
    "convention": [
@@ -32293,29 +32721,11 @@
   "measure": "leiden",
   "tool": "networkit",
   "state": "checked-convention",
-  "why": "As for python-igraph's side: the method ends at several values there. The library's most frequent outcome is python-igraph's (weighted_und: 0.42504, leidenalg in 49 of 200 seeds, NetworKit in 66). Not unique: past what a stable iteration guarantees, which every library's answers meet on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends on how the refinement picks the part a node merges into, and the three libraries pick differently: python-igraph draws among the merges that do not lower the quality at random (its beta, 0.01, the \"parameter affecting the randomness in the Leiden algorithm. This affects only the refinement step of the algorithm\"), leidenalg merges a node into one of its neighbouring communities that improves the quality (Optimiser.merge_nodes_constrained, refine_consider_comms ALL_NEIGH_COMMS) and documents no such draw, and NetworKit's ParallelLeiden moves a node to the neighbouring part of largest gain (its source, MIT). A fixture is listed, on every side, when any two of python-igraph 1.0.0, leidenalg 0.12.0 and NetworKit 11.3 reach the outcomes with frequencies that differ beyond chance (the lane's tests on the modularity and the groups of 200 seeds each, Holm over the pair's four tests; the smallest p of the pair): python-igraph against leidenalg on real_small_activsg200 (9.7e-5; means 0.79512 and 0.79459), real_weights_und (1.2e-5; 0.38960 and 0.38767) and twomode_weighted (3.3e-5; 0.21794 and 0.21711); NetworKit against both on davis_twomode and southern_women (3e-19 and 1.2e-21; its mean 0.32779 against 0.33218 and 0.33113) and florentine (8.4e-9 and 3.2e-10; 0.39799 against 0.39768 and 0.39765), against python-igraph on real_weights_und (2.1e-4; 0.38870) and against leidenalg on twomode_random (5.1e-8; 0.31315 against 0.30892). The best of 200 seeds is the same for the three on every listed fixture but davis_twomode and southern_women, where NetworKit's 200 seeds stop at 0.33449 and the other two reach 0.33601. Two more fixtures, uniform_weights and weighted_und, pass the pair test of the reference samples and are not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen): NetworKit against python-igraph (3.5e-8 and 4.5e-6) and against leidenalg (1.1e-6 and 2.3e-5) on uniform_weights, whose means there are 0.37303 against 0.37138 and 0.37158, and NetworKit against leidenalg on weighted_und (8.1e-4 and 3.7e-3; 0.34859 and 0.34696). The screen also separates python-igraph from leidenalg on davis_twomode and southern_women (5.4e-3 and 1.8e-3) and NetworKit from python-igraph on twomode_random and from leidenalg on real_small_activsg200 and twomode_weighted. python3 -m runner randomized --references lists every pair; a pair that agrees on a listed fixture is reported as such, and a listed fixture where no pair differs fails as a stale declaration. Not unique, as for leiden_seeds (the refinement's choice of merge, which the three libraries make differently; every answer of each meets the guarantees). The smallest p of each pair that differs: python-igraph 1.0.0 against leidenalg 0.12.0 on real_small_activsg200 (2.4e-24 on the modularity, 5.9e-9 on the groups; means 0.86620 and 0.86594), real_weights_und (8.7e-12; 0.42416 and 0.42409) and weighted_und (3e-8; 0.42516 and 0.42440); NetworKit 11.3 against python-igraph on real_small_activsg200 (1.6e-19; its mean 0.86626) and against leidenalg on all three (2.2e-48, 1.1e-9 and 2.2e-7; its means 0.86626, 0.42488 and 0.42463). The best of 200 seeds is the same for the three on all three fixtures (0.86630, 0.43069, 0.42606). uniform_weights passes the pair test of the reference samples and is not admitted by the screen (harness/randomized.md): NetworKit against python-igraph (3.2e-8 and 1.2e-6 in the two fresh blocks) and against leidenalg (1.1e-6 and 2.1e-5), as for leiden_seeds.",
+  "why": "Not unique: past what a stable iteration guarantees, which every library's answers meet on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends on how the refinement picks the part a node merges into, and the three libraries pick differently: python-igraph draws among the merges that do not lower the quality at random (its beta, 0.01, the \"parameter affecting the randomness in the Leiden algorithm. This affects only the refinement step of the algorithm\"), leidenalg merges a node into one of its neighbouring communities that improves the quality (Optimiser.merge_nodes_constrained, refine_consider_comms ALL_NEIGH_COMMS) and documents no such draw, and NetworKit's ParallelLeiden moves a node to the neighbouring part of largest gain (its source, MIT). A fixture is listed, on every side, when any two of python-igraph 1.0.0, leidenalg 0.12.0 and NetworKit 11.3 reach the outcomes with frequencies that differ beyond chance (the lane's tests on the modularity and the groups of 200 seeds each, Holm over the pair's four tests; the smallest p of the pair): python-igraph against leidenalg on real_small_activsg200 (9.7e-5; means 0.79512 and 0.79459), real_weights_und (1.2e-5; 0.38960 and 0.38767) and twomode_weighted (3.3e-5; 0.21794 and 0.21711); NetworKit against both on davis_twomode and southern_women (3e-19 and 1.2e-21; its mean 0.32779 against 0.33218 and 0.33113) and florentine (8.4e-9 and 3.2e-10; 0.39799 against 0.39768 and 0.39765), against python-igraph on real_weights_und (2.1e-4; 0.38870) and against leidenalg on twomode_random (5.1e-8; 0.31315 against 0.30892). The best of 200 seeds is the same for the three on every listed fixture but davis_twomode and southern_women, where NetworKit's 200 seeds stop at 0.33449 and the other two reach 0.33601. Two more fixtures, uniform_weights and weighted_und, pass the pair test of the reference samples and are not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen): NetworKit against python-igraph (3.5e-8 and 4.5e-6) and against leidenalg (1.1e-6 and 2.3e-5) on uniform_weights, whose means there are 0.37303 against 0.37138 and 0.37158, and NetworKit against leidenalg on weighted_und (8.1e-4 and 3.7e-3; 0.34859 and 0.34696). The screen also separates python-igraph from leidenalg on davis_twomode and southern_women (5.4e-3 and 1.8e-3) and NetworKit from python-igraph on twomode_random and from leidenalg on real_small_activsg200 and twomode_weighted. python3 -m runner randomized --references lists every pair; a pair that agrees on a listed fixture is reported as such, and a listed fixture where no pair differs fails as a stale declaration. Not unique, as for leiden_seeds (the refinement's choice of merge, which the three libraries make differently; every answer of each meets the guarantees). The smallest p of each pair that differs: python-igraph 1.0.0 against leidenalg 0.12.0 on real_small_activsg200 (2.4e-24 on the modularity, 5.9e-9 on the groups; means 0.86620 and 0.86594), real_weights_und (8.7e-12; 0.42416 and 0.42409) and weighted_und (3e-8; 0.42516 and 0.42440); NetworKit 11.3 against python-igraph on real_small_activsg200 (1.6e-19; its mean 0.86626) and against leidenalg on all three (2.2e-48, 1.1e-9 and 2.2e-7; its means 0.86626, 0.42488 and 0.42463). The best of 200 seeds is the same for the three on all three fixtures (0.86630, 0.43069, 0.42606). uniform_weights passes the pair test of the reference samples and is not admitted by the screen (harness/randomized.md): NetworKit against python-igraph (3.2e-8 and 1.2e-6 in the two fresh blocks) and against leidenalg (1.1e-6 and 2.1e-5), as for leiden_seeds.",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
   "variants": [
-   {
-    "variant": "leiden_modularity_weighted",
-    "outcome": "differs",
-    "reason": "As for python-igraph's side: the method ends at several values there. The library's most frequent outcome is python-igraph's (weighted_und: 0.42504, leidenalg in 49 of 200 seeds, NetworKit in 66).",
-    "tolerance": {
-     "abs": 1e-14,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "les_miserables",
-      "real_small_activsg200",
-      "real_weights_und",
-      "weighted_und"
-     ]
-    }
-   },
    {
     "variant": "leiden_seeds",
     "outcome": "differs",
@@ -32359,7 +32769,6 @@
     "tags": [],
     "named": [
      "florentine",
-     "les_miserables",
      "real_small_activsg200",
      "real_weights_und",
      "twomode_random",
@@ -32374,11 +32783,11 @@
   },
   "tool_version": "11.3",
   "comparisons": {
-   "agreeing": 14,
-   "differing": 13
+   "agreeing": 12,
+   "differing": 9
   },
-  "reason": "As for python-igraph's side: the method ends at several values there. The library's most frequent outcome is python-igraph's (weighted_und: 0.42504, leidenalg in 49 of 200 seeds, NetworKit in 66). Not unique: past what a stable iteration guarantees, which every library's answers meet on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends on how the refinement picks the part a node merges into, and the three libraries pick differently: python-igraph draws among the merges that do not lower the quality at random (its beta, 0.01, the \"parameter affecting the randomness in the Leiden algorithm. This affects only the refinement step of the algorithm\"), leidenalg merges a node into one of its neighbouring communities that improves the quality (Optimiser.merge_nodes_constrained, refine_consider_comms ALL_NEIGH_COMMS) and documents no such draw, and NetworKit's ParallelLeiden moves a node to the neighbouring part of largest gain (its source, MIT). A fixture is listed, on every side, when any two of python-igraph 1.0.0, leidenalg 0.12.0 and NetworKit 11.3 reach the outcomes with frequencies that differ beyond chance (the lane's tests on the modularity and the groups of 200 seeds each, Holm over the pair's four tests; the smallest p of the pair): python-igraph against leidenalg on real_small_activsg200 (9.7e-5; means 0.79512 and 0.79459), real_weights_und (1.2e-5; 0.38960 and 0.38767) and twomode_weighted (3.3e-5; 0.21794 and 0.21711); NetworKit against both on davis_twomode and southern_women (3e-19 and 1.2e-21; its mean 0.32779 against 0.33218 and 0.33113) and florentine (8.4e-9 and 3.2e-10; 0.39799 against 0.39768 and 0.39765), against python-igraph on real_weights_und (2.1e-4; 0.38870) and against leidenalg on twomode_random (5.1e-8; 0.31315 against 0.30892). The best of 200 seeds is the same for the three on every listed fixture but davis_twomode and southern_women, where NetworKit's 200 seeds stop at 0.33449 and the other two reach 0.33601. Two more fixtures, uniform_weights and weighted_und, pass the pair test of the reference samples and are not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen): NetworKit against python-igraph (3.5e-8 and 4.5e-6) and against leidenalg (1.1e-6 and 2.3e-5) on uniform_weights, whose means there are 0.37303 against 0.37138 and 0.37158, and NetworKit against leidenalg on weighted_und (8.1e-4 and 3.7e-3; 0.34859 and 0.34696). The screen also separates python-igraph from leidenalg on davis_twomode and southern_women (5.4e-3 and 1.8e-3) and NetworKit from python-igraph on twomode_random and from leidenalg on real_small_activsg200 and twomode_weighted. python3 -m runner randomized --references lists every pair; a pair that agrees on a listed fixture is reported as such, and a listed fixture where no pair differs fails as a stale declaration. Not unique, as for leiden_seeds (the refinement's choice of merge, which the three libraries make differently; every answer of each meets the guarantees). The smallest p of each pair that differs: python-igraph 1.0.0 against leidenalg 0.12.0 on real_small_activsg200 (2.4e-24 on the modularity, 5.9e-9 on the groups; means 0.86620 and 0.86594), real_weights_und (8.7e-12; 0.42416 and 0.42409) and weighted_und (3e-8; 0.42516 and 0.42440); NetworKit 11.3 against python-igraph on real_small_activsg200 (1.6e-19; its mean 0.86626) and against leidenalg on all three (2.2e-48, 1.1e-9 and 2.2e-7; its means 0.86626, 0.42488 and 0.42463). The best of 200 seeds is the same for the three on all three fixtures (0.86630, 0.43069, 0.42606). uniform_weights passes the pair test of the reference samples and is not admitted by the screen (harness/randomized.md): NetworKit against python-igraph (3.2e-8 and 1.2e-6 in the two fresh blocks) and against leidenalg (1.1e-6 and 2.1e-5), as for leiden_seeds. NetworKit 11.3 was run. Of 27 comparisons with the reference value 14 agree and 13 differ, on florentine, les_miserables, real_small_activsg200, real_weights_und, twomode_random, uniform_weights and 1 more.",
-  "short": "Different convention (not named): As for python-igraph's side: the method ends at several values there."
+  "reason": "Not unique: past what a stable iteration guarantees, which every library's answers meet on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends on how the refinement picks the part a node merges into, and the three libraries pick differently: python-igraph draws among the merges that do not lower the quality at random (its beta, 0.01, the \"parameter affecting the randomness in the Leiden algorithm. This affects only the refinement step of the algorithm\"), leidenalg merges a node into one of its neighbouring communities that improves the quality (Optimiser.merge_nodes_constrained, refine_consider_comms ALL_NEIGH_COMMS) and documents no such draw, and NetworKit's ParallelLeiden moves a node to the neighbouring part of largest gain (its source, MIT). A fixture is listed, on every side, when any two of python-igraph 1.0.0, leidenalg 0.12.0 and NetworKit 11.3 reach the outcomes with frequencies that differ beyond chance (the lane's tests on the modularity and the groups of 200 seeds each, Holm over the pair's four tests; the smallest p of the pair): python-igraph against leidenalg on real_small_activsg200 (9.7e-5; means 0.79512 and 0.79459), real_weights_und (1.2e-5; 0.38960 and 0.38767) and twomode_weighted (3.3e-5; 0.21794 and 0.21711); NetworKit against both on davis_twomode and southern_women (3e-19 and 1.2e-21; its mean 0.32779 against 0.33218 and 0.33113) and florentine (8.4e-9 and 3.2e-10; 0.39799 against 0.39768 and 0.39765), against python-igraph on real_weights_und (2.1e-4; 0.38870) and against leidenalg on twomode_random (5.1e-8; 0.31315 against 0.30892). The best of 200 seeds is the same for the three on every listed fixture but davis_twomode and southern_women, where NetworKit's 200 seeds stop at 0.33449 and the other two reach 0.33601. Two more fixtures, uniform_weights and weighted_und, pass the pair test of the reference samples and are not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen): NetworKit against python-igraph (3.5e-8 and 4.5e-6) and against leidenalg (1.1e-6 and 2.3e-5) on uniform_weights, whose means there are 0.37303 against 0.37138 and 0.37158, and NetworKit against leidenalg on weighted_und (8.1e-4 and 3.7e-3; 0.34859 and 0.34696). The screen also separates python-igraph from leidenalg on davis_twomode and southern_women (5.4e-3 and 1.8e-3) and NetworKit from python-igraph on twomode_random and from leidenalg on real_small_activsg200 and twomode_weighted. python3 -m runner randomized --references lists every pair; a pair that agrees on a listed fixture is reported as such, and a listed fixture where no pair differs fails as a stale declaration. Not unique, as for leiden_seeds (the refinement's choice of merge, which the three libraries make differently; every answer of each meets the guarantees). The smallest p of each pair that differs: python-igraph 1.0.0 against leidenalg 0.12.0 on real_small_activsg200 (2.4e-24 on the modularity, 5.9e-9 on the groups; means 0.86620 and 0.86594), real_weights_und (8.7e-12; 0.42416 and 0.42409) and weighted_und (3e-8; 0.42516 and 0.42440); NetworKit 11.3 against python-igraph on real_small_activsg200 (1.6e-19; its mean 0.86626) and against leidenalg on all three (2.2e-48, 1.1e-9 and 2.2e-7; its means 0.86626, 0.42488 and 0.42463). The best of 200 seeds is the same for the three on all three fixtures (0.86630, 0.43069, 0.42606). uniform_weights passes the pair test of the reference samples and is not admitted by the screen (harness/randomized.md): NetworKit against python-igraph (3.2e-8 and 1.2e-6 in the two fresh blocks) and against leidenalg (1.1e-6 and 2.1e-5), as for leiden_seeds. NetworKit 11.3 was run. Of 21 comparisons with the reference value 12 agree and 9 differ, on florentine, real_small_activsg200, real_weights_und, twomode_random, uniform_weights and weighted_und.",
+  "short": "Different convention (not named): Not unique: past what a stable iteration guarantees, which every library's answers meet on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends on how the refinement picks the part a node merges..."
  },
  {
   "measure": "leiden",
@@ -32510,66 +32919,11 @@
   "measure": "leiden",
   "tool": "pyigraph",
   "state": "checked-convention",
-  "reason": "The result of the Leiden algorithm depends on the random order in which nodes are visited, so one network has several outcomes, reached with different frequencies. The reference value comes from one seed and is not always igraph's most frequent outcome. igraph and leidenalg also document different rules for the refinement. igraph (Python) 1.0.0 was run. Of 54 comparisons with the reference value 30 agree and 24 differ, on davis_twomode, florentine, gnp_und_sparse, karate, les_miserables, real_small_activsg200 and 6 more.",
+  "reason": "The result of the Leiden algorithm depends on the random order in which nodes are visited, so one network has several outcomes, reached with different frequencies. The reference value comes from one seed and is not always igraph's most frequent outcome. igraph and leidenalg also document different rules for the refinement. igraph (Python) 1.0.0 was run. Of 37 comparisons with the reference value 26 agree and 11 differ, on davis_twomode, florentine, gnp_und_sparse, real_small_activsg200, real_weights_und, southern_women and 3 more.",
   "short": "Different convention (random choices): The result of the Leiden algorithm depends on the random order in which nodes are visited, so one network has several outcomes, reached with different frequencies.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
   "variants": [
-   {
-    "variant": "leiden_cpm",
-    "outcome": "differs",
-    "reason": "Not unique, as for leiden_modularity: every fixture where igraph's own 200 runs end at more than one value. davis_twomode and southern_women at 3 (0.54719 in 130 runs, 0.53371 in 62), florentine at 4 (0.5475 in 140, 0.5675 in 45), karate at 3 (0.53077 in 174), les_miserables at 9 (0.61122 in 162), path10 at 2 (0.61111 in 168, 0.58889 in 32), real_weights_und at 38, twomode_random at 4 (0.50897 in 141), twomode_weighted at 2 (0.60556 in 199), uniform_weights at 22. Every one of the 200 lies within 0.05 of the value stated (twomode_random 0.460 to 0.509 against 0.509, florentine 0.5275 to 0.5675 against 0.5475), and another tool's run is held to that. No closer form: where a random search stops has no rule.",
-    "tolerance": {
-     "abs": 1e-14,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "davis_twomode",
-      "florentine",
-      "karate",
-      "les_miserables",
-      "southern_women",
-      "twomode_random",
-      "twomode_weighted",
-      "uniform_weights"
-     ]
-    }
-   },
-   {
-    "variant": "leiden_modularity",
-    "outcome": "differs",
-    "reason": "Not unique: Leiden's result depends on the random order in which nodes are visited, and the value is that of one seed's run. Listed is every fixture where igraph's own 200 runs end at more than one value, whichever tool is judged: davis_twomode and southern_women at 12 values (0.33601 in 74 runs), florentine at 2 (0.3975 in 172, 0.39875 in 28), multi_loops_und at 2 (0.35735 in 185, 0.35561 in 15), real_weights_und at 60, twomode_random at 8, twomode_weighted at 11. On the other fixtures all 200 runs end at one. Every one of the 200 lies within 0.06 of the value stated (twomode_random 0.256 to 0.315 against 0.315), and a run of another tool is held to that. No closer form: where a random search stops has no rule.",
-    "tolerance": {
-     "abs": 1e-14,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "real_weights_und"
-     ]
-    }
-   },
-   {
-    "variant": "leiden_modularity_weighted",
-    "outcome": "differs",
-    "reason": "As for leiden_modularity, every fixture where igraph's own 200 runs end at more than one value: les_miserables at 2 (0.56669 in 189 runs), real_small_activsg200 at 20, real_weights_und at 39, weighted_und at 12 (0.42504 in 80).",
-    "tolerance": {
-     "abs": 1e-14,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "les_miserables",
-      "real_small_activsg200",
-      "real_weights_und",
-      "weighted_und"
-     ]
-    }
-   },
    {
     "variant": "leiden_seeds",
     "outcome": "differs",
@@ -32631,13 +32985,10 @@
      "davis_twomode",
      "florentine",
      "gnp_und_sparse",
-     "karate",
-     "les_miserables",
      "real_small_activsg200",
      "real_weights_und",
      "southern_women",
      "twomode_random",
-     "twomode_weighted",
      "uniform_weights",
      "weighted_und"
     ]
@@ -32648,8 +32999,8 @@
    }
   },
   "comparisons": {
-   "agreeing": 30,
-   "differing": 24
+   "agreeing": 26,
+   "differing": 11
   },
   "why": "The result of the Leiden algorithm depends on the random order in which nodes are visited, so one network has several outcomes, reached with different frequencies. The reference value comes from one seed and is not always igraph's most frequent outcome. igraph and leidenalg also document different rules for the refinement.",
   "convention": [
@@ -32675,16 +33026,6 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
- },
- {
-  "measure": "line_graph",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
  },
  {
   "measure": "line_graph",
@@ -32725,16 +33066,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "rustworkx public functions and generators"
- },
- {
-  "measure": "link_prediction",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
  },
  {
   "measure": "link_prediction",
@@ -32906,7 +33237,7 @@
   "measure": "louvain_modularity",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. NetworkX 3.7 was run. Of 87 comparisons with the reference value 55 agree and 32 differ, on cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 12 more.",
+  "reason": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. NetworkX 3.7 was run. Of 87 comparisons with the reference value 51 agree and 36 differ, on cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 12 more.",
   "short": "Different convention (undefined values): Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -32946,8 +33277,8 @@
    }
   },
   "comparisons": {
-   "agreeing": 55,
-   "differing": 32
+   "agreeing": 51,
+   "differing": 36
   },
   "variants": [
    {
@@ -32993,17 +33324,21 @@
     "differs_inputs": {
      "tags": [],
      "named": [
+      "cut_node_multi",
       "davis_twomode",
       "florentine",
+      "gnp_und_dense",
       "gnp_und_sparse",
       "karate",
       "les_miserables",
       "multi_loops_und",
       "path10",
       "real_small_activsg200",
+      "real_small_senate_month",
       "real_weights_und",
       "single_node",
       "southern_women",
+      "twomode_random",
       "twomode_weighted",
       "uniform_weights",
       "weighted_und"
@@ -33766,7 +34101,7 @@
   "measure": "max_weight_clique_nodes",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on gnp_und_sparse, kite, path10, real_small_activsg200, real_small_senate_month and star8, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more.",
+  "why": "It is documented to differ on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -33774,7 +34109,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on gnp_und_sparse, kite, path10, real_small_activsg200, real_small_senate_month and star8, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more."
  },
  {
   "measure": "max_weight_matching",
@@ -34183,12 +34518,16 @@
  {
   "measure": "mis",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
+  "why": "It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: it agrees only where the reference value is the same number on every network.",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "mis",
@@ -34982,7 +35321,7 @@
   "measure": "network_autocorrelation",
   "tool": "sna",
   "state": "checked-defect",
-  "reason": "sna gives a wrong result on some inputs. lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482); lnam returns rho = 0, where the log-likelihood is lowest, when the slope there is 0 (F485). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 253 comparisons with the reference value 193 agree and 60 differ.",
+  "reason": "sna gives a wrong result on some inputs. lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482); lnam returns rho = 0, where the log-likelihood is lowest, when the slope there is 0 (F485). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 259 comparisons with the reference value 199 agree and 60 differ.",
   "short": "Wrong on some inputs: lnam can end past the pole at rho = 1, at a lower log-likelihood than it reports for another start (F482); lnam returns rho = 0, where the log-likelihood is lowest, when the slope there is 0 (F485).",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -34993,7 +35332,7 @@
    "F485"
   ],
   "comparisons": {
-   "agreeing": 193,
+   "agreeing": 199,
    "differing": 60
   },
   "beside": {
@@ -35189,10 +35528,10 @@
    },
    "tool_version": "2.8",
    "comparisons": {
-    "agreeing": 193,
+    "agreeing": 199,
     "differing": 60
    },
-   "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there. The likelihood still rises at rho = -1, an end of the parameter space of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it. On two_triangles_isolate the maximum lies inside, at 0.794, and sna ends past the pole at rho = 1, at 1.263 with a lower likelihood (F482). The likelihood still rises at rho = -1, the end of the parameter space of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it. sna 2.8 was run. Of 253 comparisons with the reference value 193 agree and 60 differ, on complete5_dir, complete6, cut_node_multi, empty, gnp_dir_dense, gnp_und_dense and 8 more.",
+   "reason": "A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there. The likelihood still rises at rho = -1, an end of the parameter space of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it. On two_triangles_isolate the maximum lies inside, at 0.794, and sna ends past the pole at rho = 1, at 1.263 with a lower likelihood (F482). The likelihood still rises at rho = -1, the end of the parameter space of a row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond it. sna 2.8 was run. Of 259 comparisons with the reference value 199 agree and 60 differ, on complete5_dir, complete6, cut_node_multi, empty, gnp_dir_dense, gnp_und_dense and 8 more.",
    "short": "Different convention (not named): A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value, 0 / 0; sna writes 0 there."
   }
  },
@@ -35395,6 +35734,55 @@
    "differing": 0
   },
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, real_small_senate_month, southern_women, star8, twomode_random, twomode_split and 1 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, real_small_senate_month, southern_women, star8, twomode_random, twomode_split and 1 more. On single_node neither it nor the side it is compared with has a value, so none of its values is tested there. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "nxo_biconnected",
+  "tool": "graphtool",
+  "state": "checked-convention",
+  "why": "as for NetworkX; the entry leaves multigraphs out.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "nxo_biconnected",
+    "outcome": "differs",
+    "reason": "as for NetworkX; the entry leaves multigraphs out",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "cut_node_multi",
+      "multi_loops_und",
+      "twomode_split"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "cut_node_multi",
+     "multi_loops_und",
+     "twomode_split"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 20,
+   "differing": 3
+  },
+  "reason": "as for NetworkX; the entry leaves multigraphs out. graph-tool 4.6 was run. Of 23 comparisons with the reference value 20 agree and 3 differ, on cut_node_multi, multi_loops_und and twomode_split.",
+  "short": "Different convention (not named): as for NetworkX; the entry leaves multigraphs out."
  },
  {
   "measure": "nxo_biconnected",
@@ -35675,7 +36063,7 @@
   "measure": "nxo_label_spreading",
   "tool": "networkx",
   "state": "checked-convention",
-  "why": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there (-1): node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node. max_iter = 12 is NetworkX's cap on its own iteration F <- alpha S F + (1 - alpha) Y from F = 0, and no part of the value of Zhou et al. (2004), F* = (I - alpha S)^-1 Y up to the factor 1 - alpha. After k steps the scores of a class are within alpha^k sqrt(s) of their limit in the 2-norm (||S||_2 <= 1; s the number of seeds of the class): 0.28 sqrt(s) at k = 12 and alpha = 0.9, against scores of 1 - alpha = 0.1 at a seed, so the class that leads after 12 steps need not be the class of the limit (finding F135). It is not on 11 of the 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of weighted_und and 1 of 40 of uniform_weights; real_weights_und and twomode_weighted agree at every node.",
+  "why": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there: node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node. max_iter = 12 is NetworkX's cap on its own iteration F <- alpha S F + (1 - alpha) Y from F = 0, and no part of the value of Zhou et al. (2004), F* = (I - alpha S)^-1 Y up to the factor 1 - alpha. After k steps the scores of a class are within alpha^k sqrt(s) of their limit in the 2-norm (||S||_2 <= 1; s the number of seeds of the class): 0.28 sqrt(s) at k = 12 and alpha = 0.9, against scores of 1 - alpha = 0.1 at a seed, so the class that leads after 12 steps need not be the class of the limit (finding F135). It is not on 11 of the 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of weighted_und and 1 of 40 of uniform_weights; real_weights_und and twomode_weighted agree at every node.",
   "why_from": "manifest",
   "reason_incomplete": true,
   "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
@@ -35683,7 +36071,7 @@
    {
     "variant": "nxo_harmonic_function",
     "outcome": "differs",
-    "reason": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there (-1): node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node.",
+    "reason": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there: node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node.",
     "tolerance": {
      "abs": 0.0,
      "rel": 0.0
@@ -35739,7 +36127,7 @@
    "agreeing": 25,
    "differing": 7
   },
-  "reason": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there (-1): node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node. max_iter = 12 is NetworkX's cap on its own iteration F <- alpha S F + (1 - alpha) Y from F = 0, and no part of the value of Zhou et al. (2004), F* = (I - alpha S)^-1 Y up to the factor 1 - alpha. After k steps the scores of a class are within alpha^k sqrt(s) of their limit in the 2-norm (||S||_2 <= 1; s the number of seeds of the class): 0.28 sqrt(s) at k = 12 and alpha = 0.9, against scores of 1 - alpha = 0.1 at a seed, so the class that leads after 12 steps need not be the class of the limit (finding F135). It is not on 11 of the 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of weighted_und and 1 of 40 of uniform_weights; real_weights_und and twomode_weighted agree at every node. NetworkX 3.7 was run. Of 32 comparisons with the reference value 25 agree and 7 differ, on gnp_und_sparse, les_miserables, multi_loops_und, real_small_activsg200, two_triangles_isolate, uniform_weights and 1 more.",
+  "reason": "NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135). The harmonic function (the definition) has no value on a component without a seed, and the node has no class there: node 6 of two_triangles_isolate, node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit itself, which no number bounds over all graphs (P_uu the walk among the unlabelled nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still 0), so the difference is declared on every graph; on the other 18 fixtures the class after 30 steps is the class of the limit at every node. max_iter = 12 is NetworkX's cap on its own iteration F <- alpha S F + (1 - alpha) Y from F = 0, and no part of the value of Zhou et al. (2004), F* = (I - alpha S)^-1 Y up to the factor 1 - alpha. After k steps the scores of a class are within alpha^k sqrt(s) of their limit in the 2-norm (||S||_2 <= 1; s the number of seeds of the class): 0.28 sqrt(s) at k = 12 and alpha = 0.9, against scores of 1 - alpha = 0.1 at a seed, so the class that leads after 12 steps need not be the class of the limit (finding F135). It is not on 11 of the 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of weighted_und and 1 of 40 of uniform_weights; real_weights_und and twomode_weighted agree at every node. NetworkX 3.7 was run. Of 32 comparisons with the reference value 25 agree and 7 differ, on gnp_und_sparse, les_miserables, multi_loops_und, real_small_activsg200, two_triangles_isolate, uniform_weights and 1 more.",
   "short": "Different convention (not named): NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each node; a node that no seed has reached by then has every score 0 and is given the first class (finding F135)."
  },
  {
@@ -36559,16 +36947,6 @@
  },
  {
   "measure": "op_difference",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
- },
- {
-  "measure": "op_difference",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.",
@@ -36609,16 +36987,6 @@
  },
  {
   "measure": "op_intersection",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
- },
- {
-  "measure": "op_intersection",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.",
@@ -36636,16 +37004,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "python-igraph Graph methods and module functions"
- },
- {
-  "measure": "op_union",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
  },
  {
   "measure": "op_union",
@@ -38207,16 +38565,6 @@
  },
  {
   "measure": "paths_simple",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
- },
- {
-  "measure": "paths_simple",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.",
@@ -38718,16 +39066,6 @@
   "documentation": "published help pages and program documentation"
  },
  {
-  "measure": "projection",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
- },
- {
   "measure": "projection_weights",
   "tool": "tnet",
   "state": "reported-in-docs",
@@ -39204,12 +39542,16 @@
  {
   "measure": "random_spanning_tree",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
+  "why": "It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 14 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: it agrees only where the reference value is the same number on every network.",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "tool_version": "4.6",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.6 was run, but no comparison settles whether its value is right. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 14 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "random_spanning_tree",
@@ -39749,7 +40091,7 @@
   "measure": "rich_club",
   "tool": "pyigraph",
   "state": "not-judged",
-  "why": "It is documented to differ on davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und, real_weights_und and 6 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi and real_small_senate_month.",
+  "why": "It is documented to differ on davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, real_weights_und, southern_women and 5 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6 and real_small_senate_month.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
@@ -39757,7 +40099,7 @@
    "agreeing": 8,
    "differing": 0
   },
-  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und, real_weights_und and 6 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi and real_small_senate_month. Of 8 comparisons with the reference value 8 agree and 0 differ."
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, real_weights_und, southern_women and 5 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6 and real_small_senate_month. Of 8 comparisons with the reference value 8 agree and 0 differ."
  },
  {
   "measure": "robins_alexander",
@@ -39920,16 +40262,6 @@
  },
  {
   "measure": "simple_cycles",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
- },
- {
-  "measure": "simple_cycles",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.",
@@ -40061,16 +40393,6 @@
  },
  {
   "measure": "spanning_tree",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
- },
- {
-  "measure": "spanning_tree",
   "tool": "igraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.",
@@ -40143,15 +40465,15 @@
   "measure": "spinglass",
   "tool": "pyigraph",
   "state": "not-judged",
-  "why": "It is documented to differ on complete6, davis_twomode, florentine, gnp_und_dense, karate, les_miserables and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, les_miserables and 10 more. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 13 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
-  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
+  "why": "No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, les_miserables and 10 more. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 13 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: it agrees only where the reference value is the same number on every network.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, davis_twomode, florentine, gnp_und_dense, karate, les_miserables and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, les_miserables and 10 more. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 13 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate, les_miserables and 10 more. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 13 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "square_clustering",
@@ -40405,6 +40727,228 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
+  "measure": "st_edge_cut",
+  "tool": "networkx",
+  "state": "checked-convention",
+  "why": "Several sets of ties can be a smallest cut. NetworkX's documentation asks for one of the fewest ties without which no path is left and does not say which; it returns the one nearest to node n - 1, where a search from node 0 through what the flow leaves over finds the one nearest to node 0. So the answer is not compared with this one; it is judged by the property: ties of the network, as many as the fewest that separate the two nodes, and without them no path is left. conn_local_edge holds their number.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "conn_st_edge_cut",
+    "outcome": "differs",
+    "reason": "Several sets of ties can be a smallest cut. NetworkX's documentation asks for one of the fewest ties without which no path is left and does not say which; it returns the one nearest to node n - 1, where a search from node 0 through what the flow leaves over finds the one nearest to node 0. So the answer is not compared with this one; it is judged by the property: ties of the network, as many as the fewest that separate the two nodes, and without them no path is left. conn_local_edge holds their number.",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete5_dir",
+      "complete6",
+      "cut_node_multi",
+      "cycle7_dir",
+      "davis_twomode",
+      "florentine",
+      "gnp_dir_dense",
+      "gnp_dir_sparse",
+      "gnp_und_dense",
+      "gnp_und_sparse",
+      "karate",
+      "kite",
+      "les_miserables",
+      "multi_loops_dir",
+      "multi_loops_und",
+      "pair",
+      "path10",
+      "real_small_activsg200",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_osm_village",
+      "real_small_senate_month",
+      "real_small_state_migration",
+      "real_weights_dir",
+      "real_weights_und",
+      "southern_women",
+      "star8",
+      "two_cliques",
+      "twomode_random",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_dir",
+      "weighted_und"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "complete5_dir",
+     "complete6",
+     "cut_node_multi",
+     "cycle7_dir",
+     "davis_twomode",
+     "florentine",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "kite",
+     "les_miserables",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "pair",
+     "path10",
+     "real_small_activsg200",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_osm_village",
+     "real_small_senate_month",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "real_weights_und",
+     "southern_women",
+     "star8",
+     "two_cliques",
+     "twomode_random",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_dir",
+     "weighted_und"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 34
+  },
+  "reason": "Several sets of ties can be a smallest cut. NetworkX's documentation asks for one of the fewest ties without which no path is left and does not say which; it returns the one nearest to node n - 1, where a search from node 0 through what the flow leaves over finds the one nearest to node 0. So the answer is not compared with this one; it is judged by the property: ties of the network, as many as the fewest that separate the two nodes, and without them no path is left. conn_local_edge holds their number. NetworkX 3.7 was run. Of 34 comparisons with the reference value 0 agree and 34 differ, on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 28 more.",
+  "short": "Different convention (not named): Several sets of ties can be a smallest cut."
+ },
+ {
+  "measure": "st_edge_cut",
+  "tool": "pyigraph",
+  "state": "checked-convention",
+  "why": "as for networkx; our script reads the same one of igraph's flow.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "conn_st_edge_cut",
+    "outcome": "differs",
+    "reason": "as for networkx; our script reads the same one of igraph's flow",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete5_dir",
+      "complete6",
+      "cut_node_multi",
+      "cycle7_dir",
+      "davis_twomode",
+      "florentine",
+      "gnp_dir_dense",
+      "gnp_dir_sparse",
+      "gnp_und_dense",
+      "gnp_und_sparse",
+      "karate",
+      "kite",
+      "les_miserables",
+      "multi_loops_dir",
+      "multi_loops_und",
+      "pair",
+      "path10",
+      "real_small_activsg200",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_osm_village",
+      "real_small_senate_month",
+      "real_small_state_migration",
+      "real_weights_dir",
+      "real_weights_und",
+      "southern_women",
+      "star8",
+      "two_cliques",
+      "twomode_random",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_dir",
+      "weighted_und"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "complete5_dir",
+     "complete6",
+     "cut_node_multi",
+     "cycle7_dir",
+     "davis_twomode",
+     "florentine",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "kite",
+     "les_miserables",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "pair",
+     "path10",
+     "real_small_activsg200",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_osm_village",
+     "real_small_senate_month",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "real_weights_und",
+     "southern_women",
+     "star8",
+     "two_cliques",
+     "twomode_random",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_dir",
+     "weighted_und"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 34
+  },
+  "reason": "as for networkx; our script reads the same one of igraph's flow. igraph (Python) 1.0.0 was run. Of 34 comparisons with the reference value 0 agree and 34 differ, on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 28 more.",
+  "short": "Different convention (not named): as for networkx; our script reads the same one of igraph's flow."
+ },
+ {
   "measure": "st_embedding",
   "tool": "boost",
   "state": "not-judged",
@@ -40450,7 +40994,7 @@
   "measure": "st_fill",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "why": "Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -40458,21 +41002,82 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. It agrees on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 18 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "st_hampath",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "It is documented to differ on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more. It agrees on pair, but the reference value is the same number on every network, so agreeing with it says nothing.",
-  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
-  "reason_incomplete": false,
+  "state": "checked-convention",
+  "why": "The procedure is published for tournaments, and the single arc is the only tournament of the corpus with one Hamiltonian path. On every other directed network nothing is asked: NetworkX's list there is the order in which its nodes are inserted, which Python's iteration sets, it changes when the nodes are renamed (scripts/order_dependence.py) and it need not be a path, so that no answer, and none at all, could be called wrong. st_hampath_valid checks an answer as a path.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "st_hampath",
+    "outcome": "differs",
+    "reason": "The procedure is published for tournaments, and the single arc is the only tournament of the corpus with one Hamiltonian path. On every other directed network nothing is asked: NetworkX's list there is the order in which its nodes are inserted, which Python's iteration sets, it changes when the nodes are renamed (scripts/order_dependence.py) and it need not be a path, so that no answer, and none at all, could be called wrong. st_hampath_valid checks an answer as a path.",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete5_dir",
+      "cycle7_dir",
+      "empty",
+      "gnp_dir_dense",
+      "gnp_dir_sparse",
+      "multi_loops_dir",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_glottolog_chibchan",
+      "real_small_go_slim",
+      "real_small_osm_village",
+      "real_small_state_migration",
+      "real_weights_dir",
+      "repeated_arc_dir",
+      "weighted_dir"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "complete5_dir",
+     "cycle7_dir",
+     "empty",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "repeated_arc_dir",
+     "weighted_dir"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
   "tool_version": "3.7",
   "comparisons": {
    "agreeing": 0,
-   "differing": 0
+   "differing": 16
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more. It agrees on pair, but the reference value is the same number on every network, so agreeing with it says nothing."
+  "reason": "The procedure is published for tournaments, and the single arc is the only tournament of the corpus with one Hamiltonian path. On every other directed network nothing is asked: NetworkX's list there is the order in which its nodes are inserted, which Python's iteration sets, it changes when the nodes are renamed (scripts/order_dependence.py) and it need not be a path, so that no answer, and none at all, could be called wrong. st_hampath_valid checks an answer as a path. NetworkX 3.7 was run. Of 16 comparisons with the reference value 0 agree and 16 differ, on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more.",
+  "short": "Different convention (not named): The procedure is published for tournaments, and the single arc is the only tournament of the corpus with one Hamiltonian path."
  },
  {
   "measure": "st_intersection",
@@ -40674,6 +41279,20 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. On cut_node_multi, cycle7_dir, empty, florentine, kite, pair and 9 more neither it nor the side it is compared with has a value, so none of its values is tested there. It agrees on complete5_dir, complete6, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 20 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
+  "measure": "st_mwm",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It is documented to differ on cut_node_multi and real_small_osm_village, and no other source can confirm its value there.",
+  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 41,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on cut_node_multi and real_small_osm_village, and no other source can confirm its value there. Of 41 comparisons with the reference value 41 agree and 0 differ."
+ },
+ {
   "measure": "st_mwm_pairs",
   "tool": "networkx",
   "state": "not-judged",
@@ -40686,16 +41305,6 @@
    "differing": 0
   },
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 29 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 29 more. It agrees on complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, empty and 35 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 6 comparisons with the reference value 6 agree and 0 differ."
- },
- {
-  "measure": "st_planar",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
  },
  {
   "measure": "st_planar",
@@ -40781,22 +41390,107 @@
  {
   "measure": "steiner_tree",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "It is documented to differ on davis_twomode, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, two_cliques and 4 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, two_cliques and 4 more. On davis_twomode, florentine, gnp_und_dense, karate, les_miserables, real_small_activsg200 and 6 more it differs only from tools that are documented to differ or known to be wrong there.",
-  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
-  "reason_incomplete": false,
+  "state": "checked-convention",
+  "why": "Mehlhorn's construction is fixed only up to ties in the nearest terminals, the shortest paths and the spanning trees, and NetworkX's documentation says nothing of them. So the answer is not compared with its tree; it is judged by the property: a tree of the network that spans the terminals, ends only in terminals and is no longer than a minimum spanning tree of the terminals under their distances.",
+  "why_from": "manifest",
+  "reason_incomplete": true,
+  "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+  "variants": [
+   {
+    "variant": "steiner_mehlhorn",
+    "outcome": "differs",
+    "reason": "Mehlhorn's construction is fixed only up to ties in the nearest terminals, the shortest paths and the spanning trees, and NetworkX's documentation says nothing of them. So the answer is not compared with its tree; it is judged by the property: a tree of the network that spans the terminals, ends only in terminals and is no longer than a minimum spanning tree of the terminals under their distances.",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "complete6",
+      "davis_twomode",
+      "florentine",
+      "gnp_und_dense",
+      "karate",
+      "kite",
+      "les_miserables",
+      "path10",
+      "real_small_activsg200",
+      "real_small_senate_month",
+      "real_weights_und",
+      "southern_women",
+      "star8",
+      "two_cliques",
+      "twomode_random",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_und"
+     ]
+    }
+   },
+   {
+    "variant": "steiner_mehlhorn_weighted",
+    "outcome": "differs",
+    "reason": "Mehlhorn's construction is fixed only up to ties in the nearest terminals, the shortest paths and the spanning trees, and NetworkX's documentation says nothing of them. So the answer is not compared with its tree; it is judged by the property: a tree of the network that spans the terminals, ends only in terminals and is no longer than a minimum spanning tree of the terminals under their distances.",
+    "tolerance": {
+     "abs": 0.0,
+     "rel": 0.0
+    },
+    "differs_inputs": {
+     "tags": [],
+     "named": [
+      "les_miserables",
+      "real_small_activsg200",
+      "real_weights_und",
+      "twomode_weighted",
+      "uniform_weights",
+      "weighted_und"
+     ]
+    }
+   }
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "complete6",
+     "davis_twomode",
+     "florentine",
+     "gnp_und_dense",
+     "karate",
+     "kite",
+     "les_miserables",
+     "path10",
+     "real_small_activsg200",
+     "real_small_senate_month",
+     "real_weights_und",
+     "southern_women",
+     "star8",
+     "two_cliques",
+     "twomode_random",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_und"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 22,
-   "differing": 0
+   "agreeing": 13,
+   "differing": 24
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, two_cliques and 4 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on davis_twomode, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, two_cliques and 4 more. On davis_twomode, florentine, gnp_und_dense, karate, les_miserables, real_small_activsg200 and 6 more it differs only from tools that are documented to differ or known to be wrong there. Of 22 comparisons with the reference value 22 agree and 0 differ."
+  "reason": "Mehlhorn's construction is fixed only up to ties in the nearest terminals, the shortest paths and the spanning trees, and NetworkX's documentation says nothing of them. So the answer is not compared with its tree; it is judged by the property: a tree of the network that spans the terminals, ends only in terminals and is no longer than a minimum spanning tree of the terminals under their distances. NetworkX 3.7 was run. Of 37 comparisons with the reference value 13 agree and 24 differ, on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 12 more.",
+  "short": "Different convention (not named): Mehlhorn's construction is fixed only up to ties in the nearest terminals, the shortest paths and the spanning trees, and NetworkX's documentation says nothing of them."
  },
  {
   "measure": "steiner_tree",
   "tool": "rustworkx",
   "state": "checked-convention",
-  "reason": "Mehlhorn's construction of a Steiner tree leaves open which of several equally short paths and equally light trees is taken; rustworkx and NetworkX, whose rule the reference value follows, choose differently. The two trees can also differ in weight, since the construction is an approximation. rustworkx 0.18.1 was run. Of 24 comparisons with the reference value 9 agree and 15 differ, on davis_twomode, florentine, gnp_und_dense, karate, les_miserables, real_small_activsg200 and 6 more.",
+  "reason": "Mehlhorn's construction of a Steiner tree leaves open which of several equally short paths and equally light trees is taken; rustworkx and NetworkX, whose rule the reference value follows, choose differently. The two trees can also differ in weight, since the construction is an approximation. rustworkx 0.18.1 was run. Of 24 comparisons with the reference value 0 agree and 24 differ, on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 12 more.",
   "short": "Different convention (several valid answers): Mehlhorn's construction of a Steiner tree leaves open which of several equally short paths and equally light trees is taken; rustworkx and NetworkX, whose rule the reference value follows, choose differently.",
   "reason_incomplete": false,
   "tool_version": "0.18.1",
@@ -40812,16 +41506,22 @@
     "differs_inputs": {
      "tags": [],
      "named": [
+      "complete6",
       "davis_twomode",
       "florentine",
       "gnp_und_dense",
       "karate",
+      "kite",
       "les_miserables",
+      "path10",
       "real_small_activsg200",
+      "real_small_senate_month",
       "real_weights_und",
       "southern_women",
+      "star8",
       "two_cliques",
       "twomode_random",
+      "twomode_weighted",
       "uniform_weights",
       "weighted_und"
      ]
@@ -40839,6 +41539,9 @@
      "tags": [],
      "named": [
       "les_miserables",
+      "real_small_activsg200",
+      "real_weights_und",
+      "twomode_weighted",
       "uniform_weights",
       "weighted_und"
      ]
@@ -40849,16 +41552,22 @@
    "differs": {
     "tags": [],
     "named": [
+     "complete6",
      "davis_twomode",
      "florentine",
      "gnp_und_dense",
      "karate",
+     "kite",
      "les_miserables",
+     "path10",
      "real_small_activsg200",
+     "real_small_senate_month",
      "real_weights_und",
      "southern_women",
+     "star8",
      "two_cliques",
      "twomode_random",
+     "twomode_weighted",
      "uniform_weights",
      "weighted_und"
     ]
@@ -40869,8 +41578,8 @@
    }
   },
   "comparisons": {
-   "agreeing": 9,
-   "differing": 15
+   "agreeing": 0,
+   "differing": 24
   },
   "why": "Mehlhorn's construction of a Steiner tree leaves open which of several equally short paths and equally light trees is taken; rustworkx and NetworkX, whose rule the reference value follows, choose differently. The two trees can also differ in weight, since the construction is an approximation.",
   "convention": [
@@ -41586,16 +42295,6 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits"
- },
- {
-  "measure": "topological_sort",
-  "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
-  "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
  },
  {
   "measure": "topological_sort",
@@ -42327,7 +43026,7 @@
   "measure": "tsp",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split neither it nor the side it is compared with has a value, so none of its values is tested there.",
+  "why": "It is documented to differ on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split neither it nor the side it is compared with has a value, so none of its values is tested there.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -42335,7 +43034,7 @@
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 10 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split neither it nor the side it is compared with has a value, so none of its values is tested there."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 16 more. Its value equals the reference on complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. On gnp_und_sparse, multi_loops_und, two_triangles_isolate and twomode_split neither it nor the side it is compared with has a value, so none of its values is tested there."
  },
  {
   "measure": "twomode:betweenness",

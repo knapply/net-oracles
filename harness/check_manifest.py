@@ -114,7 +114,7 @@ ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare"
 # exp(A)); fuzz/compare.py judges those against 0 at the rounding scale of exp(A).
 BETWEEN_COMPONENTS = {"exp"}
 # `conditioned: <kind>`: the value solves a linear system of the graph (or is an eigenvector,
-# a singular vector, or a difference of two large sums), and a pair that differs under the
+# a singular vector, or a difference of two large sums, or a sum of such differences), and a pair that differs under the
 # tolerance is judged again within the per-element rounding bound a correct double-precision
 # method may leave, from the graph's conditioning (fuzz/compare.py conditioned_bound). The kind
 # names the system and must match the entry's function.
@@ -124,11 +124,12 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
                "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",),
                "eigenvector_centralization": ("centralization_eigenvector",), "pagerank": ("walks_ppr", "pagerank"),
                "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
-               "reciprocal_mean": ("compactness", "dm_index"),
+               "reciprocal_mean": ("compactness", "dm_index"), "pair_correlation": ("reciprocity",),
                "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits"),
                "path_sums": ("harmonic", "closeness", "diameter", "mean_distance", "kpp_single", "compactness"),
                "modularity_matrix": ("gm_modularity", "matrix_operators"),
-               "classical_scaling": ("classical_mds",), "spectrum": ("graph_spectrum",)}
+               "classical_scaling": ("classical_mds",), "spectrum": ("graph_spectrum",),
+               "change_sums": ("ergm_change_sums",), "vitality": ("dm_closeness_vitality",)}
 # `scaled`: how the numbers of the answer go with the weights (runner/scaled.py, which has the forms). The absolute part of the
 # entry's tolerance is then taken times the size of the values, and never times more than 1: a bound of 1e-9 says nothing of
 # distances near 1e-9. scripts/scaled_entries.py runs the definitions and holds that every such entry has it, and no other.
@@ -187,14 +188,17 @@ def most_problems(every: dict, spec: dict) -> list[str]:
     oracle, _, entry = str(spec["most"]).partition("/")
     other = every.get(entry) or {}
     out = []
-    if oracle not in (other.get("oracles") or {}) or not entry.startswith("optimal_"):
+    side = (other.get("oracles") or {}).get(oracle)
+    # an entry of proven optima, or the definition's side of a search for the most, which is the largest over every partition
+    if side is None or not (entry.startswith("optimal_") or oracle == "definition" and (side or {}).get("compare") == "le"):
         out.append(f"{spec['most']!r} names no side of an entry of proven optima")
     mine, theirs = spec.get("params") or {}, other.get("params") or {}
     if spec.get("compare", "values") != "values" or "seeds" not in mine:
         out.append("on an entry that is no mean over seeds")
     if bool(mine.get("weighted")) != bool(theirs.get("weighted")) \
-            or float(mine.get("resolution", 1)) != float(theirs.get("resolution", 1)):
-        out.append(f"{entry} is the optimum of another weighting or resolution")
+            or float(mine.get("resolution", 1)) != float(theirs.get("resolution", 1)) \
+            or mine.get("objective", "modularity") != theirs.get("objective", "modularity"):
+        out.append(f"{entry} is the optimum of another weighting, resolution or quality")
     return out
 
 
@@ -973,7 +977,9 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                                              or params.get("kind", "modularity") != "modularity"))
                         or (kind == "spectrum" and (params.get("kind") != "laplacian" or not params.get("weighted")
                                                     or spec.get("applies_to") != "undirected"))
+                        or (kind == "vitality" and not params.get("weighted"))
                         or (kind == "classical_scaling" and (params.get("output") not in ("points", "stress") or params.get("weighted")))
+                        or (kind == "pair_correlation" and (params.get("mode") != "correlation" or spec.get("applies_to") != "directed"))
                         or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
                     problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "
                                     "function compared by values (bonacich: an unweighted exponent; the "
@@ -981,7 +987,8 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                     "signless Laplacian; eigenvector: not simple or symmetrized; hits: with "
                                     "uniqueness hits; group_endpoints: unweighted group betweenness; assortativity: "
                                     "unweighted and normalized; path_sums: weighted, unreachable nodes ignored, of the key players the distance fragmentation; "
-                                    "modularity_matrix: weighted; classical_scaling: the points of the hop distances and their stress)")
+                                    "modularity_matrix: weighted; classical_scaling: the points of the hop distances and their stress; "
+                                    "vitality: weighted; pair_correlation: reciprocity as a correlation, directed)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")
                 if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank", "hits",

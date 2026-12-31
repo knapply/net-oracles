@@ -2,6 +2,7 @@
 
     python3 -m unittest discover -s scripts/tests -p 'test_page_text.py'
 """
+import collections
 import re
 import sys
 import unittest
@@ -107,6 +108,30 @@ class Reference(Pages):
             self.assertIn(page_text.REFERENCE, self.files[page])
             rest = self.files[page].replace(page_text.REFERENCE, "").lower()
             self.assertNotRegex(rest, r"reference value\W+(is|:) the (value of the )?published|not another tool's answer")
+
+    def test_what_it_says_of_the_programs_imports_is_so(self):
+        """It said "shares no code with any tool", while the programs use NumPy and SciPy, and one of them NetworkX."""
+        import ast
+        here = {p.stem: p for d in ("harness", "harness/oracles") for p in (ROOT / d).glob("*.py")}
+        packages = collections.defaultdict(set)
+        todo, seen = sorted(p for n, p in here.items() if n.endswith("definition_oracle")), set()
+        self.assertGreater(len(todo), 60)
+        while todo:
+            p = todo.pop()
+            if p in seen:
+                continue
+            seen.add(p)
+            for x in ast.walk(ast.parse(p.read_text())):
+                for n in [a.name for a in x.names] if isinstance(x, ast.Import) else [x.module or ""] if isinstance(x, ast.ImportFrom) else []:
+                    if n.split(".")[-1] in here:
+                        todo.append(here[n.split(".")[-1]])
+                    elif n.split(".")[0] not in sys.stdlib_module_names:
+                        packages[n.split(".")[0]].add(p.stem)
+                        if n == "scipy.sparse.csgraph":
+                            packages[n].add(p.stem)
+        self.assertEqual(set(packages) - {"derived", "runner"}, {"numpy", "scipy", "scipy.sparse.csgraph", "networkx", "yaml", "conda_lock"})
+        self.assertEqual(packages["networkx"], {"centrality_extra_definition_oracle"})
+        self.assertEqual(packages["scipy.sparse.csgraph"], {"between_exact"})
 
 
 class Neutral(Pages):

@@ -168,7 +168,7 @@ def plants(v: list, mode: str, rng, size=0.0) -> list[tuple[str, list]]:
     the key under test allows."""
     if mode == "partition":
         out = [("one", [0] * len(v)), ("alone", list(range(len(v))))]
-    elif mode == "sets":
+    elif mode in dmod.LISTS:
         out = [("empty", []), ("drop", v[1:]), ("bogus", [*v, tuple([0.0] * 3)])]
     else:
         peak = max((abs(x) for x in triage.flat(v) if math.isfinite(x)), default=0.0)
@@ -257,7 +257,7 @@ def defect_plants(t: list, o: list, mode: str, rng) -> list[tuple[str, str, list
         t, o = named_by_first(t), named_by_first(o)
     for side, own, base in (("tool", t, o), ("other", o, o)):
         got = [(k, w) for k, w in plants(base, mode, rng) if k != "size"]
-        if mode not in ("sets", "distribution"):       # the order of a sample says nothing
+        if mode not in dmod.LISTS + ("distribution",):       # the order of a sample says nothing
             got.append(("reversed", base[::-1] if mode != "partition" else named_by_first(base[::-1])))
         if mode == "values":
             got.append(("ones", mapped(base, lambda x: 1.0)))
@@ -371,7 +371,9 @@ def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list
                                 bool(oq.get("partial")), between_of(spec, g), triage.top_weight(g.path, g.meta, g.cache), g.meta["n"],
                                 g.edges, triage.pair_tolerance(here, here["oracles"][p] or {}, here["oracles"][q] or {}), triage.equals_fn(g.named.get, here),
                                 leaves=leaves_of(spec, g, p, q))
-    return triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits(a, b), fits)
+    status, recs = triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits(a, b), fits)
+    # a pair left open by a rule of rows fails no night either: an error that comes to it through the key is one that the key lets pass
+    return "known" if status == "in part" else status, recs
 
 
 def beneath(r: dict, spec: dict, g: Graph, o: str, was: list, w: list) -> bool:
@@ -761,8 +763,9 @@ def bare_problems(rows: list[dict], part: str) -> list[str]:
             for r in rows if r["plants"] or part == "beyond" for k in r["bare"]]
 
 
-def left_out(r: dict, spec: dict) -> list[str]:
-    """The tools of the entry that the key could meet and does not name in `against`."""
+def left_out(r: dict, spec: dict, rows=()) -> list[str]:
+    """The tools of the entry that the key could meet and does not name in `against`, nor another key of its group among `rows`, those of
+    the entry and the tool, that speaks on the same networks (`when`): the two hold their other sides to different values."""
     def apart(b: dict) -> bool:
         everywhere = {*b.get("differs_when", ()), *b.get("undefined_when", ())}
         return bool(b.get("only_on")) or bool(b.get("expect")) and (
@@ -770,7 +773,8 @@ def left_out(r: dict, spec: dict) -> list[str]:
             or bool(r.get("when")) and set(r["when"]) <= set(b.get("undefined_when", ()))     # no value where the key speaks
     if "against" not in r or r["tool"] == triage.ANY:
         return []
-    return [o for o, b in spec["oracles"].items() if o not in r["against"] and o != r["tool"]
+    named = {o for x in (r, *rows) if x.get("group") == r.get("group") and x.get("when") == r.get("when") for o in x.get("against", ())}
+    return [o for o, b in spec["oracles"].items() if o not in named and o != r["tool"]
             and not triage.one_library(o, r["tool"]) and not apart(b or {})]
 
 
@@ -956,7 +960,7 @@ def main(argv=None) -> int:
     over = survey(limited(known), manifest, teeth, "beyond")
     bad += loose_problems(at_work, triage.table(LOOSE, LOOSE_COLS), pins.get("loose_keys"), {r["key"]: beyond(r) for r in over})
     bad += [f"{key_id(r)}: leaves out {o}, a tool of the entry: name it in `against`, its values judged by the cause"
-            for rs in known.values() for r in rs for o in left_out(r, manifest.get(r["entry"], {"oracles": {}}))]
+            for rs in known.values() for r in rs for o in left_out(r, manifest.get(r["entry"], {"oracles": {}}), rs)]
     bad += bare_problems(over, "beyond")
     bad += [f"{r['key']}: its cause no longer gives up on the recorded graph {g}: build --beyond" for r in over for g in r["stale"]]
     alike, tools = stood_in(known, teeth)

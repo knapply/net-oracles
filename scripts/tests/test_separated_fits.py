@@ -71,15 +71,81 @@ class Separated(unittest.TestCase):
             self.skipTest("no R")
         text = (ROOT / "harness" / "oracles" / "r_inference.R").read_text()
         rule = re.search(r"^no_maximum <- function.*?^}$", text, re.M | re.S).group(0)
-        self.assertEqual(text.count("no_maximum("), 2)         # before netlogit, and for the null deviance
-        code, due = [rule], []
+        # before netlogit, for the null deviance, and in the exact shares: the observed model, each relabeling of y, each of the residuals
+        self.assertEqual(text.count("no_maximum("), 5)
+        whole = re.search(r"^whole_residuals <- function.*?^}$", text, re.M | re.S).group(0)
+        code, due = [rule, whole], []
         for c in itertools.islice(cases(), 60):
             _a, _cs, x, y = inference.lrqap_design(net(*c))
             due.append(inference.no_maximum(x, y))
             code.append("cat(no_maximum(matrix(c(%s), ncol = 3), c(%s)), '')" % (
                 ", ".join(str(int(v)) for v in x.T.ravel()), ", ".join(str(int(v)) for v in y)))
+            # and with a column replaced by its whole residuals on the other two, in another order: what the exact shares ask
+            rng = random.Random(len(code))
+            col = rng.randrange(3)
+            others = np.delete(x, col, axis=1)
+            if np.linalg.matrix_rank(others) < 2:
+                continue
+            res = inference.whole_residuals(others, x[:, col])
+            order = rng.sample(range(len(res)), len(res))
+            design = np.column_stack([others, np.array([res[i] for i in order], dtype=float)])
+            due.append(inference.no_maximum(design, y))
+            code.append("o <- matrix(c(%s), ncol = 2); r <- whole_residuals(o, c(%s)); cat(no_maximum(cbind(o, r[c(%s)]), c(%s)), '')" % (
+                ", ".join(str(int(v)) for v in others.T.ravel()), ", ".join(str(int(v)) for v in x[:, col]),
+                ", ".join(str(i + 1) for i in order), ", ".join(str(int(v)) for v in y)))
         out = subprocess.run(["Rscript", "-"], input="\n".join(code), capture_output=True, text=True, check=True).stdout
         self.assertEqual([w == "TRUE" for w in out.split()], due)
+        self.assertTrue(10 < sum(due) < len(due) - 10, sum(due))
+
+    def test_whole_residuals_are_the_residuals_times_a_positive_number(self):
+        seen = 0
+        for c in itertools.islice(cases(), 80):
+            _a, _cs, x, _y = inference.lrqap_design(net(*c))
+            for col in range(3):
+                others = np.delete(x, col, axis=1)
+                if np.linalg.matrix_rank(others) < 2:
+                    with self.assertRaises(ArithmeticError):
+                        inference.whole_residuals(others, x[:, col])
+                    continue
+                res = inference.whole_residuals(others, x[:, col])
+                self.assertTrue(all(isinstance(v, int) for v in res))
+                self.assertFalse(any(sum(v * int(o) for v, o in zip(res, others[:, k])) for k in range(2)))    # orthogonal, exactly
+                plain = inference.ols_residuals(others, x[:, col])
+                big = max(range(len(res)), key=lambda i: abs(res[i]))
+                if res[big]:
+                    self.assertGreater(plain[big] / res[big], 0)
+                    np.testing.assert_allclose(np.array(res, dtype=float) * (plain[big] / res[big]), plain, atol=1e-9)
+                    seen += 1
+        self.assertGreater(seen, 100)
+
+    def test_the_exact_shares_leave_out_the_relabelings_without_a_maximum(self):
+        fx = common.load_fixture("cut_node_multi")
+        _a, _cs, x, y = inference.lrqap_design(fx)
+        asked = []
+        plain = inference.no_maximum
+
+        def counted(design, response):
+            asked.append(plain(design, response))
+            return asked[-1]
+
+        with mock.patch.object(inference, "no_maximum", counted):
+            shares = inference.lr_qap_exact(fx, "y")
+        self.assertEqual((len(asked), sum(asked)), (1 + 720, 8))
+        self.assertAlmostEqual(shares[0][0], 260 / 712, places=15)           # of the 712 relabelings that have a maximum
+        # an end of Newton's steps where there is no maximum stops the cell, and so does none where there is one
+        with mock.patch.object(inference, "logistic_fit", lambda _x, _y: (np.ones(3), np.ones(3), -1.0)):
+            with self.assertRaisesRegex(AssertionError, "no maximum, and Newton's steps came to rest"):
+                inference.lr_qap_exact(fx, "y")
+        fit = inference.logistic_fit
+        calls = []
+
+        def lost(design, response):
+            calls.append(1)
+            return fit(design, response) if len(calls) < 3 else None
+
+        with mock.patch.object(inference, "logistic_fit", lost):
+            with self.assertRaisesRegex(AssertionError, "a maximum that Newton's steps did not reach"):
+                inference.lr_qap_exact(fx, "dsp")
 
 
 if __name__ == "__main__":

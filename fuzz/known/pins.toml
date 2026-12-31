@@ -5,6 +5,9 @@
 unstable_cases = 7
 # 3 to 0: neither side of the three cases of lr_qap gives a value any more, each for a reason its script decides
 not_runnable_cases = 0
+# 0 to 1 (30 December 2026): O42 on 194 nodes, where a rule of rows holds leidenalg and python-igraph and neither has the other's law. It was
+# known by that rule alone, which two rows in five of another method pass (fuzz/leiden_runs.py unseen)
+open_cases = 1
 # 22 and 17 on the two branches that met on 24 December 2026; the two louvain_quality_weighted keys (C33, C37) come
 # to the second with one key less for compare_adjusted_rand (C5): 18
 # 18 to 19 (silence-trace): igraph's cohesive blocks where the definition declines (O32: too many edges, or its time is up).
@@ -14,7 +17,8 @@ not_runnable_cases = 0
 # 18 to 17: H4 of centralization_eigenvector went for a bound computed from the network
 # 17 to 12: five keys whose cause works out the right value of the other side (other_is_*) need no third side to say it
 # 12 to 11: O6 of cx_cbc works out the right value of the other side
-alone_keys = 11
+# 11 to 9: C9 of steiner_mehlhorn and steiner_mehlhorn_weighted went, whose trees are judged by what every right one has
+alone_keys = 9
 # 296 to 0 (silence-trace): every script says why it gives no value, one line of stops.tsv per reason
 open_silences = 0
 # lines of silent.tsv and stops.tsv marked `sometimes`: the tool answers on some of the networks they are of, and nothing that the
@@ -34,7 +38,8 @@ open_silences = 0
 # 35 to 38 (seed 20261230200): nauty on a digraph whose nodes only the arcs into them tell apart (two scripts), of which it answers two of six; they
 # take the place of two lines that spoke of every network of 88 nodes and more. And sna's load of a digraph with a single arc, which gives a
 # value in some runs and ends R in others (F101)
-sometimes_silences = 38
+# 38 to 36: the two lines of nauty went; a digraph is given to it as an undirected graph now, and its search ends
+sometimes_silences = 36
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
@@ -68,11 +73,13 @@ toothless_keys = 3
 # which the search does not find
 # 42 to 43 (seed 20261228000): the rounding of graph-tool's sum of the lengths of all pairs passes its bound on 500 nodes with 102,686 ties,
 # 1.2 MB, too large to record; the cause gives graph-tool's value to its last places
-loose_keys = 43
+# 43 to 44 (seed 20261230100): one hundredth more on a number of 6.2e-8 in igraph's vector on a path of 115 nodes is below what igraph's own numbers are off
+# there (3e-9); every other plant on that network is refused, an error of 1e-6 at any node among them
+loose_keys = 44
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
-# 426 to 274: values worked out a second time (runner/again.py); a line for each reading without a value on large networks
+# 426 to 274: values worked out a second time (runner/proven.py); a line for each reading without a value on large networks
 # in place of one for all
 # 274 to 277: NetworkX's spanning-tree probabilities on weights that leave a double-precision method no bound (two): they were
 # unknown, and are neither agreed nor explained there; python-igraph beside NetworkX on the weighted betweenness from a subset, where
@@ -103,4 +110,8 @@ loose_keys = 43
 # the edges), so the reading that a tool names is worked out there too and each tool is held to it
 # 377 to 378: NetworkX's betweenness with weights as strengths on 1,449 nodes. Its reading was lost there with the whole script, at 600 s, which the
 # triage counts apart; now that the script comes to its end, the reading's own 20 s are what it runs out of
-open_pairs = 378
+# the three lines of Bonacich's power with weights begin at 701 nodes in place of 7, for the formula is worked out a second time (runner/proven.py)
+# 378 to 376: edge betweenness has a value on dense networks of 195 nodes too: the two lines that stood for its time are gone
+# 376 to 383: samples of the Leiden method held by their rows alone, which had been known: each library that iterates, in leiden_seeds and
+# leiden_seeds_cpm, and igraph beside leidenalg in leiden_cpm_quality; five pairs on two networks of the night of 311
+open_pairs = 383

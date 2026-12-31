@@ -218,9 +218,11 @@ betweenness_weighted_strength	igraph	value	-
 betweenness_weighted_strength	networkx	value	-
 betweenness_weighted_strength	pyigraph	value	-
 betweenness_weighted_strength	tnet	value	-
+bicomponents	graphtool	value	-
 bicomponents	igraph	value	-
 bicomponents	networkit	value	-
 bicomponents	networkx	value	-
+bipartite_color	graphtool	object	the object asked for; the test it must pass is the script's, the same for every side
 bipartite_color	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 bipartite_color	pyigraph	object	the object asked for; the test it must pass is the script's, the same for every side
 bipartite_modularity	networkx	value	-
@@ -237,6 +239,10 @@ block_fit	stats	value	stats::lm
 blockmodel_criterion_generalized	blockmodeling	value	-
 blockmodel_criterion_regular	blockmodeling	value	-
 blockmodel_criterion_structural	blockmodeling	value	-
+blockmodel_least_generalized_k3	blockmodeling	value	-
+blockmodel_least_regular	blockmodeling	value	-
+blockmodel_least_structural	blockmodeling	value	-
+blockmodel_least_structural_k3	blockmodeling	value	-
 blockmodel_search_generalized_k3	blockmodeling	value	-
 blockmodel_search_regular	blockmodeling	value	-
 blockmodel_search_structural	blockmodeling	value	-
@@ -288,6 +294,7 @@ canonical_relabelings_multi	networkx	value	-
 cat_binomial_tree	networkx	value	-
 cat_binomial_tree	rustworkx	value	-
 cat_interval	networkx	value	-
+centralization_betweenness	graphtool	value	-
 centralization_betweenness	igraph	value	-
 centralization_betweenness	published	value	-
 centralization_betweenness	sna	value	-
@@ -399,20 +406,27 @@ color_saturation_largest_first_valid	networkx	object	the object asked for; the t
 color_saturation_whole_degree	networkx	value	-
 color_smallest_last_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 compactness	bctpy	value	-
+compactness	graphtool	steps	the histogram of the distances; the mean of their reciprocals is the script's
 compactness	igraph	value	-
 compactness	networkx	steps	the distances (on a directed graph or with weights); the mean of their reciprocals is the script's
 compactness_weighted	bctpy	value	-
 compactness_weighted	igraph	value	-
 compactness_weighted	networkx	steps	the distances (on a directed graph or with weights); the mean of their reciprocals is the script's
 compare_adjusted_rand	cdlib	value	-
+compare_adjusted_rand	graphtool	value	-
 compare_adjusted_rand	igraph	value	-
 compare_ami	cdlib	value	-
+compare_ami	graphtool	value	-
 compare_nmi	cdlib	value	-
+compare_nmi	graphtool	value	-
 compare_nmi	igraph	value	-
 compare_rand	cdlib	value	-
+compare_rand	graphtool	value	-
 compare_rand	igraph	value	-
+compare_split_join	graphtool	value	-
 compare_split_join	igraph	value	-
 compare_vi	cdlib	value	-
+compare_vi	graphtool	value	-
 compare_vi	igraph	value	-
 components_strong	gephi	value	-
 components_strong	graphtool	value	-
@@ -505,25 +519,36 @@ constraint	pyigraph	value	-
 constraint_weighted	igraph	value	-
 constraint_weighted	networkx	value	-
 constraint_weighted	pyigraph	value	-
+construct_complete	graphtool	value	-
 construct_complete	networkx	value	-
 construct_complete_bipartite	networkx	value	-
+construct_complete_dir	graphtool	value	-
 construct_complete_dir	networkx	value	-
 construct_compose	pyigraph	value	-
+construct_cycle	graphtool	value	-
 construct_cycle	networkx	value	-
 construct_cycle_dir	networkx	value	-
+construct_difference	graphtool	value	-
 construct_difference	networkx	value	-
 construct_empty	networkx	value	-
+construct_hypercube	graphtool	value	-
 construct_hypercube	networkx	value	-
+construct_intersection	graphtool	value	-
 construct_intersection	networkx	value	-
+construct_ladder	graphtool	value	-
 construct_ladder	networkx	value	-
+construct_lattice	graphtool	value	-
 construct_lattice	networkx	value	-
+construct_line_graph	graphtool	value	-
 construct_line_graph	networkx	value	-
+construct_path	graphtool	value	-
 construct_path	networkx	value	-
 construct_path_dir	networkx	value	-
 construct_star	networkx	value	-
 construct_star_dir	networkx	value	-
 construct_tree_binary	networkx	value	-
 construct_tree_ternary	networkx	value	-
+construct_union	graphtool	value	-
 construct_union	networkx	value	-
 construct_wheel	networkx	value	-
 core_corona_k1	graphtool	value	-
@@ -686,6 +711,7 @@ cx_load_normalized	networkx	value	-
 cx_load_weighted	networkx	value	-
 cx_load_weighted_definition	networkx/cx_load_weighted	value	-
 cx_load_weighted_definition	sna	steps	the load with the endpoints counted; the credit taken off for them is the script's
+cx_percolation	graphtool	value	-
 cx_percolation	networkx	value	-
 cx_percolation_weighted	networkx	value	-
 cx_reaching_global	networkx	value	-
@@ -724,10 +750,13 @@ cyc_girth	pyigraph	value	-
 cyc_min_basis_check	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 cyc_min_basis_weights	networkx	value	-
 cyc_min_basis_weights_weighted	networkx	value	-
+cyc_simple	graphtool	value	-
 cyc_simple	networkx	value	-
 cyc_simple	pyigraph	value	-
+cyc_simple_bound4	graphtool	value	-
 cyc_simple_bound4	networkx	value	-
 cyc_simple_bound4	pyigraph	value	-
+cyc_simple_bound4_digest	graphtool	value	-
 cyc_simple_bound4_digest	networkx	value	-
 dag_all_topological	networkx	value	-
 dag_closure_always	graphtool	value	-
@@ -738,6 +767,7 @@ dag_closure_never	graphtool	value	-
 dag_closure_never	networkx	value	-
 dag_dominance_frontiers	graphtool	value	-
 dag_dominance_frontiers	networkx	value	-
+dag_generations	graphtool	value	-
 dag_generations	networkx	value	-
 dag_immediate_dominators	graphtool	value	-
 dag_immediate_dominators	networkx	value	-
@@ -746,6 +776,7 @@ dag_is_dag	networkx	value	-
 dag_is_dag	rustworkx	value	-
 dag_lca	networkx	value	-
 dag_lca_check	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
+dag_lexicographic	graphtool	value	the order; that the smallest number comes first is the entry's rule, given to the tool by the numbers of the nodes
 dag_lexicographic	networkx	value	-
 dag_lexicographic	rustworkx	value	-
 dag_longest_length	networkx	value	-
@@ -758,6 +789,7 @@ dag_longest_path_weighted	networkx	value	-
 dag_longest_path_weighted	rustworkx	value	-
 dag_reduction	graphtool	value	-
 dag_reduction	networkx	value	-
+dag_topological_sort	graphtool	value	-
 dag_topological_sort	networkx	value	-
 dag_topological_sort	rustworkx	value	the generations; the order inside one is NetworkX's rule, given to the tool by the order of the arcs
 dag_tree_lca	networkx	value	-
@@ -775,18 +807,22 @@ degree_all_noloops	igraph	value	-
 degree_all_noloops	networkit	value	-
 degree_all_noloops	pyigraph	value	-
 degree_all_noloops	sna	value	-
+degree_distribution	graphtool	steps	the histogram of the degrees; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution	igraph	steps	the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's
-degree_distribution	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution	networkit	value	networkit.stats.gini and scipy.stats.describe of the degrees
+degree_distribution	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
+degree_distribution_in	graphtool	steps	the histogram of the degrees; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution_in	igraph	steps	the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's
-degree_distribution_in	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution_in	networkit	value	networkit.stats.gini and scipy.stats.describe of the degrees
+degree_distribution_in	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
+degree_distribution_noloops	graphtool	steps	the histogram of the degrees; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution_noloops	igraph	steps	the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's
-degree_distribution_noloops	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution_noloops	networkit	value	networkit.stats.gini and scipy.stats.describe of the degrees
+degree_distribution_noloops	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
+degree_distribution_out	graphtool	steps	the histogram of the degrees; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution_out	igraph	steps	the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's
-degree_distribution_out	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
 degree_distribution_out	networkit	value	networkit.stats.gini and scipy.stats.describe of the degrees
+degree_distribution_out	networkx	steps	the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's
 degree_in	bct	value	-
 degree_in	gephi	value	-
 degree_in	graphtool	value	-
@@ -1176,8 +1212,10 @@ gb_branching_weight	networkx	value	-
 gb_broadcast_time	networkx	value	-
 gb_chain_count	networkx	value	-
 gb_cycle_count	ergm	value	-
+gb_cycle_count	graphtool	value	-
 gb_cycle_count	networkx	value	-
 gb_d_separated	networkx	value	-
+gb_d_separated_sets	networkx	value	-
 gb_dedensify	networkx	value	-
 gb_edge_disjoint	networkx	value	-
 gb_edge_disjoint	pyigraph	value	-
@@ -1409,15 +1447,19 @@ harmonic_weighted_strength	graphtool	value	-
 harmonic_weighted_strength	networkx	value	-
 hierarchy	networkx	value	scipy.stats.entropy of nx.local_constraint against equal shares
 hierarchy_weighted	networkx	value	scipy.stats.entropy of nx.local_constraint against equal shares
+hits_authorities	graphtool	value	-
 hits_authorities	igraph	value	-
 hits_authorities	pyigraph	value	-
 hits_authorities_networkx	graphblas	value	-
+hits_authorities_networkx	graphtool	value	-
 hits_authorities_networkx	networkx	value	-
 hits_authorities_networkx	rustworkx	value	-
 hits_authorities_networkx	sknetwork	value	-
+hits_hubs	graphtool	value	-
 hits_hubs	igraph	value	-
 hits_hubs	pyigraph	value	-
 hits_hubs_networkx	graphblas	value	-
+hits_hubs_networkx	graphtool	value	-
 hits_hubs_networkx	networkx	value	-
 hits_hubs_networkx	rustworkx	value	-
 hits_hubs_networkx	sknetwork	value	-
@@ -1425,11 +1467,14 @@ hopcroft_karp	networkx	value	-
 implicit_circulant	networkx	value	-
 implicit_complete_bipartite	networkx	value	-
 implicit_complete_bipartite_dir	networkx	steps	the undirected graph; the direction of every edge is the script's
+implicit_complete_bipartite_dir	pyigraph	value	-
 implicit_complete_multipartite	networkx	value	-
 implicit_de_bruijn	networkx	steps	the line graph, applied again and again; the words and the numbering of the nodes are the script's
+implicit_de_bruijn	pyigraph	value	-
 implicit_hypercube	networkx	value	-
 implicit_hypercube_q0	pyigraph	value	-
 implicit_kautz	networkx	steps	the line graph, applied again and again; the words and the numbering of the nodes are the script's
+implicit_kautz	pyigraph	value	-
 implicit_path	networkx	value	-
 implicit_path_dir	networkx	value	-
 implicit_star	networkx	value	-
@@ -1594,7 +1639,9 @@ louvain_seeds_resolution	networkx	value	-
 louvain_seeds_resolution	pyigraph	value	-
 louvain_seeds_weighted	networkx	value	-
 louvain_seeds_weighted	pyigraph	value	-
+lp_adamic_adar_all	graphtool	value	-
 lp_adamic_adar_all	networkx	value	-
+lp_adamic_adar_non_edges	graphtool	value	-
 lp_adamic_adar_non_edges	networkx	value	-
 lp_cn_sh_all	networkx	value	-
 lp_cn_sh_non_edges	networkx	value	-
@@ -1604,13 +1651,17 @@ lp_cnc_non_edges	networkx	value	-
 lp_cnc_non_edges_alpha_030	networkx	value	-
 lp_common_neighbors_all	networkx	value	-
 lp_common_neighbors_non_edges	networkx	value	-
+lp_jaccard_all	graphtool	value	-
 lp_jaccard_all	networkx	value	-
+lp_jaccard_non_edges	graphtool	value	-
 lp_jaccard_non_edges	networkx	value	-
 lp_preferential_attachment_all	networkx	value	-
 lp_preferential_attachment_non_edges	networkx	value	-
 lp_ra_sh_all	networkx	value	-
 lp_ra_sh_non_edges	networkx	value	-
+lp_resource_allocation_all	graphtool	value	-
 lp_resource_allocation_all	networkx	value	-
+lp_resource_allocation_non_edges	graphtool	value	-
 lp_resource_allocation_non_edges	networkx	value	-
 lp_wic_all	networkx	value	-
 lp_wic_all_delta_002	networkx	value	-
@@ -1678,6 +1729,7 @@ mean_distance_weighted	pyigraph	value	-
 mean_distance_weighted_strength	graphtool	value	-
 mean_distance_weighted_strength	networkx	value	-
 min_weight_full_matching	networkx	value	-
+mis_check	graphtool	object	the object asked for; the test it must pass is the script's, the same for every side
 mis_check	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 mixing_attribute	networkx	value	-
 mixing_attribute_subset	networkx	value	-
@@ -1779,6 +1831,7 @@ nx_overlapping_modularity	networkx	value	-
 nx_partition_counts	networkx	value	-
 nx_seeded_labels	networkx	value	-
 nx_seeded_labels_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
+nxo_biconnected	graphtool	value	-
 nxo_biconnected	networkx	value	-
 nxo_biconnected	pyigraph	value	-
 nxo_biconnected_order	networkx	value	-
@@ -2009,6 +2062,7 @@ paths_predecessors_weighted	networkx	value	-
 paths_predecessors_weighted_no_source	graphtool	value	-
 paths_predecessors_weighted_tight	graphtool	value	-
 paths_predecessors_weighted_tight	networkx	value	-
+paths_simple_cutoff4	graphtool	value	-
 paths_simple_cutoff4	networkx	value	-
 paths_sssp_cutoff_unweighted	graphtool	value	-
 paths_sssp_cutoff_unweighted	networkx	value	-
@@ -2038,6 +2092,7 @@ pl_layout_valid	networkx	object	the object asked for; the test it must pass is t
 pl_outerplanar	networkx	steps	planarity of the graph with one more node; the reduction to it is the script's
 pl_outerplanar_valid	networkx	steps	the planarity verdicts; the deletion that finds the obstruction, and the test of its shape, are the script's
 pl_planar	boost	value	-
+pl_planar	graphtool	value	-
 pl_planar	networkx	value	-
 pn_centrality	signnet	value	-
 pn_centrality_coupled	signnet	value	-
@@ -2066,9 +2121,13 @@ project_second_covariance_loops	networkx	input	the biadjacency matrix; the produ
 project_second_newman	networkx	value	-
 project_second_newman	tnet	value	-
 project_second_product	networkx	steps	the pairs with a shared partner and the partners; the sum of products of weights is the script's function, which NetworkX calls
+projection_count	graphtool	value	-
 projection_count	networkx	value	-
+projection_jaccard	graphtool	value	-
 projection_jaccard	networkx	value	-
+projection_min	graphtool	value	-
 projection_min	networkx	value	-
+projection_newman	graphtool	value	-
 projection_newman	networkx	value	-
 proximity_knn_lonlat	s2	value	-
 proximity_knn_planar	sf	value	-
@@ -2196,7 +2255,9 @@ rst_pair_freq	networkx	steps	the resistance distances; the two-edge determinant 
 rst_pair_freq_nx	networkx	value	-
 rst_pair_freq_nx_weighted	networkx	value	-
 rst_pair_freq_weighted	networkx	steps	the resistance distances; the two-edge determinant over four of them is the script's
+rst_valid	graphtool	object	the object asked for; the test it must pass is the script's, the same for every side
 rst_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
+rst_valid_weighted	graphtool	object	the object asked for; the test it must pass is the script's, the same for every side
 rst_valid_weighted	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 rw_end	networkx	value	-
 rw_end	pyigraph	value	-
@@ -2304,6 +2365,7 @@ st_edge_cover	networkx	value	-
 st_embedding	networkx	value	-
 st_embedding_euler	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_fill	networkx	value	-
+st_fill_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_hampath	networkx	value	-
 st_hampath_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_intersection	networkx	value	-
@@ -2318,6 +2380,7 @@ st_mwm	networkx	value	-
 st_mwm_pairs	networkx	value	-
 st_mwm_pairs_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_perfect	networkx	value	-
+st_planar	graphtool	value	-
 st_planar	networkx	value	-
 st_polynomials	networkx	value	-
 st_regular	networkx	value	-
@@ -2439,6 +2502,7 @@ trav_edge_dfs_reverse	networkx	value	-
 tree_iso	networkx	value	-
 tree_max_arborescence	networkx	value	-
 tree_max_branching	networkx	value	-
+tree_maxst_edges_kruskal	graphtool	value	the forest; which of two equal edges is taken is NetworkX's rule, given to the tool as weights without ties
 tree_maxst_edges_kruskal	networkx	value	-
 tree_maxst_edges_kruskal	pyigraph	value	the forest; which of two equal edges is taken is NetworkX's rule, given to the tool as weights without ties
 tree_maxst_weight_weighted	graphtool	value	-
@@ -2446,8 +2510,10 @@ tree_maxst_weight_weighted	networkx	value	-
 tree_min_arborescence	networkx	value	-
 tree_min_branching	networkx	value	-
 tree_minimal_branching	networkx	value	-
+tree_mst_edges_kruskal	graphtool	value	the forest; which of two equal edges is taken is NetworkX's rule, given to the tool as weights without ties
 tree_mst_edges_kruskal	networkx	value	-
 tree_mst_edges_kruskal	pyigraph	value	the forest; which of two equal edges is taken is NetworkX's rule, given to the tool as weights without ties
+tree_mst_forest	graphtool	object	the object asked for; the test it must pass is the script's, the same for every side
 tree_mst_forest	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 tree_mst_weight	boost	value	-
 tree_mst_weight	graphtool	value	-
@@ -2532,9 +2598,9 @@ walktrap_merges	igraph	value	-
 walktrap_steps2	igraph	value	-
 walktrap_weighted	igraph	value	-
 wl_hash	networkx	value	-
-wl_hash_equal	networkx	object	the hashes of eight networks; whether two that must be equal, or may, are equal is read off
 wl_hash_both_labels	networkx	value	-
 wl_hash_edge_labels	networkx	value	-
+wl_hash_equal	networkx	object	the hashes of eight networks; whether two that must be equal, or may, are equal is read off
 wl_hash_iter1	networkx	value	-
 wl_hash_iter5_digest8	networkx	value	-
 wl_hash_node_labels	networkx	value	-

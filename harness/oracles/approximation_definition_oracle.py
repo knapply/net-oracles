@@ -411,8 +411,12 @@ def _nx_anneal_valid(fx, e):
 def _twmd_valid(fx, e):
     # Elimination orderings give tree decompositions (Bodlaender and Koster
     # 2010): every node and edge lies in a bag, the bags holding a node form
-    # a subtree, and the width is the largest bag less one.
-    return [1, 1, 1] if fx.n else None
+    # a subtree, and the width is the largest bag less one. A bag is a
+    # removed node with the neighbours it then has, or the complete graph
+    # left at the end, so one that holds a whole part of the network was
+    # made while the part was untouched: its node, of least degree, had
+    # every other node of the part for a neighbour, and the part is complete.
+    return [1, 1, 1, 1] if fx.n else None
 
 
 def _rows(values):

@@ -18,6 +18,9 @@ reason of a group came about, and `check` holds each kind to what it says:
   these. A message speaks of a whole commit, so read whether it says anything about the item, and write the
   reason for the item where it does not.
 
+A group of the base stays as it is, also where its `lets_pass` was wrong: a `[[corrected]]` table at the end of the ledger names the
+item, what was `said`, the right `lets_pass` and why.
+
 `check` also fails when a loosening is in no group added since the base, when an item is no loosening against the
 base (say what the tree does, not what it once did), and when a line of the base's ledger is gone. A line excuses
 one change once: loosening the same thing again needs a new line. Tightening needs none.
@@ -104,9 +107,11 @@ LISTS = {
     "runner/catalog/rare_failures.tsv": 7,      # with the counts: a higher rate is another line
     "runner/catalog/search_spread.tsv": 7,      # with the numbers: a worse draw is another line, and a wider bound
     "harness/platforms/stopped.tsv": 4,
+    "runner/catalog/draw_spread.tsv": 11,       # with the numbers: a wider spread is another line, and more room
     "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2, "scripts/tests/skipped.tsv": 2,
     # what the row says decides too (the kind, the class, the words), so it is part of the name
     "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/trivial_references.tsv": 3,
+    "harness/simple_answers.tsv": 4,
     "ledgers/unsaid.tsv": 3, "ledgers/printed_calls.tsv": 1, "harness/left_out.tsv": 5, "harness/scaled.tsv": 2,
     "harness/unanswered_references.tsv": 3, "harness/definitions_waiting.tsv": 3,
     "data/sweeps/no_sweep.tsv": 2, "fuzz/same_values.tsv": 3,
@@ -117,7 +122,7 @@ DELIVERS = {"input": 0, "steps": 0, "object": 1, "value": 2}
 SETS = {"harness/labels.toml": {"names": "shrinks", "beside": "shrinks", "numbers": "grows"},
         "runner/catalog/relabel.toml": {"object.edge_group_checks": "shrinks",
                                         "object.excluded_checks": "grows", "rules.excluded_params": "grows",
-                                        "rules.excluded_tags": "grows"}}
+                                        "rules.excluded_tags": "grows", "rules.excluded_entries": "grows"}}
 SIZES = {"harness/platforms/differences.tsv": (5, 6), "harness/sizes/declined_ceiling.tsv": (1,)}   # columns that bound
 PACK_PINS = ("agreement/pin.toml", "examples/*/pin.toml")       # name a reference pack; they bound nothing
 CODE = ("runner/*.py", "runner/adapters/*.py", "scripts/*.py", "fuzz/*.py", "bench/*.py", "harness/*.py", "harness/sizes/*.py", "harness/tools/*.py")
@@ -222,6 +227,8 @@ UNREAD = {
     "harness/solvers.tsv": "scripts/tests/test_scaled_weights.py: each script that calls a solver has a line, and the answers follow the weights", "harness/sizes/*": "digests and sources of the large networks: "
     "scripts/refpack.py and harness/sizes/selftest.py", "harness/tools/*": "installs what the locks name",
     "fuzz/known/teeth.json": "scripts/key_teeth.py makes it anew and compares", "runner/tests/*": "data of the tests",
+    "harness/statements/*": "the question in words; scripts/statements.py check holds it to the manifest, which says what passes",
+    "harness/golden_beside.tsv": "scripts/golden_audit.py beside makes it anew and compares",
     "runner/asset_files.txt": "scripts/tests/test_runner_asset.py: it names every file outside runner/ that the runner opens",
     "*/__init__.py": "empty",
 }
@@ -451,7 +458,7 @@ def graphs(path: str, text: str) -> dict[str, Fact]:
     return {path: Fact("shrinks", set())} | {f"{path}: {k}": Fact("held", v, path) for k, v in tomllib.loads(text).items()}
 
 
-EXCUSED = ("unstable", "not_runnable", "not_unique")            # why a case need not pass
+EXCUSED = ("unstable", "not_runnable", "not_unique", "open")            # why a case need not pass
 
 
 def networks(path: str, text: str) -> dict[str, Fact]:
@@ -1044,6 +1051,23 @@ def groups(text: str) -> list[dict]:
     return tomllib.loads(text).get("loosened", [])
 
 
+def corrections(text: str) -> list[dict]:
+    return tomllib.loads(text).get("corrected", [])
+
+
+def miscorrected(now: list[dict], before: list[dict], held: list[dict]) -> list[str]:
+    """What is wrong with the corrections `now`: one of the base (`before`) is gone, or one does not name an item of the groups `held`
+    whose `lets_pass` is the one it says was wrong."""
+    out = [f"{LEDGER}: a correction of the base is gone or changed (history stays): {g.get('item')}" for g in before if g not in now]
+    for g in now:
+        was = {x.get("lets_pass") for x in held if g.get("item") in x.get("items", [])}
+        if set(g) != {"item", "said", "lets_pass", "why"} or g["said"] not in was:
+            out.append(f"{LEDGER}: a correction names an item, the `lets_pass` its group has (`said`), the right one and why: {g.get('item')}")
+        elif g["lets_pass"] not in JUDGED or g["lets_pass"] == g["said"] or len(g["why"].split()) < MIN_WORDS:
+            out.append(f"{LEDGER}: a correction says another of {', '.join(map(quote, JUDGED))}, with a reason of {MIN_WORDS} words: {g['item']}")
+    return out
+
+
 FROM = ("item", "beside", "commit")
 
 
@@ -1152,6 +1176,10 @@ def group_text(g: dict) -> str:
         + "".join(f"  {quote(i)},\n" for i in g["items"]) + "]\n"
 
 
+def correction_text(g: dict) -> str:
+    return "\n[[corrected]]\n" + "".join(f"{k} = {quote(v)}\n" for k, v in g.items())
+
+
 def rewrite(items, now: list[dict], before: list[dict], origin: dict[str, str], said: dict[str, str]) -> list[dict]:
     """The groups since the base, brought up to date: an item that is no loosening any more goes, one whose fact a written
     reason already explains takes its place, one with its reason beside the rule goes to those, and the rest is
@@ -1162,7 +1190,7 @@ def rewrite(items, now: list[dict], before: list[dict], origin: dict[str, str], 
     code = defaultdict(list)
     for i, (f, _w) in items.items():
         if CODE_IS in i and not any(i in g["items"] for g in old):
-            said_ = next((g["why"] for g in old if any(j.startswith(f + " ") for j in g["items"])), "")
+            said_ = next((g.get("why", "") for g in old if any(j.startswith(f + " ") for j in g["items"])), "")
             code["" if not said_ or said_.startswith("(") else f"(before: {said_})"].append(i)
     todo = {i: f for i, (f, _w) in items.items() if CODE_IS not in i and not any(i in g["items"] for g in old)}
     for g in old:
@@ -1188,7 +1216,8 @@ HEAD = """# Every loosening of a rule, and why (scripts/loosening.py; a push tha
 # "item", written for these items; "beside", standing in the manifest, the key or the row beside the rule, written
 # with it, so that it is not repeated here; "commit", the message of the commit named, word for word, which speaks
 # of the whole commit. `lets_pass` says of code that judges ("does") whether it now lets more pass, fewer or the same.
-# Lines stay for good: they are the history of what is held less strictly than before.
+# Lines stay for good: they are the history of what is held less strictly than before. What a line of an earlier base said
+# wrongly of `lets_pass` stands in a [[corrected]] table at the end.
 # After a merge or a further change, `python3 scripts/loosening.py write` brings the groups since the base up to date.
 """
 
@@ -1211,6 +1240,7 @@ def main(argv=None) -> int:
     now = groups(path.read_text()) if path.exists() else []
     was = read_base(ROOT, base, [LEDGER, FIRST_AT])
     before = groups(was.get(LEDGER) or was.get(FIRST_AT, ""))
+    right = corrections(path.read_text()) if path.exists() else []
     said = messages(ROOT, base)
     held = judging.judged(judging.tree_files(ROOT))
     if a.cmd == "write":
@@ -1219,14 +1249,14 @@ def main(argv=None) -> int:
         if any(g["from"] == "commit" for g in new):         # reads every commit since the base: minutes
             new = rewrite(items, now, before, origins(ROOT, base, {items[i][0] for g in new
                                                                              if g["from"] == "commit" for i in g["items"]}), said)
-        path.write_text(HEAD + "".join(map(group_text, before + new)))
+        path.write_text(HEAD + "".join(map(group_text, before + new)) + "".join(map(correction_text, right)))
         if n := sum(len(g["items"]) for g in new if g.get("lets_pass") == ""):
             print(f"{LEDGER}: {n} changes of code that judges wait for `lets_pass` and `why`")
         drafts = [g for g in new if g["from"] == "commit"]
         print(f"{LEDGER}: {len(items)} items in {len(new)} groups since {base[:12]}; {sum(len(g['items']) for g in drafts)} items "
               f"rest on the message of a commit: read whether it speaks of them, and write their reason where it does not")
         return 0
-    bad = problems(items, now, before, said) + judging.problems(held, (ROOT / judging.RECORD).read_text())
+    bad = problems(items, now, before, said) + miscorrected(right, corrections(was.get(LEDGER) or ""), now) + judging.problems(held, (ROOT / judging.RECORD).read_text())
     for p in bad:
         print("PROBLEM " + p)
     print(f"{len(items)} loosenings against {base[:12]}, {len(bad)} problems")

@@ -83,11 +83,16 @@ st_kl:
 st_tournament:
   non_numbers: [NA]
   params: {fn: st_tournament}
-  applies_to: any
+  applies_to: directed
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "[exactly one arc per pair and no loops, every node reaching every other]"
+      note: >-
+        Asked on directed networks only. An undirected network has no arcs: read as arcs both ways it is a
+        tournament only with fewer than two nodes, and read as one arc for each tie as the list writes it, which
+        both scripts did, the answer follows the order in which the two ends of a tie stand in the file
+        (complete6 came out a tournament), which is no property of the network.
     networkx:
       call: "[nx.tournament.is_tournament(G), nx.tournament.is_strongly_connected(G) if nx.tournament.is_tournament(G) else NA] on the simple DiGraph"
 
@@ -160,6 +165,19 @@ st_fill:
     networkx:
       call: "nx.complete_to_chordal_graph(G): [fill edges, alpha of each node]"
 
+st_fill_valid:
+  params: {fn: st_fill_valid}
+  applies_to: undirected
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: minimal_fill
+    lines: "the number of edges added, then a line per added edge, its two nodes"
+  oracles:
+    definition:
+      call: "[1, 1]: the network with the added edges is chordal, and none of them can be left out (a minimal triangulation, which the search gives whatever its ties; the network itself where it is chordal)"
+    networkx:
+      call: "the same checks on the edges that nx.complete_to_chordal_graph(G) adds"
+
 # Planarity: the left-right test (de Fraysseix and Rosenstiehl 1982,
 # `defraysseix1982depth`; de Fraysseix, Ossona de Mendez and
 # Rosenstiehl 2006, `defraysseix2006tremaux`; Brandes's write-up,
@@ -175,6 +193,8 @@ st_planar:
       call: "1 if every biconnected block embeds by Demoucron-Malgrange-Pertuiset path addition"
     networkx:
       call: "nx.is_planar(G)"
+    graphtool:
+      call: "gt.is_planar(simple undirected graph) (graphtool_everyday_oracle.py)"
 
 st_counterexample:
   non_numbers: [NA]
@@ -284,6 +304,11 @@ st_mwm:
         weights 2 and 5).
     networkx:
       call: "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G); of parallel edges G has the heaviest, for the last the lightest"
+      differs_on: [cut_node_multi, real_small_osm_village]
+      expect: [{values: [2, 41]}]
+      reason: >-
+        Matchings of the largest weight have different numbers of ties there, so the second number has no value;
+        NetworkX gives the size of the one it finds, 2 and 41 ties.
 
 st_mwm_pairs:
   params: {fn: st_mwm_pairs}
@@ -331,12 +356,14 @@ st_kfactor:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "for k = 1, 2, 3: k n / 2 if an integer program finds a spanning k-regular subgraph, else NA"
-      undefined_on: [real_small_bea_use71]
-      undefined_reason: >-
-        bea_use71 (71 nodes, 3881 edges): the measure is an exhaustive search (its cost
-        grows exponentially or with a high power of the size), and it did not finish within
-        90 s in a measured run on this network, so it is not computed here.
+      call: >-
+        for k = 1, 2, 3: k n / 2 if an integer program finds a spanning k-regular subgraph, else NA; with k odd
+        and a connected part of an odd number of nodes NA without the program, since a k-factor has k / 2
+        edges for each node of a part
+      note: >-
+        bea_use71 has 71 nodes in one part: no 1-factor and no 3-factor by that count, which the program
+        did not prove within 90 s, and a 2-factor, which it finds at once. NetworkX did not end there, so the
+        value has this one source.
     networkx:
       call: "for k = 1, 2, 3: the number of edges of nx.k_factor(G, k), NA if NetworkX finds none"
       undefined_on: [real_small_bea_use71, real_small_state_migration]
@@ -592,7 +619,7 @@ st_tsp:
         (scripts/order_dependence.py names the renaming and says how answers are compared),
         so several answers fit the procedure and none may stand as the reference. On the
         fixtures not listed no renaming changed it. st_tsp_valid checks that a candidate's
-        walks are closed walks (a path for the third) that visit every node along edges.
+        walks are closed walks (the third need not be closed) that visit every node along edges.
 
 st_tsp_valid:
   non_numbers: [NA]
@@ -601,7 +628,7 @@ st_tsp_valid:
   tolerance: {rel: 0, abs: 0}
   object:
     check: walks_that_meet_every_node
-    lines: "per walk (two closed ones, then an open one) its number of nodes, then the nodes, one number per line (one line NA where the network is in several parts or has one node)"
+    lines: "per walk (two closed ones, then one that need not be closed) its number of nodes, then the nodes, one number per line (one line NA where the network is in several parts or has one node)"
     proves: "walks no longer than there and back along a lightest spanning tree, not the method that made them"
   oracles:
     definition:
@@ -684,25 +711,13 @@ st_hampath:
         not a choice.
     networkx:
       call: "nx.tournament.hamiltonian_path(G) on the simple digraph"
-      expect: [{property: tournament_path_valid}]
-      everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
-      differs_when: [directed]
-      held_on: [pair]
-      differs_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse,
-        multi_loops_dir, real_small_bea_use71, real_small_borders_africa,
-        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
-        real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir,
-        repeated_arc_dir]
-      reason: >-
-        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
-        which the nodes are inserted, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure,
-        run on the same graph with its nodes renamed and its answer mapped back, gives
-        another answer (scripts/order_dependence.py names the renaming), so several answers
-        fit the procedure and none may stand as the reference. On the fixtures not listed no
-        renaming changed it. The procedure is published for tournaments: on one (here the
-        single arc) an answer is held to being a Hamiltonian path; on the other directed
-        graphs it need not be one, and the row is NetworkX's insertion order only.
-        st_hampath_valid checks an answer as a path.
+      only_on: [pair]
+      undefined_reason: >-
+        The procedure is published for tournaments, and the single arc is the only tournament of the
+        corpus with one Hamiltonian path. On every other directed network nothing is asked: NetworkX's
+        list there is the order in which its nodes are inserted, which Python's iteration sets, it changes
+        when the nodes are renamed (scripts/order_dependence.py) and it need not be a path, so that
+        no answer, and none at all, could be called wrong. st_hampath_valid checks an answer as a path.
 
 st_hampath_valid:
   params: {fn: st_hampath_valid}
@@ -790,7 +805,7 @@ st_junction:
         renaming), so several answers fit the procedure and none may stand as the reference.
         On the fixtures not listed no renaming changed it. st_junction_valid checks an
         answer's junction tree (cliques cover every edge, sepsets are the intersections of
-        their cliques, running intersection).
+        their cliques, running intersection, no tie added that can be left out).
 
 st_junction_valid:
   params: {fn: st_junction_valid}
@@ -801,6 +816,6 @@ st_junction_valid:
     lines: "a line per set, 0 for a clique or 1 for a separator and then its nodes, then a line (-1, i, j) per link between sets i and j, counted from 0"
   oracles:
     definition:
-      call: "[1, 1, 1]: a junction tree's cliques cover the edges and are not nested, its separators are their cliques' intersections, and it has the running intersection property"
+      call: "[1, 1, 1, 1]: a junction tree's cliques cover the edges and are not nested, its separators are their cliques' intersections, it has the running intersection property, and its cliques are those of a minimal triangulation (of the network itself where it is chordal)"
     networkx:
       call: "the same checks on nx.junction_tree(G)"

@@ -17,7 +17,10 @@ How each is computed:
   edge), from listing the paths themselves (count_paths), and lists of
   shortest paths from following predecessor arcs without revisiting a node;
 - k shortest simple paths come from enumerating every simple path
-  (networks with at most 10 nodes).
+  (networks with at most 10 nodes), and beyond from listing the simple paths
+  in the order of a lower bound on what each can still become: its length
+  so far plus the exact distance from its end to the target (shortest_first).
+  Up to 10 nodes both are done and must give the same lengths.
 
 The edge lengths are those manifest/paths.yaml names. Non-numbers (reference
 format 2): an unreachable node is inf, a negative cycle NA (no value).
@@ -27,6 +30,7 @@ format 2): an unreachable node is inf, a negative cycle NA (no value).
 
 from __future__ import annotations
 
+import heapq
 import math
 import sys
 from fractions import Fraction
@@ -241,6 +245,44 @@ def simple_paths(n, arc_list, s, t):
     return sorted(out)
 
 
+def shortest_first(n, arc_list, s, t, k):
+    """The lengths of the k shortest simple paths from s to t, shortest first, without listing all paths. h(v) is the
+    exact distance from v to t (relax on the arcs turned round). A simple path that begins with p and ends at t is
+    no shorter than f(p) = the length of p plus h of p's last node, and f does not fall when p grows by an arc, since
+    h(v) <= len(v, w) + h(w). So the beginnings are taken in the order of f, each replaced by its extensions to the
+    nodes it has not visited, and a path that arrives at t when it is taken is no longer than anything still to come:
+    the first k that arrive are the k shortest. None where a cycle of negative length reaches t: h does not exist
+    there."""
+    best = {}
+    for u, v, length in arc_list:
+        if u != v and ((u, v) not in best or length < best[(u, v)]):
+            best[(u, v)] = length
+    h = relax(n, [(v, u, length) for (u, v), length in sorted(best.items())], [t])
+    if h is None:
+        return unit.nothing("a cycle of negative length reaches the target: no bound to list the simple paths by")
+    if h[s] is None:
+        return []
+    nbrs = [[] for _ in range(n)]
+    for (u, v) in sorted(best):
+        if h[v] is not None:
+            nbrs[u].append(v)
+    out, steps, pushed = [], 0, 1
+    heap = [(h[s], 0, Fraction(0), (s,))]         # of equal bounds the newest first: towards the target, not across
+    while heap and len(out) < k:
+        _f, _, g, path = heapq.heappop(heap)
+        v = path[-1]
+        if v == t:
+            out.append(g)
+            continue
+        for w in nbrs[v]:
+            if w not in path:
+                steps += 1
+                unit.within(steps, ENUM_MAX_STEPS, "simple paths begun to find the shortest")
+                heapq.heappush(heap, (g + best[(v, w)] + h[w], -pushed, g + best[(v, w)], path + (w,)))
+                pushed += 1
+    return out
+
+
 NEGATIVE = "a cycle of negative length: no shortest distances"
 MANY = "edges of length 0 tie more shortest paths than are listed"
 
@@ -328,7 +370,13 @@ def compute(spec, fx):
         return [tuple(i * n + v for i, v in enumerate(p)) for p in paths]
     if fn == "paths_k_shortest":
         k = int(e.get("k", 10))
-        return [float(x) for x in simple_paths(n, a, 0, n - 1)[:k]]
+        ordered = shortest_first(n, a, 0, n - 1, k)
+        if n > MAX_NODES_ENUMERATION:
+            return None if ordered is None else [float(x) for x in ordered]
+        listed = simple_paths(n, a, 0, n - 1)[:k]
+        if ordered is not None and ordered != listed:
+            raise AssertionError(f"the simple paths in the order of their bound give {ordered}, all of them listed {listed}")
+        return [float(x) for x in listed]
     raise ValueError(f"no definition oracle for {fn}")
 
 
@@ -342,8 +390,10 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     fn = spec["params"]["fn"]
-    if fn not in FROM_ONE:
-        unit.within(fx.n, MAX_NODES_ENUMERATION if fn == "paths_k_shortest" else MAX_NODES)
+    if fn == "paths_k_shortest":
+        pass                    # by its steps (shortest_first), whatever the number of nodes
+    elif fn not in FROM_ONE:
+        unit.within(fx.n, MAX_NODES)
     elif fx.n > MAX_NODES:
         unit.within(fx.n * len(fx.src) * (1 if fx.directed else 2), MAX_RELAXED, "steps along an arc from one node")
     return compute(spec, fx)

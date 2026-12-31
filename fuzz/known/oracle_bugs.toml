@@ -307,6 +307,19 @@ within = {abs = 2.0}
 cause = ["missed_leading_vector", "other_is_leading_vector"]
 what = "R igraph's eigen_centrality of a directed network misses the leading eigenvector where no eigenvalue shares its modulus as well, and its answer changes from call to call: on a network of 104 nodes with the eigenvalues 1.124 and 1.096 in size it gave 0 at every node, and in three calls of version 1.6.0 the right vector twice and that of the eigenvalue 0.5 once; on three nodes whose leading eigenvalue 1 is repeated (1, 5.5e-5, 0), which is no eigenvector"
 
+# Hosted fuzz of seed 20261230100 (m001_path); fuzz.md, O15.
+[[key]]
+entry = "eigenvector"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["definition", "graphtool", "pyigraph"]
+when = ["not_strongly_connected"]
+# the bound: two vectors of numbers from 0 to 1; the cause works out igraph's to 1e-8 and holds the other side
+within = {abs = 1.0}
+cause = ["vector_of_a_near_eigenvalue", "other_is_leading_vector"]
+what = "R igraph's eigen_centrality gives the vector of a number that is no eigenvalue, though double precision cannot tell it from one: on a path of 115 nodes with loops at two of them the eigenvalues are 1, twice, and 0, and igraph has the real part of the vector of 0.718 + 0.136 i, its negative values set to 0: 0 at 14 of the 24 nodes whose score is 1. Version 1.6.0 gives the right vector there in 2,732 of 3,000 calls and 0 at every node in the others"
+
 # Found when the vectors that igraph documents as not unique were held to the leading eigenspace; fuzz.md, O15.
 [[key]]
 entry = "eigenvector_weighted"
@@ -524,7 +537,7 @@ entry = "hits_hubs"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition", "igraph"]
+against = ["definition", "igraph", "graphtool"]
 when = ["two_nodes"]
 within = {abs = 2.0}
 gives = [0, 1]
@@ -536,7 +549,7 @@ entry = "hits_hubs"
 tool = "igraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition", "pyigraph"]
+against = ["definition", "pyigraph", "graphtool"]
 when = ["two_nodes"]
 within = {abs = 2.0}
 gives = [0, 1]
@@ -548,7 +561,7 @@ entry = "hits_authorities"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition"]
+against = ["definition", "graphtool"]
 when = ["two_nodes"]
 within = {abs = 2.0}
 gives = [0, 1]
@@ -560,7 +573,7 @@ entry = "hits_authorities"
 tool = "igraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition"]
+against = ["definition", "graphtool"]
 when = ["two_nodes"]
 within = {nonfinite = "tool"}
 gives = [nan]
@@ -841,7 +854,7 @@ entry = "hits_hubs_networkx"
 tool = "sknetwork"
 class = "oracle_bug"
 group = "O31"
-against = ["definition", "networkx", "graphblas", "rustworkx"]
+against = ["definition", "networkx", "graphblas", "rustworkx", "graphtool"]
 # scores that add to 1: the residue, scaled to sum 1, against the vector
 # two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do
 within = {abs = 1.0}
@@ -853,7 +866,7 @@ entry = "hits_authorities_networkx"
 tool = "sknetwork"
 class = "oracle_bug"
 group = "O31"
-against = ["definition", "networkx", "graphblas", "rustworkx"]
+against = ["definition", "networkx", "graphblas", "rustworkx", "graphtool"]
 # scores that add to 1: the residue, scaled to sum 1, against the vector
 # two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do
 within = {abs = 1.0}
@@ -1302,11 +1315,22 @@ entry = "cx_bc_sampled_weighted"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O46"
-against = ["definition", "networkx", "graphtool"]
+against = ["definition", "graphtool"]
 # twice the largest of 674 disagreements on 4,000 random networks, 0.18
 within = {abs = 0.36}
 cause = "lengths_tied_sampled"
 what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100), so two short routes tie that are not equally long: on the 4 nodes 0-1, 1-3, 0-2 of length 5e-6 and 2-3 of 5.0001e-6 the routes from 0 to 3 are 1e-5 and 1.00001e-5 long, igraph takes both, and every node gets 1/6 where 1/3 is due at nodes 0 and 1 and 0 at the others"
+
+[[key]]
+entry = "cx_bc_sampled_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["networkx"]
+# as above
+within = {abs = 0.36}
+cause = "lengths_tied_sampled_as_networkx"
+what = "As above (F100), beside NetworkX, whose value is held to its own scale of a sample, (n - 1) / 6 at a node that is drawn and (n - 1) / 7 at another, which the manifest declares"
 
 [[key]]
 entry = "betweenness_networkx_weighted"

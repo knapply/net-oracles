@@ -2,15 +2,54 @@
 
 [![pages](https://github.com/knapply/net-oracles/actions/workflows/pages.yml/badge.svg)](https://github.com/knapply/net-oracles/actions/workflows/pages.yml) [![website](https://img.shields.io/badge/website-knapply.github.io%2Fnet--oracles-2340c8)](https://knapply.github.io/net-oracles/) [![license: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](LICENSE) [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--3284--4972-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0003-3284-4972) [![last commit](https://img.shields.io/github/last-commit/knapply/net-oracles)](https://github.com/knapply/net-oracles/commits/main) [![visitors](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fnet-oracles.goatcounter.com%2Fcounter%2FTOTAL.json&query=%24.count&label=visitors&color=2340c8)](https://knapply.github.io/net-oracles/) [![data: JSON + CSV](https://img.shields.io/badge/data-JSON%20%2B%20CSV-0b8a82)](llms.txt)
 
-A neutral survey of network-analysis software: which tool implements which measure, how their conventions differ (normalization, direction, weights, self-loops, ties, defaults, tolerances) and which bugs and disagreements were found. It is unfinished: most measures are listed from the documentation of the tools and not yet checked, and many have no written definition or cited paper. The [home page](https://knapply.github.io/net-oracles/#coverage) counts how many do.
+Tools for network analysis, such as igraph and NetworkX, often give different numbers for the same measure on the same network. This repository runs the tools on the same networks, works out what the published definition gives wherever that can be done directly, and says of each difference whether it is a choice the definition leaves open, a bug, or a value that nothing settles yet. A library of your own, in any language, can be judged by the same rules.
 
-To judge a library of your own, in any language, start with [Judge your own library](runner/JUDGE_YOUR_LIBRARY.md): three small files and one command.
+It is unfinished: most measures are listed from the documentation of the tools and not yet checked, and many have no written definition or cited paper. The [home page](https://knapply.github.io/net-oracles/#coverage) counts how many do.
 
-Browse it at <https://knapply.github.io/net-oracles/>. Programs can load the data directly; [llms.txt](llms.txt) lists every file, its schema and how the files join.
+**Where to begin**
+
+| You are | Go to |
+|---|---|
+| new here | [Start here](https://knapply.github.io/net-oracles/start.html): one example from beginning to end, a map of the parts, ten words |
+| a researcher whose two tools disagree | [Why do my two tools disagree?](https://knapply.github.io/net-oracles/start.html#path-disagree) |
+| the author of a library | [Judge your own library](runner/JUDGE_YOUR_LIBRARY.md): three small files and one command |
+| doubtful of a number | [Why should I believe this?](https://knapply.github.io/net-oracles/start.html#path-believe) |
+| a program | [llms.txt](llms.txt) lists every data file, its schema and how the files join |
+
+The website is <https://knapply.github.io/net-oracles/>. Every page of it is generated from the files here.
+
+## The folders
+
+| Folder | What it holds |
+|---|---|
+| `data/` | The source of truth of the pages, as JSON and CSV with a JSON Schema per file: tools, measures, definitions, the state of every tool for every measure with its reason, findings, timings. [The files of `data/`](#the-files-of-data), below. |
+| `harness/` | What the reference values are computed with: the networks (`fixtures/`), one manifest per area of measures (`manifest/`), the scripts that call each tool or evaluate a definition (`oracles/`), and what they printed (`golden/`). [Run the oracles](#run-the-oracles). |
+| `agreement/` | The rules of the comparison between sources: which sources count as independent (`lineage.toml`), which pack is judged (`pin.toml`). |
+| `answers/` | Exact answers derived by hand, with the derivation, for measures that no second tool offers. |
+| `runner/` | The program that judges a library against the reference values, and its guide, `JUDGE_YOUR_LIBRARY.md`. [Judge a candidate implementation](#judge-a-candidate-implementation). |
+| `examples/` | One library set up to be judged, as a pattern. |
+| `bench/` | The runner for speed and memory, and its protocol. |
+| `fuzz/` | The tools against each other on random graphs, and the disagreements this found. |
+| `scripts/` | The generator of the pages (`build.py`) and the checks that the workflows run, with their tests. |
+| `ledgers/` | Why something was changed, and what is held to what it was. |
+| `packs/` | How a reference pack, the stored outputs of one commit, is built and locked. [Reference packs](#reference-packs). |
+| `measures/`, `tools/` and the `.md` files at the top | The generated pages of the website. Do not edit them. |
+| `research/`, `watch/` | A weekly scan of new papers and releases, and the script that makes it. |
+| `_includes/`, `_sass/`, `assets/` | The look of the website. |
+
+## Five files, in this order
+
+To understand how it works, read these:
+
+1. [`start.md`](start.md), the page "Start here": betweenness on a network of ten nodes, from the definition to a verdict.
+2. [`data/method.md`](data/method.md): what is compared with what, on which networks, within which tolerance, and what each state means.
+3. [`harness/README.md`](harness/README.md): the manifest, where every measure is an entry with its parameters, its sources and its documented differences, and the format of a reference output.
+4. [`scripts/agreement.py`](scripts/agreement.py), its first lines: how the tools are judged against the reference and against each other.
+5. [`runner/JUDGE_YOUR_LIBRARY.md`](runner/JUDGE_YOUR_LIBRARY.md): how any other library is judged, and how to read the answer.
 
 ## What this is for
 
-This repository is a ruler: a neutral public instrument that settles the correct answer for every network measure and then measures any tool against it. Every change to it is judged by five aims:
+This repository is meant to become a ruler: a neutral public instrument that settles the correct answer for every network measure and then measures any tool against it. It is not there yet: the [home page](https://knapply.github.io/net-oracles/#coverage) counts the measures whose tools were checked, and `not-established.md` lists the values that one source alone gives. Five aims, by which a change is judged:
 
 1. Establish the right answers: run every established tool on a catalogue of graphs, from small known cases to large real networks; cross-check the tools against each other and against exact known answers; explain every disagreement as a convention, a tool's bug, or a value that is not uniquely defined. A value with one source is not yet an established answer.
 2. Judge any candidate, including tools not yet tracked, plugged in once through the adapter protocol with no knowledge of any particular candidate: each row agrees within an honest tolerance, differs for a documented reason, or is wrong.
@@ -18,22 +57,23 @@ This repository is a ruler: a neutral public instrument that settles the correct
 4. Measure speed and memory fairly: one thread against one thread, all cores against all cores, machine load recorded and busy runs refused.
 5. Make every claim defensible: pinned inputs, reproducible runs, verdicts traceable to their sources, and planted faults proving every alarm fires.
 
-## How to navigate
+## The files of `data/`
 
 - `data/` is the source of truth (JSON and CSV only, with a JSON Schema per file in `data/schema/`):
-  - `tools.json`: tools, versions tested, licenses, how each was run.
+  - `tools.json`: tools, versions tested, licenses, how each was run. Its record `definition` is no tool but our own evaluation of the definitions.
   - `measures.json`: measures (one per tool function or published quantity), each with a concept, a variant label, a definition (for most only the name again; the written definitions are in `definitions/`) and, where a paper is known, its citation keys.
   - `concepts.json`: concepts that group measures (the same quantity, alternative algorithms, options, one tool's function for it), arranged in families and subfamilies; grouping rules in `data/README.md`.
   - `aliases.csv`: every measure id mapped to its concept page and anchor (generated).
   - `capabilities.csv`: measure by tool, with a documented state vocabulary.
   - `conventions.json`: per measure, variant and tool: scope, call, outcome, conventions involved, tolerance.
+  - `keys.csv`: from the names of a measure to the manifest key a library is judged by, with what to return (the page `keys.md`). A manifest *entry* is a measure with its parameters, so one measure can have several entries, and most listed measures have none.
   - `findings.json`: defects, conventions and limitations found in the surveyed tools, told apart by the rule in
     `findings_rule.md`; `findings_withdrawn.json` and `findings_history.json` keep what left or was reworded.
   - `benchmarks/`: `method.md`, `hosted.csv` (first timings of the surveyed tools; the `flag` of a row says what was wrong with its run, and a row without a memory figure did not finish, is a fit or the building of a network, for which none is taken, or has a figure that the kernel's own counts do not bear out) and `results.csv`, which is withdrawn (`method.md` says why).
   - `corroboration/`: how many independent sources agree on each reference value, per entry, per measure and per lane, and which values are not established (generated by `scripts/corroboration.py`; independence rule in `agreement/lineage.toml`, gate in `agreement/corroboration_pin.toml`).
+  - `references.bib`: every cited key.
 - `ledgers/`: why something was changed, and what is held to what it was: every rule held less strictly than before (`loosened.toml`), the digests of the code that judges (`judging.tsv`), who read a source that is said to leave something out (`unsaid.tsv`). No judge reads them (`scripts/tests/test_ledgers.py`).
 - `answers/`: known-answer families, exact values derived by hand with the derivation printed, for measures no second tool offers (format and rules in `answers/README.md`), and `answers/lanes.md`, the entries that still have one source, by lane, each with a suggested second source.
-  - `references.bib`: every cited key.
 - `index.md`, `matrix.md`, `findings.md`, `benchmarks.md`, `references.md`, `not-established.md` (every entry with one source, no reference value, sources that agree only where the answer takes no work, or a reference that checks nothing), `data.md`, `tools/` and `measures/` are generated pages for the Jekyll site. `measures/` has one folder per family (an overview with a section per subfamily) and one page per concept, with a section per measure whose anchor is the measure id.
 
 ## Regenerate
@@ -59,10 +99,11 @@ by_family = [m["id"] for m in measures if concepts[m["concept"]]["family"] == "C
 
 ## Run the oracles
 
-`harness/` holds everything needed to reproduce the reference values: the
+`harness/` holds what the reference values are computed with, but for the tools
+themselves, which are installed from locks ("If an index drops a package", below): the
 test graphs (`fixtures/`, `fixtures-extra/`, `derived/`), one manifest per
 measure area (`manifest/`, each entry naming its parameters, the inputs it
-applies to and the tools that compute it), the oracle scripts (`oracles/`,
+applies to and the tools that compute it; the format is in `harness/README.md`), the oracle scripts (`oracles/`,
 Python and R, each tool treated as a black box), the reference outputs they
 produced (`golden/<tool>/`, plus `golden-sized/` for the larger graphs), the
 sized tier's generators and driver (`sizes/`), the tool locks
@@ -70,7 +111,7 @@ sized tier's generators and driver (`sizes/`), the tool locks
 edited: a new measure starts here with its manifest entry and oracle, its
 reference outputs come from a hosted run, and the next pack publishes them.
 
-Every tool is installed from a lock: `tools/locks/main.txt` (the main
+Every tool is installed from a lock (the Ubuntu packages that the R job adds are the exception, below): `tools/locks/main.txt` (the main
 Python interpreter), `oracles/envs/NAME.txt` (one isolated environment per
 tool), `tools/locks/graph-tool.conda.lock` (an explicit conda lock), and
 `tools/locks/r.txt` with `r-packages.txt` (R, every R package and all they
@@ -168,12 +209,12 @@ python3 scripts/provenance.py where networkx/karate/betweenness
 
 Two exceptions, counted in `harness/provenance/summary.tsv`:
 
-- Of 1,924 of the 118,692 files the run that wrote the bytes is not known: they are older than these records
+- Of 1,902 of the 121,075 files the run that wrote the bytes is not known: they are older than these records
   (`made` is `-`). A recorded run has computed each of them again and found the same value within the tolerance of a rerun.
 - Some jobs named here failed. A job runs many scripts, goes on after one that fails, and the
-  update takes what the others wrote; a sized job also fails when one of its values moved. 8,857 files were written in
-  such a job, and all 8,857 were computed again by a job that succeeded. For 2,480 the last job to compute them again failed:
-  2,429 of them were written by a job that succeeded, and the other 51 are among the 1,924, so that for these 51
+  update takes what the others wrote; a sized job also fails when one of its values moved. 8,793 files were written in
+  such a job, and 8,793 of these were computed again by a job that succeeded. For 2,042 the last job to compute them again failed:
+  2,042 of them were written by a job that succeeded, and the other 0 are among the 1,902, so that for these 0
   only their own script is known to have ended well. The check refuses a value of a failed job where neither holds.
 
 The artifacts of a run, with the files as its jobs wrote them, are kept for 14 days, and GitHub drops the log some time
@@ -189,13 +230,12 @@ then names a run, and rerunning the script is what shows the difference.
 
 ### If an index drops a package
 
-Every install is held to a sha256 (R's to be filled in by the next update run), so a file that an index
-withdraws or replaces stops a rebuild with an error; it never gives another value quietly. But it does
-stop it: this repository keeps copies of the source networks (the release `sized-sources`) and of its
+Every install from a lock is held to a sha256, so a file that an index withdraws or replaces stops a rebuild
+with an error. But it does stop it: this repository keeps copies of the source networks (the release `sized-sources`) and of its
 own values and scripts (the packs), not of the tools. Who meets such an error in two years can look for
 the same file elsewhere, and its sha256 in the lock proves it is the same; can move that one lock to the
 nearest version still served and rerun the scripts it touches, which gives a comparison across versions
-and not a reproduction; or can judge against the published pack, which needs none of the tools. To rebuild
+and not a reproduction; or can judge against a pack, which needs none of the tools (a published one with the runner of its own release). To rebuild
 everything without the indexes, these would have to be kept (sizes of 25 December 2026):
 
 | What | Files | Size |
@@ -218,7 +258,7 @@ image, which GitHub retires. Nothing of this is mirrored today.
 ## Reference packs
 
 The reference outputs are also published as versioned release assets, cut by
-tag (`YYYY.MM.N`) and never rebuilt: `refpack-TAG.tar.zst` (test graphs,
+tag (`YYYY.MM.N`): `refpack-TAG.tar.zst` (test graphs,
 manifests, goldens, `rows.tsv` with one line per fixture, entry and oracle,
 `expect.toml` with row counts, `PACK.json`, `FILES.sha256`) and
 `harness-TAG.tar.zst` (the oracle scripts of the same tree), each with a
@@ -234,15 +274,25 @@ example from the extracted runner asset and publishes the release.
 
 ```sh
 pip install --require-hashes -r packs/requirements.txt
-python3 scripts/refpack.py build 2026.12.6 --commit 20b7ae94690e96cd9afddb73a3d583256459abf1 --out dist
+python3 scripts/refpack.py build 2026.12.6 --commit 612653eb54c5a1fd5e55d8d49b294cee087fed03 --out dist
 python3 scripts/refpack.py verify dist/refpack-2026.12.6.tar.zst
 ```
 
-Pack 2026.12.6, which the example candidate is pinned to, is not published as
-a release yet: the command above builds it from its commit (many minutes on
-one core). The published packs up to 2026.12.5 are in reference format 1, and
-this runner refuses them. No pack is needed to judge a candidate outside the
-gate: without `--pack`, `verify` judges by the `harness/` of the checkout.
+Pack 2026.12.6, which the example candidate is pinned to, is not published:
+there is no release of that tag to download. Until there is, two ways are open.
+
+- Without a pack: `python3 -m runner verify --candidate DIR` judges by the
+  `harness/` of the checkout, with the packages of `runner/requirements.txt`
+  installed. That is no gate.
+- With a pack built here: the command above builds it from the commit that
+  `examples/candidate-networkx/pin.toml` names (many minutes on one core, and
+  the checkout must hold that commit: a shallow clone does not). The gate
+  refuses an archive whose sha256 is not the one in that file.
+
+The published packs up to 2026.12.5 are in reference format 1, and this runner
+refuses them. A run with `--pack` unpacks the whole archive into `pack/` of its
+output directory, whatever the candidate implements: about 120,000 small files, 1 GB on a
+disk with blocks of 4 KiB. It can be deleted after the run.
 
 What waits for the next corpus release, entry by entry: `packs/NEXT_CORPUS.md`.
 
@@ -273,9 +323,11 @@ complete example. Python 3.12 or later; dependencies in `runner/requirements.txt
 python3 -m runner selftest                                   # every planted fault at its exact outcome
 python3 -m runner known --candidate examples/candidate-networkx --base BASE
 python3 -m runner verify --candidate examples/candidate-networkx --gate --build example-1 \
-    --base BASE --pack dist/refpack-2026.12.6.tar.zst --pack-sha256 <sha256> \
+    --base BASE --pack dist/refpack-2026.12.6.tar.zst \
     --sized dist/sized-mid-2026.12.6.tar.zst --out EMPTY_DIR
-python3 scripts/refpack.py sized TAG --tier mid --commit SHA  # a sized asset, rebuilt from its commit
+python3 scripts/refpack.py sized TAG --tier mid --commit SHA --sources SOURCES
+                                                              # a sized asset, rebuilt from its commit; SOURCES holds
+                                                              # the files of the release sized-sources
 python3 -m runner verify --candidate DIR --pin                # write expect/pins.tsv after looking at drift
 python3 -m runner verify --candidate DIR --pack PACK --pack-sha256 SHA --sized ASSET --write-expect
                                                               # write expect/rows.toml: the pinned pack's plan
@@ -284,8 +336,8 @@ python3 -m runner verify --candidate DIR --pack PACK --pack-sha256 SHA --tree-pl
 python3 -m runner verify --candidate DIR --mutate [all|one]   # what the judge cannot see
 ```
 
-Gate mode reads references only from a pack checked against its sha256 and
-judges them from memory, refuses filters, `--pin`, `--write-expect` and a
+Gate mode reads references only from a pack checked against its sha256 (the one of `pin.toml`), holds
+in memory what it judges by from before the candidate starts, refuses filters, `--pin`, `--write-expect` and a
 non-empty `--out`, plants thirteen canaries (each must come out at the exact
 outcome it was planted for: values at twice and at half their row's
 tolerance, a dropped value, a load report that loses a node, an edge or its
@@ -311,7 +363,9 @@ among many can be off by more than the tolerance and not show: `runner/JUDGE_YOU
 says by how much), agrees in part, repeats a tool's documented departure, is valid only (an object with the property asked for,
 which one that takes no work has too, `runner/standing.py`), is undecided (the runner's own check stopped), differs as the manifest documents, differs by the candidate's own
 declaration, was not judged or was declined, and the last line of a run counts each
-apart: "gate passes with A rows agreed with the established answer, E lie within the
+apart. It leads with the cells (a measure on a network) and then gives the rows (such a cell against
+one source): "gate passes with H of N cells (a measure on a network) held to a value, J not judged,
+K declined; of M rows (such a cell against one source) A agreed with the established answer, E lie within the
 sampling error of an estimate, which holds no value, R equal a reference that is rounded or coarser
 than the measure asks, B agree in part, W repeat a tool's value where the manifest documents
 that it departs, which agrees with nothing established,
@@ -319,7 +373,8 @@ V valid only, U undecided, C differ as the manifest documents (T of them tested 
 S inside a stated window, which is no test of the value), D
 differ by the candidate's own tested declaration (P% of the rows held to a value, at
 most 10% in a pass), E unverified by its author's word, F not judged, G declined by
-the candidate" (rows of the candidate's own overlay are apart, in none of these numbers), then the same by cell (fixture, measure). "Agreed" counts the rows
+the candidate" (rows of the candidate's own overlay are apart, in none of these numbers; a part without a cell or a row is left out, and a run
+without `--gate` says "verify" for "gate"). A run that fails begins "verify fails: " with the reason and gives the same numbers, the failed cells and rows first. "Agreed" counts the rows
 checked by value alone; "in part" are a partial table (its published entries match),
 a match on a measure that is one constant everywhere, and a value between two proven bounds.
 An answer that equals the one of a tool which departs from the established value there is
@@ -332,7 +387,8 @@ whichever side drew it, and says so where no side is exact. A row the
 manifest documents as a tool's departure is held to the established value where the
 corpus has one for that graph and measure; without one, to the documented form if
 that form reads the candidate's value; a form that reads only the tool, or that
-takes in every possible answer, tests nothing, and the row is said to be `untested`. A row is declined where the candidate refuses a kind of
+takes in every possible answer, tests nothing: the row is `untested` and counts as not judged, with
+or without a pin, for a pin holds a wrong value as well as a right one. A row is declined where the candidate refuses a kind of
 input that `expect/declined.toml` says it does not take, with its reason
 (`runner/declined.py`): a limitation, as for the tools compared here, so it fails
 nothing, and never an agreement, so its share of the rows is printed; a value or
@@ -359,19 +415,19 @@ elements that are scaled do not mix (0 fits both).
 
 What a candidate cannot pass on. Its own declarations explain a difference; they do
 not make a pass, whatever its budget allows. The limits are in the runner
-(`runner/verify.py` not_a_pass) and no file of a candidate moves them. A gate in
-which no row failed is still no pass, and exits 3, when any row rests on its
+(`runner/verify.py` not_a_pass) and no file of a candidate moves them. A run in
+which no row failed is still no pass, and exits 3, with `--gate` or without it, when any row rests on its
 author's word (a declaration without a reading, with one that tests nothing, or with
 one the manifest does not know for that measure: a reading is known when an oracle of
 the measure documents that form, or it is `same_as` an oracle of the measure or an
 output its blocks name); when more than 10% of the rows held to a value (agreed, or
 differing by the candidate's own tested reading) are of the second kind; when no row
 agreed with an established answer; or when the candidate declined more than half of
-the rows. The line begins "gate does not pass: no row failed, and" and gives each
+the rows. The line begins "verify does not pass: no row failed, and" ("gate does not pass" in a gate) and gives each
 reason with its number. The exit codes of `verify`: 0 the run passes, 1 a row or a check
 failed, 2 the run could not be made (usage, references, the candidate's
 files) or the runner's own check broke on an answer (`check_failed`: the
-runner's error, which says nothing of the candidate), 3 (gate only) no row failed and one of these limits is passed. A
+runner's error, which says nothing of the candidate), 3 no row failed and one of these limits is passed. A
 script or workflow that stops on a nonzero code stops on 3 as on 1; nothing
 but 0 is a pass. Before the verdict the run prints the share of the manifest the candidate
 maps, by area (a gate says nothing about a measure the candidate left out),
@@ -380,26 +436,27 @@ sha256, and whose they are: the candidate's own unless `--held-by WHO` names
 the party that keeps them (the first base, budget and pins of a candidate are
 its author's, and nothing in a run can show otherwise). What the manifest lists
 and the plan gives no row (a measure not meant for that kind of graph, a reference
-tool not run at that size) is counted by reason in the line "listed by the manifest
-and given no row" and in `summary.json` (`unplanned`).
+tool not run at that size, a measure on a network where no source has a value, which
+is therefore not asked) is counted by reason in the line "listed by the manifest
+and given no row" and in `summary.json` (`unplanned`, `not_asked`).
 
 How much a candidate that knows nothing can hold is measured: `python3 -m
 runner.garbage` answers every small cell (a network of at most 60 nodes and a measure)
 that carries a documented difference with a vector that is no answer, pins it and
 declares every form there is. No cell may be held on it. The cells left without a
 failing row are listed by name in `runner/garbage.tsv`, and a new one fails. They are
-1,666 of the 9,758 cells asked. **In these a wrong answer of any kind goes unrefused**,
+1,453 of the 9,663 cells asked. **In these a wrong answer of any kind goes unrefused**,
 because no source gives an established value to hold it to, so no answer there is
-counted as agreed: it is counted as not judged. By reason: 1,055 have values and no two
-independent sources that agree on one (`one_source_differs`); 311 are declared undefined
-(`undefined`); 95 were not computed by any source (`not_computed`); 90 belong to a
-measure that a tool answers on other networks alone (`only_on`); 71 have sources that
-each document their answer as their own (`pinned`); 41 have a declared difference that
-nothing tests there (`untested`); 2 have one tool with a value and another that has none
-(`one_sided`); 1 is held to a property alone (`property`). The last line of every
-`verify` run, passed or failed, gives the same two numbers for the run itself: how many
-rows agreed with the established answer, and how many were not judged, with the reasons
-in brackets.
+counted as agreed: it is counted as not judged. By reason: 1,007 have values and no two
+independent sources that agree on one (`one_source_differs`); 380 are declared undefined
+(`undefined`); 1 was not computed by any source (`not_computed`); 26 belong to a
+measure that a tool answers on other networks alone (`only_on`); 18 have sources that
+each document their answer as their own (`pinned`); 20 have a declared difference that
+nothing tests there (`untested`);
+1 is held to a property alone (`property`). The last line of every
+`verify` run, passed or failed, says the same of the run itself: how many
+of its cells were held to a value and how many were not judged, with the reasons
+in brackets, and then how many rows agreed with the established answer.
 
 Sized tier. A candidate whose `pin.toml` has `[sized.mid]` or `[sized.large]`
 (tag, commit, sha256) is judged in gate mode on that sized asset too
@@ -413,14 +470,18 @@ where the admission rule of limits.yaml admits the (entry, oracle) pair at the
 fixture's size (a golden recorded for a pair it does not admit is refused and
 listed). A golden of at most 1,000 values is compared in full; a longer one is
 a summary (length, counts of NaN and infinities, sum, extremes, order
-statistics, top values and 256 values at seeded positions, within the row's
-tolerance; the sha256 of the canonical text where the tolerance is zero or the
-mode is partition or sets). No definition runs at
+statistics, top values, 256 values at seeded positions and 128 weighted sums, 2 over each of 64
+blocks of all values, within the row's tolerance; the sha256 of the canonical text where
+the values are whole numbers). A row held by the numbers and not by the sha256 is
+`match_summary`, counted apart from `match`: it says how large an error of one value can pass (several
+made to cancel in the weighted sums pass with far larger ones). No definition runs at
 these sizes, so a row counts as agreed only where two libraries that share no code agree
 on the cell; beside one alone it is `one_source`, not judged. A row the oracle skipped (timeout, rejection), or
 one over the candidate's own budget (`entries.toml [sized]`, a size per cost
 class: `linear = 40000` covers n + m up to 40,000), is `size_limited`: planned,
-not run, and capped by `expect/budget.toml [verify] size_limited`. A candidate
+not run, and capped by `expect/budget.toml [verify] size_limited`. The rows that the
+candidate's own limit leaves out count as declined by it, are named with their measures in the report, and
+are among the declined rows that may be no more than half of a run that passes. A candidate
 cell's wall limit follows its fixture's tier (600 s on the small corpus and the
 mid tier, 1800 s on the large tier; `runner/verify.py` WALL_S), never the
 candidate's own files. It applies to the call and again to the fetch (each
@@ -477,7 +538,7 @@ Cite the individual tools and papers with the keys in `data/references.bib`.
 
 ## Analytics
 
-Page views on the website are counted with GoatCounter, which sets no cookies.
+Page views on the website are counted with GoatCounter.
 
 ## License
 

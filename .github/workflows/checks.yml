@@ -142,6 +142,9 @@ jobs:
       - name: The step before a comparison and what it is compared with, as the pages print them, are the manifest's
         if: ${{ !cancelled() }}
         run: python scripts/entries.py check
+      - name: The table from the names of measures to manifest keys is what the manifest and the references give
+        if: ${{ !cancelled() }}
+        run: python scripts/keys.py check
       - name: Whether the value of a measure is established follows from the last count and the links of today
         if: ${{ !cancelled() }}
         run: python scripts/standings.py check
@@ -163,6 +166,9 @@ jobs:
       - name: Every number of README.md is read from the tree or stands in a dated record (plants in scripts/tests/test_prose_numbers.py)
         if: ${{ !cancelled() }}
         run: python scripts/prose_numbers.py check
+      - name: Every entry says in words what it computes, on what and in which form (plants in scripts/tests/test_statements.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/statements.py check
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py nonnumbers
@@ -220,6 +226,9 @@ jobs:
       - name: An entry whose reference is a trivial answer everywhere is listed with the reason (plants in scripts/tests/test_trivial_references.py)
         if: ${{ !cancelled() }}
         run: python scripts/trivial_references.py check
+      - name: An entry that a simple answer meets on every network is right to, or a network drawn in the run parts the two (plants in scripts/tests/test_simple_answers.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/simple_answers.py check
       - name: Every sized pair without a value says why (the values kept without recomputation may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py sized

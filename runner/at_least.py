@@ -730,7 +730,7 @@ def gephi_iterate(g, either=False, runs=10 ** 6):
     From step 4,000 on many are taken at once, up to a quarter of those behind: together they multiply z by
     exp(sum of log(I + B / m_j)), m_j = max z, and m_j is a polynomial through its values at eight of the steps as long as one node
     holds the largest sum. Where another takes over, m_j has a corner: there the block is halved until the steps about it are taken
-    alone. The reading `eigenvector_as_gephi` of the definition does not halve, and was 1.3e-8 off on 106 nodes and 87 arcs without a
+    alone. Without that the result was 1.3e-8 off on 106 nodes and 87 arcs without a
     cycle, where node 56 passes node 35 at step 42,614; a million single steps give Gephi's values there to 3e-16, these blocks to 2.3e-14."""
     import numpy as np
     if not 0 < g.n <= GEPHI_MOST:

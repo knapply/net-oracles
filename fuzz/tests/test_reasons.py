@@ -46,6 +46,9 @@ def values(node: ast.expr, names: dict[str, list[ast.expr]]) -> list:
         return [a + b for a in values(node.left, names) for b in values(node.right, names)]
     if isinstance(node, ast.Name):
         return [v for e in names.get(node.id, []) for v in values(e, names)]
+    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and (ORACLES / f"{node.value.id}.py").exists():     # another module's constant
+        theirs = assigned(ast.parse((ORACLES / f"{node.value.id}.py").read_text(encoding="utf-8")))
+        return [v for e in theirs.get(node.attr, []) for v in values(e, theirs)]
     if isinstance(node, ast.IfExp):
         return values(node.body, names) + values(node.orelse, names)
     if isinstance(node, ast.Dict):
@@ -136,7 +139,9 @@ def helpers(script: Path) -> list[Path]:
 
 
 def problems(scripts: list[Path], stops: list[dict]) -> list[str]:
+    """Reasons without a line, lines without a reason. A sentence that a line of every script (`*`) gives word for word needs none of its own."""
     out = []
+    anyone = {r["output"].pattern for r in stops if r["script"] == "*"}
     for s in scripts:
         lines = [r for r in stops if r["script"] == s.name and r["output"].pattern.startswith("^declined: ")]
         said = {f"declined: {x}" for p in (s, *helpers(s)) for x in reasons(p)} | {f"declined: {x}" for x in shared(s)}
@@ -144,7 +149,8 @@ def problems(scripts: list[Path], stops: list[dict]) -> list[str]:
             size = triage.SIZE_LIMIT.match(x)
             hit = [r for r in lines if r["output"].search(x)]
             if not hit:
-                out.append(f"{s.name}: no line for: {x}")
+                if f"^{re.escape(x)}$".replace("\\ ", " ") not in anyone:
+                    out.append(f"{s.name}: no line for: {x}")
             elif size and [r["min_n"] for r in hit] != [int(size.group(1)) + 1]:
                 out.append(f"{s.name}: the line for `{x}` has min_n {[r['min_n'] for r in hit]}")
         may = said | {f"declined: {x}" for o in read(s) for p in (o, *helpers(o)) for x in reasons(p)} | {f"declined: {x}" for o in read(s) for x in shared(o)}
@@ -200,6 +206,13 @@ class Reasons(unittest.TestCase):
             self.assertEqual(problems([s], []), [])
             self.assertEqual(len(problems([s], [dict(line, output=re.compile("^declined: no nodes$"))])), 1)
 
+    def test_a_line_of_every_script_holds_a_sentence_word_for_word(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Path(tmp) / "plant_definition_oracle.py"
+            s.write_text('raise unit.Declined("no nodes")\n')
+            for script, words, n in (("*", "^declined: no nodes$", 0), ("*", "^declined: no node", 1), ("other_oracle.py", "^declined: no nodes$", 1)):
+                self.assertEqual(len(problems([s], [{"script": script, "output": re.compile(words), "min_n": 0}])), n)
+
     def test_a_reason_of_the_shared_radius_is_the_scripts(self):
         with tempfile.TemporaryDirectory() as tmp:
             s = Path(tmp) / "plant_oracle.py"
@@ -221,7 +234,12 @@ class Reasons(unittest.TestCase):
                 reasons(s)
 
     def test_every_reason_of_the_lane_has_its_line(self):
-        scripts = [s for s in sorted(ORACLES.iterdir()) if s.suffix in (".py", ".R") and run.selected(s)]
+        """A module beside the scripts runs in no night: what it says is held by the lines of the scripts that import it."""
+        files = [s for s in sorted(ORACLES.iterdir()) if s.suffix in (".py", ".R") and run.selected(s)]
+        asked = {x for s in files if s.name.endswith("_oracle.py") for x in helpers(s)}
+        beside = [s for s in files if s.suffix == ".py" and not s.name.endswith("_oracle.py")]
+        self.assertEqual([s.name for s in beside if reasons(s) and s not in asked], [])
+        scripts = [s for s in files if s not in beside]
         self.assertGreater(sum(1 for s in scripts if reasons(s)), 40)
         self.assertEqual(problems(scripts, triage.load_silences()[0]), [])
 

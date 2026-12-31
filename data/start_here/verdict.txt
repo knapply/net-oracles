@@ -1,0 +1,7 @@
+# What `python3 -m runner verify --candidate mylib --out mylib-out --fixtures kite` prints, among other lines, for the library that
+# runner/JUDGE_YOUR_LIBRARY.md prints (its three files, as they stand there): the line of the measure, the failed row against the
+# definition, and the last line. Written by `python3 scripts/start_here.py verdict`; start.md quotes it, and
+# scripts/tests/test_start_here.py runs the library again and fails when the runner prints anything else.
+WRONG betweenness: 13 of 14 rows, on 1 of 1 graph. All equal 2 times the reference; declare it or change it: declared, such rows may be at most a tenth of those held to a value in a run that passes. 13 of them equal bct too, a reading the manifest knows for this measure (BCT's betweenness_bin counts ordered pairs, so an undirected network's value is exactly twice the definition's (checked on every undirected network with a nonzero value); a BCT call takes a binary adjacency matrix, which cannot carry loops or parallel edges...)
+FAIL kite/betweenness/definition: mismatch.value (index 7: 28.0 against 14.0)
+verify fails: 13 rows failed; 2 of 3 cells (a measure on a network) held to a value, 1 with a row that failed; of 32 rows (such a cell against one source) 13 failed, 19 agreed with the established answer (not a gate run: --fixtures)

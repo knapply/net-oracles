@@ -45,6 +45,8 @@ construct_complete:
       call: "every pair of the n nodes"
     networkx:
       call: "nx.complete_graph(n)"
+    graphtool:
+      call: "gt.complete_graph(n) (graphtool_everyday_oracle.py)"
 
 construct_complete_dir:
   params: {fn: deterministic_generators, shape: complete_dir}
@@ -55,6 +57,8 @@ construct_complete_dir:
       call: "every ordered pair of the n nodes"
     networkx:
       call: "nx.complete_graph(n, create_using = nx.DiGraph)"
+    graphtool:
+      call: "gt.complete_graph(n, directed = True) (graphtool_everyday_oracle.py)"
 
 construct_complete_bipartite:
   params: {fn: deterministic_generators, shape: complete_bipartite}
@@ -95,6 +99,8 @@ construct_path:
       call: "edges i - (i + 1)"
     networkx:
       call: "nx.path_graph(n)"
+    graphtool:
+      call: "gt.lattice([n]) (graphtool_everyday_oracle.py)"
 
 construct_path_dir:
   params: {fn: deterministic_generators, shape: path_dir}
@@ -115,6 +121,13 @@ construct_cycle:
       call: "edges i - ((i + 1) mod n); a loop for n = 1"
     networkx:
       call: "nx.cycle_graph(n)"
+    graphtool:
+      call: "gt.circular_graph(n) (graphtool_everyday_oracle.py)"
+      expect: [{instead: [1]}]
+      differs_when: [one_node]
+      reason: >-
+        gt.circular_graph adds no self-loop unless self_loops = True is given (its documentation), so a ring
+        of one node has no edge; the entry closes it to a loop, as NetworkX does.
 
 construct_cycle_dir:
   params: {fn: deterministic_generators, shape: cycle_dir}
@@ -145,6 +158,10 @@ construct_lattice:
       call: "3 rows by n columns, node r * n + c, no wrap"
     networkx:
       call: "nx.grid_2d_graph(3, n) relabelled to r * n + c"
+    graphtool:
+      call: >-
+        gt.lattice([n, 3]): graph-tool numbers a lattice with its first length running fastest, so node r *
+        n + c is column c of row r (graphtool_everyday_oracle.py)
 
 construct_tree_binary:
   params: {fn: deterministic_generators, shape: tree_binary}
@@ -182,6 +199,10 @@ construct_hypercube:
         (nx.hypercube_graph(0) has no node); the definition oracle gives Q_0 = K_1, one node
         (2^0 nodes joined when their numbers differ in one bit). Convention, on the null
         graph only.
+    graphtool:
+      call: >-
+        gt.lattice([2] * min(n, 8)): node numbers are the coordinates read as bits
+        (graphtool_everyday_oracle.py)
 
 construct_ladder:
   params: {fn: deterministic_generators, shape: ladder}
@@ -192,6 +213,8 @@ construct_ladder:
       call: "n rungs: two paths 0..n-1 and n..2n-1, rungs i - (i + n)"
     networkx:
       call: "nx.ladder_graph(n)"
+    graphtool:
+      call: "gt.lattice([n, 2]) (graphtool_everyday_oracle.py)"
 
 construct_union:
   params: {fn: op_union}
@@ -202,6 +225,10 @@ construct_union:
       call: "edges of either graph"
     networkx:
       call: "nx.compose(G, H) edges"
+    graphtool:
+      call: >-
+        edges of gt.graph_union(first, second), which takes equal numbers as the same vertex
+        (graphtool_everyday_oracle.py)
 
 construct_intersection:
   params: {fn: op_intersection}
@@ -212,6 +239,10 @@ construct_intersection:
       call: "edges of both graphs"
     networkx:
       call: "nx.intersection(G, H) edges"
+    graphtool:
+      call: >-
+        edges of gt.graph_intersection(first, second), which takes equal numbers as the same vertex
+        (graphtool_everyday_oracle.py)
 
 construct_difference:
   params: {fn: op_difference}
@@ -222,6 +253,10 @@ construct_difference:
       call: "edges of the first graph not in the second"
     networkx:
       call: "nx.difference(G, H) edges"
+    graphtool:
+      call: >-
+        edges of gt.graph_difference(first, second), which takes equal numbers as the same vertex
+        (graphtool_everyday_oracle.py)
 
 construct_compose:
   params: {fn: op_compose}
@@ -242,6 +277,10 @@ construct_line_graph:
       call: "nodes are the edges by rank; two are adjacent when they share an endpoint (directed: the target of the first is the source of the second)"
     networkx:
       call: "nx.line_graph(G) with each node (edge) replaced by its rank in the sorted edge list; edges sorted"
+    graphtool:
+      call: >-
+        gt.line_graph(G), its vertices replaced by the edges they stand for (the function's second answer)
+        (graphtool_everyday_oracle.py)
 
 paths_simple_cutoff4:
   params: {fn: paths_simple, cutoff: 4}
@@ -252,3 +291,10 @@ paths_simple_cutoff4:
       call: "depth-first enumeration of node sequences from 0 to n - 1 without repeated nodes, at most 4 edges"
     networkx:
       call: "sorted(nx.all_simple_paths(G, 0, n - 1, cutoff = 4))"
+    graphtool:
+      call: "sorted(gt.all_paths(G, 0, n - 1, cutoff = 4)) (graphtool_everyday_oracle.py)"
+      undefined_when: [one_node, null_graph]
+      undefined_reason: >-
+        from a node to itself graph-tool lists the cycles through it (its documentation) and not the path
+        without an edge, which the entry asks for where node 0 is node n - 1; without nodes there is no node
+        to start from

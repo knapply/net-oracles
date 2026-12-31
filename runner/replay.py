@@ -4,7 +4,7 @@
     python3 -m runner.replay fixtures --shard K/N
     python3 -m runner verify --candidate CAND --refs DIR --pin --out OUT [--fixtures A,B]
     python3 -m runner.replay coverage --candidate CAND --verify-out OUT [--verify-out OUT2 ...]
-    python3 -m runner.replay mutants  --candidate CAND --refs DIR --out OUT [--shard K/N]
+    python3 -m runner.replay mutants  --candidate CAND --refs DIR --out OUT [--shard K/N] [--entries REGEX]
 
 prepare   writes a candidate directory CAND for runner/adapters/replay.py: entries.toml maps every
           manifest entry, picks.json names for each (fixture, entry) cell the one golden file its
@@ -35,10 +35,13 @@ mutants   plants each fault of FAULTS in one row of every (output kind, toleranc
           what the judge must do, `MISSED` (a fault that passes) and `FALSE` (an equivalent answer
           that fails) are judge findings and fail the command, and so does `WRONG` (a fault caught
           with an outcome that is not the one it plants, CAUGHT_AS: a crash is not a catch); `-` is a fault the group cannot
-          carry (no row of the group has, say, two distinct values).
+          carry (no row of the group has, say, two distinct values). --entries makes a group of
+          each entry it names, so that a fault is planted in every one of them; --plant-form-hole
+          is the control of TURN_RAW (a comparison that reads every list as a set must miss it).
 
 Output kinds: refusal (the reference declares the cell undefined), side_file (a vector longer than
-the host's inline limit), partition, sets, multiset (`sorted`), object (a vector of groups), matrix
+the host's inline limit), partition, sets, edges, cycles (lists in any order, by what is free
+inside one: runner.references.LISTS), multiset (`sorted`), object (a vector of groups), matrix
 (n x n values), scalar, vector, empty, object_check (an entry that declares an `object` check: its
 goldens are the oracles' checks, not an object, so the replay cannot answer it: listed as
 unanswerable, and the mutant matrix leaves it to runner/tests/test_objects.py). Tolerance classes: exact, rel, abs, abs+rel (two-sided, no
@@ -72,6 +75,8 @@ FAULTS = {
     "EXTRA": ("proxy", "fail"),           # one value appended
     "PERM": ("proxy", "fail"),            # two values of the canonical vector swapped (protocol order)
     "PERM_RAW": ("adapter", None),        # two nodes' answers swapped before the mode is applied
+    "TURN_RAW": ("adapter", "fail"),      # one list of a list of lists turned into another: an arc reversed, a
+                                          # weight where a node stands, a cycle walked through other nodes
     "RELABEL_EQ": ("adapter", "pass"),    # partition labels renamed by a bijection
     "RELABEL_BAD": ("adapter", "fail"),   # two groups of a partition merged
     "REFUSE": ("proxy", "fail"),          # `unsupported` where a value is due
@@ -79,7 +84,7 @@ FAULTS = {
     "LOAD_N": ("proxy", "fail"),          # the load proof is one node short
 }
 PROXY_FAULT = {"REFUSE": "REFUSE", "LOAD_E": "P5E", "LOAD_N": "P5", "DROP": "P3", "EXTRA": "EXTRA", "PERM": "PERM"}
-KINDS = ("scalar", "vector", "matrix", "object", "multiset", "partition", "sets", "side_file", "refusal", "empty")
+KINDS = ("scalar", "vector", "matrix", "object", "multiset", "partition") + refs.LISTS + ("side_file", "refusal", "empty")
 TOLS = ("exact", "rel", "abs", "abs+rel", "ge", "le", "partial", "declared")
 
 
@@ -100,7 +105,7 @@ def kind_of(meta, flat, n):
     if len(flat) > hostmod.INLINE_VALUES:
         return "side_file"
     mode = meta["mode"]
-    if mode in ("partition", "sets"):
+    if mode == "partition" or mode in refs.LISTS:
         return mode
     if mode == "sorted":
         return "multiset"
@@ -380,12 +385,13 @@ def _line_differs(x, y, tol):
     return len(xs) != len(ys) or any(not _within(p, q, tol) for p, q in zip(xs, ys))
 
 
-def fault_options(fault, meta, row, ours, ref, raw_lines, pinned):
+def fault_options(fault, meta, row, ours, ref, raw_lines, pinned, directed=True):
     """(options, expected) for planting `fault` in this row, or None when the row cannot carry it."""
     tol = row["tol"]
     mode, special = meta["mode"], meta["special"]
     base = ours if pinned else ref
     pos = [i for i in value_positions(ours) if i < len(base)] if len(base) == len(ours) else []
+    pos = [i for i in pos if verify.judgemod.at(tol, i) is tol]         # with more room beside it, 1.25 tolerances are no fault
     if special == "partial" and not pinned:
         pos = [i for i in pos if ref[i] == ref[i]]
     where, expected = FAULTS[fault]
@@ -431,8 +437,9 @@ def fault_options(fault, meta, row, ours, ref, raw_lines, pinned):
                     if sw != list(ours) and verify.subspace_outcome(meta, sw)[0] != verify.Outcome.match:
                         return {"kind": "PERM_RAW", "i": i, "j": j, "target": target}, "fail"
             return None
-        if mode in ("sorted", "sets"):
-            return {"kind": "PERM_RAW", "i": 0, "j": len(raw_lines) - 1, "target": target}, "pass"
+        if mode == "sorted" or mode in refs.LISTS:
+            return {"kind": "PERM_RAW", "i": 0, "j": len(raw_lines) - 1, "target": target,
+                    "directed": bool(directed)}, "pass"
         if mode == "partition":
             sizes = {}
             for v in raw_lines:
@@ -448,6 +455,16 @@ def fault_options(fault, meta, row, ours, ref, raw_lines, pinned):
                 if _line_differs(raw_lines[i], raw_lines[j], tol):
                     return {"kind": "PERM_RAW", "i": i, "j": j, "target": target}, "fail"
         return None
+    if fault == "TURN_RAW":
+        if meta["decl"] is not None or (mode != "sorted" and mode not in refs.LISTS):
+            return None
+        # another answer on any network: also where a cycle may be walked either way round
+        same = _FORM(raw_lines, mode, False)
+        for i, ln in enumerate(raw_lines[:TURN_LINES]):
+            for how in TURNS:
+                if isinstance(ln, tuple) and _FORM(turned(raw_lines, i, how), mode, False) != same:
+                    return {"kind": "TURN_RAW", "i": i, "how": how, "target": target}, expected
+        return None
     if mode != "partition" or any(isinstance(v, tuple) for v in raw_lines):
         return None
     labels = []
@@ -459,6 +476,23 @@ def fault_options(fault, meta, row, ours, ref, raw_lines, pinned):
     if len(labels) < 2:
         return None
     return {"kind": "RELABEL_BAD", "a": labels[0], "b": labels[1], "target": target}, "fail"
+
+
+TURNS = ("reversed", "shifted", "swapped", "last")
+_FORM = refs.canonical  # the forms as they are, also where plant_form_hole reads them loosely
+TURN_LINES = 8          # the lines tried for a list that can be turned into another answer
+
+
+def turn(g, how):
+    """A list in another order: read from its end, begun at its second number, its first two
+    numbers changed over, or its last two."""
+    return {"reversed": g[::-1], "shifted": g[1:] + g[:1], "swapped": g[1:2] + g[:1] + g[2:],
+            "last": g[:-2] + g[-1:] + g[-2:-1] if len(g) > 1 else g}[how]
+
+
+def turned(lines, i, how):
+    """The lines with line i in another order (turn)."""
+    return list(lines[:i]) + [turn(lines[i], how)] + list(lines[i + 1:])
 
 
 def _adapter_tool(cand, raw_fault):
@@ -482,7 +516,19 @@ def plant_judge_hole():
     judgemod._eq = wide
 
 
-def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=None, emit=print, fixtures=None):
+def plant_form_hole():
+    """The matrix's second control: a comparison that reads every list of lists as a set of numbers,
+    whatever its mode says, as `compare: sets` does. Run with it, the matrix must report TURN_RAW as
+    MISSED wherever a list can be turned into another answer."""
+    def loose(values, mode, directed=None):
+        values = list(values)
+        if mode in refs.LISTS or (mode == "sorted" and any(isinstance(v, tuple) for v in values)):
+            mode = "sets"
+        return _FORM(values, mode, directed)
+    refs.canonical = loose
+
+
+def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=None, emit=print, fixtures=None, entries=None):
     import re
     t0 = time.time()
     cand = candmod.load(cand_dir)
@@ -508,8 +554,12 @@ def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=Non
             if r["id"] in unanswerable or verify.by_one_source(b.meta[r["id"]]):
                 continue                # and a row with one source is not judged, whatever value is planted there
             k, t = info[r["id"]]
+            if entries:                 # a group per entry, for the entries asked for
+                if not re.fullmatch(entries, b.meta[r["id"]]["entry"]):
+                    continue
+                k = f"{k} {b.meta[r['id']]['entry']}"
             by_group.setdefault((k, t), []).append(r)
-        keys = sorted(k for k in by_group if k[0] != "object_check")   # no golden is an object to plant in
+        keys = sorted(k for k in by_group if not k[0].startswith("object_check"))   # no golden is an object to plant in
         if groups:
             keys = [k for k in keys if re.search(groups, "/".join(k))]
         if shard:
@@ -540,7 +590,7 @@ def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=Non
                     if ours is None:
                         continue
                     pinned = verify.needs_pin(m, ours, ref)
-                    fo = fault_options(fault, m, r, ours, ref, raw_of(m), pinned)
+                    fo = fault_options(fault, m, r, ours, ref, raw_of(m), pinned, b.spec["graphs"][m["fixture"]]["directed"])
                     if fo is None:
                         continue
                     opts, expected = fo
@@ -563,7 +613,7 @@ def mutants(cand_dir, refs_dir, out, shard=None, per_group=1, jobs=0, groups=Non
             if cid not in plants:
                 r = next(x for x in b.spec["rows"] if x["id"] == rid)
                 rows.append(dict(r, id=cid, tool=verify.SUBJECT, lane="plant"))
-                plants[cid] = (tuple(info[rid]), "CLEAN", "pass", rid, {})
+                plants[cid] = (next(g for g, _f, _e, o, _o in plants.values() if o == rid), "CLEAN", "pass", rid, {})
         spec = {"tools": tools, "graphs": b.spec["graphs"], "rows": rows}
         plan = planmod.expand(spec, planmod.host_context(cfg))
         for j in plan.judgements:
@@ -626,7 +676,7 @@ def report(rows, plants, keys, out, t0, emit):
             findings.append({"group": list(g), "fault": fault, "expected": expected, "row": orig,
                              "outcome": str(r.outcome), "detail": r.detail[:300], "fault_options": opts})
     faults = list(FAULTS)
-    short = {f: f.replace("RELABEL_", "RL_").replace("PERM_RAW", "PERM_R") for f in faults}
+    short = {f: f.replace("RELABEL_", "RL_").replace("_RAW", "_R") for f in faults}
     lines = ["| kind / tolerance | " + " | ".join(short[f] for f in faults) + " |",
              "|" + "---|" * (len(faults) + 1)]
     for g in keys:
@@ -752,8 +802,11 @@ def main(argv):
     m.add_argument("--per-group", type=int, default=1, help="rows planted per group and fault")
     m.add_argument("--jobs", type=int, default=0, help="cells at once (default: config pool.jobs)")
     m.add_argument("--groups", default=None, help="a regular expression on KIND/TOLERANCE: the groups planted")
+    m.add_argument("--entries", default=None, help="a regular expression on the whole name of an entry: a group for each such entry")
     m.add_argument("--plant-judge-hole", action="store_true",
                    help="the control: judge with ten times each row's tolerance; OUT must come out MISSED")
+    m.add_argument("--plant-form-hole", action="store_true",
+                   help="the control: read every list of lists as a set of numbers; TURN_RAW must come out MISSED")
     a = ap.parse_args(argv)
     if a.cmd == "prepare":
         return prepare(a.refs, a.out, a.fixtures.split(",") if a.fixtures else None)
@@ -766,7 +819,9 @@ def main(argv):
         return unanswerable(a.candidate, a.list)
     if a.plant_judge_hole:
         plant_judge_hole()
-    return mutants(a.candidate, a.refs, a.out, a.shard, a.per_group, a.jobs, a.groups)
+    if a.plant_form_hole:
+        plant_form_hole()
+    return mutants(a.candidate, a.refs, a.out, a.shard, a.per_group, a.jobs, a.groups, entries=a.entries)
 
 
 if __name__ == "__main__":

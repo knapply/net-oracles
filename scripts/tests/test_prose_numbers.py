@@ -1,5 +1,6 @@
-"""scripts/prose_numbers.py: a number of README.md that the tree contradicts, or that nothing covers, fails."""
+"""scripts/prose_numbers.py: a number of a page written by hand that the tree contradicts, or that nothing covers, fails."""
 import importlib.util
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -98,6 +99,66 @@ class Numbers(unittest.TestCase):
             due = pn.said(r["says"]) if "record" in r else pn.value(ROOT, r)[0]
             self.assertNotEqual("9" + got.replace(",", ""), due.replace(",", ""), got)
             self.assertEqual(got.replace(",", ""), due.replace(",", ""), got)
+
+    COMMIT = "0123456789abcdef0123456789abcdef01234567"
+
+    def pages(self, bench, table, pin="a" * 40):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = Path(d.name)
+        (root / "data").mkdir()
+        (root / "bench").mkdir()
+        (root / "README.md").write_text("nothing here\n")
+        (root / "bench/README.md").write_text(bench)
+        (root / "data/prose_numbers.toml").write_text(table)
+        (root / "pin").write_text(f"commit = {pin}\nfiles = 1234\n")
+        return root
+
+    HELD = """[[number]]
+page = "bench/README.md"
+says = "build --commit {%s} --out"
+file = "pin"
+pattern = '^commit = (\\w+)'
+[[number]]
+page = "bench/README.md"
+says = "holds {999} files of 7"
+file = "pin"
+pattern = '^files = (\\d+)'
+[[number]]
+page = "bench/README.md"
+says = "holds 999 files of {7}"
+record = "a number of no file"
+""" % COMMIT
+
+    def test_a_commit_in_a_command_and_a_second_page_are_held_and_written(self):
+        """The command that builds the pack names the pinned commit; `write` puts it there, and the words of the table follow."""
+        root = self.pages("```sh\nbuild --commit %s --out x 3\n```\nIt holds 999 files of 7.\n" % self.COMMIT, self.HELD)
+        bad = pn.check(root)[0]
+        self.assertEqual(len(bad), 2, bad)
+        self.assertIn("says 0123", bad[0])
+        self.assertIn("says 999 where pin has 1234", bad[1])
+        self.assertEqual(len(pn.write(root)), 2)
+        self.assertEqual(pn.check(root)[0], [])
+        self.assertEqual((root / "bench/README.md").read_text(), "```sh\nbuild --commit %s --out x 3\n```\nIt holds 1,234 files of 7.\n" % ("a" * 40))
+        self.assertIn('says = "holds 1,234 files of {7}"', (root / "data/prose_numbers.toml").read_text())
+        self.assertEqual(pn.write(root), [])
+        (root / "bench/README.md").write_text((root / "bench/README.md").read_text() + "```sh\nbuild --commit %s\n```\n" % self.COMMIT)
+        self.assertIn("no line of", pn.check(root)[0][0])
+
+    def test_a_line_held_whole_and_the_numbers_of_headings(self):
+        page = "## 1. First\n\nSee section 1.\n- Run 55 took 3 to 4 minutes.\n"
+        table = '[[passage]]\npage = "bench/README.md"\nstarts = "- Run 55"\nnumbers = "55 3 4"\nrecord = "read off its own page"\n'
+        self.assertEqual(pn.check(self.pages(page, table))[0], [])
+        self.assertIn("are not those", pn.check(self.pages(page.replace("4 min", "5 min"), table))[0][0])
+        self.assertIn("section 2", pn.check(self.pages(page.replace("section 1", "section 2"), table))[0][0])
+        self.assertIn("0 lines", pn.check(self.pages(page.replace("- Run", "Run"), table))[0][0])
+
+    def test_the_canaries_are_as_many_as_the_pages_say(self):
+        text = (ROOT / "runner/verify.py").read_text()
+        n = len(re.findall(r'^    \("[A-Z0-9]+", "', text.split("\nCANARIES = (")[1].split("\n)")[0], re.M))
+        self.assertIn(f"outcome {n} of {n}", (ROOT / "runner/JUDGE_YOUR_LIBRARY.md").read_text())
+        self.assertEqual(n, 13)
+        self.assertIn("plants thirteen canaries", (ROOT / "README.md").read_text())
 
 
 if __name__ == "__main__":

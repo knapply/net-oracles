@@ -200,6 +200,18 @@ def unlike(ours, ref, est, alarm=None):
     return ""
 
 
+def reach(ref, est, tol):
+    """The most by which one value of a row that passes may be off, whichever it is: the row's tolerance and, for shares, the
+    bound of the index at the share nearest to one half (the joint test, which sees all values, can only allow less)."""
+    vals = [ref[i] for i in values_at(ref) if math.isfinite(ref[i])]
+    rel = float(tol.get("rel", 0))                 # of the larger of the two values (judge._eq), so of the wrong one too
+    most = (float(tol.get("abs", 0)) + rel * max(map(abs, vals), default=0.0)) / (1 - rel) if rel < 1 else math.inf
+    if est["kind"] != "share" or not vals or not (est["draws"] or est["reference"]):
+        return most
+    var = one_draw(est, est["draws"], est["reference"])
+    return min(most, max(index_most(min(max(q, 0.0), 1.0), len(vals), var) for q in vals))
+
+
 def said(est):
     n, m = est["draws"], est["reference"]
     return " and ".join([f"{n} draws of the candidate"] * bool(n) + [f"{m} draws of the reference"] * bool(m))

@@ -77,6 +77,19 @@ class Pairs(unittest.TestCase):
         self.assertEqual(ag.known_for(known, "e", "x", "y", set(), large), [])
         self.assertEqual(ag.known_for(known, "e", "x", "y", set()), [])
 
+    def test_a_key_of_the_rows_of_a_leiden_sample_explains_nothing_without_a_third_side(self):
+        """On this tree a sample of one iteration has only rows that stable divisions have: the rule holds, and the fuzz leaves the pair open."""
+        from fuzz import leiden_runs
+        from runner import references as refs
+        ties = ((2, 0), (1, 2), (3, 2), (4, 2), (7, 4), (6, 7), (5, 3))
+        one = [tuple(map(float, r)) for r in leiden_runs.networkx_rows(8, tuple((*e, 1) for e in ties), ("cpm", 0.1), 200)]
+        flat = [refs.flatten(side) for side in (one, [min(one)] * 3 + [max(one)] * 197)]
+        key = {"entry": "e", "tool": "*", "class": "convention", "group": "C34", "within": {"abs": 200.0}, "against": ["x", "y"]}
+        graph = (8, 1.0, lambda: ([(*e, 1.0) for e in ties], False))
+        for cause, n in (("stable_divisions_cpm", 0), ("stable_cpm_laws", 1)):
+            got = ag.known_for({("e", "*"): [dict(key, cause=cause)]}, "e", "x", "y", set(), (*flat, False, False), graph=graph)
+            self.assertEqual(len(got), n, cause)
+
     def test_known_key_gives(self):
         # a key that blames the tool for a constant output does not explain another wrong output
         known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O9",
@@ -624,9 +637,9 @@ class PlatformRows(unittest.TestCase):
             stop = "platform\tscript\tentry\tnetwork\nmacos\tgraphtool_more_oracle.py\tcyc_girth\t"
             (d / "stopped.tsv").write_text(stop + names[0] + "\n")
             first = {r["entry"] for r in ag.platform_rows(set(), {}, {}, data=d, hashes=d)[0]}
-        self.assertEqual(len(unknown), 115)
+        self.assertEqual(len(unknown), 119)
         self.assertIn("cyc_girth", first)
-        self.assertTrue(0 < len(first) < 115, len(first))      # those before cyc_girth in the manifest have the first network
+        self.assertTrue(0 < len(first) < 119, len(first))      # those before cyc_girth in the manifest have the first network
 
     def test_a_stop_that_no_failure_records_is_a_problem(self):
         with tempfile.TemporaryDirectory() as t:

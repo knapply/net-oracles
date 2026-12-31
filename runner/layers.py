@@ -939,6 +939,81 @@ def two_sample(a, b):
     return [("ks", d, p_ks), (f"chi2[{df}]", c2, p_c2)]
 
 
+REPEAT_TESTS = 2             # what `repeats` returns, whatever the samples
+
+
+def repeats(a, b, answers=None):
+    """[(test, statistic, p)] of the two tests for answers that repeat one another across seeds, more often than the law of the
+    reference b makes them. `a` and `b` hold one hashable outcome per seed; `answers` the whole answers of a, where they are known.
+
+    pairs   the number K of pairs of seeds of a with the same outcome. If a and b come from one law, a is a random half of the two
+            together, whatever the law. Put each seed in a by a fair coin instead: K is then a sum over the outcomes of
+            independent terms C(B, 2), B binomial, and P(K >= k) is at most the least E exp(t K - t k) over t > 0 (Chernoff). The
+            half has the right size with probability C(n + m, n) / 2^(n + m), so dividing by that gives a bound for the fixed size.
+    cycle   for each lag up to three quarters of the seeds, the disjoint pairs of seeds that far apart whose whole answers are the same,
+            against the disjoint pairs of neighbouring seeds of b with one outcome: of one law, both are independent draws of one
+            rate (that of whole answers is no larger than that of outcomes). Fisher's exact test, one-sided, times the number of lags."""
+    from runner import rounding
+    n, m = len(a), len(b)
+    if n < 4 or m < 4:
+        return [("repeated pairs", 0, 1.0), ("cycle of seeds", 0, 1.0)]
+    ca, cb = {}, {}
+    for x in a:
+        ca[x] = ca.get(x, 0) + 1
+    for x in b:
+        cb[x] = cb.get(x, 0) + 1
+    k = sum(c * (c - 1) // 2 for c in ca.values())
+    sizes = {}
+    for x in ca.keys() | cb.keys():
+        s = ca.get(x, 0) + cb.get(x, 0)
+        sizes[s] = sizes.get(s, 0) + 1
+    best = 0.0
+    for e in range(-14, 7) if k > sum(c * s * (s - 1) / 8 for s, c in sizes.items()) else ():
+        t, mgf = 2.0 ** (e / 2), 0.0
+        for s, c in sizes.items():
+            ws = [math.lgamma(s + 1) - math.lgamma(i + 1) - math.lgamma(s - i + 1) + t * i * (i - 1) / 2 for i in range(s + 1)]
+            top = max(ws)
+            mgf += c * (top + math.log(math.fsum(math.exp(w - top) for w in ws)) - s * math.log(2))
+        best = max(best, t * k - mgf)
+    size = math.lgamma(n + m + 1) - math.lgamma(n + 1) - math.lgamma(m + 1) - (n + m) * math.log(2)
+    whole = a if answers is None else answers
+    ref = sum(b[i] == b[i + 1] for i in range(0, m - 1, 2))
+    lags, low, at = 3 * n // 4, 1.0, 0
+    for lag in range(1, lags + 1):
+        first = [i for i in range(n - lag) if i // lag % 2 == 0]
+        same = sum(whole[i] == whole[i + lag] for i in first)
+        if same * (m // 2) <= ref * len(first):
+            continue
+        p = rounding.more_often(same, len(first), ref, m // 2)
+        if p < low:
+            low, at = p, lag
+    return [("repeated pairs", k, math.exp(min(0.0, -best - size))), ("cycle of seeds", at, min(1.0, low * lags))]
+
+
+def rank_shift(a, b):
+    """(W, V): the rank sum of sample a among a and b together less its mean, and its variance, both given the two together and that
+    every split of them is as likely (one law); ties share their mean rank."""
+    n, m = len(a), len(b)
+    count = {}
+    for x in a:
+        count.setdefault(x, [0, 0])[0] += 1
+    for x in b:
+        count.setdefault(x, [0, 0])[1] += 1
+    below, w, ties = 0, 0.0, 0
+    for x in sorted(count):
+        i, j = count[x]
+        w += i * (below + (i + j + 1) / 2)
+        below += i + j
+        ties += (i + j) ** 3 - (i + j)
+    s = n + m
+    return w - n * (s + 1) / 2, n * m / 12 * (s + 1 - ties / (s * (s - 1))) if s > 1 else 0.0
+
+
+def both_sided(z):
+    """The two-sided p of a normal deviate."""
+    return math.erfc(abs(z) / math.sqrt(2)) if z > 0 else 1.0
+
+
 def holm(pvalues, alpha, family=None):
     """Holm's step-down rejections at family-wise level alpha: a list of booleans, in the order of
     `pvalues` (Holm 1979). `family`: the number of tests of the whole family when `pvalues` holds

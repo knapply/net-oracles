@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Chordal graphs {#concept-top}
 
-**Not established: compared only where the answer takes no work.** [Fill](#st_fill): see the first lines there.
-
 Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfect and special graph classes. Concept id: `chordal_graphs`. 4 measures.
 
 ## Notation {#concept-notation}
@@ -128,7 +126,7 @@ Measure id: `chordal`. Original family: Graph theory and combinatorics.
 
 ## Fill {#st_fill}
 
-**Not established: compared only where the answer takes no work.** Sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool (`st_fill`).
+**Not established for every form.** `st_fill`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
 
 Measure id: `st_fill`. Original family: Graph theory and combinatorics.
 
@@ -138,15 +136,15 @@ Measure id: `st_fill`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-st_fill-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
 
-<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
 <ul>
-<li>NetworkX: <code>st_fill</code></li>
+<li>NetworkX: <code>st_fill</code>, <code>st_fill_valid</code></li>
 </ul>
 </details>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-st_fill-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse and 18 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
+- <a id="why-st_fill-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse and 18 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. It agrees on complete6, cut\_node\_multi, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse and 18 more, but the reference value is the same number on every network, so agreeing with it says nothing.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

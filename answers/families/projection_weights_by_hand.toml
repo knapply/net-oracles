@@ -1,0 +1,138 @@
+# Known answers: the weights of the one-mode projections of a small two-mode network. Format: answers/README.md.
+# Checked by scripts/corroboration.py.
+
+[family]
+id = "projection_weights_by_hand"
+title = "Cosine, covariance, correlation, product and degree weights of both projections of a two-mode network of nine nodes"
+area = "twomode"
+measure = "the entries project_first_* and project_second_* whose weights no tool here gives by itself (twomode.yaml)"
+covers = ["parallel ties: one in the table of ones, added in the valued table", "both modes", "the diagonal"]
+source = """The definitions are those of the entries: products of the table with its transpose, and the cosine, the sample
+covariance and Pearson's correlation of its rows. No published worked example covers this network; the values are
+worked here."""
+method = """With N columns, a row of ones and zeros with d ones has mean d/N; two rows with s shared ones have the sample
+covariance (s - d d'/N)/(N - 1). Lines are (node, node, weight) for the pairs with a shared partner, in order."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "project_first_cosine"
+derivation = """First mode 0 to 4, second mode 5 to 8. As a table of ones, node 0 has 5 and 6, node 1 has 5 and 6, node 2 has 6,
+node 3 has 7 and 8, node 4 has 8 (the tie 0-5 is there twice and is one tie). Pairs with a shared partner: 0-1
+(two), 0-2, 1-2 and 3-4 (one each). Degrees 2, 2, 1, 2, 1, over four second nodes. Shared over the root of the
+product of the degrees: 2/2, 1/sqrt(2), 1/sqrt(2), 1/sqrt(2)."""
+value = [[0, 1, 1], [0, 2, "1/sqrt(2)"], [1, 2, "1/sqrt(2)"], [3, 4, "1/sqrt(2)"]]
+[[case.plant]]
+why = "shared over the larger degree"
+value = [[0, 1, 1], [0, 2, "1/2"], [1, 2, "1/2"], [3, 4, "1/2"]]
+[[case.plant]]
+why = "the doubled tie counted twice in the table"
+value = [[0, 1, "4/sqrt(18)"], [0, 2, "1/sqrt(5)"], [1, 2, "1/sqrt(2)"], [3, 4, "1/sqrt(2)"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "project_first_covariance"
+derivation = """First mode 0 to 4, second mode 5 to 8. As a table of ones, node 0 has 5 and 6, node 1 has 5 and 6, node 2 has 6,
+node 3 has 7 and 8, node 4 has 8 (the tie 0-5 is there twice and is one tie). Pairs with a shared partner: 0-1
+(two), 0-2, 1-2 and 3-4 (one each). Degrees 2, 2, 1, 2, 1, over four second nodes. (shared - d d'/4)/3: (2 - 1)/3,
+(1 - 1/2)/3 three times."""
+value = [[0, 1, "1/3"], [0, 2, "1/6"], [1, 2, "1/6"], [3, 4, "1/6"]]
+[[case.plant]]
+why = "divided by 4 and not by 3"
+value = [[0, 1, "1/4"], [0, 2, "1/8"], [1, 2, "1/8"], [3, 4, "1/8"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "project_first_correlation"
+derivation = """First mode 0 to 4, second mode 5 to 8. As a table of ones, node 0 has 5 and 6, node 1 has 5 and 6, node 2 has 6,
+node 3 has 7 and 8, node 4 has 8 (the tie 0-5 is there twice and is one tie). Pairs with a shared partner: 0-1
+(two), 0-2, 1-2 and 3-4 (one each). Degrees 2, 2, 1, 2, 1, over four second nodes. The covariances are 1/3 for 0-1
+and 1/6 for the others; the variances (d - d^2/4)/3 are 1/3 for degree 2 and 1/4 for degree 1. So 1, and
+(1/6)/sqrt(1/12) = 1/sqrt(3)."""
+value = [[0, 1, 1], [0, 2, "1/sqrt(3)"], [1, 2, "1/sqrt(3)"], [3, 4, "1/sqrt(3)"]]
+[[case.plant]]
+why = "the cosine, no mean taken off"
+value = [[0, 1, 1], [0, 2, "1/sqrt(2)"], [1, 2, "1/sqrt(2)"], [3, 4, "1/sqrt(2)"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "project_first_product"
+derivation = """The weights, parallel ties added: 0-5 3, 0-6 3, 1-5 1, 1-6 1, 2-6 2, 3-7 1, 3-8 2, 4-8 3. Sums of products over the
+shared partners: 0-1 3 + 3, 0-2 3 times 2, 1-2 1 times 2, 3-4 2 times 3."""
+value = [[0, 1, 6], [0, 2, 6], [1, 2, 2], [3, 4, 6]]
+[[case.plant]]
+why = "only the first of the parallel ties 0-5 counted"
+value = [[0, 1, 5], [0, 2, 6], [1, 2, 2], [3, 4, 6]]
+[[case.plant]]
+why = "the number of shared partners"
+value = [[0, 1, 2], [0, 2, 1], [1, 2, 1], [3, 4, 1]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "project_first_loops"
+derivation = """First mode 0 to 4, second mode 5 to 8. As a table of ones, node 0 has 5 and 6, node 1 has 5 and 6, node 2 has 6,
+node 3 has 7 and 8, node 4 has 8 (the tie 0-5 is there twice and is one tie). Pairs with a shared partner: 0-1
+(two), 0-2, 1-2 and 3-4 (one each). Degrees 2, 2, 1, 2, 1, over four second nodes. The diagonal holds the degrees."""
+value = [[0, 0, 2], [0, 1, 2], [0, 2, 1], [1, 1, 2], [1, 2, 1], [2, 2, 1], [3, 3, 2], [3, 4, 1], [4, 4, 1]]
+[[case.plant]]
+why = "the parallel tie counted in the degree of node 0"
+value = [[0, 0, 3], [0, 1, 2], [0, 2, 1], [1, 1, 2], [1, 2, 1], [2, 2, 1], [3, 3, 2], [3, 4, 1], [4, 4, 1]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "project_second_cosine"
+derivation = """First mode 0 to 4, second mode 5 to 8. As a table of ones, node 0 has 5 and 6, node 1 has 5 and 6, node 2 has 6,
+node 3 has 7 and 8, node 4 has 8 (the tie 0-5 is there twice and is one tie). Pairs with a shared partner: 5-6
+(nodes 0 and 1) and 7-8 (node 3). Degrees 2, 3, 1, 2, over five first nodes. 2/sqrt(6) and 1/sqrt(2)."""
+value = [[5, 6, "2/sqrt(6)"], [7, 8, "1/sqrt(2)"]]
+[[case.plant]]
+why = "shared over the larger degree"
+value = [[5, 6, "2/3"], [7, 8, "1/2"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "project_second_correlation"
+derivation = """First mode 0 to 4, second mode 5 to 8. As a table of ones, node 0 has 5 and 6, node 1 has 5 and 6, node 2 has 6,
+node 3 has 7 and 8, node 4 has 8 (the tie 0-5 is there twice and is one tie). Pairs with a shared partner: 5-6
+(nodes 0 and 1) and 7-8 (node 3). Degrees 2, 3, 1, 2, over five first nodes. The covariances (shared - d d'/5)/4 are
+(2 - 6/5)/4 = 1/5 and (1 - 2/5)/4 = 3/20; the variances (d - d^2/5)/4 are 3/10 for degree 2 and 3, 1/5 for degree 1.
+So (1/5)/(3/10) = 2/3 and (3/20)/sqrt(3/50) = sqrt(6)/4."""
+value = [[5, 6, "2/3"], [7, 8, "sqrt(6)/4"]]
+[[case.plant]]
+why = "the cosine, no mean taken off"
+value = [[5, 6, "2/sqrt(6)"], [7, 8, "1/sqrt(2)"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "project_second_covariance_loops"
+derivation = """First mode 0 to 4, second mode 5 to 8. As a table of ones, node 0 has 5 and 6, node 1 has 5 and 6, node 2 has 6,
+node 3 has 7 and 8, node 4 has 8 (the tie 0-5 is there twice and is one tie). Pairs with a shared partner: 5-6
+(nodes 0 and 1) and 7-8 (node 3). Degrees 2, 3, 1, 2, over five first nodes. (shared - d d'/5)/4, and (d - d^2/5)/4
+on the diagonal: 5 (2 - 4/5)/4, 6 (3 - 9/5)/4, 7 (1 - 1/5)/4, 8 as 5; 5-6 (2 - 6/5)/4, 7-8 (1 - 2/5)/4."""
+value = [[5, 5, "3/10"], [5, 6, "1/5"], [6, 6, "3/10"], [7, 7, "1/5"], [7, 8, "3/20"], [8, 8, "3/10"]]
+[[case.plant]]
+why = "divided by 5 and not by 4"
+value = [[5, 5, "6/25"], [5, 6, "4/25"], [6, 6, "6/25"], [7, 7, "4/25"], [7, 8, "3/25"], [8, 8, "6/25"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "project_second_product"
+derivation = """The weights, parallel ties added: 0-5 3, 0-6 3, 1-5 1, 1-6 1, 2-6 2, 3-7 1, 3-8 2, 4-8 3. 5-6: 3 times 3 and 1 times
+1; 7-8: 1 times 2. The entry holds the diagonal too, the sums of squares: 9 + 1, 9 + 1 + 4, 1, 4 + 9."""
+value = [[5, 5, 10], [5, 6, 10], [6, 6, 14], [7, 7, 1], [7, 8, 2], [8, 8, 13]]
+[[case.plant]]
+why = "only the first of the parallel ties 0-5 counted"
+value = [[5, 5, 5], [5, 6, 7], [6, 6, 14], [7, 7, 1], [7, 8, 2], [8, 8, 13]]
+[[case.plant]]
+why = "the degrees on the diagonal"
+value = [[5, 5, 2], [5, 6, 10], [6, 6, 3], [7, 7, 1], [7, 8, 2], [8, 8, 2]]

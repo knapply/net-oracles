@@ -1,0 +1,39 @@
+[degree_all]
+computes = "The number of edge ends at every node: at each node its edges are counted, where a loop counts twice, parallel edges count each and weights are ignored. In a directed network it is the arcs out plus the arcs in, a loop being one of each. A node without edges has 0."
+returns = "A list of n numbers: the value of node 0, 1, ..., n - 1."
+
+[degree_all_noloops]
+computes = "The number of edges of every node to other nodes: loops are left out, parallel edges count each and weights are ignored. In a directed network it is the arcs out plus the arcs in. A node without such edges has 0."
+returns = "A list of n numbers: the value of node 0, 1, ..., n - 1."
+
+[degree_out]
+computes = "The number of arcs that leave every node of a directed network: a loop counts once, parallel edges count each and weights are ignored. A node without such arcs has 0."
+returns = "A list of n numbers: the value of node 0, 1, ..., n - 1."
+
+[degree_in]
+computes = "The number of arcs that arrive at every node of a directed network: a loop counts once, parallel edges count each and weights are ignored. A node without such arcs has 0."
+returns = "A list of n numbers: the value of node 0, 1, ..., n - 1."
+
+[strength_all]
+computes = "The sum of the weights of the edges at every node, where the weight of a loop is added twice and parallel edges are each added. In a directed network it is the weights of the arcs out plus those of the arcs in. Weights are added as they are: one of zero adds nothing and a negative one is subtracted. A node without edges has 0."
+returns = "A list of n numbers: the value of node 0, 1, ..., n - 1."
+
+[betweenness]
+computes = "The betweenness of every node v: the sum, over the pairs s, t of other nodes, of the share of the shortest paths from s to t that pass through v. For a directed network the sum runs over all ordered pairs (s, t) of different nodes other than v, along the arcs; for an undirected one over the unordered pairs {s, t}, each once; a pair without a path adds 0. The length of a path is its number of edges; weights are ignored. Loops lie on no shortest path, and parallel edges are different paths: two nodes joined by two edges have two shortest paths of one edge between them. The sum is not divided by anything."
+returns = "A list of n numbers: the value of node 0, 1, ..., n - 1."
+
+[betweenness_normalized]
+computes = "The betweenness of every node v: the sum, over the pairs s, t of other nodes, of the share of the shortest paths from s to t that pass through v. For a directed network the sum runs over all ordered pairs (s, t) of different nodes other than v, along the arcs; for an undirected one over the unordered pairs {s, t}, each once; a pair without a path adds 0. The length of a path is its number of edges; weights are ignored. Loops lie on no shortest path, and parallel edges are different paths: two nodes joined by two edges have two shortest paths of one edge between them. The sum is divided by the number of pairs of other nodes: (n - 1)(n - 2) when the network is directed and (n - 1)(n - 2) / 2 when it is undirected; with fewer than three nodes there is no such pair and no value."
+returns = "A list of n numbers: the value of node 0, 1, ..., n - 1; NaN for every node where n is below 3."
+
+[betweenness_weighted]
+computes = "The betweenness of every node v: the sum, over the pairs s, t of other nodes, of the share of the shortest paths from s to t that pass through v. For a directed network the sum runs over all ordered pairs (s, t) of different nodes other than v, along the arcs; for an undirected one over the unordered pairs {s, t}, each once; a pair without a path adds 0. The length of a path is the sum of the weights of its edges, compared exactly; a path visits no node twice, which matters where an edge has weight 0. Loops lie on no shortest path, and parallel edges are different paths: two nodes joined by two edges have two shortest paths of one edge between them. A negative weight is a length like any other as long as no cycle has a negative total length; where one has (in an undirected network every edge below 0 between two nodes is one, walked there and back) there is no shortest path and no value. The sum is not divided by anything. It is not asked on a network where so many nodes lie at distance 0 from each other, in both directions, that the shortest paths between them are too many to list."
+returns = "A list of n numbers: the value of node 0, 1, ..., n - 1."
+
+[betweenness_weighted_strength]
+computes = "The betweenness of every node v: the sum, over the pairs s, t of other nodes, of the share of the shortest paths from s to t that pass through v. For a directed network the sum runs over all ordered pairs (s, t) of different nodes other than v, along the arcs; for an undirected one over the unordered pairs {s, t}, each once; a pair without a path adds 0. Weights are strengths: an edge of weight w has the length 1 / w, and the length of a path is the sum of these, compared as exact fractions, so that 1/3 + 1/6 ties with 1/2; an edge of weight 0 is infinitely long and lies on no path, and with a weight below 0 there is no value. Loops lie on no shortest path, and parallel edges are different paths: two nodes joined by two edges have two shortest paths of one edge between them. The sum is not divided by anything."
+returns = "A list of n numbers: the value of node 0, 1, ..., n - 1."
+
+[triad_census]
+computes = "How many of the n (n - 1) (n - 2) / 6 sets of three nodes are of each of the 16 types of Holland and Leinhardt. Two nodes are joined both ways (mutual), one way or not at all; parallel arcs count once, loops and weights are ignored, and an edge of an undirected network joins both ways. The first three digits of a type are its numbers of mutual, one-way and absent ties. The letters say how the ties lie: 021D is A <- B -> C, 021U is A -> B <- C, 021C is A -> B -> C, 111D is A <-> B <- C (the one-way arc points at the mutual pair), 111U is A <-> B -> C (it points away), 030T is A -> B, B -> C and A -> C, 030C is the cycle A -> B -> C -> A, and with A <-> C, 120D has B -> A and B -> C, 120U has A -> B and C -> B, 120C has A -> B -> C. With fewer than three nodes every count is 0."
+returns = "A list of 16 numbers: the counts of the types 003, 012, 102, 021D, 021U, 021C, 111D, 111U, 030T, 030C, 201, 120D, 120U, 120C, 210, 300, in this order."

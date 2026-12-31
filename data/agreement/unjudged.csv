@@ -26,7 +26,6 @@ bridging_centrality,definition,37,2,multi_loops_dir;multi_loops_und
 clapprox_all,definition,28,13,empty;gnp_dir_sparse;gnp_und_sparse;multi_loops_dir;multi_loops_und;pair;real_small_borders_africa;real_small_borders_europe;real_small_glottolog_chibchan;real_small_go_slim;repeated_arc_dir;single_node;two_triangles_isolate
 color_largest_first,definition,40,1,repeated_arc_dir
 compare_adjusted_rand,definition,40,1,single_node
-compare_ami,definition,39,2,pair;single_node
 concor,definition,27,2,multi_loops_dir;real_small_glottolog_chibchan
 concor_depth2,definition,24,4,multi_loops_dir;real_small_borders_europe;real_small_glottolog_chibchan;real_small_go_slim
 conn_average_node,definition,13,1,single_node
@@ -97,9 +96,7 @@ latapy_clustering_max,definition,7,2,single_node;star8
 latapy_clustering_min,definition,7,2,single_node;star8
 leading_eigen_weighted,definition,6,2,les_miserables;real_small_activsg200
 louvain_modularity,definition,6,1,single_node
-louvain_modularity_resolution,definition,10,1,single_node
-lp_jaccard_all,definition,37,3,empty;gnp_und_sparse;real_small_go_slim
-lp_jaccard_non_edges,definition,33,3,empty;gnp_und_sparse;real_small_go_slim
+louvain_modularity_resolution,definition,6,1,single_node
 map_equation,definition,38,3,cut_node_multi;multi_loops_und;single_node
 map_equation_weighted,definition,12,1,cut_node_multi
 mixing_expansion_weighted,definition,2,13,cut_node_multi;les_miserables;real_small_activsg200;real_small_bea_use71;real_small_osm_village;real_small_senate_month;real_small_state_migration;real_weights_dir;real_weights_und;repeated_arc_dir;twomode_split;weighted_dir;weighted_und
@@ -133,8 +130,6 @@ robins_alexander,definition,21,3,single_node;star8;two_triangles_isolate
 square_clustering,definition,9,15,florentine;gnp_und_sparse;karate;kite;les_miserables;multi_loops_und;path10;real_small_activsg200;real_small_senate_month;single_node;star8;two_triangles_isolate;twomode_random;twomode_split;weighted_und
 st_kl,definition,10,25,cut_node_multi;davis_twomode;florentine;gnp_dir_sparse;gnp_und_sparse;karate;kite;les_miserables;multi_loops_dir;multi_loops_und;real_small_activsg200;real_small_borders_africa;real_small_borders_europe;real_small_go_slim;real_small_osm_village;real_weights_dir;real_weights_und;repeated_arc_dir;southern_women;twomode_random;twomode_split;twomode_weighted;uniform_weights;weighted_dir;weighted_und
 st_triads,definition,15,2,multi_loops_dir;real_small_bea_use71
-steiner_mehlhorn,networkx,6,12,davis_twomode;florentine;gnp_und_dense;karate;les_miserables;real_small_activsg200;real_weights_und;southern_women;two_cliques;twomode_random;uniform_weights;weighted_und
-steiner_mehlhorn_weighted,networkx,3,3,les_miserables;uniform_weights;weighted_und
 symmetrize_max,definition,38,1,real_small_bea_use71
 symmetrize_min,definition,34,1,real_small_bea_use71
 vf2pp_iso,networkx,40,1,multi_loops_und

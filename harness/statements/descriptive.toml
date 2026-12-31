@@ -1,0 +1,163 @@
+[reciprocity]
+computes = "Loops are left out, parallel arcs count once and weights are not used. The answer is the share of the arcs whose opposite arc is also there: (number of arcs (u, v) for which (v, u) is an arc too) / (number of arcs)."
+returns = "One number; NaN on a network without arcs between different nodes."
+
+[reciprocity_ratio]
+computes = "Loops are left out, parallel arcs count once and weights are not used. The answer counts pairs of nodes, not arcs: (number of pairs {u, v} joined by arcs both ways) / (number of pairs {u, v} joined by an arc at least one way)."
+returns = "One number; NaN on a network without arcs between different nodes."
+
+[reciprocity_dyadic]
+computes = "Loops are left out, parallel arcs count once and weights are not used. The answer is the share of all pairs of different nodes that are symmetric, joined by arcs both ways or not at all: (number of pairs with arcs both ways + number of pairs without an arc) / (n (n - 1) / 2)."
+returns = "One number; a network without arcs has 1."
+
+[reciprocity_correlation]
+computes = "Loops are left out, parallel arcs count once and weights are not used. Let x(u, v) be 1 if there is an arc from u to v and else 0. The answer is the Pearson correlation of x(u, v) and x(v, u) over all n (n - 1) ordered pairs of different nodes."
+returns = "One number, from -1 to 1; NaN where x is the same for all pairs, as without arcs or with all of them."
+
+[transitivity]
+computes = "On a directed network arcs are read as ties without direction. Loops are left out, parallel ties and arcs both ways count once and weights are not used. The answer is the share of the paths of two steps that are closed: the number of ordered triples (u, v, w) of different nodes with ties u - v, v - w and u - w, divided by the number of those with ties u - v and v - w. It is the same as 3 (number of triangles) / (number of pairs of ties that meet at a node)."
+returns = "One number; NaN where no node has two neighbours."
+
+[transitivity_networkx]
+computes = "On a directed network arcs are read as ties without direction. Loops are left out, parallel ties and arcs both ways count once and weights are not used. The answer is the share of the paths of two steps that are closed: the number of ordered triples (u, v, w) of different nodes with ties u - v, v - w and u - w, divided by the number of those with ties u - v and v - w. It is the same as 3 (number of triangles) / (number of pairs of ties that meet at a node). Where no node has two neighbours the answer is 0, as in NetworkX, and not a missing value."
+returns = "One number."
+
+[clustering]
+computes = "On a directed network arcs are read as ties without direction. Loops are left out, parallel ties and arcs both ways count once and weights are not used. The answer for a node with k neighbours is the share of the pairs of its neighbours that are joined: (number of pairs of its neighbours with a tie between them) / (k (k - 1) / 2)."
+returns = "A list of n numbers, one per node in node order; NaN for a node with fewer than two neighbours."
+
+[clustering_zero]
+computes = "On a directed network arcs are read as ties without direction. Loops are left out, parallel ties and arcs both ways count once and weights are not used. The answer for a node with k neighbours is the share of the pairs of its neighbours that are joined: (number of pairs of its neighbours with a tie between them) / (k (k - 1) / 2). A node with fewer than two neighbours has 0."
+returns = "A list of n numbers, one per node in node order."
+
+[average_clustering]
+computes = "On a directed network arcs are read as ties without direction. Loops are left out, parallel ties and arcs both ways count once and weights are not used. The local value of a node with k neighbours is the share of the pairs of its neighbours that are joined: (number of pairs of its neighbours with a tie between them) / (k (k - 1) / 2). The answer is the mean of these values over the nodes with at least two neighbours; all other nodes are left out of the mean."
+returns = "One number; NaN where no node has two neighbours."
+
+[average_clustering_zero]
+computes = "On a directed network arcs are read as ties without direction. Loops are left out, parallel ties and arcs both ways count once and weights are not used. The local value of a node with k neighbours is the share of the pairs of its neighbours that are joined: (number of pairs of its neighbours with a tie between them) / (k (k - 1) / 2). A node with fewer than two neighbours has 0. The answer is the mean over all n nodes, these zeros included."
+returns = "One number."
+
+[clustering_barrat]
+computes = "Loops are left out, and the weights of parallel ties are added up: w(u, v) is the total weight of the ties between u and v. For a node i with k neighbours let s(i) be the sum of w(i, u) over its neighbours u. The answer (Barrat and others) is the sum over all ordered pairs (u, v) of different neighbours of i that are joined by a tie of (w(i, u) + w(i, v)) / 2, divided by s(i) (k - 1). The weight of the tie between u and v does not enter, and a tie of weight 0 is still a tie. Negative weights are used with their sign."
+returns = "A list of n numbers, one per node in node order; NaN for a node with fewer than two neighbours and for one with s(i) = 0."
+
+[clustering_onnela]
+computes = "Loops are left out, and the weights of parallel ties are added up: w(u, v) is the total weight of the ties between u and v. Let M be the largest w(u, v) of the network. The answer for a node i with k neighbours (Onnela and others) is the sum over all ordered pairs (u, v) of different neighbours of i that are joined by a tie of the cube root of [w(i, u) / M] [w(i, v) / M] [w(u, v) / M], divided by k (k - 1). A node with fewer than two neighbours has 0, and a tie of weight 0 is still a tie. The cube root of a negative number is negative. Where M is 0 and there is a triangle there is no answer."
+returns = "A list of n numbers, one per node in node order."
+
+[average_clustering_onnela]
+computes = "Loops are left out, and the weights of parallel ties are added up: w(u, v) is the total weight of the ties between u and v. Let M be the largest w(u, v) of the network. The local value of a node i with k neighbours (Onnela and others) is the sum over all ordered pairs (u, v) of different neighbours of i that are joined by a tie of the cube root of [w(i, u) / M] [w(i, v) / M] [w(u, v) / M], divided by k (k - 1). A node with fewer than two neighbours has 0, and a tie of weight 0 is still a tie. The cube root of a negative number is negative. The answer is the mean of these values over all n nodes; where M is 0 and there is a triangle there is none."
+returns = "One number."
+
+[distances]
+computes = "On a directed network paths follow the arcs; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the distance from i to j for all pairs."
+returns = "A list of n lists of n numbers: list i holds the distances from node i to the nodes 0 to n - 1; infinity where no path leads from i to j."
+
+[distances_in]
+computes = "Paths go against the arcs, from the target of each to its source; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the distance from i to j for all pairs."
+returns = "A list of n lists of n numbers: list i holds the distances from node i to the nodes 0 to n - 1; infinity where no path leads from i to j."
+
+[distances_all]
+computes = "Paths may use arcs in either direction; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the distance from i to j for all pairs."
+returns = "A list of n lists of n numbers: list i holds the distances from node i to the nodes 0 to n - 1; infinity where no path leads from i to j."
+
+[distances_weighted]
+computes = "On a directed network paths follow the arcs; the length of a tie is its weight, 0 included. The length of a path is the sum over its ties, and of parallel ties the shortest counts. The distance from i to j is the least length of a path from i to j, and 0 for i = j. A tie of negative length can be used as well; where a walk from i to j can go round a cycle of negative length the pair has no distance, and an undirected tie of negative length is such a cycle. The answer is the distance from i to j for all pairs."
+returns = "A list of n lists of n numbers: list i holds the distances from node i to the nodes 0 to n - 1; infinity where no path leads from i to j, and NaN where a negative cycle leaves no distance."
+
+[distances_weighted_strength]
+computes = "On a directed network paths follow the arcs; the length of a tie is 1 / weight, a tie of weight 0 being on no path. The length of a path is the sum over its ties, and of parallel ties the shortest counts. The distance from i to j is the least length of a path from i to j, and 0 for i = j. A tie of negative length can be used as well; where a walk from i to j can go round a cycle of negative length the pair has no distance, and an undirected tie of negative length is such a cycle. The answer is the distance from i to j for all pairs."
+returns = "A list of n lists of n numbers: list i holds the distances from node i to the nodes 0 to n - 1; infinity where no path leads from i to j, and NaN where a negative cycle leaves no distance."
+
+[mean_distance]
+computes = "On a directed network paths follow the arcs; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the mean of the distances over all ordered pairs of different nodes with a path from the first to the second; all other pairs are left out."
+returns = "One number; NaN where no two different nodes are joined by a path."
+
+[mean_distance_all]
+computes = "Paths may use arcs in either direction; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the mean of the distances over all ordered pairs of different nodes with a path from the first to the second; all other pairs are left out."
+returns = "One number; NaN where no two different nodes are joined by a path."
+
+[mean_distance_connected]
+computes = "On a directed network paths follow the arcs; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the mean of the distances over all ordered pairs of different nodes, and infinite as soon as some node does not reach some other."
+returns = "One number: infinity where some pair has no path; NaN on a network of one node."
+
+[mean_distance_weighted]
+computes = "On a directed network paths follow the arcs; the length of a tie is its weight, 0 included. The length of a path is the sum over its ties, and of parallel ties the shortest counts. The distance from i to j is the least length of a path from i to j, and 0 for i = j. A tie of negative length can be used as well, but with a cycle of negative length, for which a loop of negative length or an undirected tie of negative length is enough, there is no answer. The answer is the mean of the distances over all ordered pairs of different nodes with a path from the first to the second; all other pairs are left out."
+returns = "One number; NaN where no two different nodes are joined by a path."
+
+[diameter]
+computes = "On a directed network paths follow the arcs; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the largest distance from a node to another over all ordered pairs with a path from the first to the second; all other pairs are left out."
+returns = "One number; 0 where no two different nodes are joined by a path."
+
+[diameter_connected]
+computes = "On a directed network paths follow the arcs; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the largest distance over all ordered pairs of nodes, and infinite as soon as some node does not reach some other."
+returns = "One number: infinity where some pair has no path, 0 on a network of one node."
+
+[diameter_all]
+computes = "Paths may use arcs in either direction; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the largest distance from a node to another over all ordered pairs with a path from the first to the second; all other pairs are left out."
+returns = "One number; 0 where no two different nodes are joined by a path."
+
+[diameter_weighted]
+computes = "On a directed network paths follow the arcs; the length of a tie is its weight, 0 included. The length of a path is the sum over its ties, and of parallel ties the shortest counts. The distance from i to j is the least length of a path from i to j, and 0 for i = j. A tie of negative length can be used as well, but with a cycle of negative length, for which a loop of negative length or an undirected tie of negative length is enough, there is no answer. The answer is the largest distance from a node to another over all ordered pairs with a path from the first to the second; all other pairs are left out."
+returns = "One number; 0 where no two different nodes are joined by a path."
+
+[eccentricity]
+computes = "On a directed network paths may use arcs in either direction; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer for a node i is the largest distance from i to a node that a path from i leads to; nodes that it does not reach are left out."
+returns = "A list of n numbers, one per node in node order; 0 for a node that reaches no other."
+
+[eccentricity_out]
+computes = "On a directed network paths follow the arcs; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer for a node i is the largest distance from i to a node that a path from i leads to; nodes that it does not reach are left out."
+returns = "A list of n numbers, one per node in node order; 0 for a node that reaches no other."
+
+[eccentricity_weighted]
+computes = "On a directed network paths follow the arcs; the length of a tie is its weight, 0 included. The length of a path is the sum over its ties, and of parallel ties the shortest counts. The distance from i to j is the least length of a path from i to j, and 0 for i = j. A tie of negative length can be used as well, but with a cycle of negative length, for which a loop of negative length or an undirected tie of negative length is enough, there is no answer. The answer for a node i is the largest distance from i to a node that a path from i leads to; nodes that it does not reach are left out."
+returns = "A list of n numbers, one per node in node order; 0 for a node that reaches no other, and never below 0, the distance to itself being among them."
+
+[radius]
+computes = "On a directed network paths may use arcs in either direction; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The eccentricity of a node i is the largest distance from i to a node that a path from i leads to; nodes that it does not reach are left out, so a node without neighbours has 0. The answer is the smallest eccentricity of a node."
+returns = "One number."
+
+[reachability]
+computes = "The answer for a node is the number of other nodes that paths from it lead to; on a directed network paths follow the arcs. The node itself is not counted, also if it is on a cycle or has a loop. Weights are not used."
+returns = "A list of n numbers, one per node in node order; 0 for a node without such others."
+
+[reachability_in]
+computes = "The answer for a node is the number of other nodes from which a path along the arcs leads to it. The node itself is not counted, also if it is on a cycle or has a loop. Weights are not used."
+returns = "A list of n numbers, one per node in node order; 0 for a node without such others."
+
+[reachability_all]
+computes = "The answer for a node is the number of other nodes that paths from it lead to, where paths may use arcs in either direction. The node itself is not counted, also if it is on a cycle or has a loop. Weights are not used."
+returns = "A list of n numbers, one per node in node order; 0 for a node without such others."
+
+[cut_points]
+computes = "On a directed network arcs are read as ties without direction; loops, parallel ties and weights change nothing. A cut point is a node whose removal, together with its ties, leaves more parts than the network had, a part being a largest set of nodes joined by paths. A node without neighbours is none."
+returns = "A list of numbers, the cut points in any order; an empty list if there is none."
+
+[bridges]
+computes = "On a directed network arcs are read as ties without direction, and weights are not used. A bridge is a tie whose removal alone leaves more parts than the network had, a part being a largest set of nodes joined by paths. Parallel ties are kept apart, and so are arcs both ways between two nodes: such ties are never bridges, as one of them still joins the two. A loop is never one."
+returns = "A list of lists of 2 numbers, the two nodes of each bridge, either of them first; the lists in any order; an empty list if there is none."
+
+[mean_distance_in]
+computes = "Paths go against the arcs, from the target of each to its source; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the mean of the distances over all ordered pairs of different nodes with a path from the first to the second; all other pairs are left out."
+returns = "One number; NaN where no two different nodes are joined by a path."
+
+[diameter_in]
+computes = "Paths go against the arcs, from the target of each to its source; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer is the largest distance from a node to another over all ordered pairs with a path from the first to the second; all other pairs are left out."
+returns = "One number; 0 where no two different nodes are joined by a path."
+
+[eccentricity_in]
+computes = "Paths go against the arcs, from the target of each to its source; loops and parallel ties change nothing and weights are not used. The distance from i to j is the least number of ties on a path from i to j, and 0 for i = j. The answer for a node i is the largest distance from i to a node that a path from i leads to; nodes that it does not reach are left out."
+returns = "A list of n numbers, one per node in node order; 0 for a node that reaches no other."
+
+[mean_distance_weighted_strength]
+computes = "On a directed network paths follow the arcs; the length of a tie is 1 / weight, a tie of weight 0 being on no path. The length of a path is the sum over its ties, and of parallel ties the shortest counts. The distance from i to j is the least length of a path from i to j, and 0 for i = j. A tie of negative length can be used as well, but with a cycle of negative length, for which a loop of negative length or an undirected tie of negative length is enough, there is no answer. The answer is the mean of the distances over all ordered pairs of different nodes with a path from the first to the second; all other pairs are left out."
+returns = "One number; NaN where no two different nodes are joined by a path."
+
+[diameter_weighted_strength]
+computes = "On a directed network paths follow the arcs; the length of a tie is 1 / weight, a tie of weight 0 being on no path. The length of a path is the sum over its ties, and of parallel ties the shortest counts. The distance from i to j is the least length of a path from i to j, and 0 for i = j. A tie of negative length can be used as well, but with a cycle of negative length, for which a loop of negative length or an undirected tie of negative length is enough, there is no answer. The answer is the largest distance from a node to another over all ordered pairs with a path from the first to the second; all other pairs are left out."
+returns = "One number; 0 where no two different nodes are joined by a path."
+
+[eccentricity_weighted_strength]
+computes = "On a directed network paths follow the arcs; the length of a tie is 1 / weight, a tie of weight 0 being on no path. The length of a path is the sum over its ties, and of parallel ties the shortest counts. The distance from i to j is the least length of a path from i to j, and 0 for i = j. A tie of negative length can be used as well, but with a cycle of negative length, for which a loop of negative length or an undirected tie of negative length is enough, there is no answer. The answer for a node i is the largest distance from i to a node that a path from i leads to; nodes that it does not reach are left out."
+returns = "A list of n numbers, one per node in node order; 0 for a node that reaches no other, and never below 0, the distance to itself being among them."

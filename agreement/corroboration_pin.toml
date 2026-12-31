@@ -92,7 +92,11 @@
 # 194 to 180 (the update of 25 December 2026): the values it brought.
 # 180 to 121 (the values of the update of 25 December 2026, counted): 59 entries gained a second source, 27 of them on every
 # network they have.
-uncorroborated_entries = 121
+# 121 to 88 (second-sources): answers worked by hand on small networks (answers/families/*_by_hand.toml and
+# laplacian_and_ihara_closed_forms.toml) are the second source of 33 entries whose tool gave only parts of the value.
+# 88 to 85: implicit_complete_bipartite_dir, implicit_de_bruijn and implicit_kautz have the values of a second tool.
+# 85 to 84: nxo_prominent_group_options is held to a property of the answer (three nodes, their value, none better).
+uncorroborated_entries = 79
 # 37 to 42 (single-fix with batch-5), a raise: bcapprox_spread is a bound; gen_havel_hakimi, gen_kleitman_wang,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted have no value until the hosted update writes them.
 # 42 to 41 (the same): the two generators and the two frequencies of node pairs have values; ap_nx_anneal, ap_nx_random,
@@ -103,7 +107,16 @@ uncorroborated_entries = 121
 # holds the networks with one right answer.
 # 42 to 34: eight entries whose limit two independent sources share have a status of their own (limit_entries).
 # 34 to 32: infomap_native and infomap_native_weighted, whose limit two sources give alike now (limit_entries).
-no_reference_entries = 32
+# 32 to 38 (second-sources), a raise that ends with the hosted update: six new entries whose scripts are written and whose
+# values are not made yet: gb_d_separated_sets, st_fill_valid and the four blockmodel_least_*.
+# 38 to 32: the six new entries have their values.
+# 32 to 33, a raise by that entry: NetworkX's order of the members was never a reference, and nxo_prominent_value_options holds the value.
+# 33 to 35, a raise by two entries of which any of several answers is right: flow_gomory_hu_tree and conn_st_edge_cut are held to what
+# every Gomory-Hu tree and every smallest cut has. The two tools had agreed because they take the nodes in one order, or read one side.
+# 35 to 40 (batch3), a rise by entries whose answers are held to a property or a limit now, no value changed: leiden_modularity and
+# spinglass_energy_simple hold limits alone, max_weight_clique_nodes, gt_tsp_christofides_tour, steiner_mehlhorn and its weighted
+# form are checked by what every right answer has; infomap_quality left for limit_entries.
+no_reference_entries = 40
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -453,11 +466,23 @@ no_reference_entries = 32
 # assortativity coefficients, igraph and graph-tool list it from both. Twelve entries take it as NetworkX does, and on the two
 # undirected networks with a loop their definition had counted as a second source for that reading. It no longer does
 # ([[loops_once]] of agreement/lineage.toml): 23 rows. What would end it: a second tool that takes the pair once.
-uncorroborated_rows = 6599
+# 6599 to 6421 (second-sources): the rows of the same answers worked by hand.
+# 6421 to 6417: the same three, and automorphic_equivalence on real_small_glottolog_chibchan, where nauty's search ends now.
+# 6417 to 6567, a raise; no value changed. A definition that takes the arcs of a directed network as one tool does, where no
+# publication and no second tool says so, had counted as a second source there. It no longer does ([[arcs_read]] of
+# agreement/lineage.toml): the cut measures, the four projections, node_redundancy, st_regular and the two algebraic
+# connectivities follow NetworkX; the two bridging entries take a reading of ours. What would end it: a second tool, or a
+# publication, with the same reading. One row more is cyc_girth on go_slim, until graph-tool writes "no cycle" as an infinity.
+# 6567 to 6561: the six rows of nxo_prominent_group_options, judged by the property.
+uncorroborated_rows = 6530
 # 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
 # rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
 # (agreement/no_second_source.toml), so they are counted here.
 # 5 to 0: the five have their values, and st_tsp has its reason.
+# 0 to 9 (second-sources), a raise that ends with the hosted update: the six new entries without values, and
+# implicit_complete_bipartite_dir, implicit_de_bruijn and implicit_kautz, whose second tool, python-igraph, has no value yet.
+# Waiting is no reason (agreement/no_second_source.toml), so they are counted here.
+# 9 to 0: all nine have their values.
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
@@ -488,14 +513,21 @@ unexplained_entries = 0
 # work was counted as corroborated. Ten hold a check that always gives 1, or a marker, on every network, and a row of theirs on
 # which two sides write the same marker no longer counts for them; eight have a trivial answer on every network
 # (harness/trivial_references.tsv, which says for each why the other networks have none).
-constant_entries = 102
+# 102 to 103, a rise: st_fill_valid is an object check, computed by the runner from the answered set of edges
+# (harness/constant_references.tsv outcome b). No entry lost a source.
+# 103 to 106 (batch3): gen_invalid, implicit_invalid and io_invalid, a list of ones where each input must be refused, counted as such.
+constant_entries = 106
 # Entries that hold only a limit, which two independent sources give alike (limit-established). Never counted with the
 # corroborated entries. The pin is the count in both directions: a limit that loses its second source leaves it.
 # 0 to 8: blockmodel_search (4), gt_match_*_bound (2), gt_tsp_christofides_ratio and gt_tsp_heuristics_bound.
 # 8 to 10: infomap_native and infomap_native_weighted: the least codelength over every partition of a small network, worked out
 # here, is the length at which Infomap's own search ends.
-limit_entries = 10
+# 10 to 14 (batch3): infomap_quality, spinglass_energy, leiden_cpm and leiden_modularity_weighted: the best over every partition of a small
+# network, worked out here, is where the tools' own searches end.
+limit_entries = 14
 # trivial_entries: entries with sources that agree on some networks, none of which takes work (scripts/corroboration.py
 # takes_work: 0 or one number at every node, the components, one bag of all nodes, one or two nodes). In neither count of
 # the established entries. 14 at the start (no-free-credit): all had been counted as partial.
-trivial_entries = 14
+# 14 to 9 (second-sources): ei_index_group, ei_index_group_out, ei_index_node_homophily, rst_edge_freq and rst_pair_freq
+# have a hand-worked answer that takes work.
+trivial_entries = 9

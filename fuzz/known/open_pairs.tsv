@@ -29,7 +29,7 @@ bb_mlf	definition	backbone	unjudged	136	the formula worked out a second time doe
 bcapprox_all	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 bcapprox_all	networkx	pyigraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 bcapprox_all_weighted	networkx	*	words	0	the block has no form: the manifest gives the reason in words
-betweenness	bct	*	untested	127	the reading has no value on a network of that size: the time of the script is up
+betweenness	bct	*	untested	370	the reading is the definition's value, which has a limit by the work: a pair and a node between them, over 25,000,000 of which no network of fewer than 370 nodes has
 betweenness	bctpy	boost	untested	1082	the reading has no value on a network of that size: the time of the script is up
 betweenness	bctpy	gephi	untested	1082	the reading has no value on a network of that size: the time of the script is up
 betweenness	bctpy	graphtool	untested	1082	the reading has no value on a network of that size: the time of the script is up
@@ -57,9 +57,9 @@ betweenness	sna	netrankr	untested	1082	the reading has no value on a network of 
 betweenness	sna	networkit	untested	1082	the reading has no value on a network of that size: the time of the script is up
 betweenness	sna	pyigraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 betweenness	sna	rustworkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
-betweenness_normalized	networkx	*	untested	127	the reading has no value on a network of that size: the time of the script is up
-betweenness_weighted	bct	*	untested	127	the reading has no value on a network of that size: the time of the script is up
-betweenness_weighted	bctpy	*	untested	127	the reading has no value on a network of that size: the time of the script is up
+betweenness_normalized	networkx	*	untested	370	the reading is the definition's value, which has a limit by the work: a pair and a node between them, over 25,000,000 of which no network of fewer than 370 nodes has
+betweenness_weighted	bct	*	untested	201	the reading is the definition's value, which has a limit by the work above 200 nodes
+betweenness_weighted	bctpy	*	untested	201	the reading is the definition's value, which has a limit by the work above 200 nodes
 betweenness_weighted	boost	bct	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 betweenness_weighted	boost	bctpy	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 betweenness_weighted	boost	networkit	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
@@ -71,9 +71,9 @@ betweenness_weighted	pyigraph	networkx	unjudged	1391	the formula has no one valu
 betweenness_weighted_strength	networkx	*	untested	1449	the reading searches from every node in double precision, 18 s on 1,449 nodes, and has 20 s: whether it ends there depends on the machine
 betweenness_weighted_strength	tnet	*	untested	2979	tnet's rule (runner/tool_rules.py) takes more than its 180 s of processor time there; tnet's values are igraph's to the last place, which O46 explains beside graph-tool and NetworkX (F100)
 bipartite_modularity	networkx	definition	untested	0-0	the reading is not worked out for a network without nodes, where NetworkX gives 0 and the definition no value
-bonacich_weighted	definition	igraph	unjudged	7	the third side, sna, has no value on some networks (one with isolates among them, or weights so far apart that its solver takes the matrix for singular), and the entry has no formula worked out a second time
-bonacich_weighted_negative	definition	igraph	unjudged	7	the third side, sna, has no value on some networks (one with isolates among them, or weights so far apart that its solver takes the matrix for singular), and the entry has no formula worked out a second time
-bonacich_weighted_rescale	definition	igraph	unjudged	7	the third side, sna, has no value on some networks (one with isolates among them, or weights so far apart that its solver takes the matrix for singular), and the entry has no formula worked out a second time
+bonacich_weighted	definition	igraph	unjudged	701	the formula worked out a second time does not reach a network of that size, and the third side, sna, has no value on some networks
+bonacich_weighted_negative	definition	igraph	unjudged	701	the formula worked out a second time does not reach a network of that size, and the third side, sna, has no value on some networks
+bonacich_weighted_rescale	definition	igraph	unjudged	701	the formula worked out a second time does not reach a network of that size, and the third side, sna, has no value on some networks
 centralization_betweenness	sna	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 centralization_betweenness	sna	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 centralization_closeness_sna	sna	*	untested	1671	the reading has no value on a network of that size: the time of the script is up
@@ -171,12 +171,10 @@ dm_periphery_weighted	graphtool	networkx	unjudged	0	not what the formula gives, 
 eccentricity	bctpy	*	untested	2027	the reading has no value on a network of that size: the time of the script is up
 eccentricity	boost	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
-edge_betweenness	networkx	definition	untested	195	with 19,779 edges on 195 nodes the reading of NetworkX's procedure in exact fractions runs out of time
 edge_betweenness	networkx	graphtool	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness	networkx	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness	networkx	rustworkx	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness_normalized	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
-edge_betweenness_normalized	networkx	definition	untested	195	with 19,779 edges on 195 nodes the reading of NetworkX's procedure in exact fractions runs out of time
 edge_betweenness_normalized	networkx	graphtool	untested	1082	the reading has no value on a network of that size: the time of the script is up
 edge_betweenness_weighted	networkx	*	words	122	its words have a rule (runner/in_words.py), which does not decide there: more than 3,000,000 nodes times arcs
 effective_size	definition	manynet	unjudged	1472	the formula worked out a second time does not reach a network of that size
@@ -197,7 +195,7 @@ eigenvector	gephi	graphtool	words	0	the vector is not unique there: the reading 
 eigenvector	gephi	networkit	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	gephi	pyigraph	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	graphtool	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
-eigenvector	graphtool	gephi	words	98	its words have a rule (runner/in_words.py), which does not decide there: the leading eigenvalue is there three times, and Gephi, whose reading has no value for that, gives none of its vectors
+eigenvector	graphtool	gephi	words	10	the leading eigenvalue is there two or three times, each time with a vector of its own: graph-tool's words have a rule (runner/in_words.py), which finds its vector one of them, and Gephi, whose reading has no value for that, gives what its iteration has after a million steps (F014), off them by up to 3e-6 on two such networks
 eigenvector	igraph	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
 eigenvector	igraph	gephi	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	igraph	networkit	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
@@ -288,6 +286,13 @@ katz_weighted	networkit	graphblas	unjudged	0	the formula has no one value there:
 katz_weighted	networkx	graphblas	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 krackhardt_lubness	definition	sna	unjudged	626	the formula worked out a second time does not reach a network of that size
 label_prop_fast_seeds	pyigraph	*	words	0	the block has no form: the manifest gives the reason in words
+leiden_cpm_quality	igraph	leidenalg	unjudged	0	its mean lies between the lowest and the highest quality of a stable division, and no third library that iterates has the entry
+leiden_cpm_quality	leidenalg	igraph	unjudged	0	its mean lies between the lowest and the highest quality of a stable division, and no third library that iterates has the entry
+leiden_seeds	leidenalg	*	unjudged	0	each row of its sample is one that a stable division has, which another division may share, and no third library that iterates has the same law (fuzz/causes.py ROWS)
+leiden_seeds	networkit	*	unjudged	0	each row of its sample is one that a stable division has, which another division may share, and no third library that iterates has the same law (fuzz/causes.py ROWS)
+leiden_seeds	pyigraph	*	unjudged	0	each row of its sample is one that a stable division has, which another division may share, and no third library that iterates has the same law (fuzz/causes.py ROWS)
+leiden_seeds_cpm	leidenalg	*	unjudged	0	each row of its sample is one that a stable division has, which another division may share, and no third library that iterates has the same law (fuzz/causes.py ROWS)
+leiden_seeds_cpm	pyigraph	*	unjudged	0	each row of its sample is one that a stable division has, which another division may share, and no third library that iterates has the same law (fuzz/causes.py ROWS)
 louvain_modularity	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 louvain_modularity_resolution	definition	networkx	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 louvain_quality	gephi	*	words	0	the block has no form: the manifest gives the reason in words

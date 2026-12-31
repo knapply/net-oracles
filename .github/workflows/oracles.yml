@@ -676,6 +676,7 @@ jobs:
           rm -rf r-lock
           python scripts/provenance.py record --artifacts artifacts --groups "$GROUPS_JSON" | tee provenance.log
           tail -n 1 provenance.log >> "$GITHUB_STEP_SUMMARY"
+          python scripts/prose_numbers.py write      # README.md quotes the summary of the listing
       # A problem of the tree stops the commit; what the new values ask of the manifest goes into its message
       - name: The audits, on the tree that would be committed
         run: |
@@ -687,7 +688,7 @@ jobs:
           git config user.email "knapply@users.noreply.github.com"
           # every path apply wrote or removed must be staged, or this fails (never "no change")
           python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
-          git add -A -- harness/provenance harness/tools/locks/r-packages.txt harness/version_stale.tsv
+          git add -A -- harness/provenance harness/tools/locks/r-packages.txt harness/version_stale.tsv README.md data/prose_numbers.toml
           if git diff --cached --quiet; then echo "::notice::no change"; exit 0; fi
           b="oracles/${{ github.run_id }}"
           git checkout -q -b "$b"

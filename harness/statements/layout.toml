@@ -1,0 +1,44 @@
+[layout_stress_value]
+computes = "The stress of a given drawing. Directions, loops and repeated edges are dropped. Weights are ignored; d_ij is the number of edges on a shortest path between i and j. Node i is drawn at x = ((7 i) mod 13) / 4, y = ((5 i^2 + 3 i) mod 11) / 3. With e_ij the Euclidean distance of i and j in the drawing, the value is the sum of (e_ij - d_ij)^2 / d_ij^2 over the pairs i < j that a path joins. The drawing is not scaled first."
+returns = "One number; 0 where no two nodes are joined."
+
+[layout_stress_value_weighted]
+computes = "The stress of a given drawing. Directions, loops and repeated edges are dropped. d_ij is the length of a shortest path between i and j, every edge as long as its weight, parallel edges as long as the shortest of them. Asked only on networks whose weights are all above 0. Node i is drawn at x = ((7 i) mod 13) / 4, y = ((5 i^2 + 3 i) mod 11) / 3. With e_ij the Euclidean distance of i and j in the drawing, the value is the sum of (e_ij - d_ij)^2 / d_ij^2 over the pairs i < j that a path joins. The drawing is not scaled first."
+returns = "One number."
+
+[layout_stress_vs_kamada_kawai]
+computes = "The stress of the candidate's own drawing by its stress layout with default settings, on the largest connected part of the network (directions ignored; of equally large parts the one with the lowest node). Directions, loops and repeated edges are dropped. Weights are ignored; d_ij is the number of edges on a shortest path between i and j. With e_ij the Euclidean distance in the drawing, first scale the drawing in the best way: multiply every e_ij by the sum of e_ij / d_ij divided by the sum of (e_ij / d_ij)^2. The value is then the sum of (e_ij - d_ij)^2 / d_ij^2 over the pairs i < j of the part. An answer is right when it is no larger than the same number for the drawing that NetworkX makes by the method of Kamada and Kawai."
+returns = "One number, at least 0; 0 where the largest part has fewer than three nodes."
+
+[layout_stress_vs_kamada_kawai_weighted]
+computes = "The stress of the candidate's own drawing by its stress layout with default settings, on the largest connected part of the network (directions ignored; of equally large parts the one with the lowest node). Directions, loops and repeated edges are dropped. d_ij is the length of a shortest path between i and j, every edge as long as its weight, parallel edges as long as the shortest of them; pairs at distance 0 are left out. With e_ij the Euclidean distance in the drawing, first scale the drawing in the best way: multiply every e_ij by the sum of e_ij / d_ij divided by the sum of (e_ij / d_ij)^2. The value is then the sum of (e_ij - d_ij)^2 / d_ij^2 over the pairs i < j of the part. An answer is right when it is no larger than the same number for the drawing that NetworkX makes by the method of Kamada and Kawai. It is asked only where no weight is negative."
+returns = "One number, at least 0; 0 where the largest part has fewer than three nodes."
+
+[layout_stress_properties]
+computes = "Four checks of the candidate's own drawing by a stress layout, weights ignored: every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least the mean length of the edges in the drawing apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+
+[layout_stress_properties_weighted]
+computes = "Four checks of the candidate's own drawing by a stress layout, with the weights of the network used in the candidate's own way (how a weight becomes a length, and what is done with weights of 0 or below, is not prescribed; such networks are asked too): every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least the mean length of the edges in the drawing apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+
+[layout_fr_properties]
+computes = "Four checks of the candidate's own drawing by the force-directed layout of Fruchterman and Reingold, weights ignored: every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least 1 apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+
+[layout_fr_properties_weighted]
+computes = "Four checks of the candidate's own drawing by the force-directed layout of Fruchterman and Reingold, with the weights of the network used: every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least 1 apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+
+[layout_fr_barnes_hut_properties]
+computes = "Four checks of the candidate's own drawing by the force-directed layout of Fruchterman and Reingold with the repulsion taken from groups of far nodes (Barnes and Hut), weights ignored: every coordinate is a finite number; the same call once more gives the same coordinates; the call on three threads gives the same coordinates; and the drawings of two different connected parts are at least 1 apart. The coordinates themselves are not compared, since a layout is settled only up to turning, shifting and mirroring. All four are asked to hold."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+
+[layout_random_properties]
+computes = "Four checks of the candidate's own random layout, which draws every node uniformly in the square with both coordinates from -1 to 1: every coordinate is finite, at least -1 and below 1; the same seed once more gives the same coordinates; the network with the same number of nodes and no edges gives the same coordinates for that seed; and another seed gives different ones. The edges are not used, and the coordinates themselves are not compared. All four are asked to hold."
+returns = "A list of 1 lists of 4 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1] is right."
+
+[layout_random_distribution]
+computes = "Five checks that the candidate's own random layout is uniform on the square with both coordinates from -1 to 1. Map the coordinates to the unit square, u = (x + 1) / 2, and let N = 20000. (1) and (2): for x and for y the largest difference between the shares of the sample and the uniform distribution function (Kolmogorov and Smirnov, two-sided) is below 2.70 / sqrt(N), which a uniform sample exceeds once in a million. (3) The means of both are within 5 sqrt(1 / (12 N)) of 1/2. (4) The absolute correlation of x and y is below 5 / sqrt(N). (5) More than 99 of 100 x values are different when rounded to 12 decimals. All five are asked to hold."
+returns = "A list of 1 lists of 5 numbers in this order, 1 for a check that holds and 0 for one that does not: [1, 1, 1, 1, 1] is right."
+input = "A network of 20000 nodes and no edges, whatever network is given."

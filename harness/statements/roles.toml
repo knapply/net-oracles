@@ -1,0 +1,171 @@
+[reach_2]
+computes = "How many other nodes are at most 2 steps away, for every node. Paths leave the node and follow the arcs on a directed network. Weights, loops and parallel edges do not matter. The node itself is not counted."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[reach_2_in]
+computes = "How many other nodes are at most 2 steps away, for every node. Paths follow the arcs and end at the node: counted are the nodes from which it can be reached. Weights, loops and parallel edges do not matter. The node itself is not counted."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[reach_2_all]
+computes = "How many other nodes are at most 2 steps away, for every node. Directions are ignored. Weights, loops and parallel edges do not matter. The node itself is not counted."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[reach_inf]
+computes = "How many other nodes can be reached by a path of any length, for every node. Paths leave the node and follow the arcs on a directed network. Weights, loops and parallel edges do not matter. The node itself is not counted."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[reach_2_normalized]
+computes = "How many other nodes are at most 2 steps away, for every node. Paths leave the node and follow the arcs on a directed network. Weights, loops and parallel edges do not matter. The count is divided by n - 1."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN on a network of one node."
+
+[reach_weighted]
+computes = "How many other nodes are at a distance of at most 3, for every node. Paths leave the node and follow the arcs on a directed network. An edge is as long as its weight, 0 and negative weights included; of parallel edges the shortest counts; loops do not matter. Not asked where a cycle has a negative length; on an undirected network every edge of negative weight that is no loop is such a cycle, walked there and back. The node itself is not counted."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[reach_weighted_strength]
+computes = "How many other nodes are at a distance of at most 1.5, for every node. Paths leave the node and follow the arcs on a directed network. An edge of weight w is 1 / w long, also where w is negative; an edge of weight 0 is left out; of parallel edges the shortest counts; loops do not matter. Not asked where a cycle has a negative length; on an undirected network every edge of negative weight (its length 1 / w is negative) that is no loop is such a cycle, walked there and back. The node itself is not counted."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[proximity_prestige]
+computes = "Proximity prestige of every node v (Lin). Let I be the nodes other than v that have a path to v, on a directed network along the arcs, and D the sum of their distances to v. The value is (|I| / (n - 1)) / (D / |I|), that is |I|^2 / ((n - 1) D). Weights, loops and parallel edges do not matter; every edge is one step. It is 0 for a node to which no other has a path."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[proximity_prestige_weighted]
+computes = "Proximity prestige of every node v (Lin). Let I be the nodes other than v that have a path to v, on a directed network along the arcs, and D the sum of their distances to v. The value is (|I| / (n - 1)) / (D / |I|), that is |I|^2 / ((n - 1) D). An edge is as long as its weight, of parallel edges the shortest counts, and a length of 0 is a length like others. It is 0 for a node to which no other has a path. It is asked only where no weight is negative."
+returns = "A list of n numbers, one per node in the order of the node numbers."
+
+[edge_betweenness]
+computes = "The betweenness of every edge. For an ordered pair of different nodes s and t take the share of the shortest paths from s to t that use the edge; a pair without a path adds 0. The value is the sum of these shares over all ordered pairs, on an undirected network divided by 2. Paths follow the arcs on a directed network. Weights are ignored. Paths that use different parallel edges are different paths, so parallel edges of one length share evenly. A loop is on no shortest path and has the value 0."
+returns = "A list of numbers, one per edge in the order in which the network lists them; an empty list without edges."
+
+[edge_betweenness_normalized]
+computes = "The betweenness of every edge. For an ordered pair of different nodes s and t take the share of the shortest paths from s to t that use the edge; a pair without a path adds 0. The value is the sum of these shares over all ordered pairs, on an undirected network divided by 2, and then divided by the number of pairs: n (n - 1), on an undirected network n (n - 1) / 2. Paths follow the arcs on a directed network. Weights are ignored. Paths that use different parallel edges are different paths, so parallel edges of one length share evenly. A loop is on no shortest path and has the value 0."
+returns = "A list of numbers, one per edge in the order in which the network lists them; an empty list without edges."
+
+[edge_betweenness_weighted]
+computes = "The betweenness of every edge. For an ordered pair of different nodes s and t take the share of the shortest paths from s to t that use the edge; a pair without a path adds 0. The value is the sum of these shares over all ordered pairs, on an undirected network divided by 2. Paths follow the arcs on a directed network. An edge is as long as its weight; lengths of 0 or below are taken as they are, and a path visits no node twice. Not asked where a cycle has a negative length; on an undirected network every edge of negative weight that is no loop is such a cycle, walked there and back. It is not asked on a network where so many nodes lie at distance 0 from each other, in both directions, that the shortest paths between them are too many to list. Paths that use different parallel edges are different paths, so parallel edges of one length share evenly. A loop is on no shortest path and has the value 0."
+returns = "A list of numbers, one per edge in the order in which the network lists them; an empty list without edges."
+
+[edge_betweenness_weighted_strength]
+computes = "The betweenness of every edge. For an ordered pair of different nodes s and t take the share of the shortest paths from s to t that use the edge; a pair without a path adds 0. The value is the sum of these shares over all ordered pairs, on an undirected network divided by 2. Paths follow the arcs on a directed network. An edge of weight w is 1 / w long; an edge of weight 0 is on no path and has the value 0. Paths that use different parallel edges are different paths, so parallel edges of one length share evenly. A loop is on no shortest path and has the value 0. It is asked only where no weight is negative."
+returns = "A list of numbers, one per edge in the order in which the network lists them; an empty list without edges."
+
+[information_centrality]
+computes = "Information centrality (Stephenson and Zelen) of every node, on the network with directions ignored. Loops are left out. Every tie has the value 1, however many edges join the two nodes, and weights are ignored. Leave out the nodes without a tie; let k nodes be left. Let L be their Laplacian matrix (the sum of a node's tie values on the diagonal, -a_ij elsewhere), J the matrix of ones and C the inverse of L + J. The value of node i is 1 / (C_ii + (T - 2 R) / k), with T the sum of the C_jj and R the sum of a row of C (it is 1 / k for each). It equals k divided by the sum of the resistance distances C_ii + C_jj - 2 C_ij from i to all j."
+returns = "A list of n numbers, one per node in the order of the node numbers. 0 for a node without a tie; NaN for every other node where the nodes with ties fall into several parts."
+
+[information_centrality_weighted]
+computes = "Information centrality (Stephenson and Zelen) of every node, on the network with directions ignored. Loops are left out. The value a_ij of a tie is the sum of the weights of the parallel edges between i and j; on a directed network the arcs each way are summed apart and the larger of the two sums is taken. A tie of value 0 is none. Leave out the nodes without a tie; let k nodes be left. Let L be their Laplacian matrix (the sum of a node's tie values on the diagonal, -a_ij elsewhere), J the matrix of ones and C the inverse of L + J. The value of node i is 1 / (C_ii + (T - 2 R) / k), with T the sum of the C_jj and R the sum of a row of C (it is 1 / k for each). It equals k divided by the sum of the resistance distances C_ii + C_jj - 2 C_ij from i to all j. It is asked only where no weight is negative."
+returns = "A list of n numbers, one per node in the order of the node numbers. 0 for a node without a tie; NaN for every other node where the nodes with ties fall into several parts."
+
+[bridging_coefficient]
+computes = "The bridging coefficient of every node v. Neighbors are the different other nodes joined to a node by an edge in either direction; d(u) is the number of neighbors of u. Loops, parallel edges and weights do not matter for them. The bridging coefficient of v is (1 / d(v)) divided by the sum of 1 / d(u) over the neighbors u of v."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without neighbors."
+
+[bridging_centrality]
+computes = "Bridging centrality of every node v: its betweenness times its bridging coefficient. Neighbors are the different other nodes joined to a node by an edge in either direction; d(u) is the number of neighbors of u. Loops, parallel edges and weights do not matter for them. The bridging coefficient of v is (1 / d(v)) divided by the sum of 1 / d(u) over the neighbors u of v. The betweenness is the sum, over all ordered pairs of different nodes s and t other than v, of the share of the shortest paths from s to t that pass through v, on an undirected network divided by 2; it is not divided by the number of pairs. Paths follow the arcs on a directed network, every edge is one step, and paths that use different parallel edges are different paths."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node without neighbors."
+
+[hierarchy]
+computes = "Burt's hierarchy of every node i: how unevenly its constraint is spread over its contacts. a_ij is the number of edges from i to j; weights are ignored; an undirected edge counts in both a_ij and a_ji, and loops are left out. With z_ij = a_ij + a_ji, p_ij = z_ij / (the sum of z_ik over all k). The contacts of i are the k nodes j with z_ij not 0. c_ij = (p_ij + the sum of p_iq p_qj over the contacts q of i other than j)^2. With r_j = c_ij / (C / k) and C the sum of c_ij over the contacts, the value is the sum of r_j ln r_j over the contacts, divided by k ln k."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node with fewer than two contacts."
+
+[hierarchy_weighted]
+computes = "Burt's hierarchy of every node i: how unevenly its constraint is spread over its contacts. a_ij is the sum of the weights of all edges from i to j; an undirected edge counts in both a_ij and a_ji, and loops are left out. With z_ij = a_ij + a_ji, p_ij = z_ij / (the sum of z_ik over all k). The contacts of i are the k nodes j with z_ij not 0. c_ij = (p_ij + the sum of p_iq p_qj over the contacts q of i other than j)^2. With r_j = c_ij / (C / k) and C the sum of c_ij over the contacts, the value is the sum of r_j ln r_j over the contacts, divided by k ln k. It is asked only where no weight is negative."
+returns = "A list of n numbers, one per node in the order of the node numbers; NaN for a node with fewer than two contacts."
+
+[centralization_eigenvector]
+computes = "The centralization of eigenvector centrality. Directions and weights are ignored: a_ij is the number of edges between i and j in either direction, and a loop counts 2 in a_ii. The scores c are the eigenvector of the largest eigenvalue of this matrix, with no negative entry and scaled so that the largest is 1; in several parts it is 0 outside the part with the largest eigenvalue. The value is the sum of 1 - c_i over all nodes, divided by n - 2. Not asked where the largest eigenvalue is repeated."
+returns = "One number; NaN with fewer than three nodes or without edges."
+
+[regular_equivalence]
+computes = "The regular equivalence of nodes by types of tie, as the procedure CATREGE finds it. The tie of i to k is the pair of values (a_ik, a_ki), a_ik being 1 with an edge from i to k (undirected: between them) and 0 without; weights and repeated edges do not matter; loops are left out, and (0, 0) is no tie. Two nodes i and j of one class must match: for every node k tied to i there is a node m in the class of k to which j has a tie with the same pair of values, and the other way round. Asked is the coarsest such division, the one with the fewest classes: start with all nodes in one class and part nodes that do not match until all do. Nodes without ties are of one class."
+returns = "A list of n numbers, one per node in the order of the node numbers: its class. Only the grouping counts, not the numbers."
+
+[regular_equivalence_seed]
+computes = "The regular equivalence of nodes by types of tie, as the procedure CATREGE finds it. The tie of i to k is the pair of values (a_ik, a_ki), a_ik being 1 with an edge from i to k (undirected: between them) and 0 without; weights and repeated edges do not matter; loops are left out, and (0, 0) is no tie. Two nodes i and j of one class must match: for every node k tied to i there is a node m in the class of k to which j has a tie with the same pair of values, and the other way round. Only nodes whose numbers have the same remainder divided by 3 may share a class. Asked is the coarsest such division, the one with the fewest classes: start with the classes of equal remainder and part nodes that do not match until all do. Nodes without ties are of one class for each remainder."
+returns = "A list of n numbers, one per node in the order of the node numbers: its class. Only the grouping counts, not the numbers."
+
+[regular_equivalence_weighted]
+computes = "The regular equivalence of nodes by types of tie, as the procedure CATREGE finds it. The tie of i to k is the pair of values (a_ik, a_ki), a_ik being the sum of the weights of all edges from i to k (undirected: between them); loops are left out, and (0, 0) is no tie. Two nodes i and j of one class must match: for every node k tied to i there is a node m in the class of k to which j has a tie with the same pair of values, and the other way round. Asked is the coarsest such division, the one with the fewest classes: start with all nodes in one class and part nodes that do not match until all do. Nodes without ties are of one class."
+returns = "A list of n numbers, one per node in the order of the node numbers: its class. Only the grouping counts, not the numbers."
+
+[automorphic_equivalence]
+computes = "The automorphic equivalence of nodes. An automorphism is a renaming of the nodes after which the network is the same: from any node to any other, and from a node to itself, there are as many edges as before. Directions count; loops and parallel edges count with their number; weights are ignored. Two nodes are equivalent when some automorphism takes one to the other."
+returns = "A list of n numbers, one per node in the order of the node numbers: its class. Only the grouping counts, not the numbers."
+
+[block_density]
+computes = "The density of ties within and between blocks. Node v is in block v mod 3. a_ij is 1 with an edge from i to j and 0 without; weights and repeated edges do not matter; an undirected edge counts in both a_ij and a_ji. Loops are left out. The density from block r to block s is the mean of a_ij over all i in r and all j in s with i different from j."
+returns = "A list of lists, one per block r = 0, 1, ... that has nodes, 3 on networks of 3 nodes or more: the densities from r to the blocks 0, 1, ... in this order. NaN within a block of one node."
+
+[block_density_loops]
+computes = "The density of ties within and between blocks. Node v is in block v mod 3. a_ij is 1 with an edge from i to j and 0 without; weights and repeated edges do not matter; an undirected edge counts in both a_ij and a_ji. Loops count: an edge from a node to itself is the value a_ii. The density from block r to block s is the mean of a_ij over all i in r and all j in s, i = j included."
+returns = "A list of lists, one per block r = 0, 1, ... that has nodes, 3 on networks of 3 nodes or more: the densities from r to the blocks 0, 1, ... in this order."
+
+[block_density_weighted]
+computes = "The density of ties within and between blocks. Node v is in block v mod 3. a_ij is the sum of the weights of all edges from i to j, 0 without one; an undirected edge counts in both a_ij and a_ji. Loops are left out. The density from block r to block s is the mean of a_ij over all i in r and all j in s with i different from j."
+returns = "A list of lists, one per block r = 0, 1, ... that has nodes, 3 on networks of 3 nodes or more: the densities from r to the blocks 0, 1, ... in this order. NaN within a block of one node."
+
+[block_density_mod2]
+computes = "The density of ties within and between blocks. Node v is in block v mod 2. a_ij is 1 with an edge from i to j and 0 without; weights and repeated edges do not matter; an undirected edge counts in both a_ij and a_ji. Loops are left out. The density from block r to block s is the mean of a_ij over all i in r and all j in s with i different from j."
+returns = "A list of lists, one per block r = 0, 1, ... that has nodes, 2 on networks of 2 nodes or more: the densities from r to the blocks 0, 1, ... in this order. NaN within a block of one node."
+
+[block_fit]
+computes = "How well blocks explain the ties. Node v is in block v mod 3. For every ordered pair of different nodes let x_ij be 1 with an edge from i to j and 0 without (an undirected edge counts both ways; weights, loops and repeated edges do not matter), and y_ij the mean of x over all ordered pairs of different nodes with the first in the block of i and the second in the block of j. The first value is the mean of all x_ij, the second the squared correlation (Pearson) of x and y over all these pairs."
+returns = "A list of 2 numbers: the density, the fit. The fit is NaN where all x or all y are equal; both are NaN on a network of one node."
+
+[classical_mds_points]
+computes = "Classical scaling (Torgerson) of the distances into two dimensions. D holds the distances in steps with directions, weights, loops and parallel edges ignored; two nodes without a path get the largest finite distance in the network plus 1 (1 on a network without edges). B = -1/2 J D2 J, with D2 the squared distances and J = I - 1/n (each entry of the identity matrix less 1 / n). Asked on networks of three nodes or more. The points are Y = V sqrt(L), with L the two largest eigenvalues of B and V their eigenvectors of length 1; a dimension whose eigenvalue is not above 0 is left out or 0. Any turned or mirrored Y is right, and any choice within a repeated eigenvalue."
+returns = "A list of lists of 2 numbers, one list per node in the order of the node numbers: its coordinates. No coordinate is compared. What you return is checked, and the reference holds two lists: the two eigenvalues that the points have, the larger first (0 for one that is not above 0), which must be the two largest of B; and [1, 0], the 1 saying that the points are made of eigenvectors of B."
+
+[classical_mds_eigenvalues]
+computes = "The eigenvalues of classical scaling (Torgerson) of the distances. D holds the distances in steps with directions, weights, loops and parallel edges ignored; two nodes without a path get the largest finite distance in the network plus 1 (1 on a network without edges). B = -1/2 J D2 J, with D2 the squared distances and J = I - 1/n (each entry of the identity matrix less 1 / n). Asked on networks of three nodes or more. Asked are all n eigenvalues of B, negative ones included."
+returns = "A list of n numbers: the eigenvalues in decreasing order."
+
+[classical_mds_gof]
+computes = "How much of the distances two dimensions of classical scaling (Torgerson) keep. D holds the distances in steps with directions, weights, loops and parallel edges ignored; two nodes without a path get the largest finite distance in the network plus 1 (1 on a network without edges). B = -1/2 J D2 J, with D2 the squared distances and J = I - 1/n (each entry of the identity matrix less 1 / n). Asked on networks of three nodes or more. With S the sum of the two largest eigenvalues of B, the first value is S divided by the sum of the absolute values of all eigenvalues, the second S divided by the sum of the positive ones."
+returns = "A list of 2 numbers in this order."
+
+[classical_mds_stress]
+computes = "Kruskal's stress (stress-1) of the two-dimensional classical scaling (Torgerson) of the distances. D holds the distances in steps with directions, weights, loops and parallel edges ignored; two nodes without a path get the largest finite distance in the network plus 1 (1 on a network without edges). B = -1/2 J D2 J, with D2 the squared distances and J = I - 1/n (each entry of the identity matrix less 1 / n). Asked on networks of three nodes or more. The points are Y = V sqrt(L), with L the two largest eigenvalues of B, those not above 0 left out, and V their eigenvectors of length 1. With e_ij the Euclidean distance of the points i and j, the value is the square root of the sum of (e_ij - D_ij)^2 divided by the sum of e_ij^2, both over the pairs i < j. Not asked where the second and the third eigenvalue are equal and above 0, since the points are then not settled; where both are 0 they are left out, the points are settled and there is a value (0 on a path)."
+returns = "One number."
+
+[edge_lengths_lonlat]
+computes = "The length of every edge: the distance between the places of its two ends. Weights are ignored; a loop is 0 long. Distances are in meters, the length of the great circle arc on a sphere of radius 6371008.7714 meters."
+returns = "A list of numbers, one per edge in the order in which the network lists them; an empty list without edges."
+input = "The network with places. Every node v gets a place from its number. h(v, s) is made so: x = ((v + 1) * 2654435761 + s * 40503 + 12345) mod 2^32; y = x XOR floor(x / 2^13), bit by bit; h = ((y * 1274126177) mod 2^32) / 2^32. The longitude is 360 h(v, 1) - 180 degrees, the latitude arcsin(2 h(v, 2) - 1) in degrees."
+
+[edge_lengths_planar]
+computes = "The length of every edge: the distance between the places of its two ends. Weights are ignored; a loop is 0 long. Distances are Euclidean, sqrt((x_i - x_j)^2 + (y_i - y_j)^2)."
+returns = "A list of numbers, one per edge in the order in which the network lists them; an empty list without edges."
+input = "The network with places. Every node v gets a place from its number. h(v, s) is made so: x = ((v + 1) * 2654435761 + s * 40503 + 12345) mod 2^32; y = x XOR floor(x / 2^13), bit by bit; h = ((y * 1274126177) mod 2^32) / 2^32. The coordinates are x = 100 h(v, 1) and y = 100 h(v, 2)."
+
+[proximity_within_lonlat]
+computes = "All pairs of nodes whose places are at most 3000000 meters apart. The edges of the network are not used. Distances are in meters, the length of the great circle arc on a sphere of radius 6371008.7714 meters."
+returns = "A list of lists of 3 numbers, one list [i, j, distance] per pair with i < j, in increasing order of i, then of j; an empty list where there is no such pair."
+input = "The network with places. Every node v gets a place from its number. h(v, s) is made so: x = ((v + 1) * 2654435761 + s * 40503 + 12345) mod 2^32; y = x XOR floor(x / 2^13), bit by bit; h = ((y * 1274126177) mod 2^32) / 2^32. The longitude is 360 h(v, 1) - 180 degrees, the latitude arcsin(2 h(v, 2) - 1) in degrees."
+
+[proximity_within_planar]
+computes = "All pairs of nodes whose places are at most 20 apart. The edges of the network are not used. Distances are Euclidean, sqrt((x_i - x_j)^2 + (y_i - y_j)^2)."
+returns = "A list of lists of 3 numbers, one list [i, j, distance] per pair with i < j, in increasing order of i, then of j; an empty list where there is no such pair."
+input = "The network with places. Every node v gets a place from its number. h(v, s) is made so: x = ((v + 1) * 2654435761 + s * 40503 + 12345) mod 2^32; y = x XOR floor(x / 2^13), bit by bit; h = ((y * 1274126177) mod 2^32) / 2^32. The coordinates are x = 100 h(v, 1) and y = 100 h(v, 2)."
+
+[proximity_knn_lonlat]
+computes = "The three nearest other nodes of every node, by the distance of their places; all others where there are fewer than three. The edges of the network are not used. Distances are in meters, the length of the great circle arc on a sphere of radius 6371008.7714 meters."
+returns = "A list of lists of 3 numbers, one list [i, j, distance] for each node i in increasing order and each of its nearest nodes j, the nearest first, the lower number first at equal distance; an empty list on a network of one node."
+input = "The network with places. Every node v gets a place from its number. h(v, s) is made so: x = ((v + 1) * 2654435761 + s * 40503 + 12345) mod 2^32; y = x XOR floor(x / 2^13), bit by bit; h = ((y * 1274126177) mod 2^32) / 2^32. The longitude is 360 h(v, 1) - 180 degrees, the latitude arcsin(2 h(v, 2) - 1) in degrees."
+
+[proximity_knn_planar]
+computes = "The three nearest other nodes of every node, by the distance of their places; all others where there are fewer than three. The edges of the network are not used. Distances are Euclidean, sqrt((x_i - x_j)^2 + (y_i - y_j)^2)."
+returns = "A list of lists of 3 numbers, one list [i, j, distance] for each node i in increasing order and each of its nearest nodes j, the nearest first, the lower number first at equal distance; an empty list on a network of one node."
+input = "The network with places. Every node v gets a place from its number. h(v, s) is made so: x = ((v + 1) * 2654435761 + s * 40503 + 12345) mod 2^32; y = x XOR floor(x / 2^13), bit by bit; h = ((y * 1274126177) mod 2^32) / 2^32. The coordinates are x = 100 h(v, 1) and y = 100 h(v, 2)."
+
+[group_geometry_lonlat]
+computes = "The middle and the spread of three groups of places. Node v is in group v mod 3. The middle of a group is the geographic midpoint: the mean of the unit vectors of its places, scaled back to length 1. Asked are also the mean distance of the members from the middle and the square root of the mean squared distance. The edges of the network are not used. Distances are in meters, the length of the great circle arc on a sphere of radius 6371008.7714 meters."
+returns = "A list of lists of 5 numbers, one list [size, longitude, latitude, mean distance, root mean square distance] per group 0, 1, 2 that has nodes, angles in degrees."
+input = "The network with places. Every node v gets a place from its number. h(v, s) is made so: x = ((v + 1) * 2654435761 + s * 40503 + 12345) mod 2^32; y = x XOR floor(x / 2^13), bit by bit; h = ((y * 1274126177) mod 2^32) / 2^32. The longitude is 360 h(v, 1) - 180 degrees, the latitude arcsin(2 h(v, 2) - 1) in degrees."
+
+[group_geometry_planar]
+computes = "The middle and the spread of three groups of places. Node v is in group v mod 3. The middle of a group is the mean of its coordinates. Asked are also the mean distance of the members from the middle and the square root of the mean squared distance. The edges of the network are not used. Distances are Euclidean, sqrt((x_i - x_j)^2 + (y_i - y_j)^2)."
+returns = "A list of lists of 5 numbers, one list [size, x, y, mean distance, root mean square distance] per group 0, 1, 2 that has nodes."
+input = "The network with places. Every node v gets a place from its number. h(v, s) is made so: x = ((v + 1) * 2654435761 + s * 40503 + 12345) mod 2^32; y = x XOR floor(x / 2^13), bit by bit; h = ((y * 1274126177) mod 2^32) / 2^32. The coordinates are x = 100 h(v, 1) and y = 100 h(v, 2)."

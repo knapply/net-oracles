@@ -11,8 +11,10 @@
 #   [[mean]]    the mean of a statistic over simulated networks, or a fit that rests on them: one to four
 #               numbers, whose tolerance in the manifest is derived for the draws the entry asks for;
 #   [[search]]  a mean over the seeds of a heuristic search or of random copies of the network. No exact
-#               value stands on any side and no law of the difference is known: nothing is declared for them,
-#               and no row of them holds a value;
+#               value stands on any side: nothing is declared for them, and no row of them holds a value. For
+#               the means over random copies whose draws were measured (small_world_sigma,
+#               rich_club_normalized) the law of the difference of two right answers is known, and each value
+#               has the room of its own draws (runner/drawn.py, runner/catalog/draw_spread.tsv);
 #   [[rounded]] the sides whose tool rounds its answer: a match says the value to those decimals.
 #
 # Keys of a [[share]] block beside `draws` and `references`: `most`, a bound of the largest eigenvalue of
@@ -25,7 +27,8 @@
 #   [[promised]] the sides that estimate a quantity which is no share, and whose method states the largest error it
 #               makes (`error`, absolute, the side's own tolerance in the manifest): where the truth is flat,
 #               such a reference varies by up to twice that, so only more counts as variation in the second
-#               rule below. A match with such a side holds no value: the exact side of the entry does.
+#               rule below. The entry asks for such an estimate, so its exact side leaves the same room, and a match with
+#               either holds no value: the entry of the exact measure does (cx_cfb).
 #
 # Two rules read the shares:
 #

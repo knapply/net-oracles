@@ -3509,7 +3509,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate). It differs as the manifest declares on others (gnp_und_sparse: flow_gomory_hu_tree; multi_loops_und: flow_gomory_hu_tree).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3520,7 +3520,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate, gnp_und_sparse).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate). It differs as the manifest declares on others (gnp_und_sparse: flow_gomory_hu_tree).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3530,8 +3530,8 @@
      "definition_gives": "Irrelevant to cuts.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: flow_gomory_hu_tree).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3541,8 +3541,8 @@
      "definition_gives": "Capacities add.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: flow_gomory_hu_tree).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3553,7 +3553,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, real_weights_und).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und). It differs as the manifest declares on others (real_weights_und: flow_gomory_hu_tree).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3564,7 +3564,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite). It differs as the manifest declares on others (les_miserables: flow_gomory_hu_tree).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }

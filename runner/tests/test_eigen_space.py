@@ -37,7 +37,7 @@ def unit(*x):
 GOOD = (unit(2, 1, 1, 0), unit(1, 1, 0, 0), unit(1, 0, 1, 0), unit(1, 3, -2, 0))
 BAD = {"the eigenvalue -2": unit(-1, 1, 1, 0), "one element off": unit(2, 1, 1.001, 0), "the node without a tie": unit(2, 1, 1, 0.01),
        "too short": [0.9 * v for v in GOOD[0]], "the sign": [-v for v in GOOD[0]], "zero": [0.0] * 4,
-       "no number": [math.nan] * 4, "a value short": GOOD[1][:3]}
+       "a value short": GOOD[1][:3], "no number at two of four": [math.nan] * 2, "a number among none": [math.nan, 1.0, math.nan, math.nan]}
 
 
 @unittest.skipIf(np is None, "numpy")
@@ -99,6 +99,24 @@ class EigenSpace(unittest.TestCase):
                 self.assertEqual(settle(x)[::2], (Outcome.match, verify.SUBSPACE_CHECKED), x)
             for what, x in BAD.items():
                 self.assertIn(settle(x)[0], (Outcome.mismatch_value, Outcome.mismatch_shape), what)
+
+    def test_no_value_is_right_where_the_entry_says_there_is_none(self):
+        # the texts of these entries say "no value where several vectors fit", and the definition gives none there
+        # (test_the_definition_gives_no_value_there): an answer of None, or of no number at any node, is what is written
+        with tempfile.TemporaryDirectory() as d:
+            settle = settler(d, 4, EDGES, WEIGHTS, False, PARAMS, "eigenvector", "subspace")
+            for none in ([cells.NA], [cells.NA] * 4, [math.nan] * 4):
+                self.assertEqual(settle(none), (Outcome.match, "not uniquely defined: " + verify.NONE_GIVEN, verify.SUBSPACE_CHECKED))
+        with tempfile.TemporaryDirectory() as d:
+            pair = settler(d, 4, [(0, 1), (2, 3)], None, True, {"fn": "nxp_hits"}, "hits_pair", "subspace")
+            self.assertEqual(pair([cells.NA])[0], Outcome.match)
+            self.assertEqual(pair([cells.NA] * 4)[0], Outcome.mismatch_shape)
+        # hubs or authorities alone: the entry says that any vector of the space will do, so none is no answer
+        m = {"decl": "subspace", "special": None, "mode": "values", "fixture": "cycle7_dir", "params": {"fn": "hits", "which": "hubs", "loops": "once", "scale": "max"},
+             "subspace": {"dir": os.path.join(ROOT, "harness", "fixtures", "cycle7_dir"), "uniqueness": "hits", "rel": 1e-9, "abs": 1e-9, "golden_cell": None}}
+        self.assertEqual(verify.subspace_outcome(m, [1.0] * 7)[0], Outcome.match)
+        self.assertEqual(verify.subspace_outcome(m, [cells.NA])[0], Outcome.mismatch_shape)
+        self.assertEqual(verify.subspace_outcome(m, [math.nan] * 7)[0], Outcome.mismatch_value)
 
 
 def settler(d, n, edges, weights, directed, params, kind, decl, ref=(), tol=TOL):

@@ -77,6 +77,16 @@ class Refused(World):
         for word in ("draws", "precision", "expect", "references"):
             self.refused(f"`{word}`, which the manifest does not say", **{word: 1})
 
+    def test_the_candidates_own_word_against_the_comparison(self):
+        """Each of these once let a call that answers twice every degree pass, in a row that the report called held to the tool's output."""
+        for words, block in (("`differs_on`, which the manifest does not say", {"differs_on": ["g6"], "reason": "mine"}),
+                             ("`differs_when`, which the manifest does not say", {"differs_when": ["onemode"], "reason": "mine"}),
+                             ("`pending_on`, which the manifest does not say", {"pending_on": ["g6"]}),
+                             ("undefined on 'g6', where the manifest does not say", {"undefined_on": ["g6"], "undefined_reason": "mine"}),
+                             ("undefined on 'g6', where the manifest does not say", {"undefined_when": ["onemode"], "undefined_reason": "mine"}),
+                             ("`lines` names none", {"lines": []})):
+            self.refused(words, scale=2, **block)
+
     def test_a_row_read_otherwise_than_it_is_compared(self):
         """The entry's `compare` says how the values are read, the tool's block how they are compared: twice every degree is the same partition."""
         for mode in ("partition", "sorted"):
@@ -143,9 +153,9 @@ class Counted(World):
         self.assertEqual(s["cells"], {"overlay": 1, "value": 1})
         self.assertEqual(verify.not_a_pass(s["verdict"]), [])
         line = verify.verdict_line("gate", True, s["verdict"], s["cells"])
-        self.assertIn("passes with 1 rows agreed", line)
-        self.assertIn("1 rows of the candidate's own overlay are apart, in no number above; of 1 cells", line)
-        self.assertTrue(s["screen"][0].startswith("1 measure judged: 1 with no wrong row"), s["screen"])
+        self.assertIn("passes with 1 of 1 cells (a measure on a network) held to a value; of 1 rows (such a cell against one source) 1 agreed", line)
+        self.assertIn("; 1 rows of the candidate's own overlay are apart, in no number above", line)
+        self.assertTrue(s["screen"][0].startswith("1 measure judged, each with at least one row held to a value: 1 with no wrong row"), s["screen"])
         self.assertTrue(s["screen"][1].startswith("OWN OVERLAY: 1 row of degree_preset"), s["screen"])
 
     def test_agreement_with_the_own_overlay_alone_is_no_pass(self):
@@ -157,7 +167,7 @@ class Counted(World):
     def test_overlay_rows_do_not_thin_the_refusals(self):
         g = {k: {} for k in verify.GROUPS}
         g.update(agreed={"match": 1}, declined={"directed": 3}, overlay={"match": 100})
-        self.assertEqual(verify.not_a_pass(g), ["the candidate declined 3 of 4 rows, more than 50%"])
+        self.assertEqual(verify.not_a_pass(g), ["the candidate declined 3 of 4 rows (refusals and its own size limits), more than 50%"])
 
     def test_a_wrong_overlay_row_still_fails(self):
         self.overlay(scale=2)

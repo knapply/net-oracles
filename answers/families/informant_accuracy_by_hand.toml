@@ -1,0 +1,130 @@
+# Known answers: the accuracy of informants against their consensus. Format: answers/README.md.
+# Checked by scripts/corroboration.py.
+
+[family]
+id = "informant_accuracy_by_hand"
+title = "How well each informant reports the consensus network, on small networks"
+area = "css"
+measure = "css_accuracy_central and css_accuracy_las_intersection (css.yaml)"
+covers = ["direction", "rates over no dyads (nan)", "half of the informants is enough"]
+source = """The definitions are those of the entries: two rules for the consensus, and three shares counted over the ordered
+pairs of different nodes. No published worked example covers these networks; the values are worked here."""
+method = """One line per informant: the share of dyads reported as in the consensus, the share of its ties reported, the share
+of the other dyads reported as ties. The informants are the nodes; the reports are the network with some dyads
+turned round by the rule of the entries, written out in each case."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "css_accuracy_central"
+derivation = """Informant k turns round the report on (i, j) where i + 2 j + 3 k is a multiple of 5: four of the 20 dyads for each
+k, and each dyad for one k. Four of five report every tie, so the consensus holds all; each informant has 16 of 20
+right, and there is no dyad without a tie: no false alarm rate."""
+value = [["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"]]
+[[case.plant]]
+why = "a false alarm rate of 0 for 0 / 0"
+value = [["4/5", "4/5", 0], ["4/5", "4/5", 0], ["4/5", "4/5", 0], ["4/5", "4/5", 0], ["4/5", "4/5", 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "css_accuracy_central"
+derivation = """Informant k turns round the report on (i, j) where i + 2 j + 3 k is a multiple of 5: four of the 20 dyads for each
+k, and each dyad for one k. One of five reports a tie, so the consensus holds none: 16 of 20 right, no hit rate, 4
+false alarms of 20."""
+value = [["4/5", "nan", "1/5"], ["4/5", "nan", "1/5"], ["4/5", "nan", "1/5"], ["4/5", "nan", "1/5"], ["4/5", "nan", "1/5"]]
+[[case.plant]]
+why = "a hit rate of 0 for 0 / 0"
+value = [["4/5", 0, "1/5"], ["4/5", 0, "1/5"], ["4/5", 0, "1/5"], ["4/5", 0, "1/5"], ["4/5", 0, "1/5"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "css_accuracy_central"
+derivation = """Ties without direction: informant k turns round the reports where i + j + 3 k is a multiple of 5. The 15 pairs have
+i + j in each class mod 5 three times, so each informant misses 6 of the 30 dyads, and a dyad is missed by one or
+two of six. The consensus holds all: 24 of 30 right, and no dyad without a tie."""
+value = [["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"],
+         ["4/5", "4/5", "nan"]]
+[[case.plant]]
+why = "a false alarm rate of 0 for 0 / 0"
+value = [["4/5", "4/5", 0], ["4/5", "4/5", 0], ["4/5", "4/5", 0], ["4/5", "4/5", 0], ["4/5", "4/5", 0], ["4/5", "4/5", 0]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "css_accuracy_central"
+derivation = """(0, 1) is a tie. Informant 1 turns it round (0 + 2 + 3 = 5) and informant 0 reports it; nothing else is turned
+round. One of two reports is half, so the consensus holds it."""
+value = [[1, 1, 0], ["1/2", 0, 0]]
+[[case.plant]]
+why = "more than half needed for a tie"
+value = [["1/2", "nan", "1/2"], [1, "nan", 0]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "css_accuracy_central"
+derivation = """Informant k turns round the report on (i, j) where i + 2 j + 3 k is a multiple of 5: (3,1) (1,2) (4,3) (2,4) for k =
+0; (2,0) (0,1) (3,2) (1,3) for 1; (4,0) (2,1) (0,2) (1,4) for 2; (1,0) (4,1) (0,3) (3,4) for 3; (3,0) (4,2) (2,3)
+(0,4) for 4. Each dyad is turned round once, so the consensus is the network: the seven ties (3,1), (1,0), (0,2),
+(4,1), (3,4), (1,2), (0,1) and 13 dyads without one. Of the four dyads turned round by 0, 1, 2, 3, 4 the ties are 2,
+1, 1, 3, 0."""
+value = [["4/5", "5/7", "2/13"], ["4/5", "6/7", "3/13"], ["4/5", "6/7", "3/13"], ["4/5", "4/7", "1/13"], ["4/5", 1, "4/13"]]
+[[case.plant]]
+why = "false alarms over all dyads"
+value = [["4/5", "5/7", "1/10"], ["4/5", "6/7", "3/20"], ["4/5", "6/7", "3/20"], ["4/5", "4/7", "1/20"], ["4/5", 1, "1/5"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "css_accuracy_las_intersection"
+derivation = """Informant k turns round the report on (i, j) where i + 2 j + 3 k is a multiple of 5: (3,1) (1,2) (4,3) (2,4) for k =
+0; (2,0) (0,1) (3,2) (1,3) for 1; (4,0) (2,1) (0,2) (1,4) for 2; (1,0) (4,1) (0,3) (3,4) for 3; (3,0) (4,2) (2,3)
+(0,4) for 4. (i, j) is in the consensus when i and j both report it. i misses it when 2 j = i mod 5: (1,3), (2,1),
+(3,4), (4,2); j misses it when i = 0: four more. So 12 ties and 8 dyads without. Informant 0 misses none of the 8: 8
+of 20 right, 8 of 12, 8 of 8. Each other misses two of the 8 and two ties: 12 of 20, 10 of 12, 6 of 8."""
+value = [["2/5", "2/3", 1], ["3/5", "5/6", "3/4"], ["3/5", "5/6", "3/4"], ["3/5", "5/6", "3/4"], ["3/5", "5/6", "3/4"]]
+[[case.plant]]
+why = "a tie when either reports it: every tie"
+value = [["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "css_accuracy_las_intersection"
+derivation = """Informant k turns round the report on (i, j) where i + 2 j + 3 k is a multiple of 5: i reports (i, j) when 2 j = i
+mod 5 and j reports it when i = 0; both only for i = j. The consensus is empty: 16 of 20 right, no hit rate, 4 false
+alarms of 20."""
+value = [["4/5", "nan", "1/5"], ["4/5", "nan", "1/5"], ["4/5", "nan", "1/5"], ["4/5", "nan", "1/5"], ["4/5", "nan", "1/5"]]
+[[case.plant]]
+why = "a hit rate of 0 for 0 / 0"
+value = [["4/5", 0, "1/5"], ["4/5", 0, "1/5"], ["4/5", 0, "1/5"], ["4/5", 0, "1/5"], ["4/5", 0, "1/5"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "css_accuracy_las_intersection"
+derivation = """Informant k turns round the reports where i + j + 3 k is a multiple of 5. i misses (i, j) when 4 i + j is one, that
+is j = i mod 5, and so does j: only the pair 0, 5. So 28 ties and 2 dyads without. Informants 0 and 5 miss the six
+dyads with i + j a multiple of 5, those two among them: 26 of 30, 24 of 28, 0 of 2. The others miss six ties: 22 of
+30, 22 of 28, 2 of 2."""
+value = [["13/15", "6/7", 0], ["11/15", "11/14", 1], ["11/15", "11/14", 1], ["11/15", "11/14", 1], ["11/15", "11/14", 1],
+         ["13/15", "6/7", 0]]
+[[case.plant]]
+why = "a tie when either reports it: the same here only for the ties"
+value = [["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"], ["4/5", "4/5", "nan"],
+         ["4/5", "4/5", "nan"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "css_accuracy_las_intersection"
+derivation = """(0, 1) is a tie. Informant 0 reports it and informant 1 does not, so the consensus holds none: informant 0 has 1 of
+2 right and 1 false alarm of 2, informant 1 all right."""
+value = [["1/2", "nan", "1/2"], [1, "nan", 0]]
+[[case.plant]]
+why = "a tie when either reports it"
+value = [[1, 1, 0], ["1/2", 0, 0]]

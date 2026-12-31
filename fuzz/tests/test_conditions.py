@@ -1,4 +1,5 @@
 """fuzz/conditions.py: each condition that a line of silent.tsv or stops.tsv may name, on networks that meet it and that do not."""
+import random
 import sys
 import unittest
 from pathlib import Path
@@ -23,6 +24,7 @@ CASES = {
     "weights_sum_to_0": ([(3, PATH, [1, -1])], [(3, PATH, [1, -2])]),
     "edges_sum_to_0": ([(3, PATH, [1, -1])], [(3, [], []), (3, PATH, [1, 1])]),
     "pair_sums_to_0": ([(2, [(0, 1), (1, 0)], [1, -1])], [(3, PATH, [1, -1])]),
+    "pair_sums_below_0": ([(2, [(0, 1), (1, 0)], [1, -3])], [(2, [(0, 1), (1, 0)], [-1, 3]), (2, [(0, 1)])]),
     "strength_0": ([(3, PATH, [1, -1])], [(3, PATH, [1, 1])]),
     "strength_below_0": ([(3, PATH, [1, -2])], [(3, PATH, [1, 1])]),
     "tie_weight_0": ([(3, PATH, [1, 0])], [(3, [*PATH, (0, 0)], [1, 1, 0])]),
@@ -49,19 +51,42 @@ CASES = {
                                     [(5, [(v, 3) for v in (0, 1, 2, 4)], None, True), (5, [(3, v) for v in (0, 1, 2, 4)], None, True),
                                      (5, [(4, 0), (4, 1), (4, 3)], None, True), (5, [(0, 1), (2, 1), (2, 3), (4, 3)], None, True), (5, [(0, 4), (1, 4), (3, 4)], None, True),
                                      (5, [(v, 4) for v in range(4)]), (5, [*((v, 4) for v in range(4)), (4, 0)], None, True), (3, [], None, True)]),
+    # fifteen groups of three nodes, every two of different groups tied: 3^15 cliques of 15 nodes, and with fourteen 3^14 of 14
+    "cliques_of_120_million_members": ([(45, [(a, b) for a in range(45) for b in range(a) if a // 3 != b // 3])],
+                                       [(42, [(a, b) for a in range(42) for b in range(a) if a // 3 != b // 3]), (48, [(a, b) for a in range(48) for b in range(a)]), (0, [])]),
+    # a star of 327 nodes, 327 without a tie, 327 all tied, 900 with two ties in three left out; a star of 326, a ring of 400,
+    # a pair in two of 400 tied
+    "clique_and_independent_set_of_327": ([(327, [(0, v) for v in range(1, 327)]), (327, []), (327, [(a, b) for a in range(327) for b in range(a)], None, True),
+                                           (900, [(v, v + 1) for v in range(899) if v % 3 == 0], None, True)],
+                                          [(326, [(0, v) for v in range(1, 326)]), (400, [(v, (v + 1) % 400) for v in range(400)]),
+                                           (400, [(a, b) for a in range(400) for b in range(a) if random.Random(a * 400 + b).random() < 0.5]), (0, [])]),
+    # 92 nodes and 2,476 edges: 4,951 events, 8,372 pairs, two types (82.9 million); 66 nodes and 3,542 arcs (60.8 million); the same without
+    # types would be 41.5 million, as 92 nodes and 1,238 edges are with them; loops are no events
+    "typed_event_numbers_of_60_million": ([(92, [(a, b) for a in range(92) for b in range(a)][:2476]),
+                                           (66, [(a, b) for a in range(66) for b in range(66) if a != b][:3542], None, True)],
+                                          [(92, [(a, b) for a in range(92) for b in range(a)][:1238]), (92, [(0, 0)] * 9000), (0, [])]),
+    # two pairs tied both ways and an arc from one to the other (s014_mutual of seed 20261230400), two rings of three and an arc,
+    # three pairs in a row; the pairs without the arc, one part larger than the other, a path, a ring, the same without directions
+    "leading_parts_in_a_row": ([(5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4)], None, True),
+                                (6, [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (3, 0)], None, True),
+                                (6, [(0, 1), (1, 0), (2, 3), (3, 2), (4, 5), (5, 4), (2, 0), (4, 2)], None, True)],
+                               [(5, [(4, 0), (0, 4), (3, 1), (1, 3)], None, True),
+                                (5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4), (0, 2), (2, 0), (4, 2), (2, 4)], None, True),
+                                (3, PATH, None, True), (3, [*PATH, (2, 0)], None, True), (5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4)]),
+                                (5, [(4, 0), (0, 4), (0, 4), (3, 1), (1, 3), (3, 4)], None, True), (0, [], None, True)]),
+    # all 600 arcs among 25 nodes; 552 among 24 and 552 among 24 others, joined one way; 1,225 arcs without a cycle; an undirected network
+    "strong_part_of_600_arcs": ([(26, [(a, b) for a in range(25) for b in range(25) if a != b] + [(0, 25)], None, True)],
+                                [(48, [(a, b) for a in range(48) for b in range(48) if a != b and (a // 24 == b // 24 or a < b and a % 9 == 0)], None, True),
+                                 (50, [(a, b) for a in range(50) for b in range(a)], None, True), (50, [(a, b) for a in range(50) for b in range(a)]), (0, [], None, True),
+                                 (25, [(a, b) for a in range(25) for b in range(25) if (a, b) != (3, 4)], None, True)]),
+    # 8 even nodes and 7 odd ones without an edge; as many of each; an odd number of nodes; too few of them
+    "isolates_change_parity": ([(24, [(1, 3), (3, 5), (5, 7), (7, 9), (9, 0), (0, 2), (2, 4), (4, 1)])],
+                               [(24, [(0, 1), (2, 3), (4, 5)]), (23, [(1, 3), (3, 5)]), (8, [(0, 2), (2, 1)]), (3, [])]),
     "degeneracy_over_60": ([(62, [(a, b) for a in range(62) for b in range(a)])], [(61, [(a, b) for a in range(61) for b in range(a)])]),
     "one_path": ([(3, PATH), (2, [(1, 0), (0, 1)]), (4, [(0, 1), (2, 1), (2, 3), (3, 3)], None, True)],
                  [(3, [*PATH, (2, 0)]), (4, [(0, 1), (0, 2), (0, 3)]), (4, PATH), (1, []), (5, [(0, 1), (2, 3), (3, 4), (4, 2)])]),
     "one_arc": ([(2, [(0, 1)], None, True), (3, [(1, 1), (0, 2), (0, 2)], [1, 2, 3], True), (3, PATH, [0, 5], True)],
                 [(2, [(0, 1)]), (3, PATH, None, True), (2, [(0, 1), (1, 0)], None, True), (2, [(0, 1), (0, 1)], [0, 6], True), (3, [], None, True), (1, LOOP, None, True)]),
-    "one_ring": ([(2, [(0, 1), (1, 0)], None, True), (3, [*PATH, (2, 0), (2, 0), (1, 1)], None, True)],
-                 [(3, [*PATH, (2, 0)]), (3, PATH, None, True), (4, [(0, 1), (1, 0), (2, 3), (3, 2)], None, True), (3, [(0, 1), (2, 1), (2, 0)], None, True), (1, LOOP, None, True)]),
-    # node 0 to each of 21 nodes of which the k-th has k arcs from others that nothing else tells apart
-    "over_1500_isolates": ([(1503, [(0, 1)], None, True), (1501, []), (1503, [(2, 1)])],
-                           [(1502, [(0, 1)], None, True), (1500, []), (1501, [(7, 7)]), (0, [])]),
-    "arcs_in_tell_more": ([(43, [(22 + j, k) for k in range(1, 22) for j in range(k)], None, True), (43, [(k, 22 + j) for k in range(1, 22) for j in range(k)], None, True)],
-                          [(43, [e for k in range(1, 22) for j in range(k) for e in ((k, 22 + j), (22 + j, k))], None, True), (43, [(22 + j, k) for k in range(1, 22) for j in range(k)]),
-                           (92, [(k, k + 1) for k in range(91)], None, True), (43, [(0, k) for k in range(1, 43)], None, True), (0, [], None, True)]),
     "attenuated_walks_grow": ([(151, [(k, k + 1) for k in range(150)], [3] * 150, True), (40, [(k, k + 1) for k in range(39)], [3] * 39, True)],
                               [(151, [(k, k + 1) for k in range(150)], None, True), (151, [(k, k + 1) for k in range(150)], [2] * 150, True),
                                (31, [(k, k + 1) for k in range(30)], [3] * 30, True), (151, [(k, k + 1) for k in range(150)], [3] * 150),
@@ -105,9 +130,50 @@ class Conditions(unittest.TestCase):
                                  ("declined: no edges", (4, [(3, 1)]), True), ("declined: no ties", (4, [(3, 1)]), True),
                                  # the first of several reasons, of which one is enough
                                  ("declined: no ties, a model that fits, or a flat likelihood: no estimate", (4, [(3, 1)]), False),
-                                 ("declined: no ties or no nodes", (4, [(3, 1)]), False)):
+                                 ("declined: no ties or no nodes", (4, [(3, 1)]), False),
+                                 ("declined: more than 200 nodes", (3, PATH), True), ("declined: more than 2 nodes", (3, PATH), False),
+                                 ("declined: more than 2 nodes, not bipartite and no short odd hole found", (2, [(0, 1)]), True),
+                                 ("declined: more than 2 edges", (3, PATH), True), ("declined: more than 1 edges: too many cycles", (3, PATH), False),
+                                 # a count of the work is no count of the nodes (a path of 427 nodes, seed 20261230400)
+                                 ("declined: more than 25000000 nodes between the pairs on their shortest paths", (3, PATH), False),
+                                 ("declined: more than 4000000 nodes on the shortest paths of the pairs", (3, PATH), False)):
             n, edges, weights, directed = [*net, None, False][:4] if len(net) == 2 else [*net, False][:4]
             self.assertEqual(c.untrue([word], n, directed is True, edges, weights), {word} if wrong else set(), (word, net))
+
+    def test_the_hierarchy_says_which_0_it_divides_by(self):
+        """The triangle of weights 2, 2 and -1: no node's ties add up to 0, and every constraint is 0. A path of 1 and -1: the ties of
+        its middle do. Either reason said of the other network, or of one with a constraint, is wrong; on drawn networks the script's
+        reason is true wherever it gives one."""
+        import random
+        sys.path.insert(0, str(Path(c.__file__).resolve().parents[1] / "harness" / "oracles"))
+        import roles_definition_oracle as roles
+        from types import SimpleNamespace
+
+        def said(n, edges, weights):
+            fx = SimpleNamespace(n=n, directed=False, src=[a for a, _b in edges], tgt=[b for _a, b in edges], weights=weights)
+            try:
+                roles.hierarchy(fx, True)
+            except roles.unit.Declined as e:
+                return f"declined: {e}"
+            return None
+        ring, path = (3, [(0, 1), (0, 2), (1, 2)], [2.0, 2.0, -1.0]), (3, PATH, [1.0, -1.0])
+        whole, none = said(*ring), said(*path)
+        self.assertIn("constraint", whole)
+        self.assertIn("add up to 0", none)
+        for word, right, others in ((whole, ring, (path, (3, PATH, [1.0, -2.0]))), (none, path, (ring, (3, PATH, [1.0, -2.0])))):
+            self.assertEqual(c.untrue([word], right[0], False, *right[1:]), set())
+            for net in others:
+                self.assertEqual(c.untrue([word], net[0], False, *net[1:]), {word}, (word, net))
+        rng, seen = random.Random(5), set()
+        for _ in range(3000):
+            n = rng.randint(3, 5)
+            edges = [(a, b) for a in range(n) for b in range(a) if rng.random() < 0.7]
+            weights = [float(rng.choice((2, 1, -1, 0.5, -2))) for _e in edges]
+            word = said(n, edges, weights)
+            if word:
+                seen.add(word)
+                self.assertEqual(c.untrue([word], n, False, edges, weights), set(), (word, n, edges, weights))
+        self.assertEqual(seen, {whole, none})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,143 @@
+[st_dominating]
+computes = "Loops are left out, parallel ties count once and weights are not used. A set D of nodes dominates the network if every node outside D is the target of a tie from some node of D; on an undirected network, if it has a neighbour in D. Two sets are asked about: first the nodes with even numbers (0, 2, 4, ...), then node 0 alone."
+returns = "A list of 2 numbers, one per set: 1 if it dominates the network, 0 if not."
+
+[st_cds]
+computes = "Two nodes are neighbours if a tie joins them; loops are left out, parallel ties count once and weights are not used. The answer is the set of nodes D that this greedy procedure of Guha and Khuller finds. Start: the node with the most neighbours, the smallest number among equals, is seen and all others are unseen. Step: of the seen nodes not in D, put the one with the most unseen neighbours into D, among equals the one that was seen first; its unseen neighbours are now seen, in ascending order of their numbers. Stop when no node is unseen. On a network of one node D is that node, and on a network in several parts there is no answer."
+returns = "A list of numbers, the nodes of D in ascending order; None alone on a network in several parts."
+
+[st_regular]
+computes = "Loops are left out, parallel ties count once and weights are not used. The degree of a node is the number of its neighbours, and on a directed network its in-degree plus its out-degree. The first number tells whether the network is regular: all nodes have the same degree, and on a directed network all have the same in-degree and all have the same out-degree. The second is the s-metric: the sum over all ties of the degree of one end times the degree of the other, arcs both ways between two nodes being two ties."
+returns = "A list of 2 numbers: 1 if the network is regular, else 0; then the s-metric, 0 without ties."
+
+[st_kl]
+computes = "Loops are left out, parallel ties count once and weights are not used. The ties of the network without loops and parallel ties are sorted by (u, v), with u < v on an undirected network and u the source on a directed one, where (u, v) and (v, u) are two ties. For l = 2 and for l = 3 ties are taken away as long as some tie (u, v) fails to have at least l paths from u to v of at most 2 steps that share no tie, all steps along the arcs: that is, as long as fewer than l - 1 nodes w have both ties (u, w) and (w, v) among those still there. What is left at the end is the same in whatever order this is done. Only paths of at most 2 steps count, not longer ones."
+returns = "A list of lists of 2 numbers, one per tie in sorted order: 1 if the tie is left for l = 2, else 0; the same for l = 3. An empty list without ties."
+
+[st_tournament]
+computes = "Loops are left out, parallel arcs count once and weights are not used. The network is a tournament if every two nodes are joined by an arc in exactly one direction, and it is strongly connected if every node can reach every other along the arcs. A network of one node is a tournament and strongly connected."
+returns = "A list of 2 numbers: 1 if the network is a tournament, else 0; then 1 if that tournament is strongly connected, else 0, and None in this place if the network is no tournament."
+
+[st_intersection]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. Let D be the largest distance of two nodes, in ties. The network is distance-regular if it is connected and there are numbers b(i) and c(i) such that for every two nodes u and v at distance i, v has b(i) neighbours at distance i + 1 from u and c(i) neighbours at distance i - 1 from u. The answer is the intersection array b(0), ..., b(D - 1), c(1), ..., c(D). Every cycle is distance-regular."
+returns = "A list of numbers, 2 D of them in this order: an empty list for a single node, where D = 0, and None alone if the network is not distance-regular."
+
+[st_perfect]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. The network is perfect if neither it nor its complement holds an induced cycle of odd length 5 or more: a cycle of nodes with no other tie among them. The complement joins exactly those two nodes that the network does not join."
+returns = "One number: 1 if the network is perfect, 0 if not."
+
+[st_at_free]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. Three nodes form an asteroidal triple if no two of them are neighbours and every two of them are joined by a path that holds neither the third node nor a neighbour of it. The question is whether the network has none."
+returns = "One number: 1 if there is no asteroidal triple, 0 if there is one."
+
+[st_chordal]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. A network is chordal if every cycle of four or more nodes has a chord, a tie between two of its nodes that are not next to each other on it. The treewidth of a chordal network is the size of its largest clique, a set of nodes that are all neighbours of each other, minus 1."
+returns = "A list of 2 numbers: 1 if the network is chordal, else 0; then its treewidth, or None if it is not chordal."
+
+[st_fill]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. A network is chordal if every cycle of four or more nodes has a chord, a tie between two of its nodes that are not next to each other on it. The answer is the result of the procedure MCS-M, which adds ties until the network is chordal; a network that is chordal is left as it is, and all its nodes get the number 0. Otherwise all weights are 0 at the start, and the nodes get the numbers n, n - 1, ..., 1, each time the node z without a number that has the largest weight, among equals the one that comes first. Then every other node y without a number that is a neighbour of z in the given network, or joined to z there by a path whose inner nodes all are without a number and have weights smaller than that of y, gains 1 in weight, all at once after the step; if y is not a neighbour of z, the tie {y, z} is added."
+returns = "A list of numbers, n + 1 of them: how many ties are added, then the number given to each node, in node order."
+
+[st_fill_valid]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. A network is chordal if every cycle of four or more nodes has a chord, a tie between two of its nodes that are not next to each other on it. The answer is a set of ties to add, each between two nodes that are not neighbours, that makes the network chordal and of which none can be left out: a minimal triangulation, which need not have the fewest ties possible. A chordal network needs none. Many answers can be right."
+returns = "A list of lists, the first of them written as a plain number: how many ties are added, then one list [u, v] per added tie, in any order; [0] where none is needed. What you return is checked, and the reference holds the two results, 1 and 1: that the network with these ties is chordal, and that every added tie is needed."
+
+[st_planar]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. The network is planar if it can be drawn in the plane without two ties crossing."
+returns = "One number: 1 if the network is planar, 0 if not."
+
+[st_counterexample]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. A network is planar if it can be drawn in the plane without two ties crossing. Go through the pairs of neighbours (u, v), u < v, sorted by u and then v, and delete each unless what is left without it would be planar. The ties left at the end are the answer: they are a subdivision of K5 or K3,3, and which one it is follows from this order."
+returns = "A list of numbers: u and v of every tie left, one tie after another, with u < v and the ties sorted by u and then v. None alone if the network is planar."
+
+[st_kuratowski]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. A network is planar if it can be drawn in the plane without two ties crossing. The answer is a proof that it is not: a set of ties of the network that is a subdivision of K5 (five nodes, every two joined) or of K3,3 (three nodes each joined to three others), in which paths may stand for the ties, and nothing beside it. Many answers can be right."
+returns = "A list of lists of 2 numbers, [u, v], one per tie of the subdivision, in any order; None alone if the network is planar. What you return is checked, and the reference holds the result: 1, or None."
+
+[st_embedding]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. A drawing in the plane without crossings gives every node its neighbours in the order in which they are met going round it. The answer is such an order for every node, clockwise. Where several answers fit, none is judged: that is so wherever a node of a planar network has two neighbours or more, as the order round it can be written from any of them. Judged are the networks that are not planar and those where no node has more than one neighbour."
+returns = "A list of numbers: for each node in node order the number of its neighbours, then these neighbours. None alone if the network is not planar."
+
+[st_embedding_euler]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. A drawing in the plane without crossings gives every node its neighbours in the order in which they are met going round it. The answer is such an order for every node, the same way round for all, clockwise or not, and starting from any neighbour. It is right if every node lists its neighbours once and the faces that the orders trace meet Euler's formula in every part: nodes - ties + faces = 2. Many answers can be right."
+returns = "A list of numbers: for each node in node order the number of its neighbours, then these neighbours in their order. None alone if the network is not planar. What you return is checked, and the reference holds the result: 1, or None."
+
+[st_mwm]
+computes = "A matching is a set of ties of which no two share a node; a loop is in none, and directions do not matter. Its weight is the sum of the weights of its ties, which can be negative, and every tie weighs 1 on a network without weights. Three matchings are meant: the first has the largest weight of all, the empty one with weight 0 among them; the second has the largest weight among the matchings with the most ties; the third has the least weight among those. Of several ties between two nodes, arcs both ways included, the heaviest counts for the first two and the lightest for the third."
+returns = "A list of 6 numbers: the weight of the first matching and its number of ties, then the same for the second and for the third. The second number is NaN where matchings of the largest weight have different numbers of ties."
+
+[st_mwm_pairs]
+computes = "A matching is a set of ties of which no two share a node; a loop is in none, and directions do not matter. Its weight is the sum of the weights of its ties, which can be negative, and every tie weighs 1 on a network without weights. Three matchings are meant: the first has the largest weight of all, the empty one with weight 0 among them; the second has the largest weight among the matchings with the most ties; the third has the least weight among those. Of several ties between two nodes, arcs both ways included, the heaviest counts for the first two and the lightest for the third. The answer is the three matchings themselves. Where several answers fit, none is judged: judged are only the networks where each of the three is the only best one."
+returns = "A list of numbers: for each of the three matchings its number of ties, then the two nodes of each tie, the smaller first and the ties sorted; 0 alone stands for an empty matching."
+
+[st_kfactor]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. A k-factor is a set of ties with exactly k of them at every node. The answer is the number of ties of a k-factor for k = 1, 2 and 3, which is k n / 2 where there is one. The densest network of the catalogue (71 nodes, 3,881 edges) is not asked: the search does not end in time there."
+returns = "A list of 3 numbers, for k = 1, 2, 3: k n / 2, or None where the network has no k-factor."
+
+[st_kfactor_edges]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. A k-factor is a set of ties with exactly k of them at every node. The answer is the k-factor itself for k = 1 and for k = 2. Where several answers fit, none is judged: judged are only the networks that have one k-factor or none for each of the two."
+returns = "A list of numbers: for k = 1, then for k = 2, the number of ties of the k-factor and then the two nodes of each tie, the smaller first and the ties sorted; None in place of all this for a k without one."
+
+[st_mwm_pairs_valid]
+computes = "A matching is a set of ties of which no two share a node; a loop is in none, and directions do not matter. Its weight is the sum of the weights of its ties, which can be negative, and every tie weighs 1 on a network without weights. Three matchings are meant: the first has the largest weight of all, the empty one with weight 0 among them; the second has the largest weight among the matchings with the most ties; the third has the least weight among those. Of several ties between two nodes, arcs both ways included, the heaviest counts for the first two and the lightest for the third. The answer is the three matchings themselves. Where several are equally good any of them will do."
+returns = "A list of numbers: for each of the three matchings its number of ties, then the two nodes of each tie, in any order; 0 alone stands for an empty matching. What you return is checked, and the reference holds the three results, 1, 1 and 1: that each is a matching and none is better."
+
+[st_kfactor_edges_valid]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. A k-factor is a set of ties with exactly k of them at every node. The answer is a k-factor for k = 1 and one for k = 2. Where there are several any of them will do."
+returns = "A list of numbers: for k = 1, then for k = 2, the number of ties of the k-factor and then the two nodes of each tie, in any order; None in place of all this for a k without one. What you return is checked, and the reference holds the result per k: 1, or None."
+
+[st_edge_cover]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. An edge cover is a set of ties such that every node is an end of at least one. The answer is the least number of ties of one, each counted once. A node without neighbours cannot be covered, also if it has a loop."
+returns = "One number; None if some node has no neighbour."
+
+[st_coloring]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. Five colourings are meant, each with different colours for neighbours: the first gives the nodes, by falling number of neighbours, the smallest colour that no neighbour has yet; the second does the same but, before it takes a new colour, tries to free an old one by changing two colours round (interchange); the third always takes next the node whose neighbours show the most different colours (DSATUR); the fourth and the fifth use D + 1 and D + 3 colours, D being the largest number of neighbours of a node, so that the numbers of nodes per colour differ by at most one. Where several answers fit none is judged, and with two nodes or more colours can change places: only the network of one node is judged, where every colour is 0."
+returns = "A list of numbers, 5 n of them: the colours of all nodes in node order, from 0, in the first colouring, then in the second, and so on."
+
+[st_coloring_valid]
+computes = "Two nodes are neighbours if a tie joins them, in either direction on a directed network. Loops are left out, parallel ties count once and weights are not used. Five colourings are meant, each with different colours for neighbours: the first gives the nodes, by falling number of neighbours, the smallest colour that no neighbour has yet; the second does the same but, before it takes a new colour, tries to free an old one by changing two colours round (interchange); the third always takes next the node whose neighbours show the most different colours (DSATUR); the fourth and the fifth use D + 1 and D + 3 colours, D being the largest number of neighbours of a node, so that the numbers of nodes per colour differ by at most one. How equals are ordered is free, so many answers are right; checked is that neighbours have different colours in all five; the first and the third are colourings that their rule can give; the first three have no more colours than the bound of their rule; in the last two the numbers of nodes per colour, over D + 1 and D + 3 colours with unused ones counted as 0, differ by at most one."
+returns = "A list of numbers, 5 n of them: the colours of all nodes in node order in the first colouring, then in the second, and so on; any whole numbers will do as colours. What you return is checked, and the reference holds the five results, each 1."
+
+[st_triads]
+computes = "Loops are left out, parallel arcs count once and weights are not used. Every set of three nodes is of one of 16 types, named by its number of pairs with arcs both ways, with an arc one way and with no arc, and a letter for the directions: 021D is two arcs from one node, 021U two arcs into one node, 021C a path; 111D is a pair with arcs both ways and an arc from the third node into it, 111U one from it to the third node; 030T is transitive, 030C a cycle; in 120D the third node has arcs to both nodes of a pair with arcs both ways, in 120U arcs from both, in 120C one of each. The answer counts the sets of each type three times: over all sets of three nodes, over those with at least one node of an even number (0, 2, 4, ...), and over those with node 0."
+returns = "A list of numbers, 48 of them: 16 counts over all sets, then 16 for the even nodes, then 16 for node 0, each in the order 003, 012, 102, 021D, 021U, 021C, 111D, 111U, 030T, 030C, 201, 120D, 120U, 120C, 210, 300."
+
+[st_polynomials]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. The chromatic polynomial P(x) is the polynomial whose value at every whole number x is the number of ways to give the nodes x colours so that neighbours differ. The Tutte polynomial T(x, y) is the sum over all sets A of ties of (x - 1)^(r(E) - r(A)) (y - 1)^(|A| - r(A)), where E is the set of all ties and r(A) is n minus the number of parts that the nodes with the ties of A form. Only networks with at most 20 ties are asked."
+returns = "A list of numbers: how many coefficients P has, n + 1, and these from the constant one upwards, zeros included; then the number of terms of T whose coefficient is not 0 and for each term x^i y^j three numbers i, j and its coefficient, sorted by i and then j."
+
+[st_tsp]
+computes = "The length of a tie is its weight, 1 on a network without weights; loops are on no walk. Three walks along the ties are meant, each past every node, a node or tie being used more than once where needed: a closed one that NetworkX makes by the method of Christofides, a closed one made by always going on to the nearest node not yet met, and an open one by the method of Christofides. Where several answers fit, none is judged: where a walk starts and which way round it goes is open, so judged are only the networks that have no walk, those in several parts and the one of a single node."
+returns = "A list of numbers: for each of the three walks the number of its entries, then the nodes in their order. None alone on a network in several parts or of one node."
+
+[st_tsp_valid]
+computes = "Loops are on no walk, and weights do not enter what is checked. Three walks along the ties are asked for, each past every node, a node or tie being used more than once where needed: the first two are closed, ending where they start; the third need not end where it starts. They are meant as short walks for a travelling salesman, but how short they are is not judged, only that they are such walks. Many answers are right."
+returns = "A list of numbers: for each of the three walks the number of its entries, then the nodes in their order, the start of a closed walk written again at its end. None alone on a network in several parts or of one node. What you return is checked, and the reference holds the three results, 1, 1 and 1, or None."
+
+[st_asteroidal]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. Three nodes form an asteroidal triple if no two of them are neighbours and every two of them are joined by a path that holds neither the third node nor a neighbour of it. The answer is such a triple. Where several answers fit, none is judged: judged are only the networks that have exactly one or none."
+returns = "A list of 3 numbers, the nodes of the triple in any order; None alone where there is none."
+
+[st_asteroidal_valid]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. Three nodes form an asteroidal triple if no two of them are neighbours and every two of them are joined by a path that holds neither the third node nor a neighbour of it. The answer is such a triple; where there are several any of them will do."
+returns = "A list of 3 numbers, the nodes of the triple in any order; None alone where there is none. What you return is checked, and the reference holds the result: 1, or None."
+
+[st_hampath]
+computes = "Loops are left out, parallel arcs count once and weights are not used. A Hamiltonian path goes along the arcs, each in its direction, and meets every node exactly once. The answer is such a path of a tournament, a network in which every two nodes are joined by an arc in exactly one direction. Where several answers fit, none is judged: judged are only tournaments with exactly one such path."
+returns = "A list of n numbers, the nodes in the order of the path. On a network that is no tournament anything may be returned; it is not judged."
+
+[st_hampath_valid]
+computes = "Loops are left out, parallel arcs count once and weights are not used. A Hamiltonian path goes along the arcs, each in its direction, and meets every node exactly once. The answer is such a path if there is one, whether or not the network is a tournament; where there are several any of them will do."
+returns = "A list of n numbers, the nodes in the order of the path; None alone where the network has no such path. What you return is checked, and the reference holds the result, 1 on every network: a path that is one, or None where there is none."
+
+[st_chordal_order]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. A network is chordal if every cycle of four or more nodes has a chord, a tie between two of its nodes that are not next to each other on it. The answer is the list of the maximal cliques of a chordal network: the sets of nodes that are all neighbours of each other and are in no larger such set; a node without neighbours is one by itself. For a network that is not chordal those of a chordal network made from it by adding ties are meant, but many can be made. Where several answers fit, none is judged: judged are only the chordal networks."
+returns = "A list of lists, one per maximal clique in any order, each the numbers of its nodes in any order."
+
+[st_junction]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. A network is chordal if every cycle of four or more nodes has a chord, a tie between two of its nodes that are not next to each other on it. Take the network if it is chordal, and else a chordal network made from it by adding ties of which none can be left out (a minimal triangulation, which need not have the fewest ties possible), and its maximal cliques: the sets of nodes that are all neighbours of each other and are in no larger such set. A junction tree joins the cliques by separators, a separator being the set of nodes that the cliques it links have in common, so that for every node the sets that hold it hang together; cliques of different parts are not linked. Where several answers fit, none is judged: judged are only networks where every two nodes are neighbours, whose tree is one clique."
+returns = "A list of lists, one per set and one per link: 0 and the nodes of a clique, or 1 and the nodes of a separator, in ascending order; then -1, i, j for a link between the sets i and j, counted from 0 in the order of this list."
+
+[st_junction_valid]
+computes = "Two nodes are neighbours if a tie joins them. Loops are left out, parallel ties count once and weights are not used. A network is chordal if every cycle of four or more nodes has a chord, a tie between two of its nodes that are not next to each other on it. Take the network if it is chordal, and else a chordal network made from it by adding ties of which none can be left out (a minimal triangulation, which need not have the fewest ties possible), and its maximal cliques: the sets of nodes that are all neighbours of each other and are in no larger such set. A junction tree joins the cliques by separators, a separator being the set of nodes that the cliques it links have in common, so that for every node the sets that hold it hang together; cliques of different parts are not linked. Many answers can be right."
+returns = "A list of lists, one per set and one per link: 0 and the nodes of a clique, or 1 and the nodes of a separator; then -1, i, j for a link between the sets i and j, counted from 0 in the order of this list, one of them a clique and the other a separator. What you return is checked, and the reference holds the four results, each 1: that every node and tie is in a clique and no clique is inside another; that every separator links two cliques or more and is what any two of them share; that the links make no cycle and the sets of each node hang together; that the cliques join no two nodes without need, so that on a chordal network they are its own maximal cliques and nothing else."

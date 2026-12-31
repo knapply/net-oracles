@@ -159,6 +159,14 @@ def compute(spec, fx):
         if n < 3:
             return NONE
         return answered(lambda: [float(nx.is_d_separator(M, 0, n - 1, {1}))])
+    if fn == "gb_d_separated_sets":
+        if n < 3:
+            return NONE
+        D = nx.DiGraph()
+        D.add_nodes_from(range(n))
+        D.add_edges_from((min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b)
+        return [float(nx.is_d_separator(D, 0, y, z))
+                for y in range(1, n - 1) for z in (set(), {n - 1}, set(range(n)) - {0, y})]
     if fn == "gb_quotient_internal":
         k = min(3, n)
         if k == 0:
@@ -174,7 +182,11 @@ def compute(spec, fx):
     if fn == "gb_chain_count":
         return answered(lambda: [float(sum(1 for _ in nx.chain_decomposition(nx.Graph(M))))])
     if fn == "gb_broadcast_time":
-        return answered(lambda: [float(nx.tree_broadcast_time(nx.Graph(M)))])
+        if n == 0:
+            return NONE
+        tree = nx.empty_graph(1)
+        tree.add_edges_from(nx.bfs_edges(nx.Graph(M), 0, sort_neighbors=sorted))
+        return [float(nx.tree_broadcast_time(tree))]
     if fn == "gb_moral_edges":
         H = nx.moral_graph(M)
         return [float(len({frozenset((u, v)) for u, v in H.edges()}))]

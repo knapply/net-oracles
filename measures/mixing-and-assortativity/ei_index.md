@@ -40,7 +40,9 @@ Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homop
 
 ## Ei index {#ei_index}
 
-**Not established for every form.** `ei_index_group`, `ei_index_group_homophily`, `ei_index_group_out`, `ei_index_node_homophily`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
+**Not established for every form.** `ei_index_group_homophily`: sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool.
+
+**One source on some networks:** `ei_index_group` on 33 of 41, `ei_index_group_out` on 14 of 17, `ei_index_node_homophily` on 34 of 41.
 
 Measure id: `ei_index`. Original family: Mixing and assortativity.
 

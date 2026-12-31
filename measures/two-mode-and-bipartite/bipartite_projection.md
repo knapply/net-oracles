@@ -56,7 +56,7 @@ The numbers are worked out from the definition, not taken from a tool.
 
 ## Project {#project}
 
-**Not established for every form.** `project_first_correlation`, `project_first_cosine`, `project_first_covariance`, `project_first_loops`, `project_first_product`, `project_second_correlation`, `project_second_cosine`, `project_second_covariance_loops`, `project_second_product`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+**One source on some networks:** `project_first_correlation` on 4 of 5, `project_first_cosine` on 4 of 5, `project_first_covariance` on 4 of 5, `project_first_loops` on 4 of 5, `project_first_product` on 2 of 3, `project_second_correlation` on 4 of 5, `project_second_cosine` on 4 of 5, `project_second_covariance_loops` on 4 of 5, `project_second_product` on 2 of 3.
 
 Measure id: `project`. Original family: Two-mode and bipartite.
 
@@ -104,23 +104,22 @@ Measure id: `project`. Original family: Two-mode and bipartite.
 
 ## Projection {#projection}
 
+**One source on some networks:** `projection_count` on 15 of 41, `projection_jaccard` on 16 of 41, `projection_min` on 16 of 41, `projection_newman` on 16 of 41.
+
 Measure id: `projection`. Original family: Two-mode and bipartite.
 
 **Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-projection-graphtool">details</a></td><td><code>graph_projection</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>graph_projection</code></td><td>API listing</td></tr></tbody></table></div>
 
-<details><summary>Values computed here for this measure: 4 (entries of the manifest, by tool)</summary>
+<details><summary>Values computed here for this measure: 8 (entries of the manifest, by tool)</summary>
 <ul>
+<li>graph-tool: <code>projection_count</code>, <code>projection_jaccard</code>, <code>projection_min</code>, <code>projection_newman</code></li>
 <li>NetworkX: <code>projection_count</code>, <code>projection_jaccard</code>, <code>projection_min</code>, <code>projection_newman</code></li>
 </ul>
 </details>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-projection-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. graph-tool 4.6 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

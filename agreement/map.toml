@@ -104,6 +104,7 @@ map = [
     { entry = "dichotomize_density", tool = "sna", measure = "symmetrize_methods" },
     { entry = "trav_edge_bfs_source", tool = "networkx", measure = "trav_edge_bfs" },
     { entry = "wl_hash_equal", tool = "networkx", measure = "wl_hash" },
+    { entry = "gb_d_separated_sets", tool = "networkx", measure = "gb_d_separated" },
     { entry = "simmelian_ties", tool = "manynet", measure = "simmelian" },
     { entry = "simmelian_ties", tool = "networkx", measure = "simmelian" },
     { entry = "eig_signless_largest", tool = "networkit", measure = "eigenvectors_matrix" },
@@ -198,6 +199,7 @@ map = [
     { entry = "nxo_prominent_group_members", tool = "networkx", measure = "nxo_prominent" },
     { entry = "pl_planar", tool = "networkx", measure = "st_planar" },
     { entry = "pl_planar", tool = "boost", measure = "st_planar" },
+    { entry = "pl_planar", tool = "graphtool", measure = "st_planar" },
     { entry = "pl_embedding", tool = "networkx", measure = "st_embedding" },
     { entry = "pl_embedding_smallest", tool = "networkx", measure = "st_embedding" },
     { entry = "pl_embedding_valid", tool = "networkx", measure = "st_embedding" },
@@ -267,6 +269,7 @@ map = [
     { entry = "mixing_matrix_nodes_in", tool = "homophily", measure = "mixing" },
     { entry = "mixing_matrix_nodes_in", tool = "graphtool", measure = "mixing" },
     { entry = "tree_mst_forest", tool = "networkx", measure = "spanning_weight" },
+    { entry = "tree_mst_forest", tool = "graphtool", measure = "spanning_weight" },
 ]
 
 skip = [

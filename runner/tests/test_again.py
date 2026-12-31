@@ -5,7 +5,9 @@ import json
 import math
 import sys
 import unittest
+from fractions import Fraction
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -182,6 +184,65 @@ class Again(unittest.TestCase):
                 said = proven.AGAIN["eigenvector_weighted"](objects.Graph(10, True, edges), [1.0 if i in pair else 0.0 for i in range(10)])
                 self.assertEqual(said == "", right, said)
 
+    def test_the_greedy_division_beyond_the_limit_of_all_runs(self):
+        """Two triangles and a tie, 6 nodes times 7 ties: beyond a third of 90 and within half of it the run of the least names alone is followed, and what
+        is not its end is left open; beyond half of 60 nothing is."""
+        g = objects.Graph(6, False, [(0, 1, 1), (1, 2, 1), (0, 2, 1), (3, 4, 1), (4, 5, 1), (3, 5, 1), (2, 3, 1)])
+        best = 6 / 7 - 1 / 2
+        for entry in ("fast_greedy", "fast_greedy_weighted"):
+            rule = proven.AGAIN[entry]
+            self.assertTrue(rule(g, [best + 1e-9]))
+            with mock.patch.object(again, "WORK", 90):
+                self.assertEqual(rule(g, [best]), "")
+                self.assertIsNone(rule(g, [best + 1e-9]))
+                self.assertIsNone(again.AGAIN[entry](g, [best]))
+            with mock.patch.object(again, "WORK", 60):
+                self.assertIsNone(rule(g, [best]))
+
+    def test_the_likelihood_filter_on_many_ties(self):
+        """The tail of the binomial in fractions, on a network that the old rule left open; a term below 1e-20 of the sum is left out there."""
+        ties = [(a, b, (3 * a + b) % 7) for a in range(12) for b in range(12) if a != b]
+        out, into = ([sum(w for *e, w in ties if e[s] == v) for v in range(12)] for s in (0, 1))
+        total = sum(out)
+
+        def tail(w, p):
+            return float(sum(math.comb(total, k) * p ** k * (1 - p) ** (total - k) for k in range(w, total + 1)))
+        due = [tail(w, Fraction(out[a] * into[b], total ** 2)) for a, b, w in ties]
+        g, rule = objects.Graph(12, True, [(a, b, float(w)) for a, b, w in ties], True), proven.AGAIN["bb_mlf_directed"]
+        with mock.patch.object(again, "WORK", 20_000):
+            self.assertIsNone(again.AGAIN["bb_mlf_directed"](g, due))
+            self.assertEqual(rule(g, due), "")
+            for i in (1, 60, 131):
+                self.assertTrue(rule(g, [*due[:i], due[i] * (1 - 1e-6), *due[i + 1:]]))
+        with mock.patch.object(again, "WORK", 100):
+            self.assertIsNone(rule(g, due))
+
+    def test_bonacichs_power_of_two_nodes_by_hand(self):
+        """W = (0, p; q, 0) has the eigenvalue r = sqrt(p q), and with b = s / r the scores are (p + b p q, q + b p q) over 1 - s^2. sna takes this matrix for
+        singular with p = 67394.6 and q = 0.0005. And without a cycle b is s itself: 0 -> 1 -> 2 gives (1 + s, 1, 0)."""
+        p, q = 67394.6, 8.17405e-06 + 0.000504559
+        g = objects.Graph(2, True, [(0, 0, 1e-05), (1, 1, 0.08), (0, 1, p), (1, 0, 8.17405e-06), (1, 0, 0.000504559)], True)
+        path = objects.Graph(3, True, [(0, 1, 1.0), (1, 2, 1.0)], True)
+        for entry, s in (("bonacich_weighted", 0.5), ("bonacich_weighted_negative", -0.5), ("bonacich_weighted_rescale", 0.5)):
+            for net, x in ((g, [p + s * math.sqrt(p * q), q + s * math.sqrt(p * q)]), (path, [1 + s, 1.0, 0.0])):
+                size = sum(x) if entry.endswith("rescale") else math.sqrt(sum(y * y for y in x) / len(x))
+                due = [y / size for y in x]
+                self.assertEqual(proven.AGAIN[entry](net, due), "", entry)
+                for i in range(len(x)):
+                    self.assertTrue(proven.AGAIN[entry](net, [y + 1e-7 * (k == i) for k, y in enumerate(due)]), (entry, i))
+
+    def test_kemenys_constant_with_weights_by_hand(self):
+        """A path of three nodes with weights 1 and 3: the walk has the eigenvalues 1, 0 and -1, so 1 + 1/2. With a loop of weight 2 at the first node they
+        are 1 and the roots of x^2 + x / 3 - 1 / 2 = 0, and the sum of 1 / (1 - x) over those is (2 + 1/3) / (1 + 1/3 - 1/2)."""
+        rule, path = proven.AGAIN["cx_kemeny_weighted"], [(0, 1, 1.0), (1, 2, 3.0)]
+        loop = (2 + 1 / 3) / (1 + 1 / 3 - 1 / 2)
+        for ties, due in ((path, 1.5), ([*path, (0, 0, 2.0)], loop)):
+            g = objects.Graph(3, False, ties, True)
+            self.assertEqual(rule(g, [due]), "")
+            self.assertTrue(rule(g, [due * (1 + 1e-7)]))
+        self.assertIsNone(rule(objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 0.0)], True), [1.5]))
+        self.assertEqual(rule(objects.Graph(3, False, path[:1], True), [math.nan]), "")
+
     def test_no_nodes_have_no_wiener_index(self):
         for entry in ("dm_wiener", "dm_wiener_weighted", "dm_wiener_strength"):
             self.assertEqual(proven.AGAIN[entry](objects.Graph(0, False, []), [math.nan]), "")
@@ -217,6 +278,38 @@ class Again(unittest.TestCase):
         self.assertEqual(proven.AGAIN["eig_laplacian_weighted"](g, right), "")
         self.assertTrue(proven.AGAIN["eig_laplacian_weighted"](g, [right[0], right[1] + 2e-4, *right[2:]]))
         self.assertTrue(proven.AGAIN["eig_laplacian_weighted"](g, [*right[:4], 0, *right[5:]]))
+
+
+class GirthOfAnArcAndItsReturn(unittest.TestCase):
+    """A digraph of 300 nodes with every arc 0 -> v, v -> v + 1 and one return, 7 -> 6 (seed 20261230400, l001_gnp_dense: 204 nodes and
+    33,185 arcs, where the rule gave up and the definition's 2 stood unjudged). The search for each arc is too much work there, and the
+    answer needs none: without a loop no cycle is shorter than two arcs."""
+
+    def graph(self, back=True, loop=False):
+        n = 300
+        arcs = {(a, b) for a in range(n) for b in range(a + 1, n)}
+        arcs |= {(7, 6)} if back else set()
+        arcs |= {(9, 9)} if loop else set()
+        return objects.Graph(n, True, [(a, b, 1.0) for a, b in sorted(arcs)])
+
+    def test_two_at_any_size(self):
+        rule = proven.AGAIN["cyc_girth"]
+        self.assertEqual(rule(self.graph(), [2.0]), "")
+        for bad in (3.0, 1.0, -2.0, 0.0, math.nan, math.inf):
+            self.assertTrue(rule(self.graph(), [bad]), bad)
+        self.assertEqual(rule(self.graph(loop=True), [1.0]), "")
+        self.assertTrue(rule(self.graph(loop=True), [2.0]))
+
+    def test_without_the_return_the_rule_does_not_reach(self):
+        self.assertIsNone(proven.AGAIN["cyc_girth"](self.graph(back=False), [-2.0]))
+
+    def test_two_arcs_the_same_way_are_no_cycle(self):
+        g = objects.Graph(3, True, [(0, 1, 1.0), (0, 1, 1.0), (1, 2, 1.0)])
+        self.assertEqual(proven.AGAIN["cyc_girth"](g, [float("inf")]), "")
+        self.assertNotEqual(proven.AGAIN["cyc_girth"](g, [-2.0]), "")
+        self.assertTrue(proven.AGAIN["cyc_girth"](g, [2.0]))
+        g = objects.Graph(3, False, [(0, 1, 1.0), (0, 1, 1.0), (1, 2, 1.0)])
+        self.assertEqual(proven.AGAIN["cyc_girth"](g, [2.0]), "")
 
 
 class SwapOfThreeArcs(unittest.TestCase):

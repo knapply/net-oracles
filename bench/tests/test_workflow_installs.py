@@ -46,6 +46,7 @@ EXCLUDED = yaml.safe_load(read("measures.yaml"))["timing_exclude"]
 
 
 PACKAGE = "runner"  # the one package of the repository that the scripts import by its name
+FOLDER = "harness"  # its modules are also imported as harness.NAME, from the root of the repository
 
 # Starts itself in a process of its own, and only there are its functions' packages (scipy) imported: who imports it needs none of
 # them. That the page build does not start it either is shown below by a build in which each is refused.
@@ -65,20 +66,23 @@ sys.meta_path.insert(0, Refused())
 def names_of(node):
     for x in ast.walk(node):
         if isinstance(x, ast.Import):
-            yield from (a.name if a.name.split(".")[0] == PACKAGE else a.name.split(".")[0] for a in x.names)
+            yield from (a.name if a.name.split(".")[0] in (PACKAGE, FOLDER) else a.name.split(".")[0] for a in x.names)
         elif isinstance(x, ast.ImportFrom) and x.level == 1:  # inside the package
             yield from ([f"{PACKAGE}.{x.module}"] if x.module else [f"{PACKAGE}.{a.name}" for a in x.names])
         elif isinstance(x, ast.ImportFrom) and x.module and not x.level:
             if x.module == PACKAGE:
                 yield from (f"{PACKAGE}.{a.name}" for a in x.names)
             else:
-                yield x.module if x.module.startswith(PACKAGE + ".") else x.module.split(".")[0]
+                yield x.module if x.module.startswith((PACKAGE + ".", FOLDER + ".")) else x.module.split(".")[0]
 
 
 def local(module, home):
     if module.split(".")[0] == PACKAGE:  # a module of it, or a name that the package itself defines
         p = os.path.join(ROOT, *module.split(".")) + ".py"
         return p if os.path.isfile(p) else os.path.join(ROOT, PACKAGE, "__init__.py")
+    if module.startswith(FOLDER + "."):  # one that is not there stays a name that nothing installs
+        p = os.path.join(ROOT, *module.split(".")) + ".py"
+        return p if os.path.isfile(p) else None
     if module == "gapbs":  # the one adapter without a tool of its name on PyPI
         home = os.path.join(BENCH, "adapters")
     return next((p for d in (home, BENCH, os.path.join(BENCH, "example_candidate"), os.path.join(ROOT, "scripts"),
@@ -325,8 +329,12 @@ class Installs(unittest.TestCase):
         self.assertTrue(self.lacks("group", {"group": "g14"} | r1, " igraph sna", " igraph"))
         self.assertTrue(self.lacks("group", {"group": "statnet"} | r1, "network ergm latentnet tergm rsiena", "networkx"))
         self.assertTrue(self.lacks("smoke", {"tool": "igraph"}, '\\"igraph\\",', ""))
-        self.assertTrue(self.lacks("publish", {}, "main.txt numpy PyYAML", "main.txt numpy"))
-        self.assertTrue(self.lacks("publish", {}, "main.txt numpy PyYAML", "main.txt numpy PyYAMLs"))
+        self.assertTrue(self.lacks("publish", {}, "requirements.txt numpy pyyaml zstandard", "requirements.txt numpy zstandard"))
+        self.assertTrue(self.lacks("publish", {}, "requirements.txt numpy pyyaml zstandard", "requirements.txt numpy pyyaml"))
+        self.assertTrue(self.lacks("publish", {}, "requirements.txt numpy pyyaml zstandard", "requirements.txt numpy pyyamls zstandard"))
+        # a module of harness/ is found by its file, and one that is not there is no module of the repository
+        self.assertTrue(local("harness.eigen_terms", BENCH).endswith("eigen_terms.py"))
+        self.assertIsNone(local("harness.no_such_module", BENCH))
 
 
 if __name__ == "__main__":

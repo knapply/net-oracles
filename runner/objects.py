@@ -37,7 +37,7 @@ import random
 from fractions import Fraction
 from itertools import combinations, product
 
-from runner import cells, layers, optima, planarity, program, tool_rules
+from runner import cells, layers, optima, planarity, program, tool_rules, tree_law
 
 
 class ObjectError(ValueError):
@@ -1460,10 +1460,12 @@ def _kernighan_lin(g, params, lines):
 def _christofides(g, params, lines):
     """[a tour of the complete graph of shortest-path distances, every node once and back to node 0;
     its stated length; no longer than twice a minimum spanning tree (as tour_walks_valid)] of a length
-    followed by the tour."""
+    followed by the tour. A network in several parts has no tour: NA alone is the answer there, and no other."""
     near, twice = _first_weights(g)
     flat = [one(x) for x in lines]
     tour = [node(g, x) for x in flat[1:]]
+    if twice is None and len(flat) == 1 and flat[0] != flat[0]:
+        return [1.0, 1.0, 1.0]
     if twice is None or len(tour) != g.n + 1 or tour[0] != 0 or tour[-1] != 0 or set(tour) != set(range(g.n)):
         return [0.0, 0.0, 0.0]
     total = Fraction(0)
@@ -1525,11 +1527,19 @@ TREES_DRAWN, TREES_AGAIN = 50, 5
 @check("spanning_trees_valid")
 def _spanning_trees(g, params, lines):
     """[every one of the 50 trees is a spanning tree: n - 1 distinct input positions of edges, no
-    cycle, so every node is met; the five trees drawn again equal the first five, and the 50 are neither
+    cycle, so every node is met; the five trees drawn again equal the first five, the 50 are neither
     too few different trees nor one of them too often, where a sample has that with a probability under
-    1e-12 (sample_unlikely)] of 55 answered trees. A tree is drawn in proportion to the product of its
+    1e-12 (sample_unlikely), and every edge lies in as many of them as its exact probability allows, on a small network
+    every tree and every shape of tree too (runner/tree_law.py)] of 55 answered trees. A tree is drawn in proportion to the product of its
     weights (1 each in the unweighted sample), so edges of weight 0 are in no tree of a weighted sample.
-    Object: a line per tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time."""
+    Object: a line per tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time; or NA
+    alone, and the network has no spanning tree: [NA, NA] where it is in several parts, as a reference says there, and
+    two zeros where it has one."""
+    if absent(lines):
+        home = list(range(g.n))
+        for a, c, _w in g.edges:
+            home = [home[a] if x == home[c] else x for x in home]
+        return [cells.NA, cells.NA] if len(set(home)) > 1 else [0.0, 0.0]
     if len(lines) != TREES_DRAWN + TREES_AGAIN:
         raise ObjectError(f"{TREES_DRAWN} trees and {TREES_AGAIN} of them drawn again are due, {len(lines)} lines given")
     weighted = bool((params or {}).get("weighted"))
@@ -1545,7 +1555,37 @@ def _spanning_trees(g, params, lines):
         count[tuple(tree)] = count.get(tuple(tree), 0) + 1
     drawn = all(ok for ok, _ in trees[:TREES_DRAWN])
     return [b(drawn), b(all(trees[i][1] == trees[TREES_DRAWN + i][1] for i in range(TREES_AGAIN))
-                        and not (drawn and sample_unlikely(g, weighted, len(count), max(count.values()))))]
+                        and not (drawn and (sample_unlikely(g, weighted, len(count), max(count.values()))
+                                            or off_the_law(g, weighted, [t for _ok, t in trees[:TREES_DRAWN]]))))]
+
+
+def tree_readings(g, weighted):
+    """[(edges as (end, end, weight), {input position: its number among them})]: parallel edges as they are and as one
+    edge, of their largest or of their summed weight."""
+    many = [(i, min(a, c), max(a, c), w if weighted else 1.0) for i, (a, c, w) in enumerate(g.edges) if a != c]
+    pairs = sorted({(a, c) for _i, a, c, _w in many})
+    out = [([(a, c, w) for _i, a, c, w in many], {i: k for k, (i, *_e) in enumerate(many)})]
+    if len(pairs) < len(many):
+        at = {e: k for k, e in enumerate(pairs)}
+        for merge in (max, math.fsum) if weighted else (max,):
+            out.append(([(a, c, merge([w for _i, x, y, w in many if (x, y) == (a, c)])) for a, c in pairs],
+                        {i: at[a, c] for i, a, c, _w in many}))
+    return out
+
+
+def tree_laws(g, weighted):
+    """[(runner/tree_law.py Law, the numbers of its edges)] of the readings, kept with the network; [] where a negative
+    weight leaves no law."""
+    if ("tree laws", weighted) not in g.found:
+        lawful = not weighted or all(w >= 0 for a, c, w in g.edges if a != c)
+        g.found["tree laws", weighted] = [(tree_law.Law(g.n, edges), at) for edges, at in tree_readings(g, weighted)] if lawful else []
+    return g.found["tree laws", weighted]
+
+
+def off_the_law(g, weighted, trees):
+    """Why the drawn trees are no sample of the law in any reading of the parallel edges, or "" where they are in one."""
+    whys = [law.refused([tuple(sorted(at[i] for i in t)) for t in trees]) for law, at in tree_laws(g, weighted)]
+    return whys[0] if whys and all(whys) else ""
 
 
 def sample_unlikely(g, weighted, kinds, often, under=1e-12):
@@ -1744,8 +1784,8 @@ def _tournament_path(g, params, lines):
 
 @check("random_answers_valid")
 def _random_answers(g, params, lines):
-    """[the first set is independent and no node can be added; the count of closed pairs is one of 200 draws, 0 without
-    a triangle; the diameter found is no more than the diameter and no less than half of it, NA where the graph is
+    """[the first set is independent and no node can be added; the count of closed pairs is one that 200 draws can
+    give (closed_pairs); the diameter found is no more than the diameter and no less than half of it, NA where the graph is
     not connected; the first cut has the stated number of edges; so has the second, and moving no single node
     enlarges it]. Object: the size and the nodes of the independent set, the count, the diameter, then twice the
     number of edges cut, the size of one side and its nodes. The simple undirected graph."""
@@ -1767,7 +1807,6 @@ def _random_answers(g, params, lines):
         cuts.append((side, side is not None and size == sum(w not in side for v in side for w in adj[v])))
     if i != len(flat):
         raise ObjectError(f"{len(flat) - i} values after the last set")
-    triangle = any(adj[v] & adj[w] for v in adj for w in adj[v])
     reach = [_distances({v: dict.fromkeys(x, 1) for v, x in adj.items()}, v) for v in range(g.n)]
     if g.n and all(len(r) == g.n for r in reach):
         wide = max(max(r.values()) for r in reach)
@@ -1777,7 +1816,7 @@ def _random_answers(g, params, lines):
     last = cuts[1][0]
     settled = last is not None and all(2 * sum((w in last) != (v in last) for w in adj[v]) >= len(adj[v]) for v in adj)
     return [b(independent(adj, s) and all(v in s or adj[v] & s for v in adj)),
-            b(index(closed, 201) is not None and (triangle or closed == 0)), b(found), b(cuts[0][1]),
+            b(closed_pairs(adj, closed)), b(found), b(cuts[0][1]),
             b(cuts[1][1] and settled)]
 
 
@@ -1796,8 +1835,11 @@ def _by_rule(name):
         got = [one(x) for x in lines]
         if len(got) != len(due):
             raise ObjectError(f"{len(got)} numbers where the rule gives {len(due)}")
-        return [b((x != x) == (y != y) and (x != x or x == y or abs(x - y) <= abs_ + rel * max(abs(x), abs(y)) < math.inf))      # an infinity is itself alone
+        fits = [(x != x) == (y != y) and (x != x or x == y or abs(x - y) <= abs_ + rel * max(abs(x), abs(y)) < math.inf)      # an infinity is itself alone
                 for x, y in zip(got, due)]
+        if not all(fits) and all(ok or isinstance(y, tool_rules.Rounded) and y.may(x) for ok, x, y in zip(fits, got, due)):
+            raise NotDecided(f"{name}: what is left where the weights of a node cancel in doubles hangs on the order of the sum")
+        return [b(ok) for ok in fits]
     return held
 
 
@@ -2014,6 +2056,8 @@ def _maximum_flow(g, params, lines):
         raise ObjectError(f"expected the value and one flow per edge, {1 + len(g.edges)} lines, not {len(lines)}")
     value, *flow = [one(x) for x in lines]
     k = 2 if params.get("multi") else 1
+    if g.n < k:
+        raise NotDecided(f"a network of {g.n} nodes has not the {k} sources and {k} sinks of the problem")
     sources, sinks = list(range(k)), list(range(g.n - k, g.n))
     net, through, room = [0.0] * g.n, [0.0] * g.n, [0.0] * g.n
     if not all(math.isfinite(f) for f in flow) or not math.isfinite(value):
@@ -2264,6 +2308,8 @@ def divisions(adj, levels=None, count=None, want=None):
     first = pieces(adj)
     if count is None:
         due = min(levels, len(adj) - len(first))
+    else:
+        count = min(count, len(adj))    # no more groups than nodes: with fewer nodes the removals end at one group a node
     stack = [(frozenset((u, v) for u in adj for v in adj[u] if u < v), first, ())]
     seen, given, work = set(), set(), 0
     while stack:
@@ -2285,6 +2331,8 @@ def divisions(adj, levels=None, count=None, want=None):
             rows[u].add(v)
             rows[v].add(u)
         eb = edge_betweenness(rows)
+        if not eb:                      # no edge is left to remove and the outcome is not reached: this run gives none
+            continue
         most = max(eb.values())
         for (u, v), x in eb.items():
             if x != most:
@@ -2647,10 +2695,20 @@ def _all_inside(g, bags):
     return (set().union(*bags) if bags else set()) == set(adj) and all(any({a, c} <= x for x in bags) for a in adj for c in adj[a])
 
 
+def _whole_part(adj, bags):
+    """Whether a bag holds a whole part of the graph that is not complete. Eliminating a node of least degree gives no
+    such bag: a bag is a removed node with the neighbours it then has, or the complete graph left at the end; one that
+    holds a whole part was made while that part was untouched, so its node had every other node of the part for a
+    neighbour, and none had fewer."""
+    return any(part <= x and any(len(adj[v]) < len(part) - 1 for v in part) for part in pieces(adj) for x in bags)
+
+
 @check("tree_decomposition")
 def _tree_decomposition_parts(g, params, lines):
     """[every node and both ends of every edge in a bag; the links make no cycle and the bags of each node hang together;
-    the stated width is the largest bag less one] of a tree decomposition (Robertson and Seymour 1986), a forest
+    the stated width is the largest bag less one; no bag holds a whole part of the graph that is not complete (_whole_part:
+    one bag of all nodes is a tree decomposition of every graph, and eliminating nodes of least degree gives it on a
+    complete one alone)] of a tree decomposition (Robertson and Seymour 1986), a forest
     where the graph is in several parts. Object: a line with the width, a line per bag, its nodes, then a
     line (-1, i, j) per tree edge, i and j the places of two bags among the bags, from 0."""
     if not lines or len(group(lines[0])) != 1:
@@ -2658,23 +2716,29 @@ def _tree_decomposition_parts(g, params, lines):
     got = _bags_and_links(lines[1:], 0)
     bags = [node_set(g, r) for r in got[0]] if got is not None else [None]
     if None in bags:
-        return [0.0, 0.0, 0.0]
+        return [0.0, 0.0, 0.0, 0.0]
     return [b(_all_inside(g, bags)), b(_connected_bags(bags, got[1])),
-            b(group(lines[0])[0] == max(map(len, bags), default=0) - 1)]
+            b(group(lines[0])[0] == max(map(len, bags), default=0) - 1), b(not _whole_part(g.simple_adj(), bags))]
 
 
 @check("junction_tree")
 def _junction_tree_parts(g, params, lines):
     """[every node and both ends of every edge in a clique, and no clique inside another; every separator joins two cliques
-    or more and is what any two of them share; the links make no cycle and the sets of each node hang together]
-    (Lauritzen and Spiegelhalter 1988). Object: a line per set, 0 for a clique or 1 for a separator and then its
+    or more and is what any two of them share; the links make no cycle and the sets of each node hang together; the
+    cliques are the maximal cliques of a chordal graph that adds no edge to the graph that can be left out]
+    (Lauritzen and Spiegelhalter 1988). The first and the third result together say that the graph H of all pairs
+    inside a clique is chordal and that the cliques are its maximal ones: H is then the graph in which two nodes are
+    joined where their subtrees of the tree meet, such graphs are the chordal ones, and a clique of H lies in one set
+    of the tree. The fourth holds H to the graph (_minimal_filling): on a chordal graph nothing may be added, so the
+    cliques are its own, which are one list; one clique of all nodes is a junction tree of the complete graph
+    alone. Object: a line per set, 0 for a clique or 1 for a separator and then its
     nodes, then a line (-1, i, j) per link, i and j the places of two sets among the sets, from 0."""
     got = _bags_and_links(lines, 1)
     if got is None:
-        return [0.0, 0.0, 0.0]
+        return [0.0, 0.0, 0.0, 0.0]
     kind, sets = [r[0] for r in got[0]], [node_set(g, r[1:]) for r in got[0]]
     if None in sets or not set(kind) <= {0.0, 1.0}:
-        return [0.0, 0.0, 0.0]
+        return [0.0, 0.0, 0.0, 0.0]
     cliques, ends = [x for x, k in zip(sets, kind) if k == 0], {i: [] for i, k in enumerate(kind) if k == 1}
     paired = True
     for i, j in got[1]:
@@ -2683,10 +2747,58 @@ def _junction_tree_parts(g, params, lines):
         if paired:
             ends[sep].append(other)
     nested = any(i != j and x <= y for i, x in enumerate(cliques) for j, y in enumerate(cliques))
-    return [b(_all_inside(g, cliques) and not nested),
+    covered, joined = _all_inside(g, cliques) and not nested, _connected_bags(sets, got[1])
+    return [b(covered),
             b(paired and all(len(at) > 1 and all(sets[i] == sets[x] & sets[y] for x, y in combinations(at, 2))
                              for i, at in ends.items())),
-            b(_connected_bags(sets, got[1]))]
+            b(joined), b(covered and joined and _minimal_filling(g.simple_adj(), cliques))]
+
+
+def _chordal(adj):
+    """Whether every cycle of four nodes or more has a chord. The nodes are met by maximum cardinality search, each time one with
+    most neighbours met before; the graph is chordal exactly when the neighbours each node had then are pairwise adjacent, for
+    which it is enough that all are adjacent to the one of them met last, or are it. runner/tests/test_delivered_objects.py holds the
+    check to every set of added pairs on small networks."""
+    met, count = {}, dict.fromkeys(adj, 0)
+    while count:
+        v = max(count, key=count.get)
+        del count[v]
+        before = [w for w in adj[v] if w in met]
+        if before:
+            last = max(before, key=met.get)
+            if not set(before) - {last} <= adj[last]:
+                return False
+        met[v] = len(met)
+        for w in adj[v]:
+            if w in count:
+                count[w] += 1
+    return True
+
+
+@check("minimal_fill")
+def _minimal_fill(g, params, lines):
+    """[the graph with the stated pairs added is chordal; the pairs are distinct, no edges of the graph, and none of them can be
+    left out] of a minimal triangulation. A chordal graph loses the edge a, c and stays chordal exactly when the nodes adjacent to
+    both are pairwise adjacent; and a triangulation that loses none of its added edges alone loses no set of them either
+    (Rose, Tarjan and Lueker 1976). Object: the number of added pairs, then a line per pair, its two nodes."""
+    if not lines or len(group(lines[0])) != 1 or any(len(group(ln)) != 2 for ln in lines[1:]):
+        raise ObjectError("the number of added pairs is due, then two nodes per line")
+    adj = g.simple_adj()
+    ends = [[node(g, x) for x in group(ln)] for ln in lines[1:]]
+    if any(None in e for e in ends):
+        return [0.0, 0.0]
+    pairs = {(min(e), max(e)) for e in ends}
+    new = group(lines[0])[0] == len(ends) == len(pairs) and all(a != c and c not in adj[a] for a, c in pairs)
+    for a, c in pairs:
+        if a != c:
+            adj[a].add(c)
+            adj[c].add(a)
+
+    def needed(a, c):
+        both = adj[a] & adj[c]
+        return any(not both - {v} <= adj[v] for v in both)
+    whole = _chordal(adj)
+    return [b(whole), b(whole and new and all(needed(a, c) for a, c in pairs))]
 
 
 def _walks(g, lines):
@@ -2862,7 +2974,7 @@ def _counted_pairs(g, flat, at):
 
 def _count_of(flat, at):
     k = flat[at] if at < len(flat) else -1
-    if cells.is_na(k) or k != int(k) or k < 0 or at + 1 + 2 * int(k) > len(flat):
+    if not math.isfinite(k) or k != int(k) or k < 0 or at + 1 + 2 * int(k) > len(flat):
         raise ObjectError("a list of pairs is preceded by how many it holds")
     return int(k)
 
@@ -2937,6 +3049,15 @@ def _binomial_unlikely(k, n, p, under=1e-12):
 CLUSTERING_DRAWS = 200           # of the average clustering coefficient, as the entry asks
 
 
+def closed_pairs(adj, closed):
+    """Whether `closed` is a count of closed pairs that 200 draws can give, each a random node and two of its neighbours
+    (the chance of a count as far out is 1e-12 or more; the mean clustering coefficient is that of one draw)."""
+    share = sum((Fraction(sum(len(adj[a] & adj[v]) for a in adj[v]), len(adj[v]) * (len(adj[v]) - 1))
+                 for v in adj if len(adj[v]) > 1), Fraction(0)) / max(len(adj), 1)
+    k = index(closed, CLUSTERING_DRAWS + 1)
+    return k is not None and not _binomial_unlikely(k, CLUSTERING_DRAWS, float(share))
+
+
 @check("random_approximations")
 def _random_approximations(g, params, lines):
     """[the set is independent and no node can join it; the count of closed pairs is one that 200 draws can give, each a
@@ -2963,10 +3084,7 @@ def _random_approximations(g, params, lines):
         raise ObjectError(f"{len(flat) - i} values after the last cut")
     s = node_set(g, chosen)
     out = [b(independent(adj, s) and all(v in s or adj[v] & s for v in adj))]
-    share = sum((Fraction(sum(len(adj[a] & adj[v]) for a in adj[v]), len(adj[v]) * (len(adj[v]) - 1))
-                 for v in adj if len(adj[v]) > 1), Fraction(0)) / max(g.n, 1)
-    k = index(closed, CLUSTERING_DRAWS + 1)
-    out.append(b(k is not None and not _binomial_unlikely(k, CLUSTERING_DRAWS, float(share))))
+    out.append(b(closed_pairs(adj, closed)))
     if len(pieces(adj)) > 1:
         out.append(cells.NA if cells.is_na(bound) else 0.0)
     else:
@@ -2995,7 +3113,8 @@ def _steps(adj, s):
 # refusal (runner/verify.py settle_rows).
 NONE_IS_AN_ANSWER = frozenset({"hamiltonian_path_valid", "planar_rotation", "planar_darts", "kuratowski_subdivision",
                                "kuratowski_in_the_graph", "nonplanar_part", "outerplanar_obstacle", "planar_drawing",
-                               "asteroidal_triple_found", "walks_that_meet_every_node", "best_cycle", "two_factors"})
+                               "asteroidal_triple_found", "walks_that_meet_every_node", "best_cycle", "two_factors",
+                               "spanning_trees_valid"})
 
 
 def to_check(spec, ours, undefined=False):
@@ -3008,7 +3127,10 @@ def to_check(spec, ours, undefined=False):
 
 # Checks whose object exists on every graph: a cell the manifest declares undefined lacks a reference there, never
 # an answer, so an answer that the check finds wrong is wrong (runner/verify.py settle_rows).
-ALWAYS_AN_ANSWER = frozenset({"girvan_newman"})
+ALWAYS_AN_ANSWER = frozenset({"girvan_newman", "degree_realization_valid"})
+# Checks that do not read the network, only the entry's own cases: an answer that is right is right beside any network, and needs no pin
+# where the manifest keeps the reference on one network alone.
+READS_NO_NETWORK = frozenset({"degree_realization_valid"})
 FREE_NUMBERS = 100_000           # an answer up to this length is read whatever it should be: that takes no time
 READ_NUMBERS = 20_000_000        # and none beyond this one, right or not
 
@@ -3047,6 +3169,63 @@ def judged(spec, graph, params, flat):
     from runner import standing
     checks = evaluate(spec, graph, params, flat)
     return checks, standing.of(spec, graph, params, lines_of(flat), checks)
+
+
+def _trees_told(g, params, lines, checks):
+    if checks[0] == 0.0:
+        return ""
+    weighted = bool(params.get("weighted"))
+    if checks[1] == 1.0:
+        laws = tree_laws(g, weighted)
+        return laws[0][0].says(TREES_DRAWN) if laws else ""
+    trees = [sorted(group(ln)) for ln in lines]
+    if trees[TREES_DRAWN:] != trees[:TREES_AGAIN]:
+        return "the trees drawn again with the first five seeds are not the first five"
+    return off_the_law(g, weighted, [[int(x) for x in t] for t in trees[:TREES_DRAWN]]) or "too few different trees, or one of them too often"
+
+
+def _passed(checks):
+    return all(x == 1.0 for ln in checks for x in group(ln))
+
+
+def _removal_told(g, params, lines, checks):
+    if not _passed(checks) or not lines:
+        return ""
+    t, s = len(group(lines[0])), max((len(group(ln)) for ln in lines[1:]), default=0)
+    least = next(k for k in range(g.n + 1) if optima.ramsey_holds(g.n, s, k))
+    return (f"held to a bound: {t} independent nodes, where the procedure leaves {least} at least beside a largest clique of {s}; not that "
+            "the procedure leaves this set, nor that no more nodes are independent")
+
+
+def _ramsey_told(g, params, lines, checks):
+    return ("held to bounds: each set as large as the procedure leaves one at least; not that the procedure leaves these sets, nor "
+            "that none is larger") if _passed(checks) else ""
+
+
+def _matchings_told(g, params, lines, checks):
+    if not _passed(checks):
+        return ""
+    first, second = (sum(g.edges[int(i)][2] for i in x) for x in _counted(lines, 2))
+    return (f"the second matching is held to a bound: it weighs {second:.6g}, and half of the first one's {first:.6g} is due at least; "
+            "not that it is the one that growing paths leave, nor that none is heavier")
+
+
+def _codelength_told(g, params, lines, checks):
+    return ("the codelength is held to the partition given with it, and that one to being better than every partition that takes no search; not "
+            "that no partition is shorter") if _passed(checks) else ""
+
+
+# What the check of a network's answer can say beyond its ones and zeros, in the words of the row: check -> function of
+# the network, the parameters, the lines and the checks.
+TOLD = {"spanning_trees_valid": _trees_told, "clique_removal_valid": _removal_told, "nx_ramsey_valid": _ramsey_told,
+        "two_matchings_valid": _matchings_told, "codelength_of_partition": _codelength_told}
+
+
+def judged_and_told(spec, graph, params, flat):
+    """judged, and what this answer was held to on this network, or what refused it, where the check can say it (TOLD)."""
+    checks, only = judged(spec, graph, params, flat)
+    fn = TOLD.get(spec["check"])
+    return checks, only, fn(graph, params or {}, lines_of(flat), checks) if fn else ""
 
 
 def of_fixture(spec, fx, lines):

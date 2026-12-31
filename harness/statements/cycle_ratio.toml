@@ -1,0 +1,31 @@
+[cr_mean_min]
+computes = "The arcs are numbered e = 0, 1, 2, ... in the order in which the network lists them; parallel arcs are arcs of their own. A cycle follows arcs in their direction and meets no node twice; a loop is a cycle of one arc. Arc e costs ((7 e + 3) mod 11) - 3, which can be negative; the weights of the network are ignored. The value is the least mean cost of a cycle: the sum of the costs of its arcs divided by their number, over all cycles."
+returns = "One number; None where the network has no directed cycle."
+
+[cr_mean_max]
+computes = "The arcs are numbered e = 0, 1, 2, ... in the order in which the network lists them; parallel arcs are arcs of their own. A cycle follows arcs in their direction and meets no node twice; a loop is a cycle of one arc. Arc e costs ((7 e + 3) mod 11) - 3, which can be negative; the weights of the network are ignored. The value is the greatest mean cost of a cycle: the sum of the costs of its arcs divided by their number, over all cycles."
+returns = "One number; None where the network has no directed cycle."
+
+[cr_ratio_min]
+computes = "The arcs are numbered e = 0, 1, 2, ... in the order in which the network lists them; parallel arcs are arcs of their own. A cycle follows arcs in their direction and meets no node twice; a loop is a cycle of one arc. Arc e costs ((7 e + 3) mod 11) - 3, which can be negative; the weights of the network are ignored. Arc e takes the time 1 + (e mod 3). The value is the least ratio of a cycle: the sum of the costs of its arcs divided by the sum of their times, over all cycles."
+returns = "One number; None where the network has no directed cycle."
+
+[cr_ratio_max]
+computes = "The arcs are numbered e = 0, 1, 2, ... in the order in which the network lists them; parallel arcs are arcs of their own. A cycle follows arcs in their direction and meets no node twice; a loop is a cycle of one arc. Arc e costs ((7 e + 3) mod 11) - 3, which can be negative; the weights of the network are ignored. Arc e takes the time 1 + (e mod 3). The value is the greatest ratio of a cycle: the sum of the costs of its arcs divided by the sum of their times, over all cycles."
+returns = "One number; None where the network has no directed cycle."
+
+[cr_mean_weighted_min]
+computes = "Parallel arcs are arcs of their own. A cycle follows arcs in their direction and meets no node twice; a loop is a cycle of one arc. The cost of an arc is its weight, which can be 0 or negative. The value is the least mean cost of a cycle: the sum of the costs of its arcs divided by their number, over all cycles."
+returns = "One number; None where the network has no directed cycle."
+
+[cr_mean_weighted_max]
+computes = "Parallel arcs are arcs of their own. A cycle follows arcs in their direction and meets no node twice; a loop is a cycle of one arc. The cost of an arc is its weight, which can be 0 or negative. The value is the greatest mean cost of a cycle: the sum of the costs of its arcs divided by their number, over all cycles."
+returns = "One number; None where the network has no directed cycle."
+
+[cr_cycle_valid]
+computes = "The arcs are numbered e = 0, 1, 2, ... in the order in which the network lists them; parallel arcs are arcs of their own. A cycle follows arcs in their direction and meets no node twice; a loop is a cycle of one arc. Arc e costs ((7 e + 3) mod 11) - 3, which can be negative; the weights of the network are ignored. Arc e takes the time 1 + (e mod 3). Asked is a cycle with the least ratio of a cycle: the sum of the costs of its arcs divided by the sum of their times, over all cycles. Any cycle that reaches it is right."
+returns = "A list of numbers: the least ratio, then the numbers of the arcs of the cycle in the order in which it passes them. None alone where the network has no directed cycle. What you return is checked, and the reference holds the result, 1: the arcs are a cycle that passes no node twice, the ratio is its own, and no cycle has a smaller one; or None is returned and there is no cycle."
+
+[cr_cycle_valid_karp]
+computes = "The arcs are numbered e = 0, 1, 2, ... in the order in which the network lists them; parallel arcs are arcs of their own. A cycle follows arcs in their direction and meets no node twice; a loop is a cycle of one arc. Arc e costs ((7 e + 3) mod 11) - 3, which can be negative; the weights of the network are ignored. Asked is a cycle with the greatest mean cost of a cycle: the sum of the costs of its arcs divided by their number, over all cycles. Any cycle that reaches it is right."
+returns = "A list of numbers: the greatest mean cost, then the numbers of the arcs of the cycle in the order in which it passes them. None alone where the network has no directed cycle. What you return is checked, and the reference holds the result, 1: the arcs are a cycle that passes no node twice, the mean is its own, and no cycle has a greater one; or None is returned and there is no cycle."

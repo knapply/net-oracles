@@ -24,6 +24,7 @@ This oracle is deliberately slow and simple. Each fit has a hard time limit of 3
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from collections import deque
 from fractions import Fraction
@@ -129,11 +130,14 @@ def no_maximum(x, y):
     columns are collinear, or some b other than 0 has x b >= 0 wherever y is 1 and x b <= 0 wherever it is 0, so that the
     likelihood never falls along b. Newton's steps can come to rest there all the same, at a point where every weight is
     0 but for rounding. The b form a cone, and one with any b in it has an edge, to which two of the rows are orthogonal:
-    the cross products of the distinct rows are all there is to try, in whole numbers. The permuted fits are not asked:
-    on every relabeling of the exact entries, and 1,000 of 23 networks of up to 40 nodes, y permuted, Newton's end was right."""
+    the cross products of the distinct rows are all there is to try, in whole numbers. The permuted fits of the exact
+    entries are asked too (lr_qap_permuted, `exact`), those of the drawn ones are not: on 1,000 relabelings of 23 networks
+    of up to 40 nodes, y permuted, Newton's end was right."""
     if np.linalg.matrix_rank(x) < x.shape[1]:
         return True
     s = np.unique((x * (2 * y - 1)[:, None]).astype(np.int64), axis=0)
+    if 6 * int(np.abs(s).max()) ** 3 >= 2 ** 62:
+        raise ArithmeticError("the cross products of the rows do not fit 64 bits")
     i, j = np.triu_indices(len(s), 1)
     v = np.cross(s[i], s[j]) @ s.T
     return bool((((v >= 0).all(axis=1) | (v <= 0).all(axis=1)) & (v != 0).any(axis=1)).any())
@@ -142,6 +146,23 @@ def no_maximum(x, y):
 def ols_residuals(x, y):
     coef, *_ = np.linalg.lstsq(x, y, rcond=None)
     return y - x @ coef
+
+
+def whole_residuals(others, col):
+    """The residuals of `col` on the two columns `others`, all of whole numbers, times a positive number that makes them
+    whole: det(G) col - others adj(G) others' col with G = others' others, divided by the greatest common divisor.
+    Whether the likelihood has a maximum does not change when a column is multiplied by a positive number."""
+    o = [[int(v) for v in row] for row in others.tolist()]
+    c = [int(v) for v in col.tolist()]
+    g = [[sum(row[i] * row[j] for row in o) for j in range(2)] for i in range(2)]
+    det = g[0][0] * g[1][1] - g[0][1] * g[1][0]
+    if det <= 0:
+        raise ArithmeticError("the other two columns are collinear")
+    b = [sum(row[i] * v for row, v in zip(o, c)) for i in range(2)]
+    coef = [g[1][1] * b[0] - g[0][1] * b[1], g[0][0] * b[1] - g[1][0] * b[0]]
+    res = [det * v - row[0] * coef[0] - row[1] * coef[1] for row, v in zip(o, c)]
+    k = math.gcd(*res) or 1
+    return [v // k for v in res]
 
 
 def lrqap_design(fx):
@@ -186,7 +207,19 @@ def tail_counts(stats, observed):
 
 
 def lr_qap_exact(fx, method):
-    return lr_qap_permuted(fx, method, lambda: itertools.permutations(range(fx.n)))
+    return lr_qap_permuted(fx, method, lambda: itertools.permutations(range(fx.n)), exact=True)
+
+
+def settled_fit(x, y, whole):
+    """logistic_fit(x, y), None where the likelihood has no maximum, which is decided in whole numbers on `whole`, the
+    same columns up to positive factors (no_maximum), and not by where Newton's steps end. The two must say the same:
+    steps that end where there is no maximum, or none where there is one, stop the cell."""
+    gone = no_maximum(whole, y)
+    fit = logistic_fit(x, y)
+    if gone != (fit is None):
+        raise AssertionError("the likelihood has " + ("no maximum, and Newton's steps came to rest" if gone
+                             else "a maximum that Newton's steps did not reach"))
+    return fit
 
 
 def lr_qap_monte_carlo(fx, method, reps, seed):
@@ -199,7 +232,9 @@ def lr_qap_monte_carlo(fx, method, reps, seed):
     return lr_qap_permuted(fx, method, draws)
 
 
-def lr_qap_permuted(fx, method, relabelings):
+def lr_qap_permuted(fx, method, relabelings, exact=False):
+    """`exact`: whether each permuted model has a maximum is decided in whole numbers (settled_fit); otherwise Newton's
+    end says it, as logistic_fit states."""
     a, cs, x, y = lrqap_design(fx)
     n = fx.n
     fit = None if no_maximum(x, y) else logistic_fit(x, y)
@@ -211,7 +246,7 @@ def lr_qap_permuted(fx, method, relabelings):
     if method == "y":
         for perm in relabelings():
             yp = np.array([read(a, perm[r], perm[c], fx.directed) for r, c in cs], dtype=float)
-            f = logistic_fit(x, yp)
+            f = settled_fit(x, yp, x) if exact else logistic_fit(x, yp)
             for col in range(k):
                 draws[col].append(NAN if f is None else f[0][col] / f[1][col])
     else:
@@ -221,9 +256,17 @@ def lr_qap_permuted(fx, method, relabelings):
             rm = [[NAN] * n for _ in range(n)]
             for (r, c), v in zip(cs, res):
                 rm[r][c] = v
+            if exact:
+                wm = [[0] * n for _ in range(n)]
+                for (r, c), v in zip(cs, whole_residuals(others, x[:, col])):
+                    wm[r][c] = v
             for perm in relabelings():
                 xp = np.array([read(rm, perm[r], perm[c], fx.directed) for r, c in cs])
-                f = logistic_fit(np.column_stack([others, xp]), y)
+                if exact:
+                    wp = np.array([read(wm, perm[r], perm[c], fx.directed) for r, c in cs], dtype=float)
+                    f = settled_fit(np.column_stack([others, xp]), y, np.column_stack([others, wp]))
+                else:
+                    f = logistic_fit(np.column_stack([others, xp]), y)
                 draws[col].append(NAN if f is None else f[0][-1] / f[1][-1])
     out = []
     counts = [tail_counts(draws[col], observed[col]) for col in range(k)]

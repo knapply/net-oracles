@@ -389,17 +389,6 @@ cause = "equal_votes"
 what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way; the election may then end a node sooner or later"
 
 [[key]]
-entry = "steiner_mehlhorn_weighted"
-tool = "rustworkx"
-class = "convention"
-group = "C9"
-against = ["networkx"]
-alone = ["networkx"]
-within = {labels = true}
-cause = "two_steiner_trees_weighted"
-what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
-
-[[key]]
 entry = "betweenness_weighted_strength"
 tool = "*"
 class = "convention"
@@ -455,17 +444,6 @@ alone = ["igraph"]
 within = {shape = true}
 cause = "division_into_three"
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
-
-[[key]]
-entry = "steiner_mehlhorn"
-tool = "rustworkx"
-class = "convention"
-group = "C9"
-against = ["networkx"]
-alone = ["networkx"]
-within = {labels = true}
-cause = "two_steiner_trees"
-what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
 [[key]]
 entry = "grpcl_greedy"
@@ -1066,7 +1044,8 @@ tool = "*"
 class = "convention"
 group = "C34"
 # no more than that two divisions of n nodes have at most n - 1 groups more or less; the cause judges every row
-# (that it is a stable division), not how often the library returns it: a wrong rate would pass
+# (that a stable division has it), not which division the library returned nor how often: the key stands where a third library
+# agrees with each side, else the pair is open
 within = {derived = "group_number_span"}
 cause = "stable_divisions"
 what = "Each library stops at one of the stable divisions, and at each at its own rate: on 5 joined nodes and 5 isolates the two groups 2 8 9 and 3 7 have modularity 1/9 and the 5 nodes as one group 0, no node gains by leaving either, and in 1,000 seeds python-igraph returns the one group in 208, leidenalg in 149, NetworKit in 12 and NetworkX in none"
@@ -1093,12 +1072,12 @@ group = "C34"
 # a quality is below 1; the cause holds both means to the stable divisions of the network
 within = {abs = 1.0}
 cause = "means_of_stable_divisions_cpm"
-what = "The mean of 20 seeds, each at one of the stable divisions, at each at the library's own rate: 0.1465 of igraph and 0.1833 of leidenalg on a two-mode network of 129 nodes whose stable divisions have from 0.0605 to 0.2120. Checked: each mean is one of 20 divisions and lies between the lowest and the highest quality of a stable division that a search finds. Not checked: how often a library stops at which, for which no law is known, so a wrong mean between the two would pass here; the seeds are judged one by one in leiden_seeds_cpm"
+what = "The mean of 20 seeds, each at one of the stable divisions, at each at the library's own rate: 0.1465 of igraph and 0.1833 of leidenalg on a two-mode network of 129 nodes whose stable divisions have from 0.0605 to 0.2120. Checked: each mean is one of 20 divisions and lies between the lowest and the highest quality of a stable division that a search finds. Not checked: how often a library stops at which, for which no law is known, so a wrong mean between the two would pass: the pair is open unless a third library that iterates has each of the two means"
 
 # Found by a round of seed 20270103555 (s078_power_law); fuzz.md, C34 and O42.
 [[key]]
 entry = "leiden_seeds_cpm"
-# where NetworkX's one iteration ends in stable divisions only, no side is at fault
+# where NetworkX's one iteration returns rows of stable divisions only, the samples do not show a side at fault
 tool = "*"
 against = ["leidenalg", "networkx", "pyigraph"]
 class = "convention"
@@ -1106,7 +1085,7 @@ group = "C34"
 # as for the keys above: the cause computes NetworkX's row for every seed and judges every row of the other side
 within = {derived = "group_number_span"}
 cause = "one_iteration_among_stable"
-what = "NetworkX makes one iteration (O42), and on a tree of 8 nodes and 7 edges it ends in one of the two stable divisions for every seed: the lesser one, 0.5714 for 0.6143, in 36 of 200, leidenalg's in 12 and python-igraph's in 3"
+what = "NetworkX makes one iteration (O42), and on a tree of 8 nodes and 7 edges every seed returns the quality and number of groups of one of the two stable divisions: the lesser, 0.5714 for 0.6143, in 36 of 200, leidenalg's in 12 and python-igraph's in 3. Of the 36, 12 stand for another division of that quality, which a node's move improves (O42)"
 
 # Found by a deep fuzz of seed 20270107999 (s077_gnm); fuzz.md, C54.
 [[key]]
@@ -1155,6 +1134,20 @@ within = {abs = 2.0}
 cause = "plane_of_a_complex_pair"
 outside = true
 what = "With a weight below 0 the eigenvalue of largest real part can be one of a complex pair, 3.044 +- 2.109i on 8 nodes, and there is no leading eigenvector in real numbers: igraph and python-igraph each give the real part of some multiple of the complex vector, and neither is an eigenvector"
+
+# Hosted fuzz of seed 20261230400 (m002_cycle); fuzz.md, C64.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "*"
+against = ["igraph", "pyigraph"]
+class = "convention"
+group = "C64"
+when = ["directed"]
+# the bound: two vectors whose largest element is 1
+within = {abs = 2.0}
+cause = "near_vectors_without_a_cycle_of_weight"
+outside = true
+what = "Where ties of weight 0 close the cycles of a digraph and none of the others does, every eigenvalue of the weight matrix is 0 and there is no leading eigenvector: with weights below 0 beside them igraph and python-igraph each give, with a warning, the vector of a number near 0 that rounding makes an eigenvalue, 0.29 and 0.71 at one node of a ring of 194, and neither is an eigenvector"
 
 # Hosted fuzz of seed 20270215999 (m002_cycle); fuzz.md, C63.
 [[key]]

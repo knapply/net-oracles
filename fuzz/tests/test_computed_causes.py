@@ -239,15 +239,44 @@ class LeidenLaws(unittest.TestCase):
             self.assertFalse(holds(name, 15, edges, tool, [*other[:-1], (0.4375, 1.0)]))
         self.assertFalse(holds(name, 15, edges, tool, tool))
 
+    @staticmethod
+    def triangles(k, joined, light=0.01):
+        """k triangles, the first `joined` pairs of them each held together by one light tie."""
+        return [(3 * i + a, 3 * i + b, 1.0) for i in range(k) for a, b in ((0, 1), (1, 2), (0, 2))] \
+            + [(6 * i, 6 * i + 3, light) for i in range(joined)]
+
     def test_laws_of_many_groups(self):
-        near = lambda n, k, q, of=703.0: holds("seed_laws_near_of_many_groups", n, [(0, 1, 1.0)], [(0.992594, of)] * 200, [(q, k)] * 200)
-        self.assertTrue(near(2979, 697.0, 0.992582))
-        self.assertFalse(near(2979, 696.0, 0.992582))                       # seven groups apart
-        self.assertFalse(near(100_000, 690.0, 0.992582))                    # the network's size allows no more
-        self.assertFalse(near(2979, 697.0, 0.99257))                        # the modularities are apart as well
-        self.assertFalse(near(999, 697.0, 0.992582))                        # the network is smaller
-        self.assertFalse(near(2979, 97.0, 0.992582, 103.0))                 # few groups
-        self.assertFalse(holds("seed_laws_near", 2979, [(0, 1, 1.0)], [(0.992594, 703.0)] * 200, [(0.992582, 699.0)] * 200))
+        """The numbers of the 2,979 nodes of seed 20261229100: a few low seeds on one side."""
+        def near(low, q, few=16, nodes=2109, k=703, ties=self.triangles(703, 10)):
+            best = (0.992594, float(k))
+            return holds("seed_laws_near_of_many_groups", nodes, ties, [best] * 200, [(q, low)] * few + [best] * (200 - few))
+        self.assertTrue(near(697.0, 0.992582))
+        self.assertFalse(near(696.0, 0.992582))                             # seven groups apart
+        self.assertTrue(near(2994.0, 0.992582, nodes=9000, k=3000, ties=self.triangles(3000, 10)))
+        self.assertFalse(near(2993.0, 0.992582, nodes=9000, k=3000, ties=self.triangles(3000, 10)))          # nor on a larger network
+        self.assertFalse(near(697.0, 0.99257))                              # the modularities are apart as well
+        pairs = [(2 * i, 2 * i + 1, 1.0) for i in range(296)] + [(4 * i, 4 * i + 2, 0.01) for i in range(10)]
+        for nodes in (999, 1000):                                           # the network is smaller
+            self.assertEqual(near(697.0, 0.992582, nodes=nodes, ties=pairs), nodes == 1000)
+        self.assertFalse(near(97.0, 0.992582, k=103, nodes=1000, ties=[(0, v, 1.0) for v in range(1, 910)]))             # few groups
+        self.assertFalse(near(697.0, 0.992582, few=60))                     # more than a few seeds: the means are apart
+        self.assertFalse(near(697.0, 0.992594, few=200))                    # no seed of either reaches a number of groups of the other
+        # two groups that no tie joins are one in every seed, or in a few: neither method can leave that
+        for joined, few in ((0, 200), (0, 16), (5, 16)):
+            self.assertFalse(near(697.0, 0.992582, few=few, ties=self.triangles(703, joined)), (joined, few))
+
+    def test_groups_that_no_tie_joins(self):
+        """1,000 triangles apart from one another: six pairs, three or one of them as one group each, or one triangle in two."""
+        ties, right = self.triangles(1000, 0), [(0.999, 1000.0)] * 200
+        for k in (994.0, 997.0, 999.0):
+            wrong = [(0.999 - 2 * (1000 - k) / 1000 ** 2, k)] * 200
+            for name in ("seed_laws_near", "seed_laws_near_of_many_groups"):
+                self.assertFalse(holds(name, 3000, ties, right, wrong), (name, k))
+                self.assertFalse(holds(name, 3000, ties, wrong, right), (name, k))
+        split = 1 - 2 / 3000 - (999 * 36 + 4 + 16) / 6000 ** 2              # one triangle parted: two of its ties cut
+        for q, may in ((split, True), (1 - 1 / 3000 + 1e-6, False)):        # one group more cuts a tie at least
+            self.assertEqual(holds("seed_laws_near", 3000, ties, right, [(q, 1001.0)] * 200), may)
+        self.assertFalse(holds("seed_laws_near", 2979, self.triangles(703, 10), [(0.992594, 703.0)] * 200, [(0.992582, 699.0)] * 200))
 
     def test_one_iteration_on_a_large_network(self):
         import random
@@ -1228,19 +1257,23 @@ class SignOfAnEigenvector(unittest.TestCase):
         self.assertAlmostEqual(causes.leading_vector_top(3, True, self.EDGES), 1.6673312049041, places=11)
 
 
-class TwoSteinerTrees(unittest.TestCase):
-    """Mehlhorn's tree under two orders of its ties (fuzz.md, C9): the square 0-1-3-2 with its terminals 0 and 3."""
-    EDGES = [(0, 1, 1.0), (1, 3, 1.0), (0, 2, 1.0), (2, 3, 1.0), (0, 3, 5.0)]
+class LongCycle(unittest.TestCase):
+    """NetworkX finds no intersection array on a cycle of 26 or more nodes (fuzz.md, O8), and the script writes NA."""
 
-    def test_both_lists(self):
-        name = "two_steiner_trees_weighted"
-        one, two = [(0.0,), (1.0,)], [(2.0,), (3.0,)]
-        self.assertTrue(holds(name, 4, self.EDGES, one, two))
-        for bad in ([(4.0,)], [(0.0,), (1.0,), (2.0,)], [(0.0,)], [(1.0,), (0.0,)], [(math.nan,), (1.0,)], [], [(0.0,), (9.0,)]):
-            self.assertFalse(holds(name, 4, self.EDGES, bad, two), bad)          # too long (5 for 2), a loose end, no tree, no list
-            self.assertFalse(holds(name, 4, self.EDGES, one, bad), bad)
-        self.assertTrue(holds("two_steiner_trees", 4, self.EDGES, [(4.0,)], [(4.0,)]))
-        self.assertFalse(holds("two_steiner_trees", 4, self.EDGES, one, [(4.0,)]))
+    def test_no_answer_on_a_long_cycle(self):
+        def said(n, tool, other=None, chord=()):
+            d = n // 2
+            right = [2.0] + [1.0] * (2 * d - 2) + [2.0 - n % 2]
+            edges = [(k, (k + 1) % n, 1.0) for k in range(n)] + [(*c, 1.0) for c in chord]
+            return holds("long_cycle", n, edges, tool, [(x,) for x in (right if other is None else other)])
+        none = [(math.nan,)]
+        self.assertTrue(said(26, none))
+        self.assertTrue(said(27, none))
+        self.assertFalse(said(25, none))                                    # NetworkX answers there
+        self.assertFalse(said(26, none, chord=[(0, 5)]))                    # no cycle
+        self.assertFalse(said(26, none, other=[2.0] + [1.0] * 25))          # another array than the cycle's
+        for bad in ([(-1.0,)], [(2.0,), (1.0,)], [], none * 2):
+            self.assertFalse(said(26, bad), bad)
 
 
 class PairsOfEnds(unittest.TestCase):
@@ -1374,6 +1407,11 @@ class RoundOfSeed20270110222(unittest.TestCase):
         n, edges, _d = saved_case("cx_second_order_weighted--networkx--2a48fd4c")
         bare, more = (causes.derived(k, n, edges, False) for k in ("second_order_digits", "second_order_digits_loops_lost"))
         self.assertTrue(2.1e-4 < bare < more < 1.01 * bare < 0.2)
+        ring = lambda w: [(i, (i + 1) % 10, 1.0 if i % 2 else w) for i in range(10)] + [(0, 0, 1.0)]      # noqa: E731
+        self.assertGreater(causes.derived("second_order_digits_loops_lost", 10, ring(1e-11), False), 0)
+        bound = causes._digits_lost("second_order", "cx_second_order")(10, False, ring(1e-12))                   # a tenth of the value
+        self.assertGreater(bound, causes.MOST_LOST * causes._largest("second_order", 10, False, ring(1e-12)))
+        self.assertEqual(causes.derived("second_order_digits_loops_lost", 10, ring(1e-12), False), 0)
 
 
 class EigenvalueZero(unittest.TestCase):
@@ -1545,22 +1583,6 @@ class ListedPaths(unittest.TestCase):
 
 
 class RoundOfSeed20261229000(unittest.TestCase):
-    def test_the_best_radius_passed_over(self):
-        """Every partition that some radius gives, on the tool's side and on the other: the second best and the best alone."""
-        n, edges, _d = saved_case("voronoi_weighted--pyigraph--d5622243")
-        held = lambda t, o: causes.holds("best_radius_passed_over", n, edges, False, [(float(x),) for x in t], [(float(x),) for x in o])     # noqa: E731
-        cells = causes._voronoi_weighted_cells(causes.Case(n, edges, False, [], []))
-        ranks = sorted({q for q, _x in cells}, reverse=True)
-        self.assertEqual([round(float(q), 7) for q in ranks[:2]], [0.1745939, 0.1489896])
-        best, second = ([x for q, x in cells if q == rank][0] for rank in ranks[:2])
-        every = sorted({x for _q, x in cells})
-        self.assertGreater(len(every), 5)
-        self.assertTrue(held(second, best))
-        self.assertEqual([x for x in every if held(x, best)], [second])
-        self.assertEqual([x for x in every if held(second, x)], [best])
-        moved = lambda x: [*x[:3], max(x) + 1, *x[4:]]                      # noqa: E731
-        self.assertFalse(held(moved(second), best) or held(second, moved(best)) or held(second[:-1], best) or held([math.nan] * n, best))
-
     def test_a_mixture_of_two_singular_vectors(self):
         """A cycle in two halves. An answer as far off the leading space as 7.9 units of rounding allow, one at 8.1, and the other side off by 1e-8."""
         import numpy as np
@@ -1586,6 +1608,10 @@ class RoundOfSeed20261229000(unittest.TestCase):
         far = [(x + (1e-7 if k == 21 else 0),) for k, (x,) in enumerate(right)]
         self.assertFalse(held(off(1), far) or held(far, right) or held(off(1), [(2 * x,) for (x,) in right]) or held([(2 * x,) for (x,) in right], right))
         self.assertFalse(held(off(1), [(1 / n,)] * n) or held(off(1), right[:-1]) or held([(math.nan,)] * n, right))
+        # two arcs: the hubs are in a leading space as well, and are not the answer of this entry
+        arcs, two = [(0, 1, 1.0), (2, 3, 1.0)], lambda i, x: [(0.0,)] * i + [(x,), (0.0,), (1 - x,)] + [(0.0,)] * (1 - i)         # noqa: E731
+        for i in (0, 1):
+            self.assertEqual(causes.holds("tied_singular_vector", 4, arcs, True, two(i, 0.3), two(i, 0.5)), i == 1)
         path = edges[1:]                                     # no longer a cycle: whether or not repeated, these are not its vectors
         self.assertFalse(causes.holds("tied_singular_vector", n, path, False, off(1), right))
 

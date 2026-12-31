@@ -46,10 +46,10 @@ def _unit_module():
 def unflatten(flat):
     """The rows of a flat vector (references.flatten): plain values one per row, or the groups of
     the header form."""
-    if len(flat) >= 2 and flat[0] == float("-inf") and flat[1] >= 0 and flat[1] == int(flat[1]):
+    if len(flat) >= 2 and flat[0] == float("-inf") and flat[1] >= 0 and float(flat[1]).is_integer():
         rows, i, ok = [], 2, True
         for _ in range(int(flat[1])):
-            if i >= len(flat) or flat[i] < 0 or flat[i] != int(flat[i]) or i + 1 + int(flat[i]) > len(flat):
+            if i >= len(flat) or not float(flat[i]).is_integer() or flat[i] < 0 or i + 1 + int(flat[i]) > len(flat):
                 ok = False
                 break
             k = int(flat[i])

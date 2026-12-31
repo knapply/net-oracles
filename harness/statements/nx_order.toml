@@ -1,0 +1,91 @@
+[nxo_triangles]
+computes = "Loops are left out, parallel ties count once and weights are not used. The answer for a node is the number of triangles it is in: sets of three nodes of which every two are joined, each triangle once."
+returns = "A list of n numbers, one per node in node order."
+
+[nxo_triangles_sorted]
+computes = "Loops are left out, parallel ties count once and weights are not used. The number of triangles of a node is the number of sets of three nodes, it being one, of which every two are joined. The answer is these numbers for all nodes without saying which node has which."
+returns = "A list of n numbers, compared as a sorted list, so in any order; nodes in no triangle give 0."
+
+[nxo_kosaraju]
+computes = "Two nodes are in one strong component if each can reach the other along the arcs. Loops and weights change nothing. The answer is the list of all strong components, a node that lies on no cycle with another being one by itself. A network with parallel ties has no answer."
+returns = "A list of lists, one per component in any order, each the numbers of its nodes in any order."
+
+[nxo_kosaraju_order]
+computes = "Two nodes are in one strong component if each can reach the other along the arcs; the answer is the list of the components in the order of this search. A depth-first search goes against the arcs: it is started at the nodes in the order 0 to n - 1, at each that is not yet found, and at a node it looks at the sources of its incoming arcs in the order in which the first arc from each stands in the network's edge list, goes on at once from one that is not yet found, and is finished with the node when all are looked at. The component of the node finished last comes first; then, always, the component of the node finished last among those not in a component listed. This is the order of NetworkX's function. A network with parallel ties has no answer."
+returns = "A list of lists, one per component in this order, each the numbers of its nodes, ascending."
+
+[nxo_biconnected]
+computes = "Weights are not used. Two ties belong to one biconnected component if some cycle that visits no node twice goes along both; a tie on no cycle is a component by itself. The answer is the list of the components as sets of ties. A loop is in none; it may be listed or not. A network with parallel ties has no answer."
+returns = "A list of lists, one per component in any order: the numbers u n + v for the ties {u, v} of the component, with either end as u, in any order. An empty list without ties. What you return is checked against the network, so any order is right."
+
+[nxo_biconnected_order]
+computes = "Two ties belong to one biconnected component if some cycle that visits no node twice goes along both; a tie on no cycle is a component by itself. Weights are not used, and the components come in the order in which this depth-first search closes them. It is started at the nodes in the order 0 to n - 1, at each that is not yet found; at a node p it looks at the neighbours in the order in which the first tie to each stands in the network's edge list, goes on at once from one not yet found, c, which writes the tie as (p, c), and writes a tie to an earlier found node other than the one p was found from as (p, that node), a loop as (p, p) unless the search started at p. When it is finished with c and no tie from c or from the nodes found after c leads to a node found before p, the ties written since (p, c), that one included, are a component; this is the order of NetworkX's function, and so are the ends of each tie. A network with parallel ties has no answer."
+returns = "A list of lists, one per component in the order in which they are closed: the numbers u n + v for its ties written (u, v), ascending. An empty list without ties."
+
+[nxo_flow_hierarchy]
+computes = "An arc is on a cycle if its target can reach its source along the arcs, so a loop always is one and arcs both ways between two nodes are too. The answer is 1 - (number of arcs on a cycle) / (number of arcs), every parallel arc and every loop counted. Weights are not used."
+returns = "One number; NaN on a network without arcs."
+
+[nxo_flow_hierarchy_weighted]
+computes = "An arc is on a cycle if its target can reach its source along the arcs, so a loop always is one and arcs both ways between two nodes are too. The answer is 1 - (sum of the weights of the arcs on a cycle) / (sum of the weights of all arcs), every parallel arc and every loop counted and weights taken with their sign. Where the weights of all arcs add up to 0 there is no answer."
+returns = "One number."
+
+[nxo_harmonic_function]
+computes = "Weights are not used; W(u, v) is the number of ties between u and v, parallel ties each counted, and loops change nothing. Every node v has a score f(v, c) for every class c. A node with a known class has 1 for that class and 0 for the others; for every other node f(v, c) is the mean of f(u, c) over the nodes u at the other end of its ties, sum over u of W(v, u) f(u, c) / sum over u of W(v, u), and the scores are the exact solution of these equations, not of a number of steps. The class of a node is the one with its largest score. It is None where another class has a score within 1e-9 of the largest, relative to it, and for a node that no path of ties joins to a node with a known class."
+returns = "A list of n numbers, one per node in node order, the class 0, 1 or 2, or None where no class is singled out."
+input = "Known classes for some nodes: every node v with v mod 4 = 0 has the class (v div 4) mod 3, where div is the whole-number division, so node 0 has class 0, node 4 class 1, node 8 class 2, node 12 class 0 and so on. All other nodes have none."
+
+[nxo_harmonic_function_30_steps]
+computes = "Weights are not used; W(u, v) is the number of ties between u and v, parallel ties each counted, a loop once as W(v, v). Every node v has a score f(v, c) for every class c, 0 at the start. In each step all scores are renewed at once from the old ones: a node with a known class gets 1 for that class and 0 for the others, and every other node gets sum over u of W(v, u) f(u, c) / sum over u of W(v, u), or 0 without ties. The answer is the class with the largest score after 30 steps, not in the limit. A node whose scores are all still 0 gets class 0, and one where another class is within 1e-9 of a largest score above 0, relative to it, gets None. This is NetworkX's procedure."
+returns = "A list of n numbers, one per node in node order, the class 0, 1 or 2, or None where no class is singled out."
+input = "Known classes for some nodes: every node v with v mod 4 = 0 has the class (v div 4) mod 3, where div is the whole-number division, so node 0 has class 0, node 4 class 1, node 8 class 2, node 12 class 0 and so on. All other nodes have none."
+
+[nxo_local_global_weighted_12_steps]
+computes = "W(u, v) is the sum of the weights of the ties between u and v, a loop once as W(v, v), d(v) is the sum of W(v, u) over all u, and S(v, u) = W(v, u) / sqrt(d(v) d(u)). Every node v has a score f(v, c) for every class c, 0 at the start. In each step all scores are renewed at once from the old ones: f(v, c) becomes 0.9 times the sum over u of S(v, u) f(u, c), plus 0.1 if c is the known class of v, so a node with a known class can end with another. The answer is the class with the largest score after 12 steps, not in the limit. A node whose scores are all still 0 gets class 0, and one where another class is within 1e-9 of a largest score above 0, relative to it, gets None. This is NetworkX's procedure; with a negative weight there is no answer."
+returns = "A list of n numbers, one per node in node order, the class 0, 1 or 2, or None where no class is singled out."
+input = "Known classes for some nodes: every node v with v mod 4 = 0 has the class (v div 4) mod 3, where div is the whole-number division, so node 0 has class 0, node 4 class 1, node 8 class 2, node 12 class 0 and so on. All other nodes have none."
+
+[nxo_local_global_weighted]
+computes = "W(u, v) is the sum of the weights of the ties between u and v, with loops left out, d(v) is the sum of W(v, u) over all u, and S(v, u) = W(v, u) / sqrt(d(v) d(u)). Every node v has a score f(v, c) for every class c: the scores are the exact solution of f(v, c) = 0.9 times the sum over u of S(v, u) f(u, c), plus y(v, c), where y(v, c) is 1 if c is the known class of v and else 0. They are the limit of the iteration and not what is reached after a number of steps, and a node with a known class can end with another. The class of a node is the one with its largest score, however small. It is None where another class has a score within 1e-9 of the largest, relative to it, and for a node that no path of ties of a weight above 0 joins to a node with a known class. With a negative weight there is no answer."
+returns = "A list of n numbers, one per node in node order, the class 0, 1 or 2, or None where no class is singled out."
+input = "Known classes for some nodes: every node v with v mod 4 = 0 has the class (v div 4) mod 3, where div is the whole-number division, so node 0 has class 0, node 4 class 1, node 8 class 2, node 12 class 0 and so on. All other nodes have none."
+
+[nxo_directed_clustering]
+computes = "Weights are not used, and parallel arcs count once. Loops are left out. Let d(i) be the number of nodes with an arc to i plus the number of nodes i has an arc to, and b(i) the number of nodes with arcs both ways with i. The answer for a node i is T / (2 (d(i) (d(i) - 1) - 2 b(i))), where T is the sum over all ordered pairs (j, k) of different other nodes of (a(i, j) + a(j, i)) (a(j, k) + a(k, j)) (a(k, i) + a(i, k)), with a(u, v) = 1 if there is an arc from u to v and else 0. So every directed triangle counts, whatever the directions of its arcs."
+returns = "A list of n numbers, one per node in node order; 0 where the divisor is 0, as for a node with fewer than two neighbours."
+
+[nxo_directed_clustering_weighted]
+computes = "The weights of parallel arcs from u to v are added up to w(u, v), and M is the largest of these sums, loops not among them. Loops are left out. Let d(i) be the number of nodes with an arc to i plus the number of nodes i has an arc to, and b(i) the number of nodes with arcs both ways with i. The answer for a node i is T / (2 (d(i) (d(i) - 1) - 2 b(i))), where T is the sum over all ordered pairs (j, k) of different other nodes of (a(i, j) + a(j, i)) (a(j, k) + a(k, j)) (a(k, i) + a(i, k)), with a(u, v) the cube root of w(u, v) / M where there is an arc from u to v and else 0. An arc of weight 0 adds nothing to T but counts in d and b. With a negative weight there is no answer."
+returns = "A list of n numbers, one per node in node order; 0 where the divisor is 0, as for a node with fewer than two neighbours."
+
+[nxo_successor_transitivity]
+computes = "Loops are left out, parallel arcs count once and weights are not used; S(v) is the set of the nodes that v has an arc to. The answer is the sum over all v and all w in S(v) of the number of nodes in both S(v) and S(w), divided by the sum over all v of |S(v)| (|S(v)| - 1). Incoming arcs of v do not enter: it is NetworkX's reading of transitivity on a directed network."
+returns = "One number; NaN where no node has arcs to two others."
+
+[nxo_node_reciprocity]
+computes = "Parallel arcs count once and weights are not used. Let S(v) be the set of nodes v has an arc to and P(v) the set of nodes with an arc to v, v itself in both if it has a loop. The answer for a node v is 2 |S(v) and P(v)| / (|S(v)| + |P(v)|), with |S(v) and P(v)| the number of nodes in both sets."
+returns = "A list of n numbers, one per node in node order; NaN for a node without arcs."
+
+[nxo_prominent_value]
+computes = "Paths are measured in ties, weights are not used, and parallel ties make one path; on a directed network paths follow the arcs. For a group C of 2 nodes let B(C) be the sum over all ordered pairs (s, t) of different nodes outside C, with a path from s to t, of the share of the shortest paths from s to t that pass at least one node of C, also on an undirected network where every pair is taken in both orders. The answer is the largest B(C) over all groups of 2 nodes, divided by (n - 2)(n - 3)."
+returns = "One number; NaN on a network of fewer than 4 nodes."
+
+[nxo_prominent_group]
+computes = "Paths are measured in ties, weights are not used, and parallel ties make one path; on a directed network paths follow the arcs. For a group C of 2 nodes let B(C) be the sum over all ordered pairs (s, t) of different nodes outside C, with a path from s to t, of the share of the shortest paths from s to t that pass at least one node of C, also on an undirected network where every pair is taken in both orders. The answer is the value B(C) / ((n - 2)(n - 3)) of a group C of 2 nodes for which it is the largest, rounded to two decimals, and the two nodes. Where several groups have the largest value any of them will do. A network of fewer than 4 nodes has no answer; a directed network is not judged, the reference tool giving none."
+returns = "A list of lists: [[value], [node, node]], the nodes in any order. On a network without ties every two nodes have the value 0; an empty group is not an answer."
+
+[nxo_prominent_group_members]
+computes = "Paths are measured in ties, weights are not used, and parallel ties make one path; on a directed network paths follow the arcs. For a group C of 2 nodes let B(C) be the sum over all ordered pairs (s, t) of different nodes outside C, with a path from s to t, of the share of the shortest paths from s to t that pass at least one node of C, also on an undirected network where every pair is taken in both orders. The answer is the largest value of B(C) / ((n - 2)(n - 3)) over all groups of 2 nodes, not rounded, and the group that has it. Values are compared exactly; where several groups have the largest one there is no answer."
+returns = "A list of lists: [[value], [node, node]], the smaller node first. On a network of fewer than 4 nodes the value is NaN and no group follows: [[NaN]]."
+
+[nxo_prominent_group_options]
+computes = "The length of a tie is its weight, and the length of a path the sum over its ties; loops are on none, and on a directed network paths follow the arcs. For a group C of 3 nodes let E(C) be the sum over the ordered pairs (s, t) of different nodes, with a path from s to t, of the share of the shortest paths from s to t that hold at least one node of C, their ends included: a pair with s or t in C counts 1. What is meant is the group with the largest E(C) and its value, E(C) on a directed network and E(C) / 2 on an undirected one, not divided by the number of pairs and rounded to two decimals. Any group of 3 nodes with the largest E(C) is right, with its value. Networks with parallel ties or a weight of 0 or below have no answer."
+returns = "A list of lists: [[value], [node, node, node]], the nodes in any order. What you return is checked: that the value is that of the group, and that no group has a larger one."
+
+[nxo_prominent_value_options]
+computes = "The length of a tie is its weight, and the length of a path the sum over its ties; loops are on none, and on a directed network paths follow the arcs. A path visits no node twice, which matters with ties of length 0. For a group C of 3 nodes let E(C) be the sum over the ordered pairs (s, t) of different nodes, with a path from s to t, of the share of the shortest paths from s to t that hold at least one node of C, their ends included: a pair with s or t in C counts 1. The answer is the largest E(C) over all groups of 3 nodes, halved on an undirected network, and not divided by the number of pairs. Lengths are compared exactly, without rounding. Networks with parallel ties, or with a cycle of negative length (a tie of negative weight on an undirected network is one), have no answer."
+returns = "One number; NaN on a network of fewer than 3 nodes."
+
+[nxo_prominent_greedy]
+computes = "Paths are measured in ties, weights are not used, and parallel ties make one path; on a directed network paths follow the arcs. A group of 3 nodes is built one node at a time. In each of the 3 steps the node is added that gives the largest sum, over all ordered pairs (s, t) of different nodes with a path from s to t, of the share of the shortest paths from s to t that hold a node of the group, where a pair with s or t in the group counts 1. Sums are compared exactly; where two nodes give the same largest sum in some step there is no answer. The value of the final group C is the same sum over only the pairs with neither s nor t in C, divided by (n - 3)(n - 4); every pair is taken in both orders, also on an undirected network."
+returns = "A list of lists: [[value], [node, node, node]], the nodes in the order in which they were added. On a network of fewer than 5 nodes the value is NaN and no group follows: [[NaN]]."

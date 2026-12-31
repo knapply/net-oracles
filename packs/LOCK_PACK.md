@@ -58,6 +58,8 @@ steps are taken in order.
        python3 scripts/pins.py move DIR
        python3 scripts/version_lock.py check     # names each `pack_version` of data/tools.json to add or drop
 
+   `move` also rewrites the command of README.md that builds the pinned pack. When the release is there, say so in README.md
+   ("Reference packs"): `scripts/pins.py check` fails while it calls a pack unpublished whose tag exists.
    Drop from `agreement/unpacked_fixtures.toml` every network the pack now holds, and from
    `agreement/stale_waivers.toml` every cell its manifest no longer lists.
 6. Judge, and explain everything new:

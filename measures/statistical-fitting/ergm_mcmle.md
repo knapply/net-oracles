@@ -51,7 +51,7 @@ Monte Carlo maximum-likelihood estimate of an exponential-random-graph model by 
 
 **Not established for every form.** `ergm_fit_exact5_dir_gwesp`, `ergm_fit_exact5_dir_ttriple`: no tool returns this value: both sides are scripts written here.
 
-**One source on some networks:** `ergm_fit_exact5_dir_missing` on 1 of 2, `ergm_fit_exact5_dir_stars` on 1 of 2, `ergm_fit_exact6_gwesp` on 2 of 5, `ergm_fit_exact6_missing` on 2 of 4, `ergm_fit_exact6_triangle` on 1 of 5, `ergm_fit_exact7_kstar` on 2 of 4, `ergm_fit_exact7_missing` on 3 of 6, `ergm_fit_exact7_triangle` on 3 of 6.
+**One source on some networks:** `ergm_fit_dyadind_loglik` on 12 of 18, `ergm_fit_dyadind_loglik_directed` on 3 of 8, `ergm_fit_exact5_dir_missing` on 1 of 2, `ergm_fit_exact5_dir_stars` on 1 of 2, `ergm_fit_exact6_gwesp` on 2 of 5, `ergm_fit_exact6_missing` on 2 of 4, `ergm_fit_exact6_triangle` on 1 of 5, `ergm_fit_exact7_kstar` on 2 of 4, `ergm_fit_exact7_missing` on 3 of 6, `ergm_fit_exact7_triangle` on 3 of 6.
 
 Measure id: `ergm_mcmle`. Original family: Statistical fitting.
 

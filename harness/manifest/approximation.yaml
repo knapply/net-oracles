@@ -400,7 +400,8 @@ ap_tw_min_degree:
         renaming), so several answers fit the procedure and none may stand as the reference.
         On the fixtures not listed no renaming changed it. ap_tw_min_degree_valid checks an
         answer's decomposition (bags cover every node and edge, a tree with the running
-        intersection property, the width its largest bag less one).
+        intersection property, the width its largest bag less one, no bag of a whole part
+        that is not complete).
 
 ap_tw_min_degree_valid:
   params: {fn: ap_tw_min_degree_valid}
@@ -412,6 +413,6 @@ ap_tw_min_degree_valid:
     proves: "a valid tree decomposition no wider than eliminating nodes of least degree gives, not that this made it"
   oracles:
     definition:
-      call: "[1, 1, 1]: every node and edge in a bag, the bags holding each node form a subtree, width = largest bag - 1"
+      call: "[1, 1, 1, 1]: every node and edge in a bag, the bags holding each node form a subtree, width = largest bag - 1, no bag holds a whole part of the network that is not complete"
     networkx:
       call: "the same checks on NetworkX's decomposition"

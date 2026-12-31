@@ -17,6 +17,7 @@ import citations
 import page_text
 import reasons as reason_text
 import reproductions
+import start_here
 import sweeps
 import value_trail
 import word_rules
@@ -121,7 +122,7 @@ def load_all():
         "standing": {x["measure"]: x for x in load_json("corroboration/measures.json")},
         "open": load_json("corroboration/open.json"), "corroboration": load_csv("corroboration/entries.csv"),
         "not_computed": load_json("corroboration/not_computed.json"),
-        "entries": load_csv("entries.csv"), "examples": load_json("examples.json"),
+        "entries": load_csv("entries.csv"), "keys": load_csv("keys.csv"), "examples": load_json("examples.json"),
         "reasons": load_json("reasons.json"), "fixtures": load_json("fixtures.json"),
         "imported": load_json("imported.json") if os.path.exists(os.path.join(DATA, "imported.json")) else None,
         "harness_export": json.load(open(os.path.join(HARNESS, "EXPORT.json"), encoding="utf-8")) if os.path.exists(os.path.join(HARNESS, "EXPORT.json")) else None,
@@ -152,7 +153,7 @@ def check_data(d):
                     try: r2[k] = int(r[k])
                     except ValueError: pass
             errs += validate(r2, s, "%s[%d]" % (name, i))
-    entries_schema = sch("entries.schema.json")
+    entries_schema, keys_schema = sch("entries.schema.json"), sch("keys.schema.json")
     tools = {t["id"] for t in d["tools"]}; meas = {m["id"] for m in d["measures"]}; bib = set(d["bib"])
     if len(tools) != len(d["tools"]): errs.append("duplicate tool ids")
     if len(meas) != len(d["measures"]): errs.append("duplicate measure ids")
@@ -218,6 +219,9 @@ def check_data(d):
         errs += validate(dict(r), entries_schema, "entries[%d]" % i)
         if r["measure"] not in meas: errs.append("entries: unknown measure " + r["measure"])
         if bool(r["step"]) != bool(r["tool_returns"]): errs.append("entries: %s/%s has a step or what the tool returns, not both" % (r["entry"], r["tool"]))
+    for i, r in enumerate(d["keys"]):
+        errs += validate(dict(r), keys_schema, "keys[%d]" % i)
+        if r["measure"] and r["measure"] not in meas: errs.append("keys: unknown measure " + r["measure"])
     errs += check_reasons(d)
     errs += reason_text.problems(d["reasons"], {t["id"]: t for t in d["tools"]})
     if not errs:
@@ -473,7 +477,7 @@ def outcome_text(row):
 
 def open_page(d, mpath):
     """not-established.md: the entries of the harness whose value is not established (data/corroboration/open.json)."""
-    body = "# Not established {#not-established}\n\nThe entries of the harness whose value no second independent source confirms, whether or not a measure page shows them. An entry is one form of a measure, with its parameters, as `harness/manifest/` names it. Entries that only some networks lack a second source for are marked on their measure's page.\n"
+    body = "# Not established {#not-established}\n\nThe entries of the harness whose value no second independent source confirms, whether or not a measure page shows them. An entry is one form of a measure, with its parameters, as `harness/manifest/` names it. Entries that only some networks lack a second source for are marked on their measure's page.\n\n" + how_to_read("One row is one entry: its key, the measure it belongs to, why its value is not established, and what the sources are. To narrow the page, type in the box, for instance the name of a measure or of a tool.", "a measure or a tool, for instance modularity") + "\n"
     for k, title in NOT_ESTABLISHED.items():
         rows = [o for o in d["open"] if o["state"] == k]
         said = OPEN_TEXT[k]
@@ -626,6 +630,32 @@ def cite_text(e):
 def slug(i): return re.sub(r"[^A-Za-z0-9_.-]", "-", i)
 
 
+def keys_page(d, mpath):
+    """keys.md: data/keys.csv (scripts/keys.py) as a table."""
+    rs = d["keys"]
+    n = len({r["measure"] for r in rs if r["measure"]})
+    link = lambda r: "[%s](%s#%s)" % (esc(r["name"]), *mpath(r["measure"])) if r["measure"] else esc(r["name"]) or "(no measure of the list)"
+    rows = [[link(r) + ("<br>" + esc(r["names"].replace("; ", ", ")) if r["names"] else ""),
+             code(r["key"]) + "<br>" + esc(r["area"]), esc(r["params"]), r["applies_to"] + (", with weights" if r["weights"] else ""),
+             esc(r["returns"]) + ("<br>%s: %s" % (esc(r["network"]), code(r["example"])) if r["example"] else ""),
+             (str(len(r["sources"].split("; "))) if r["sources"] else "0"), esc(r["established"])] for r in rs]
+    body = """# Names and manifest keys {#keys}
+
+A library that is judged ([Judge your own library](https://github.com/knapply/net-oracles/blob/main/runner/JUDGE_YOUR_LIBRARY.md)) names each measure by its key in `harness/manifest/`. This table leads from the names people use to the %d keys, which belong to %d of the listed measures. Search the page for a name, for instance "k-core" or "minimum spanning tree"; or, in a checkout, `grep -i "k-core" data/keys.csv`. One measure has several keys where it is asked with several parameters.
+
+- **Measure**: its name on these pages, and under it the names of the functions that tools have for it.
+- **Key**: and under it the area. What the key computes and what it returns is written out in words, enough to write the measure from, under `[KEY]` in [`harness/statements/AREA.toml`](https://github.com/knapply/net-oracles/tree/main/harness/statements).
+- **Parameters**: `fn` and the options, as the manifest gives them. What they mean stands on the measure's page.
+- **Return**: the form of the answer, read off the references of the small networks, and one of these references as `measure` of an adapter would return it (decimals cut to four digits, long lists cut short with `...`). The network is `harness/fixtures/NAME/edges.csv`. `None` is "no value". An *object* is a tour, an embedding or the like, which the runner tests; its lines are the inner lists.
+- **Sources**: how many independent sources gave a value: tools that share no origin, published tables, and the evaluation of the definition. `sources` in `data/keys.csv` names them.
+- **Established**: whether two independent sources agree on it. *On X of Y networks*: a library is still judged on the others, by the one source they have, and its rows are counted apart ([Not established](not-established.html)).
+
+%d more entries of the manifest restate how one tool reads a measure; no library is asked for them, and they are left out.
+
+""" % (len(rs), n, len(d["corroboration"]) - len(rs)) + how_to_read("One row is one key. To narrow the table, type in the box a name that a tool or a paper uses, for instance *k-core* or *pagerank*.", "a name, for instance k-core") + "\n\n" + table(["Measure", "Key", "Parameters", "Applies to", "Return", "Sources", "Established"], rows)
+    return page({"title": "Names and manifest keys", "layout": "default", "nav_order": 3.2}, body)
+
+
 def esc(s):
     s = re.sub(r"\s+", " ", str(s)).strip()
     if s.count("`") % 2: s = s.replace("`", "")
@@ -675,6 +705,11 @@ def table(head, rows):
     out = ["<tr>" + "".join("<th>%s</th>" % md_inline(h) for h in head) + "</tr>"]
     body = ["<tr>" + "".join("<td>%s</td>" % md_inline(c) for c in r) + "</tr>" for r in rows]
     return '<div class="table-wrapper"><table><thead>%s</thead><tbody>%s</tbody></table></div>' % (out[0], "".join(body))
+
+
+def how_to_read(text, hint):
+    """The sentence over a long table that says how a row is read. assets/js/site.js puts a box under it that filters the rows of the page."""
+    return '<p class="howto" data-filter-rows="%s">%s</p>' % (hq(hint), md_inline("**How to read a row.** " + text))
 
 
 def page(front, body):
@@ -965,16 +1000,23 @@ def build(d):
     # a tool is compared when at least one of its entries has a checked state (the agreement lane judged it)
     ncomp_t = len({r["tool"] for r in d["capabilities"] if r["state"].startswith("checked")})
     ntools = len(tools) - 1
-    counts = [(ntools, "tools"), (len(meas), "measures listed"), (len({r["measure"] for r in d["capabilities"] if r["state"].startswith("checked")}), "with a checked tool"), (len(d["findings"]), "findings")]
     hero = ('<section class="hero" aria-labelledby="hero-title">'
             '<canvas id="hero-graph" class="hero-graph" aria-hidden="true"></canvas>'
             '<div class="hero-body"><h1 id="hero-title">net-oracles</h1>'
-            '<p class="hero-lead">Which network-analysis tool implements which measure, and where their answers differ.</p>'
-            '<ul class="hero-counts">' + "".join("<li><b>%d</b>%s</li>" % c for c in counts) + '</ul></div></section>')
-    cards = [("measures/", "Families", "%d families, %d concepts and %d measures." % (len(families), len(concepts), len(meas))),
+            '<p class="hero-lead">Two tools give two numbers for the same network measure. Which is right, and why do they differ?</p>'
+            '</div></section>')
+    ways = [("start.html", "Start here", "One example from beginning to end, a map of the parts and ten words.", " first"),
+            ("start.html#path-disagree", "Why do my two tools disagree?", "From the name of a measure to each tool's answer and the reason.", ""),
+            ("start.html#path-library", "Is my library right?", "Have a library of your own judged, in any language.", ""),
+            ("start.html#path-believe", "Why should I believe this?", "Where each number comes from, and what is not claimed.", "")]
+    ways_html = '<nav class="ways" aria-label="Ways in">' + "".join('<a class="way%s" href="%s"><strong>%s</strong><span>%s</span></a>' % (c, h_, t_, x) for h_, t_, x, c in ways) + "</nav>"
+    cards = [("start.html", "Start here", "One example carried through, the map of the parts, three paths and ten words."),
+             ("measures/", "Families", "%d families, %d concepts and %d measures." % (len(families), len(concepts), len(meas))),
              ("tools/", "Tools", "%d tools, %d run, %d with a compared entry." % (ntools, ncheck_t, ncomp_t)),
              ("matrix.html", "Capability matrix", "Measure by tool, with the state of each entry and the reason for it."),
              ("method.html", "How entries are labelled", "What was compared, how, on which inputs, and what each state means."),
+             ("keys.html", "Names and manifest keys", "From the name of a measure to the key a library of yours is judged by."),
+             ("https://github.com/knapply/net-oracles/blob/main/runner/JUDGE_YOUR_LIBRARY.md", "Judge your own library", "Three small files and one command, in any language."),
              ("findings.html", "Findings", "%d bugs, disagreements and limitations." % len(d["findings"])),
              ("benchmarks.html", "Benchmarks", "Method and first timings, most of them flagged." if 2 * sum(bool(r["flag"]) for r in d["hosted"]) > len(d["hosted"]) else "Method and timings."),
              ("references.html", "References", "Every cited package and paper."),
@@ -984,8 +1026,10 @@ def build(d):
     cards_html = '<nav class="cards" aria-label="Sections">' + "".join('<a class="card" href="%s"><strong>%s</strong><span>%s</span></a>' % c for c in cards) + "</nav>"
     cov = page_text.coverage(meas, concepts, d["definitions"], d["capabilities"])
     share = lambda k: "%d (%d%%)" % (cov[k], round(100 * cov[k] / cov["measures"]))
+    asked = len({r["measure"] for r in d["entries"]})
     cov_rows = [["Measures listed", str(cov["measures"]), "One for each function of a tool or published quantity, in %d concepts." % len(concepts)],
                 ["With a definition written out", share("defined"), "The formula or rule stands on its page. The others are known by a name only."],
+                ["Asked by the harness", "%d (%d%%)" % (asked, round(100 * asked / len(meas))), "`harness/manifest/` has at least one entry for it, a measure with its parameters. It has %d entries, because one measure can have several." % len(d["corroboration"])],
                 ["With a tool run and checked", share("checked"), "At least one tool's values were compared and judged (%d of the %d tool-by-measure entries)." % (n_checked, len(d["capabilities"]))],
                 ["Run, but not judged", share("not_judged"), "A tool was run, and nothing settles whether its value is right."],
                 ["Listed only", share("listed"), "Taken from the documentation of tools; nothing was run."],
@@ -993,23 +1037,29 @@ def build(d):
     if cov["unknown"]: cov_rows.append(["Of unknown meaning", share("unknown"), "Names that a tool lists without saying what they compute, or that are no measure."])
     body = f"""{hero}
 
-A neutral survey of network-analysis software: which tool implements which measure, where their answers differ and why, and which bugs were found. It is unfinished: most measures are listed and not yet checked, and [the table below](#coverage) says how many. Every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
+The same network measures are run here in {ncheck_t} tools, such as igraph and NetworkX, on the same networks. Each answer is compared with a reference value, where possible the published definition worked out directly, and each difference is explained: a choice the definition leaves open, a bug, or a value that nothing settles yet. A library of your own can be judged by the same rules.
 
-**{len(tools) - 1} tools** ({ncheck_t} run, {ncomp_t} of them with at least one entry compared), **{len(meas)} measures** grouped into {len(concepts)} concepts in {len(families)} families, **{len(d['capabilities'])} tool-by-measure entries** ({n_checked} checked by running the tool), **{len(d['findings'])} findings** about the behaviour of the surveyed tools.
+It helps a researcher whose tools disagree, the author of a library, and anyone who wants to see where a number comes from.
 
-Speed is only begun: {page_text.benchmarks(d['hosted'])}
+{ways_html}
 
-## How much is covered {{#coverage}}
+## How far it is {{#coverage}}
+
+It is unfinished: most measures are listed and not yet checked. **{len(tools) - 1} tools** ({ncheck_t} run, {ncomp_t} of them with at least one entry compared), **{len(meas)} measures** grouped into {len(concepts)} concepts in {len(families)} families, **{len(d['capabilities'])} tool-by-measure entries** ({n_checked} checked by running the tool), **{len(d['findings'])} findings** about the behaviour of the surveyed tools.
 
 {table(["Of the measures", "Number", "What it means"], cov_rows)}
 
 A comparison says something about the networks and the version of the tool that were compared, not about every network.
 
+Speed is only begun: {page_text.benchmarks(d['hosted'])}
+
+Every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
+
 ## Where to go
 
 {cards_html}
 
-To check a library of your own against the same networks and values, in any language, follow [Judge your own library](https://github.com/knapply/net-oracles/blob/main/runner/JUDGE_YOUR_LIBRARY.md). The best known measures have a worked example with numbers on their pages, for instance [betweenness](measures/centrality/betweenness.html#concept-example). The words used on these pages are explained [here](method.html#words).
+The best known measures have a worked example with numbers on their pages, for instance [betweenness](measures/centrality/betweenness.html#concept-example). The words used on these pages are explained in [ten sentences](start.html#words) and [in full](method.html#words).
 
 ## How entries are labelled
 
@@ -1023,7 +1073,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
 
     # data page
     listed = [
-        ("tools.json", "Tools: id, name, language, version tested, license, homepage, citation key, role, how it was run."),
+        ("tools.json", "Tools: id, name, language, version tested, license, homepage, citation key, role, how it was run. One record more than there are tools: `definition` (role `reference`) is our own evaluation of the definitions."),
         ("measures.json", "Measures: id, name, original family, concept, variant label, definition, citation keys."),
         ("concepts.json", "Concepts: id, name, family, subfamily, definition, citation keys. A concept groups measures that are the same quantity, alternative algorithms, options or one tool's function for it."),
         ("aliases.csv", "Old measure id to concept page and anchor (generated). Join key: `measure`."),
@@ -1032,6 +1082,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("agreement/states.csv, summary.json, outside.csv, unjudged.csv, followups.csv, platforms.csv", "The cross-tool agreement lane (`scripts/agreement.py`): per measure and tool, the state and the number of its judged units of each outcome (`states.csv`; every checked state of `capabilities.csv` is generated from it); the pinned pack, counts, canaries and the sha256 of the full tables, one judged pair and one unit per line, which the `agreement` workflow publishes as an artifact (`summary.json`); the networks outside those of the pack's small tier on which a tool is documented to differ (`outside.csv`); the entries and sides whose value some network leaves to that side alone, since what another side declares does not read it and no third source gives it (`unjudged.csv`); the `differs_when` tags under which a tool agrees (`followups.csv`); and, per platform, tool and manifest entry, the values a platform does not compute because the tool's script cannot run there, with the reason recorded in `harness/platforms/` (`platforms.csv`)."),
         ("corroboration/entries.csv, measures.json, open.json, not_computed.json", "The second sources (`scripts/corroboration.py`): per entry of the harness how many independent sources agree (`entries.csv`), per measure whether its value is established and what is open (`measures.json`, the first lines of its page), and every entry that is not established (`open.json`, the page [Not established](not-established.html)); and which values were not worked out for the time or the memory they take (`not_computed.json`, on the same page)."),
         ("entries.csv", "Per manifest entry and tool: whether its values are compared with the definition or with other tools only (`against`), the step our script takes between the tool's answer and the value compared (`step`), what the tool itself returns there (`tool_returns`), and the rules fitted to the tool's own output that its value is held to (`fitted`: no agreement and no second source). Generated from `harness/manifest/` and `harness/tool_arithmetic.tsv` by `scripts/entries.py`."),
+        ("keys.csv", "From the name of a measure to the manifest key a library is judged by: the names tools use, the parameters, where it applies, the form of the answer with the reference of one small network, the independent sources, and whether the value is established (the page [Names and manifest keys](keys.html)). Generated from `harness/manifest/`, the references and `data/` by `scripts/keys.py`."),
         ("reasons.json", "Per measure and tool, for every entry whose state is not `checked-agrees`: the reason in plain words, a short form, and the fields they are written from (`why`, convention, inputs, findings, variants). The versions and the numbers of comparisons in the texts come from `tools.json` and `capabilities.csv` (`scripts/reasons.py`); `--check` fails when a text is out of date."),
         ("fixtures.json", "The input graphs used for the comparisons: name, tier, nodes, edges, directed, weights, tags, description (with the source) and references."),
         ("conventions.json", "Per measure, variant and tool: scope, call, outcome, differing conditions, normalization/direction/weights/self-loops/ties/defaults dimensions, note, tolerance."),
@@ -1190,7 +1241,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
         files["measures/%s/%s.md" % (fam_slug(c["family"]), c["id"])] = page({"title": yq(c["name"]), "layout": "default", "parent": yq(c["family"]), "grand_parent": "Measures", "nav_exclude": "true"}, body)
 
     # matrix
-    body = "# Capability matrix\n\n" + legend_html() + "\n\nColumns are tool identifiers (see [Tools](tools/)). Rows are measures, grouped by family, subfamily and concept; the concept name links to its page and each variant links to its section. Every symbol is a link: hover for the reason, or follow it to the full reason on the measure's page (for a state other than checked, agrees) or to the definition of the state on [How entries are labelled](method.html) (for checked, agrees). Entries marked with a reason the sources only partly give say so in the detail.\n"
+    body = "# Capability matrix\n\n" + legend_html() + "\n\n" + how_to_read("A row is one measure in one form, and a column is one tool. The symbol where they meet says what is known of that tool for that measure: it was run and agrees, it differs by a documented convention, it is wrong on some inputs, and so on, as the legend above says. A blank cell means that the tool is not known to have the measure. Point at a symbol for the reason, or follow it. To narrow the page, type part of a name in the box, for instance *betweenness* or *modularity*. For one tool, open its page under [Tools](tools/). New here? [Start here](start.html) follows one row from beginning to end.", "a measure or a family, for instance betweenness") + "\n\nColumns are tool identifiers (see [Tools](tools/)). Rows are measures, grouped by family, subfamily and concept; the concept name links to its page and each variant links to its section. Every symbol is a link: hover for the reason, or follow it to the full reason on the measure's page (for a state other than checked, agrees) or to the definition of the state on [How entries are labelled](method.html) (for checked, agrees). Entries marked with a reason the sources only partly give say so in the detail.\n"
     cap = {(r["measure"], r["tool"]): r["state"] for r in d["capabilities"]}
 
     def cell_html(m_, t_, cap_):
@@ -1264,17 +1315,24 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     sized = [t["pairs"] for t in load_json("agreement/sized-summary.json")["tiers"].values()]
     unasked = sum(p.get("not_judged", 0) for p in sized)
     mtxt = mtxt.replace("{{SIZED_NOT_JUDGED}}", f"Of the {unasked + sum(p.get('documented', 0) for p in sized):,} pairs that differ on these networks beside a declaration, {unasked:,}")
+    sides = [t["sides"] for t in load_json("agreement/sized-summary.json")["tiers"].values()]
+    mtxt = mtxt.replace("{{SIZED_ALONE}}", "%s of the %s values" % tuple(format(sum(sum(s.get(k, 0) for k in ks) for s in sides), ",") for ks in (("alone",), ("alone", "compared"))))
+    mtxt = mtxt.replace("{{MEASURES}}", "%d, and %d of them have an entry" % (len(meas), len({r["measure"] for r in d["entries"]}))).replace("{{ENTRIES}}", str(len(d["corroboration"])))
     mtxt = mtxt.replace("{{EXCUSES}}", excuses_table()).replace("{{WORDS}}", words_table()).replace("{{WINDOWS}}", windows_table())
     mtxt += ("\n## Values without a measure {#without-a-measure}\n\nEvery value computed here is on the page of its measure. These belong to none: the list of measures lacks "
              "the one they are evidence for, or they are a bound, a helper, a check of a file format or a record without a value.\n\n"
              + page_text.without_measure(placed(), {t["id"]: t["name"] for t in d["tools"]}, table) + "\n")
     files["method.md"] = page({"title": yq("How entries are labelled"), "layout": "default", "nav_order": 3, "permalink": "/method.html"}, "# How entries are labelled\n\n" + mtxt)
+    # start here: one example carried through, the map of the parts, three paths and ten words (scripts/start_here.py)
+    files["start.md"] = page({"title": "Start here", "layout": "default", "nav_order": 1.5, "permalink": "/start.html"}, start_here.page(d, {
+        "table": table, "esc": esc, "code": code, "state_tag": state_tag, "cite": lambda k: cite(k, ""), "coverage": cov,
+        "n_run": ncheck_t, "n_small": sum(1 for x in d["fixtures"] if x["tier"] == "small")}, mtxt))
 
     # findings
     nk = collections.Counter(f["kind"] for f in d["findings"])
     with open(os.path.join(DATA, "findings_rule.md"), encoding="utf-8") as fh: rule = fh.read()
     body = "# Findings\n\nWhat was found in the surveyed tools: %d defects, %d conventions and %d limitations, told apart by [one rule](#rule). Every defect says who is affected and carries a complete program that shows it, with what it prints; the `reproductions` workflow runs the programs with the tool versions of the locks (`python3 scripts/reproductions.py run --env ENV`). A finding that says how often something happens over many graphs has a *sweep*, a seeded or exhaustive program in `data/sweeps` that counts it again, held by the same workflow (`python3 scripts/sweeps.py run --env ENV`); where no program here counts it, the text gives no number. `status` is *reproduced* (such a program is recorded), *observed* (seen on a shared set of test graphs) or *reported* (public discussion, not re-measured). The version is the one the finding was observed in, which for a defect is the version of the lock, or an older one where the lock has a version without it; *last tested* is the newest version it was looked for in, with the day, and *fixed in* the version that no longer shows it. The matrix marks every entry with a defect as one. Earlier wordings are kept in `data/findings_history.json`.\n\n" % (nk["defect"], nk["convention"], nk["limitation"])
-    body += rule.strip() + "\n\n## All findings {#all}\n\n"
+    body += rule.strip() + "\n\n## All findings {#all}\n\n" + how_to_read("One row is one finding: the tool, the version it was seen in, the measure, the kind and a title. A *defect* is a wrong result, a *convention* a choice that the tool makes differently, a *limitation* an input that is not covered. The id leads to the full text, which for a defect has a program that shows it. To narrow the table, type in the box, for instance the name of a tool, *defect*, or a measure.", "a tool, a kind or a measure, for instance igraph defect") + "\n\n"
     body += table(["Id", "Tool", "Version", "Last tested", "Measure", "Kind", "Status", "Title"], [[
         "[%s](#%s)" % (f["id"], f["id"].lower()), esc(tid[f["tool"]]["name"]), esc(f["version"]), ("fixed in " if f.get("fixed_in") else "") + esc(f["last_tested"]["version"]), mlink(f["measure"], "", esc(mid[f["measure"]]["name"])) if f["measure"] else "", f["kind"], f["status"], esc(f["title"])] for f in d["findings"]]) + "\n"
     for f in d["findings"]:
@@ -1337,6 +1395,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
 
     # every entry whose value is not established
     body = open_page(d, mpath)
+    files["keys.md"] = keys_page(d, mpath)
     files["not-established.md"] = page({"title": "Not established", "layout": "default", "nav_order": 3.5}, body)
 
     # aliases: old measure id -> concept page and anchor
@@ -1370,9 +1429,10 @@ OTHER_FILES = [
     ("citations.tsv", "what was opened of each work that a source file names by author and year. Columns: file, citation, opened (paper, abstract, record, second or none), where, holds (what of the file's words stands there)."),
     ("citations_unread.tsv", "the works named before citations.tsv was kept, whose reading nobody recorded, with the files that name them; its number may only fall (scripts/citations.py)."),
     ("file_facts.toml", "sentences of the manifest and of the data that state a fact about our own reference outputs, each with the test that holds it to them (scripts/file_facts.py)."),
-    ("prose_numbers.toml", "where every number of README.md comes from (scripts/prose_numbers.py)."),
+    ("prose_numbers.toml", "where every number of README.md, bench/README.md, runner/JUDGE_YOUR_LIBRARY.md and data/method.md comes from (scripts/prose_numbers.py)."),
     ("imported.json", "the hash of the checked rows of capabilities.csv, so that a row edited by hand is refused (schema data/schema/imported.schema.json)."),
     ("method.md", "the hand-written part of method.md: how entries are compared and labelled."),
+    ("start_here/verdict.txt", "what the runner prints for the library of runner/JUDGE_YOUR_LIBRARY.md on one small network, quoted on the page start.md (scripts/start_here.py)."),
 ]
 
 
@@ -1404,9 +1464,9 @@ def llms(d, families):
     n_checked = sum(1 for r in d["capabilities"] if r["state"].startswith("checked"))
     return f"""# net-oracles
 
-A neutral survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), defects, conventions and limitations found in them, how tools were benchmarked, and the papers the measures come from.
+A survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), defects, conventions and limitations found in them, how tools were benchmarked, and the papers the measures come from.
 
-Counts: {len(d['tools'])} tool records, {len(d['measures'])} measures grouped into {len(d['concepts'])} concepts in {len(families)} families, {len(d['capabilities'])} measure-by-tool entries ({n_checked} checked by running the tool), {len(d['conventions'])} convention records, {len(d['findings'])} findings, {len(d['hosted'])} benchmark rows.
+Counts: {len(d['tools']) - 1} tools (tools.json has {len(d['tools'])} records: the one more, `definition`, is our own evaluation of the definitions), {len(d['measures'])} measures grouped into {len(d['concepts'])} concepts in {len(families)} families, {len(d['corroboration'])} entries of the manifest (a measure with its parameters; one measure can have several, most have none), {len(d['capabilities'])} measure-by-tool entries ({n_checked} checked by running the tool), {len(d['conventions'])} convention records, {len(d['findings'])} findings, {len(d['hosted'])} benchmark rows.
 
 Source of truth is data/. Pages are generated from it by scripts/build.py (python3, standard library only). Raw base: https://raw.githubusercontent.com/knapply/net-oracles/main/ ; site: https://knapply.github.io/net-oracles/
 
@@ -1418,6 +1478,7 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/aliases.csv (data/schema/aliases.schema.json, generated by scripts/build.py): one row per measure id. Columns: measure, concept, family, subfamily, page (site-relative path of the concept page), anchor (section of that page for this measure). Use it to map an old measure id, or any measure id found in capabilities.csv, conventions.json, findings.json or benchmarks, to its concept page.
 - data/capabilities.csv (data/schema/capabilities.schema.json): one row per measure and tool. Columns: measure, tool, state, api_names (semicolon separated), comparisons_agreeing, comparisons_differing, source.
   State vocabulary: reported-in-docs (listed in the tool's documentation or public API, not run); checked-agrees (run, agrees with the reference value within tolerance); checked-convention (run, differs on some inputs by a documented convention); checked-defect (gives a wrong result on some input: a finding of kind defect with a runnable program names the measure and tool); checked-no-value (run, returns no value or an error on the compared inputs). Tools with role documented-only only have reported-in-docs. Precise definitions, the comparison rules (tolerances, exact for integers and sets, partitions up to relabelling, ties, sign of eigenvectors, seeds or distributions for random algorithms) and the fixture list are at method.html (How entries are labelled). checked-agrees means the tool equals the reference value on every fixture that applies and that the tool accepts, after the fixed step data/entries.csv gives for it, if any (NetworKit's undirected betweenness is twice the reference value and agrees after halving), and with no other convention mapped; conventions are mapped only for checked-convention. A blank (absent row) means not known to implement it.
+- data/keys.csv (data/schema/keys.schema.json, generated by scripts/keys.py; the page is keys.html): from the names of a measure to the manifest key a library is judged by. Columns: key, area, measure (measures.json[].id or empty), name, names (functions of tools), params, applies_to, weights, asked_by, returns (the form of the answer), network and example (one reference as nested lists, cut short), sources, established.
 - data/entries.csv (data/schema/entries.schema.json, generated by scripts/entries.py): one row per manifest entry and tool. Columns: measure, tool, entry, against (definition: the entry has a direct evaluation of the definition; tools: only tools of different libraries are compared; nothing: neither, and no state rests on it), step (what our script does to the tool's answer before the comparison: halved, 1 subtracted; empty when nothing), tool_returns (what the tool itself returns there). fitted (the entries whose rule was fitted to this tool's own output and that its value is held to: equality with one is no agreement and no second source). An entry that agrees and has a step must be quoted with it.
 - data/reasons.json (data/schema/reasons.schema.json): one record per capabilities.csv row whose state is not checked-agrees (join: measure, tool). Fields: measure, tool, state, reason (plain words, generated), short (one sentence), why (the hand-written part of reason), convention, relation, inputs, tolerance, findings, observed and expected (checked-defect), beside (checked-defect: the record the comparisons alone give), source, why_not_run (reported-in-docs only), reason_incomplete, missing.
 - data/fixtures.json (data/schema/fixtures.schema.json): the input graphs of the comparisons. Fields: name, tier, nodes, edges, directed, weights, tags, description (with the source), references.
@@ -1452,7 +1513,7 @@ python3 scripts/build.py --check  # validate data against schemas, check that ev
 
 # ---------------------------------------------------------------- main
 GENERATED_DIRS = ["tools", "measures"]
-GENERATED_TOP = ["index.md", "method.md", "data.md", "matrix.md", "findings.md", "benchmarks.md", "references.md", "not-established.md", "llms.txt", "data/aliases.csv"]
+GENERATED_TOP = ["index.md", "start.md", "method.md", "data.md", "matrix.md", "findings.md", "benchmarks.md", "references.md", "not-established.md", "keys.md", "llms.txt", "data/aliases.csv"]
 
 
 def existing_generated():
@@ -1579,6 +1640,7 @@ def main(argv):
         return 1
     files = build(d)
     perrs = check_pages(d, files) + check_open(d, files) + check_steps(d, files) + not_there(files["data.md"]) + unlisted(files)
+    perrs += start_here.broken_links(("start.md", "index.md"), files)
     perrs += left_out_rows.unprinted(left_out_rows.rows(Path(ROOT)), files, code, esc)
     if perrs:
         print("page validation failed:")

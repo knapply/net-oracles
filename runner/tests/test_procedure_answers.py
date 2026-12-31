@@ -2,15 +2,17 @@
 holds for the answer the reference tool gives on every small network, and fails for one that breaks a single part."""
 import json
 import math
+import glob
 import os
 import unittest
 
-from runner import cells, config, declared, garbage, objects, references
+from runner import cells, config, declared, garbage, objects, references, several
 
 REFS = os.path.join(config.REPO, "harness")
 ENTRIES = {"st_kfactor_edges": "k_factors_valid", "st_mwm_pairs": "three_matchings_valid", "ap_nx_random": "random_answers_valid",
            "nx_kernighan_lin": "bisection_no_worse", "st_hampath": "tournament_path_valid",
            "nxo_prominent_group": "prominent_pair_valid"}
+THREES = ("les_miserables", "twomode_weighted", "uniform_weights", "weighted_und")
 SQUARE = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 5.0), (2, 3, 1.0), (3, 0, 5.0)], True)
 
 
@@ -46,6 +48,22 @@ class Procedures(unittest.TestCase):
                 seen += 1
             self.assertGreater(seen, 10, entry)
 
+    def test_the_tools_own_cuts_and_cut_trees_have_it(self):
+        for entry, check, fewest in (("flow_gomory_hu_tree", "cut_tree_valid", 40), ("conn_st_edge_cut", "st_edge_cut_valid", 60)):
+            seen = 0
+            for tool in ("networkx", "pyigraph"):
+                for path in glob.glob(os.path.join(REFS, "golden", tool, "*", entry + ".csv")):
+                    fx = os.path.basename(os.path.dirname(path))
+                    self.assertIs(has(check, graph_of(fx), references.flatten(references.parse_golden(path))), True, (tool, fx))
+                    seen += 1
+            self.assertGreater(seen, fewest)
+
+    def test_the_tools_own_threes_have_it(self):
+        for fx in THREES:
+            with open(os.path.join(REFS, "golden", "networkx", fx, "nxo_prominent_group_options.csv")) as f:
+                flat = references.flatten([tuple(map(cells.parse_cell, x.split())) for x in f.read().splitlines()[1:]])
+            self.assertIs(has("prominent_three_valid", graph_of(fx), flat), True, fx)
+
     def test_factors(self):
         one, two = [2, 0, 1, 2, 3], [4, 0, 1, 1, 2, 2, 3, 3, 0]
         self.assertIs(has("k_factors_valid", SQUARE, one + two), True)
@@ -74,6 +92,94 @@ class Procedures(unittest.TestCase):
         self.assertIs(has("prominent_pair_valid", two, [0.33, 4, 1]), True)
         self.assertIs(has("prominent_pair_valid", two, [0.17, 0, 1]), False)       # the value is theirs, and another pair has more
         self.assertIs(has("prominent_pair_valid", objects.Graph(3, False, []), [0, 0, 1]), False)
+
+    def test_prominent_threes(self):
+        """The group is asked for, not NetworkX's order of its members, and a better group than the tool's is right."""
+        line = objects.Graph(5, False, [(i, i + 1, w) for i, w in enumerate((1.0, 2.5, 1.0, 1.0))], True)   # every pair has 1, 2 or 3 on its path
+        for flat in ([10, 1, 2, 3], [10, 3, 1, 2], [10, 1, 3, 0]):
+            self.assertIs(has("prominent_three_valid", line, flat), True, flat)
+        for flat in ([9.9, 1, 2, 3], [9, 0, 1, 4], [10, 0, 1, 4], [10, 1, 2], [10, 1, 2, 2], [10, 1, 2, 5], [cells.NA], [0.0]):
+            self.assertIs(has("prominent_three_valid", line, flat), False, flat)
+        self.assertIsNone(has("prominent_three_valid", objects.Graph(4, False, [(0, 1, 1.0), (1, 0, 2.0), (1, 2, 1.0), (2, 3, 1.0)]), [6, 0, 1, 2]))
+        self.assertIsNone(has("prominent_three_valid", objects.Graph(4, True, [(0, 1, 0.0), (1, 2, 1.0), (2, 3, 1.0)]), [6, 0, 1, 2]))
+
+    def test_the_value_and_not_the_group_is_wrong_with_fractional_lengths(self):
+        """NetworkX 3.7 on real_weights_dir and real_weights_und (F001): the best group, with a value that no group has."""
+        for fixture, said, exact, group in (("real_weights_dir", 1178, 1132, (26, 21, 3)), ("real_weights_und", 532.5, 523, (19, 37, 35))):
+            g = graph_of(fixture)
+            self.assertIs(has("prominent_three_valid", g, [said, *group]), False)
+            self.assertIs(has("prominent_three_valid", g, [exact, *sorted(group)]), True)
+
+    def test_triples_betweenness(self):
+        """Against the count of each group by itself, in fractions (again.of_group)."""
+        import random
+        from itertools import combinations
+
+        from runner import again
+        rng = random.Random(5)
+        for i in range(40):
+            n = rng.randrange(3, 8)
+            ties = [(u, v, rng.choice((1.0, 2.0, 3.0, 0.1, 0.2, 0.3))) for u in range(n) for v in range(n)
+                    if u != v and (i % 2 or u < v) and rng.random() < 0.45] + [(0, 0, 1.0)]
+            g = objects.Graph(n, bool(i % 2), ties, True)
+            got, paths = several.triples_betweenness(g), again.Paths(g, "weights", distinct=False)
+            for three in combinations(range(n), 3):
+                self.assertAlmostEqual(got[three], float(again.of_group(paths, set(three), True)), 9)
+
+    def test_cut_trees(self):
+        """Any Gomory-Hu tree is right, not only the one that follows from the order 0, 1, 2, ... of the nodes."""
+        #  0 -3- 1 -1- 2 -2- 3, and 0 -1- 3: two ties or more to cut everywhere
+        g = objects.Graph(4, False, [(0, 1, 3.0), (1, 2, 1.0), (2, 3, 1.5), (0, 3, 1.0), (2, 3, 0.5), (1, 1, 9.0)], True)
+        own = [(0, 1, 4), (0, 2, 2), (2, 3, 3)]
+        flat = lambda rows: references.flatten([tuple(map(float, x)) for x in rows])  # noqa: E731
+        for rows in (own, [(2, 1, 2), (3, 2, 3), (1, 0, 4)], [(1, 3, 2), (2, 3, 3), (0, 1, 4)]):
+            self.assertIs(has("cut_tree_valid", g, flat(rows)), True, rows)
+        for rows in ([(0, 1, 4), (0, 2, 2), (0, 3, 3)], [(0, 1, 4), (0, 2, 2), (2, 3, 2.9)], own[:2], own + [(1, 3, 2)],
+                     [(0, 1, 4), (0, 1, 4), (2, 3, 3)], [(0, 1, 4), (0, 2, 2), (2, 4, 3)], [(0, 1, 0)] * 3):
+            self.assertIs(has("cut_tree_valid", g, flat(rows)), False, rows)
+        self.assertIsNone(has("cut_tree_valid", objects.Graph(2, False, [(0, 1, -1.0)], True), flat([(0, 1, -1)])))
+
+    def test_edge_cuts(self):
+        """Any smallest cut is right: the one nearest to node 0 as the one nearest to the last node."""
+        line = objects.Graph(4, True, [(0, 1, 1.0), (0, 1, 1.0), (1, 2, 1.0), (2, 1, 1.0), (2, 3, 1.0), (1, 1, 1.0)])
+        for ties, right in (([(0, 1)], True), ([(1, 2)], True), ([(2, 3)], True), ([(2, 1)], False), ([(1, 0)], False), ([], False),
+                            ([(0, 1), (2, 3)], False), ([(0, 3)], False), ([(1, 1)], False), ([(0, 4)], False)):
+            self.assertIs(has("st_edge_cut_valid", line, references.flatten([tuple(map(float, x)) for x in ties])), right, ties)
+        both = objects.Graph(4, False, [(0, 1, 1.0), (0, 2, 1.0), (1, 3, 1.0), (2, 3, 1.0), (1, 2, 1.0)])
+        for ties, right in (([(1, 0), (0, 2)], True), ([(3, 1), (3, 2)], True), ([(0, 1), (1, 3)], False), ([(0, 1), (1, 0)], False)):
+            self.assertIs(has("st_edge_cut_valid", both, references.flatten([tuple(map(float, x)) for x in ties])), right, ties)
+        apart = objects.Graph(3, False, [(0, 1, 1.0)])
+        self.assertIs(has("st_edge_cut_valid", apart, []), True)
+        self.assertIs(has("st_edge_cut_valid", apart, references.flatten([(0.0, 1.0)])), False)
+
+    def test_least_cuts(self):
+        """Against every division of the nodes, listed; and the tie's ends are not taken for its weight."""
+        import random
+        rng = random.Random(3)
+        for _ in range(40):
+            n = rng.randrange(2, 7)
+            ties = [(rng.randrange(n), rng.randrange(n), rng.choice((1.0, 2.0, 0.1, 0.7))) for _ in range(rng.randrange(12))]
+            cuts, scale = several.least_cuts(objects.Graph(n, False, ties, True))
+            for (u, v), got in cuts.items():
+                least = min(sum(objects.written(w) for a, c, w in ties if (s >> a & 1) != (s >> c & 1))
+                            for s in range(2 ** n) if s >> u & 1 and not s >> v & 1)
+                self.assertEqual(got, least * scale)
+        spec = {k: s for _a, k, s in references.load_manifest(REFS)}["flow_gomory_hu_tree"]
+        self.assertNotEqual(*(references.mode_values([(0.0, *x)], spec.get("compare", "values")) for x in ((5.0, 4.0), (4.0, 5.0))))
+
+    def test_an_estimate_of_the_current_flow_is_held_to_its_error(self):
+        """cx_cfb_approx_exact asks for an estimate within 0.05 of the exact value: another draw of pairs is as right as NetworkX's.
+        Every sampled answer was called wrong against the definition, at 1e-12."""
+        from runner import judge
+        entry = "cx_cfb_approx_exact"
+        spec = {k: s for _a, k, s in references.load_manifest(REFS)}[entry]
+        tol = {**judge.DEFAULT_TOL, **spec["tolerance"], **(spec["oracles"]["definition"].get("tolerance") or {})}
+        for fx in ("karate", "kite", "les_miserables"):
+            exact, drawn = (references.parse_golden(os.path.join(REFS, "golden", tool, fx, entry + ".csv")) for tool in ("definition", "networkx"))
+            self.assertNotEqual(exact, drawn)
+            for said, right in ((exact, True), (drawn, True), ([x + 0.049 for x in exact], True), ([x + 0.051 for x in exact], False),
+                                ([0.0] * len(exact), False), ([x * 2 for x in exact], False)):
+                self.assertEqual(str(judge.compare(said, exact, [], tol)[0]) == "match", right, fx)
 
     def test_pairs_betweenness(self):
         """Against the count by definition: every shortest path of every pair, one by one."""

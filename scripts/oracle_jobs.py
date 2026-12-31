@@ -83,7 +83,7 @@ and so does a unit that refuses an input the manifest does not declare undefined
 against the committed file: `identical` (byte for byte), `within tolerance`
 (every number within the rerun tolerance below; every other cell equal), `differs`, `new` or
 `removed`. Entries are compared the way the
-manifest says: `compare: sets` and `sorted` ignore row order, `partition`
+manifest says: `compare: sets`, `edges`, `cycles` and `sorted` ignore row order, `partition`
 ignores group labels. `ge` / `le` mark a heuristic whose value is only a bound for the candidate;
 the oracle's own rerun still reproduces it like any other value (a deterministic or seeded
 heuristic returns the same bound), so a `ge` / `le` file is held to the rerun tolerance below.
@@ -1267,7 +1267,7 @@ def compare_bytes(old: bytes, new: bytes, path: str, read=None) -> str:
     a, b = _rows(old, path), _rows(new, path)
     if a is not None and b is not None and a[:1] == b[:1]:
         head, a, b = a[:1], a[1:], b[1:]
-        if mode in ("sets", "sorted"):
+        if mode in ("sets", "edges", "cycles", "sorted"):
             a, b = sorted(a, key=_num_key), sorted(b, key=_num_key)
         elif mode == "partition":
             a, b = _canonical_partition(a), _canonical_partition(b)

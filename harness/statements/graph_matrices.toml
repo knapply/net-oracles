@@ -1,0 +1,75 @@
+[gm_adjacency]
+computes = "A is the n by n matrix whose entry A[i][j] is the number of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once, also on an undirected network; weights are not used. The answer is A."
+returns = "A list of numbers, n times n of them: the matrix row by row."
+
+[gm_adjacency_weighted]
+computes = "A is the n by n matrix whose entry A[i][j] is the sum of the weights of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once also on an undirected network; weights keep their sign. The answer is A."
+returns = "A list of numbers, n times n of them: the matrix row by row."
+
+[gm_laplacian]
+computes = "A is the n by n matrix whose entry A[i][j] is the number of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once, also on an undirected network; weights are not used. D is the diagonal matrix of the row sums of A, on a directed network so of the out-degrees. The answer is L = D - A; a loop adds the same to both and cancels."
+returns = "A list of numbers, n times n of them: the matrix row by row."
+
+[gm_laplacian_weighted]
+computes = "A is the n by n matrix whose entry A[i][j] is the sum of the weights of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once also on an undirected network; weights keep their sign. D is the diagonal matrix of the row sums of A, on a directed network so of the out-strengths. The answer is L = D - A; a loop adds the same to both and cancels."
+returns = "A list of numbers, n times n of them: the matrix row by row."
+
+[gm_normalized_laplacian]
+computes = "A is the n by n matrix whose entry A[i][j] is the number of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once, also on an undirected network; weights are not used. D is the diagonal matrix of the row sums of A, on a directed network so of the out-degrees. The answer is the matrix with the entries (D[i][i] if i = j, else 0, minus A[i][j]) / sqrt(D[i][i] D[j][j]). Where the row sum of i or of j is 0 the element is 0, the diagonal entry too, so a node without out-going ties has a row and a column of zeros. A loop therefore lowers the diagonal entry of its node below 1."
+returns = "A list of numbers, n times n of them: the matrix row by row."
+
+[gm_normalized_laplacian_weighted]
+computes = "A is the n by n matrix whose entry A[i][j] is the sum of the weights of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once also on an undirected network. D is the diagonal matrix of the row sums of A, on a directed network so of the out-strengths. The answer is the matrix with the entries (D[i][i] if i = j, else 0, minus A[i][j]) / sqrt(D[i][i] D[j][j]). Where the row sum of i or of j is 0 the element is 0, the diagonal entry too, so a node without out-going ties has a row and a column of zeros. A loop therefore lowers the diagonal entry of its node below 1. A network with any weight below 0 has no answer."
+returns = "A list of numbers, n times n of them: the matrix row by row."
+
+[gm_incidence]
+computes = "The matrix has one row per node and one column per row of the edge list, in its order, so parallel ties have a column each. The column of a tie between two different nodes has 1 at both of its ends and 0 elsewhere; direction and weights are not used. The column of a loop is all 0."
+returns = "A list of numbers, n times m of them: the matrix row by row (the m numbers of node 0 first); an empty list without ties."
+
+[gm_incidence_oriented_weighted]
+computes = "The matrix has one row per node and one column per row of the edge list, in its order, so parallel ties have a column each. The column of a tie of weight w has -w at the first node of its row in the edge list (the source of an arc), w at the second (the target) and 0 elsewhere; on an undirected network the order of the two nodes in the edge list decides. The column of a loop is all 0. Weights keep their sign."
+returns = "A list of numbers, n times m of them: the matrix row by row (the m numbers of node 0 first)."
+
+[gm_bethe_hessian]
+computes = "A is the n by n matrix whose entry A[i][j] is the number of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once, also on an undirected network; weights are not used. D is the diagonal matrix of the row sums of A, so a loop counts once in it too. The answer is H = (r^2 - 1) I - r A + D with I the identity matrix. The number r = sqrt(sum of d^2 / sum of d - 1), sums over all nodes, comes from the degrees d without weights, and here an undirected loop counts twice in d and parallel ties count each time. (Leaving out the square root is another reading.)"
+returns = "A list of numbers, n times n of them: the matrix row by row. A network without ties has no answer: None alone."
+
+[gm_bethe_hessian_weighted]
+computes = "A is the n by n matrix whose entry A[i][j] is the sum of the weights of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once also on an undirected network; weights keep their sign. D is the diagonal matrix of the row sums of A, so a loop counts once in it too. The answer is H = (r^2 - 1) I - r A + D with I the identity matrix. The number r = sqrt(sum of d^2 / sum of d - 1), sums over all nodes, comes from the degrees d without weights, and here an undirected loop counts twice in d and parallel ties count each time, a tie of weight 0 like any other. (Taking r from the weights is another reading.)"
+returns = "A list of numbers, n times n of them: the matrix row by row."
+
+[gm_modularity]
+computes = "A is the n by n matrix whose entry A[i][j] is the number of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once, also on an undirected network; weights are not used. Let k_out be the row sums and k_in the column sums of A, and M the sum of all its entries. The answer is the matrix B with B[i][j] = A[i][j] - k_out[i] k_in[j] / M. On an undirected network this is A - k k' / (2 m) with k the row sums, a loop once in them, and M in the place of 2 m. The matrix is not divided by M."
+returns = "A list of numbers, n times n of them: the matrix row by row. Without ties every entry is NaN."
+
+[gm_modularity_weighted]
+computes = "A is the n by n matrix whose entry A[i][j] is the sum of the weights of the ties from i (row) to j (column): parallel ties add up, an undirected tie between two nodes enters both A[i][j] and A[j][i], and a loop enters the diagonal once also on an undirected network; weights keep their sign. Let k_out be the row sums and k_in the column sums of A, and M the sum of all its entries. The answer is the matrix B with B[i][j] = A[i][j] - k_out[i] k_in[j] / M. On an undirected network this is A - k k' / (2 m) with k the row sums, a loop once in them, and M in the place of 2 m. The matrix is not divided by M."
+returns = "A list of numbers, n times n of them: the matrix row by row. Where M is 0 every entry is NaN."
+
+[gm_fiedler_value]
+computes = "The network is read without directions and without loops: W[i][j] is the number of the ties between i and j, so parallel ties add up and arcs both ways count as two; weights are not used. L = D - W with D the diagonal matrix of the row sums of W. The answer is the second smallest eigenvalue of L, counted with multiplicity, the algebraic connectivity. It is exactly 0 where the network is not connected."
+returns = "One number; None alone on a network of one node."
+
+[gm_fiedler_value_normalized_weighted]
+computes = "The network is read without directions and without loops: W[i][j] is the sum of the absolute values of the weights of the ties between i and j, so parallel ties add up and arcs both ways count as two. L = I - D^(-1/2) W D^(-1/2) with I the identity matrix and D the diagonal matrix of the row sums of W. The answer is the second smallest eigenvalue of L, counted with multiplicity. It is exactly 0 where the network, read without its ties of weight 0, is not connected."
+returns = "One number."
+
+[gm_fiedler_vector]
+computes = "The network is read without directions and without loops: W[i][j] is the number of the ties between i and j, so parallel ties add up and arcs both ways count as two; weights are not used. L = D - W with D the diagonal matrix of the row sums of W. The answer is the eigenvector of the second smallest eigenvalue of L, scaled so that its squares add up to 1. Its sign is free, and here it is turned so that the first entry that is not 0 is below 0; entries of at most 1e-9 times the largest in size count as 0 for this."
+returns = "A list of n numbers, one per node in node order; or None alone where the network is not connected, has fewer than 2 nodes, or has a second and a third smallest eigenvalue that are equal (a relative difference of at most 1e-6)."
+
+[gm_fiedler_vector_normalized]
+computes = "The network is read without directions and without loops: W[i][j] is the number of the ties between i and j, so parallel ties add up and arcs both ways count as two; weights are not used. L = I - D^(-1/2) W D^(-1/2) with I the identity matrix and D the diagonal matrix of the row sums of W. The answer is the eigenvector of the second smallest eigenvalue of L, scaled so that its squares add up to 1. Its sign is free, and here it is turned so that the first entry that is not 0 is below 0; entries of at most 1e-9 times the largest in size count as 0 for this. It is the eigenvector of this symmetric matrix itself, not divided by the root of the degrees."
+returns = "A list of n numbers, one per node in node order; or None alone where the network is not connected, has fewer than 2 nodes, or has a second and a third smallest eigenvalue that are equal (a relative difference of at most 1e-6)."
+
+[gm_aperiodic]
+computes = "The network is directed; weights and the number of parallel arcs play no part, and a loop is a cycle of length 1. The answer is 1 if the greatest common divisor of the lengths of all directed cycles is 1, and 0 if it is larger. It is asked only of a network that is strongly connected; any other has no value."
+returns = "One number, 1 or 0; None alone where the network is not strongly connected."
+
+[gm_class_matrix]
+computes = "Node v, counted from 0, belongs to class v mod 3. The answer is the 3 by 3 matrix M whose entry M[a][b] is the number of the ties from a node of class a to a node of class b; parallel ties and loops count each time, and weights are not used. An undirected tie between two classes enters both M[a][b] and M[b][a]; an undirected tie within a class, a loop too, enters M[a][a] once. Nothing is divided by the size of a class."
+returns = "A list of 9 numbers, the matrix row by row, always for all three classes."
+
+[gm_class_matrix_weighted]
+computes = "Node v, counted from 0, belongs to class v mod 3. The answer is the 3 by 3 matrix M whose entry M[a][b] is the sum of the weights of the ties from a node of class a to a node of class b; parallel ties and loops count each time, and weights keep their sign. An undirected tie between two classes enters both M[a][b] and M[b][a]; an undirected tie within a class, a loop too, enters M[a][a] once. Nothing is divided by the size of a class."
+returns = "A list of 9 numbers, the matrix row by row, always for all three classes."

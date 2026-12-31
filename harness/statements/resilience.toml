@@ -1,0 +1,107 @@
+[kpp_fragmentation_single]
+computes = "How far the network falls apart when node v is removed, for every v. In the network without v and its edges, with n' = n - 1 nodes, the value is 1 minus the number of ordered pairs of different nodes (i, j) with a path from i to j, divided by n' (n' - 1). Paths follow the arcs on a directed network. Weights, loops and parallel edges do not matter."
+returns = "A list of n numbers, one per node v in the order of the node numbers; NaN for all where fewer than two nodes are left."
+
+[kpp_fragmentation_single_all]
+computes = "How far the network falls apart when node v is removed, for every v. In the network without v and its edges, with n' = n - 1 nodes, the value is 1 minus the number of ordered pairs of different nodes (i, j) with a path from i to j, divided by n' (n' - 1). Directions are ignored. Weights, loops and parallel edges do not matter."
+returns = "A list of n numbers, one per node v in the order of the node numbers; NaN for all where fewer than two nodes are left."
+
+[kpp_distance_fragmentation_single]
+computes = "How far the network falls apart when node v is removed, for every v, with distances. In the network without v and its edges, with n' = n - 1 nodes, the value is 1 minus the sum of 1 / d(i, j) over all ordered pairs of different nodes, divided by n' (n' - 1). d(i, j) is the distance from i to j in that smaller network; a pair without a path adds 0. Distances follow the arcs on a directed network. Weights are ignored, every edge is one step; loops and parallel edges do not matter."
+returns = "A list of n numbers, one per node v in the order of the node numbers; NaN for all where fewer than two nodes are left."
+
+[kpp_distance_fragmentation_single_weighted]
+computes = "How far the network falls apart when node v is removed, for every v, with distances. In the network without v and its edges, with n' = n - 1 nodes, the value is 1 minus the sum of 1 / d(i, j) over all ordered pairs of different nodes, divided by n' (n' - 1). d(i, j) is the distance from i to j in that smaller network; a pair without a path adds 0. Distances follow the arcs on a directed network. An edge is as long as its weight, of parallel edges the shortest counts, and loops are left out. Asked only where no weight is 0, which could put two nodes at distance 0, and no cycle has a negative length."
+returns = "A list of n numbers, one per node v in the order of the node numbers; NaN for all where fewer than two nodes are left."
+
+[kpp_distance_reach_single]
+computes = "How near node v is to the whole network, for every v: (1 + the sum of 1 / d over all other nodes j) / n, with d the distance from v to j. A node j without a path adds 0. Distances follow the arcs on a directed network. Weights are ignored, every edge is one step; loops and parallel edges do not matter."
+returns = "A list of n numbers, one per node v in the order of the node numbers; 1 on a network of one node."
+
+[kpp_distance_reach_single_in]
+computes = "How near node v is to the whole network, for every v: (1 + the sum of 1 / d over all other nodes j) / n, with d the distance from j to v. A node j without a path adds 0. Distances follow the arcs on a directed network. Weights are ignored, every edge is one step; loops and parallel edges do not matter."
+returns = "A list of n numbers, one per node v in the order of the node numbers; 1 on a network of one node."
+
+[kpp_distance_reach_single_weighted]
+computes = "How near node v is to the whole network, for every v: (1 + the sum of 1 / d over all other nodes j) / n, with d the distance from v to j. A node j without a path adds 0. Distances follow the arcs on a directed network. An edge is as long as its weight, of parallel edges the shortest counts, and loops are left out. Asked only where no weight is 0, which could put two nodes at distance 0, and no cycle has a negative length."
+returns = "A list of n numbers, one per node v in the order of the node numbers; 1 on a network of one node."
+
+[kpp_m_reach_single]
+computes = "How many other nodes can be reached from node v in at most 2 steps, for every v. Steps follow the arcs on a directed network. The node itself is not counted. Weights, loops and parallel edges do not matter."
+returns = "A list of n numbers, one per node v in the order of the node numbers."
+
+[kpp_fragmentation_optimum_k2]
+computes = "The most that the network can be made to fall apart by removing two nodes. For a set S of two nodes take the network without S and its edges, with n' = n - 2 nodes: F(S) is 1 minus the number of ordered pairs of different nodes (i, j) with a path from i to j, divided by n' (n' - 1). The value is the largest F(S) over all sets of two nodes, the exact maximum. Paths follow the arcs on a directed network. Weights, loops and parallel edges do not matter."
+returns = "One number; NaN on a network of fewer than four nodes, where fewer than two are left."
+
+[kpp_distance_fragmentation_optimum_k2]
+computes = "The most that the network can be made to fall apart by removing two nodes, with distances. For a set S of two nodes take the network without S and its edges, with n' = n - 2 nodes: DF(S) is 1 minus the sum of 1 / d(i, j) over all ordered pairs of different nodes, divided by n' (n' - 1), with d the distance in that smaller network; a pair without a path adds 0. The value is the largest DF(S) over all sets of two nodes, the exact maximum. Distances follow the arcs on a directed network. Weights are ignored, every edge is one step; loops and parallel edges do not matter."
+returns = "One number; NaN on a network of fewer than four nodes, where fewer than two are left."
+
+[kpp_distance_reach_optimum_k2]
+computes = "How near two nodes together can be to the whole network. For a set S of two nodes DR(S) = (2 + the sum of 1 / d(S, j) over all nodes j outside S) / n, with d(S, j) the distance to j from the nearer of the two; a node without a path from S adds 0. The value is the largest DR(S) over all sets of two nodes, the exact maximum. Distances follow the arcs on a directed network. Weights are ignored, every edge is one step; loops and parallel edges do not matter."
+returns = "One number; NaN on a network of one node."
+
+[kpp_m_reach_optimum_k3]
+computes = "How many nodes three nodes together can reach in one step. For a set S of three nodes count the nodes outside S to which some member of S has an edge, on a directed network an arc from the member. The value is the largest count over all sets of three nodes, the exact maximum. Weights, loops and parallel edges do not matter."
+returns = "One number; NaN on a network of fewer than three nodes."
+
+[group_degree]
+computes = "The degree centrality of a group of nodes: the share of the nodes outside the group that are tied to it. The group is the nodes 0, 1, ..., k - 1 with k = min(3, max(1, n - 2)): three nodes from five nodes on, two of four, one of three or fewer. A node outside counts, once, when at least one member has an edge to it, on a directed network an arc from the member. The count is divided by n - k. Weights, loops and parallel edges do not matter."
+returns = "One number; NaN on a network of one node."
+
+[group_degree_in]
+computes = "The degree centrality of a group of nodes: the share of the nodes outside the group that are tied to it. The group is the nodes 0, 1, ..., k - 1 with k = min(3, max(1, n - 2)): three nodes from five nodes on, two of four, one of three or fewer. A node outside counts, once, when it has an arc to at least one member. The count is divided by n - k. Weights, loops and parallel edges do not matter."
+returns = "One number."
+
+[group_degree_all]
+computes = "The degree centrality of a group of nodes: the share of the nodes outside the group that are tied to it. The group is the nodes 0, 1, ..., k - 1 with k = min(3, max(1, n - 2)): three nodes from five nodes on, two of four, one of three or fewer. A node outside counts, once, when it is joined to at least one member by an arc in either direction. The count is divided by n - k. Weights, loops and parallel edges do not matter."
+returns = "One number."
+
+[group_closeness]
+computes = "The closeness of a group of nodes: the number of nodes outside the group, n - k, divided by the sum of their distances from the nearest member of the group. The group is the nodes 0, 1, ..., k - 1 with k = min(3, max(1, n - 2)): three nodes from five nodes on, two of four, one of three or fewer. Distances follow the arcs on a directed network. Weights are ignored, every edge is one step; loops and parallel edges do not matter. Asked only where every node outside can be reached from a member, the sum of the distances is above 0."
+returns = "One number."
+
+[group_closeness_in]
+computes = "The closeness of a group of nodes: the number of nodes outside the group, n - k, divided by the sum of their distances to the nearest member of the group. The group is the nodes 0, 1, ..., k - 1 with k = min(3, max(1, n - 2)): three nodes from five nodes on, two of four, one of three or fewer. Distances follow the arcs on a directed network. Weights are ignored, every edge is one step; loops and parallel edges do not matter. Asked only where every node outside can reach a member, the sum of the distances is above 0."
+returns = "One number."
+
+[group_closeness_weighted]
+computes = "The closeness of a group of nodes: the number of nodes outside the group, n - k, divided by the sum of their distances from the nearest member of the group. The group is the nodes 0, 1, ..., k - 1 with k = min(3, max(1, n - 2)): three nodes from five nodes on, two of four, one of three or fewer. Distances follow the arcs on a directed network. An edge is as long as its weight, of parallel edges the shortest counts, and loops are left out. Asked only where every node outside can be reached from a member, the sum of the distances is above 0 and no weight is negative; weights of 0 are lengths like others."
+returns = "One number."
+
+[group_betweenness]
+computes = "The betweenness of a group of nodes. The group is the nodes 0, 1, ..., k - 1 with k = min(3, max(1, n - 2)): three nodes from five nodes on, two of four, one of three or fewer. For two different nodes s and t outside the group take the share of the shortest paths from s to t that pass through at least one member; a pair without a path adds 0. The value is the sum of these shares over all pairs, ordered pairs on a directed network and each pair once on an undirected one, divided by the number of such pairs: (n - k) (n - k - 1), on an undirected network half of that. Paths follow the arcs on a directed network. Weights are ignored. Paths that use different parallel edges are different paths; loops are left out."
+returns = "One number; NaN where fewer than two nodes are outside the group."
+
+[group_betweenness_raw]
+computes = "The betweenness of a group of nodes. The group is the nodes 0, 1, ..., k - 1 with k = min(3, max(1, n - 2)): three nodes from five nodes on, two of four, one of three or fewer. For two different nodes s and t outside the group take the share of the shortest paths from s to t that pass through at least one member; a pair without a path adds 0. The value is the sum of these shares over all pairs, ordered pairs on a directed network and each pair once on an undirected one. Paths follow the arcs on a directed network. Weights are ignored. Paths that use different parallel edges are different paths; loops are left out."
+returns = "One number; 0 where fewer than two nodes are outside the group."
+
+[group_betweenness_weighted]
+computes = "The betweenness of a group of nodes. The group is the nodes 0, 1, ..., k - 1 with k = min(3, max(1, n - 2)): three nodes from five nodes on, two of four, one of three or fewer. For two different nodes s and t outside the group take the share of the shortest paths from s to t that pass through at least one member; a pair without a path adds 0. The value is the sum of these shares over all pairs, ordered pairs on a directed network and each pair once on an undirected one. Paths follow the arcs on a directed network. An edge is as long as its weight; lengths of 0 or below are taken as they are, and a path visits no node twice. Not asked where a cycle has a negative length. Paths that use different parallel edges are different paths; loops are left out."
+returns = "One number; 0 where fewer than two nodes are outside the group."
+
+[flow_betweenness]
+computes = "Flow betweenness of every node v: how much flow between the others is lost without it. F(s, t) is the largest flow from s to t when every edge can carry 1; weights are ignored. Parallel edges add up, loops are left out, an undirected edge can carry in either direction, an arc only in its own. F_v(s, t) is the same in the network without v. The value is the sum of F(s, t) - F_v(s, t) over all pairs with s and t different from each other and from v, ordered pairs on a directed network and each pair once on an undirected one."
+returns = "A list of n numbers, one per node v in the order of the node numbers."
+
+[flow_betweenness_normalized]
+computes = "Flow betweenness of every node v as a share of the flow. F(s, t) is the largest flow from s to t when every edge can carry 1; weights are ignored. Parallel edges add up, loops are left out, an undirected edge can carry in either direction, an arc only in its own. F_v(s, t) is the same in the network without v. The value is the sum of F(s, t) - F_v(s, t) over all pairs with s and t different from each other and from v, ordered pairs on a directed network and each pair once on an undirected one, divided by the sum of F(s, t) over the same pairs."
+returns = "A list of n numbers, one per node v in the order of the node numbers; NaN where that divisor is 0."
+
+[flow_betweenness_fractional]
+computes = "Flow betweenness of every node v, summed as shares. F(s, t) is the largest flow from s to t when every edge can carry 1; weights are ignored. Parallel edges add up, loops are left out, an undirected edge can carry in either direction, an arc only in its own. F_v(s, t) is the same in the network without v. The value is the sum of (F(s, t) - F_v(s, t)) / F(s, t) over all pairs with s and t different from each other and from v, ordered pairs on a directed network and each pair once on an undirected one; a pair with F(s, t) = 0 adds 0. The sum is not divided by the number of pairs."
+returns = "A list of n numbers, one per node v in the order of the node numbers."
+
+[flow_betweenness_all_pairs]
+computes = "Flow betweenness of every node v as a share of all flow. F(s, t) is the largest flow from s to t when every edge can carry 1; weights are ignored. Parallel edges add up, loops are left out, an undirected edge can carry in either direction, an arc only in its own. F_v(s, t) is the same in the network without v. The value is the sum of F(s, t) - F_v(s, t) over all pairs with s and t different from each other and from v, ordered pairs on a directed network and each pair once on an undirected one, divided by the sum of F(s, t) over all pairs of different nodes, those with v among them."
+returns = "A list of n numbers, one per node v in the order of the node numbers; NaN for all where that divisor is 0."
+
+[flow_betweenness_max]
+computes = "Flow betweenness of every node v compared with the largest. F(s, t) is the largest flow from s to t when every edge can carry 1; weights are ignored. Parallel edges add up, loops are left out, an undirected edge can carry in either direction, an arc only in its own. F_v(s, t) is the same in the network without v. Let R(v) be the sum of F(s, t) - F_v(s, t) over all pairs with s and t different from each other and from v, ordered pairs on a directed network and each pair once on an undirected one. The value is R(v) divided by the largest R of any node."
+returns = "A list of n numbers, one per node v in the order of the node numbers; NaN for all where the largest R is 0."
+
+[flow_betweenness_capacity]
+computes = "Flow betweenness of every node v: how much flow between the others is lost without it. F(s, t) is the largest flow from s to t when every edge can carry its weight. Parallel edges add up, loops are left out, an undirected edge can carry in either direction, an arc only in its own. F_v(s, t) is the same in the network without v. The value is the sum of F(s, t) - F_v(s, t) over all pairs with s and t different from each other and from v, ordered pairs on a directed network and each pair once on an undirected one. It is asked only where no weight is negative."
+returns = "A list of n numbers, one per node v in the order of the node numbers."

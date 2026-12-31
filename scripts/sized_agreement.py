@@ -27,7 +27,8 @@ where the tolerance is zero, and the 128 seeded block projections. The bound of 
 size of the values in its block, which a summary does not hold; the sum of the magnitudes, or the
 largest one times the block's weight, stands in for it. That can only widen the bound: two vectors that
 agree everywhere always pass, and one wrong value at an unsampled position passes when it moves the
-sum and its projections by less than their bounds. What an agreement here says is therefore
+sum and its projections by less than their bounds, and so do several wrong values, however large, whose errors cancel in
+those sums. What an agreement here says is therefore
 "no difference in anything the summary holds", weaker than the element-by-element agreement of the
 small corpus; the table counts the two kinds apart (`agree_full`, `agree_summary`).
 
@@ -42,8 +43,12 @@ its `within` and to the side its `direction` says), and
 differs. A pair is `not_judged`, and counts in `at_their_word` by the reason, where a side's block states its difference in words alone and no
 rule of runner/words.py judged them (`words_alone`; a rule reads a full answer), or has a declared form that cannot be asked here: the reading
 it names was not computed on that network (`reading_missing_tested_on_the_small`, `reading_missing_tested_nowhere`: whether a small network has
-both), or a summary shows too little (`summary_shows_too_little`). A pair with two such sides counts under each reason. A form that can be asked is
-(as_the_forms_say), on the whole answer or on the numbers drawn of it. A value that a rule refuses is `differs`. `check` fails on any `differs`, and on an explanation that explains nothing.
+both), or a summary shows too little (`summary_shows_too_little`), or the documented side passes the rule of its words, which reads that side alone, and
+no third tool stands by the other side (`other_side_held_to_nothing`). A pair with two such sides counts under each reason. A form that can be asked is
+(as_the_forms_say): on whole answers element by element, both sides at once. On two summaries only one constant where the other side has no
+value is asked, by everything that a summary holds and the constant decides: the length, the counts of NaN and infinities, the 256 numbers drawn, the sum,
+the extremes, the 16 largest values and, where the constant is 0 or infinite, the projections; not the deciles. Where the constant stands in only some
+of those places, the pair stays open: which places they are, no summary says. The `why` of the pair says so. A value that a rule refuses is `differs`. `check` fails on any `differs`, and on an explanation that explains nothing.
 
 Outputs: data/agreement/sized.csv, one row per tier, entry and pair of tools with the count of each outcome;
 data/agreement/sized-summary.json, the assets, the counts per tier, the plants and the sha256 of the full pair table
@@ -97,6 +102,16 @@ OUTCOMES = ("agree_full", "agree_summary", "no_value", "vacuous", "bound", "docu
 close, summaries_agree = sized.near, sized.summaries_agree
 
 
+KEPT_APART = "one answer is kept whole and the other as a summary, both of one length, which this lane does not compare"
+
+
+def lengths(a, b) -> str:
+    """"length N against M" of two lookups of different lengths, "" where the lengths are equal: how an answer is kept follows from its
+    length in every asset cut so far (runner/sized.py FULL_MAX), and is asked here and not taken for granted."""
+    n, m = (len(x[1]) if x[0] == "full" else x[1]["n"] for x in (a, b))
+    return f"length {n} against {m}" if n != m else ""
+
+
 def compare(spec: dict, a, b, tol: dict, partial=(False, False)) -> tuple[str, str]:
     """(agree_full | agree_summary | no_value | vacuous | differs, detail) of two lookups (runner.sized.lookup)."""
     if a[0] == b[0] == "full":
@@ -105,8 +120,7 @@ def compare(spec: dict, a, b, tol: dict, partial=(False, False)) -> tuple[str, s
             return pmod.NO_VALUE, detail
         return ("agree_full" if oc == "agree" else oc), detail
     if a[0] != b[0]:
-        n = [len(x[1]) if x[0] == "full" else x[1]["n"] for x in (a, b)]
-        return "differs", f"length {n[0]} against {n[1]}"
+        return "differs", lengths(a, b) or KEPT_APART
     ok, detail = summaries_agree(a[1], b[1], tol, spec.get("compare", "values"))
     if ok and a[1]["kind"] != "tuple" and 0 < a[1]["nan"] == a[1]["n"]:
         return pmod.NO_VALUE, detail
@@ -210,13 +224,13 @@ def judge(asset: Asset, known: dict, library: dict, explained: list[dict]) -> tu
                     if library.get(a, a) == library.get(b, b):
                         continue
                     compared |= {a, b}
-                    pairs.append(judge_pair(asset, g, e, spec, a, b, have, known, explained))
+                    pairs.append(judge_pair(asset, g, e, spec, a, b, have, known, explained, library))
             sides["compared"] += len(compared)
             sides["alone"] += len(set(names) - compared)
     return pairs, dict(sorted(sides.items()))
 
 
-def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
+def judge_pair(asset, g, e, spec, a, b, have, known, explained, library=None) -> dict:
     (ra, va), (rb, vb) = have[a], have[b]
     if spec.get("scaled"):          # each side's bound by the size of its own values
         ra, rb = (dict(r, abs=r["abs"] * scaled.size(spec, v[1], lambda: asset.weights(g))) for r, v in ((ra, va), (rb, vb)))
@@ -242,6 +256,9 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
             return out | {"outcome": "documented", "why": f"as declared: {wrong}"}
         if ok is None:
             wrong, open_ = in_their_words(asset, g, e, spec, {a: have[a], b: have[b]})
+            # the rule reads the documented side alone: the other one stands by a third tool, or by nothing
+            open_ += [f"{UNHELD}: {o}" for o in (a, b) if not wrong and not open_ and have[o][0]["class"] != "documented"
+                      and o != "definition" and not stands(asset, g, e, spec, o, (a, b), have, library or {})]
         if not wrong:
             return out | {"outcome": pmod.NOT_JUDGED if open_ else "documented", "why": "; ".join(open_)}
         detail = out["detail"] = f"{detail}{ag.UNDECLARED}{wrong}"
@@ -268,10 +285,24 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
     return out
 
 
+def stands(asset, g, e, spec, o, pair, have, library) -> bool:
+    """Whether side `o` of the cell agrees with a side of another library that declares no difference, outside the pair."""
+    for x, (row, v) in have.items():
+        if x in pair or row["class"] == "documented" or library.get(x, x) == library.get(o, o) \
+                or row["compare"] in ag.BOUNDS or have[o][0]["compare"] in ag.BOUNDS:
+            continue
+        got = judge_pair(asset, g, e, spec, *sorted((o, x)), have, {}, [], library)
+        if got["outcome"] in ("agree_full", "agree_summary", pmod.NO_VALUE):
+            return True
+    return False
+
+
 NOT_ASKED = "declared form not asked here"
 NO_READING = f"{NOT_ASKED}, its reading was not computed on this network"
 SMALL_TOO, NOWHERE = "the small networks ask it", "it is asked nowhere"
 SAMPLED = f"{NOT_ASKED}, a summary shows too little"
+IN_SUMMARY = "by the length, the counts of NaN and infinities, the numbers drawn, the sum, the extremes and the largest values of the two summaries"
+UNHELD = "held to nothing here, no other tool without a declared difference agrees with it"
 
 
 @functools.cache
@@ -295,9 +326,9 @@ def left_open(asset, g: str, e: str, side: str, block: dict) -> str:
 
 def as_the_forms_say(asset, g, e, spec, sides: dict, tol: dict) -> tuple[bool | None, str]:
     """Whether a pair differs as the `expect` of its documented sides says (runner/declared.py holds_pair). None, not asked: a side
-    of the difference has words alone, the pack lacks the output that a `same_as` names, or a summary shows too little. Of two
-    summaries the numbers drawn at the same places are asked, by a constant due where the other side has no value: it needs
-    nothing but the pair of numbers."""
+    of the difference has words alone, the pack lacks the output that a `same_as` names, or a summary shows too little. Two
+    summaries are asked where one side alone declares, and one constant where the other has no value: by everything they hold that
+    such a constant decides (runner/sized.py filled_apart)."""
     blocks = {n: (spec.get("oracles") or {}).get(n) or {} for n in sides}
     expect = {n: dmod.forms_on(b["expect"], g) if row["class"] == "documented" and "expect" in b else None
               for (n, b), (row, _v) in zip(blocks.items(), sides.values())}
@@ -308,11 +339,21 @@ def as_the_forms_say(asset, g, e, spec, sides: dict, tol: dict) -> tuple[bool | 
     mode, clean = spec.get("compare", "values"), lambda v: [math.nan if x in (None, "NA") else float(x) for x in v]
     if va[0] == vb[0] == "full":
         x, y = clean(refs.flatten(va[1])), clean(refs.flatten(vb[1]))
-    elif va[0] == vb[0] and mode == "values" and va[1]["kind"] != "tuple" and va[1].get("idx") == vb[1].get("idx"):
-        x, y = clean(va[1]["val"]), clean(vb[1]["val"])
-        if any(set(f) != {"values"} or dmod.constants(f["values"])[1] != places.NO_VALUE for f in [*(expect[a] or []), *(expect[b] or [])]) \
-                or judgemod._same(x, y, dict(judgemod.DEFAULT_TOL, **tol)):
-            return None, ""             # another form, or the difference lies beside the numbers drawn
+    elif va[0] == vb[0] and mode == "values" and "tuple" not in (va[1]["kind"], vb[1]["kind"]):
+        side = a if expect[b] is None else b
+        put = [dmod.constants(f["values"]) for f in expect[side] or [] if set(f) == {"values"}]
+        if (expect[a] is None) == (expect[b] is None) or len(put) != len(expect[side]) \
+                or {repr(at) for _c, at in put} != {repr(places.NO_VALUE)} or len({float(c) for cs, _at in put for c in cs}) != 1:
+            return None, ""             # another form, or more than one constant
+        plain, own = (vb, va) if side == a else (va, vb)
+        c = float(put[0][0][0])
+        why = sized.filled_apart(plain[1], own[1], tol, c)
+        if not why and own[1]["nan"]:
+            return None, ""             # some places filled and some not: which ones, no summary says
+        return not why, why or f"{c!r} where the other side has no value, {IN_SUMMARY}" + (
+            ", and the projections" if c == 0 or math.isinf(c) else "")
+    elif va[0] != vb[0] and all("values" in f for x in expect.values() for f in x or []):
+        return (False, f"{lengths(va, vb)}, which no constant explains") if lengths(va, vb) else (None, "")
     else:
         return None, ""
 
@@ -524,7 +565,8 @@ def build(assets: dict[str, Asset], pin: dict, kdir: Path) -> tuple[dict, list[s
                        "at_their_word": {k: sum(p["outcome"] == pmod.NOT_JUDGED and x in p["why"] for p in pairs)
                                          for k, x in (("words_alone", pmod.WORDS), ("reading_missing_tested_on_the_small", f"{NO_READING}, {SMALL_TOO}"),
                                                       ("reading_missing_tested_nowhere", f"{NO_READING}, {NOWHERE}"),
-                                                      ("summary_shows_too_little", SAMPLED))}
+                                                      ("summary_shows_too_little", SAMPLED),
+                                                      ("other_side_held_to_nothing", UNHELD))}
                        | {"pairs": sum(p["outcome"] == pmod.NOT_JUDGED for p in pairs)}}
         table += [dict(p, tier=tier, abs=repr(p["abs"]), rel=repr(p["rel"])) for p in pairs]
         problems += [f"unexplained: {p['fixture']}/{p['entry']}/{p['a']}~{p['b']}: {p['detail']}" for p in pairs if p["outcome"] == "differs"]

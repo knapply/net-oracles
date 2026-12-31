@@ -14,9 +14,15 @@ adapter) and to a golden file's values (here), so both sides reach the judge as
 flat vectors:
 
     values     as given; a line of several numbers is a group
-    sorted     order does not matter
+    sorted     order does not matter; a line of several numbers stays as it is (an arc u -> v
+               is not the arc v -> u)
     partition  group labels are arbitrary: relabelled by first appearance
     sets       a collection of groups: order within and between groups does not matter
+    edges      a collection of lists: their order does not matter, nor which of the first two
+               numbers of one comes first; the others stand in their places (an undirected
+               edge and its weight)
+    cycles     a collection of cycles: their order does not matter, nor where one is begun,
+               nor, on an undirected network, which way round it is walked
     ge, le     as values (the ordered comparison is made by verify.py)
     distribution  a seed sample, one line per seed (`quality groups`): the order of the lines does
                not matter (sorted); two samples are compared by runner.layers.two_sample, never value
@@ -38,7 +44,16 @@ import os
 
 from runner import cells, schema
 
-MODES = ("values", "sorted", "partition", "sets", "ge", "le", "distribution")
+# The modes whose answer is a list of lists in any order, by what is free inside one list:
+#   sets    its numbers in any order (a clique, a component: a true set)
+#   edges   the first two numbers either way round, the rest in their places (an undirected edge
+#           and its weight)
+#   cycles  where it is begun, and on an undirected network also which way round it is walked
+# Where nothing is free inside a list (an arc u -> v, a path) the mode is `sorted`, which orders
+# the lists and leaves each as it is. One list of names, read by every place that compares, so
+# that a form is never weaker in one lane than in another.
+LISTS = ("sets", "edges", "cycles")
+MODES = ("values", "sorted", "partition") + LISTS + ("ge", "le", "distribution")
 PACK_SCHEMA = 1
 
 
@@ -233,7 +248,7 @@ OVERLAY_AREA = "overlay"
 # judged; any other word (`draws`, `precision`, `randomized`, ...) has to stand in the manifest's entry the same.
 OVERLAY_ENTRY = {"compare", "tolerance", "other_side", "scaled", "params", "oracles", "applies_to", "requires_weights", "most", "object", "uniqueness"}
 OVERLAY_BLOCK = {"compare", "tolerance", "other_side", "partial", "lines", "only_on", "undefined_on", "undefined_when", "undefined_reason",
-                 "differs_on", "differs_when", "pending_on", "reason", "call"}
+                 "reason", "call"}
 
 
 def overlay_problem(refs, spec, block, tool, entry, source):
@@ -276,7 +291,8 @@ def overlay_problem(refs, spec, block, tool, entry, source):
             return f"`{k}`, which the manifest does not say of it"
     if ("object" in spec or "uniqueness" in spec) and spec.get("params") != source.get("params"):
         return "`params` other than the manifest's, by which the runner checks the answer"
-    left = set(block.get("undefined_on", []))
+    if "lines" in block and not block["lines"]:
+        return "`lines` names none, so nothing would be compared"
     for fx in block["only_on"]:
         with open(os.path.join(refs, "fixtures", str(fx), "meta.json")) as f:
             meta = json.load(f)
@@ -285,9 +301,11 @@ def overlay_problem(refs, spec, block, tool, entry, source):
             return f"on {fx!r} the manifest says that {tool} differs from the established value"
         if fx in side.get("pending_on", []):
             return f"on {fx!r} the manifest has {tool}'s value under review"
-        if fx not in left and (fx in side.get("undefined_on", []) or tags & set(side.get("undefined_when", []))
-                               or fx not in side.get("only_on", [fx])):
+        none = lambda b: fx in b.get("undefined_on", []) or bool(tags & set(b.get("undefined_when", [])))  # noqa: E731
+        if not none(block) and (none(side) or fx not in side.get("only_on", [fx])):
             return f"on {fx!r} the manifest says that {tool} gives no value"
+        if none(block) and not none(side) and fx in side.get("only_on", [fx]):
+            return f"undefined on {fx!r}, where the manifest does not say that {tool} gives no value"
     return None
 
 
@@ -299,8 +317,8 @@ def load_overlay(refs, path, public, refused=None):
     on a fixture of its `only_on`. The candidate chooses which tool's output such a row reads, so
     the row is held to that output as the manifest holds it (overlay_problem): no wider tolerance,
     no open side that the manifest limits, no way past the comparison (`most`, `object`, `uniqueness`)
-    that the manifest does not give, no other comparison or reading, and no fixture where the manifest says that the tool differs or has no
-    value. `public` maps a manifest's keys to its entries; a set asks for the keys alone. `refused`: a
+    that the manifest does not give, no other comparison or reading, no fixture where the manifest says that the tool differs or has no
+    value, and no word of the candidate's own that it differs, is under review or has no value. `public` maps a manifest's keys to its entries; a set asks for the keys alone. `refused`: a
     list that takes the refusals which a reference directory causes (a fixture or golden it does not
     have, a source its manifest does not hold so), and the entry is left out: how a plan on a
     changed tree says which rows are lost (verify --tree-plan). Without it the first one ends the run."""
@@ -378,11 +396,8 @@ def parse_golden(path, fmt=None):
     except (FileNotFoundError, NotADirectoryError):      # no such file, or a parent is a file
         return None
     if fmt is None:
-        fmt = _format_of(cells.golden_dir_of(path))
+        fmt = cells.format_of(cells.golden_dir_of(path))
     return parse_golden_text(text, fmt)
-
-
-_FORMATS = {}
 
 
 def read_reference(path, spec=None):
@@ -391,7 +406,7 @@ def read_reference(path, spec=None):
     NA) that the manifest entry `spec` does not list in `non_numbers` (NaN is an answer only where
     the entry says so). A format-1 directory predates the declarations and is read as it is."""
     try:
-        fmt = _format_of(cells.golden_dir_of(path))
+        fmt = cells.format_of(cells.golden_dir_of(path))
         values = parse_golden(path, fmt)
     except cells.CellError as e:
         return None, str(e)
@@ -402,12 +417,6 @@ def read_reference(path, spec=None):
         return None, ("holds " + ", ".join(sorted(extra)) + ", which the entry does not declare "
                       "(manifest non_numbers)")
     return values, None
-
-
-def _format_of(golden_dir):
-    if golden_dir not in _FORMATS:
-        _FORMATS[golden_dir] = cells.format_of(golden_dir)
-    return _FORMATS[golden_dir]
 
 
 def parse_golden_text(text, fmt=cells.FORMAT):
@@ -598,8 +607,21 @@ def _nanlast(v):
     return ((2, 0.0) if cells.is_na(v) else (1, 0.0)) if v != v else (0, v)
 
 
-def canonical(values, mode):
-    """The values in a form where equal answers compare equal (see the module doc)."""
+def _turned(g, both):
+    """A cycle begun where its numbers read least, of both ways round where `both`."""
+    if len(g) < 2:
+        return g
+    ways = (g, g[::-1]) if both else (g,)
+    return min((w[i:] + w[:i] for w in ways for i in range(len(w))), key=_nanlast)
+
+
+def canonical(values, mode, directed=None):
+    """The values in a form where equal answers compare equal (see the module doc). `directed`
+    matters to `cycles` alone: on an undirected network (False) a cycle walked the other way round
+    is the same cycle, on a directed one (True) it is another. Where it is not told (None, a
+    reference file read without its network) no way round is taken for another, so a file of an
+    undirected network has to hold each cycle from its least node towards the smaller of that
+    node's two neighbours on it, the form this function gives with directed False."""
     values = list(values)
     if mode in ("values", "ge", "le"):
         return values
@@ -616,9 +638,15 @@ def canonical(values, mode):
             else:
                 out.append(float(seen.setdefault(v, len(seen))))
         return out
-    if mode == "sets":
+    if mode in LISTS:
         groups = [v if isinstance(v, tuple) else (v,) for v in values]
-        return sorted((tuple(sorted(g, key=_nanlast)) for g in groups), key=_nanlast)
+        if mode == "sets":
+            groups = [tuple(sorted(g, key=_nanlast)) for g in groups]
+        elif mode == "edges":
+            groups = [tuple(sorted(g[:2], key=_nanlast)) + g[2:] for g in groups]
+        else:
+            groups = [_turned(g, directed is False) for g in groups]
+        return sorted(groups, key=_nanlast)
     raise ValueError(f"unknown comparison mode {mode!r}")
 
 
@@ -644,19 +672,46 @@ def is_flat_plain(values):
     return all(not isinstance(v, tuple) or len(v) == 1 for v in values)
 
 
-def mode_values(values, mode):
+def mode_values(values, mode, directed=None):
     """canonical + flatten: what a side hands to the judge."""
-    return flatten(canonical(values, mode))
+    return flatten(canonical(values, mode, directed))
 
 
-OWN_FORM = ("partition", "sorted")      # modes whose answer a candidate may number or order its own way
+def lists_of(flat):
+    """flatten undone: the lists of a grouped vector as tuples, a plain vector as it is; None where
+    a vector that begins as a grouped one does not end as one."""
+    flat = list(flat)
+    if len(flat) < 2 or flat[0] != -math.inf:
+        return flat
+    out, i = [], 2
+    try:
+        if not float(flat[1]).is_integer() or flat[1] < 0:
+            return None
+        for _ in range(int(flat[1])):
+            k = int(flat[i])
+            if k < 0 or k != flat[i] or i + 1 + k > len(flat):
+                return None
+            out.append(tuple(flat[i + 1:i + 1 + k]))
+            i += 1 + k
+    except (IndexError, ValueError, OverflowError):
+        return None
+    return out if i == len(flat) else None
 
 
-def received(values, mode):
+OWN_FORM = ("partition", "sorted") + LISTS     # modes whose answer a candidate may number or order its own way
+
+
+def received(values, mode, directed=None):
     """A candidate's flat vector as the comparison reads it: a partition's labels renumbered by first
-    appearance (any numbering of the groups is the same answer), a sorted answer sorted. So an adapter
-    in any language sends its own labels in its own order. A grouped vector (-inf first) and every
-    other mode are taken as they are sent; a vector already in the form is unchanged."""
+    appearance (any numbering of the groups is the same answer), a sorted answer sorted, its lines
+    whole, and the lists of a mode of LISTS in the order, each in the form, that the mode leaves
+    free (`directed`: the network's, see canonical). So an adapter in any language sends its own
+    labels in its own order. A grouped vector of a partition and every other mode are taken as
+    they are sent; a vector already in the form is unchanged, and one that cannot be read as lists
+    is left as it is, to differ."""
+    if mode in LISTS or mode == "sorted":
+        lines = lists_of(values)
+        return values if lines is None else mode_values(lines, mode, directed)
     if mode not in OWN_FORM or (values and values[0] == -math.inf):
         return values
     return mode_values(values, mode)

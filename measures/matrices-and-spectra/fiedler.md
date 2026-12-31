@@ -43,7 +43,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `fie
 
 ## Fiedler {#gm_fiedler}
 
-**One source on some networks:** `gm_fiedler_vector` on 1 of 28, `gm_fiedler_vector_normalized` on 1 of 28.
+**One source on some networks:** `gm_fiedler_value` on 16 of 40, `gm_fiedler_value_normalized_weighted` on 6 of 15, `gm_fiedler_vector` on 1 of 28, `gm_fiedler_vector_normalized` on 1 of 28.
 
 Measure id: `gm_fiedler`. Original family: Matrices and spectra.
 
@@ -63,7 +63,7 @@ Measure id: `gm_fiedler`. Original family: Matrices and spectra.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-gm_fiedler-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. algebraic\_connectivity with method='tracemin\_lu' never returns where rounding keeps its residue above tol (F481). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 111 comparisons with the reference value 109 agree and 2 differ. Findings: [F481](../../findings.html#f481). **State by the comparisons alone** (checked, differs by convention): An eigenvector has no fixed sign or length: for two nodes NetworkX returns \[1, -1\], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 111 comparisons with the reference value 109 agree and 2 differ, on pair.
+- <a id="why-gm_fiedler-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. algebraic\_connectivity with method='tracemin\_lu' never returns where rounding keeps its residue above tol (F481). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 89 comparisons with the reference value 87 agree and 2 differ. Findings: [F481](../../findings.html#f481). **State by the comparisons alone** (checked, differs by convention): An eigenvector has no fixed sign or length: for two nodes NetworkX returns \[1, -1\], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 89 comparisons with the reference value 87 agree and 2 differ, on pair.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

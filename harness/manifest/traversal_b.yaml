@@ -36,12 +36,16 @@
 #   gb_node_disjoint     number of node-disjoint paths from 0 to n - 1
 #   gb_stoer_wagner      weight of a global minimum cut; NA if disconnected
 #   gb_d_separated       whether {1} d-separates {0} and {n - 1}
+#   gb_d_separated_sets  whether a set separates 0 from y, for y = 1 .. n - 2
+#                        and three sets, with every edge pointed from its
+#                        lower node to its higher one (never a cycle)
 #   gb_quotient_internal edges inside each block of the partition by
 #                        node mod 3 (blocks in order)
 #   gb_isolates          isolated nodes in order
 #   gb_walks             walks of length 2, row-major
 #   gb_chain_count       number of chains of a chain decomposition
-#   gb_broadcast_time    broadcast time of a tree; NA if not a tree
+#   gb_broadcast_time    broadcast time of the breadth-first tree from node 0
+#                        (neighbours by number; the nodes it reaches)
 #   gb_moral_edges       edges of the moral graph (distinct pairs)
 #   gb_node_boundary     node boundary of {0, 1, 2}, sorted
 #   gb_dedensify         groups compressed by dedensify with threshold 2
@@ -246,6 +250,13 @@ gb_cycle_count:
       reason: >-
         A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel
         edges are none; every longer cycle is counted alike.
+    graphtool:
+      call: >-
+        number of the distinct node cycles among gt.all_circuits (as cyc_simple;
+        graphtool_everyday_oracle.py)
+      undefined_on: *bigcut
+      undefined_reason: >-
+        as for the definition: counted up to 12 nodes
 
 gb_mcb_weight:
   non_numbers: [NA]
@@ -367,6 +378,17 @@ gb_d_separated:
     networkx:
       call: "nx.is_d_separator(M, 0, n - 1, {1})"
 
+gb_d_separated_sets:
+  non_numbers: [NA]
+  params: {fn: gb_d_separated_sets, given: [none, last, all_others]}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "D: the network with every edge pointed from its lower node to its higher one, self-loops and repeats left out, so acyclic. For y = 1 .. n - 2 in order, three numbers: 1 where every path between 0 and y is blocked given no node, given {n - 1}, given every node but 0 and y; else 0. Separation in the moralized ancestral graph (Lauritzen's criterion); NA below three nodes"
+    networkx:
+      call: "nx.is_d_separator(D, 0, y, z) for y = 1 .. n - 2 and z = the empty set, {n - 1}, every node but 0 and y"
+
 gb_quotient_internal:
   params: {fn: gb_quotient_internal}
   applies_to: any
@@ -408,19 +430,26 @@ gb_chain_count:
     networkx:
       call: "len(list(nx.chain_decomposition(nx.Graph(M)))): parallel edges merged (NetworkX's chain_decomposition rejects multigraphs), the distinct pairs the definition counts"
 
+# Asked of the network itself, only a path and a star of this corpus are trees with three nodes or more, and on both the time
+# is the number of edges.
 gb_broadcast_time:
-  non_numbers: [NA]
-  params: {fn: gb_broadcast_time}
+  params: {fn: gb_broadcast_time, tree: breadth_first}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "largest minimum broadcast time from any node, by dynamic programming over the rooted tree"
+      call: >-
+        T is the breadth-first tree from node 0 of the simple network without loops, neighbours visited by number (the nodes
+        that node 0 reaches); the largest over the nodes of T of the least broadcast time from there, by dynamic programming
+        over the rooted tree
       undefined_when: [null_graph]
       undefined_reason: >-
-        A network without nodes has no broadcast center.
+        A network without nodes has no node 0.
     networkx:
-      call: "nx.tree_broadcast_time(nx.Graph(M))"
+      call: "nx.tree_broadcast_time(T), T of the edges of nx.bfs_edges(nx.Graph(M), 0, sort_neighbors = sorted)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        A network without nodes has no node 0.
 
 gb_moral_edges:
   params: {fn: gb_moral_edges}

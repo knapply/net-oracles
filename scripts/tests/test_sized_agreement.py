@@ -34,6 +34,25 @@ class Summaries(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("projection", why)
 
+    def test_groups_are_held_to_all_that_a_summary_keeps(self):
+        nan = float("nan")
+        v = [(float(i), 1.0 + i / 7, 2.0 + i) for i in range(N)]
+        base = sized.summarize(v)
+        self.assertTrue(sa.summaries_agree(base, sized.summarize(list(v)), TOL)[0])
+        i, j = [k for k in range(N) if k not in base["idx"]][5:7]
+
+        def put(**at):
+            w = list(v)
+            for k, x in at.items():
+                w[int(k[1:])] = x
+            return sized.summarize(w)
+        for other, word in ((put(**{f"i{i}": v[i][:2], f"i{j}": (*v[j], v[i][2])}), "group sizes"),
+                            (put(**{f"i{i}": (v[i][0], nan, v[i][2])}), "nan count"),
+                            (put(**{f"i{i}": v[N - 1 - i], f"i{N - 1 - i}": v[i]}), "projection")):
+            ok, why = sa.summaries_agree(base, other, TOL)
+            self.assertFalse(ok)
+            self.assertIn(word, why)
+
     def test_length_nan_and_scale(self):
         v = vector()
         base = sized.summarize(v)
@@ -105,9 +124,90 @@ class Pair(unittest.TestCase):
         right = [0.0 if x != x else x for x in long]
         for form in (lambda v: ("full", v), drawn):
             got = judge(long, right, form)
-            self.assertEqual((got["outcome"], got["why"]), ("documented", "as declared: every element as declared"))
+            self.assertEqual(got["outcome"], "documented")
+            self.assertTrue(got["why"].startswith("as declared: every element as declared" if form is not drawn else
+                                                  "as declared: 0.0 where the other side has no value, by the length"), got["why"])
             for bad in ([0.5 if x != x else x for x in long], [0.0] * N):
                 self.assertEqual(judge(long, bad, form)["outcome"], "differs")
+
+    def test_everything_a_summary_holds_is_asked_of_a_declared_constant(self):
+        """One value of either side changed where nothing was drawn, and each number that the summary keeps beside the drawn ones."""
+        nan, inf = float("nan"), float("inf")
+        row = {"class": "value", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
+        long = [nan if i % 3 == 0 else x for i, x in enumerate(vector())]
+        for c in (0.0, 5.0, inf):
+            spec = {"compare": "values", "oracles": {"q": {"expect": [{"values": [c]}]}}}
+
+            def judge(x, y):
+                have = {"p": (row, ("summary", x)), "q": (dict(row, **{"class": "documented"}), ("summary", y))}
+                return sa.judge_pair(self.asset, "g", "e", spec, "p", "q", have, {}, [])["outcome"]
+            right = [c if x != x else x for x in long]
+            x, y = sized.summarize(long), sized.summarize(right)
+            self.assertEqual(judge(x, y), "documented")
+            free = next(i for i in range(1, N) if i % 3 and i not in x["idx"])
+            for v in (3.0, nan, 1.5 * right[free]):
+                self.assertEqual(judge(x, sized.summarize([*right[:free], v, *right[free + 1:]])), "differs", (c, v))
+                self.assertEqual(judge(sized.summarize([*long[:free], v, *long[free + 1:]]), y), "differs", (c, v))
+            self.assertEqual(judge(sized.summarize(long[:-1]), y), "differs")
+            bad = [dict(y, n=y["n"] + 1), dict(y, sum=y["sum"] * 1.001), dict(y, top=[y["top"][0] * 1.001, *y["top"][1:]]),
+                   dict(y, min=y["min"] - 1.0), dict(y, pinf=y["pinf"] + 1)]
+            if c != 5.0:                # a projection does not know where the constant stands
+                bad.append(dict(y, proj=dict(y["proj"], dot=[d * 1.001 for d in y["proj"]["dot"]])))
+            for s in bad:
+                self.assertEqual(judge(x, s), "differs", c)
+
+    def test_a_constant_in_only_some_of_the_places_leaves_the_pair_open(self):
+        """0 at every second place without a value and nothing at the others: no summary says that what is left without a value has
+        none on the other side too, so the pair is not called as declared."""
+        nan = float("nan")
+        spec = {"compare": "values", "oracles": {"q": {"expect": [{"values": [0]}]}}}
+        row = {"class": "value", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
+        long = [nan if i % 3 == 0 else x for i, x in enumerate(vector())]
+        some = [0.0 if i % 6 == 0 else x for i, x in enumerate(long)]
+        have = {"p": (row, ("summary", sized.summarize(long))), "q": (dict(row, **{"class": "documented"}), ("summary", sized.summarize(some)))}
+        got = sa.judge_pair(self.asset, "g", "e", spec, "p", "q", have, {}, [])
+        self.assertEqual(got["outcome"], "not_judged")
+        self.assertIn(sa.SAMPLED, got["why"])
+
+    def test_an_answer_kept_whole_beside_a_summary_is_of_another_length_only_where_it_is(self):
+        spec = {"compare": "values", "oracles": {"q": {"expect": [{"values": [0]}]}}}
+        row = {"class": "value", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
+        x = vector()
+        for y, outcome, words in ((x, "not_judged", ""), (x[:900], "differs", f"length {N} against 900, which no constant explains")):
+            have = {"p": (row, ("summary", sized.summarize(x))), "q": (dict(row, **{"class": "documented"}), ("full", y))}
+            got = sa.judge_pair(self.asset, "g", "e", spec, "p", "q", have, {}, [])
+            self.assertEqual(got["outcome"], outcome)
+            self.assertIn(words, got["detail"])
+        self.assertEqual(sa.compare({}, ("summary", sized.summarize(x)), ("full", x), TOL), ("differs", sa.KEPT_APART))
+
+    def test_two_constants_or_two_declared_sides_are_not_asked_of_summaries(self):
+        nan = float("nan")
+        row = {"class": "documented", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
+        long = [nan if i % 3 == 0 else x for i, x in enumerate(vector())]
+        x, y = (sized.summarize(v) for v in (long, [0.0 if v != v else v for v in long]))
+        for forms, other in (([{"values": [0, 1]}], "value"), ([{"values": [0]}], "documented")):
+            spec = {"compare": "values", "oracles": {"p": {"expect": forms}, "q": {"expect": forms}}}
+            have = {"p": (dict(row, **{"class": other}), ("summary", x)), "q": (row, ("summary", y))}
+            got = sa.judge_pair(self.asset, "g", "e", spec, "p", "q", have, {}, [])
+            self.assertEqual(got["outcome"], "not_judged")
+            self.assertIn(sa.SAMPLED, got["why"])
+
+    def test_the_side_without_a_difference_stands_by_a_third_tool(self):
+        """The rule of igraph's words reads igraph's vector alone: any other vector beside it was once `documented`."""
+        path = sa.objmod.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)], True)
+        self.asset.graph = lambda g: path
+        half, row = 0.5 ** 0.5, {"class": "value", "compare": "values", "abs": 0.0, "rel": 1e-9, "flags": "-"}
+        right = [0.5, half, 0.5]
+
+        def judge(own, third, name="networkx"):
+            have = {"sna": (row, ("full", own)), name: (row, ("full", third)),
+                    "igraph": (dict(row, **{"class": "documented"}), ("full", [half, 1.0, half]))}
+            return sa.judge_pair(self.asset, "g", "eigenvector", {"compare": "values"}, "igraph", "sna", have, {}, [],
+                                 {"sna": "sna", name: name if name != "sna2" else "sna"})
+        self.assertEqual(judge(right, right)["outcome"], "documented")
+        for own, third, name in (([2 * v for v in right], right, "networkx"), (right, right, "sna2")):
+            got = judge(own, third, name)
+            self.assertEqual((got["outcome"], got["why"]), ("not_judged", f"{sa.UNHELD}: sna"))
 
     def test_a_reading_that_was_not_computed_leaves_the_side_at_its_word_and_says_so(self):
         self.asset.packs = {"g": {}}

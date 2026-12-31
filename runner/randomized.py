@@ -18,11 +18,15 @@ one thread, one thread again, and THREADS threads. Rows:
                                   (b) on every seed's answer
     ENTRY/FIXTURE/dist:ORACLE     (c) the sample of each statistic against the oracle's sample (its
                                   golden: one line `quality groups` per seed, the first `seeds`
-                                  lines), two tests per statistic, Holm at the entry's `alpha` over
+                                  lines), two tests per statistic and two for answers that
+                                  repeat one another (layers.repeats), Holm at the entry's `alpha` over
                                   the entry's whole family (every lane fixture and oracle, whatever
                                   --fixtures selects: family_size); an
                                   oracle side the manifest declares different or undefined on the
                                   fixture is `documented`, not tested
+    ENTRY/all/pooled:STATISTIC    (c) all networks of a whole run together, in the same family: refused where the statistic
+                                  lies further from every oracle than the oracles do from one another (pooled)
+    ENTRY/all/pooled:repeats      (c) the same for answers given twice or three times over, in any order (given_again)
     ENTRY/FIXTURE/law:STATISTIC   not_judged, in place of the statistic's tests: rounding decides its law on this
                                   network (runner/rounding.py, runner/catalog/last_place.tsv), so another processor
                                   gives another law and no candidate is held to it
@@ -39,13 +43,16 @@ reference tool): the seeds only make the candidate's own answers reproducible.
 Plants (`--candidate`, unless --no-canaries; runner selftest runs the same on a built-in stub):
 the candidate behind runner.adapters.fault_proxy with RQ (the reported quality off by 1e-6), RDIS (a
 node moved into a group it does not touch, or a group cut in two, the quality reported honestly), RCONST (every seed
-answered with the first seed's answer), RUNIF (labels drawn uniformly among the groups the answer
+answered with the first seed's answer), RTURN (the second half of the seeds answered with the answers of the first), RUNIF (labels drawn uniformly among the groups the answer
 had, quality honest), RWORST (each answer the worst of 20 of the candidate's own: right partitions, a worse
 search) and RNOND (the answers of the seeds rotated by a draw from the operating
 system: each answer correct, the run not reproducible). Each must be flagged at the row it names.
 """
 import argparse
+import bisect
+import hashlib
 import json
+import math
 import os
 import shutil
 import sys
@@ -71,9 +78,11 @@ EXPECT = "randomized.tsv"
 PLANTS = (("RQ", {"fault": "RQ"}, ("recompute",)),
           ("RDIS", {"fault": "RDIS"}, ("connected", "dominant", "merge_optimal")),
           ("RCONST", {"fault": "RCONST"}, ("dist",)),
+          ("RTURN", {"fault": "RTURN"}, ("dist",)),
           ("RUNIF", {"fault": "RUNIF"}, ("dist",)),
           ("RWORST", {"fault": "RWORST"}, ("dist",)),
           ("RNOND", {"fault": "RNOND"}, ("determinism",)))
+WORST_OF = 20                  # of the plant RWORST, and of the worse search that a passing row's reach is stated for
 MUTATIONS = {"all": "MUT", "one": "MUT1"}
 SPEC_KEYS = {"returns", "objective", "resolution", "weighted", "tol", "properties", "slack", "k",
              "statistics", "seeds", "alpha", "skip_tags", "screen_blocks"}
@@ -236,7 +245,7 @@ def threads_for(cand):
     return max([2, portable.usable_cpus()] + [int(t) for t in (cand.threads or [1])])
 
 
-def build_spec(cand, refs_dir, tool=None, only=None, fixtures=None, seeds=None, threads=None):
+def build_spec(cand, refs_dir, tool=None, only=None, fixtures=None, seeds=None, threads=None, first=None):
     """(plan spec, [(row base, key, fixture, spec, call, seeds, [cell ids])]) for the candidate (or
     the plan tool `tool`, given as {name: plan tool})."""
     tool = tool or {SUBJECT: cand.tool()}
@@ -259,7 +268,7 @@ def build_spec(cand, refs_dir, tool=None, only=None, fixtures=None, seeds=None, 
             sd = None
         else:
             call = rand_map.get(key)
-            sd = list(range(SEED0, SEED0 + int(seeds or r.get("seeds", DEFAULT_SEEDS))))
+            sd = list(range(first or SEED0, (first or SEED0) + int(seeds or r.get("seeds", DEFAULT_SEEDS))))
         if call is None:
             continue
         for gid, g in sorted(lane_fixtures(refs_dir, spec).items()):
@@ -303,6 +312,12 @@ def rare(key, name, bad, n, rates):
     if p > rounding.RARE_ALPHA:
         return DOC, f"; no more often than an established library ({told})"
     return FAIL, f"; more often than any established library ({told}, under {rounding.RARE_ALPHA})"
+
+
+def grouping(labels):
+    """A partition whatever its groups are called: a digest of the labels, numbered as they are met."""
+    names = {}
+    return hashlib.sha256(" ".join(str(names.setdefault(x, len(names))) for x in labels).encode()).hexdigest()[:16]
 
 
 def judge_group(refs_dir, group, recs_by_id, blobs, gcache, corpus, pins=None, rates=None):
@@ -372,6 +387,7 @@ def judge_group(refs_dir, group, recs_by_id, blobs, gcache, corpus, pins=None, r
     sample = None
     if r.get("statistics") and checks.get("partition", [1])[0] == 0:
         sample = {s: [layers.statistic(s, g, lab, r) for _q, lab in answers] for s in r["statistics"]}
+        sample["answers"] = [grouping(lab) for _q, lab in answers]
     return rows, sample
 
 
@@ -390,23 +406,179 @@ def judged_statistics(key, spec, gid, path, laws):
 
 
 def family_size(refs_dir, key, spec, corpus, laws):
-    """The number of tests of an entry's distribution family: two per judged statistic for every (lane
-    fixture, oracle) with a reference sample that the manifest does not declare away. It is read
+    """The number of tests of an entry's distribution family: two per judged statistic and two for repeated answers for every (lane
+    fixture, oracle) with a reference sample that the manifest does not declare away, and one per statistic for all networks
+    together (where some reference sample of it varies), with the two for answers given again on all of them (AGAIN). It is read
     from the manifest, the references and the last-place table alone, so it does not change with the fixtures a run
     selects or with what the candidate answers."""
-    tests = 0
+    tests, seen = 0, {}
     for gid in lane_fixtures(refs_dir, spec):
         judged = judged_statistics(key, spec, gid, corpus[gid]["path"], laws)[0]
         tags = set(corpus[gid]["tags"]) | {"directed" if corpus[gid]["directed"] else "undirected"}
         for oracle, ospec in (spec.get("oracles") or {}).items():
             if declared_away(ospec or {}, gid, tags) is None and os.path.exists(
                     os.path.join(refs_dir, "golden", oracle, gid, key + ".csv")):
-                tests += len(judged) * layers.TESTS_PER_STATISTIC
-    return tests
+                tests += len(judged) * layers.TESTS_PER_STATISTIC + (layers.REPEAT_TESTS if judged else 0)
+                for stat in judged:
+                    values = seen.setdefault((stat, oracle), set())
+                    size = block_size(spec)
+                    si = spec["randomized"]["statistics"].index(stat)
+                    values.add(len({t[si] for t in reference_sample(refs_dir, oracle, gid, key, size) if len(t) > si}) > 1)
+    varied = len({stat for (stat, _o), several in seen.items() if True in several})
+    return tests + varied + (len(AGAIN) if varied else 0)
 
 
 def not_here_of(row, spec):
     return row.info["judged"] != list(spec["randomized"]["statistics"])
+
+
+def signature(sample, judged):
+    """One outcome per seed: the judged statistics of its answer together."""
+    return list(zip(*(sample[stat] for stat in judged)))
+
+
+ALL = "all"                    # the network of a row that takes every network of the entry together
+
+
+def pooled(held, stats, blocks_of):
+    """[(statistic, {oracle: z}, room)] of an entry's networks taken together: z is the sum over the networks of the rank
+    sums of the candidate's sample among its own and the oracle's (layers.rank_shift), in standard deviations. A law that is a little
+    off on every network is seen here and on none alone. `room` is how far the established tools of the entry stand from one another in the
+    same measure (the mean over their blocks of seeds, of the pair furthest apart): what they do is no fault of a candidate.
+    `held`: {network: (sample, judged statistics, {oracle: reference sample})}."""
+    out = []
+    for si, stat in stats:
+        sides = sorted({o for _s, judged, refs_ in held.values() if stat in judged for o in refs_})
+        z = {}
+        for o in sides:
+            got = [layers.rank_shift(sample[stat], [t[si] for t in refs_[o] if len(t) > si])
+                   for sample, judged, refs_ in held.values() if stat in judged and o in refs_]
+            var = sum(v for _w, v in got)
+            if var > 0:
+                z[o] = sum(w for w, _v in got) / var ** 0.5
+        room = 0.0
+        for i, a in enumerate(sides):
+            for b in sides[i + 1:]:
+                both = [gid for gid, (_s, judged, refs_) in held.items() if stat in judged and a in refs_ and b in refs_]
+                blocks = [(blocks_of(a, gid), blocks_of(b, gid)) for gid in both]
+                zs = []
+                for k in range(min((min(len(x), len(y)) for x, y in blocks), default=0)):
+                    got = [layers.rank_shift([t[si] for t in x[k] if len(t) > si], [t[si] for t in y[k] if len(t) > si]) for x, y in blocks]
+                    if sum(v for _w, v in got) > 0:
+                        zs.append(sum(w for w, _v in got) / sum(v for _w, v in got) ** 0.5)
+                room = max(room, abs(sum(zs) / len(zs)) if zs else 0.0)
+        if z:
+            out.append((stat, z, room))
+    return out
+
+
+AGAIN = {2: "twice", 3: "three times"}       # how often each answer is given: the two tests of given_again
+
+
+def not_multiple(a, b, times):
+    """(the number of outcomes of sample a that come a number of times which is no multiple of `times`, the law of that number). Given the
+    samples a and b together and that both are of one law, every split of them is as likely, whatever the law: each outcome's share
+    in a is binomial with a fair coin, given that a has its size. No law is assumed, so P(number = i), the list returned, is exact."""
+    import numpy as np
+    n, count = len(a), {}
+    for side, sample in enumerate((a, b)):
+        for x in sample:
+            count.setdefault(x, [0, 0])[side] += 1
+    law = np.zeros((1, n + 1))                      # by the number so far, and by how much of a is given out
+    law[0, 0] = 1.0
+    for size in sorted(i + j for i, j in count.values()):
+        new = np.zeros((len(law) + 1, n + 1))
+        for i in range(min(size, n) + 1):
+            odd = int(i % times != 0)
+            new[odd:odd + len(law), i:] += math.exp(math.lgamma(size + 1) - math.lgamma(i + 1) - math.lgamma(size - i + 1)
+                                                    - size * math.log(2)) * law[:, :n + 1 - i]
+        law = new
+    return sum(i % times != 0 for i, _j in count.values()), law[:, n] / law[:, n].sum()
+
+
+def given_again(nets):
+    """{times: (outcomes that come no multiple of `times`, p, the p of none at all)} over the networks of an entry together, `nets`
+    (the sample, [the sample of each reference]) of each, one hashable outcome per seed. A candidate that answers a part of its seeds and
+    gives each answer that many times has none, in whatever order it gives them, where of two samples of one law about half (two
+    thirds) of the outcomes that are seen more than once or twice have some. On one network of few outcomes chance does that too; over all of
+    them it does not. The established tools have not all one law, and beside a law of more outcomes than its own a right sample
+    seems to lack some: a reference whose law the sample is refused beside is left out, and each network is held to the reference beside which the count is the least odd."""
+    import numpy as np
+    out = {}
+    for times in AGAIN:
+        seen, law = 0, np.ones(1)
+        for a, refs_ in nets:
+            k, own = max((not_multiple(a, b, times) for b in refs_), key=lambda x: float(x[1][:x[0] + 1].sum()))
+            seen, law = seen + k, np.convolve(law, own)
+        out[times] = seen, min(1.0, float(law[:seen + 1].sum())), float(law[0])
+    return out
+
+
+def pooled_p(z, room):
+    """The p-value of a pooled row: the least of the distances, less `room`. The candidate is refused only where it stands away from
+    every established tool of the entry."""
+    return layers.both_sided(min(abs(x) for x in z.values()) - room)
+
+
+def worse(sample, k=WORST_OF):
+    """{value: P(value is the worst of k draws) - P(value)} of a sample's own law."""
+    n, seen, out = len(sample), 0, {}
+    for x in sorted(set(sample)):
+        c = sample.count(x)
+        out[x] = ((n - seen) ** k - (n - seen - c) ** k) / n ** k - c / n
+        seen += c
+    return out
+
+
+def _level_z(p):
+    lo, hi = 0.0, 40.0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if layers.both_sided(mid) > p else (lo, mid)
+    return hi
+
+
+def least_mixture(sample, ref, level):
+    """The smallest share of the answers that, if drawn from a worse search (the worst of WORST_OF of the candidate's own answers), moves the
+    law of the quality on one network by the Kolmogorov-Smirnov distance that `level` rejects: a candidate with that share is refused
+    in about half of its runs. None where no share is."""
+    lo, hi, n, m = 0.0, 1.0, len(sample), len(ref)
+    en = (n * m / (n + m)) ** 0.5
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if layers._probks((en + 0.12 + 0.11 / en) * mid) > level else (lo, mid)
+    far = run = 0.0
+    for _x, d in sorted(worse(sample).items()):
+        run += d
+        far = max(far, run)
+    return hi / far if far >= hi else None
+
+
+def least_mixture_pooled(held, si, stat, oracle, need):
+    """The same of the networks together: the share that lowers the pooled rank sum by `need` standard deviations. A worse answer moves the
+    rank sum by the reference's answers that it falls below and by no others: those of the candidate's own that it falls below move up."""
+    shift = var = 0.0
+    for sample, judged, refs_ in held.values():
+        if stat not in judged or oracle not in refs_:
+            continue
+        a, b = sample[stat], [t[si] for t in refs_[oracle] if len(t) > si]
+        beside = sorted(b)
+        shift += len(a) * sum(d * (bisect.bisect_left(beside, x) + bisect.bisect_right(beside, x)) / 2 for x, d in worse(a).items())
+        var += layers.rank_shift(a, b)[1]
+    share = need * var ** 0.5 / -shift if shift < 0 else None
+    return share if share is not None and share <= 1 else None
+
+
+def longest_cycle(sig, answers, ref, level):
+    """The largest N, in steps of a twentieth of the seeds, for which a candidate that answers only N of its seeds and repeats them
+    in turn is refused, computed on its own answers; 0 where none is."""
+    n = len(sig)
+    step = max(1, n // 20)
+    for size in range(n - step, 0, -step):
+        turn = [i % size for i in range(n)]
+        if min(p for _t, _x, p in layers.repeats([sig[i] for i in turn], ref, [answers[i] for i in turn])) <= level:
+            return size
+    return 0
 
 
 def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, laws=None):
@@ -415,9 +587,11 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, la
     oracle, whichever of them this run holds). A run of some of the fixtures can therefore only
     reject what the whole run rejects (layers.holm); its passing rows say so (`partial family`),
     since a row may pass here and fail in the whole run. A statistic that rounding decides on a network is
-    not tested there: one not_judged row says so, and with none left the oracles have no row."""
+    not tested there: one not_judged row says so, and with none left the oracles have no row.
+    Each dist row has the two tests of every statistic and the two for repeated answers (layers.repeats). A whole run also
+    has one row per statistic over all networks together (`pooled`) and one for answers given again there (given_again). A row that passes says the least fault of two kinds that it would have refused."""
     r = spec["randomized"]
-    tests, rows = [], []
+    tests, rows, held, level_rows = [], [], {}, []
     size = block_size(spec)
     laws = rounding.laws() if laws is None else laws
     family = family_size(refs_dir, key, spec, corpus, laws)
@@ -428,6 +602,9 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, la
         if not judged:
             continue
         tags = set(corpus[gid]["tags"]) | {"directed" if corpus[gid]["directed"] else "undirected"}
+        held[gid] = (sample, judged, {})
+        mine = signature(sample, judged)
+        answers = sample.get("answers") or mine
         for oracle, ospec in sorted((spec.get("oracles") or {}).items()):
             ospec = ospec or {}
             rid = f"{prefix}/{key}/{gid}/dist:{oracle}"
@@ -439,6 +616,7 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, la
             if ref is None:
                 rows.append(judgemod.Row(rid, LANE, str(Outcome.missing), "no reference sample (golden)"))
                 continue
+            held[gid][2][oracle] = ref
             k = len(rows)
             first = sample[r["statistics"][0]]
             top = max((first.count(x) for x in set(first)), default=0)
@@ -452,12 +630,41 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, la
                 refcol = [t[si] for t in ref if len(t) > si]
                 for test, x, p in layers.two_sample(sample[stat], refcol):
                     tests.append((k, f"{stat} {test} {x:.3g} p {p:.2g}", p))
+            theirs = [tuple(t[si] for si, stat in enumerate(r["statistics"]) if stat in judged) for t in ref]
+            for test, x, p in layers.repeats(mine, theirs, answers):
+                tests.append((k, f"{test} {x:.3g} p {p:.2g}", p))
+            level_rows.append((k, gid, oracle, mine, answers, theirs))
+    stats = list(enumerate(r["statistics"]))
+    together = []
+    if samples.keys() >= lane_fixtures(refs_dir, spec).keys():
+        together = pooled(held, stats, lambda o, gid: reference_blocks(refs_dir, o, gid, key, size))
+    for stat, z, room in together:
+        said = ", ".join(f"{o} {x:+.1f}" for o, x in z.items())
+        tests.append((len(rows), f"{stat} on all networks together: {said} standard deviations from the established samples, which "
+                      f"stand up to {room:.1f} apart, p {pooled_p(z, room):.2g}", pooled_p(z, room)))
+        rows.append(judgemod.Row(f"{prefix}/{key}/{ALL}/pooled:{stat}", LANE, MATCH, "", info={
+            "judged": list(r["statistics"]), "last_place": True}))
+    again = {}
+    if together:
+        # beside a law that is not the candidate's the count means nothing, and the row of that network and reference is refused by its own tests
+        apart = {k for k, _d, p in tests if p <= float(r["alpha"]) / family}
+        beside: dict = {}
+        for k, gid, _oracle, mine, _answers, theirs in level_rows:
+            if k not in apart:
+                beside.setdefault(gid, (mine, []))[1].append(theirs)
+        again = given_again(list(beside.values()))
+        for times, (seen, p, _none) in again.items():
+            tests.append((len(rows), f"answers given {AGAIN[times]}: {seen} outcomes on {len(beside)} networks come a number of times that is no "
+                          f"multiple of {times}, p {p:.2g}", p))
+        rows.append(judgemod.Row(f"{prefix}/{key}/{ALL}/pooled:repeats", LANE, MATCH, "", info={
+            "judged": list(r["statistics"]), "last_place": True}))
     rej = layers.holm([p for _k, _d, p in tests], float(r["alpha"]), family)
     for (k, d, _p), bad in zip(tests, rej):
         if bad:
             rows[k].outcome = FAIL
             rows[k].detail = (rows[k].detail + "; " if rows[k].detail else "") + d
     n, m = len(tests), max(len(tests), family)
+    level = float(r["alpha"]) / max(1, m)
     for row in rows:
         if row.outcome == MATCH:
             row.detail = f"no test rejects at family-wise {r['alpha']} (Holm over {m} tests)" if n == m else (
@@ -468,7 +675,34 @@ def judge_distributions(refs_dir, key, spec, samples, corpus, prefix=SUBJECT, la
                 row.detail += "; tested: " + ", ".join(row.info["judged"])
             if not row.info["last_place"]:
                 row.detail += "; whether rounding decides the law on this network has not been measured"
+    for k, gid, oracle, mine, answers, theirs in level_rows:
+        if rows[k].outcome != MATCH:
+            continue
+        sample, judged, refs_ = held[gid]
+        info = rows[k].info
+        info["least_cycle"] = longest_cycle(mine, answers, theirs, level)
+        info["least_share"] = None if "quality" not in judged else least_mixture(
+            sample["quality"], [t[r["statistics"].index("quality")] for t in refs_[oracle]], level)
+        rows[k].detail += "; refused would be " + (f"{info['least_cycle']} or fewer answers given in turn" if info["least_cycle"] else
+                                                   "no answers given in turn, however few") + ", and in half of the runs " + share_text(info["least_share"])
+    if again and rows[-1].outcome == MATCH:
+        seen = [AGAIN[times] for times, (_seen, _p, none) in again.items() if none <= level]
+        rows[-1].info["again"] = seen
+        rows[-1].detail += "; refused would be " + (f"each answer given {' or '.join(seen)}, in any order" if seen else
+                                                    "no answers given again in random order: too few outcomes")
+    for stat, z, room in together:
+        row = next(x for x in rows if x.id == f"{prefix}/{key}/{ALL}/pooled:{stat}")
+        if stat == "quality" and row.outcome == MATCH:
+            # a worse search lowers every z at once, and the least of them in size must leave the room: from where this sample stands
+            got = [least_mixture_pooled(held, r["statistics"].index(stat), stat, o, max(z.values()) + _level_z(level) + room) for o in z]
+            row.info["least_share"] = max(got) if all(got) else None
+            row.detail += "; refused would be, in half of the runs, " + share_text(row.info["least_share"])
     return rows
+
+
+def share_text(share):
+    return (f"no share of answers from a worse search (the worst of {WORST_OF} of its own)" if share is None else
+            f"{share:.0%} of answers from a worse search (the worst of {WORST_OF} of its own)")
 
 
 def load_pins(cand):
@@ -480,7 +714,8 @@ def load_pins(cand):
         for line in f:
             if line.startswith("#") or not line.strip():
                 continue
-            key, gid, digest = line.rstrip("\n").split("\t")
+            with candmod.reading(path):
+                key, gid, digest = line.rstrip("\n").split("\t")
             out[(key, gid)] = digest
     return out
 
@@ -524,14 +759,14 @@ def execute(spec, cfg, out_dir, quiet):
 
 
 def run_lane(cand, refs_dir, cfg=None, out_dir=None, only=None, fixtures=None, seeds=None, tool=None,
-             pins=None, quiet=False, threads=None, laws=None, rates=None):
+             pins=None, quiet=False, threads=None, laws=None, rates=None, first=None):
     """Plan, run and judge the candidate (or the plan tool `tool`, {name: tool}, whose name prefixes
     the row ids): (rows, {(key, fixture): digest of the first answer})."""
     from runner import verify
     cfg = cfg or config.load()
     out_dir = out_dir or tempfile.mkdtemp(prefix="runner-randomized-")
     spec, groups = build_spec(cand, refs_dir, tool=tool, only=only, fixtures=fixtures, seeds=seeds,
-                              threads=threads)
+                              threads=threads, first=first)
     if not groups:
         return [], {}
     prefix = next(iter(tool)) if tool else SUBJECT
@@ -556,11 +791,13 @@ def run_lane(cand, refs_dir, cfg=None, out_dir=None, only=None, fixtures=None, s
 def plant_rows(cand, refs_dir, cfg, out_dir, quiet, targets, seeds=None, threads=None):
     """The plants around the candidate, each on the (entry, fixture) `targets` names for it ({pid:
     (entry, fixture)}, plant_targets): canary rows, each passing only when a row of the layer its
-    fault targets fails. A plant with no target is a harness hole."""
+    fault targets fails. A plant whose target is None is a harness hole; one that `targets` does not name is left out (not_planted)."""
     out = []
     specs = {k: s for _a, k, s in entries(refs_dir)}
     for pid, fault, layers_hit in PLANTS:
-        if targets.get(pid) is None:
+        if pid not in targets:
+            continue
+        if targets[pid] is None:
             out.append(judgemod.Row(f"canary-{pid}", "plant", str(Outcome.harness_hole),
                                     "not planted: no entry and fixture of this run has a passing "
                                     + " or ".join(layers_hit) + " row to plant on", canary=True, expect=FAIL))
@@ -603,6 +840,29 @@ def plant_targets(rows):
         cands = [k for x in layers_hit for k in order if ok[k].get(x) is not None and ok[k][x].outcome == MATCH
                  and (pid != "RWORST" or ok[k]["dist"].info.get("worst_of", True))]
         out[pid] = cands[0] if cands else None          # the first layer named first (connected before dominant)
+    return out
+
+
+def not_planted(targets, rows, whole):
+    """{pid: why} of the plants without a target that are no hole. A plant is owed where the run could carry it: in a whole run
+    (every entry, network and seed of the lane), on a network where the answers are reproducible and a row of a layer the plant
+    targets passes. A run in which no such row passes has nothing to plant on (a method that reports no quality has none to
+    falsify), and a narrowed one may hold none that is suited."""
+    held, out = {}, {}
+    for r in rows:
+        parts = r.id.split("/")
+        if len(parts) >= 4 and not r.canary and r.outcome == MATCH:
+            held.setdefault((parts[1], parts[2]), {})[parts[3].split(":")[0]] = r
+    for pid, _fault, layers_hit in PLANTS:
+        if targets.get(pid) is not None:
+            continue
+        names = [x for x in layers_hit if any("determinism" in have and x in have and (
+            pid != "RWORST" or have[x].info.get("worst_of", True)) for have in held.values())]
+        if not names:
+            out[pid] = f"no {' or '.join(layers_hit)} row passes in this run" + (
+                " for a method that reports the quality of its answers" if pid == "RWORST" else "")
+        elif not whole:
+            out[pid] = f"no network of this narrowed run is suited (its {names[0]} rows)"
     return out
 
 
@@ -758,7 +1018,7 @@ def mutation_survivors(rows, mode="all"):
             why = "reproducible"
         elif layer in ("partition", "connected", "node_optimal", "merge_optimal", "dominant", "groups_k", "dense"):
             why = "relabel"
-        elif layer == "dist" and mode == "one":
+        elif layer in ("dist", "pooled") and mode == "one":
             why = "one_answer"
         else:
             why = "unexplained"
@@ -777,6 +1037,9 @@ def main(argv=None):
     ap.add_argument("--entries", help="comma-separated entry keys (default: every randomized entry)")
     ap.add_argument("--fixtures", help="comma-separated fixtures (default: every fixture of the lane)")
     ap.add_argument("--seeds", type=int, help="seeds per answer (default: each entry's own; fewer is a quick run)")
+    ap.add_argument("--first-seed", type=int, help=f"the first of the seeds (default {SEED0}): another sample of the same "
+                    "library, to ask a law again that one sample failed; no digest is pinned for it (harness/randomized.md)")
+    ap.add_argument("--jobs", type=int, default=0, help="networks at once, as in verify (default: config pool.jobs)")
     ap.add_argument("--references", action="store_true", help="the reference tools' samples against each other")
     ap.add_argument("--write-expect", action="store_true", help="write the candidate's expect/randomized.tsv")
     ap.add_argument("--base", default=None,
@@ -789,6 +1052,7 @@ def main(argv=None):
     ap.add_argument("--mutate", nargs="?", const="all", choices=sorted(MUTATIONS))
     ap.add_argument("-q", "--quiet", action="store_true")
     args = ap.parse_args(argv)
+    from runner import verify
     t0 = time.monotonic()
     refs_dir = args.refs
     if args.pack:
@@ -834,9 +1098,15 @@ def main(argv=None):
     if anchor:
         for p in anchor:
             print(f"FAIL {p}")
-        print("gate fails")
+        print(f"randomized fails: {len(anchor)} files the run is held to differ from the protected copy")
         return 1
     cfg = config.load()
+    if args.jobs:
+        cfg["pool"]["jobs"] = args.jobs
+    bad = verify.pool_problems(cfg)
+    if bad:
+        print(f"INFRA randomized: {bad[0]}")
+        return 2
     out_dir = args.out or tempfile.mkdtemp(prefix="runner-randomized-")
     if args.write_expect:
         rows, digests = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, quiet=args.quiet)
@@ -844,7 +1114,7 @@ def main(argv=None):
         for r in bad:
             print(f"FAIL {r.id}: {r.detail}")
         if bad:
-            print("not written: the answers are not reproducible within this run")
+            print(f"randomized fails: nothing written, the answers of {len(bad)} rows are not reproducible within this run")
             return 1
         write_pins(cand, digests)
         print(f"wrote {cand.expect_path(EXPECT)} ({len(digests)} digests)")
@@ -862,12 +1132,25 @@ def main(argv=None):
         for rid, _w in unexplained:
             print(f"UNEXPLAINED survivor {rid}")
         failing = sum(1 for r in rows if r.klass != "pass")
+        if unexplained or not failing:
+            print("mutation run fails: " + (f"{len(unexplained)} changed answers still pass, unexplained" if unexplained else
+                                            "no row failed" if rows else "no row was run"))
         return 1 if unexplained or not rows or not failing else 0
-    pins = load_pins(cand) if (fixtures is None and args.seeds is None) else None
-    rows, _ = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, pins=pins, quiet=args.quiet)
+    try:
+        if args.first_seed is not None and args.first_seed < 1:
+            print("INFRA randomized: --first-seed is a whole number of at least 1")
+            return 2
+        pins = load_pins(cand) if (fixtures is None and args.seeds is None and args.first_seed is None) else None
+    except candmod.CandidateError as e:
+        print(f"INFRA randomized: {e}")
+        return 2
+    rows, _ = run_lane(cand, refs_dir, cfg, out_dir, only, fixtures, args.seeds, pins=pins, quiet=args.quiet, first=args.first_seed)
+    left = {}
     if not args.no_canaries and rows:
-        rows += plant_rows(cand, refs_dir, cfg, out_dir, args.quiet, plant_targets(rows), seeds=args.seeds)
-    return _report(rows, t0)
+        targets = plant_targets(rows)
+        left = not_planted(targets, rows, only is None and fixtures is None and args.seeds is None and args.first_seed is None)
+        rows += plant_rows(cand, refs_dir, cfg, out_dir, args.quiet, {p: t for p, t in targets.items() if p not in left}, seeds=args.seeds)
+    return _report(rows, t0, left)
 
 
 def told_of_rounding(rows):
@@ -889,24 +1172,70 @@ def told_of_rounding(rows):
                   for key, g in sorted(unknown.items())]
 
 
-def _report(rows, t0):
-    counts = {}
+def told_of_reach(rows):
+    """What a pass of the distribution rows leaves open, in numbers, one line per entry: the least share of answers from a worse search
+    that would have been refused in half of the runs, on all networks together and on one, how many answers given in turn, and
+    whether answers given again in any order."""
+    by, whole, again = {}, {}, {}
     for r in rows:
-        counts[str(r.outcome)] = counts.get(str(r.outcome), 0) + 1
+        parts = r.id.split("/")
+        if r.canary or r.outcome != MATCH or len(parts) < 4:
+            continue
+        if "least_cycle" in r.info:
+            by.setdefault(parts[1], []).append(r.info)
+        elif "again" in r.info:
+            again[parts[1]] = r.info["again"]
+        elif parts[2] == ALL and "least_share" in r.info:
+            whole[parts[1]] = r.info["least_share"]
+    out = []
+    for key, infos in sorted(by.items()):
+        shares = [x["least_share"] for x in infos if x["least_share"] is not None]
+        cycles = [x["least_cycle"] for x in infos if x["least_cycle"]]
+        out.append(f"a pass of {key} can miss: a worse search (the worst of {WORST_OF} of its own answers) in less than "
+                   + (f"{whole[key]:.0%} of the answers of every network" if whole.get(key) else "any share of the answers of every network")
+                   + (f", or less than {min(shares):.0%} on one network alone ({len(shares)} of {len(infos)} rows can see one at all)" if shares
+                      else ", and any share on one network alone")
+                   + (f"; and repeated answers, but for {min(cycles)} to {max(cycles)} or fewer given in turn on {len(cycles)} of {len(infos)} rows"
+                      if cycles else "; and repeated answers") + (f"; each answer given {' or '.join(again[key])} in any order is refused"
+                                                                  if again.get(key) else ", and any given in random order" if cycles else ""))
+    return out
+
+
+def _report(rows, t0, left=None):
+    """Prints the run and returns its exit code. `left`: the plants not planted, with why (not_planted)."""
+    counts = {}
+    plants = [r for r in rows if r.canary]
+    for r in rows:
+        if not r.canary:
+            counts[str(r.outcome)] = counts.get(str(r.outcome), 0) + 1
     for r in rows:
         if r.canary:
             print(f"plant {r.id}: {'flagged' if r.klass == 'pass' else 'MISSED'} ({r.detail})")
         elif r.klass != "pass":
             print(f"{r.klass} {r.id}: {r.outcome} {r.detail}")
-    passed = bool(rows) and all(r.klass == "pass" for r in rows)
-    print(f"randomized: {len(rows)} rows (" + ", ".join(f"{n} {o}" for o, n in sorted(counts.items())) + ")")
+    for pid, why in (left or {}).items():
+        print(f"plant canary-{pid}: not planted ({why}), so its alarm is not proved here")
+    failed = [r for r in rows if r.klass != "pass"]
+    passed = bool(rows) and not failed
+    print(f"randomized: {len(rows) - len(plants)} rows (" + ", ".join(f"{n} {o}" for o, n in sorted(counts.items())) + ")"
+          + (f"; planted wrong answers flagged {sum(r.klass == 'pass' for r in plants)} of {len(plants)}" if plants else ""))
     part = sum(1 for r in rows if r.info.get("partial_family"))
     if part:
         print(f"partial family: {part} distribution rows pass a part of their entry's tests (some fixtures were not "
               "run); a row that fails here fails in the whole run, a row that passes here may not")
     for line in told_of_rounding(rows):
         print(line)
-    print(("passed" if passed else "FAILED") + f"  ({time.monotonic() - t0:.0f} s)")
+    for line in told_of_reach(rows):
+        print(line)
+    mine, holes = [r for r in failed if not r.canary], [r.id.split("/")[0] for r in failed if r.canary]
+    why = ([f"{len(mine)} rows failed, the first: {mine[0].id} {mine[0].outcome}"] if mine else []) + (
+        [f"{len(holes)} planted wrong answers were not flagged or found no place ({', '.join(holes)})"] if holes else []) or [
+        "no row was run: entries.toml [randomized] names no measure of this run"]
+    never = candmod.not_started(r for r in rows if not r.canary)
+    why = [candmod.NOT_STARTED + never] if never else why
+    print(("randomized passes" if passed else "randomized fails: " + "; ".join(why)) + f"  ({time.monotonic() - t0:.0f} s)")
+    if never:
+        return 2
     return 0 if passed else 1
 
 
@@ -987,7 +1316,7 @@ def selftest_world(tmp, seeds=SELFTEST_SEEDS):
 
 
 def selftest(tmp, cfg):
-    """[(pid, expect, got, note, ok)]: R0 the correct stub passes every row; RQ, RDIS, RCONST, RUNIF, RWORST
+    """[(pid, expect, got, note, ok)]: R0 the correct stub passes every row; RQ, RDIS, RCONST, RTURN, RUNIF, RWORST
     and RNOND each flagged at the layer it targets; RRARE documented, RTEN and RONE flagged (rare); RLAW not judged; RMUT the stub under the mutation fault fails a
     row and leaves no unexplained survivor."""
     refs_dir, cand_dir = selftest_world(tmp)
@@ -996,12 +1325,12 @@ def selftest(tmp, cfg):
     rows, _ = run_lane(cand, refs_dir, cfg, out_dir, quiet=True, threads=2)
     bad = [f"{r.id.split('/', 3)[-1]} {r.outcome}" for r in rows if r.klass != "pass"]
     layers_seen = sorted({r.id.split("/")[-1].split(":")[0] for r in rows})
-    want = ["connected", "determinism", "dist", "merge_optimal", "node_optimal", "partition", "recompute"]
+    want = ["connected", "determinism", "dist", "merge_optimal", "node_optimal", "partition", "pooled", "recompute"]
     res = [("R0", "pass", "pass" if not bad and layers_seen == want else "; ".join(bad) or str(layers_seen),
             "a correct randomized method passes every layer", not bad and layers_seen == want)]
     targets = {pid: (SELFTEST_ENTRY, SELFTEST_FIXTURE) for pid, _f, _l in PLANTS}
     notes = {"RQ": "reported quality off by 1e-6", "RDIS": "a disconnected group, honest quality",
-             "RCONST": "every seed the same answer", "RUNIF": "uniformly random labels",
+             "RCONST": "every seed the same answer", "RTURN": "half the seeds answered, and those answers again", "RUNIF": "uniformly random labels",
              "RWORST": "each answer the worst of 20 right ones", "RNOND": "answers differ under a fixed seed"}
     for row, (pid, _f, layers_hit) in zip(plant_rows(cand, refs_dir, cfg, out_dir, True, targets, threads=2), PLANTS):
         got = row.detail.split(":")[0] if row.klass == "pass" else row.outcome
@@ -1025,7 +1354,7 @@ def selftest(tmp, cfg):
         "seeds": "1", "edges_sha256": rounding.digest(os.path.join(refs_dir, "fixtures", SELFTEST_FIXTURE, "edges.csv"))}
         for s in ("quality", "groups")}
     got = [x for x in run_lane(cand, refs_dir, cfg, os.path.join(out_dir, "RLAW"), quiet=True, threads=2, laws=laws)[0]
-           if x.id.split("/")[-1].split(":")[0] in ("law", "dist")]
+           if x.id.split("/")[-1].split(":")[0] in ("law", "dist", "pooled")]
     said = ", ".join(sorted(f"{x.id.split('/')[-1]} {x.outcome}" for x in got))
     want = "law:groups not_judged, law:quality not_judged"
     res.append(("RLAW", want, said, "a law that rounding decides is not judged, and not agreed", said == want))

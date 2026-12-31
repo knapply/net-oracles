@@ -20,3 +20,8 @@ excluded_params = ["personalization", "nodes", "source", "target", "sources", "t
 # fixtures whose node numbering carries more than the edge list (the two modes of a two-mode
 # network are told by the numbering) are not renamed
 excluded_tags = ["twomode"]
+# entries whose text settles a tie, or ends a list, by the number of a node, though no renaming that scripts/renaming.py tried showed it:
+# walktrap joins the pair with the least names (path10 has 0.3889 and, renamed, 0.4012 with two steps); the approximate node connectivity starts
+# at the node of least degree with the lowest number; tnet lists the nodes up to the last one with an edge
+excluded_entries = ["walktrap", "walktrap_steps2", "walktrap_weighted", "ap_node_connectivity", "ap_node_connectivity_any",
+                    "ap_node_connectivity_any_networkx", "strength_all_as_tnet"]

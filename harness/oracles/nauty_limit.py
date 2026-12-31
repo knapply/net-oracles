@@ -4,7 +4,7 @@ nauty wants its option `digraph` for a directed graph and for any graph with loo
 `directed` alone: `looped` says when an undirected graph has to be given as a directed one, every edge both ways, and
 `call` refuses a graph with a loop that is not, so that no script can leave it out (scripts/tests/test_nauty_loops.py).
 
-On a directed tree of 199 nodes `autgrp` had not returned after 10 minutes, where every other graph of
+On a tree of 199 nodes given as a digraph (nauty_reduce.py now gives an undirected graph in its place) `autgrp` had not returned after 10 minutes, where every other graph of
 that run took at most 36 seconds and all but two of them under 0.1.
 """
 from __future__ import annotations

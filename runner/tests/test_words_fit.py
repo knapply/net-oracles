@@ -32,6 +32,22 @@ class WordsFit(unittest.TestCase):
         out, detail, _cls = verify.settle(meta(), [HALF, 7.0, HALF], ref, TOL, {"relation": "differs", "values": [HALF, 7.0, HALF]}, None)
         self.assertEqual(out, Outcome.mismatch_value, detail)
 
+    def test_no_value_is_not_refused_where_the_definition_gives_none(self):
+        """The cell's definition row says that the measure has no value on the network: an answer of none is the definition's,
+        and the form of the tool's own answer is not asked of it. A number is still held to the words, and so is none where the
+        definition has a value."""
+        tell, tri = {"relation": "differs", "values": [math.nan]}, objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)], False)
+
+        def of(ours, **more):
+            m = meta("nxo_prominent_greedy", "networkx", tri, params={"k": 3}, **more)
+            with mock.patch.object(verify, "documented_fit", return_value=(False, "the words of the block refuse it")):
+                return verify.settle(m, ours, [3.0, 0.0, 1.0, 2.0], TOL, dict(tell, values=ours), None)
+        out, detail, _cls = of([math.nan], definition_none=True)
+        self.assertEqual(out, Outcome.documented, detail)
+        self.assertIn(verify.NONE_AS_DEFINITION, detail)
+        self.assertNotEqual(of([math.nan])[0], Outcome.documented)
+        self.assertNotEqual(of([7.0, 0.0, 0.0, 0.0], definition_none=True)[0], Outcome.documented)
+
     def test_a_candidate_that_is_right_by_the_definition_is_not_refused(self):
         """One tie: igraph gives the modularity of the two nodes alone, -1/2, and the best merger's is 0."""
         one = meta("fast_greedy", g=objects.Graph(2, False, [(0, 1, 1.0)], True))
@@ -46,7 +62,7 @@ class WordsFit(unittest.TestCase):
             ok, why = fit(m, [HALF, 7.0, HALF], [HALF, 1.0, HALF])
             self.assertIsNone(ok)
             self.assertIn(verify.IN_WORDS, why)
-            self.assertEqual(verify.row_group("documented", m, why), ("manifest", "pinned"))
+            self.assertEqual(verify.row_group("documented", m, why), ("not_judged", "pinned"))
 
     def test_the_tools_own_value_is_asked_where_the_cell_is_established(self):
         ours = [0.5, HALF, 0.5]

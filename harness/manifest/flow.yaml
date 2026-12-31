@@ -352,7 +352,7 @@ flow_max_flow_min_cost:
 flow_gomory_hu_tree:
   params: {fn: gomory_hu}
   applies_to: undirected
-  compare: sets
+  # not `sets`: a row holds two nodes and a weight, and without their order 0 - 5 of weight 4 would be 0 - 4 of weight 5
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   scaled: [0, 0, 1]
   oracles:
@@ -360,10 +360,23 @@ flow_gomory_hu_tree:
       call: "nx.gomory_hu_tree(G, capacity = 'capacity').edges(data = 'weight'), as (u, v, weight) with u < v"
       undefined_when: [negative_weights]
       undefined_reason: *negcap
+      expect: [{property: cut_tree_valid}]
+      everywhere: "the entry holds the tree of one order of the nodes, and a Gomory-Hu tree is not unique"
+      differs_when: [undirected]
+      reason: >-
+        Several trees are Gomory-Hu trees of a network, and which one a tool builds follows the order in
+        which it takes the nodes: with the nodes numbered otherwise NetworkX's is another tree on most of these networks. So
+        the answer is not compared with this one; it is judged by the property that both tools document: a
+        tree on all nodes, the smallest weight on the path between two nodes being the least capacity of a
+        cut between them. flow_gomory_hu_values holds those values.
     pyigraph:
       call: "g.gomory_hu_tree(capacity = weight or 1) on the graph without self-loops: its edges (u, v, flow) with u < v"
       undefined_when: [negative_weights]
       undefined_reason: *negcap
+      expect: [{property: cut_tree_valid}]
+      everywhere: "the entry holds the tree of one order of the nodes, and a Gomory-Hu tree is not unique"
+      differs_when: [undirected]
+      reason: as for networkx; the two take the nodes in the same order and give the same tree
       note: >-
         A Gomory-Hu tree is not unique; igraph and NetworkX both build it by
         Gusfield's procedure over the nodes in order and give the same tree

@@ -41,6 +41,7 @@ arrays (one entry per enumerated graph) alike.
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import re
@@ -1018,6 +1019,15 @@ def directed_cycles(a, k):
     return count
 
 
+def product(p, q):
+    """p @ q. Whole numbers go through doubles, whose product is compiled for speed, where no sum of terms can pass 2^53: every
+    number on the way is then whole and exact."""
+    if p.dtype.kind != "i" or q.dtype.kind != "i" or not p.size \
+            or p.shape[1] * int(np.abs(p).max()) * int(np.abs(q).max()) >= 1 << 53:
+        return p @ q
+    return (p.astype(float) @ q.astype(float)).astype(p.dtype)
+
+
 def directed_term(term, a, cov, census=None, written=None, exact=False):
     """The statistics of one ergm term (the manifest's spelling) on the 0/1
     matrix `a` of a directed graph without loops. `written: ergm`: as ergm writes them, no statistic for a
@@ -1035,15 +1045,22 @@ def directed_term(term, a, cov, census=None, written=None, exact=False):
     same = (attr[:, None] == attr[None, :]) if attr is not None else None
 
     def triples(b):
-        p = b @ b
-        return float((p * b).sum()), float(np.trace(p @ b) / 3)   # transitive, cyclic
+        p = product(b, b)
+        return float((p * b).sum()), float((p * b.T).sum() / 3)   # transitive, cyclic
 
     def tri_census():
+        # Two tied pairs or three: at each node with two neighbours (at the least of a triangle). One: with every node that
+        # neither end is tied to. None: the rest.
         c = {t: 0 for t in TRIAD_TYPES}
+        near = [set(np.nonzero(a[v] + a[:, v])[0].tolist()) for v in range(n)]
         for i in range(n):
-            for j in range(i + 1, n):
-                for k in range(j + 1, n):
+            for j, k in itertools.combinations(sorted(near[i]), 2):
+                if i < j or k not in near[j]:
                     c[triad_type(a, i, j, k)] += 1
+            for j in near[i]:
+                if i < j:
+                    c["102" if mut[i, j] else "012"] += n - len(near[i] | near[j])
+        c["003"] = math.comb(n, 3) - sum(c.values())
         return c
 
     if term in ("edges", 'Label(~edges, "x")'):
@@ -1119,12 +1136,12 @@ def directed_term(term, a, cov, census=None, written=None, exact=False):
                "intransitive": ["111D", "201", "111U", "021C", "030C"]}[name]
         return [sum(c[t] for t in sel)]
     if name == "simmelianties":                    # ties (each direction) in a 300 triad
-        return [int((mut * ((mut @ mut) > 0)).sum())]
+        return [int((mut * (product(mut, mut) > 0)).sum())]
     if name == "transitiveties":                   # i -> j with some i -> k -> j
         b = a * same if same is not None else a
-        return [int((b * ((b @ b) > 0)).sum())]
+        return [int((b * (product(b, b) > 0)).sum())]
     if name == "cyclicalties":                     # i -> j with some j -> k -> i
-        return [int((a * ((a.T @ a.T) > 0)).sum())]
+        return [int((a * (product(a.T, a.T) > 0)).sum())]
     if name == "localtriangle":
         tt, ct = triples(a * cov[args.strip()])
         return [tt + ct]
@@ -1132,7 +1149,8 @@ def directed_term(term, a, cov, census=None, written=None, exact=False):
         # Shared partners of the ordered pair (i, j): OTP i -> k -> j,
         # ITP j -> k -> i, ISP k -> i and k -> j.
         typ = "ITP" if "ITP" in args else ("ISP" if "ISP" in args else "OTP")
-        s = {"OTP": a @ a, "ITP": (a @ a).T, "ISP": a.T @ a}[typ]
+        s = product(a.T, a) if typ == "ISP" else product(a, a)
+        s = s.T if typ == "ITP" else s
         off = ~np.eye(n, dtype=bool)
         sp, on = s[off], a[off] == 1
         base = name.removeprefix("gw")
@@ -1201,7 +1219,7 @@ def directed_term(term, a, cov, census=None, written=None, exact=False):
         return [int((a[off] != cov[args.strip()][off]).sum())]
     if name == "Symmetrize":                        # rule weak: i - j when either tie
         u = ((a + a.T) > 0).astype(int)
-        return [float(np.trace(u @ u @ u) / 6)]
+        return [float((product(u, u) * u).sum() / 6)]
     raise ValueError(term)
 
 

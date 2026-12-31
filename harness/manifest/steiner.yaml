@@ -42,6 +42,14 @@ steiner_mehlhorn:
   oracles:
     networkx:
       call: "nx.algorithms.approximation.steiner_tree(G, terminals, weight = 'weight', method = 'mehlhorn'), edge positions"
+      expect: [{property: steiner_mehlhorn_valid}]
+      everywhere: "the construction leaves its nearest terminals, its shortest paths and its two spanning trees open among equal lengths, and no tag marks the networks on which every choice ends in one tree"
+      differs_when: [undirected]
+      reason: >-
+        Mehlhorn's construction is fixed only up to ties in the nearest terminals, the shortest paths and the
+        spanning trees, and NetworkX's documentation says nothing of them. So the answer is not compared with its
+        tree; it is judged by the property: a tree of the network that spans the terminals, ends only in terminals
+        and is no longer than a minimum spanning tree of the terminals under their distances.
       undefined_when: [disconnected, multi_edges]
       undefined_reason: >-
         A tree joining the terminals need not exist on a disconnected network, and with parallel
@@ -50,6 +58,8 @@ steiner_mehlhorn:
     rustworkx:
       call: "rx.steiner_tree(G, terminals, weight_fn = float) (Mehlhorn's algorithm), edge positions"
       expect: [{property: steiner_mehlhorn_valid}]
+      everywhere: "the construction leaves its nearest terminals, its shortest paths and its two spanning trees open among equal lengths, and no tag marks the networks on which every choice ends in one tree"
+      differs_when: [undirected]
       undefined_when: [disconnected, multi_edges]
       undefined_reason: >-
         A tree joining the terminals need not exist on a disconnected network, and with parallel
@@ -74,6 +84,14 @@ steiner_mehlhorn_weighted:
   oracles:
     networkx:
       call: "as steiner_mehlhorn with the edge weights"
+      expect: [{property: steiner_mehlhorn_valid}]
+      everywhere: "the construction leaves its nearest terminals, its shortest paths and its two spanning trees open among equal lengths, and no tag marks the networks on which every choice ends in one tree"
+      differs_when: [undirected]
+      reason: >-
+        Mehlhorn's construction is fixed only up to ties in the nearest terminals, the shortest paths and the
+        spanning trees, and NetworkX's documentation says nothing of them. So the answer is not compared with its
+        tree; it is judged by the property: a tree of the network that spans the terminals, ends only in terminals
+        and is no longer than a minimum spanning tree of the terminals under their distances.
       undefined_when: [disconnected, multi_edges, negative_weights]
       undefined_reason: >-
         A tree joining the terminals need not exist on a disconnected network, and with parallel
@@ -82,6 +100,8 @@ steiner_mehlhorn_weighted:
     rustworkx:
       call: "as steiner_mehlhorn's rustworkx side with the edge weights"
       expect: [{property: steiner_mehlhorn_valid}]
+      everywhere: "the construction leaves its nearest terminals, its shortest paths and its two spanning trees open among equal lengths, and no tag marks the networks on which every choice ends in one tree"
+      differs_when: [undirected]
       undefined_when: [disconnected, multi_edges, negative_weights]
       undefined_reason: >-
         A tree joining the terminals need not exist on a disconnected network, and with parallel

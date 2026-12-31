@@ -75,7 +75,10 @@ tolerance derived from the gap rather than chosen.
 from __future__ import annotations
 
 import dataclasses
+import hashlib
+import json
 import math
+import os
 import typing
 
 if typing.TYPE_CHECKING:       # NumPy is imported where it computes: the jobs that only plan or check have none
@@ -626,18 +629,27 @@ def read_edges_csv(path) -> tuple[list, list | None]:
     return edges, (weights if weighted else None)
 
 
+def contents(fixture_dir) -> str:
+    """The digest of a fixture directory's meta.json and edges.csv. What is worked out from the two files is kept under it: a directory
+    written again, or another one under the same name, is another network."""
+    digest = hashlib.sha256()
+    for name in ("meta.json", "edges.csv"):
+        with open(os.path.join(fixture_dir, name), "rb") as f:
+            digest.update(hashlib.sha256(f.read()).digest())
+    return digest.hexdigest()
+
+
 _CACHE: dict = {}
 
 
 def fixture_spectrum(fixture_dir, params: dict) -> Spectrum:
     """The Spectrum of a fixture directory (edges.csv, meta.json) for an entry's params, cached by
-    the directory, the rules for loops and parallel edges and whether weights are read."""
-    import json
-    import os
-    key = (os.path.abspath(str(fixture_dir)), params.get("loops", "twice"), params.get("parallel", "each"),
+    the contents of the directory, the rules for loops and parallel edges and whether weights are read."""
+    key = (contents(fixture_dir), params.get("loops", "twice"), params.get("parallel", "each"),
            bool(params.get("weighted")))
     if key not in _CACHE:
-        meta = json.loads(open(os.path.join(fixture_dir, "meta.json")).read())
+        with open(os.path.join(fixture_dir, "meta.json"), encoding="utf-8") as f:
+            meta = json.load(f)
         edges, weights = read_edges_csv(os.path.join(fixture_dir, "edges.csv"))
         _CACHE[key] = spectrum_of(int(meta["n"]), bool(meta["directed"]), edges, params, weights)
     return _CACHE[key]

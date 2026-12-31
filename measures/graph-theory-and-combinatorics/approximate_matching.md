@@ -38,7 +38,9 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Approximate and b-matching {#matching_approx}
 
-**Not established for every form.** `bmatching_cardinality`, `bmatching_weight`: no tool returns this value: the tools give parts of it, and a script written here computes the rest. `gt_match_greedy`: the answer follows JGraphT's own order or tie rule, which the reference restates.
+**Not established for every form.** `gt_match_greedy`: the answer follows JGraphT's own order or tie rule, which the reference restates.
+
+**One source on some networks:** `bmatching_cardinality` on 29 of 41, `bmatching_weight` on 12 of 15.
 
 Measure id: `matching_approx`. Original family: Graph theory and combinatorics.
 

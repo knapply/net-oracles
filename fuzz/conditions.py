@@ -314,35 +314,6 @@ def one_arc(g: Network) -> bool:
     return g.directed and sum(min(ws) != 0 for ws in g.pairs().values()) == 1
 
 
-def one_ring(g: Network) -> bool:
-    """Whether a digraph is one ring: in one piece, one arc out of each node and one into it (loops and parallel arcs left out)."""
-    arcs = {(a, b) for a, b, _w in g.ties}
-    return g.directed and g.n > 1 and len(arcs) == g.n == len({a for a, _b in arcs}) == len({b for _a, b in arcs}) and pieces(g, g.ties) == 1
-
-
-def _kinds(near: list) -> int:
-    """How many kinds of nodes there are once two of one kind have as many neighbours of each kind, in every list of `near`."""
-    n = len(near[0]) if near else 0
-    kind, count = [0] * n, min(n, 1)
-    while True:
-        seen = [(kind[v], *(tuple(sorted(kind[u] for u in to[v])) for to in near)) for v in range(n)]
-        name = {x: i for i, x in enumerate(sorted(set(seen)))}
-        if len(name) == count:
-            return count
-        kind, count = [name[x] for x in seen], len(name)
-
-
-def arcs_in_tell_more(g: Network, more=20) -> bool:
-    """Whether in a digraph the arcs out of the nodes leave `more` kinds of nodes together that the arcs into them tell apart."""
-    if not g.directed or g.n <= more:
-        return False
-    out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
-    for a, b in g.edges:
-        out[a].add(b)
-        into[b].add(a)
-    return _kinds([out, into]) - _kinds([out]) >= more
-
-
 def attenuated_walks_grow(g: Network, steps=30, alpha=0.5) -> bool:
     """Whether in a digraph without a cycle the walks of k arcs, each weighed by the product of its weights and alpha^k, add up to more
     and more for over `steps` steps running. Their sum over all k ends all the same: no walk is longer than n - 1 arcs. graph-tool refused
@@ -382,6 +353,205 @@ def flat_profile(g: Network) -> bool:
     return False
 
 
+def cliques(g: Network, work=100_000) -> tuple[int, int] | None:
+    """(the number of maximal cliques of the simple network without directions, their members added up), counted and not listed:
+    the cliques of nodes that fall into parts, every node of one tied to every node of another, are those of the parts put together. None
+    after `work` steps."""
+    near, steps, known = [0] * g.n, 0, {}
+    for a, b, _w in g.ties:
+        near[a] |= 1 << b
+        near[b] |= 1 << a
+
+    def ones(s):
+        while s:
+            low = s & -s
+            yield low.bit_length() - 1
+            s ^= low
+
+    def count(may, out):
+        """Of the cliques within `may` to which no other node of `may` and none of `out` can be added."""
+        nonlocal steps
+        if (may, out) in known:
+            return known[may, out]
+        steps += 1
+        if steps > work:
+            raise OverflowError
+        number, members, left, first = 1, 0, may | out, (may, out)
+        while left and number:
+            part = todo = left & -left
+            while todo:
+                v = (todo & -todo).bit_length() - 1
+                new = left & ~near[v] & ~part
+                part |= new
+                todo = todo & (todo - 1) | new
+            left &= ~part
+            p, x = may & part, out & part
+            if not p:
+                number = members = 0
+            elif p & (p - 1) or x:
+                c = m = 0
+                pivot = max(ones(part), key=lambda u: (p & near[u]).bit_count())
+                for v in ones(p & ~near[pivot]):
+                    a, b = count(p & near[v], x & near[v])
+                    c, m = c + a, m + a + b
+                    p, x = p & ~(1 << v), x | 1 << v
+                number, members = number * c, members * c + number * m
+            else:
+                members += number
+        known[first] = number, members
+        return known[first]
+    try:
+        return count((1 << g.n) - 1, 0) if g.n else (0, 0)
+    except OverflowError:
+        return None
+
+
+def cliques_have_members(g: Network, least=120_000_000) -> bool:
+    """Whether the maximal cliques of the simple network without directions have `least` members in all, counted within the work of
+    `cliques`. With d the degeneracy there are at most (n - d) 3^(d / 3) of them
+    (harness/oracles/relations_pyigraph_oracle.py names the source of that bound), of d + 1 members at most."""
+    d = degeneracy(g)
+    if (g.n - d) * 3 ** (d / 3) * (d + 1) < least:
+        return False
+    found = cliques(g)
+    return found is not None and found[1] >= least
+
+
+def clique_and_independent_set(g: Network, least=327) -> bool:
+    """Whether a set of nodes all tied and a set of nodes without a tie among them, found here one node at a time, have `least`
+    nodes together, in the simple network without directions. A search that sets one node apart and goes on among its neighbours or
+    among the others, one call inside the other, has gone as deep as the two sets it has built; the sets share one node at most."""
+    if g.n < least:
+        return False
+    nbrs = [set() for _ in range(g.n)]
+    for a, b, _w in g.ties:
+        nbrs[a].add(b)
+        nbrs[b].add(a)
+    degree, left, apart = [len(x) for x in nbrs], [True] * g.n, 0
+    heap = [(d, v) for v, d in enumerate(degree)]
+    heapq.heapify(heap)
+    while heap:                                 # the node of fewest ties among those left, then without it and its neighbours
+        d, v = heapq.heappop(heap)
+        if not left[v] or d != degree[v]:
+            continue
+        apart += 1
+        for u in (v, *nbrs[v]):
+            if left[u]:
+                left[u] = False
+                for w in nbrs[u]:
+                    if left[w]:
+                        degree[w] -= 1
+                        heapq.heappush(heap, (degree[w], w))
+    first = max(range(g.n), key=lambda v: len(nbrs[v]))
+    tied, among = 1, set(nbrs[first])
+    while among:                                # the node of most ties among those tied to all so far
+        v = max(among, key=lambda x: (len(nbrs[x] & among), -x))
+        tied, among = tied + 1, among & nbrs[v]
+    return apart + tied - 1 >= least
+
+
+def typed_event_numbers(g: Network, least=60_000_000) -> bool:
+    """Whether the events drawn from the edges (harness/oracles/r_rem.R: one, two or three of each edge that is no loop, by its place),
+    times the ordered pairs of nodes, times the two types of event, are `least` numbers: what a statistic stated once per type holds."""
+    events = sum(1 + (7 * e + 3) % 3 for e, (a, b) in enumerate(g.edges) if a != b)
+    return events * g.n * (g.n - 1) * 2 >= least
+
+
+def leading_parts_in_a_row(g: Network, most=400) -> bool:
+    """Whether two strongly connected parts of a digraph of at most `most` nodes have its largest eigenvalue, above 0, and one of
+    them reaches the other: the matrix of the numbers of arcs, a loop once, has a block of size two or more there, and a power
+    iteration x <- x + A^T x nears the vector as 1 over the number of steps, by 1 over its square from step to step. The eigenvalues
+    of the parts are worked out in doubles and held equal within 1e-9 of the largest."""
+    if not g.directed or not 1 < g.n <= most:
+        return False
+    import numpy as np
+    a = np.zeros((g.n, g.n))
+    for s, t in g.edges:
+        a[s, t] += 1
+    out, into = [np.flatnonzero(row) for row in a], [np.flatnonzero(col) for col in a.T]
+    done, order = [False] * g.n, []
+    for s in range(g.n):                    # the nodes in the order in which a search in depth leaves them
+        work = [] if done[s] else [(s, iter(out[s]))]
+        done[s] = True
+        while work:
+            v, rest = work[-1]
+            w = next((int(x) for x in rest if not done[x]), None)
+            if w is None:
+                order.append(work.pop()[0])
+            else:
+                done[w] = True
+                work.append((w, iter(out[w])))
+    part = [-1] * g.n
+    parts: list[list[int]] = []
+    for s in reversed(order):               # against the arcs from the last one left: one part at a time, a part before those it reaches
+        if part[s] < 0:
+            part[s], todo = len(parts), [s]
+            for v in todo:
+                for w in into[v]:
+                    if part[w] < 0:
+                        part[w] = len(parts)
+                        todo.append(int(w))
+            parts.append(todo)
+    top = [max((float(z.real) for z in np.linalg.eigvals(a[np.ix_(p, p)]) if abs(z.imag) <= 1e-9), default=0.0) for p in parts]
+    best = max(top)
+    if best <= 1e-9:
+        return False
+    lead = [abs(x - best) <= 1e-9 * best < math.inf for x in top]
+    after = [False] * len(parts)            # whether a leading part is reached from the part
+    for i in reversed(range(len(parts))):
+        for v in parts[i]:
+            for w in out[v]:
+                j = part[w]
+                if j != i and (lead[j] or after[j]):
+                    after[i] = True
+    return any(lead[i] and after[i] for i in range(len(parts)))
+
+
+def strong_part_of(g: Network, arcs=600) -> bool:
+    """Whether the nodes of some strongly connected part of a digraph have `arcs` arcs among them, parallel ones once and loops left out."""
+    out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
+    for a, b, _w in g.ties:
+        out[a].add(b)
+        into[b].add(a)
+    if not g.directed or sum(map(len, out)) < arcs:
+        return False
+    done, order = [False] * g.n, []
+    for s in range(g.n):                    # the nodes in the order in which a search in depth leaves them
+        work = [] if done[s] else [(s, iter(out[s]))]
+        done[s] = True
+        while work:
+            v, rest = work[-1]
+            w = next((x for x in rest if not done[x]), None)
+            if w is None:
+                order.append(work.pop()[0])
+            else:
+                done[w] = True
+                work.append((w, iter(out[w])))
+    part = [-1] * g.n
+    for s in reversed(order):               # and from the last of them against the arcs: each search is a part
+        work = [s] if part[s] < 0 else []
+        while work:
+            v = work.pop()
+            if part[v] < 0:
+                part[v] = s
+                work += (x for x in into[v] if part[x] < 0)
+    count = defaultdict(int)
+    for a in range(g.n):
+        for b in out[a]:
+            count[part[a]] += part[a] == part[b]
+    return max(count.values()) >= arcs
+
+
+def isolates_change_parity(g: Network, ways=10 ** 9) -> bool:
+    """Whether the nodes without an edge, each labelled by its number modulo 2, are not as many of each label once the nodes are numbered
+    the other way round, so that no numbering takes the network to its copy, while those of a label can be laid on those of the copy, as far as they
+    go, in `ways` ways."""
+    bare = set(range(g.n)) - {v for e in g.edges for v in e}
+    even = sum(v % 2 == 0 for v in bare)
+    odd = len(bare) - even
+    return g.n % 2 == 0 and even != odd and math.perm(max(even, odd), min(even, odd)) ** 2 >= ways
+
+
 CONDITIONS = {
     "no_tie": lambda g: not g.ties,                                                       # no edge between two different nodes
     "no_tie_first_bare": lambda g: g.n > 0 and not g.ties and not any(a == 0 for a, _b in g.edges),     # nor a loop at the first node
@@ -392,6 +562,7 @@ CONDITIONS = {
     "weights_sum_to_0": lambda g: g.weighted and sum(g.weights) == 0,
     "edges_sum_to_0": lambda g: g.weighted and bool(g.edges) and sum(g.weights) == 0,
     "pair_sums_to_0": lambda g: g.weighted and any(sum(ws) == 0 for ws in g.pairs().values()),
+    "pair_sums_below_0": lambda g: g.weighted and any(sum(ws) < 0 for ws in g.pairs().values()),
     "strength_0": lambda g: g.weighted and any(s == 0 for d in g.strengths() for s in d.values()),
     "strength_below_0": lambda g: g.weighted and any(s < 0 for d in g.strengths() for s in d.values()),
     "tie_weight_0": lambda g: g.weighted and any(w == 0 for _a, _b, w in g.ties),
@@ -409,10 +580,7 @@ CONDITIONS = {
     "not_from_basal_weighted": lambda g: g.directed and not_from_basal(g, True),
     "returned_arc": lambda g: g.directed and bool({(b, a) for a, b, _w in g.ties} & {(a, b) for a, b, _w in g.ties}),
     "one_path": one_path,
-    "over_1500_isolates": lambda g: g.n - len({v for e in g.edges for v in e}) > 1500,     # nodes at no edge, not even a loop
     "one_arc": one_arc,
-    "one_ring": one_ring,
-    "arcs_in_tell_more": arcs_in_tell_more,
     "attenuated_walks_grow": attenuated_walks_grow,
     "acyclic": lambda g: g.directed and acyclic(g),
     "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,
@@ -429,6 +597,12 @@ CONDITIONS = {
     "ring_of_length_0_to_last": lambda g: g.weighted and ring_of_length_0(g, True),
     "walk_gets_stuck": lambda g: g.weighted and walk_gets_stuck(g),
     "flat_profile": flat_profile,
+    "cliques_of_120_million_members": cliques_have_members,
+    "clique_and_independent_set_of_327": clique_and_independent_set,
+    "typed_event_numbers_of_60_million": typed_event_numbers,
+    "leading_parts_in_a_row": leading_parts_in_a_row,
+    "isolates_change_parity": isolates_change_parity,
+    "strong_part_of_600_arcs": strong_part_of,
 }
 
 
@@ -442,6 +616,25 @@ def _negative_somewhere(g: Network) -> bool:
     return any(w < 0 for w in g.weights)
 
 
+def constraints_of_0(g: Network, shares: bool) -> bool:
+    """Whether some node of two contacts or more has the constraint 0 by each of them: its tie values add up to 0 and it has no
+    shares of them, or, with `shares`, they do not, and at each contact the shares p_ij and p_iq p_qj add up to 0."""
+    cells: list[dict] = [defaultdict(Fraction) for _ in range(g.n)]
+    for a, b, w in g.ties:
+        cells[a][b] += w
+        cells[b][a] += w
+    total = [sum(x.values()) for x in cells]
+
+    def p(a, b):
+        return cells[a].get(b, Fraction(0)) / total[a] if total[a] else 0
+    for i, row in enumerate(cells):
+        contacts = [j for j, x in row.items() if x]
+        if len(contacts) > 1 and bool(total[i]) == shares and not any(
+                p(i, j) + sum(p(i, q) * p(q, j) for q in contacts if q != j) for j in contacts):
+            return True
+    return False
+
+
 # What a script says itself of a network it has no value on ("declined: no nodes"), each with what must then be so. Said of a network where it
 # is not, the reason hides that the script lost a value, whatever line of stops.tsv lists the words.
 # An edge of weight 0 may be read as none, a self-loop as none, and a length as the weight or 1 over it.
@@ -449,12 +642,14 @@ SAID = [(re.compile(p), so) for p, so in (
     (r"^(?:the network has )?no (?:nodes\b|node(?=$|:))", lambda g, m: g.n == 0),
     (r"^one node\b", lambda g, m: g.n == 1),
     (r"^fewer than (two|three) nodes(?=$|:| have)", lambda g, m: g.n < {"two": 2, "three": 3}[m[1]]),
-    (r"^more than (\d+) nodes", lambda g, m: g.n > int(m[1])),
-    (r"^more than (\d+) edges", lambda g, m: len(g.edges) > int(m[1])),
+    (r"^more than (\d+) nodes(?=$|[:,;])", lambda g, m: g.n > int(m[1])),      # not "nodes between the pairs": a count of the work
+    (r"^more than (\d+) edges(?=$|[:,;])", lambda g, m: len(g.edges) > int(m[1])),
     (r"^no edges: there is no neighbour to average over$",         # of a subset's entry: the even nodes, whichever end of an edge they are
      lambda g, m: not any(a % 2 == 0 or not g.directed and b % 2 == 0 for a, b in g.edges) or not any(b % 2 == 0 or not g.directed and a % 2 == 0 for a, b in g.edges)),
     (r"^(?:the graph has )?(?:no edges?\b(?!: there is no neighbour to average over$)|no ties?\b(?!,| or\b))", lambda g, m: not any(w for *_ab, w in g.ties)),
     (r"^a negative (?:weight|length)\b", lambda g, m: _negative_somewhere(g)),
+    (r"^a negative weight: the tie values of a node add up to 0\b", lambda g, m: constraints_of_0(g, False)),
+    (r"^a negative weight: a node's constraint by each of its contacts is 0\b", lambda g, m: constraints_of_0(g, True)),
     (r"^a (?:strength|capacity) below 0\b", lambda g, m: _negative_somewhere(g)),
     (r"^a cycle of negative length\b", lambda g, m: negative_closed_walk(g) or negative_closed_walk(g, True)),
     (r"^parallel edges:", lambda g, m: any(len(ws) > 1 for ws in g.pairs().values())),

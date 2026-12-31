@@ -1,0 +1,16 @@
+{
+ "commit": "3a3d66208ca338aa473b897ef8d66e9510486b7b",
+ "jobs": {
+  "r": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: Cooperlake, SkylakeX",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  }
+ },
+ "repository": "knapply/net-oracles"
+}

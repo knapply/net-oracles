@@ -171,6 +171,8 @@ class RunTests(unittest.TestCase):
         s = copy.deepcopy(self.spec)
         s["tools"]["hog"] = dict(s["tools"]["clean"], options={"fault": "P10"})
         rows = [self.row("h", tool="hog"), self.row("after")]
+        # a hosted Mac took more than the 4 s of the other tests to fill 300 MB: the memory is what must end it
+        self.cfg["limits"] = dict(self.cfg["limits"], stall_s=30.0, wall_s=60.0)
         _, recs = self.execute(self.plan(rows, s))
         self.assertEqual([r["status"] for r in recs], ["oom", "ok"])
         self.assertGreater(recs[0]["memory"]["peak_kb"], 300 * 1024 * 0.9)

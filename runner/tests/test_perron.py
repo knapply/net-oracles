@@ -179,10 +179,22 @@ class Judged(unittest.TestCase):
         for entry, rule in proven.PROVEN.items():
             self.assertIs(proven.AGAIN[entry], rule)
             self.assertIsNot(again.AGAIN.get(entry), rule)
-        self.assertEqual(set(proven.PROVEN) - set(again.AGAIN), {"walks_ppr_push_weighted"})         # it has no older rule
+        self.assertEqual(set(proven.PROVEN) - set(again.AGAIN), {"walks_ppr_push_weighted", "cx_kemeny_weighted", "bonacich_weighted",
+                                                                 "bonacich_weighted_negative", "bonacich_weighted_rescale"})         # they have no older rule
         g = cycle(LONG)
         self.assertIn("no eigenvector", again.AGAIN["eigenvector_weighted"](g, due(LONG)))      # what the old one says of a right vector
         self.assertEqual(proven.AGAIN["eigenvector_weighted"](g, due(LONG)), "")
+
+    def test_no_cycle_and_no_class_are_no_number(self):
+        path, tri = (objects.Graph(3, False, ties, False) for ties in ([(0, 1, 1.0), (1, 2, 1.0)], [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)]))
+        rule = proven.AGAIN["cyc_girth"]
+        self.assertEqual((rule(path, [math.inf]), rule(tri, [3.0])), ("", ""))
+        self.assertTrue(rule(path, [-2.0]) and rule(path, [3.0]) and rule(tri, [math.inf]))
+        apart = objects.Graph(3, False, [(0, 1, 1.0)], True)                 # node 2 is reached from no seed
+        for key in ("nxo_local_global_weighted", "nxo_harmonic_function"):
+            rule = proven.AGAIN[key]
+            self.assertEqual(rule(apart, [0.0, 0.0, math.nan]), "", key)
+            self.assertTrue(rule(apart, [0.0, 0.0, -1.0]) and rule(apart, [0.0, 0.0, 0.0]), key)
 
     def test_the_weighted_pagerank_that_starts_again(self):
         """Two nodes, a tie of weight 1 and a loop of weight 1 at the first: from there the walk stays with 2/3, for the loop has two ends;

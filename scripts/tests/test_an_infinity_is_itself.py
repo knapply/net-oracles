@@ -150,6 +150,7 @@ DUE = "the bound grows with the value due, a finite one that is worked out"
 OWN = "an iterate or a matrix of its own, no answer that is judged"
 # where a bound grows with a value of the difference without `< math.inf`, and no line of COMPARE is about it
 GUARDED = {
+    "scripts/start_here.py near": "fractions, and a Fraction is never an infinity (golden() refuses one)",
     **{f"fuzz/causes.py {f}": BY_KEYS for f in (
         "_current_of_loops_at", "_eigen_equation", "_eliminated", "_extreme_within_epsilon", "_hits_stopped", "_igraph_cancellation",
         "_infinite_lengths", "_mean_within_slack", "_on_simple_paths", "_one_sum", "_tree_digits_lost", "chained_root_residual",
@@ -157,6 +158,7 @@ GUARDED = {
         "loop_added_and_taken_off", "loops_carry_current_weighted", "one_iteration_of_leiden_modularity", "other_is_lightest_of_most",
         "period_iterate", "stable_cpm_laws", "strengths_cancel", "weights_above_2_53")},
     "fuzz/compare.py _nx_power_bound": OWN, "runner/at_least.py gephi_iterate": OWN, "runner/perron.py _cycle_scale": OWN,
+    "fuzz/causes.py seed_laws_near_of_many_groups": FINITE,
     "runner/at_least.py quality": FINITE, "runner/at_least.py rule": FINITE, "runner/at_least.py triples_with_parallels": FINITE,
     "runner/eigen_space.py check": FINITE, "runner/objects.py _christofides": FINITE, "runner/objects.py _stated_tours": FINITE,
     "scripts/answer_bounds.py own_problem": FINITE, "scripts/key_teeth.py defect_plants": FINITE,

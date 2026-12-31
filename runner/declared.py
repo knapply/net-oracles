@@ -36,7 +36,7 @@ Vector forms. The whole vector must fit:
 
     instead: [c, ...]     t is exactly this whole output, written in place of an answer that may be
                           of another length (NA, no value, where the tool raises and x is a list)
-    property: CHECK       t is a valid answer: the object check CHECK (runner/objects.py) gives 1
+    property: CHECK       t is a valid answer: the object check CHECK (runner/objects.py, runner/several.py) gives 1
                           for everything it tests, on t and the graph. For an answer that is not
                           unique (a colouring, a fixed point of a heuristic): it reads no x, so it
                           is tested where no established value exists too
@@ -60,18 +60,52 @@ for `property`, and for a constant whose place is a rule of the network, where t
 """
 import math
 
-from runner import cells, guarded, judge as judgemod, objects as objmod, places, ranges
+from runner import cells, guarded, judge as judgemod, objects as objmod, places, ranges, several
 
 ELEMENT = ("scale", "within", "values", "ge", "le")
 VECTOR = ("permutation", "same_as", "instead", "property")
 FORMS = ELEMENT + VECTOR
-GROUPS = ("sets", "partition")
+LISTS = ("sets", "edges", "cycles")      # runner.references.LISTS (which this module does not import)
+GROUPS = LISTS + ("partition",)
 FORMS_OF = {"values": FORMS, "ge": FORMS, "le": FORMS,
             "sorted": ("scale", "within", "same_as", "instead", "property"),
             "sets": ("ge", "le", "same_as", "instead", "property"),
+            "edges": ("same_as", "instead", "property"), "cycles": ("same_as", "instead", "property"),
             "partition": ("ge", "le", "same_as", "instead", "property"),
             "distribution": ("same_as", "instead", "property")}
 ONE_SIDED = ("ge", "le")
+
+
+# The factors that depend on the network, as a candidate may write them (`scale = "n"`) and as a run names them: a
+# normalization is a count of nodes, ties or pairs, or one over it. Spaces are free. n: nodes; m: edges as the file lists them.
+_COUNTS = (("n", "1/n", lambda n, m: n), ("n - 1", "1/(n - 1)", lambda n, m: n - 1), ("m", "1/m", lambda n, m: m),
+           ("2m", "1/(2m)", lambda n, m: 2 * m), ("n(n - 1)", "1/(n(n - 1))", lambda n, m: n * (n - 1)),
+           ("n(n - 1)/2", "2/(n(n - 1))", lambda n, m: n * (n - 1) / 2),
+           ("(n - 1)(n - 2)", "1/((n - 1)(n - 2))", lambda n, m: (n - 1) * (n - 2)),
+           ("(n - 1)(n - 2)/2", "2/((n - 1)(n - 2))", lambda n, m: (n - 1) * (n - 2) / 2))
+SIZES = {name: f for up, down, count in _COUNTS
+         for name, f in ((up, lambda n, m, c=count: float(c(n, m))), (down, lambda n, m, c=count: 1.0 / c(n, m) if c(n, m) else 0.0))}
+INVERSE = {"2": "1/2", "1/2": "2", **{a: b for up, down, _c in _COUNTS for a, b in ((up, down), (down, up))}}
+_SPELLED = {name.replace(" ", ""): name for name in SIZES}
+
+
+def size_named(v):
+    """The name in SIZES that a factor written as a word stands for, or None."""
+    return _SPELLED.get("".join(v.split())) if isinstance(v, str) else None
+
+
+def on_network(reading, n, m):
+    """A candidate's reading with the factors of SIZES as numbers on a network of `n` nodes and `m` edges. A form whose factor
+    is 0 or 1 there says nothing and is left out."""
+    if not isinstance(reading, list):
+        return reading
+    out = []
+    for f in reading:
+        name = size_named(f.get("scale")) if isinstance(f, dict) else None
+        k = SIZES[name](n, m) if name else None
+        if name is None or k not in (0.0, 1.0):
+            out.append(f if name is None else {"scale": k})
+    return out
 
 
 def _number(x):
@@ -183,7 +217,7 @@ def problems(expect, oracles=(), mode="values", covered=None) -> list[str]:
                     out.append(f"expect same_as {v!r}: not an oracle of the entry")
             elif k == "property":
                 if v not in objmod.CHECKS:
-                    out.append(f"expect property {v!r}: no object check of runner/objects.py")
+                    out.append(f"expect property {v!r}: no object check of runner/objects.py or runner/several.py")
         except ValueError as e:
             out.append(f"expect {k}: {e}")
         if k not in FORMS_OF.get(mode, FORMS) and not out:
@@ -273,7 +307,7 @@ def has_property(check, graph, params, flat) -> tuple[bool | None, str]:
         why = words.on_proven_root(graph, list(flat), asked, True, 2) if flat and flat[0] != -math.inf else asked
         if why != asked:            # the check takes the largest eigenvalue from a solver, which is off on this network
             return (True, f"passes {check}") if why == "" else (None if why is None else False, f"{check}: {why or 'undecided'}")
-    how, got = guarded.call(objmod.judged, {"check": check}, graph, params, flat,
+    how, got = guarded.call(several.judged, {"check": check}, graph, params, flat,
                             known=(objmod.NotDecided, objmod.TooLarge, objmod.ObjectError))
     if how in ("NotDecided", guarded.STOPPED):
         return None, f"{check} undecided: {got}"
@@ -290,9 +324,9 @@ def has_property(check, graph, params, flat) -> tuple[bool | None, str]:
 
 
 def groups_of(flat, mode) -> list[set]:
-    """The groups of a flat vector of mode `sets` (one per line) or `partition` (a label per node;
-    a node without a label, NaN or NA, is in no group)."""
-    if mode == "sets":
+    """The groups of a flat vector of a mode of lists (`sets`, `edges`, `cycles`: one per line) or
+    `partition` (a label per node; a node without a label, NaN or NA, is in no group)."""
+    if mode in LISTS:
         return [set(objmod.group(ln)) for ln in objmod.lines_of(flat)]
     by: dict = {}
     for i, v in enumerate(flat):

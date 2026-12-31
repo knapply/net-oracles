@@ -82,6 +82,7 @@ class Runs:
     def __init__(self, params: dict, n: int, edges, states: int = MAX_STATES, work: int = MAX_WORK):
         self.params, self.n, self.edges = params, n, simple(edges)
         self.max_states, self.max_work, self.work = states, work, 0
+        self.charged: set = set()
         self.degree = [0] * n
         for e in self.edges:
             for v in e:
@@ -99,14 +100,16 @@ class Runs:
     def look(self, part):
         """(largest betweenness, [the edges that have it]) of a component."""
         from runner.objects import edge_betweenness
+        if part not in self.charged:            # also where an answer before this one has paid for it
+            self.charged.add(part)
+            self.work += len(part) * len({v for e in part for v in e})
+            if self.work > self.max_work:
+                raise TooLong
         if part not in self.looked:
             adj: dict = {}
             for u, v in part:
                 adj.setdefault(u, set()).add(v)
                 adj.setdefault(v, set()).add(u)
-            self.work += len(part) * len(adj)
-            if self.work > self.max_work:
-                raise TooLong
             eb = edge_betweenness(adj)
             most = max(eb.values())
             self.looked[part] = most, sorted(e for e in eb if eb[e] == most)
@@ -190,7 +193,7 @@ class Runs:
 
     def settle(self, values) -> tuple[bool | None, str]:
         """(True, "") where some run gives the answer, (False, why), or (None, why) where the search is too long."""
-        self.work = 0                    # each answer has the whole limit, whichever came before
+        self.work, self.charged = 0, set()      # each answer has the whole limit and no more, whichever came before
         flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
         scalar = self.cut is None and self.params.get("output") != "membership"
         if len(flat) != (1 if scalar else self.n) or any(isinstance(v, tuple) or v != v or abs(v) == float("inf") for v in flat):
@@ -274,7 +277,8 @@ def read(fixture_dir, weights: bool = False) -> tuple[int, list, bool]:
 
 def not_unique(params: dict, fixture_dir) -> Equals | None:
     """of_graph of a fixture directory."""
-    key = (str(fixture_dir), json.dumps(params, sort_keys=True))
+    from runner import hits_spectrum
+    key = (hits_spectrum.contents(fixture_dir), json.dumps(params, sort_keys=True))
     if key not in _CACHE:
         n, edges, directed = read(fixture_dir)
         _CACHE[key] = of_graph(params, n, edges, directed)

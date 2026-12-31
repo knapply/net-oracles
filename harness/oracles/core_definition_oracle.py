@@ -16,6 +16,7 @@ or below the paths are listed one by one (listed_paths): a path visits no node t
 from __future__ import annotations
 
 import heapq
+import itertools
 import math
 import sys
 from fractions import Fraction
@@ -25,7 +26,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, closes_negative_cycle  # noqa: E402
+import between_exact  # noqa: E402
 import exact_lengths  # noqa: E402
+import fraction_cost  # noqa: E402
 import listed_paths  # noqa: E402
 import unit  # noqa: E402
 
@@ -36,9 +39,7 @@ MAX_NODES = 200         # up to here every cell runs; beyond, betweenness and th
 MAX_NODES_BETWEENNESS = 1000            # n matrices of n x n are compared: 3 s
 MAX_SEARCHED = 4_000_000                # nodes times arcs, a search from every node: 5 s
 MAX_BETWEEN = 4_000_000                 # (pair, node on a shortest path of it), each an exact fraction: 5 s
-MAX_FRACTION_WORK = 6_000_000_000        # where the lengths have no common unit (fraction_work): 10 to 25 s
-WORK_OF_A_SUM = 1000                    # a sum of two short fractions, in the same unit
-MAX_TRIPLES = 4_000_000                 # tied pairs times nodes, as many as the densest network of 200 nodes has: 4 to 15 s
+MAX_TIES_AT_ENDS = 200_000_000          # the triad census: the ties at the end of fewer ties of each tied pair, in arrays: 2 s, 160 MB
 
 
 def arcs(fx, weighted: bool, strength: bool = False):
@@ -86,31 +87,6 @@ def shortest(adj, s):
     return dist, sigma
 
 
-def fraction_work(adj) -> int:
-    """What the sums of betweenness cost where the lengths have no common unit (reciprocals of many weights, each of which
-    brings a denominator of its own), told before any is made: a distance over h edges has up to h times the digits of a
-    length, and is added and compared once an arc and once a node between. The h are those of a search in double precision.
-    In products of two numbers of 64 bits, which the cost of a sum in fractions goes with."""
-    bits = max((x.numerator.bit_length() + x.denominator.bit_length() for row in adj for _, x in row), default=0)
-    near = [[(b, float(x)) for b, x in row] for row in adj]
-    work = 0
-    for s in range(len(adj)):
-        far, heap, done = {s: 0.0}, [(0.0, 0, s)], set()
-        while heap:
-            d, h, v = heapq.heappop(heap)
-            if v in done:
-                continue
-            done.add(v)
-            work += (h + len(near[v])) * (WORK_OF_A_SUM + ((h * bits) ** 2 >> 12))
-            for w, length in near[v]:
-                if w not in far or d + length < far[w]:
-                    far[w] = d + length
-                    heapq.heappush(heap, (far[w], h + 1, w))
-        if work > MAX_FRACTION_WORK:
-            break
-    return work
-
-
 def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) -> list[float] | None:
     if weighted and strength and any(w < 0 for w in fx.weights):
         return unit.nothing("a strength below 0: 1 / w is no length")
@@ -122,9 +98,20 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
     unit_length = exact_lengths.scale_of((length for row in adj for _, length in row),
                                          most=max(exact_lengths.MOST_BITS if n <= MAX_NODES else 0, MOST_BITS_IN_ALL // max(n * n, 1)))
     if n > MAX_NODES and unit_length == 1 and any(length.denominator != 1 for row in adj for _, length in row):
-        unit.within(fraction_work(adj), MAX_FRACTION_WORK, "steps to add the reciprocals of the weights as fractions")
+        unit.within(fraction_cost.of_searches(adj), fraction_cost.MOST, "steps to add the reciprocals of the weights as fractions")
     adj = [[(b, exact_lengths.whole(length, unit_length)) for b, length in row] for row in adj]
     listed = any(length <= 0 for row in adj for _, length in row)
+    scale = Fraction(1) if fx.directed else Fraction(1, 2)
+    if normalized:
+        if n < 3:
+            return [math.nan] * n       # 0 / 0: no pair of other nodes to lie between
+        pairs = (n - 1) * (n - 2)
+        scale *= Fraction(1, pairs) if fx.directed else Fraction(2, pairs)
+    found = None if listed else between_exact.through(n, [(a, b, x) for a in range(n) for b, x in adj[a]])
+    if found is not None:
+        return [float(b * scale) for b in found]
+    if n > MAX_NODES:       # the numbers are too large for double precision: a search from every node in fractions or long whole numbers
+        unit.within(n * sum(map(len, adj)), MAX_SEARCHED, "steps along an arc from the nodes")
     # Dijkstra's search settles nodes by distance, which a length below 0 upsets: those by Floyd-Warshall
     table = ([(d, None) for d in exact_lengths.distances(n, [(a, b, w) for a in range(n) for b, w in adj[a]])]
              if listed else [shortest(adj, s) for s in range(n)])
@@ -139,7 +126,7 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
                         if isinstance(v, int):
                             bc[v] += Fraction(k, count[t])
         except listed_paths.TooMany:
-            raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one") from None
+            raise unit.Declined("more shortest paths over lengths of 0 or below than are listed one by one") from None
     paths: list = [{} for _ in range(n)]      # by node: {number of paths of a pair: those through the node}, summed
     # A node far from lying between a pair is told in double precision; those near it are compared exactly.
     near = np.array([[math.inf if d is None else float(d / unit_length) for d in row] for row, _ in table]).reshape(n, n)
@@ -159,12 +146,6 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
                 paths[v][ss[t]] = paths[v].get(ss[t], 0) + ss[v] * sv[t]
     for v in range(n):
         bc[v] += sum(Fraction(through, count) for count, through in paths[v].items())
-    scale = Fraction(1) if fx.directed else Fraction(1, 2)
-    if normalized:
-        if n < 3:
-            return [math.nan] * n       # 0 / 0: no pair of other nodes to lie between
-        pairs = (n - 1) * (n - 2)
-        scale *= Fraction(1, pairs) if fx.directed else Fraction(2, pairs)
     return [float(b * scale) for b in bc]
 
 
@@ -181,27 +162,53 @@ def degree(fx, mode: str, loops: bool) -> list[float]:
 
 
 def triad_census(fx) -> list[float]:
-    """Classifies every triple by its (mutual, asymmetric, null) dyad counts
-    and, where those are ambiguous, by orientation (Holland and Leinhardt 1976). A triple without a tie is 003;
-    the others are gone through from each of their tied pairs, and counted at the least of these."""
-    arc = set()
+    """Classifies every triple by its (mutual, asymmetric, null) dyad counts and, where those are ambiguous, by orientation
+    (Holland and Leinhardt 1976). For every tied pair i, j the other nodes k are counted by the ties of the triple: those tied to j
+    one by one, and those tied to i alone, or to neither, as what is left. So a triple with one, two or three tied pairs is counted so
+    many times, and the count of a kind of triple is divided by that; the rest of the triples are 003. j is the end with fewer ties, and
+    the work the sum of these numbers of ties. Whole numbers throughout."""
+    n = fx.n
+    tie: dict = {}                      # {a: {b: 1 for a -> b, 2 for b -> a, 3 for both}}
     for a, b in zip(fx.src, fx.tgt):
         if a != b:
-            arc.add((a, b))
-            if not fx.directed:
-                arc.add((b, a))
+            for u, v, way in ((a, b, 1 if fx.directed else 3), (b, a, 2 if fx.directed else 3)):
+                near = tie.setdefault(u, {})
+                near[v] = near.get(v, 0) | way
+    order = sorted(tie, key=lambda v: -len(tie[v]))
+    rank = {v: i for i, v in enumerate(order)}
+    if n > MAX_NODES:
+        unit.within(sum(min(len(tie[u]), len(tie[v])) for u in tie for v in tie[u] if u < v), MAX_TIES_AT_ENDS, "ties at the ends of the tied pairs")
+    ends = [np.fromiter(tie[v], dtype=np.int64, count=len(tie[v])) for v in order]
+    ways = [np.fromiter(tie[v].values(), dtype=np.int64, count=len(tie[v])) for v in order]
+    found = np.zeros((4, 4, 4), dtype=np.int64)         # the ties i j, i k and j k
+    own = np.zeros(n, dtype=np.int64)
+    for i in order:
+        later = [j for j in tie[i] if rank[j] > rank[i]]
+        if not later:
+            continue
+        own[ends[rank[i]]] = ways[rank[i]]
+        at_i = np.bincount(ways[rank[i]], minlength=4)
+        k = np.concatenate([ends[rank[j]] for j in later])
+        there = np.repeat([tie[i][j] for j in later], [len(tie[j]) for j in later])
+        code = (there * 16 + own[k] * 4 + np.concatenate([ways[rank[j]] for j in later]))[k != i]
+        here = np.bincount(code, minlength=64).reshape(4, 4, 4)
+        pairs = np.bincount([tie[i][j] for j in later], minlength=4)
+        for x in range(1, 4):
+            alone = at_i * pairs[x]                     # the nodes tied to i, for each j; without j, and without those tied to j
+            alone[x] -= pairs[x]
+            here[x, :, 0] += alone - here[x].sum(axis=1)
+            here[x, 0, 0] = pairs[x] * (n - 2) - here[x].sum() + here[x, 0, 0]
+        found += here
+        own[ends[rank[i]]] = 0
     names = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U",
              "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
     counts = dict.fromkeys(names, 0)
-    n = fx.n
-    tied = {(min(p), max(p)) for p in arc}
-    if n > MAX_NODES:
-        unit.within(len(tied) * n, MAX_TRIPLES, "triples with a tied pair")
-    for i, j in tied:
-        for k in range(n):
-            if k in (i, j) or any(p in tied and p < (i, j) for p in ((min(i, k), max(i, k)), (min(j, k), max(j, k)))):
-                continue
-            counts[classify((i, j, k), arc)] += 1
+    for x, y, z in itertools.product(range(4), repeat=3):
+        if x:
+            both = {p for way, (a, b) in ((x, (0, 1)), (y, (0, 2)), (z, (1, 2))) for w, p in ((1, (a, b)), (2, (b, a))) if way & w}
+            counts[classify((0, 1, 2), both)] += int(found[x, y, z]) * (6 // sum(way > 0 for way in (x, y, z)))
+    assert not any(c % 6 for c in counts.values())
+    counts = {name: c // 6 for name, c in counts.items()}
     counts["003"] = math.comb(n, 3) - sum(counts.values())
     return [float(counts[x]) for x in names]
 
@@ -257,7 +264,6 @@ def cell(variant, spec, fx):
     if e["fn"] == "betweenness":
         if fx.n > MAX_NODES:
             unit.within(fx.n, MAX_NODES_BETWEENNESS)
-            unit.within(fx.n * len(fx.src) * (1 if fx.directed else 2), MAX_SEARCHED, "steps along an arc from the nodes")
         values = betweenness(fx, e["weighted"], e["normalized"],
                              e.get("weights_as") == "strength")
         if values is None:

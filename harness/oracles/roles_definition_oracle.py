@@ -55,6 +55,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import along_exact  # noqa: E402
 import exact_lengths  # noqa: E402
 import laplacian  # noqa: E402
 import unit  # noqa: E402
@@ -67,6 +68,7 @@ MAX_NODES = 200         # every entry that no line below names: distances over a
 ONE_PASS = {"bridging_coefficient", "edge_lengths", "group_geometry"}   # over the edges, or over the nodes of a group: no limit
 MAX_PAIRS_OF_CONTACTS = 2_000_000       # hierarchy beyond that many nodes: two contacts of one node, whole numbers, 2 s
 MAX_NODES_ORBITS = 8     # automorphic equivalence: every permutation is tried
+MAX_NODES_EDGE_BETWEENNESS = 1000       # n matrices of n x n are compared; and by the work, along_exact.py; MAX_NODES the long way
 MAX_NODES_INFORMATION = 600     # information centrality alone (exact_inverse_diagonal), seconds at this size
 ENUM_MAX_STEPS = 2_000_000  # path steps listed_edge_betweenness takes before giving up
 EARTH_RADIUS_M = 6371008.7714
@@ -248,8 +250,20 @@ def edge_betweenness(fx, weighted, strength, normalized):
     n, m = fx.n, len(fx.src)
     if weighted and strength and any(w < 0 for w in fx.weights):
         return unit.nothing("a strength below 0: 1 / w is no length")
-    al, d = in_whole_numbers(n, arcs(fx, "out", weighted, strength))
-    und = undefined_pairs(n, d, negative_loops(fx, weighted, strength))
+    al, loops = arcs(fx, "out", weighted, strength), negative_loops(fx, weighted, strength)
+    if not loops and all(length > 0 for _, _, _, length in al):         # no cycle of length 0 or below
+        unit_length = exact_lengths.scale_of(length for _, _, _, length in al)
+        whole = [(u, v, e, exact_lengths.whole(length, unit_length)) for u, v, e, length in al]
+        shares = along_exact.along(n, [(u, v, length) for u, v, _, length in whole])
+        if shares is not None:
+            shortest, eb = along_exact.least([(u, v, length) for u, v, _, length in whole]), [Fraction(0)] * m
+            for u, v, e, length in whole:
+                if length == shortest[u, v][0]:
+                    eb[e] += shares[u, v]
+            return scaled_edge_betweenness(fx, eb, normalized)
+    unit.within(n, MAX_NODES)               # the long way, over all triples of nodes
+    al, d = in_whole_numbers(n, al)
+    und = undefined_pairs(n, d, loops)
     if und is not None and any(und[s][t] for s in range(n) for t in range(n) if s != t):
         # a pair without a shortest distance has no shortest paths to share out
         return [math.nan] * m
@@ -375,7 +389,7 @@ def exact_inverse_diagonal(ties, k):
     except np.linalg.LinAlgError:
         return None
     bits = 160
-    x = np.array([[int(Fraction(v) * (1 << bits)) for v in row] for row in x0.tolist()], dtype=object)
+    x = np.frompyfunc(int, 1, 1)(np.ldexp(x0, bits))              # a power of 2 more: no rounding
     for _ in range(8):
         r = np.empty((k, k), dtype=object)
         r[:] = x.sum(axis=0) * unit                                   # J X
@@ -385,16 +399,15 @@ def exact_inverse_diagonal(ties, k):
             r[j] = r[j] - d
         r = -r
         r[np.diag_indices(k)] = r.diagonal() + (unit << bits)         # I - (L + J) X, times unit 2^bits
-        size = max(max(map(abs, row)) for row in r.tolist())
+        size = max(r.max(), -r.min())
         if Fraction(size * k, unit << bits) >= Fraction(1, 2):
             return None
         if size * k <= (unit << bits) >> 100:
             return [Fraction(x[i, i], 1 << bits) for i in range(k)]
         shift = size.bit_length() - 60                                # the residual's leading bits, as doubles
-        lead = np.array([[float(v >> shift) if shift > 0 else float(v) for v in row] for row in r.tolist()])
+        lead = (r >> shift if shift > 0 else r).astype(float)
         step = x0 @ lead                                              # times 2^shift / (unit 2^bits)
-        scale = Fraction(1 << max(shift, 0), unit)
-        x = x + np.array([[int(Fraction(v) * scale) for v in row] for row in step.tolist()], dtype=object)
+        x = x + np.frompyfunc(int, 1, 1)(np.ldexp(step, max(shift, 0) - unit.bit_length() + 1))
     return None
 
 
@@ -505,7 +518,8 @@ def hierarchy(fx, weighted):
         c = [x * x for x in invested(z, tot, i, contacts)[0]]           # the divisor is the same for all, and leaves the ratio
         big_c, nn, h = sum(c), len(contacts), 0.0
         if not big_c:
-            raise unit.Declined("a negative weight: the tie values of a node add up to 0, and it has no shares of them")
+            raise unit.Declined("a negative weight: the tie values of a node add up to 0, and it has no shares of them" if not tot[i] else
+                                "a negative weight: a node's constraint by each of its contacts is 0, and its hierarchy 0/0")
         for cj in c:
             r = cj * nn / big_c             # of whole numbers: rounded once
             h += r * math.log(r) if r else 0.0      # its limit
@@ -873,7 +887,7 @@ NO_VALUE = {"closeness": ZERO,
 def cell(variant, spec, fx):
     fn = spec["params"]["fn"]
     if fn not in ONE_PASS and fn != "hierarchy":
-        unit.within(fx.n, {"information_centrality": MAX_NODES_INFORMATION,
+        unit.within(fx.n, {"information_centrality": MAX_NODES_INFORMATION, "edge_betweenness": MAX_NODES_EDGE_BETWEENNESS,
                            "automorphic_equivalence": MAX_NODES_ORBITS}.get(fn, MAX_NODES))
     values = evaluate(fx, spec["params"])
     if values is None:

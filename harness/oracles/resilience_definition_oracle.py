@@ -345,7 +345,7 @@ def listed_group(n, out_arcs, members, others):
             avoid, _ = listed_paths.from_source(n, clear, d[s], s, budget)
             total += sum(1 - Fraction(avoid[t], every[t]) for t in others if every[t])
     except listed_paths.TooMany:
-        raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one") from None
+        raise unit.Declined("more shortest paths over lengths of 0 or below than are listed one by one") from None
     return total
 
 

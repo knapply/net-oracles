@@ -490,7 +490,7 @@ _CACHE: dict = {}
 def not_unique(params: dict, fixture_dir, find=of_graph):
     """of_graph, or slots_of, of a fixture directory (meta.json, edges.csv)."""
     from runner import hits_spectrum
-    key = (str(fixture_dir), json.dumps(params, sort_keys=True), find.__name__)
+    key = (hits_spectrum.contents(fixture_dir), json.dumps(params, sort_keys=True), find.__name__)
     if key not in _CACHE:
         with open(os.path.join(fixture_dir, "meta.json"), encoding="utf-8") as f:
             meta = json.load(f)

@@ -11,7 +11,7 @@ a list of seeds.
 |---|---|---|
 | (a) recompute | the quality the candidate reports equals the exact quality of the partition it returns (rational arithmetic, within `tol`, default 1e-12) | every seed, every fixture |
 | (b) properties | the answer is a partition, and the exact properties every correct result of the method has: `connected` groups, `node_optimal` (no single move gains), `merge_optimal` (no merge of two groups gains), `dominant` (each node's label is one of the heaviest among its neighbours), `groups_k` (k groups), `dense` (each group has a merge tree of well-connected parts: the Leiden refinement, below; a group the exact search cannot settle is reported as not decided) | every seed, every fixture |
-| (c) distribution | over `seeds` seeds, the law of each statistic (`quality`, `groups`) is indistinguishable from each reference tool's golden seed sample: two-sample Kolmogorov-Smirnov for a statistic with many values, chi-square homogeneity (outcomes under 10 counts pooled) for few, Holm step-down over all tests of one entry at family-wise `alpha` (0.001): the entry's whole family, every lane fixture and reference the manifest does not declare away, whichever of them a run selects | per (fixture, reference) |
+| (c) distribution | over `seeds` seeds, the law of each statistic (`quality`, `groups`) is indistinguishable from each reference tool's golden seed sample: two-sample Kolmogorov-Smirnov for a statistic with many values, chi-square homogeneity (outcomes under 10 counts pooled) for few, and two tests for answers that repeat one another across seeds; Holm step-down over all tests of one entry at family-wise `alpha` (0.001): the entry's whole family, every lane fixture and reference the manifest does not declare away, whichever of them a run selects | per (fixture, reference), and per statistic over all fixtures together |
 | (d) determinism | the same seeds and inputs give bit-identical output: a repeat in a fresh process, a run at T threads (T = max(2, usable cores)), and the digest pinned in the candidate's expect/randomized.tsv from an earlier run (so a different platform must reproduce it) | per fixture |
 
 Same-seed replay of a candidate's random stream is never used: matching a tool seed for seed is
@@ -44,12 +44,77 @@ its seed is not matched by accident. A reference tool's law that differs for a k
 declared on its oracle side (`differs_on`/`differs_when` with the reason) and reported as
 `documented`; a declaration the samples no longer support fails as stale (`--references`).
 
-The family of layer (c) is fixed by the manifest: Holm runs over two tests per statistic for every
-lane fixture and reference of the entry that is not declared away (`family_size`), also when a run
+The family of layer (c) is fixed by the manifest: Holm runs over two tests per statistic and two for
+repeated answers for every lane fixture and reference of the entry that is not declared away, and one
+per statistic over all fixtures together, with two for answers given again on all of them (`family_size`), also when a run
 selects some fixtures only (`--fixtures`). Tests that were not run count as not rejected, so a run
 of a part rejects only what the whole run rejects, and its passing rows read `partial family`: the
 whole run may still reject them. Before this the family was the run's own tests, and one sample
 failed in a two-fixture run (threshold 0.001 / 8) and passed in the whole run (0.001 / 128).
+
+### A law that fails once
+
+A library whose law is that of a reference fails the family of an entry with a probability of at most 0.001 (Holm at
+`alpha`). There are ten such entries, so a run of all of them fails one by chance in up to 1 run of 100, by design: a
+level far below that would let a law pass that differs a little. The lane does not ask a second time by itself. A second
+sample is the run over again, and a run that repeats whatever failed until it passes is a search for a pass. To ask a
+law again, with seeds that no answer was drawn with before:
+
+    python3 -m runner randomized --candidate mylib --entries louvain_seeds --first-seed 20001
+
+The seeds are then 20001 to 20200 in place of 10001 to 10200. No digest is pinned for them, so the `determinism` rows
+hold within that run alone, and a fault that found no place is only named, as in every narrowed run.
+
+What the second sample says. If the same rows fail again, the law differs: two independent failures of a right law
+have a probability of at most one in a million. They are not quite independent, since both samples stand beside the
+same reference sample of 200 seeds, and a reference sample that is itself far out fails both; `--references` (the
+screen below) shows such a sample by the fresh blocks of the same tool. If the second sample passes, the first failure
+was the one in a thousand: report both runs, the failed one too. One repeat, decided before its result is seen, is
+a test; the best of several is not.
+
+### Repeated answers
+
+A sample of 200 seeds that holds 100 answers twice has the right law and half the draws. Two tests of one network look for it
+(`layers.repeats`). The pairs of seeds with one outcome are counted and held to the count that a random
+half of the candidate's and the reference's outcomes together would have, by a bound that needs nothing
+of the law (Chernoff). And for each lag, the pairs of seeds that far apart whose whole answers are the same are
+held to the share of equal outcomes among the reference's own pairs (Fisher's exact test, times the lags tried):
+this sees a cycle of the seeds, or each answer given twice in a row, also where the law has few outcomes: 200 of 200 such samples
+on laws of 13 and 37 outcomes.
+
+In random order these two see little. Half of the seeds answered, each answer given twice and shuffled, passes every test of one
+network on 200 of 200 samples, on laws of 4, 13 and 37 outcomes (`leiden_seeds`, `louvain_seeds` on karate and on les_miserables); a tenth
+answered, each given ten times, is refused by them in 8 of 200 samples with 37 outcomes and in none with 13, and by the tests of
+the statistics in 199 and 111. What shows it is how often each outcome comes: answers that are all given twice come an even number of
+times each, where half of the outcomes of a right sample come an odd one. A whole run counts, over all networks together, the
+outcomes that come a number of times that is no multiple of 2, and of 3, and holds the count to its exact law over every split of the
+candidate's and a reference's answers (`randomized.given_again`, the row `ENTRY/all/pooled:repeats`): nothing is assumed of
+the law of the measure but that the two have one. Not all established tools do, and beside a law of more outcomes a right sample seems to
+lack some (python-igraph's fast label propagation beside the definition's), so on each network the count is held beside the reference
+that makes it the least odd, and beside none whose own row the candidate fails. In 5 of 5 samples of each entry but one, half of the seeds each answered twice and a third each three times are refused
+there, and none of the 52 fresh blocks of the established tools; a tenth ten times is refused by the tests of one network. The one is `leiden_seeds_weighted`, with too few networks of
+too few outcomes: its row says so.
+
+What still passes: a part of the answers given again. Three quarters of the seeds answered and a quarter of these given twice is
+refused where the laws have many outcomes, and on `leiden_seeds_cpm` in none of 5 samples and on `louvain_seeds_weighted` in 2. And a
+run of some of the networks has no such row. On a network where nearly every seed gives one answer, repeats are what the law asks for
+and nothing can be seen.
+
+### All networks together, and what a pass can miss
+
+One network with 200 seeds shows a worse search only when it is much worse. So a whole run also sums the
+rank sums of a statistic over the networks (`randomized.pooled`), where a shift that is lost on each adds
+up. The established tools of an entry are not all of one law to that precision (leidenalg and igraph stand
+3.3 standard deviations apart on the CPM quality), so a candidate is refused only when it stands further
+from every one of them than they stand from one another, by more than the family's level. The mean of a
+statistic is what this sees; a change that leaves the mean rank where it was is left to the tests of each network.
+
+Every passing row says the least fault of two kinds that would have been refused, computed from the run's own answers: how
+many answers given in turn, and the share of answers from a worse search (each the worst of 20 of the
+candidate's own) at which half of the runs would fail. The last lines of a run sum this up per entry. On the
+samples of the tracked tools the share is 4 to 43% (1% for one sample) over all networks together, and 30% and more on one network alone;
+a worse search in fewer answers than that passes. The share of all networks was stated as half of what it is until 30 December 2026: of
+60 runs drawn at the share it gave, none was refused on any of three entries; of 40 at the share stated now, 18 to 27 on six samples of five entries.
 
 ### The screen
 
@@ -368,7 +433,9 @@ directions and the directed flow with teleportation tau = 0.15 to a node drawn u
 in the codelength (Infomap's `to_nodes` and `recorded_teleportation`; a node without out-links
 always teleports), what R igraph's `cluster_infomap` (C core before 1.0) minimizes on an
 undirected network: its codelengths are this map equation of its partitions within 1e-9 bits
-(karate: 4.6060586123500666, the committed infomap_quality reference, both 4.60605861235 here). The
+(karate: 4.6060586123500666, the committed infomap_quality reference, both 4.60605861235 here). That holds
+where no two links join the same pair of nodes: with parallel links the length it reports is not that of its
+partition (F489), so infomap_quality has no igraph value there. The
 undirected flow is exact (rational); the stationary law with teleportation is iterated in doubles
 to their rounding, and only the logarithms are doubles. The hand-worked cases, a second
 implementation (harness/oracles/map_equation.py, a linear solve) and the gains of layer (b)
@@ -508,7 +575,7 @@ a list of seeds and returns, per seed, a block `[L, values...]` (L values: the q
 
 ## Evidence that the alarms fire
 
-Every run plants six faults through runner/adapters/fault_proxy.py on a fixture where the
+Every run plants seven faults through runner/adapters/fault_proxy.py on a fixture where the
 candidate's answers vary, and each must be flagged:
 
 | plant | fault | caught by |
@@ -516,6 +583,7 @@ candidate's answers vary, and each must be flagged:
 | RQ | reported quality off by 1e-6 | (a) recompute |
 | RDIS | one node moved into a group it has no edge to, quality reported honestly | (b) connected or dominant |
 | RCONST | the same answer for every seed | (c) distribution |
+| RTURN | the second half of the seeds given the answers of the first half again | (c) distribution, repeated answers |
 | RUNIF | labels drawn uniformly per seed among the groups the answer had | (c) distribution |
 | RWORST | each answer the worst of 20 of the candidate's own | (c) distribution, where the quality is judged |
 | RNOND | answers depend on something besides the seed | (d) determinism |

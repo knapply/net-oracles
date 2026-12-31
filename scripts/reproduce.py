@@ -17,7 +17,7 @@ reproduced. Without --written every file is taken as regenerated.
 Small corpus (golden/): each CSV file is read as rows of cells; a cell that
 holds several space-separated numbers counts as that many cells. Rows are put
 in canonical order first where the manifest entry says order carries no
-meaning (`compare: sets`, `sorted`) and group labels are renumbered by first
+meaning (`compare: sets`, `edges`, `cycles`, `sorted`) and group labels are renumbered by first
 appearance for `partition`. Sized tier (golden-sized/): every value of a full
 record, and every field of a summary record (sum, extremes, order statistics,
 top values, sampled values; length, counts, sampled positions and hashes
@@ -197,7 +197,7 @@ def compare_small(path: str, ref: bytes, new: bytes, t: Tally):
         return f"header {a[:1]} vs {b[:1]}", []
     _, mode, _, _ = oracle_jobs.entry_rules(golden_rel(path))
     a, b = a[1:], b[1:]
-    if mode in ("sets", "sorted"):
+    if mode in ("sets", "edges", "cycles", "sorted"):
         a, b = sorted(a, key=oracle_jobs._num_key), sorted(b, key=oracle_jobs._num_key)
     elif mode == "partition":
         a, b = oracle_jobs._canonical_partition(a), oracle_jobs._canonical_partition(b)

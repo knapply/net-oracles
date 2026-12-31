@@ -41,7 +41,7 @@ Orbits of the automorphism group of the binary ties: nodes that map to each othe
 
 ## Automorphic equivalence {#automorphic_equivalence}
 
-**One source on some networks:** `automorphic_equivalence` on 5 of 41.
+**One source on some networks:** `automorphic_equivalence` on 4 of 41.
 
 Measure id: `automorphic_equivalence`. Original family: Roles and positions.
 
@@ -66,7 +66,7 @@ Measure id: `automorphic_equivalence`. Original family: Roles and positions.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>automorphic_equivalence</code></td><td>nauty</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) multi_edges</td><td>multi_edges</td><td>abs 0, rel 0</td><td><code>pynauty.autgrp(Graph).orbits (nauty 2.8.8): orbit of the automorphism group</code></td><td>nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>automorphic_equivalence</code></td><td>nauty</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) multi_edges</td><td>multi_edges</td><td>abs 0, rel 0</td><td><code>pynauty.autgrp(Graph).orbits (nauty 2.8.8): orbit of the automorphism group; the network as nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for its arcs in, and many twins as one node</code></td><td>nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/roles.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/roles.yaml); [harness/golden/nauty/](https://github.com/knapply/net-oracles/tree/main/harness/golden/nauty/)
 

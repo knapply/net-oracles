@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import golden_audit as ga  # noqa: E402
+from runner import ranges  # noqa: E402
 
 ENTRIES = {
     "degree_all": {"oracles": {"networkx": {}, "igraph": {}}},
@@ -110,7 +111,7 @@ class Audit(unittest.TestCase):
 
     def test_every_value_was_written_when_its_script_last_ran(self):
         """With every script left out, no committed value is older than its script's last run, but for the areas whose
-        scripts stay with the candidates; and r_ergm.R is known for its values outside its own areas."""
+        scripts stay with the candidates, and those that a pending update names; and r_ergm.R is known for its values outside its own areas."""
         import oracle_jobs
         import reproduce
         import value_trail
@@ -126,6 +127,9 @@ class Audit(unittest.TestCase):
         due, _ = ga.still_due(listing, owners, set(scripts), ga.run_jobs(ga.ROOT))
         old = [p for p in listing if p.startswith("harness/golden/") and p.count("/") == 4 and p not in due
                and (p.split("/")[2], areas.get(p.split("/")[4].split(".")[0])) not in reproduce.KEPT_WITH_CANDIDATES]
+        import provenance
+        waited = {x for e in provenance.read_pending(ga.ROOT) if "values" in e["waits"] for x in e.get("scripts", ())}
+        old = [p for p in old if not waited & set(owners(p))]           # the next update writes them anew and says so
         self.assertEqual(old[:5], [])
         self.assertEqual(owners("harness/golden/ergm/karate/density.csv"), ["r_ergm.R"])
         # written from outside its area: with the area alone the run of that script made 294 files of the other one old
@@ -342,6 +346,46 @@ class Audit(unittest.TestCase):
         self.assertIn("golden_audit.py unwritten --groups", wf)
         self.assertNotIn("github.event.inputs.groups == ''", wf)
 
+    def test_a_file_where_the_manifest_holds_no_value_is_listed_with_the_key_that_says_so(self):
+        """The files `orphans` does not see: the measure, the oracle and the network are there, and the oracle's block
+        holds no value on the network. A second reader of the file (an entry `a/b`) that plans it takes it off."""
+        entries = {"cut": {"applies_to": "undirected", "oracles": {
+                       "networkx": {}, "graphtool": {"undefined_when": ["disconnected"]},
+                       "igraph": {"undefined_on": ["karate"]}, "definition": {"only_on": ["karate"]},
+                       "sna": {"pending_on": ["parts"]}}},
+                   "cut_read": {"oracles": {"igraph/cut": {}}},
+                   "weights": {"requires_weights": True, "oracles": {"networkx": {}}},
+                   "named": {"oracles": {"networkx": {"undefined_on": ["parts"]}}},
+                   "names": {"oracles": {"igraph": {"expect": [{"same_as": "networkx/named"}]}}}}
+        metas = {"karate": {"directed": False, "tags": []}, "parts": {"directed": False, "tags": ["disconnected"]},
+                 "arcs": {"directed": True, "tags": []}}
+        want = {}
+        for oracle, fixture, name, why in (
+                ("networkx", "parts", "cut", None), ("graphtool", "parts", "cut", "undefined_when"),
+                ("graphtool", "karate", "cut", None), ("igraph", "karate", "cut", None),      # read by cut_read
+                ("definition", "parts", "cut", "only_on"), ("sna", "parts", "cut", None),       # waits for a finding
+                ("networkx", "arcs", "cut", "applies_to"), ("networkx", "karate", "weights", "requires_weights"),
+                ("networkx", "parts", "named", "undefined_on; named by another entry"),
+                ("networkx", "sized_net", "cut", None), ("pyigraph", "karate", "cut", None)):  # a sized network; an orphan
+            path = self.put(oracle, fixture, name + ".csv")
+            if why:
+                want[path] = why
+        self.assertEqual(dict(ga.beside(self.root, entries, metas)), want)
+        text = ga.beside_text(ga.beside(self.root, entries, metas))
+        self.assertEqual(len([x for x in text.splitlines() if x.startswith("harness/golden/")]), len(want))
+
+    def test_the_repository_lists_every_file_that_is_no_reference(self):
+        """Planted, the five the rule had to find without being told: graph-tool's node cuts of networks in several parts."""
+        oj, entries, _ = ga._live()
+        if not entries:
+            self.skipTest("no PyYAML")
+        found = ga.beside(ga.ROOT, entries, ga.small_metas(ga.ROOT))
+        self.assertEqual((ga.ROOT / ga.BESIDE).read_text(), ga.beside_text(found))
+        listed = dict(found)
+        for net in ("empty", "two_triangles_isolate", "twomode_split", "multi_loops_und", "gnp_und_sparse"):
+            self.assertEqual(listed.get(f"harness/golden/graphtool/{net}/conn_node_cut_networkx.csv"), "undefined_when", net)
+        self.assertIn("golden_beside.tsv", (ga.ROOT / "harness" / "README.md").read_text())
+
     def test_the_repository_has_no_unlisted_orphan(self):
         oj, entries, fixtures = ga._live()
         if not entries:
@@ -357,6 +401,17 @@ NN_ENTRIES = {
 
 
 class ListedRanges(unittest.TestCase):
+    def test_no_number_stands_for_an_answer_that_is_none(self):
+        rows = ga.load_ranges(ROOT / ga.RANGES)
+        size = {"n": 7, "m": 6, "s": 6, "neg": 0, "net": 6}
+        for measure, markers, kept in (("cyc_girth", (-2.0, -1.0, 0.0), (1.0, float("inf"))),
+                                       ("nxo_harmonic_function", (-1.0, -2.0), (0.0, 2.0)), ("nxo_local_global_weighted", (-1.0,), (1.0,)),
+                                       ("gt_plfit_alpha_continuous", (-1.0,), (2.5,)), ("nx_edge_betweenness_partition", (-1.0,), (3.0,)),
+                                       ("st_intersection", (-1.0,), (2.0,)), ("tree_min_arborescence", (-1.0,), (4.0,)), ("tree_max_arborescence", (-1.0,), (4.0,))):
+            for x in markers:
+                self.assertEqual(ranges.outside(rows[measure], [x], size), [x], measure)
+            self.assertEqual(ranges.outside(rows[measure], [*kept, float("nan")], size), [], measure)
+
     def test_the_committed_list_has_its_lines(self):
         self.assertEqual(ga.pinned_lines(ga.load_ranges(ROOT / ga.RANGES)), [])
 

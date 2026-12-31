@@ -47,6 +47,11 @@ lp_jaccard_non_edges:
       reason: >-
         Two nodes without neighbours have an empty union, and the coefficient is 0/0; NetworkX gives
         0.
+    graphtool:
+      call: >-
+        gt.vertex_similarity(G, 'jaccard', vertex_pairs = the pairs u < v without an edge) on the undirected
+        graph with every edge once, loops kept, each tie as two arcs and a loop as one
+        (graphtool_everyday_oracle.py)
 
 lp_jaccard_all:
   non_numbers: [nan]
@@ -63,6 +68,12 @@ lp_jaccard_all:
       reason: >-
         Two nodes without neighbours have an empty union, and the coefficient is 0/0; NetworkX gives
         0.
+    graphtool:
+      call: >-
+        gt.vertex_similarity(G, 'jaccard', vertex_pairs = all pairs u < v) on the undirected graph with
+        every edge once, loops kept, each tie as two arcs and a loop as one; a tied pair is asked without
+        its arc to a node with a loop, for the entry leaves the two nodes out of their common neighbours
+        (graphtool_everyday_oracle.py)
 
 lp_adamic_adar_non_edges:
   params: {fn: link_prediction, method: adamic_adar, pairs: non_edges}
@@ -73,6 +84,10 @@ lp_adamic_adar_non_edges:
       call: "sum over CN of 1 / ln k_w on the adjacency matrix (linkpred_definition_oracle.py)"
     networkx:
       call: "nx.adamic_adar_index(G, nx.non_edges(G))"
+    graphtool:
+      call: >-
+        gt.vertex_similarity(G, 'inv-log-weight', vertex_pairs = the pairs u < v without an edge) on the
+        undirected graph with every edge once, loops kept (graphtool_everyday_oracle.py)
 
 lp_adamic_adar_all:
   params: {fn: link_prediction, method: adamic_adar, pairs: all}
@@ -83,6 +98,12 @@ lp_adamic_adar_all:
       call: "sum over CN of 1 / ln k_w on the adjacency matrix (linkpred_definition_oracle.py)"
     networkx:
       call: "nx.adamic_adar_index(G, all pairs u < v)"
+    graphtool:
+      call: >-
+        gt.vertex_similarity(G, 'inv-log-weight', vertex_pairs = all pairs u < v) on the undirected graph
+        with every edge once, loops kept; a tied pair with a loop at either end is asked on the graph
+        without that tie, for the entry leaves the two nodes out of their common neighbours
+        (graphtool_everyday_oracle.py)
 
 lp_resource_allocation_non_edges:
   params: {fn: link_prediction, method: resource_allocation, pairs: non_edges}
@@ -93,6 +114,10 @@ lp_resource_allocation_non_edges:
       call: "sum over CN of 1 / k_w (exact fractions) on the adjacency matrix (linkpred_definition_oracle.py)"
     networkx:
       call: "nx.resource_allocation_index(G, nx.non_edges(G))"
+    graphtool:
+      call: >-
+        gt.vertex_similarity(G, 'resource-allocation', vertex_pairs = the pairs u < v without an edge) on
+        the undirected graph with every edge once, loops kept (graphtool_everyday_oracle.py)
 
 lp_resource_allocation_all:
   params: {fn: link_prediction, method: resource_allocation, pairs: all}
@@ -103,6 +128,12 @@ lp_resource_allocation_all:
       call: "sum over CN of 1 / k_w (exact fractions) on the adjacency matrix (linkpred_definition_oracle.py)"
     networkx:
       call: "nx.resource_allocation_index(G, all pairs u < v)"
+    graphtool:
+      call: >-
+        gt.vertex_similarity(G, 'resource-allocation', vertex_pairs = all pairs u < v) on the undirected
+        graph with every edge once, loops kept; a tied pair with a loop at either end is asked on the graph
+        without that tie, for the entry leaves the two nodes out of their common neighbours
+        (graphtool_everyday_oracle.py)
 
 lp_preferential_attachment_non_edges:
   params: {fn: link_prediction, method: preferential_attachment, pairs: non_edges}

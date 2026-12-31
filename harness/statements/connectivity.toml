@@ -1,0 +1,95 @@
+[conn_local_node]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. The question is asked for the paths from node 0 to node n - 1. The answer is the largest number of paths from node 0 to node n - 1 of which no two share an inner node. This is the smallest number of other nodes whose removal leaves no path; if a tie leads from node 0 to node n - 1 itself, it counts as one path and the rest is counted without it. It is 0 if there is no path."
+returns = "One number; None alone on a network of one node."
+
+[conn_local_edge]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. The question is asked for the paths from node 0 to node n - 1. The answer is the smallest number of ties whose removal leaves no path from node 0 to node n - 1, which is also the largest number of paths of which no two share a tie. It is 0 if there is no path."
+returns = "One number; None alone on a network of one node."
+
+[conn_node]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. The node connectivity is the smallest number of nodes whose removal leaves a network that is not connected (on a directed network: not strongly connected, so that some node cannot reach some other). Where every node has a tie to every other (on a directed network in both directions) no removal does that, and it is n - 1, so 0 for one node. It is 0 if the network is not (strongly) connected to begin with; a network without nodes has no answer."
+returns = "One number."
+
+[conn_edge]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. The edge connectivity is the smallest number of ties whose removal leaves a network that is not connected (on a directed network: not strongly connected, so that some node cannot reach some other). It is 0 if the network is not (strongly) connected to begin with, and for one node or none."
+returns = "One number."
+
+[conn_all_pairs_node]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. For an ordered pair of different nodes (u, v), k(u, v) is the largest number of paths from u to v of which no two share an inner node; a tie from u to v itself counts as one of them, and it is 0 if there is no path. The answer is k(u, v) for every ordered pair, and 0 for u = v."
+returns = "A list of numbers, n times n of them: the matrix k(u, v) row by row, u the row and v the column."
+
+[conn_average_node]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. For an ordered pair of different nodes (u, v), k(u, v) is the largest number of paths from u to v of which no two share an inner node; a tie from u to v itself counts as one of them, and it is 0 if there is no path. The answer is the mean of k(u, v) over all pairs of different nodes: the ordered pairs, n (n - 1) of them, on a directed network and the unordered pairs on an undirected one. Pairs without a path count with 0."
+returns = "One number; NaN on a network of one node or none, which has no pair."
+
+[conn_st_edge_cut]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. A cut is a set of nodes S that holds node 0 and not node n - 1, and its ties are those that lead from S to the other nodes (on a directed network only arcs in that direction). The answer is the list of ties of a cut with the fewest ties. Where several cuts have the fewest ties, any of them is right."
+returns = "A list of lists of 2 numbers, [u, v] with u in S and v outside, one per tie of the cut, in any order (on an undirected network either end first); an empty list if no path leads from node 0 to node n - 1, or if they are the same node."
+
+[conn_st_node_cut_networkx]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. The answer is a smallest set of nodes, other than node 0 and node n - 1, without which no path leads from node 0 to node n - 1; where there are several, this rule picks one. Split every node v into an arc from v' to v'', and let every tie from u to v be an arc from u'' to v'. A cut is a set S of these halves that holds 0'' and not (n - 1)', and its arcs are those from S to the rest; take the cuts with the fewest arcs, and of these the largest S, the one that holds all the others. The nodes picked are the nodes, other than 0 and n - 1, at either end of an arc of that cut; if a tie leads from node 0 to node n - 1 no set of nodes cuts them, and the answer is empty."
+returns = "A list of numbers, the nodes of the set, ascending; an empty list also if there is no path to cut, and None alone on a network of one node."
+
+[conn_st_node_cut]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. A node cut is a set of nodes, other than node 0 and node n - 1, without which no path leads from node 0 to node n - 1. Find one with the fewest nodes; any such set will do, and only its size is asked, with a check that the set has that many different nodes and does cut. The size is 0 if there is no path. If a tie leads from node 0 to node n - 1 there is no node cut."
+returns = "A list of 2 numbers, [size, 1], or [None, None] if a tie leads from node 0 to node n - 1 or if they are the same node. The second number is the result of a check of the answer you found, 1 if it is right and 0 if not, so it is always 1."
+
+[conn_node_cut]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. The node connectivity is the smallest number of nodes whose removal leaves a network that is not connected (on a directed network: not strongly connected, so that some node cannot reach some other). Where every node has a tie to every other (on a directed network in both directions) no removal does that, and it is n - 1. Find a set of this size that does it; any will do, and only its size is asked, with a check that it has that many different nodes and that the nodes left are not (strongly) connected or only one. The size is 0 if the network is not (strongly) connected to begin with, and for one node; a network without nodes has no answer."
+returns = "A list of 2 numbers, [size, 1]. The second number is the result of a check of the answer you found, 1 if it is right and 0 if not, so it is always 1."
+
+[conn_node_cut_networkx]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. The node connectivity is the smallest number of nodes whose removal leaves a network that is not connected (on a directed network: not strongly connected, so that some node cannot reach some other). Where every node has a tie to every other (on a directed network in both directions) no removal does that, and it is n - 1. Find a set of this size that does it; any will do, and only its size is asked, with a check that it has that many different nodes and that the nodes left are not (strongly) connected or only one. The size is 0 for one node. A network that is not connected, or without nodes, has no answer here; a directed network that is connected without regard to direction but not strongly connected has size 0."
+returns = "A list of 2 numbers, [size, 1]. The second number is the result of a check of the answer you found, 1 if it is right and 0 if not, so it is always 1."
+
+[conn_edge_cut]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. The edge connectivity is the smallest number of ties whose removal leaves a network that is not connected (on a directed network: not strongly connected, so that some node cannot reach some other). Find a set of this many ties that does it; any will do, and only its size is asked, with a check that it has that many different ties and that the rest is not (strongly) connected or has one node. The size is 0 if the network is not (strongly) connected to begin with, and for one node."
+returns = "A list of 2 numbers, [size, 1]. The second number is the result of a check of the answer you found, 1 if it is right and 0 if not, so it is always 1."
+
+[conn_node_disjoint_paths]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. Find as many paths from node 0 to node n - 1 as there can be of which no two share an inner node; a tie from node 0 to node n - 1 itself is one path. Any such set of paths will do: only their number is asked, with a check that each runs from node 0 to node n - 1 along ties and that no two share an inner node. The number is 0 if there is no path."
+returns = "A list of 2 numbers, [number of paths, 1], or [None, None] on a network of one node. The second number is the result of a check of the answer you found, 1 if it is right and 0 if not, so it is always 1."
+
+[conn_edge_disjoint_paths]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. Find as many paths from node 0 to node n - 1 as there can be of which no two share a tie; they may share nodes. Any such set of paths will do: only their number is asked, with a check that each runs from node 0 to node n - 1 along ties and that no two share a tie. The number is 0 if there is no path."
+returns = "A list of 2 numbers, [number of paths, 1], or [None, None] on a network of one node. The second number is the result of a check of the answer you found, 1 if it is right and 0 if not, so it is always 1."
+
+[conn_k_components]
+computes = "Loops are left out, parallel ties count once and weights are not used. For k = 1, 2, 3, ... a k-component is a set of more than k nodes that stays connected, taken with the ties among its own nodes only, after the removal of any k - 1 of its nodes, and that lies in no larger set of this kind. Two k-components can share up to k - 1 nodes. The answer is all of them for every k for which there are any, so a set that is a component for several k is listed for each. A node without ties is in none."
+returns = "A list of lists, one per component and k, in any order: each the numbers 1000 k + v for its nodes v. It is an empty list on a network without ties."
+
+[conn_k_edge_components_2]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. Two nodes u and v belong together if the smallest number of ties whose removal leaves no path from u to v is at least 2, and on a directed network also the smallest number for the paths from v to u. The paths may run through any node of the network, not only through the nodes that belong together. This splits the nodes into groups, and a node that belongs with no other is a group of its own."
+returns = "A list of n numbers, the group of each node in node order; any numbers will do as names of the groups."
+
+[conn_k_edge_components_3]
+computes = "Loops are left out, parallel ties count once and weights are not used; on a directed network paths follow the arcs, and arcs both ways between two nodes are two arcs. Two nodes u and v belong together if the smallest number of ties whose removal leaves no path from u to v is at least 3, and on a directed network also the smallest number for the paths from v to u. The paths may run through any node of the network, not only through the nodes that belong together. This splits the nodes into groups, and a node that belongs with no other is a group of its own."
+returns = "A list of n numbers, the group of each node in node order; any numbers will do as names of the groups."
+
+[conn_local_bridges]
+computes = "Loops are left out, parallel ties count once and weights are not used. A tie between two nodes that have no common neighbour is a local bridge. Its span is the number of steps on a shortest path between the two nodes that does not use the tie (nor a tie parallel to it), and infinite if there is none."
+returns = "A list of numbers, one per tie in the order of the network's edge list, parallel ties and loops included: the span of a local bridge, infinity if no other path joins its ends, and None for a loop and for a tie whose ends have a common neighbour. An empty list without ties."
+
+[conn_condensation_input]
+computes = "Two nodes are in one strong component if each can reach the other along the arcs; loops, parallel arcs and weights change nothing. The components are numbered from 0 by a depth-first search over all nodes: it is started at the nodes in the order 0 to n - 1, at each that is not yet found, and at a node it looks at the targets of its arcs in the order in which the first arc to each stands in the network's edge list, goes on at once from one that is not yet found, and is finished with the node when all are looked at. Of every component take the node that was found first, and number the components in the order in which the search finishes with these nodes: the first finished has number 0. So a component always has a larger number than those its arcs lead to."
+returns = "A list of n numbers, the number of the component of each node in node order."
+
+[conn_condensation_sorted]
+computes = "Two nodes are in one strong component if each can reach the other along the arcs; loops, parallel arcs and weights change nothing. The components are numbered from 0 by a depth-first search over all nodes: it is started at the nodes in the order 0 to n - 1, at each that is not yet found, and at a node it looks at the targets of its arcs in ascending order of their number, goes on at once from one that is not yet found, and is finished with the node when all are looked at. Of every component take the node that was found first, and number the components in the order in which the search finishes with these nodes: the first finished has number 0. So a component always has a larger number than those its arcs lead to."
+returns = "A list of n numbers, the number of the component of each node in node order."
+
+[conn_strong_partition]
+computes = "Two nodes are in one strong component if each can reach the other along the arcs. Loops, parallel arcs and weights change nothing. A node that lies on no cycle with another is a component of its own."
+returns = "A list of n numbers, the component of each node in node order; any numbers will do as names of the components."
+
+[conn_attracting]
+computes = "Two nodes are in one strong component if each can reach the other along the arcs; loops, parallel arcs and weights change nothing. The components are numbered from 0 by a depth-first search over all nodes: it is started at the nodes in the order 0 to n - 1, at each that is not yet found, and at a node it looks at the targets of its arcs in the order in which the first arc to each stands in the network's edge list, goes on at once from one that is not yet found, and is finished with the node when all are looked at. Of every component take the node that was found first, and number the components in the order in which the search finishes with these nodes: the first finished has number 0. A component is attracting if no arc leads out of it; only the nodes of such components are given their number."
+returns = "A list of n numbers, one per node in node order: the number of its component if that is attracting, and None if an arc leads out of it."
+
+[conn_attracting_flags]
+computes = "A strong component is a largest set of nodes in which each can reach every other along the arcs; it is attracting if no arc leads out of it. The answer for a node is 1 if its component is attracting, that is if every node it can reach can reach it back, and 0 if not. A node without outgoing arcs has 1; loops, parallel arcs and weights change nothing."
+returns = "A list of n numbers, 1 or 0, one per node in node order."
+
+[conn_semiconnected]
+computes = "The answer is 1 if of any two nodes at least one can reach the other along the arcs, and 0 if not. A network of one node has 1, and a network without nodes has no answer. Loops, parallel arcs and weights change nothing."
+returns = "One number, 1 or 0."

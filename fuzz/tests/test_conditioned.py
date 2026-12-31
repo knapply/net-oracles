@@ -39,6 +39,7 @@ one element, is still a disagreement, as are a sign flip and a singular system.
 """
 import functools
 import math
+import random
 import sys
 import unittest
 from unittest import mock
@@ -497,7 +498,7 @@ class EigenPath(NeedsNumpy):
         n, edges, directed = self.graph
         k = compare.conditioned_of(manifest()["eig_signless_largest"], n, edges_text(edges), directed)
         va = self.pairs()
-        self.assertLess(k[0], 1e-12)                       # an eigenvalue gets no wider allowance
+        self.assertLess(k[0], 2.1e-12)                              # the two sides, each within its own                       # an eigenvalue gets no wider allowance
         for i, delta in ((0, 1.01 * (2e-9 + 2e-9 * va[0]) + k[0]), (2, -1.0)):
             vb = list(va)
             vb[i] += delta
@@ -705,7 +706,7 @@ class PageRankPower(NeedsNumpy):
         out = defaultdict(int)
         for a, _b, _w in edges:
             out[a] += 1
-        push = 1e-13 * sum(max(out[v], 1) for v in range(n))
+        push = params["eps"] * sum(max(out[v], 1) for v in range(n))
         self.assertAlmostEqual(cand[0], push + compare.tau(n) * 1.85 / 0.15, delta=1e-18)
         weighted = dict(manifest()["walks_ppr_push_weighted"]["params"])
         self.assertIsNone(compare.conditioned_bound("pagerank", 2, [(0, 1, -1.0)], True, weighted, 1e-14))
@@ -1446,6 +1447,77 @@ class ReciprocalMean(unittest.TestCase):
     def test_no_bound_for_weighted_compactness(self):
         self.assertIsNone(compare.conditioned_bound("reciprocal_mean", 3, [(0, 1, 2.0), (1, 2, 3.0)], False,
                                                     {"fn": "compactness", "weighted": True}))
+
+
+class PairCorrelation(unittest.TestCase):
+    """reciprocity_correlation on l001_gnp_dense of seed 20261230400 (204 nodes, 33,185 arcs): sna 2.7.2 gave 0.00085032948700240643
+    where the coefficient is 232151/273012995 = 0.00085032948706342717, 6.1e-14 away and past the flat tolerance; the bound of one
+    side is 2.9e-12 there. Here random digraphs made by Python's generator, with the values that sna 2.7.2 prints for them."""
+    SNA = ((1, 5, 0.2, -0.33333333333333331), (2, 12, 0.8, -0.12156862745098003), (3, 40, 0.95, 0.0013495276653167686),
+           (4, 60, 0.5, -3.1919318124238058e-07), (5, 90, 0.9, 0.011100580752248165), (6, 90, 0.05, 0.01761793514370848),
+           (29, 120, 0.8, 0.0011990098694494582))
+    PARAMS = {"fn": "reciprocity", "mode": "correlation"}
+
+    @staticmethod
+    def graph(seed, n, p):
+        r = random.Random(seed)
+        return n, [(a, b, 1.0) for a in range(n) for b in range(n) if a != b and r.random() < p], True
+
+    @staticmethod
+    def exact(n, edges):
+        arcs = {(a, b) for a, b, _w in edges}
+        p, both = Fraction(len(arcs), n * (n - 1)), sum((b, a) in arcs for a, b in arcs)
+        return (Fraction(both, n * (n - 1)) - p * p) / (p - p * p)
+
+    def test_sna_lies_within_the_bound_of_the_coefficient_in_fractions(self):
+        for seed, n, p, sna in self.SNA:
+            n, edges, directed = self.graph(seed, n, p)
+            b = compare.conditioned_bound("pair_correlation", n, edges, directed, self.PARAMS)
+            off = abs(Fraction(sna) - self.exact(n, edges))
+            self.assertLessEqual(off, b[0], seed)
+            self.assertLessEqual(b[0], 1.1e-12, seed)
+        self.assertGreater(off, 1e-14 + 1e-12 * 0.0012)             # the last one is past the flat tolerance, 2.4e-14 for 1.1e-14
+
+    def test_plants_a_value_past_the_bound(self):
+        seed, n, p, sna = self.SNA[-1]
+        graph = self.graph(seed, n, p)
+        exact = float(self.exact(*graph[:2]))
+        spec = manifest()["reciprocity_correlation"]
+        k = compare.conditioned_of(spec, graph[0], edges_text(graph[1]), True)
+        self.assertLess(k[0], 2.1e-12)                              # the two sides, each within its own
+        self.assertEqual(outcome("reciprocity_correlation", [exact], [sna], graph, b="sna"), ("agree", "conditioned"))
+        for off, want in ((0.95, "agree"), (-0.95, "agree"), (1.05, "differs"), (-1.05, "differs")):
+            self.assertEqual(outcome("reciprocity_correlation", [exact], [exact + off * k[0]], graph, b="sna")[0], want, off)
+        for bad in (exact * (1 + 1e-8), exact + 1e-11, -exact, 0.0, sna + 1e-11, math.nan):
+            self.assertEqual(outcome("reciprocity_correlation", [exact], [bad], graph, b="sna")[0], "differs", bad)
+
+    def test_the_two_ways_of_the_model_stay_within_it(self):
+        """The centred sum in the order of the pairs and in the reverse order, with a mean rounded up or down, and the counts."""
+        for seed, n, p, _sna in self.SNA:
+            n, edges, _d = self.graph(seed, n, p)
+            arcs, exact = {(a, b) for a, b, _w in edges}, self.exact(n, edges)
+            pairs = [(float((a, b) in arcs), float((b, a) in arcs)) for a in range(n) for b in range(n) if a != b]
+            b = compare.conditioned_bound("pair_correlation", n, edges, True, self.PARAMS)[0]
+            for order in (pairs, pairs[::-1]):
+                for nudge in (1.0, 1 + 2.0 ** -52, 1 - 2.0 ** -53):
+                    mean = sum(x for x, _y in order) / len(order) * nudge
+                    c = v = 0.0
+                    for x, y in order:
+                        c += (x - mean) * (y - mean)
+                        v += (x - mean) * (x - mean)
+                    self.assertLessEqual(abs(Fraction(c / v) - exact), b, seed)
+            m, both, big = len(arcs), sum((y, x) in arcs for x, y in arcs), len(pairs)
+            self.assertLessEqual(abs(Fraction((both / big - (m / big) * (m / big)) / (m / big - (m / big) * (m / big))) - exact), b, seed)
+
+    def test_no_bound_without_a_variance_or_for_another_measure(self):
+        full = [(a, b, 1.0) for a in range(4) for b in range(4) if a != b]
+        for edges in (full, [], [(0, 0, 1.0)]):
+            self.assertIsNone(compare.conditioned_bound("pair_correlation", 4, edges, True, self.PARAMS))
+        self.assertIsNone(compare.conditioned_bound("pair_correlation", 4, full[:5], False, self.PARAMS))
+        self.assertIsNone(compare.conditioned_bound("pair_correlation", 4, full[:5], True, {"fn": "reciprocity", "mode": "ratio"}))
+        # parallel arcs and loops are read as the entry reads them: an arc is there or not
+        one = compare.conditioned_bound("pair_correlation", 4, full[:5], True, self.PARAMS)
+        self.assertEqual(compare.conditioned_bound("pair_correlation", 4, [*full[:5], full[0], (2, 2, 1.0)], True, self.PARAMS), one)
 
 
 class PathSums(unittest.TestCase):

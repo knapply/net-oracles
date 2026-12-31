@@ -32,6 +32,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
+from scipy import sparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA  # noqa: E402
@@ -116,7 +117,10 @@ def closure(a, b, triad, ca, cb):
         return m.sum(axis=1)
     if triad == "product":
         return a @ b
-    return (ca > 0).astype(float) @ (cb > 0).astype(float)
+    # the number of h, a whole number: added up over the ties there are, not over all n x n x n places
+    first, then = (sparse.csr_array((np.ones(len(at)), (at // len(c), at % len(c))), shape=c.shape)
+                   for c in (ca, cb) for at in [np.flatnonzero(np.ascontiguousarray(c > 0))])
+    return (first @ then).toarray()
 
 
 def recency(last, t):
@@ -166,26 +170,42 @@ def statistic(name, x, cnt, last, t, triad):
     raise ValueError(f"unknown statistic {name!r}")
 
 
-def design(fx, spec, stats):
-    """Per event: (observed dyad index, events x dyads x p design)."""
+def matrices(fx, spec, stats):
+    """Per event: its sender, its receiver, and the n x n matrix of each statistic just before it."""
     ev = event_stream(fx, ties=spec.get("ties", False))
     spec = dict(spec, _n=fx.n)
     T = np.asarray(ev[2], dtype=float)
     if len(T) and np.all(np.diff(T) >= 0):
         spec["_arrays"] = (np.asarray(ev[0], dtype=int), np.asarray(ev[1], dtype=int), T,
                            np.asarray(ev[3], dtype=float), np.asarray(ev[4]))
-    n = fx.n
-    off = ~np.eye(n, dtype=bool)
-    obs, rows = [], []
     triad = spec.get("triad", "min")
     for k, t in enumerate(ev[2]):
         x, cnt, last = history(ev, t, spec)
-        mats = [statistic(name, x, cnt, last, t, triad) for name in stats]
-        idx = np.zeros((n, n), dtype=int)
-        idx[off] = np.arange(n * (n - 1))
-        obs.append(idx[ev[0][k], ev[1][k]])
+        yield ev[0][k], ev[1][k], [statistic(name, x, cnt, last, t, triad) for name in stats]
+
+
+def design(fx, spec, stats):
+    """Per event: (observed dyad index, events x dyads x p design)."""
+    n = fx.n
+    off = ~np.eye(n, dtype=bool)
+    idx = np.zeros((n, n), dtype=int)
+    idx[off] = np.arange(n * (n - 1))
+    obs, rows = [], []
+    for s, r, mats in matrices(fx, spec, stats):
+        obs.append(idx[s, r])
         rows.append(np.stack([m[off] for m in mats], axis=1))
     return obs, rows
+
+
+def moments(fx, spec):
+    """Per event: the statistic of the observed dyad, its sum and its sum of squares over all dyads. One event's matrix is held at a
+    time: those of all events are events x dyads numbers, 8 GB for 2,800 events on 611 nodes."""
+    off = ~np.eye(fx.n, dtype=bool)
+    out = []
+    for s, r, (m,) in matrices(fx, spec, [spec["stat"]]):
+        x = m[off]
+        out.append((m[s, r], x.sum(), (x ** 2).sum()))
+    return out
 
 
 TIED = 1e-12     # how small, beside its terms, a sum of recencies or decayed weights is no more than their rounding
@@ -291,8 +311,7 @@ def newton(obs, rows, p):
 
 def compute(fx, spec):
     if spec["fn"] == "rem_statistic":
-        obs, rows = design(fx, spec, [spec["stat"]])
-        return [(X[o, 0], X[:, 0].sum(), (X[:, 0] ** 2).sum()) for o, X in zip(obs, rows)]
+        return moments(fx, spec)
     stats = spec["stats"]
     obs, rows = design(fx, spec, stats)
     if not obs or rising(obs, rows, len(stats)):

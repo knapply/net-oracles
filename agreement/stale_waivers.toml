@@ -97,3 +97,15 @@ fixture = "real_small_activsg200"
 entry = "louvain_quality_weighted"
 oracle = "gephi"
 why = """Gephi's partition has modularity 0.85877 and igraph's 0.86585: 0.0071 apart, over the entry's tolerance of 0.005 and under the pair's, the sum of the two sides'. Gephi's search does stop at a poorer partition; the declaration stands."""
+
+[[cell]]
+fixture = "cut_node_multi"
+entry = "st_mwm"
+oracle = "networkx"
+why = """Matchings of the largest weight have different numbers of ties here, so the definition gives no value for the second number and none is compared: the other five agree. The declaration says why NetworkX has a number there, 2, the size of the matching it finds."""
+
+[[cell]]
+fixture = "real_small_osm_village"
+entry = "st_mwm"
+oracle = "networkx"
+why = """Matchings of the largest weight have different numbers of ties here, so the definition gives no value for the second number and none is compared: the other five agree. The declaration says why NetworkX has a number there, 41, the size of the matching it finds."""

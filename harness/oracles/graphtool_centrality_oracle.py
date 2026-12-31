@@ -5,7 +5,7 @@
 currents and random walks (current-flow betweenness of nodes and edges, also for given sources and
 targets, current-flow closeness, resistance distances and their sum, Kemeny's constant, second-order
 centrality), for the communicability of the pairs and the betweenness made of it, for shortest-path betweenness
-from sampled sources (its pivots), and for VoteRank: a second tool for entries that had NetworkX alone beside the definition. graph-tool is run as a black box
+from sampled sources (its pivots), for percolation centrality, and for VoteRank: a second tool for entries that had NetworkX alone beside the definition. graph-tool is run as a black box
 (LGPL: only its public documentation is read), with the calls written in each entry's `graphtool` block.
 
     $NETORACLES_ORACLE_ENVS/graph-tool/bin/python oracles/graphtool_centrality_oracle.py
@@ -163,6 +163,12 @@ def compute(variant: str, spec: dict, fx):
         return communicabilities(fn, fx)
     if fn == "cx_betweenness_subset" and "sample" in e and e.get("normalized") and not e.get("endpoints"):
         return sampled(e, fx)
+    if fn == "cx_percolation" and not e.get("weighted"):
+        if fx.n < 3:
+            raise unit.Declined("fewer than three nodes: division by n - 2")
+        g, _w = network(fx, simple_edges(fx), fx.directed)
+        states = g.new_vp("double", vals=[(37 * v) % 11 / 10 for v in range(fx.n)])
+        return [float(x) for x in gt.percolation_centrality(g, states=states).a[:fx.n]]
     if fn == "cx_voterank":
         if not fx.n:
             return []

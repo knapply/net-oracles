@@ -346,6 +346,18 @@ def topological_order(fx, multi=False):
     return out
 
 
+def largest_first(fx):
+    """The topological order that takes the largest-numbered free node at every step."""
+    succ, pred = dag_rows(fx)
+    left = set(range(fx.n))
+    out = []
+    while left:
+        v = max(u for u in left if not left & pred[u].keys())
+        left.remove(v)
+        out.append(v)
+    return out
+
+
 def all_topological_first(fx, limit):
     """The first `limit` orders of nx.all_topological_sorts: the enumeration of Knuth and
     Szwarcfiter (1974) with NetworkX's deque, free nodes at the start in node order, nodes freed
@@ -458,6 +470,8 @@ def compute(spec, fx):
         return kruskal_edges(fx, e.get("weighted", False), e.get("maximum", False))
     if fn == "topological_sort":
         return topological_order(fx)
+    if fn == "lexicographic":
+        return largest_first(fx)
     if fn == "all_topological":
         return all_topological_first(fx, 50)
     if fn == "longest_path":

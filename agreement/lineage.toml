@@ -143,6 +143,11 @@ entries = ["cx_cfb_approx"]
 why = "the sampled pairs of the approximate current-flow betweenness come from networkx.utils.reverse_cuthill_mckee_ordering and NetworkX's draw; the other entries of the script do not call NetworkX"
 
 [[reviewed]]
+area = "core"
+imports = ["scipy", "scipy.sparse.csgraph.dijkstra", "scipy.sparse.csr_matrix"]
+why = "between_exact.py takes the distances from SciPy's search and proves them without it: no arc shortens one and an arc attains each (proved), so the answer rests on whole-number comparisons and not on the routine; NetworkX, igraph, graph-tool and the other tools search with code of their own"
+
+[[reviewed]]
 area = "bipartite_nx"
 imports = ["numpy.linalg.eigh", "scipy.optimize.milp"]
 why = "milp (HiGHS) solves the covers and the maximum matching of an integer program, whose optimum NetworkX finds with its own combinatorial search; eigh gives the spectrum of the spectral bipartivity, which NetworkX takes from scipy.linalg.expm, another routine; min_weight_full_matching, where NetworkX solves with SciPy too, calls neither: its script finds the cheapest alternating paths in whole numbers"
@@ -214,13 +219,13 @@ why = "the readings of single tools, each counted as that tool's lineage and nev
 
 [[reviewed]]
 area = "rem"
-imports = ["numpy.linalg.inv", "numpy.linalg.solve"]
-why = "the Newton steps and the standard errors of the relational event model; remstimate and survival are R packages that maximize the likelihood in their own compiled code"
+imports = ["numpy.linalg.inv", "numpy.linalg.solve", "scipy", "scipy.sparse.csr_array"]
+why = "the Newton steps and the standard errors of the relational event model; remstimate and survival are R packages that maximize the likelihood in their own compiled code; csr_array holds the counts of events and multiplies them as whole numbers in double precision: a store of the ties there are and no method of network analysis"
 
 [[reviewed]]
 area = "roles"
-imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy", "scipy.linalg.ldl"]
-why = "inv starts an inverse that is corrected in exact integers until its residual is below 2^-100 (exact_inverse_diagonal); eigh gives the eigenvector of the centralization, corrected in whole numbers and proved by its residual (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here), which igraph finds with ARPACK, graph-tool by power iteration and sna with R's eigen, another LAPACK driver, so that three separate routines meet"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy", "scipy.linalg.ldl", "scipy.sparse.csgraph.dijkstra", "scipy.sparse.csr_matrix"]
+why = "inv starts an inverse that is corrected in exact integers until its residual is below 2^-100 (exact_inverse_diagonal); eigh gives the eigenvector of the centralization, corrected in whole numbers and proved by its residual (harness/eigen_check.py, whose other functions call eigvalsh and ldl and are not used here), which igraph finds with ARPACK, graph-tool by power iteration and sna with R's eigen, another LAPACK driver, so that three separate routines meet; along_exact.py takes, through between_exact.py, the distances from SciPy's search and proves them without it: no arc shortens one and an arc attains each (proved), so the answer rests on whole-number comparisons and not on the routine; NetworkX, igraph, graph-tool and the other tools search with code of their own"
 
 [[reviewed]]
 area = "spectral"
@@ -244,8 +249,8 @@ why = "the best matchings, covers and factors as integer programs (HiGHS), round
 
 [[reviewed]]
 area = "topography"
-imports = ["numpy.linalg.eig", "numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy.linalg.ldl"]
-why = "the leading eigenvector by a full decomposition, written only where double precision determines it (determined, with inv for the bound); the tools of the area find it with ARPACK or by power iteration, none with these routines; the vector is worked out from the exact matrix by Newton's method, for which inv gives the step alone, and proved to 1e-18 by its residual (harness/eigen_check.py, whose eigvalsh and ldl are not used here)"
+imports = ["numpy.linalg.eig", "numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "scipy.linalg.ldl", "scipy.sparse.csgraph.dijkstra", "scipy.sparse.csr_matrix"]
+why = "the leading eigenvector by a full decomposition, written only where double precision determines it (determined, with inv for the bound); the tools of the area find it with ARPACK or by power iteration, none with these routines; the vector is worked out from the exact matrix by Newton's method, for which inv gives the step alone, and proved to 1e-18 by its residual (harness/eigen_check.py, whose eigvalsh and ldl are not used here); between_exact.py takes the distances from SciPy's search and proves them without it: no arc shortens one and an arc attains each (proved), so the answer rests on whole-number comparisons and not on the routine; NetworkX, igraph, graph-tool and the other tools search with code of their own"
 
 [[reviewed]]
 area = "twomode"
@@ -323,6 +328,56 @@ entries = ["katz", "katz_weighted", "katz_alpha_010", "katz_alpha_080_weighted",
     "pagerank_networkx_damping_095", "pagerank_personalized_networkx", "pagerank_personalized_networkx_damping_030",
     "pagerank_uniform_dangling", "pagerank_weighted_networkx_damping_060", "eigenvector_networkx", "eigenvector_weighted_networkx"]
 why = "the cell of a self-loop in the adjacency matrix is 1, as rustworkx, scikit-network and JGraphT have it too: on the networks with a loop they give the values of the entries named in shown_by, so the reading is not one tool's"
+
+# What the arcs of a directed network mean to a measure that was published for undirected ones. A table with `lineage`
+# names the tool whose reading the definition takes: on the directed networks with an arc, and on no other network, the
+# definition has the lineage of the tool and is no second source, and neither is a case worked out by hand from that reading.
+# A table with `shown_by` names entries where another tool gives the same reading. A table with `given_to` names a tool that
+# is handed the network our script made of the arcs. scripts/corroboration.py holds all to the values (arcs_review).
+[[arcs_read]]
+lineage = "networkx"
+entries = ["cut_measures", "cut_measures_weighted", "cut_measures_overlap"]
+why = "on a directed network NetworkX counts the arcs from S to T and from T to S alike in the cut, while the volume of a set adds up out-degrees alone and the neighbours of a set are its successors; the quotients of the two are published for undirected networks, and the definition here takes the same mixture"
+corroborated_by = "a second tool that computes a cut and a volume of a directed network, or a published definition of conductance and normalized cut that says which arcs count in each"
+
+[[arcs_read]]
+lineage = "networkx"
+entries = ["projection_count", "projection_jaccard", "projection_min", "projection_newman"]
+why = "the projection joins u to the nodes two steps along the arcs from it and counts the nodes that u points to and that point to v, which is what NetworkX does with a directed network; a projection of two modes is published for ties without a direction"
+corroborated_by = "a second tool that projects a network with arcs by the nodes on the paths of two steps, or a published projection of a directed two-mode network"
+
+[[arcs_read]]
+lineage = "networkx"
+entries = ["node_redundancy"]
+why = "the neighbours of a node are its successors, and two of them count as joined when they point to a common node, as NetworkX reads the neighbours of a directed network; the redundancy coefficient is published for two-mode networks without directions"
+corroborated_by = "a second tool that computes the redundancy coefficient of a directed network, or a published definition that says which arcs count"
+
+[[arcs_read]]
+lineage = "networkx"
+entries = ["st_regular"]
+why = "the s-metric multiplies the degrees at the two ends of an edge, and on a directed network NetworkX takes the arcs in and out together at both ends, where the metric is published for undirected networks and one could as well take the out-degree and the in-degree"
+corroborated_by = "a second tool with the s-metric of a directed network, or a published form of it that names the degrees at the two ends"
+
+[[arcs_read]]
+lineage = "networkx"
+entries = ["gm_fiedler_value", "gm_fiedler_value_normalized_weighted"]
+why = "the algebraic connectivity belongs to an undirected network; of a directed one NetworkX's own preprocessing, which its spectral ordering applies, makes the undirected network whose tie weights are taken from both directions, and the definition makes the same one"
+corroborated_by = "a second tool that takes the algebraic connectivity of a directed network by itself, or a published rule for the weight of a tie that has arcs in both directions"
+
+[[arcs_read]]
+shown_by = ["assortativity_degree"]
+entries = ["assort_degree", "assort_degree_pearson", "mixing_degree"]
+why = "the pairs are the out-degree at the source of an arc and the in-degree at its target, as igraph pairs them too: on the directed networks its coefficient is that of the entry named in shown_by, over the same pairs"
+
+[[arcs_read]]
+shown_by = ["avg_nbr_deg"]
+entries = ["avg_nbr_deg_weighted"]
+why = "the mean is over the arcs that leave a node and of the out-degrees of the nodes they reach, as graph-tool takes it on the arcs of a directed network in the entry named in shown_by; the weights only weigh the same terms"
+
+[[arcs_read]]
+given_to = "networkx"
+entries = ["information_centrality_weighted"]
+why = "NetworkX is handed the undirected network that our script makes of the arcs, the larger of the two directions for a pair: it confirms the measure of that network, and the choice of the larger direction is the entry's, stated in its words; sna loses the weights there"
 
 [[restated]]
 area = "nx_shims"
@@ -838,6 +893,13 @@ entries = ["pn_centrality", "pn_centrality_signed", "pn_centrality_signed_in"]
 on = "directed"
 why = "two readings of the index exist for directed networks: ours solves one system for the ties sent or the ties received, signnet solves a system that couples the two (F162), and neither has been checked against Everett and Borgatti (2014)"
 settled_by = "the definition for directed networks in the paper itself: Everett and Borgatti (2014), Networks containing negative ties, Social Networks 38, 111-120"
+
+[[unsettled]]
+area = "roles"
+entries = ["bridging_centrality", "bridging_coefficient"]
+on = "directed"
+why = "the coefficient is a ratio of degrees of an undirected network; on a directed one we take every node joined by an arc in either direction as a neighbour, once, while the betweenness beside it follows the arcs, and no tool here has a coefficient of its own to hold that to"
+settled_by = "a published definition of the bridging coefficient for directed networks that says which degree and which neighbours count, or a second tool that computes it there"
 
 # One question asked by two entries of different areas: counted once in `told_apart`.
 [[same]]

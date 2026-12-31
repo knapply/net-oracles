@@ -139,6 +139,17 @@ class Tree(unittest.TestCase):
         self.expect("1 files of harness/ differ", lock=True)
 
 
+class Published(unittest.TestCase):
+    def test_what_the_readme_says_of_the_release_is_what_the_tags_show(self):
+        says = "Pack 2026.12.6, which the example candidate is\npinned to, is not published: there is no release"
+        ask = lambda tags, text: pins.published_problem(set(tags), "2026.12.6", text)
+        self.assertIsNone(ask({"2026.12.5"}, says))
+        self.assertIsNone(ask({"2026.12.5", "2026.12.6"}, "Pack 2026.12.6 is a release"))
+        self.assertIn("its tag exists", ask({"2026.12.6"}, says))
+        self.assertIn("no tag of it", ask({"2026.12.5"}, "Pack 2026.12.6 is a release"))
+        self.assertIsNone(ask({"sized-sources"}, ""))
+
+
 class Pack(unittest.TestCase):
     def test_a_pack_with_other_networks_than_the_pin_is_refused(self):
         with tempfile.TemporaryDirectory() as d:

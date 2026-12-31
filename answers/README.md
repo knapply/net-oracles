@@ -212,6 +212,16 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `triangular_lattices_by_distance` | triangular lattices, plain and on a torus | `pair` | 1 | a diagonal turned; the torus not closed |
 | `snap_text_reading` | edge lists of the Stanford collection | `pair` | 1 | a pair kept twice; an empty line as the end; the header followed |
 | `panther_small_graphs` | Panther similarity, exact | `complete6`, `star8`, `two_triangles_isolate` | 3 | paths of four steps; the wrong base |
+| `spatial_neighbours_by_hand` | the three nearest points under six distances, and the pairs within a radius on the sphere | `pair`, `empty`, `complete5_dir`, `repeated_arc_dir`, `complete6`, `cut_node_multi`, `cycle7_dir`, `two_triangles_isolate` | 84 | a tie given to the larger index; the point its own neighbour; the sum without its root; a pair listed once or twice; the pair at the bound left out |
+| `projection_weights_by_hand` | cosine, covariance, correlation, product and degree weights of both projections | `twomode_split` | 9 | the parallel tie counted twice or once where it is not; the divisor N; the mean not taken off; shared over the larger degree |
+| `spanning_tree_shares_by_hand` | the share of the spanning trees that hold one tie, or two | `cut_node_multi`, `complete6`, `two_cliques` | 8 | parallel ties as one; weights ignored; ties taken as independent; one share for all |
+| `voronoi_cells_by_hand` | the cell of each node, the nearest of two centers | eleven networks of at most 10 nodes | 11 | ties to the later center; arrows or weights ignored; the way to the center |
+| `weighted_node_cuts_by_hand` | the least weight of nodes that separate two nodes | eight networks of at most 10 nodes | 8 | the number of nodes; arrows ignored; a cut where there is none |
+| `bmatching_optima_by_hand` | the largest and the heaviest b-matching | twelve networks of at most 10 nodes | 15 | an ordinary matching; greedy choices; a loop taken; half the sum of the bounds |
+| `flow_betweenness_all_pairs_by_hand` | flow betweenness over the maximum flow of all pairs | `path10`, `star8`, `complete6`, `complete5_dir`, `cycle7_dir`, `two_triangles_isolate` | 6 | the pairs of the node left out of the total; unordered pairs |
+| `informant_accuracy_by_hand` | how well each informant reports the consensus | `pair`, `empty`, `complete5_dir`, `repeated_arc_dir`, `complete6` | 9 | 0 for 0 / 0; more than half needed; either informant enough |
+| `laplacian_and_ihara_closed_forms` | spectra of the signless and the normalized Laplacian, and the Ihara determinant | `path10`, `star8`, `complete6`, `two_triangles_isolate` | 16 | the Laplacian for the signless one; the sign of a vector; a factor left out; one direction round a triangle |
+| `ei_index_by_hand` | the E-I index of groups and nodes | `complete6`, `star8`, `kite`, `two_cliques`, `cycle7_dir`, `complete5_dir` | 13 | internal less external; only the arcs sent; the group's value for each node |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.

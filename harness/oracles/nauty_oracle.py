@@ -5,9 +5,8 @@
 orbits of the automorphism group (automorphic equivalence) and its order
 (the number of isomorphisms between a network and its node-reversed copy).
 
-Networks with parallel edges are not representable in nauty (undefined);
-a loop is the vertex's own adjacency, and a network with one is given as a
-directed graph, its edges both ways: nauty asks for that (nauty_limit.py).
+Networks with parallel edges are not representable in nauty (undefined). A loop is part of its node's
+colour; nauty_reduce.py says what a network is given as and why the answers are the network's.
 
     python3 oracles/nauty_oracle.py
 """
@@ -21,30 +20,25 @@ import pynauty
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import unit  # noqa: E402
-from nauty_limit import call, looped  # noqa: E402
+import nauty_reduce  # noqa: E402
 
 ORACLE = "nauty"
 AREA = None
 CAP = 5000
 
 
-def graph(fx, labels: bool, reverse: bool = False):
-    """The network, or its node-reversed copy i -> n-1-i; vertices are
+def network(fx, labels: bool, reverse: bool = False):
+    """The network, or its node-reversed copy i -> n-1-i, as nauty_reduce takes it; vertices are
     coloured by index parity when `labels` (the manifest's label rule)."""
-    adj = {v: set() for v in range(fx.n)}
-    flip = (lambda v: fx.n - 1 - v) if reverse else (lambda v: v)
+    looped, ties = [0] * fx.n, {}
     for a, b in zip(fx.src, fx.tgt):
-        a, b = flip(a), flip(b)
-        adj[a].add(b)
-        if not fx.directed:
-            adj[b].add(a)
-    coloring = []
-    if labels:
-        coloring = [s for s in ({v for v in range(fx.n) if v % 2 == 0},
-                                {v for v in range(fx.n) if v % 2 == 1}) if s]
-    return pynauty.Graph(fx.n, directed=fx.directed or looped(adj),
-                         adjacency_dict={v: sorted(w) for v, w in adj.items()},
-                         vertex_coloring=coloring)
+        if reverse:
+            a, b = fx.n - 1 - a, fx.n - 1 - b
+        if a == b:
+            looped[a] = 1
+        else:
+            ties[(a, b) if fx.directed or a < b else (b, a)] = 1
+    return fx.n, [(v % 2 if labels else 0, looped[v]) for v in range(fx.n)], ties, fx.directed
 
 
 def version() -> str:
@@ -55,24 +49,15 @@ def cell(variant, spec, fx):
     if "multi_edges" in fx.tags or fx.n == 0:
         return None
     if variant == "automorphic_equivalence":
-        _, _, _, orbits, _ = call("autgrp", graph(fx, False), (fx.name, False))
-        return orbits
+        return nauty_reduce.group(*network(fx, False), (fx.name, False))[1]
     elif variant in ("vf2pp_iso", "vf2pp_iso_labels"):
         labels = variant.endswith("labels")
         key = (fx.name, labels)
-        _, g1, g2, _, _ = call("autgrp", graph(fx, labels), key)
         # Isomorphisms onto the reversed copy: as many as the
         # automorphisms when the two (coloured) graphs are isomorphic.
-        g_a, g_b = graph(fx, labels), graph(fx, labels, True)
-        # nauty's certificate is the adjacency matrix in canonical
-        # order; the vertex colours in that order must agree as well.
-        color = [v % 2 if labels else 0 for v in range(fx.n)]
-        same = (call("certificate", g_a, key) == call("certificate", g_b, key)
-                and [color[v] for v in call("canon_label", g_a, key)]
-                == [color[v] for v in call("canon_label", g_b, key)])
-        # the order is g1 * 10^g2, beyond a double's range on a large star forest
-        size = (CAP if g2 >= 4 else round(g1 * 10 ** g2)) if same else 0
-        c = min(size, CAP)
+        same = (nauty_reduce.form(*network(fx, labels), key)
+                == nauty_reduce.form(*network(fx, labels, True), key))
+        c = min(nauty_reduce.group(*network(fx, labels), key)[0], CAP) if same else 0
         return [(c, 1 if c else 0)]
     else:
         return None

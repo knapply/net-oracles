@@ -153,3 +153,86 @@ blockmodel_search_generalized_k3:
       other_side: {abs: 0, rel: 1}
       undefined_on: [pair, single_node]
       undefined_reason: Fewer than three nodes cannot form three non-empty clusters.
+
+# The least criterion itself, on the networks small enough that every partition is recounted: a value, where the entries
+# above hold an answer to a limit. The package's search has no part in the enumeration and states no more than its own best.
+
+blockmodel_least_structural:
+  params: {fn: blockmodel_search, blocks: structural, k: 2, starts: 3000, seed: 1, oracle_starts: 30, least: true}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the smallest criterion over every partition into 2 non-empty clusters, n <= 12 (blockmodels_definition_oracle.py)"
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, pair,
+                path10, repeated_arc_dir, star8, two_cliques, two_triangles_isolate,
+                twomode_split]
+      undefined_reason: >-
+        Exhaustive enumeration runs on the fixtures of at most 12 nodes that have a node for each cluster.
+    blockmodeling:
+      call: "blockmodeling::optRandomParC(m, k = 2, rep = 30, approaches = 'bin', blocks = c('nul', 'com')): the best err"
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, pair,
+                path10, repeated_arc_dir, star8, two_cliques, two_triangles_isolate,
+                twomode_split]
+      undefined_reason: >-
+        A search shows no partition to be the best: its number is held to the least criterion where every partition
+        is recounted, on the fixtures of at most 12 nodes that have a node for each cluster.
+
+blockmodel_least_structural_k3:
+  params: {fn: blockmodel_search, blocks: structural, k: 3, starts: 3000, seed: 1, oracle_starts: 30, least: true}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the smallest criterion over every partition into 3 non-empty clusters, n <= 12 (blockmodels_definition_oracle.py)"
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, path10,
+                repeated_arc_dir, star8, two_cliques, two_triangles_isolate, twomode_split]
+      undefined_reason: >-
+        Exhaustive enumeration runs on the fixtures of at most 12 nodes that have a node for each cluster.
+    blockmodeling:
+      call: "blockmodeling::optRandomParC(m, k = 3, rep = 30, approaches = 'bin', blocks = c('nul', 'com')): the best err"
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, path10,
+                repeated_arc_dir, star8, two_cliques, two_triangles_isolate, twomode_split]
+      undefined_reason: >-
+        A search shows no partition to be the best: its number is held to the least criterion where every partition
+        is recounted, on the fixtures of at most 12 nodes that have a node for each cluster.
+
+blockmodel_least_regular:
+  params: {fn: blockmodel_search, blocks: regular, k: 2, starts: 3000, seed: 1, oracle_starts: 30, least: true}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the smallest criterion over every partition into 2 non-empty clusters, n <= 12 (blockmodels_definition_oracle.py)"
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, pair,
+                path10, repeated_arc_dir, star8, two_cliques, two_triangles_isolate,
+                twomode_split]
+      undefined_reason: >-
+        Exhaustive enumeration runs on the fixtures of at most 12 nodes that have a node for each cluster.
+    blockmodeling:
+      call: "blockmodeling::optRandomParC(m, k = 2, rep = 30, approaches = 'bin', blocks = c('nul', 'reg')): the best err"
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, pair,
+                path10, repeated_arc_dir, star8, two_cliques, two_triangles_isolate,
+                twomode_split]
+      undefined_reason: >-
+        A search shows no partition to be the best: its number is held to the least criterion where every partition
+        is recounted, on the fixtures of at most 12 nodes that have a node for each cluster.
+
+blockmodel_least_generalized_k3:
+  params: {fn: blockmodel_search, blocks: generalized, k: 3, starts: 3000, seed: 1, oracle_starts: 30, least: true}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the smallest criterion over every partition into 3 non-empty clusters, n <= 12 (blockmodels_definition_oracle.py)"
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, path10,
+                repeated_arc_dir, star8, two_cliques, two_triangles_isolate, twomode_split]
+      undefined_reason: >-
+        Exhaustive enumeration runs on the fixtures of at most 12 nodes that have a node for each cluster.
+    blockmodeling:
+      call: "blockmodeling::optRandomParC(m, k = 3, rep = 30, approaches = 'bin', blocks = c('nul', 'com', 'reg', 'rre', 'cre')): the best err"
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, path10,
+                repeated_arc_dir, star8, two_cliques, two_triangles_isolate, twomode_split]
+      undefined_reason: >-
+        A search shows no partition to be the best: its number is held to the least criterion where every partition
+        is recounted, on the fixtures of at most 12 nodes that have a node for each cluster.

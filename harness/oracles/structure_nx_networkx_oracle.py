@@ -111,6 +111,14 @@ def _fill(fx, e):
     return [h.number_of_edges() - g.number_of_edges()] + [alpha[v] for v in range(fx.n)]
 
 
+@measure("st_fill_valid")
+def _fill_valid(fx, e):
+    g = sorted_graph(fx)
+    h, _alpha = nx.complete_to_chordal_graph(g)
+    added = [(u, v) for u, v in h.edges() if not g.has_edge(u, v)]
+    return [len(added)] + added
+
+
 def _cex(fx):
     try:
         return nx.get_counterexample(sorted_graph(fx)) if hasattr(nx, "get_counterexample") \
@@ -341,7 +349,7 @@ def version() -> str:
 
 
 # entries whose object goes through the runner's check, as a candidate's does; st_coloring_valid checks its own
-CHECKED = {"st_embedding_euler", "st_kuratowski", "st_tsp_valid", "st_asteroidal_valid", "st_junction_valid", "st_hampath_valid",
+CHECKED = {"st_embedding_euler", "st_fill_valid", "st_kuratowski", "st_tsp_valid", "st_asteroidal_valid", "st_junction_valid", "st_hampath_valid",
            "st_mwm_pairs_valid", "st_kfactor_edges_valid"}
 
 

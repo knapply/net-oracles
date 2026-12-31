@@ -834,6 +834,8 @@ dm_closeness_vitality_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  # the difference of two sums of distances keeps their rounding, however small it is itself (runner/cancels.py)
+  conditioned: vitality
   scaled: 1
   oracles:
     definition:

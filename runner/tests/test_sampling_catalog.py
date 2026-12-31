@@ -131,12 +131,13 @@ class SamplingCatalog(unittest.TestCase):
         self.assertEqual(passes - FLAT_PASSES, set(), "the mean of a reference passes on a new row")
         self.assertEqual(FLAT_PASSES - passes, set(), "rows that no longer pass a flat vector: remove them from the list")
 
-    def test_a_promised_error_is_the_side_s_tolerance_and_beside_an_exact_side(self):
+    def test_a_promised_error_is_the_tolerance_of_the_entry_and_the_exact_measure_has_its_own(self):
         for (e, src), err in verify.load_promised().items():
             tol = self.man[e]["oracles"][src]["tolerance"]
             self.assertEqual((float(tol["rel"]), float(tol["abs"])), (0.0, err), f"{e}/{src}")
-            others = [o.get("tolerance", self.man[e]["tolerance"]) for s, o in self.man[e]["oracles"].items() if s != src]
-            self.assertTrue(any(float(t["abs"]) < 1e-9 for t in others), f"{e}: no exact side holds its value")
+            self.assertEqual(self.man[e]["tolerance"], tol, f"{e}: an estimate as good as the source's is wrong beside the exact side")
+        self.assertEqual({e for e, _s in verify.load_promised()}, {"cx_cfb_approx_exact"})
+        self.assertLess(float(self.man["cx_cfb"]["tolerance"]["abs"]), 1e-9)
 
     def test_an_exact_flat_answer_passes_a_promised_estimate_and_a_constant_no_exact_side(self):
         e, tol = "cx_cfb_approx_exact", {"abs": 0.05, "rel": 0.0}
@@ -154,8 +155,9 @@ class SamplingCatalog(unittest.TestCase):
             fin = [v for v in ref if math.isfinite(v)]
             if len(fin) > 1 and max(fin) - min(fin) > 1e-6:
                 seen += 1
-                got = verify.row_raw(meta, [sum(fin) / len(fin)] * len(fin), ref, {"abs": 1e-14, "rel": 1e-12})[0]
+                got = verify.row_raw(meta, [sum(fin) / len(fin)] * len(fin), ref, tol)[0]
                 self.assertNotEqual(got, Outcome.match, fx)
+                self.assertNotEqual(verify.row_raw(meta, [0.0] * len(fin), ref, tol)[0], Outcome.match, fx)
         self.assertGreater(seen, 10)
 
 

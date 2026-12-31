@@ -81,14 +81,16 @@ class TriadDefinition(unittest.TestCase):
     def test_table_agrees_with_the_harness_definition_oracle(self):
         # the harness has its own `common` module: load the oracle with it, then put the bench's back
         bench_common = sys.modules.pop("common")
-        sys.path.insert(0, os.path.join(ROOT, "harness"))
+        there = [os.path.join(ROOT, "harness"), os.path.join(ROOT, "harness", "oracles")]     # what a script beside it imports
+        sys.path[:0] = there
         try:
             spec = importlib.util.spec_from_file_location("core_definition_oracle",
                                                           os.path.join(ROOT, "harness", "oracles", "core_definition_oracle.py"))
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
         finally:
-            sys.path.remove(os.path.join(ROOT, "harness"))
+            for d in there:
+                sys.path.remove(d)
             sys.modules["common"] = bench_common
         for code in range(64):
             arcs = {pair for pair, bit in oracle.BITS.items() if code & bit}

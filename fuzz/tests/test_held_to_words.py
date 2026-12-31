@@ -1,6 +1,7 @@
 """A side that declares its difference in words is held to them where runner/in_words.py has a rule: what the triage makes of
 its verdict, the causes that name igraph's wrong answers, and which other pair of a tool lends its key."""
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -309,6 +310,43 @@ class LoopsReadInTheToolsWay(unittest.TestCase):
     def test_plants_a_vector_of_neither(self):
         """Its block has a form, which another key of the entry tests; read by its convention, no words excuse it."""
         self.assertEqual(self.outcome((.5, .5, .5, 0, .5, 0)), {"differs": 1})
+
+
+class LoopsAloneInTheToolsWay(unittest.TestCase):
+    """Three nodes with a loop at 1 and at 2 (seed 20261230400, s015_messy): two answers lead with the loops, and a tool that leaves loops out
+    reads a network without a tie, where its reading gives 0 at every node. It is held to that reading, and the other side to the space."""
+
+    def outcome(self, gephi, igraph=(0, 1, 0), reading=(0, 0, 0)):
+        spec = {"params": {"fn": "hits", "which": "hubs", "loops": "twice", "scale": "max"}, "uniqueness": "hits", "applies_to": "any",
+                "tolerance": {"rel": 5e-11, "abs": 2e-12},
+                "oracles": {"igraph": {}, "gephi": {"convention": {"loops": "ignore", "scale": "unit"}, "differs_when": ["undirected"],
+                                                    "expect": [{"same_as": "definition/hits_hubs_as_gephi"}]}}}
+        with tempfile.TemporaryDirectory() as d:
+            g = Path(d, "graphs", "g")
+            g.mkdir(parents=True)
+            (g / "meta.json").write_text(json.dumps({"n": 3, "directed": False, "weighted": False, "tags": ["undirected", "loops"]}))
+            (g / "edges.csv").write_text("from,to\n2,2\n1,1\n")
+            for tool, name, v in (("gephi", "hits_hubs", gephi), ("igraph", "hits_hubs", igraph), ("definition", "hits_hubs_as_gephi", reading)):
+                (Path(d) / "values" / tool / "g").mkdir(parents=True, exist_ok=True)
+                if v is not None:
+                    (Path(d) / "values" / tool / "g" / f"{name}.csv").write_text("value\n" + "".join(f"{x!r}\n" for x in v))
+            return triage.triage(Path(d), {"hits_hubs": spec}, {})["pairs"]
+
+    def test_the_reading_without_a_tie(self):
+        self.assertEqual(self.outcome((0.0, 0.0, 0.0)), {"documented": 1})
+        self.assertEqual(self.outcome((0.0, 0.0, 0.0), (0, 0.99996434803599255, 1)), {"documented": 1})
+
+    def test_plants_another_answer_than_the_reading(self):
+        for bad in ((0.0, 0.0, 1e-3), (0.0, 1.0, 0.0), (0.0, 2 ** -.5, 2 ** -.5), (1.0, 0.0, 0.0), (math.nan,) * 3):
+            self.assertEqual(self.outcome(bad), {"differs": 1}, bad)
+
+    def test_plants_no_reading_at_hand_and_a_reading_that_differs(self):
+        self.assertEqual(self.outcome((0.0, 0.0, 0.0), reading=None), {"differs": 1})
+        self.assertEqual(self.outcome((0.0, 0.0, 0.0), reading=(0, 0, 1)), {"differs": 1})
+
+    def test_plants_the_other_side_off_the_space(self):
+        for bad in ((0.5, 0.5, 0.5), (1, 0, 0), (0, 0, 0)):
+            self.assertEqual(self.outcome((0.0, 0.0, 0.0), bad), {"differs": 1}, bad)
 
 
 class OtherPairs(unittest.TestCase):

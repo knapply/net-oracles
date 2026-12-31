@@ -99,6 +99,7 @@ def at_least(k: int, t: int, p: Fraction) -> Fraction:
 def pvalues(fx, model: str):
     ws = [Fraction(w) for w in (fx.weights if fx.weights is not None else [1.0] * len(fx.src))]
     lists = incident(fx, ws)
+    sums = {end: sum(x) for end, x in lists.items()}        # once a node and side, not once an edge
     if model == "mlf" and any(w.denominator != 1 for w in ws):
         return None
     if model == "mlf" and any(w < 0 for w in ws):
@@ -114,7 +115,7 @@ def pvalues(fx, model: str):
         w = ws[i]
         if model == "mlf":
             (u, su), (v, sv) = edge_ends(fx, i)
-            s_u, s_v = sum(lists[(u, su)]), sum(lists[(v, sv)])
+            s_u, s_v = sums[u, su], sums[v, sv]
             p = s_u * s_v / (total * total) if fx.directed else s_u * s_v / (2 * total * total)
             p = min(p, Fraction(1))
             out.append(at_least(int(w), int(total), p))
@@ -124,7 +125,7 @@ def pvalues(fx, model: str):
             weights = lists[end]
             k = len(weights)
             if model == "disparity":
-                s = sum(weights)
+                s = sums[end]
                 if k <= 1:
                     ends.append(Fraction(1))
                 elif s:                 # else 0 / 0: ties of weight 0 alone are no shares, and that end tests nothing

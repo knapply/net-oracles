@@ -38,6 +38,7 @@ RUN = {("oracles.yml", "plan"): None,        # None: every Python command of the
 PASSED = {("oracles.yml", "update"): {"oracle_outputs.py apply": "it reads the run's artifacts and changes the tree",
                                       "provenance.py record": "it reads the run's artifacts and changes the tree",
                                       "update_audits.py after": "the audits of `before`; it changes the list of stale versions",
+                                      "prose_numbers.py write": "it changes README.md; it needs the standard library alone",
                                       "oracle_outputs.py stage": "it stages what apply wrote"},
           ("oracles.yml", "run"): {"": "the tools of the group are installed by then, or it reads the group's outputs"},
           ("platforms.yml", "oracles"): {"": "the tools are installed by then, or it reads the job's outputs"},

@@ -23,6 +23,10 @@ bicomponents:
       call: "igraph::biconnected_components(simplify(as_undirected(g)))$components"
     networkit:
       call: "nk.components.BiconnectedComponents(G simple).getComponents(); a directed network enters as its undirected reading"
+    graphtool:
+      call: >-
+        the nodes at the ends of the edges of each label of gt.label_biconnected_components(simple
+        undirected graph) (graphtool_everyday_oracle.py)
 
 n_cliques_2:
   params: {fn: n_cliques, n: 2, min_size: 0}
@@ -1095,10 +1099,14 @@ core_periphery_minres_vs_cpnet:
     cpnet:
       call: "smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa without a negative element; where one of the three fails there is no value"
       undefined_when: [null_graph, one_node, edgeless]
-      undefined_on: [complete5_dir, complete6, real_small_state_migration]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration, star8]
       undefined_reason: >-
         The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
-        pattern constant: the definition has no value there, so there is nothing to bound.
+        pattern constant: the definition has no value there, so there is nothing to bound. On star8
+        the sum has no smallest value: with the centre at 1 / e and every leaf at e the pairs of the
+        centre fit exactly and the 21 pairs of leaves leave 21 e^4, which falls toward 0, and 0
+        itself would need every leaf at 0 and every product with the centre at 1. cpnet's searches
+        stop at 4.5168 there, a value of the search and no bound.
       # open side: a residual sum of squares is never negative
       other_side: {abs: 0, rel: 1}
 
@@ -1117,6 +1125,10 @@ compactness:
       call: "igraph::global_efficiency(g, weights = NA, directed = TRUE)"
     bctpy:
       call: "bct.efficiency_bin(A binary, local = False)"
+    graphtool:
+      call: >-
+        sum of count / d over the bins of gt.distance_histogram(g), divided by n (n - 1)
+        (graphtool_everyday_oracle.py)
 
 compactness_weighted:
   params: {fn: compactness, mode: out, weighted: true}

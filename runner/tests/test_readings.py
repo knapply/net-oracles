@@ -66,32 +66,46 @@ class Readings(unittest.TestCase):
     def test_a_reading_the_manifest_knows_is_offered_first(self):
         """Twice the value: `bct` documents it where it answers, and on the other rows the fit that no source documents says so."""
         lines, declare, _its = self.one("betweenness", lambda n, v: [2 * x for x in v["definition"]])
-        by = {d["known"] for d in declare}
-        self.assertEqual(by, {True, False}, lines)
+        forms = [x for d in declare for x in d["forms"].values()]
+        self.assertEqual({x["known"] for x in forms}, {True, False}, lines)
         self.assertRegex(lines[0], r"\d of them equal bct too, a reading the manifest knows for this measure \(\w")    # with its reason
         spec = refs.load_manifest(REFS, {"betweenness"})[0][2]
-        for d in declare:
-            self.assertEqual(d["known"], all(verify.listed_reading(f, spec) for f in d["reading"]))
-            self.assertEqual(d["known"], d["reading"] == [{"same_as": "bct"}])
+        for x in forms:
+            self.assertEqual(x["known"], all(verify.listed_reading(f, spec) for f in x["reading"]))
+            self.assertEqual(x["known"], x["reading"] == [{"same_as": "bct"}])
+        self.assertIn("All equal 2 times the reference", lines[0])        # no arbitrary tool's name where they agree
+        self.assertIn("no source of the measure documents that, so no run with it declared passes; the short way is to convert it in the "
+                      "adapter: multiply your value by 1/2", lines[0])
         with tempfile.TemporaryDirectory() as t:
             path = os.path.join(t, "readings.toml")
             readings.write_declarations(path, declare)
             with open(path) as f:
                 text = f.read()
-        self.assertEqual(text.count("the manifest does not know it"), sum(not d["known"] for d in declare))
-        self.assertEqual(len(tomllib.loads(text)["documented"]), len(declare))
+        self.assertEqual(text.count("the manifest does not know it"), 1)
+        got = tomllib.loads(text)["documented"]
+        self.assertEqual(got, [{"measure": "betweenness", "reason": "", "reading": [{"same_as": "bct"}, {"scale": 2.0}]}])
 
     def test_a_pagerank_that_sums_to_n(self):
         lines, declare, items = self.one("pagerank", lambda n, v: [n * x for x in v["definition"]], graphs=SIMPLE)
-        self.assertIn("All equal n times the reference; declare it or change it", lines[0])
-        self.assertEqual(len(declare), sum(i["klass"] == "FAIL" for i in items.values()))
+        # sknetwork among them: it departs from the established value, and n times that is what the answer is
+        self.assertIn("All equal n times the reference; no source of the measure documents that", lines[0])
+        self.assertEqual([(d["failing"], [x["rows"] for x in d["forms"].values()]) for d in declare],
+                         [(len(items), [len(items)])])
+        self.assertIn("pagerank/sknetwork", " ".join(items))
+
+    def test_a_count_of_the_network_is_named_as_such(self):
+        for word, k in (("m", lambda g: g["m"]), ("1/(n(n - 1))", lambda g: 1 / (g["n"] * (g["n"] - 1))), ("(n - 1)(n - 2)/2", lambda g: (g["n"] - 1) * (g["n"] - 2) / 2)):
+            sizes = {g["n"]: k(g) for x, g in verify.corpus(REFS).items() if x in SIMPLE}
+            lines, declare, _i = self.one("betweenness", lambda n, v, sizes=sizes: [sizes[n] * x for x in v["definition"]], graphs=SIMPLE)
+            self.assertIn(f"All equal {word} times the reference", lines[0])
+            self.assertEqual([x["reading"] for d in declare for x in d["forms"].values()], [[{"scale": word}]])
 
     def test_ordered_pairs_over_a_collapsed_multigraph_is_named_with_its_source(self):
         """Twice NetworkX's value: ordered pairs, and parallel edges as one. On the multigraph no factor of
         the established value gives it, only another tool's output does."""
         lines, declare, items = self.one("betweenness", lambda n, v: [2 * x for x in v["networkx"]])
         self.assertEqual(len(lines), 1)
-        self.assertRegex(lines[0], "All equal (bct|2 times networkx)")
+        self.assertRegex(lines[0], "All equal (bct|2 times the reference)|equal 2 times the reference.*equal bct")
         self.assertTrue(declare)
 
     def test_a_reading_offered_is_one_the_runner_holds(self):
@@ -100,15 +114,16 @@ class Readings(unittest.TestCase):
         _l, declare, items = self.one("betweenness", lambda n, v: [2 * x for x in v["networkx"]])
         spec = refs.load_manifest(REFS, {"betweenness"})[0][2]
         tol = {"rel": float(spec["tolerance"]["rel"]), "abs": float(spec["tolerance"]["abs"])}
-        for d in declare:
-            it = items[f"{d['fixture']}/{d['measure']}/{d['oracle']}"]
-            self.assertEqual(declmod.problems(d["reading"], tuple(spec["oracles"])), [])
-            named = {x: readings.output(REFS, x, "betweenness", d["fixture"], {"betweenness": spec}, {})
-                     for x in declmod.same_as(d["reading"])}
+        forms = [x["reading"] for d in declare for x in d["forms"].values()]
+        for reading in forms:
+            self.assertEqual(declmod.problems(reading, tuple(spec["oracles"])), [])
+        for it in (it for it in items.values() if it["klass"] == "FAIL"):
+            named = {x: readings.output(REFS, x, "betweenness", it["fixture"], {"betweenness": spec}, {})
+                     for reading in forms for x in declmod.same_as(reading)}
             ours = list(it["ours_full"])
-            self.assertTrue(declmod.holds_for_row(d["reading"], ours, it["ref_full"], tol, named)[0])
+            self.assertTrue([f for f in forms if declmod.holds_for_row(f, ours, it["ref_full"], tol, named)[0]], it["id"])
             ours[ours.index(max(ours))] *= 1.01
-            self.assertFalse(declmod.holds_for_row(d["reading"], ours, it["ref_full"], tol, named)[0])
+            self.assertFalse([f for f in forms if declmod.holds_for_row(f, ours, it["ref_full"], tol, named)[0]], it["id"])
 
     def test_the_same_function_under_another_option(self):
         """Closeness divided by (n - 1), as the entry `closeness_normalized` has it, answered for `closeness`."""
@@ -116,6 +131,57 @@ class Readings(unittest.TestCase):
         self.assertIn("definition/closeness_normalized",
                       readings.names_for("closeness", specs, {"closeness": [k for k, s in specs.items() if (
                           s.get("params") or {}).get("fn") == "closeness"]}))
+
+    def test_a_reading_names_only_the_options_that_the_answers_show(self):
+        """Closeness with the direction ignored equals `closeness_all` (mode all, normalized) where one node is reached and normalizing
+        changes nothing: the answers show the direction and not the normalization, so the second is not named and nothing is offered."""
+        specs = {k: s for _a, k, s in refs.load_manifest(REFS)}
+        graphs = [g for g, x in verify.corpus(REFS).items() if x["directed"]]
+        both = {g: [readings.output(REFS, "definition/" + e, e, g, specs, {}) for e in ("closeness_all", "closeness")] for g in graphs}
+        by_fn = {"closeness": [k for k, s in specs.items() if (s.get("params") or {}).get("fn") == "closeness"]}
+
+        def get(name, fx):
+            return readings.output(REFS, name, name.split("/")[1], fx, specs, {})
+        shown, idle = readings.options("closeness", "definition/closeness_all", specs, by_fn, get, ["repeated_arc_dir"])
+        self.assertEqual(set(shown) | set(idle), {"mode", "normalized"})
+        wide = [g for g in graphs if both[g][0] and both[g][1]]
+        self.assertEqual(readings.options("closeness", "definition/closeness_all", specs, by_fn, get, wide),
+                         ({"mode": ("all", "out"), "normalized": (True, False)}, {}))
+        # a function of its own, where every entry is made up: an option that changes nothing is idle, the other is shown
+        made = {k: {"params": dict(fn="f", **p)} for k, p in (("e", {"a": 1, "b": 1}), ("both", {"a": 2, "b": 2}), ("a", {"a": 2, "b": 1}))}
+        out = {"e": [1.0, 2.0], "both": [3.0, 4.0], "a": [3.0, 4.0]}
+        got = readings.options("e", "x/both", made, {"f": list(made)}, lambda name, fx: out[name.split("/")[1]], ["g"])
+        self.assertEqual(got, ({"a": (2, 1)}, {"b": (2, 1)}))
+        rows = [{"id": "g/e/x", "entry": "e", "fixture": "g"}]
+        found = readings.shown_only({"g/e/x": [("x/both", [{"same_as": "x/both"}])]}, rows, made, {"f": list(made)},
+                                    lambda name, fx: out[name.split("/")[1]])
+        self.assertEqual(found, {"g/e/x": [("the measure with a 2, here 1", None)]})
+
+    def test_the_kinds_of_input_that_the_failing_graphs_share(self):
+        cat = {"a": {"directed": False, "tags": ["loops"]}, "b": {"directed": False, "tags": ["loops", "isolates"]},
+               "c": {"directed": True, "tags": ["loops"]}, "d": {"directed": False, "tags": ["isolates"]}}
+        self.assertEqual(readings.shared_kinds(["a", "b", "c"], ["d"], cat), [("loops",)])
+        self.assertEqual(readings.shared_kinds(["a", "b"], ["c", "d"], cat), [("undirected", "loops")])
+        self.assertEqual(readings.shared_kinds(["a", "d"], ["b"], cat), [])        # b has all that the two share, and agrees
+        self.assertEqual(readings.shared_kinds(["a", "b"], [], cat), [])
+        self.assertEqual({k for k in readings.KIND_WORDS}, set(readings.declinedmod.INPUTS))
+
+    def test_a_partial_table_takes_part_in_the_convention(self):
+        """Half the normalized betweenness: the published numbers of kite are half too, to their three digits."""
+        items, b = world("betweenness_normalized", lambda n, v: [x / 2 for x in v["definition"]], graphs=("kite",))
+        key, spec = "betweenness_normalized", b.manifest[0][2]
+        table = refs.mode_values(refs.read_reference(refs.golden_path(REFS, "published", "kite", key), spec)[0], "values")
+        half = readings.output(REFS, "definition", key, "kite", {key: spec}, {})
+        it = dict(items[0], id=f"kite/{key}/published", oracle="published", special="partial", outcome="mismatch.value", klass="FAIL",
+                  ours_full=[x / 2 for x in half], ref_full=table)
+        tol = {"rel": 0.0, "abs": float(spec["oracles"]["published"]["tolerance"]["abs"])}
+        b.spec["rows"].append({"id": it["id"], "tol": tol})
+        self.assertEqual(readings.explain([it], b, REFS)[0][it["id"]], [("1/2 times the reference", [{"scale": 0.5}])])
+        # declared, the row is held to the reading at the numbers the table holds, and a wrong one fails
+        m = {"special": "partial", "own_reading": [{"scale": 0.5}], "own_listed": [{"scale": 0.5}], "mode": "values", "named": {}}
+        gap = [*table[:1], float("nan"), *table[2:]]
+        self.assertEqual(verify.own_fit(m, it["ours_full"], gap, tol)[::2], (True, verify.OWN_TESTED))
+        self.assertIs(verify.own_fit(m, [*it["ours_full"][:-1], 0.5], gap, tol)[0], False)
 
     def test_a_wrong_value_is_excused_by_nothing(self):
         def wrong(n, v):
@@ -135,7 +201,7 @@ class Readings(unittest.TestCase):
         self.assertIs(readings._example([words], catalog), words)
         self.assertEqual(readings._example([plain, dict(plain, fixture="small")], catalog)["fixture"], "small")
 
-    def test_a_fault_on_top_of_a_convention_offers_nothing_to_declare(self):
+    def test_a_fault_on_top_of_a_convention_is_written_with_what_stays_wrong(self):
         def mixed(n, v):
             x = [2 * y for y in v["definition"]]
             if n == 34:
@@ -144,8 +210,12 @@ class Readings(unittest.TestCase):
         lines, declare, _i = self.one("betweenness", mixed, graphs=("karate", "kite", "les_miserables"))
         self.assertIn("equal 2 times the reference", lines[0])
         self.assertIn("fit no reading tried, so no convention explains this measure", lines[0])
-        self.assertNotIn("declare it", lines[0])
-        self.assertEqual(declare, [])
+        (d,), path = declare, os.path.join(tempfile.mkdtemp(), "readings.toml")
+        fit = sum(x["rows"] for x in d["forms"].values())
+        self.assertTrue(0 < fit < d["failing"])
+        readings.write_declarations(path, declare)
+        with open(path) as f:
+            self.assertIn(f"{d['failing'] - fit} of them fit none of this: they stay wrong", f.read())
 
     def test_a_tool_that_stops_early_is_named_with_its_rule(self):
         """The values of powerlaw and of sna as a candidate's: no agreement and no bare fault, but the tool's stopping rule."""
@@ -153,7 +223,7 @@ class Readings(unittest.TestCase):
                                 ("network_lag_model", "sna", "a step that raises the log-likelihood")):
             lines, declare, items = self.one(key, lambda n, v: v[tool], graphs=("florentine", "cut_node_multi", "davis_twomode"))
             self.assertRegex(lines[0], f"All equal {tool} \\(.*{rule}.*\\); declare it or change it", key)
-            self.assertEqual({d["reading"][0]["same_as"] for d in declare}, {tool})
+            self.assertEqual([x["reading"] for d in declare for x in d["forms"].values()], [[{"same_as": tool}]])
             self.assertEqual({i["oracle"] for i in items.values() if i["klass"] == "FAIL"}, {"definition"})
 
     def test_a_reason_is_given_on_its_own_networks_alone(self):
@@ -206,8 +276,7 @@ class Readings(unittest.TestCase):
         readings.write_declarations(p, declare)
         with open(p, "rb") as f:
             got = tomllib.load(f)["documented"]
-        self.assertEqual([d["reading"] for d in got], [d["reading"] for d in declare])
-        self.assertEqual({d["reason"] for d in got}, {""})
+        self.assertEqual(got, [{"measure": "pagerank", "reason": "", "reading": [{"scale": "n"}]}])
 
 
 if __name__ == "__main__":

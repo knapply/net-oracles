@@ -11,7 +11,8 @@ import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.toml")
-ALLOWED_ENV = ("PATH", "HOME", "GITHUB_RUN_ID", "GITHUB_SHA", "SYSTEMROOT", "OPENED")
+ALLOWED_ENV = ("PATH", "HOME", "GITHUB_RUN_ID", "GITHUB_SHA", "SYSTEMROOT", "OPENED",
+               "NETORACLES_EVERY_NETWORK", "NETORACLES_PRINT_WITHOUT")          # two switches of a test
 
 
 def env(name, default=None):
@@ -53,6 +54,11 @@ def commit():
 def opened_record():
     """The folder a trace of opened files is written to (scripts/opened.py), or None."""
     return os.path.realpath(env("OPENED")) if env("OPENED") else None
+
+
+def with_variables(extra):
+    """The environment of this process with `extra` over it: what the fault proxy hands to the candidate it wraps."""
+    return {**os.environ, **{k: str(v) for k, v in extra.items()}}
 
 
 def child_env(cfg, threads=None, extra=None):

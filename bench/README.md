@@ -36,6 +36,15 @@ One command line for every tool, one runner, one results format (the columns of 
 - `smoke.py` fails (with a GitHub error annotation) when a tool does not answer every measure `measures.yaml` documents for it; the `bench` workflow runs it per tool. `install.sh` installs tools on a hosted runner.
 - Example candidate: `example_candidate/` (protocol 1 on its own, standard library only). `run.py --adapters-dir` keeps working, and `rounds.py` takes `--adapters-dir` too.
 
+### A candidate of your own
+
+`runner/JUDGE_YOUR_LIBRARY.md` ("Time it") goes through it once from the directory to the ratio. In short:
+
+- Pass its directory with `--candidate`, and a tool with `--tools` that declares the same work: a ratio is taken within one work class (`work` in `measures.yaml`; the table under "What the next hosted run must record" names the tools of each).
+- `--threads 1` and `--threads 0` are two runs. The first is the one for a library that uses one core.
+- `verdict.py report` prints one `CANDIDATE` line for each graph and measure: the median of the timed calls with the fastest and the slowest, the memory before the graph was read (the baseline) and what the peak of a call was above it, the ratio to the reference with its interval and verdict, or why there is none.
+- `--csv ratios.csv` writes the same as a table, a row for each subject. `--page` writes the page with the candidate in its tables; such a page says at its head that it is no published one. The published page is made from records without candidates (`export --tools-only`).
+
 ## Add a tool in one file
 
 Checklist, for people and for language models:

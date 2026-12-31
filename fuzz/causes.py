@@ -34,7 +34,17 @@ from functools import cached_property, lru_cache, reduce, wraps
 from operator import add
 
 CAUSES: dict = {}
-BOTH: set[str] = set()          # the rules that hold the side the key does not blame to its right value (computes_other)
+# How far a rule holds the side that the key does not blame. BOTH: to its one right value. DEFINED: where the method has more
+# than one right answer, to all that it asks of an answer, checked in full. PART: to something less, so that a wrong answer there may pass.
+# A rule other_is_* is of the first kind unless it is marked as another; of any other rule nothing is taken for granted (computes_other).
+BOTH: set[str] = set()
+DEFINED: set[str] = set()
+PART: set[str] = set()
+# Of these, the rules that hold a sample of the Leiden method by its rows alone, (quality, number of groups): such a row is one that a
+# stable division has, and the library may have returned another division with it (fuzz/leiden_runs.py unseen, with the rates measured).
+# fuzz/triage.py asks a third side beside them, for a key of any side too, and leaves the pair open where there is none.
+ROWS: set[str] = set()
+ONE_ITERATION = "networkx"          # it ends after one iteration, and is no witness that another library's divisions are stable
 
 
 def cause(fn):
@@ -50,9 +60,36 @@ def both(fn):
     return cause(fn)
 
 
+def defined(fn):
+    """As `both`, where the method leaves more than one answer right (which of the tied edges goes first, which vector of a leading
+    space, at which stable division a seed ends): the other side is held to all that the method asks of an answer. A third side is
+    held to no more, so one that differs from it says nothing against it."""
+    DEFINED.add(fn.__name__)
+    return cause(fn)
+
+
+def in_part(fn):
+    """A cause that looks at the other side as well but does not settle it: a wrong answer there may pass. A key with it needs a third side to
+    bear it out, and one that agrees with the blamed tool contradicts it (fuzz/triage.py blame)."""
+    PART.add(fn.__name__)
+    return cause(fn)
+
+
+def by_rows(fn):
+    """As `in_part`, of rows (ROWS)."""
+    ROWS.add(fn.__name__)
+    return in_part(fn)
+
+
+def held_by_rows(names) -> bool:
+    """Whether a key's causes hold a side by the rows of its sample and by nothing more."""
+    return any(c in ROWS for c in names) and not computes_other(names)
+
+
 def computes_other(names) -> bool:
-    """Whether one of a key's causes holds the other side to its right value: other_is_*, by its name, or `both`."""
-    return any(c in BOTH or c.startswith("other_is_") for c in names)
+    """Whether one of a key's causes holds the other side to a right answer (`both`, `defined`, or other_is_* by its name), and may so
+    stand in for a third side."""
+    return any(c in BOTH or c in DEFINED or c.startswith("other_is_") and c not in PART for c in names)
 
 
 def per_graph(fn):
@@ -725,69 +762,6 @@ def arcs_both_ways_modularity(c) -> bool:
     near = lambda x, q: abs(x - q / whole) <= 1e-12     # noqa: E731
     return best is not None and near(c.o[0][0], _quality(c, best)) and any(
         near(c.t[0][0], q) and (q > max(found[0], found[-1]) or q == max(found)) for q in found)
-
-
-@per_graph
-def _voronoi_weighted_cells(c):
-    """[(modularity, the cells as labels)] of the Voronoi method with weights at every radius, in fractions: lengths 1 / weight (the
-    double the tools are given) over the edge clustering coefficient, strengths in the densities. None but on an undirected
-    simple network of at most 60 nodes with weights above 0."""
-    pairs = {(min(u, v), max(u, v)): Fraction(w) for u, v, w in c.ties}
-    if c.directed or not 0 < len(pairs) == len(c.edges) or c.n > 60 or min(pairs.values()) <= 0:
-        return None
-    near, strength, whole = [set() for _ in range(c.n)], [Fraction(0)] * c.n, sum(pairs.values())
-    for (u, v), w in pairs.items():
-        near[u].add(v)
-        near[v].add(u)
-        strength[u] += w
-        strength[v] += w
-    density = []
-    for v in range(c.n):
-        closed = near[v] | {v}
-        ends = [b in closed for a in closed for b in near[a]]
-        inside = sum(ends) // 2                             # each tie among them is met from both of its ends
-        density.append(strength[v] * Fraction(inside, len(ends) - inside) if ends else Fraction(0))
-    length = {(u, v): Fraction(1.0 / float(w)) * Fraction(min(len(near[u]), len(near[v])) - 1, len(near[u] & near[v]) + 1)
-              for (u, v), w in pairs.items()}
-    unit = math.lcm(*(x.denominator for x in length.values()))
-    far = [[None] * c.n for _ in range(c.n)]
-    for s, best in enumerate(far):
-        heap = [(0, s)]
-        while heap:
-            d, u = heapq.heappop(heap)
-            if best[u] is None:
-                best[u] = d
-                for v in near[u]:
-                    if best[v] is None:
-                        heapq.heappush(heap, (d + int(length[min(u, v), max(u, v)] * unit), v))
-    radii, out = sorted({x for row in far for x in row if x}), []
-    for radius in [*radii, (radii or [0])[-1] + 1]:
-        cells, inside, total = _cells_within(density, far, radius), Fraction(0), defaultdict(Fraction)
-        for (u, v), w in pairs.items():
-            inside += w if cells[u] == cells[v] else 0
-        for v, x in enumerate(cells):
-            total[x] += strength[v]
-        out.append((inside / whole - sum((x / (2 * whole)) ** 2 for x in total.values()), cells))
-    return out
-
-
-@both
-def best_radius_passed_over(c) -> bool:
-    """The Voronoi method with weights: the cells of highest modularity are those of one radius or two, the other side's, and the
-    tool's are the best of all the others. A radius is the distance r of two nodes, and nodes nearer than r are left out of the
-    search for generators. The script that asks python-igraph works r out itself and hands it the double below r; where the tool's own
-    distance is another double or more below, the node at r is left out as well and those cells are never seen. python-igraph 1.0.0 asked in
-    that way missed the best cells on 141 of 15,706 random networks of 5 to 15 nodes, one of them at two radii, and gave the second best on each;
-    asked halfway between two distances it missed none."""
-    cells = _voronoi_weighted_cells(c)
-    if cells is None or not len(c.t) == len(c.o) == c.n or not all(map(math.isfinite, (*c.flat(c.t), *c.flat(c.o)))):
-        return False
-    best = max(q for q, _x in cells)
-    top, rest = [x for q, x in cells if q == best], [(q, x) for q, x in cells if q < best]
-    if len(top) > 2 or len(set(top)) != 1 or not rest or _labels(c.flat(c.o)) != top[0]:
-        return False
-    second = max(q for q, _x in rest)
-    return _labels(c.flat(c.t)) in [x for q, x in rest if q == second]
 
 
 # ------------------------------------------------------------ negative weights
@@ -1894,13 +1868,13 @@ def leading_vector_top(n: int, directed: bool, edges) -> float:
     return float(2 * (abs(found[0]).max() + found[3])) if found else 0.0
 
 
-@cause
+@defined
 def other_is_perron(c) -> bool:
     """The other side's value is the leading eigenvector of the adjacency matrix."""
     return _is_perron(_matrix(c, False), c.o)
 
 
-@cause
+@defined
 def other_is_perron_loops_twice(c) -> bool:
     """The other side's value is the leading eigenvector of the weight matrix of an undirected network, a loop twice in it."""
     import numpy as np
@@ -1908,7 +1882,7 @@ def other_is_perron_loops_twice(c) -> bool:
     return not c.directed and _is_perron(a + np.diag(np.diag(a)), c.o)
 
 
-@cause
+@defined
 def other_is_perron_loops_twice_unweighted(c) -> bool:
     """other_is_perron_loops_twice, every tie of weight 1."""
     import numpy as np
@@ -1956,10 +1930,36 @@ def plane_of_a_complex_pair(c) -> bool:
     return known is not None and all(_in_plane(known[0], rows, known[3], known[2]) for rows in (c.t, c.o))
 
 
-@both
+def _near_vector_of_no_cycle(c, rows) -> bool:
+    """Whether the values, one a node and the largest 1, are the real part of an eigenvector of B + E, B the weights into each node, for an E of
+    2-norm n u ||B||_2 at most (_backward_error): what an iteration that has ended gives, whatever B is. The imaginary part is no longer than
+    the real one: B sends vectors to 0 here, and with a long one of them for the imaginary part any values would do. On a ring of nine nodes
+    with one tie of weight 0 the two elements before the largest may so be anything small (z and its square, z the number near 0 the
+    iteration ended at), and one moved by 1e-9 at a node that has a tie of weight 0 before it is refused."""
+    import numpy as np
+    x = np.array([r[0] for r in rows])
+    if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9:
+        return False
+    return min(_backward_error(_matrix(c, True).T, x / np.linalg.norm(x), 1.0)) <= c.n * 2.0 ** -53
+
+
+@cause
+def near_vectors_without_a_cycle_of_weight(c) -> bool:
+    """The ties of a digraph whose weight is not 0 close no cycle, so that every eigenvalue of the weight matrix is 0 and the measure has no value,
+    though the ties of weight 0 close one and a tool that looks for a cycle finds it. Rounding puts numbers that are no eigenvalues beside 0, of
+    size e^(1 / k) for an error e along k ties, and each side has ended at one of them, as it may: its vector, the largest element 1, is the real
+    part of an eigenvector of a matrix within n u ||B||_2 of the weight matrix (_near_vector_of_no_cycle). At which, the start of its iteration
+    decides. On a ring of 194 nodes with 37 ties of weight 0 and others below 0 both are so to 3e-16, with 0.29 and 0.71 at one node."""
+    if not c.directed or not 1 < c.n <= 1000 or _with_a_cycle(Case(c.n, [e for e in c.edges if e[2] != 0], True, [], [])) or not _with_a_cycle(c):
+        return False
+    return all(_near_vector_of_no_cycle(c, rows) for rows in (c.t, c.o))
+
+
+@defined
 def plane_of_another_pair(c) -> bool:
     """As plane_of_a_complex_pair, but the tool's vector is of the plane of another complex pair of eigenvalues, whose real part is
-    smaller; the other side's is of the pair of largest real part."""
+    smaller; the other side's is of the pair of largest real part. The plane is one complex eigenvector times any number, of which the real
+    part is given, and the method leaves that number to its start: a vector of the plane is all that it asks."""
     known = _complex_pairs(c)
     if known is None:
         return False
@@ -1967,7 +1967,7 @@ def plane_of_another_pair(c) -> bool:
     return _in_plane(a, c.o, z, size) and any(y.imag > 1e-6 * size and y.real < z.real - 1e-6 * size and _in_plane(a, c.t, y, size) for y in values)
 
 
-@cause
+@defined
 def other_is_perron_weighted(c) -> bool:
     """The other side's value is the leading eigenvector of the weight matrix."""
     return _is_perron(_matrix(c, True), c.o)
@@ -2062,10 +2062,12 @@ def other_is_perron_in_digits(c) -> bool:
     return got is not None and max(abs(a - b) for a, b in zip(got[0], y)) <= 1e-7
 
 
-def _backward_error(m, x) -> list[float]:
+def _backward_error(m, x, most=math.inf) -> list[float]:
     """e: x is the real part of an eigenvector of m + E, E of 2-norm e ||m||_2 and no less; for a real eigenvalue, and
     for a complex one where there is one. With x + i y, z + i b and what is left over of
-    the equation, p = m x - z x + b y and q = m y - z y - b x, the least E (complex, if need be) has the 2-norm |p + i q| / |x + i y|; y, z and b are fitted by least squares (Gauss-Newton)."""
+    the equation, p = m x - z x + b y and q = m y - z y - b x, the least E (complex, if need be) has the 2-norm |p + i q| / |x + i y|; y, z and b are fitted by least squares (Gauss-Newton).
+    `most`: the largest |y| that counts, x being of length 1. Without it a matrix that sends some k to 0 makes every x such a real part, of
+    x + i K k for a K large enough, and the number says nothing."""
     import numpy as np
     n, size, one = len(x), float(np.linalg.norm(m, 2)), m @ x
     z = float(x @ one)
@@ -2078,7 +2080,8 @@ def _backward_error(m, x) -> list[float]:
     y = (z * x - one) / b
     for _ in range(12):
         left = np.r_[one - z * x + b * y, m @ y - z * y - b * x]
-        best = min(best, float(np.linalg.norm(left)) / math.sqrt(1 + y @ y) / size)
+        if y @ y <= most ** 2:
+            best = min(best, float(np.linalg.norm(left)) / math.sqrt(1 + y @ y) / size)
         move = np.linalg.lstsq(np.block([[b * eye, -x[:, None], y[:, None]], [m - z * eye, -y[:, None], -x[:, None]]]), -left, rcond=None)[0]
         y, z, b = y + move[:n], z + move[n], b + move[n + 1]
         if not (np.isfinite(y).all() and b > 0):
@@ -2115,7 +2118,8 @@ def _missed_leading(c, weighted) -> bool:
     three nodes, a loop among them, with three real eigenvalues and the second at least 2/5 of the leading one's size (seen, not derived:
     on 163 of 7,133 random networks of three nodes, from 0.43 on, the same in every call; on none of 26,588 of four to nine whose
     second is below 19/20), the real part of
-    an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
+    an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), that real part with its values below 0 set to 0
+    (_positive_part_of_another, every element to 1e-8), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
     x a^T x is r within a thousandth (1.00003 for 1)."""
     import numpy as np
     x, a = np.array(c.flat(c.t), dtype=float), _matrix(c, weighted)
@@ -2129,7 +2133,72 @@ def _missed_leading(c, weighted) -> bool:
     x = x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
         return bool(abs(x @ a.T @ x - root) <= 1e-3 * size[-1])
-    return _of_another_eigenvalue(a, [(y,) for y in (x if x.sum() >= 0 else -x)], 1e-3)
+    return _of_another_eigenvalue(a, [(y,) for y in (x if x.sum() >= 0 else -x)], 1e-3) or _positive_part_of_another(a, x, root, size[-1])
+
+
+def _positive_part_of_another(a, x, root, size) -> bool:
+    """x, at its own scale, is what R igraph makes of a converged eigenvector y of a^T whose eigenvalue z is not the leading one r: the real
+    part of y, its values below 0 set to 0 (on 65 nodes with the eigenvalues 1.365, 1.203 and 0.505 + 1.074 i, 1.187 in size, the vector of
+    the third, 0 at 49 nodes of which 20 have a score). z is an eigenvalue with one vector, at least a thousandth of the largest size from r
+    and a millionth from every other but its conjugate; the turn of y in the complex plane (for a real z its sign) is fitted to the elements
+    of x above 0, which have to be more than the numbers fitted, and every element of x is then the one worked out to 1e-8 of the largest."""
+    import numpy as np
+    top = float(x.max())
+    if not top > 0 or x.min() < 0:
+        return False
+    x, on = x / top, x > 0
+    values, vectors = np.linalg.eig(a.T)
+    for k, z in enumerate(values):
+        if z.imag < 0 or abs(z - root) <= 1e-3 * size:
+            continue
+        if any(abs(z - y) <= 1e-6 * size for j, y in enumerate(values) if j != k):
+            continue
+        y = vectors[:, k]
+        parts = np.c_[y.real, -y.imag] if z.imag > 1e-6 * size else y.real[:, None]
+        if on.sum() <= parts.shape[1]:
+            continue
+        due = np.maximum(parts @ np.linalg.lstsq(parts[on], x[on], rcond=None)[0], 0)
+        if np.abs(due - x).max() <= 1e-8:
+            return True
+    return False
+
+
+@cause
+def vector_of_a_near_eigenvalue(c) -> bool:
+    """The tool's vector x belongs to a complex number z that double precision cannot tell from an eigenvalue of the adjacency matrix, B the arcs
+    into each node, though it is none: B y = z y holds to n u ||B||_2 (the least singular value of B - z), where the largest eigenvalue r lies elsewhere.
+    A digraph of long paths has such numbers all around 0: along k arcs without a way back an error e at the first node lets every z of size e^(1 / k) through.
+    x is the real part of y, its negative values set to 0 and its largest to 1. It is worked out so: at a node where x is above 0, as at all
+    that lead there in one step and in two, B B x - s B x + p x = 0 with s = z + z*, p = |z|^2, which gives z where three such nodes or more agree; then y is the
+    one vector that B - z sends to 0, its turn in the complex plane fitted to x. Every element of x has to be the one worked
+    out to 1e-8. (The residual of a finished iteration would be rounding; on a path of 115 nodes the tool's is 3e-9, seen and not derived.)"""
+    import numpy as np
+    x = np.array(c.flat(c.t), dtype=float)
+    if not c.directed or len(x) != c.n or not 4 <= c.n <= 1000 or not np.isfinite(x).all() or x.min() < 0 or abs(x.max() - 1) > 1e-9:
+        return False
+    b = _matrix(c, False).T
+    from runner import in_words
+    r = max(z.real for p in in_words._parts(b) for z in np.linalg.eigvals(b[np.ix_(p, p)]))
+    size, on = float(np.linalg.norm(b, 2)), x > 0
+    one = on & ~(b @ ~on > 0)                       # nothing that leads there is 0, or below 0 and written as 0
+    two = one & ~(b @ ~one > 0)
+    first, second = b @ x, b @ (b @ x)
+    two &= first > 1e-3                             # the others say little of z
+    if two.sum() < 3:
+        return False
+    s, p = np.linalg.lstsq(np.c_[first, -x][two], second[two], rcond=None)[0]
+    if not p > s * s / 4:
+        return False                                # a real number, or none
+    z = complex(s / 2, math.sqrt(p - s * s / 4))
+    if abs(z - r) ** 2 <= 1e-5 * size ** 2 or abs(z) >= r:
+        return False
+    _left, sizes, right = np.linalg.svd(b - z * np.eye(c.n))
+    if sizes[-1] > c.n * 2.0 ** -53 * size or sizes[-2] <= 1e-3 * size:
+        return False                                # no eigenvalue even in double precision, or more than one vector
+    y = right[-1].conj()
+    parts = np.c_[y.real, -y.imag]
+    due = np.maximum(parts @ np.linalg.lstsq(parts[on], x[on], rcond=None)[0], 0)
+    return bool(np.abs(due - x).max() <= 1e-8)
 
 
 def _leading_verdict(weighted, c, rows) -> str | None:
@@ -2174,6 +2243,17 @@ def _second_vector(c, weighted) -> bool:
     return bool(np.abs(z / z.max() - x).max() <= 1e-6)
 
 
+def _with_a_cycle(c) -> bool:
+    """Whether the arcs close a cycle, a loop among them; an undirected network with an edge does."""
+    if not c.directed:
+        return bool(c.edges)
+    into = {v: {a for a, b, _w in c.edges if b == v} for v in range(c.n)}
+    while ends := [v for v, a in into.items() if not a & into.keys()]:
+        for v in ends:
+            del into[v]
+    return bool(into)
+
+
 @cause
 def second_vector_without_a_cycle_weighted(c) -> bool:
     """As second_vector_of_a_block, where a digraph with a weight below 0 has no cycle: every eigenvalue of B, the weights into each node, is 0 and
@@ -2184,11 +2264,7 @@ def second_vector_without_a_cycle_weighted(c) -> bool:
     if not c.directed or len(x) != c.n or not 2 <= c.n <= 1000 or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9 \
             or all(w >= 0 for *_e, w in c.edges):
         return False
-    into = {v: {a for a, b, _w in c.edges if b == v} for v in range(c.n)}
-    while ends := [v for v, a in into.items() if not a & into.keys()]:
-        for v in ends:
-            del into[v]
-    if into:
+    if _with_a_cycle(c):
         return False
     b = _matrix(c, True).T
     size, once = np.linalg.norm(b, 2), b @ x
@@ -2218,13 +2294,18 @@ def _gephi_iteration(c) -> list[float] | None:
 
 @cause
 def other_is_vector_of_0_weighted(c) -> bool:
-    """The other side solves B y = 0, B the weights into each node, with 1 as the largest size in y; or it is Gephi's iteration without the weights."""
+    """On a digraph without a cycle, where every eigenvalue is 0: the other side is the one vector y with B y = 0, B the weights into each
+    node, its element of largest size 1 or -1; or it is Gephi's iteration without the weights. Where B y = 0 has more than one such
+    vector, as on most of these networks, none of them is the one due, and the rule says nothing of them."""
     import numpy as np
     y = np.array(c.flat(c.o), dtype=float)
-    if len(y) != c.n or c.n > 1000 or not np.isfinite(y).all():
+    if len(y) != c.n or not 1 < c.n <= 1000 or not np.isfinite(y).all() or _with_a_cycle(c):
         return False
-    b = _matrix(c, True).T
-    return bool(abs(np.abs(y).max() - 1) <= 1e-9 and np.abs(b @ y).max() <= 1e-9 * max(1.0, np.abs(b).max())) or _is(c, _gephi_iteration(c) or [math.nan], c.o)
+    _u, s, rows = np.linalg.svd(_matrix(c, True).T)
+    one = rows[-1] / np.abs(rows[-1]).max()
+    if s[-2] > 1e-6 * s[0] and min(np.abs(y - one).max(), np.abs(y + one).max()) <= 1e-9:
+        return True
+    return _is(c, _gephi_iteration(c) or [math.nan], c.o)
 
 
 @cause
@@ -2250,13 +2331,13 @@ def only_zero_ties_close_cycles(c) -> bool:
     return c.directed and all(w >= 0 for *_e, w in c.edges) and cyclic(c.edges) and not cyclic([e for e in c.edges if e[2] > 0])
 
 
-@cause
+@defined
 def other_is_leading_vector(c) -> bool:
     """The other side's vector is of the leading eigenspace of the adjacency matrix (runner/in_words.py)."""
     return _leading_verdict(False, c, c.o) == ""
 
 
-@cause
+@defined
 def other_is_leading_vector_weighted(c) -> bool:
     """As other_is_leading_vector, of the weight matrix."""
     return _leading_verdict(True, c, c.o) == ""
@@ -2391,17 +2472,22 @@ def _inverted_tree_digits(pairs: bool):
     return bound
 
 
-TIED_RITZ = 8                 # units of 2^-53 of sigma_1^2 (tied_singular_vector): at most 3.9 in 257,450 vectors
+TIED_RITZ = 8                 # units of 2^-53 of sigma_1^2 (tied_singular_vector): measured, and below the bound that is derived there
 
 
-@both
+@defined
 def tied_singular_vector(c) -> bool:
-    """scikit-network's HITS (SciPy's svds, ARPACK) where the largest singular value sigma_1 is there more than once. The small
-    matrix of the solver then has two eigenvalues that are one number in double precision, one of a vector that has converged and one of a copy
-    that has not, and which mixture of the two comes out is the rounding's. The vector y of the tool may lie off the leading
-    space by an angle a with a^2 (sigma_1^2 - sigma_i^2) no more than the rounding of sigma_1^2, sigma_i the singular values that a falls on:
-    sigma_1^2 - |A y|^2, its loss, is at most 8 units of 2^-53 sigma_1^2 (at most 3.9 in 257,450 vectors of 128,833 random networks, scikit-network
-    0.33.5; a is 5.1e-11 on the cycle of 40 nodes that showed it). The other side's vector lies in the leading space to 1e-9, and
+    """The authorities of scikit-network's HITS (SciPy's svds, ARPACK) where the largest singular value sigma_1 is there more than once. The solver gives
+    y = V s, V its basis of orthonormal vectors and s a unit eigenvector, for the largest eigenvalue, of the small matrix T = V' M V (M = A'A or
+    AA'), worked out with a backward error F: y' M y = s' T s >= sigma_1^2 - 2 |F| once a vector of the leading space has converged in V.
+    So the loss sigma_1^2 - y' M y is bounded, whatever the vector's angle to the leading space: with the error that fuzz/compare.py allows a
+    method on n unknowns, |F| <= 2 tau(n) sigma_1^2, by 4 tau(n) sigma_1^2, 128 units of 2^-53 sigma_1^2 at the least. The angle a has no
+    such bound of the form error over gap: T has two eigenvalues that are one number in double precision, one of a vector that has converged
+    and one of a copy that has not, and which mixture of the two comes out is the rounding's. It costs a^2 (sigma_1^2 - sigma_i^2),
+    sigma_i the singular values that a falls on, so a may be as large as the root of the loss over the gap. The bound asked here is the
+    stricter 8 units, which is measured and not derived: at most 3.9 in 257,450 vectors of 128,833 random networks (scikit-network 0.33.5) and
+    5.8 in the 28,362 of 14,181 bipartite networks and cycles of up to 60 nodes (SciPy 1.18.1's svds from the same start, a up to 2.6e-8);
+    a is 5.1e-11 on the cycle of 40 nodes that showed it. The other side's vector lies in the leading space to 1e-9, and
     both are of sum 1 with nothing below 0."""
     import numpy as np
     from runner import hits_spectrum
@@ -2413,13 +2499,10 @@ def tied_singular_vector(c) -> bool:
     if len(sp.cluster) < 2:
         return False
     y = np.array(t) / np.linalg.norm(t)
-    for which, m in (("hubs", a @ a.T), ("authorities", a.T @ a)):
-        values, q = np.linalg.eigh(m)
-        below = slice(0, c.n - len(sp.cluster))
-        lost = float(((q[:, below].T @ y) ** 2 * (values[-1] - values[below])).sum())
-        if hits_spectrum.subspace_check(sp, o, which, "sum", 0.0, 1e-9)[0] and lost <= TIED_RITZ * 2.0 ** -53 * values[-1]:
-            return True
-    return False
+    values, q = np.linalg.eigh(a.T @ a)
+    below = slice(0, c.n - len(sp.cluster))
+    lost = float(((q[:, below].T @ y) ** 2 * (values[-1] - values[below])).sum())
+    return hits_spectrum.subspace_check(sp, o, "authorities", "sum", 0.0, 1e-9)[0] and lost <= TIED_RITZ * 2.0 ** -53 * values[-1]
 
 
 def _zero_inverted_in_trees(c, pairs: bool) -> bool:
@@ -3578,7 +3661,7 @@ def _runs_on_a_forest(c, many: int):
         yield best
 
 
-@both
+@defined
 def runs_of_the_division_on_a_forest(c) -> bool:
     """Each side's modularity is that of a run of the division that was carried out here, the edges that tie drawn: for networks
     without a cycle where the runs are too many to follow all (division_of_tied_edges then holds a value to bounds alone)."""
@@ -3739,32 +3822,6 @@ def first_node_of_a_lower_bound(c) -> bool:
     def keeps(rule, rows):
         return all(len(r) == 1 for r in rows) and objects.CHECKS[rule](g, {}, [r[0] for r in rows]) == [1.0]
     return keeps("group_closeness_greedy", c.o) and keeps("group_closeness_cut", c.t) and not keeps("group_closeness_greedy", c.t)
-
-
-def _steiner(c, weighted) -> bool:
-    from runner import objects
-    g = objects.Graph(c.n, c.directed, c.edges, weighted)
-    for rows in (c.t, c.o):
-        ids = [r[0] for r in rows]
-        if c.directed or any(len(r) != 1 or not math.isfinite(r[0]) for r in rows) or ids != sorted(set(ids)):
-            return False
-        if objects.CHECKS["steiner_mehlhorn_valid"](g, {"weighted": weighted, "terminals": "third"}, ids) != [1.0, 1.0]:
-            return False
-    return True
-
-
-@cause
-def two_steiner_trees(c) -> bool:
-    """Both lists are what Mehlhorn's construction proves of its tree however its ties are broken: a tree that joins the
-    terminals (every third node) and ends only in terminals, no longer than a least spanning tree of the terminals'
-    distances (runner/objects.py, steiner_mehlhorn_valid)."""
-    return _steiner(c, False)
-
-
-@cause
-def two_steiner_trees_weighted(c) -> bool:
-    """As two_steiner_trees, by weight."""
-    return _steiner(c, True)
 
 
 def _branchings(c, sign, transform):
@@ -4200,7 +4257,7 @@ def long_cycle(c) -> bool:
     adj = c.nbrs(_simple(c), False)
     d = c.n // 2
     return c.n >= 26 and len(_simple(c)) == c.n and all(len(a) == 2 for a in adj) and len(c.reach(c.ties, False)[0]) == c.n \
-        and c.flat(c.o) == [2.0] + [1.0] * (2 * d - 2) + [2.0 - c.n % 2] and c.t == [(-1.0,)]
+        and c.flat(c.o) == [2.0] + [1.0] * (2 * d - 2) + [2.0 - c.n % 2] and len(c.t) == 1 and all(map(math.isnan, c.t[0]))
 
 
 @cause
@@ -4894,11 +4951,10 @@ def lengths_tied_subset(c) -> bool:
         for length in (same, Fraction, lambda w: Fraction(repr(w))))
 
 
-@both
-def lengths_tied_sampled(c) -> bool:
+def _lengths_tied_sampled(c, reading: bool) -> bool:
     """_lengths_tied over the shortest routes from 7 nodes drawn with the seed 3 (fewer in a smaller network) to all, n / 7 times
     their share of the (n - 1)(n - 2) pairs, on the network with the lightest of parallel edges and no loop. The other
-    side has that sum, or NetworkX's reading of it: (n - 1) / 6 times at a node that is drawn and (n - 1) / 7 at another,
+    side has that sum or, `reading`, NetworkX's reading of it: (n - 1) / 6 times at a node that is drawn and (n - 1) / 7 at another,
     where not every node is drawn."""
     import random
     least: dict = {}
@@ -4913,14 +4969,26 @@ def lengths_tied_sampled(c) -> bool:
     one, pairs = Case(c.n, [(u, v, w) for (u, v), w in least.items()], c.directed, [], []), (c.n - 1) * (c.n - 2)
     whole = (1 if c.directed else 2) / pairs
     even = [whole * c.n / k] * c.n
-    reading = even if k == c.n else [whole * (c.n - 1) / (k - 1 if v in drawn else k) for v in range(c.n)]
+    scale = even if k == c.n or not reading else [whole * (c.n - 1) / (k - 1 if v in drawn else k) for v in range(c.n)]
 
     def sums(near, order, length):
         return _infinite_lengths(one, False, near, False, order, length, drawn)
     same = lambda w: w      # noqa: E731
     return any(_is(c, [x * y for x, y in zip(sums(1e-10, order, same), even)], c.t) for order in range(4)) and any(
         _is(c, [float(x * y) for x, y in zip(sums(0, 0, length), scale)], c.o)
-        for length in (same, Fraction, lambda w: Fraction(repr(w))) for scale in (even, reading))
+        for length in (same, Fraction, lambda w: Fraction(repr(w))))
+
+
+@both
+def lengths_tied_sampled(c) -> bool:
+    """_lengths_tied_sampled, the other side with the sum."""
+    return _lengths_tied_sampled(c, False)
+
+
+@both
+def lengths_tied_sampled_as_networkx(c) -> bool:
+    """_lengths_tied_sampled, the other side with NetworkX's reading of the sum."""
+    return _lengths_tied_sampled(c, True)
 
 
 def _strength_betweenness(c, edges) -> bool:
@@ -5447,28 +5515,53 @@ def two_consensus_fits(c) -> bool:
         and int((t[off] != most).sum()) <= 2
 
 
+def _joined_groups(c, rows) -> bool:
+    """Whether every row (modularity, number of groups) may be that of groups that ties hold together, as each step of the Louvain and
+    the Leiden methods leaves them: a number of groups no smaller than that of the components, and with k groups in c components k - c ties
+    cut at least, the lightest ones: at most 1 less their share of the weight."""
+    if any(len(r) != 2 or not all(map(math.isfinite, r)) or r[1] != r[1] // 1 or not 1 <= r[1] <= c.n for r in rows):
+        return False
+    parts = len(set(_components(c.n, [(u, v) for u, v, _w in c.edges])))
+    if min(r[1] for r in rows) < parts:
+        return False
+    if any(w < 0 for *_e, w in c.edges) or not (total := math.fsum(w for *_e, w in c.edges)):
+        return True                         # no share of a weight says anything there
+    cut = [0.0, *itertools.accumulate(sorted(w for *_e, w in c.ties))]
+    return all(k - parts < len(cut) and q <= 1 - cut[int(k) - parts] / total + 1e-9 for q, k in rows)
+
+
+def _ranks_apart(c) -> list[float]:
+    """The most that the two samples are apart at equal ranks, of each column."""
+    return [max(abs(x - y) for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o))) for k in (0, 1)]
+
+
 @cause
 def seed_laws_near(c) -> bool:
     """Two libraries' samples of (modularity, number of groups): at equal ranks at most 0.082 of modularity and
     three groups apart, the farthest any two seeds were on 121 samples of random graphs and the corpus; and every
-    number of groups one a partition of the nodes has."""
-    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or r[1] != r[1] // 1 or not 1 <= r[1] <= c.n for r in c.t + c.o):
+    row one that groups held together by ties can have (_joined_groups)."""
+    if not c.t or len(c.t) != len(c.o) or not _joined_groups(c, c.t + c.o):
         return False
-    return all(abs(x - y) <= most for k, most in ((0, 0.0821), (1, 3))
-               for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
+    quality, groups = _ranks_apart(c)
+    return quality <= 0.0821 and groups <= 3
 
 
 @cause
 def seed_laws_near_of_many_groups(c) -> bool:
-    """As seed_laws_near; or on a network of 1,000 nodes or more, where more groups are nearly as good apart as joined, at equal ranks at
-    most six groups and 0.00002 of modularity apart, and so fewer than one group in a hundred (on 2,979 nodes leidenalg lies up to 6
-    of 703 groups and 0.000012 from NetworKit)."""
+    """As seed_laws_near; or on a network of 1,000 nodes or more, where more groups are nearly as good apart as joined, the lowest seeds
+    of one library may stop where some of them are joined. At equal ranks the two are at most six groups and 0.00002 of modularity
+    apart, and so fewer than one group in a hundred; the samples meet, the ranges of the two overlapping in both columns; and what
+    parts them is a few seeds: their mean modularities are within 0.000002. On 2,979 nodes leidenalg's lowest seed lies 6 of 703 groups
+    and 0.000012 below NetworKit's, whose seeds all have 703, and the means 0.000001 apart."""
     if seed_laws_near(c):
         return True
-    if c.n < 1000 or not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or r[1] != r[1] // 1 or not 600 <= r[1] <= c.n for r in c.t + c.o):
+    rows = c.t + c.o
+    if c.n < 1000 or not c.t or len(c.t) != len(c.o) or not _joined_groups(c, rows) or min(r[1] for r in rows) < 600:
         return False
-    return all(abs(x - y) <= most for k, most in ((0, 2e-5), (1, 6))
-               for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
+    quality, groups = _ranks_apart(c)
+    return quality <= 2e-5 and groups <= 6 and abs(math.fsum(r[0] for r in c.t) - math.fsum(r[0] for r in c.o)) <= 2e-6 * len(c.t) and all(
+        max(min(r[k] for r in side) for side in (c.t, c.o)) <= min(max(r[k] for r in side) for side in (c.t, c.o)) + room
+        for k, room in ((0, 1e-9), (1, 0)))
 
 
 def _cut_tie_lost(c, sources, sinks, smallest) -> bool:
@@ -5551,7 +5644,7 @@ def cut_tie_lost_multi(c) -> bool:
 
 
 def _plain_edges(c):
-    """The edges in their order, each of weight 1, None where the network is no plain one with an edge: loops, parallel
+    """The edges in their order (NetworkX's runs hang on it), each of weight 1, None where the network is no plain one with an edge: loops, parallel
     edges, or arcs."""
     if c.directed or not c.edges or len(_simple(c)) != len(c.edges):
         return None
@@ -5564,12 +5657,12 @@ def _samples(c) -> bool:
         len(r) == 2 and all(map(math.isfinite, r)) and r[1] == r[1] // 1 and 1 <= r[1] <= c.n for r in c.t + c.o)
 
 
-def _of_one_iteration(c, t) -> bool:
+def _of_one_iteration(c, t, objective=("cpm", 0.1)) -> bool:
     """Whether the rows `t` are, seed by seed, those of a single iteration of the Leiden method as NetworkX makes it for the
-    CPM quality at 0.1, run here (fuzz/leiden_runs.py networkx_rows)."""
+    objective (the CPM quality at 0.1), run here (fuzz/leiden_runs.py networkx_rows)."""
     from fuzz import leiden_runs
     return all(abs(x[0] - y[0]) <= 1e-9 and x[1] == y[1]
-               for x, y in zip(t, leiden_runs.networkx_rows(c.n, _plain_edges(c), ("cpm", 0.1), len(t))))
+               for x, y in zip(t, leiden_runs.networkx_rows(c.n, _plain_edges(c), objective, len(t))))
 
 
 @cause
@@ -5583,25 +5676,24 @@ def one_iteration_of_leiden(c) -> bool:
     return all(_cpm_of_connected(c, *r) for r in set(c.o)) and _of_one_iteration(c, c.t)
 
 
-@both
+@by_rows
 def one_iteration_beside_stable(c) -> bool:
     """Seed samples of (CPM quality at 0.1, number of groups). The tool's row for every seed is the one of a single iteration of
     the Leiden method as NetworkX makes it (_of_one_iteration), and one of them at least is of a division that a further iteration
-    changes. Every row of the other side is that of a division with each guarantee of a stable one (fuzz/leiden_runs.py unseen),
-    all that the method promises, whichever mean is the higher one: it may stop more often at the lower of two stable divisions."""
+    changes. Every row of the other side is one that a division with each guarantee of a stable one has (_come_upon),
+    whichever mean is the higher one: it may stop more often at the lower of two stable divisions."""
     from fuzz import leiden_runs
-    e = _plain_edges(c)
+    e, cpm = _plain_edges(c), ("cpm", 0.1)
     if e is None or not _samples(c) or not all(_cpm_of_connected(c, *r) for r in {*c.o, *c.t}):
         return False
-
-    def stable(rows):
-        return not leiden_runs.unseen(c.n, e, ("cpm", 0.1), frozenset((round(q, 10), k) for q, k in rows))
-    return _of_one_iteration(c, c.t) and stable(c.o) and not stable(c.t)
+    return _of_one_iteration(c, c.t) and leiden_runs.networkx_unstable(c.n, e, cpm, len(c.t))[0] and _come_upon(c, e, cpm, c.o)
 
 
 def _stable_rows(c, objective) -> bool:
-    """Every (quality, number of groups) of either side is that of a division found here (fuzz/leiden_runs.py unseen) that
-    has each guarantee of a stable iteration of the Leiden method. Of a method without them hardly a row is."""
+    """Every (quality, number of groups) of either side is that of a division that has each guarantee of a stable iteration of the
+    Leiden method (_come_upon). Of a method without them two rows in five are too, and one sample in five
+    whole, on networks of 30 to 62 nodes (unseen), so this says little of the divisions behind the rows. Each side is asked about by itself, so whether a library's
+    sample is one of stable divisions hangs on the network and that sample, and not on the library beside it."""
     e = _plain_edges(c)
     if e is None or not _samples(c):
         return False
@@ -5612,34 +5704,41 @@ def _stable_rows(c, objective) -> bool:
         may = all(abs(x - round(x)) <= 1e-3 + 2e-10 * len(e) ** 2 for x in (4 * len(e) ** 2 * q for q, _k in rows))  # q to 10 digits
     if not may or len(rows) < 2:
         return False
-    return _come_upon(c, e, objective, c.t, c.o)
+    # NetworkX's divisions are known one by one, so its sample is asked about first: where it falls short nothing else is searched for
+    return all(_come_upon(c, e, objective, side) for side in sorted((c.t, c.o), key=lambda side: not _of_one_iteration(c, side, objective)))
 
 
-def _come_upon(c, e, objective, *sides) -> bool:
-    """Whether the search came upon every row of the samples."""
+def _come_upon(c, e, objective, side) -> bool:
+    """Whether every row of one sample is that of a stable division: the search has to come upon one for each row (fuzz/leiden_runs.py
+    unseen). Where the sample is NetworkX's, seed by seed (_of_one_iteration), its divisions are made here and asked themselves, and
+    only the rows of those that are not stable are searched for (networkx_unstable): another division may have such a row and be stable."""
     from fuzz import leiden_runs
-    return not leiden_runs.unseen(c.n, e, objective, frozenset((round(q, 10), k) for side in sides for q, k in side))
+    if _of_one_iteration(c, side, objective):
+        rows = leiden_runs.networkx_unstable(c.n, e, objective, len(side))[1]
+    else:
+        rows = frozenset((round(q, 10), k) for q, k in side)
+    return not leiden_runs.unseen(c.n, e, objective, rows)
 
 
-@both
+@by_rows
 def one_iteration_short_of_stable(c) -> bool:
-    """As one_iteration_of_leiden, and the other side is held by itself: each of its rows is that of a division with every guarantee
-    of a stable iteration (_stable_rows). For a network on which a third library's sample happens to look like NetworkX's."""
+    """As one_iteration_of_leiden, and the other side is held by itself: each of its rows is one that a division with every guarantee
+    of a stable iteration has (_come_upon). For a network on which a third library's sample happens to look like NetworkX's."""
     return one_iteration_of_leiden(c) and _come_upon(c, _plain_edges(c), ("cpm", 0.1), c.o)
 
 
-@cause
+@by_rows
 def stable_divisions(c) -> bool:
-    """Two samples of (modularity, number of groups), each row that of a stable division (_stable_rows): the two sides
-    differ only in how often they stop at which."""
+    """Two samples of (modularity, number of groups), each row one that a stable division has (_stable_rows): as far as the rows
+    tell, the two sides differ only in how often they stop at which."""
     return _stable_rows(c, ("modularity", 1.0))
 
 
-@cause
+@by_rows
 def one_iteration_of_leiden_modularity(c) -> bool:
     """As one_iteration_of_leiden, of (modularity, number of groups), the weights not read: the tool's row for every seed is
-    that of one iteration as NetworkX makes it. The other side, whose mean is the higher one, stopped at divisions with every
-    guarantee of a stable iteration (_stable_rows); on more than 400 nodes, where these are too many to come upon, every one of its
+    that of one iteration as NetworkX makes it. The other side, whose mean is the higher one, has rows that divisions with every
+    guarantee of a stable iteration have (_come_upon); on more than 400 nodes, where these are too many to come upon, every one of its
     rows is above the tool's row for the same rank and within what that many connected groups can have: with c components k groups cut
     k - c edges at least, and the squares of their degrees are least where these are equal, so q <= 1 - (k - c) / m - 1 / k. The rule
     says no more of that side: a third one has to bear it out."""
@@ -5648,7 +5747,7 @@ def one_iteration_of_leiden_modularity(c) -> bool:
     if e is None or not _samples(c) or not sum(r[0] for r in c.o) - sum(r[0] for r in c.t) > 1e-9 * len(c.t):
         return False
     objective = ("modularity", 1.0)
-    if not all(abs(x[0] - y[0]) <= 1e-9 and x[1] == y[1] for x, y in zip(c.t, leiden_runs.networkx_rows(c.n, e, objective, len(c.t)))):
+    if not _of_one_iteration(c, c.t, objective):
         return False
     if c.n > 400 and not leiden_runs._is_path(c.n, e):
         whole = 4 * len(e) ** 2
@@ -5656,31 +5755,31 @@ def one_iteration_of_leiden_modularity(c) -> bool:
         return all(x[0] < y[0] for x, y in zip(sorted(c.t), sorted(c.o))) \
             and all(k == k // 1 and parts <= k <= c.n and abs(whole * q - round(whole * q)) <= 1e-3 + 1e-15 * whole
                     and q <= 1 - (k - parts) / len(e) - 1 / k + 1e-12 for q, k in c.o)
-    return not leiden_runs.unseen(c.n, e, objective, frozenset((round(q, 10), k) for q, k in c.o))
+    return _come_upon(c, e, objective, c.o)
 
 
-@cause
+@by_rows
 def stable_divisions_cpm(c) -> bool:
     """As stable_divisions, of (CPM quality at 0.1, number of groups)."""
     return _stable_rows(c, ("cpm", 0.1))
 
 
-@cause
+@by_rows
 def one_iteration_among_stable(c) -> bool:
     """One side's row for every seed is that of a single iteration as NetworkX makes it (_of_one_iteration), and here that
-    iteration ends in stable divisions only: every row of both samples is that of a division with each guarantee
-    (_stable_rows). The two sides differ in no more than how often each stops at which, whichever mean is the higher one,
-    so no third sample can say which of them is wrong."""
+    iteration returns rows of stable divisions only: every row of both samples is one that a division with each guarantee has
+    (_stable_rows). As far as the rows tell, the two sides differ in no more than how often each stops at which, whichever mean is
+    the higher one. The sample of one iteration is known seed by seed, the other by its rows alone: that one needs a third side."""
     return c.t != c.o and _stable_rows(c, ("cpm", 0.1)) and any(_of_one_iteration(c, s) for s in (c.t, c.o))
 
 
-@both
+@by_rows
 def means_of_stable_divisions_cpm(c) -> bool:
     """The mean CPM quality at 0.1 of 20 seeds, of two libraries that both iterate the Leiden method until nothing changes. Each stops
     at stable divisions, at each at a rate of its own, and here these differ in quality by more than the two means do: both means
     lie between the lowest and the highest that a search of our own finds (fuzz/leiden_runs.py stable_span), and each is one of 20
     divisions, a whole number of 1 / 400 m. Not checked: how often a library stops at which, so a
-    mean that is wrong and still between the two passes. The divisions themselves are judged seed by seed in leiden_seeds_cpm."""
+    mean that is wrong and still between the two passes. The rows of the seeds are asked about one by one in leiden_seeds_cpm."""
     from fuzz import leiden_runs
     e, v = _plain_edges(c), [*c.flat(c.t), *c.flat(c.o)]
     if e is None or not e or len(c.t) != 1 or len(c.o) != 1 or not all(map(math.isfinite, v)) or any(w != 1 for *_e, w in e):
@@ -6386,7 +6485,7 @@ def _degrees(c) -> list[int]:
     return sorted(Counter(x for u, v, _w in c.edges for x in (u, v)).values())
 
 
-@cause
+@defined
 def other_is_best_cutoff(c) -> bool:
     """The other side is the cut-off whose discrete power law, fitted to the degrees from it on by maximum likelihood, has
     the least Kolmogorov-Smirnov distance; cut-offs whose distances are equal to nine digits all pass."""
@@ -6487,7 +6586,8 @@ def communicability_leak(n: int, directed: bool, edges) -> float:
 
 def second_order_digits_loops_lost(n: int, directed: bool, edges) -> float:
     """second_order_digits for NetworkX's walk on a network with loops, whose nodes carry the weight m_i = d_max less the
-    loop that is replaced: the column sums that bound the solve grow by the largest m_i / m_j, and the error with them."""
+    loop that is replaced: the column sums that bound the solve grow by the largest m_i / m_j, and the error with them. 0, nothing
+    excused, where that is more than MOST_LOST of the largest value."""
     strength, loop = [0.0] * n, [0.0] * n
     for u, v, w in edges:
         strength[u] += w
@@ -6499,7 +6599,8 @@ def second_order_digits_loops_lost(n: int, directed: bool, edges) -> float:
     m = [top - (x if s < top else 0.0) for x, s in zip(loop, strength)]
     if not m or min(m) <= 0:
         return 0.0
-    return _digits_lost("second_order", "cx_second_order")(n, directed, edges) * max(m) / min(m)
+    lost = _digits_lost("second_order", "cx_second_order")(n, directed, edges) * max(m) / min(m)
+    return lost if lost <= MOST_LOST * _largest("second_order", n, directed, edges) else 0.0
 
 
 @per_graph
@@ -6554,7 +6655,7 @@ def _leaks(c, rows, i: int) -> bool:
     return bool((np.abs(left) <= room).all())
 
 
-@both
+@in_part
 def communicability_leaks(c) -> bool:
     """Both sides are e^A within every component but the one with the largest eigenvalue, each but for the leak it shows itself in the elements
     between the components (_leaks), and the two agree within that one."""
@@ -6766,17 +6867,19 @@ def _digits_lost(kind, fn, method=None):
     return bound
 
 
-_information_digits = _digits_lost("closeness", "information_centrality")       # sna's, by another method
+def _inverted_ties(n: int, directed: bool, edges) -> list | None:
+    """The ties of the matrix that information centrality inverts, without directions: on a directed network the larger direction of each pair."""
+    import numpy as np
+    from fuzz import compare
+    c = compare._closeness_conductances(n, edges, directed, {"fn": "information_centrality", "weighted": True})
+    return None if c is None else [(int(i), int(j), float(c[i, j])) for i, j in zip(*np.nonzero(np.triu(c, 1)))]
 
 
 def information_digits(n: int, directed: bool, edges) -> float:
-    """What sna's information centrality may lose: the bound of its condition number, and where that leaves none, what its method loses,
-    measured (lost_in_doubles)."""
-    from fuzz import compare
-    usual = _information_digits(n, directed, edges)
-    if usual or compare.conditioned_bound("closeness", n, edges, directed, {"fn": "information_centrality", "weighted": True}) is not None:
-        return usual
-    return lost_in_doubles("information_inverse", n, directed, edges)
+    """What sna's information centrality may lose: the bound of its condition number, and where that leaves none, or one of more than
+    MOST_LOST of the largest value, which would excuse any answer, what its method loses, measured (lost_in_doubles)."""
+    ties = _inverted_ties(n, directed, edges)
+    return 0.0 if ties is None else _digits_lost("closeness", "information_centrality", "information_inverse")(n, False, ties)
 
 
 def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
@@ -6791,8 +6894,11 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
     e_k C_kk for the higher orders; C_kv = (R_kg + R_vg - R_kv) / 2, R the resistances, and the largest over g is taken, since the
     order that picks it is the tool's. The 3 n terms of S_v round by 4 (n + 4) u n max R. The value is n / S_v."""
     from fuzz import compare
-    usual = _information_digits(n, directed, edges)
-    if usual or not 2 < n <= compare.EXACT_INVERSE:
+    ties = _inverted_ties(n, directed, edges)
+    if ties is None or not 2 < n <= compare.EXACT_INVERSE:
+        return 0.0
+    usual, most = _digits_lost("closeness", "information_centrality")(n, False, ties), MOST_LOST * _largest("information", n, False, ties)
+    if 0 < usual <= most:
         return usual
     import numpy as np
     params = {"fn": "information_centrality", "weighted": True}
@@ -6803,7 +6909,7 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
         return 0.0
     if (c > 0).sum() != 2 * (n - 1):
         # on a directed network the larger direction of each pair, the matrix that both sides invert: undirected as it stands
-        return lost_in_doubles("information", n, False, [(int(i), int(j), float(c[i, j])) for i, j in zip(*np.nonzero(np.triu(c, 1)))])
+        return lost_in_doubles("information", n, False, ties)
     y = compare._exact_pseudo_inverse(c)
     r = np.maximum(np.diag(y)[:, None] + np.diag(y)[None, :] - y - y.T, 0.0)
     e = 8 * compare.U * ((c > 0).sum(axis=1) + 2) * c.sum(axis=1)
@@ -6815,10 +6921,10 @@ def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
     s = r.sum(axis=1)
     if order < 0.5:
         ds = ds / (1 - order) + 4 * (n + 4) * compare.U * n * float(r.max())
-        if (ds < 0.5 * s).all():
-            return float((n / s * ds / (s - ds)).max())
+        if (ds < 0.5 * s).all() and (worst := float((n / s * ds / (s - ds)).max())) <= most:
+            return worst
     # too many ties for the worst case to stay below the values: what the method loses
-    return lost_in_doubles("information", n, False, [(int(i), int(j), float(c[i, j])) for i, j in zip(*np.nonzero(np.triu(c, 1)))])
+    return lost_in_doubles("information", n, False, ties)
 
 
 def paths_listed_again(n: int, directed: bool, edges) -> float:
@@ -7283,8 +7389,9 @@ def kemeny_grounded_digits(n: int, directed: bool, edges) -> float:
     The factors of the matrix M that is left satisfy M + E with |E| <= g |L| |D| |L'|, at most g (|m_ij| + 2 sqrt(m_ii
     m_jj)) an element, g = 4 n u for the factors, the solves and the sums of weights on the diagonal; C moves by C E C and
     K by the sum over i, j of E_ij times (C diag(d) C - (C d)(C d)' / sum d)_ij, over 1 - ||E C|| for the higher orders; the
-    two sums round by g of their size. Where ||E C|| is not below 1/2, what the method loses, measured (lost_in_doubles), but 0, no
-    bound, on a network with a self-loop."""
+    two sums round by g of their size. Where ||E C|| is not below 1/2, or this worst case is more than MOST_LOST of K and would excuse
+    any answer (64 in 100 of K, on 11 nodes whose weights span fourteen powers of ten, where the method loses 7 in 10,000), what the
+    method loses, measured (lost_in_doubles), but 0, no bound, on a network with a self-loop."""
     import numpy as np
     if directed or n < 2:
         return 0.0
@@ -7303,13 +7410,15 @@ def kemeny_grounded_digits(n: int, directed: bool, edges) -> float:
     g = 4 * n * 2.0 ** -53
     e = g * (np.abs(m) + 2 * np.sqrt(np.outer(np.diag(m), np.diag(m))))
     lost = float(np.linalg.norm(e @ np.abs(c), 2))
+    measured = lambda: 0.0 if any(u == v for u, v, _w in edges) else lost_in_doubles("kemeny_grounded", n, directed, edges)  # noqa: E731
     if not lost < 0.5:
-        return 0.0 if any(u == v for u, v, _w in edges) else lost_in_doubles("kemeny_grounded", n, directed, edges)
+        return measured()
     r = d[1:]
     rows = c @ r
     moved = np.abs(c @ (r[:, None] * c) - np.outer(rows, rows) / d.sum())
-    sums = float(r @ np.diag(c)) + float(r @ rows) / float(d.sum())
-    return float((e * moved).sum()) / (1 - lost) + g * sums
+    each, all_ = float(r @ np.diag(c)), float(r @ rows) / float(d.sum())
+    bound = float((e * moved).sum()) / (1 - lost) + g * (each + all_)
+    return bound if bound <= MOST_LOST * (each - all_) else measured()
 
 
 def smallest_tie_digits(n: int, directed: bool, edges) -> float:
@@ -7459,7 +7568,7 @@ def weights_above_2_53(c) -> bool:
         right = _upper_tail(whole, Fraction(out_[u] * into_[v], whole ** 2), int(w))
         ways = {_upper_tail(int(total), Fraction(p), int(w - 1.0) + 1)
                 for p in (out[u] * into[v] / total ** 2, out[u] / total * (into[v] / total)) if p < 1}
-        if right is None or None in ways or abs(b - float(right)) > 1e-9 * float(right) + 1e-14 \
+        if right is None or None in ways or not abs(b - float(right)) <= 1e-9 * float(right) + 1e-14 \
                 or not any(abs(a - float(x)) <= 1e-9 * float(x) + 1e-14 for x in ways):
             return False
         apart |= abs(a - b) > 1e-9 * max(a, b) + 1e-14
@@ -7566,10 +7675,10 @@ def _ends_of_a_search(c, as_defined=False) -> list[float]:
 def stopped_at_a_lesser_maximum(c) -> bool:
     """The largest correlation of the ties, an arc and its reverse two numbers, with c_i c_j, c at least 0. The other side has the largest at
     which searches from the definition's starts end, and the tool the end of others of them: a maximum of its neighbourhood alone. Both
-    ends are found here again, to 1e-9 and 1e-8. The greater can have a small basin: 5 of 2,650 starts on a network of 54 nodes. At most 60
-    nodes, some pairs tied and some not."""
+    ends are found here again, to 1e-9 and 1e-8. The greater can have a small basin: 5 of 2,650 starts on a network of 54 nodes, 7 of 72 on
+    one of 124. At most 130 nodes, beyond which stats has no value (size_limit of its manifest entry), some pairs tied and some not."""
     t, o, tied = c.flat(c.t), c.flat(c.o), {(u, v) if c.directed else (min(u, v), max(u, v)) for u, v, _w in c.ties}
-    if len(t) != 1 or len(o) != 1 or not 2 < c.n <= 60 or not 0 < t[0] < o[0] <= 1 or not 0 < len(tied) < c.n * (c.n - 1) // (2 - c.directed):
+    if len(t) != 1 or len(o) != 1 or not 2 < c.n <= 130 or not 0 < t[0] < o[0] <= 1 or not 0 < len(tied) < c.n * (c.n - 1) // (2 - c.directed):
         return False
     ends = _ends_of_a_search(c, True)
     return abs(max(ends) - o[0]) <= 1e-9 and any(abs(x - t[0]) <= 1e-8 for x in ends)

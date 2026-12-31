@@ -23,6 +23,7 @@ Inputs and encodings: manifest/structure_nx.yaml.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from collections import deque
 from fractions import Fraction
@@ -651,9 +652,12 @@ def _kfactor(fx, e):
     if fx.n == 0:
         return [0, 0, 0]                # the graph itself: no node lacks an edge
     pairs, _ = simple_weighted(fx)
+    # a k-factor has k / 2 edges for each node of a connected part, so with k odd no part has an odd number of nodes: there
+    # the program is not asked, which would search long for what the count of ends rules out
+    odd = any(len(c) % 2 for c in forced.components(neighbours(fx)))
     out = []
     for k in (1, 2, 3):
-        r = edge_program(fx.n, pairs, [0.0] * len(pairs), k, k)
+        r = None if k % 2 and odd else edge_program(fx.n, pairs, [0.0] * len(pairs), k, k)
         out.append(NA if r is None else k * fx.n // 2)
     return out
 
@@ -732,19 +736,35 @@ def triad_type(arc, a, b, c):
 
 @measure("st_triads")
 def _triads(fx, e):
+    """The triads with a node in the subset, by type. Those with two tied pairs or three are met at each node with two
+    neighbours (three tied pairs at three nodes: counted at the least) and typed one by one. With one tied pair, the third node is any that
+    neither end is tied to; the type is that of the pair. The rest of all triads have no tie."""
     arcs = {(a, b) for a, b in zip(fx.src, fx.tgt) if a != b}
+    near = [set() for _ in range(fx.n)]
+    for a, b in arcs:
+        near[a].add(b)
+        near[b].add(a)
 
     def arc(x, y):
         return (x, y) in arcs
 
-    out = []
-    for subset in (set(range(fx.n)), {v for v in range(fx.n) if v % 2 == 0}, {0} & set(range(fx.n))):
-        counts = dict.fromkeys(TRIADS, 0)
-        for t in itertools.combinations(range(fx.n), 3):
-            if subset & set(t):
-                counts[triad_type(arc, *t)] += 1
-        out += [counts[t] for t in TRIADS]
-    return out
+    subsets = [set(range(fx.n)), {v for v in range(fx.n) if v % 2 == 0}, {0} & set(range(fx.n))]
+    out = [dict.fromkeys(TRIADS, 0) for _ in subsets]
+    for v in range(fx.n):
+        for x, y in itertools.combinations(sorted(near[v]), 2):
+            if v < x or y not in near[x]:
+                kind = triad_type(arc, v, x, y)
+                for subset, counts in zip(subsets, out):
+                    counts[kind] += not subset.isdisjoint((v, x, y))
+        for x in near[v]:
+            if v < x:
+                kind, either = "102" if arc(v, x) and arc(x, v) else "012", near[v] | near[x]
+                for subset, counts in zip(subsets, out):
+                    counts[kind] += (fx.n if v in subset or x in subset else len(subset)) \
+                        - (len(either) if v in subset or x in subset else len(either & subset))
+    for subset, counts in zip(subsets, out):
+        counts["003"] = math.comb(fx.n, 3) - math.comb(fx.n - len(subset), 3) - sum(counts.values())
+    return [counts[t] for counts in out for t in TRIADS]
 
 
 def _rank(n, edges):
@@ -826,14 +846,23 @@ def _asteroidal_valid(fx, e):
 
 
 
+@measure("st_fill_valid")
+def _fill_valid(fx, e):
+    # Every network has a minimal triangulation (take the edges between all pairs and leave out, one by one,
+    # each whose loss keeps it chordal), and one that is chordal has itself alone: both checks hold for each.
+    return [1, 1]
+
+
 @measure("st_junction_valid")
 def _junction_valid(fx, e):
     # A junction tree of a chordal completion is a clique tree: its cliques
     # are the completion's maximal cliques (covering every edge, none inside
     # another), each separator is the intersection of its two cliques, and
     # the cliques holding a node form a subtree (Lauritzen and Spiegelhalter
-    # 1988; a maximum-weight spanning tree of the clique graph is one).
-    return [1, 1, 1]
+    # 1988; a maximum-weight spanning tree of the clique graph is one). The
+    # completion asked for adds no tie that can be left out; every network
+    # has such a one (st_fill_valid above), and a chordal network is its own.
+    return [1, 1, 1, 1]
 
 
 def _rows(values):

@@ -1,0 +1,163 @@
+[degree_sna]
+computes = "The degree of every node in the simple network, in-degree plus out-degree in a directed one: the number of edges at the node, where two arcs in opposite directions count as two. Parallel edges count once, loops are left out and weights are ignored. In an undirected network an edge counts once for each of its ends."
+returns = "A list of n numbers: the degree of every node, in the order of the nodes."
+
+[betweenness_networkx]
+computes = "The betweenness centrality of every node v: the sum over the pairs s, t of other nodes of the share of the shortest paths from s to t that pass v. The pairs are ordered in a directed network and the paths follow the arcs; in an undirected one every pair counts once. A pair without a path adds 0, and nothing is divided by the number of pairs. Parallel edges count as one edge and do not multiply the paths; loops do not matter and weights are ignored."
+returns = "A list of n numbers: the betweenness of every node, in the order of the nodes."
+
+[betweenness_networkx_weighted]
+computes = "The betweenness centrality of every node v: the sum over the pairs s, t of other nodes of the share of the shortest paths from s to t that pass v. The pairs are ordered in a directed network and the paths follow the arcs; in an undirected one every pair counts once. A pair without a path adds 0, and nothing is divided by the number of pairs. Weights are lengths, a shortest path being one with the least sum of weights. Of parallel edges only the lightest counts, as one edge, so they do not multiply the paths; loops do not matter. It is asked only where all weights are above 0."
+returns = "A list of n numbers: the betweenness of every node, in the order of the nodes."
+
+[density]
+computes = "The density of the network: the number of edges between different nodes, parallel ones each, divided by the number of possible ones, n (n - 1) in a directed network and n (n - 1) / 2 in an undirected one. Loops are left out, so they do not add to the count. With parallel edges it can be above 1. Weights are ignored."
+returns = "One number: the density; NaN with one node."
+
+[density_loops]
+computes = "The density of the network with loops allowed: the number of edges m, parallel ones each and every loop once, divided by the number of possible ones, n^2 in a directed network and n (n + 1) / 2 in an undirected one. With parallel edges it can be above 1. Weights are ignored."
+returns = "One number: the density."
+
+[density_simple]
+computes = "The density of the network read as simple: the number of pairs of different nodes with an edge divided by the number of possible ones, n (n - 1) ordered pairs in a directed network and n (n - 1) / 2 pairs in an undirected one. Parallel edges count once, loops are left out and weights are ignored."
+returns = "One number: the density; NaN with one node."
+
+[components_weak]
+computes = "The connected components of the network: two nodes are in the same one if a path joins them, the direction of the arcs being ignored (weak components, in a directed network). A node without edges is one by itself. Weights, loops and parallel edges do not matter."
+returns = "A list of n numbers: the component of every node, in the order of the nodes. The labels are free: only which nodes share a label counts."
+
+[components_strong]
+computes = "The strong components of the network: two nodes are in the same one if each reaches the other by a path along the arcs. A node without such a partner is one by itself. In an undirected network they are the connected components. Weights, loops and parallel edges do not matter."
+returns = "A list of n numbers: the component of every node, in the order of the nodes. The labels are free: only which nodes share a label counts."
+
+[fragmentation]
+computes = "The fragmentation of the network: the share of the n (n - 1) ordered pairs of different nodes that no path joins, the direction of the arcs being ignored. It is 1 - (sum over the components of s (s - 1)) / (n (n - 1)), with s the number of nodes of a component. Weights, loops and parallel edges do not matter."
+returns = "One number: the share; NaN with one node."
+
+[fragmentation_strong]
+computes = "The fragmentation of a directed network by strong components: the share of the n (n - 1) ordered pairs of different nodes that do not both reach each other along the arcs. It is 1 - (sum over the strong components of s (s - 1)) / (n (n - 1)), with s the number of nodes of a component. Weights, loops and parallel edges do not matter."
+returns = "One number: the share."
+
+[closeness]
+computes = "The closeness centrality of every node v: 1 / s, with s the sum of the distances from v to the other nodes, along the arcs in a directed network; nodes without such a path are left out of the sum, and it is not multiplied by the number of nodes. The distance is the least number of edges on a path. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; NaN for a node with no other node that v reaches."
+
+[closeness_normalized]
+computes = "The closeness centrality of every node v: r / s, with s the sum of the distances from v to the other nodes, along the arcs in a directed network, and r the number of other nodes that v reaches. This is 1 over the mean distance to those nodes; the ones without a path are left out, and nothing corrects for how many are left out. The distance is the least number of edges on a path. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; NaN for a node with no other node that v reaches."
+
+[closeness_in]
+computes = "The closeness centrality of every node v: r / s, with s the sum of the distances from the other nodes to v, along the arcs in a directed network, and r the number of other nodes that reach v. This is 1 over the mean distance to those nodes; the ones without a path are left out, and nothing corrects for how many are left out. The distance is the least number of edges on a path. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; NaN for a node with no other node that reaches v."
+
+[closeness_all]
+computes = "The closeness centrality of every node v: r / s, with s the sum of the distances between v and the other nodes, the direction of the arcs being ignored, and r the number of other nodes that a path joins to v. This is 1 over the mean distance to those nodes; the ones without a path are left out, and nothing corrects for how many are left out. The distance is the least number of edges on a path. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; NaN for a node with no other node that a path joins to v."
+
+[closeness_wf]
+computes = "The closeness centrality of every node v: (r / (n - 1)) (r / s), with s the sum of the distances from the other nodes to v, along the arcs in a directed network, and r the number of other nodes that reach v; nodes without a path are left out of s. This is the form of Wasserman and Faust, which lowers the closeness of a node in a small part. The distance is the least number of edges on a path. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; 0 for a node with no other node that reaches v."
+
+[closeness_sna]
+computes = "The closeness centrality of every node v: (n - 1) / s, with s the sum of the distances from v to the other nodes, along the arcs in a directed network, and 0 for a node if any other node has no such path. The distance is the least number of edges on a path. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; NaN with one node."
+
+[closeness_ucinet]
+computes = "The closeness centrality of every node v: (n - 1) / s, with s the sum of the distances from v to the other nodes, along the arcs in a directed network, where a missing distance is replaced by the largest finite distance between any two nodes of the network plus 1 (so by 1 where there is no edge). This is the reading of UCINET's documentation. The distance is the least number of edges on a path. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; NaN with one node."
+
+[closeness_ucinet_in]
+computes = "The closeness centrality of every node v: (n - 1) / s, with s the sum of the distances from the other nodes to v, along the arcs in a directed network, where a missing distance is replaced by the largest finite distance between any two nodes of the network plus 1 (so by 1 where there is no edge). This is the reading of UCINET's documentation. The distance is the least number of edges on a path. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; NaN with one node."
+
+[closeness_weighted]
+computes = "The closeness centrality of every node v: r / s, with s the sum of the distances from v to the other nodes, along the arcs in a directed network, and r the number of other nodes that v reaches. This is 1 over the mean distance to those nodes; the ones without a path are left out, and nothing corrects for how many are left out. Weights are lengths: the distance is the least sum of weights on a path, of parallel edges the lightest counts, and an edge of weight 0 has length 0. Loops change nothing. It is asked only without negative weights."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; NaN for a node with no other node that v reaches."
+
+[closeness_wf_weighted]
+computes = "The closeness centrality of every node v: (r / (n - 1)) (r / s), with s the sum of the distances from the other nodes to v, along the arcs in a directed network, and r the number of other nodes that reach v; nodes without a path are left out of s. This is the form of Wasserman and Faust, which lowers the closeness of a node in a small part. Weights are lengths: the distance is the least sum of weights on a path, of parallel edges the lightest counts, and an edge of weight 0 has length 0. Loops change nothing. It is asked only without negative weights."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; 0 for a node with no other node that reaches v."
+
+[closeness_weighted_strength]
+computes = "The closeness centrality of every node v: r / s, with s the sum of the distances from v to the other nodes, along the arcs in a directed network, and r the number of other nodes that v reaches. This is 1 over the mean distance to those nodes; the ones without a path are left out, and nothing corrects for how many are left out. Weights are strengths: the length of an edge is 1 / weight, so of parallel edges the heaviest is the shortest, an edge of weight 0 is on no path, and the distance is the least sum of lengths on a path. Loops change nothing. It is asked only without negative weights."
+returns = "A list of n numbers: the closeness of every node, in the order of the nodes; NaN for a node with no other node that v reaches."
+
+[harmonic]
+computes = "The harmonic centrality of every node v: the sum over all other nodes u of 1 / d(v, u), the distance from v to u along the arcs in a directed network. It is the least number of edges on a path. A node u without a path adds 0. The sum is not divided by n - 1. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the harmonic centrality of every node, in the order of the nodes; 0 for a node without a path."
+
+[harmonic_normalized]
+computes = "The harmonic centrality of every node v: the sum over all other nodes u of 1 / d(v, u), the distance from v to u along the arcs in a directed network. It is the least number of edges on a path. A node u without a path adds 0. The sum is divided by n - 1. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the harmonic centrality of every node, in the order of the nodes; NaN with one node."
+
+[harmonic_in]
+computes = "The harmonic centrality of every node v: the sum over all other nodes u of 1 / d(u, v), the distance from u to v along the arcs. It is the least number of edges on a path. A node u without a path adds 0. The sum is not divided by n - 1. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the harmonic centrality of every node, in the order of the nodes; 0 for a node without a path."
+
+[harmonic_weighted]
+computes = "The harmonic centrality of every node v: the sum over all other nodes u of 1 / d(v, u), the distance from v to u along the arcs in a directed network. Weights are lengths: the distance is the least sum of weights on a path, and of parallel edges the lightest counts. A node u without a path adds 0. The sum is not divided by n - 1. Loops change nothing. It is asked only where all weights are above 0."
+returns = "A list of n numbers: the harmonic centrality of every node, in the order of the nodes; 0 for a node without a path."
+
+[eigenvector]
+computes = "The eigenvector centrality of every node: the vector x with lambda x_v = the sum over u of A_uv x_u, so in a directed network a node gets its score from the nodes whose arcs lead to it, for the largest eigenvalue lambda of A, which must be above 0. A_uv is the number of the edges from u to v, an undirected edge going both ways and parallel ones added up; a loop at v counts in A_vv once in a directed network and twice in an undirected one; weights are ignored. The vector is scaled so that its element of largest size is 1. There is no value where lambda is not above 0, as without edges or in a directed network without a cycle, nor where several vectors that are not multiples of each other fit."
+returns = "A list of n numbers: the element of every node, in the order of the nodes; none is negative."
+
+[eigenvector_networkx]
+computes = "The eigenvector centrality of every node: the vector x with lambda x_v = the sum over u of A_uv x_u, so in a directed network a node gets its score from the nodes whose arcs lead to it, for the largest eigenvalue lambda of A, which must be above 0. A_uv is the number of the edges from u to v, an undirected edge going both ways and parallel ones added up; a loop at v counts once in A_vv, also in an undirected network; weights are ignored. The vector is scaled so that its squares sum to 1 and its sum is positive. There is no value where lambda is not above 0, as without edges or in a directed network without a cycle, nor where several vectors that are not multiples of each other fit."
+returns = "A list of n numbers: the element of every node, in the order of the nodes; none is negative."
+
+[eigenvector_weighted]
+computes = "The eigenvector centrality of every node: the vector x with lambda x_v = the sum over u of A_uv x_u, so in a directed network a node gets its score from the nodes whose arcs lead to it, for the largest eigenvalue lambda of A, which must be above 0. A_uv is the summed weight of the edges from u to v, an undirected edge going both ways and parallel ones added up; a loop at v adds its weight to A_vv once in a directed network and twice in an undirected one. The vector is scaled so that its element of largest size is 1. There is no value where lambda is not above 0, as without edges or in a directed network without a cycle, nor where several vectors that are not multiples of each other fit."
+returns = "A list of n numbers: the element of every node, in the order of the nodes; none is negative unless a weight is."
+
+[eigenvector_weighted_networkx]
+computes = "The eigenvector centrality of every node: the vector x with lambda x_v = the sum over u of A_uv x_u, so in a directed network a node gets its score from the nodes whose arcs lead to it, for the largest eigenvalue lambda of A, which must be above 0. A_uv is the summed weight of the edges from u to v, an undirected edge going both ways and parallel ones added up; a loop at v adds its weight once to A_vv, also in an undirected network. The vector is scaled so that its squares sum to 1 and its sum is positive. There is no value where lambda is not above 0, as without edges or in a directed network without a cycle, nor where several vectors that are not multiples of each other fit."
+returns = "A list of n numbers: the element of every node, in the order of the nodes; none is negative unless a weight is."
+
+[eigenvector_undirected]
+computes = "The eigenvector centrality of every node: the vector x with lambda x_v = the sum over u of A_uv x_u, for the largest eigenvalue lambda of A, which must be above 0. A_uv is the number of the arcs between u and v in both directions together, and a loop counts twice in A_vv; weights are ignored. The vector is scaled so that its element of largest size is 1. There is no value where lambda is not above 0, as without edges, nor where several vectors that are not multiples of each other fit."
+returns = "A list of n numbers: the element of every node, in the order of the nodes; none is negative."
+
+[eigenvector_sna]
+computes = "The eigenvector centrality of every node: the vector x with lambda x_v = the sum over u of A_vu x_u, so a node gets its score from the nodes its arcs lead to, for the largest eigenvalue lambda of A, which must be above 0. A_uv is 1 if there is an edge from u to v (or, in an undirected network, between them) and 0 if not; loops are left out and weights are ignored. The vector is scaled so that its squares sum to 1 and its sum is positive. There is no value where lambda is not above 0, as without edges, on a network whose only edges are loops, or in a directed network without a cycle, nor where several vectors that are not multiples of each other fit."
+returns = "A list of n numbers: the element of every node, in the order of the nodes; none is negative."
+
+[eigenvector_ucinet]
+computes = "The eigenvector centrality of every node: the vector x with lambda x_v = the sum over u of A_uv x_u, for the largest eigenvalue lambda of A, which must be above 0. A_uv is 1 if there is an edge between u and v in either direction and 0 if not; loops are left out, and the number of edges, their direction and their weights do not matter. The vector is scaled so that its squares sum to 1 and its sum is positive. There is no value where lambda is not above 0, as where no edge joins two different nodes, nor where several vectors that are not multiples of each other fit."
+returns = "A list of n numbers: the element of every node, in the order of the nodes; none is negative."
+
+[centralization_degree]
+computes = "The degree centralization of the network, with c_v the degree of node v, in-degree plus out-degree in a directed network; parallel edges all count, a loop counts twice, and weights are ignored. The number is the sum over all nodes v of (c_max - c_v), c_max being the largest c, divided by the largest such sum of a network of n nodes when loops are allowed, in igraph's reading: n (n - 1) in an undirected network and 2 (n - 1)^2 in a directed one."
+returns = "One number: the centralization; NaN with one node."
+
+[centralization_degree_in]
+computes = "The in-degree centralization of a directed network, with c_v the number of arcs into node v; parallel arcs all count, a loop counts once, and weights are ignored. The number is the sum over all nodes v of (c_max - c_v), c_max being the largest c, divided by n (n - 1), the largest such sum of a network of n nodes when loops are allowed, in igraph's reading."
+returns = "One number: the centralization."
+
+[centralization_degree_sna]
+computes = "The degree centralization of the network, with c_v the degree of node v in the simple network, in-degree plus out-degree in a directed one. Parallel edges count once, loops are left out and weights are ignored. The number is the sum over all nodes v of (c_max - c_v), c_max being the largest c, divided by the largest such sum of a simple network of n nodes: (n - 1) (n - 2) in an undirected network and 2 (n - 1) (n - 2) in a directed one."
+returns = "One number: the centralization; NaN with one or two nodes."
+
+[centralization_degree_ucinet]
+computes = "The out-degree centralization of the network, with c_v the number of different nodes that v has an arc to; in an undirected network it is the degree. Parallel edges count once, loops are left out and weights are ignored. The number is the sum over all nodes v of (c_max - c_v), c_max being the largest c, divided by the largest such sum of a simple network of n nodes: (n - 1)^2 in a directed network and (n - 1) (n - 2) in an undirected one."
+returns = "One number: the centralization; NaN with one node, and with two in an undirected network."
+
+[centralization_betweenness]
+computes = "The betweenness centralization of the network, with c_v the betweenness of node v: the sum over the pairs s, t of other nodes of the share of the shortest paths from s to t that pass v. The pairs are ordered and paths follow the arcs in a directed network; in an undirected one every pair counts once. Parallel edges make different paths, so they multiply the paths; loops do not matter and weights are ignored. The number is the sum over all nodes v of (c_max - c_v), c_max being the largest c, divided by the largest such sum of a network of n nodes, (n - 1)^2 (n - 2) in a directed network and half of it in an undirected one."
+returns = "One number: the centralization; NaN with one or two nodes."
+
+[centralization_closeness]
+computes = "The closeness centralization of the network, with c_v = (n - 1) / (sum of the distances from v to all other nodes), distances counting edges along the arcs. The number is the sum over all nodes v of (c_max - c_v), c_max being the largest c, divided by the largest such sum of any network of n nodes in which every node reaches every other: (n - 1) (n - 2) / (2 n - 3) in an undirected network (a star), and in a directed one the sum over i = 1, ..., n - 1 of 1 - 2 (n - 1) / ((i + 1) (2 n - 2 - i)) (a center with arcs to all nodes and one path back). Weights, loops and parallel edges do not matter."
+returns = "One number: the centralization; NaN where some node does not reach every other, and with one or two nodes."
+
+[centralization_closeness_sna]
+computes = "The closeness centralization of the network, with c_v = (n - 1) / (sum of the distances from v to all other nodes), distances counting edges along the arcs, and c_v = 0 where v does not reach every other node. The number is the sum over all nodes v of (c_max - c_v), c_max being the largest c, divided by the largest such sum of any network of n nodes: (n - 1) (n - 2) / (2 n - 3) in an undirected network and n - 1 in a directed one, a star each time. Weights, loops and parallel edges do not matter."
+returns = "One number: the centralization; NaN with one node, and with two in an undirected network."
+
+[harmonic_weighted_strength]
+computes = "The harmonic centrality of every node v: the sum over all other nodes u of 1 / d(v, u), the distance from v to u along the arcs in a directed network. Weights are strengths: the length of an edge is 1 / weight, so of parallel edges the heaviest is the shortest, and an edge of weight 0 is on no path; the distance is the least sum of lengths on a path. A node u without a path adds 0. The sum is not divided by n - 1. Loops change nothing. It is asked only without negative weights."
+returns = "A list of n numbers: the harmonic centrality of every node, in the order of the nodes; 0 for a node without a path."
+
+[harmonic_all_undirected]
+computes = "The harmonic centrality of every node v: the sum over all other nodes u of 1 / d(v, u), the distance between v and u. It is the least number of edges on a path. A node u without a path adds 0. The sum is not divided by n - 1. Weights are ignored, and parallel edges and loops change nothing."
+returns = "A list of n numbers: the harmonic centrality of every node, in the order of the nodes; 0 for a node without a path."

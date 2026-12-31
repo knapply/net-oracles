@@ -40,16 +40,13 @@ vf2pp_iso:
         nodes: the empty map is an isomorphism (nx.is_isomorphic agrees), and VF2++ lists none.
       differs_when: [null_graph]
     nauty:
-      call: pynauty.autgrp group order when the network is isomorphic to its node-reversed copy,
-        capped at 5000
-      undefined_on: [real_small_glottolog_chibchan]
+      call: >-
+        pynauty.autgrp group order when the network is isomorphic to its node-reversed copy, capped at 5000;
+        the network as nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for
+        its arcs in, and many twins as one node
       undefined_reason: >-
-        nauty graphs are simple: parallel edges (edge multiplicities, which the definition
-        oracle respects) cannot be represented. glottolog_chibchan: a tree whose nodes have
-        many leaf children (59 nodes), so its automorphism group is the product of the
-        factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's searches (autgrp, certificate) did
-        not finish within 30 s in a measured run, so it is not computed here.
+        nauty graphs are simple: parallel edges (edge multiplicities, which the definition oracle
+        respects) are not given to it here.
       undefined_when:
       - multi_edges
     graphtool:
@@ -97,10 +94,13 @@ vf2pp_iso_labels:
         90 s in a measured run on this network, so it is not computed here.
       differs_when: [null_graph]
     nauty:
-      call: as vf2pp_iso with vertex colours v mod 2 (pynauty vertex_coloring), capped at 5000
+      call: >-
+        as vf2pp_iso with vertex colours v mod 2 (pynauty vertex_coloring), capped at 5000; the network as
+        nauty_reduce.py draws it: undirected, with an end for a node's arcs out and one for its arcs in, and
+        many twins as one node
       undefined_reason: >-
-        nauty graphs are simple: parallel edges (edge multiplicities, which the definition
-        oracle respects) cannot be represented.
+        nauty graphs are simple: parallel edges (edge multiplicities, which the definition oracle
+        respects) are not given to it here.
       undefined_when:
       - multi_edges
     graphtool:
@@ -355,7 +355,12 @@ could_be_iso_dt_perturbed:
     pyigraph:
       call: "sorted per-node tuples of igraph's degree(mode = all), triangles per node (cliques of 3), compared between the fixture and perturbed(fixture)"
       undefined_when: [directed, null_graph]
-      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
+      undefined_reason: >-
+        The entry is NetworkX's test, which takes no directed network, so no answer of it stands there. Our script
+        asks igraph without that question: on a directed network it counts a node's arcs in and out together and the
+        triangles of the network with the directions dropped, which answers for that undirected network and
+        not for the entry; what it writes there is no reference. A network without nodes has no node 0 and no
+        node n - 1 to join, and the script writes nothing.
 
 could_be_iso_dtc_rev:
   params: {fn: could_be_iso, properties: dtc, against: rev}
@@ -387,7 +392,12 @@ could_be_iso_dtc_perturbed:
     pyigraph:
       call: "sorted per-node tuples of igraph's degree(mode = all), triangles per node (cliques of 3), maximal_cliques() per node, compared between the fixture and perturbed(fixture)"
       undefined_when: [directed, null_graph]
-      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
+      undefined_reason: >-
+        The entry is NetworkX's test, which takes no directed network, so no answer of it stands there. Our script
+        asks igraph without that question: on a directed network it counts a node's arcs in and out together and the
+        triangles and maximal cliques of the network with the directions dropped, which answers for that undirected network and
+        not for the entry; what it writes there is no reference. A network without nodes has no node 0 and no
+        node n - 1 to join, and the script writes nothing.
 
 tree_iso:
   params: {fn: tree_iso}

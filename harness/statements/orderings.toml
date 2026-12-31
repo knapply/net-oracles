@@ -1,0 +1,19 @@
+[ord_degeneracy_order]
+computes = "The degeneracy order (smallest last): again and again the node with the fewest neighbors among the nodes still there is removed, and ties go to the smallest node number. The network is read without directions, parallel edges once, loops left out and weights ignored."
+returns = "A list of n numbers: the nodes in the order in which they are removed."
+
+[ord_degeneracy_width]
+computes = "The degeneracy of the network: remove again and again a node with the fewest neighbors among the nodes still there; the number is the largest such count at a removal. It does not depend on which of several such nodes goes first, and is also the largest k for which the network has a k-core. The network is read without directions, parallel edges once, loops left out and weights ignored."
+returns = "One number: the degeneracy; 0 without edges."
+
+[ord_mcs_order]
+computes = "The order of maximum cardinality search: again and again, of the nodes not yet visited, the one with the most visited neighbors is visited next, and ties go to the smallest node number; so it starts at node 0. The network is read without directions, parallel edges once, loops left out and weights ignored."
+returns = "A list of n numbers: the nodes in the order in which they are visited."
+
+[ord_mcs_width]
+computes = "The width of a maximum cardinality search: the largest number of already visited neighbors that a node has when it is visited. The order of maximum cardinality search: again and again, of the nodes not yet visited, the one with the most visited neighbors is visited next, and ties go to the smallest node number; so it starts at node 0. On a network that is not chordal another rule for ties can give another number. The network is read without directions, parallel edges once, loops left out and weights ignored."
+returns = "One number: the width; 0 without edges."
+
+[ord_mcs_chordal]
+computes = "Whether the network is chordal: every cycle of four or more nodes has a chord, an edge between two of its nodes that are not next to each other on it. The network is read without directions, parallel edges once, loops left out and weights ignored. A network without cycles is chordal."
+returns = "One number: 1 if it is chordal, 0 if not."

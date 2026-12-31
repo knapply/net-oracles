@@ -345,7 +345,7 @@
   "partial": [
    {
     "entry": "automorphic_equivalence",
-    "one_source": 5,
+    "one_source": 4,
     "of": 41
    }
   ],
@@ -608,8 +608,8 @@
  },
  {
   "measure": "blockmodel_search",
-  "state": "limit_established",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 4,
   "waits": false,
   "open": [
    {
@@ -672,11 +672,17 @@
   "partial": [
    {
     "entry": "bridging_centrality",
-    "one_source": 28,
+    "one_source": 33,
     "of": 41
    }
   ],
-  "unsettled": []
+  "unsettled": [
+   {
+    "on": "directed",
+    "why": "the coefficient is a ratio of degrees of an undirected network; on a directed one we take every node joined by an arc in either direction as a neighbour, once, while the betweenness beside it follows the arcs, and no tool here has a coefficient of its own to hold that to",
+    "settled_by": "a published definition of the bridging coefficient for directed networks that says which degree and which neighbours count, or a second tool that computes it there"
+   }
+  ]
  },
  {
   "measure": "bridging_coefficient",
@@ -687,11 +693,17 @@
   "partial": [
    {
     "entry": "bridging_coefficient",
-    "one_source": 28,
+    "one_source": 33,
     "of": 41
    }
   ],
-  "unsettled": []
+  "unsettled": [
+   {
+    "on": "directed",
+    "why": "the coefficient is a ratio of degrees of an undirected network; on a directed one we take every node joined by an arc in either direction as a neighbour, once, while the betweenness beside it follows the arcs, and no tool here has a coefficient of its own to hold that to",
+    "settled_by": "a published definition of the bridging coefficient for directed networks that says which degree and which neighbours count, or a second tool that computes it there"
+   }
+  ]
  },
  {
   "measure": "brokerage",
@@ -756,17 +768,15 @@
  {
   "measure": "cat_cells_voronoi",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
-  "open": [
-   {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "gt_voronoi_cells"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
+   {
+    "entry": "gt_voronoi_cells",
+    "one_source": 29,
+    "of": 40
+   },
    {
     "entry": "gt_voronoi_distance",
     "one_source": 1,
@@ -1390,18 +1400,7 @@
   "established_entries": 6,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "compare_adjusted_rand",
-    "one_source": 1,
-    "of": 41
-   },
-   {
-    "entry": "compare_ami",
-    "one_source": 2,
-    "of": 41
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -1599,18 +1598,20 @@
  {
   "measure": "css_accuracy",
   "state": "established",
-  "established_entries": 6,
+  "established_entries": 8,
   "waits": false,
-  "open": [
-   {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "css_accuracy_central",
-     "css_accuracy_las_intersection"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
+   {
+    "entry": "css_accuracy_central",
+    "one_source": 36,
+    "of": 41
+   },
+   {
+    "entry": "css_accuracy_las_intersection",
+    "one_source": 37,
+    "of": 41
+   },
    {
     "entry": "css_consensus_central",
     "one_source": 1,
@@ -1652,9 +1653,19 @@
   "open": [],
   "partial": [
    {
-    "entry": "cut_measures_overlap",
-    "one_source": 14,
+    "entry": "cut_measures",
+    "one_source": 16,
     "of": 41
+   },
+   {
+    "entry": "cut_measures_overlap",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "cut_measures_weighted",
+    "one_source": 6,
+    "of": 15
    },
    {
     "entry": "mixing_expansion_weighted",
@@ -2465,20 +2476,33 @@
  {
   "measure": "ei_index",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 5,
   "waits": false,
   "open": [
    {
     "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
     "entries": [
-     "ei_index_group",
-     "ei_index_group_homophily",
-     "ei_index_group_out",
-     "ei_index_node_homophily"
+     "ei_index_group_homophily"
     ]
    }
   ],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "ei_index_group",
+    "one_source": 33,
+    "of": 41
+   },
+   {
+    "entry": "ei_index_group_out",
+    "one_source": 14,
+    "of": 17
+   },
+   {
+    "entry": "ei_index_node_homophily",
+    "one_source": 34,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -2499,17 +2523,9 @@
  {
   "measure": "eigenvectors_matrix",
   "state": "established",
-  "established_entries": 10,
+  "established_entries": 12,
   "waits": false,
-  "open": [
-   {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "eig_normalized_laplacian",
-     "eig_normalized_laplacian_lanczos"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
    {
     "entry": "eig_adjacency_largest",
@@ -2545,6 +2561,16 @@
     "entry": "eig_normalized_embedding",
     "one_source": 3,
     "of": 23
+   },
+   {
+    "entry": "eig_normalized_laplacian",
+    "one_source": 20,
+    "of": 24
+   },
+   {
+    "entry": "eig_normalized_laplacian_lanczos",
+    "one_source": 20,
+    "of": 24
    }
   ],
   "unsettled": []
@@ -2603,6 +2629,16 @@
   ],
   "partial": [
    {
+    "entry": "ergm_fit_dyadind_loglik",
+    "one_source": 12,
+    "of": 18
+   },
+   {
+    "entry": "ergm_fit_dyadind_loglik_directed",
+    "one_source": 3,
+    "of": 8
+   },
+   {
     "entry": "ergm_fit_exact5_dir_missing",
     "one_source": 1,
     "of": 2
@@ -2651,7 +2687,28 @@
   "established_entries": 4,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "ergm_fit_mple",
+    "one_source": 4,
+    "of": 11
+   },
+   {
+    "entry": "ergm_fit_mple_directed",
+    "one_source": 4,
+    "of": 9
+   },
+   {
+    "entry": "ergm_mple_directed",
+    "one_source": 4,
+    "of": 9
+   },
+   {
+    "entry": "ergm_mple_undirected",
+    "one_source": 1,
+    "of": 11
+   }
+  ],
   "unsettled": []
  },
  {
@@ -2765,15 +2822,9 @@
  {
   "measure": "flow_betweenness",
   "state": "established",
-  "established_entries": 4,
+  "established_entries": 5,
   "waits": false,
   "open": [
-   {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "flow_betweenness_all_pairs"
-    ]
-   },
    {
     "why": "the reading or the scale is sna's own, which the reference restates",
     "entries": [
@@ -2785,6 +2836,11 @@
    {
     "entry": "flow_betweenness",
     "one_source": 4,
+    "of": 41
+   },
+   {
+    "entry": "flow_betweenness_all_pairs",
+    "one_source": 35,
     "of": 41
    },
    {
@@ -2888,8 +2944,8 @@
  },
  {
   "measure": "gb_d_separated",
-  "state": "nothing_checked",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 1,
   "waits": false,
   "open": [
    {
@@ -3322,6 +3378,16 @@
   "open": [],
   "partial": [
    {
+    "entry": "gm_fiedler_value",
+    "one_source": 16,
+    "of": 40
+   },
+   {
+    "entry": "gm_fiedler_value_normalized_weighted",
+    "one_source": 6,
+    "of": 15
+   },
+   {
     "entry": "gm_fiedler_vector",
     "one_source": 1,
     "of": 28
@@ -3369,10 +3435,17 @@
  },
  {
   "measure": "gomory_hu",
-  "state": "established",
-  "established_entries": 1,
+  "state": "no_reference",
+  "established_entries": 0,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+    "entries": [
+     "flow_gomory_hu_tree"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -3388,21 +3461,19 @@
  {
   "measure": "graph_spectrum",
   "state": "established",
-  "established_entries": 5,
+  "established_entries": 6,
   "waits": false,
-  "open": [
-   {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "gsp_signless_laplacian"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
    {
     "entry": "gsp_modularity",
     "one_source": 3,
     "of": 23
+   },
+   {
+    "entry": "gsp_signless_laplacian",
+    "one_source": 20,
+    "of": 24
    }
   ],
   "unsettled": []
@@ -3596,18 +3667,9 @@
  {
   "measure": "implicit_family",
   "state": "established",
-  "established_entries": 9,
+  "established_entries": 12,
   "waits": false,
-  "open": [
-   {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "implicit_complete_bipartite_dir",
-     "implicit_de_bruijn",
-     "implicit_kautz"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [],
   "unsettled": []
  },
@@ -3621,15 +3683,15 @@
     "why": "only a limit is compared, and two independent sources give the same one",
     "entries": [
      "infomap_native",
-     "infomap_native_weighted"
+     "infomap_native_weighted",
+     "infomap_quality"
     ]
    },
    {
     "why": "only a limit is compared, not a value",
     "entries": [
      "infomap_partition",
-     "infomap_partition_weighted",
-     "infomap_quality"
+     "infomap_partition_weighted"
     ]
    },
    {
@@ -4208,7 +4270,7 @@
  {
   "measure": "leiden",
   "state": "established",
-  "established_entries": 9,
+  "established_entries": 6,
   "waits": false,
   "open": [
    {
@@ -4216,25 +4278,22 @@
     "entries": [
      "leiden_cpm_quality"
     ]
-   }
-  ],
-  "partial": [
-   {
-    "entry": "leiden_cpm",
-    "one_source": 4,
-    "of": 10
    },
    {
-    "entry": "leiden_modularity",
-    "one_source": 3,
-    "of": 11
+    "why": "only a limit is compared, and two independent sources give the same one",
+    "entries": [
+     "leiden_cpm",
+     "leiden_modularity_weighted"
+    ]
    },
    {
-    "entry": "leiden_modularity_weighted",
-    "one_source": 2,
-    "of": 3
+    "why": "only a limit is compared, not a value",
+    "entries": [
+     "leiden_modularity"
+    ]
    }
   ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -4261,18 +4320,7 @@
   "established_entries": 22,
   "waits": false,
   "open": [],
-  "partial": [
-   {
-    "entry": "lp_jaccard_all",
-    "one_source": 3,
-    "of": 41
-   },
-   {
-    "entry": "lp_jaccard_non_edges",
-    "one_source": 3,
-    "of": 41
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -4337,7 +4385,7 @@
    {
     "entry": "louvain_modularity_resolution",
     "one_source": 1,
-    "of": 11
+    "of": 7
    }
   ],
   "unsettled": []
@@ -4382,16 +4430,9 @@
  {
   "measure": "matching_approx",
   "state": "established",
-  "established_entries": 2,
+  "established_entries": 4,
   "waits": false,
   "open": [
-   {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "bmatching_cardinality",
-     "bmatching_weight"
-    ]
-   },
    {
     "why": "the answer follows JGraphT's own order or tie rule, which the reference restates",
     "entries": [
@@ -4399,22 +4440,26 @@
     ]
    }
   ],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "bmatching_cardinality",
+    "one_source": 29,
+    "of": 41
+   },
+   {
+    "entry": "bmatching_weight",
+    "one_source": 12,
+    "of": 15
+   }
+  ],
   "unsettled": []
  },
  {
   "measure": "matrix_operators",
   "state": "established",
-  "established_entries": 15,
+  "established_entries": 16,
   "waits": false,
-  "open": [
-   {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "gmx_ihara_bass"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
    {
     "entry": "gmx_adjacency",
@@ -4425,6 +4470,11 @@
     "entry": "gmx_adjacency_weighted",
     "one_source": 1,
     "of": 15
+   },
+   {
+    "entry": "gmx_ihara_bass",
+    "one_source": 17,
+    "of": 21
    },
    {
     "entry": "gmx_incidence",
@@ -4488,17 +4538,18 @@
  },
  {
   "measure": "max_weight_clique_nodes",
-  "state": "established",
-  "established_entries": 1,
+  "state": "no_reference",
+  "established_entries": 0,
   "waits": false,
-  "open": [],
-  "partial": [
+  "open": [
    {
-    "entry": "max_weight_clique_nodes",
-    "one_source": 16,
-    "of": 18
+    "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+    "entries": [
+     "max_weight_clique_nodes"
+    ]
    }
   ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -4601,17 +4652,16 @@
  {
   "measure": "min_node_cut",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
-  "open": [
+  "open": [],
+  "partial": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "flow_min_node_cut_weighted"
-    ]
+    "entry": "flow_min_node_cut_weighted",
+    "one_source": 24,
+    "of": 31
    }
   ],
-  "partial": [],
   "unsettled": []
  },
  {
@@ -4733,7 +4783,7 @@
    {
     "entry": "network_autocorrelation_geary_exact",
     "one_source": 1,
-    "of": 8
+    "of": 11
    },
    {
     "entry": "network_autocorrelation_geary_total",
@@ -4748,7 +4798,7 @@
    {
     "entry": "network_autocorrelation_moran_exact",
     "one_source": 1,
-    "of": 8
+    "of": 11
    },
    {
     "entry": "network_autocorrelation_moran_in",
@@ -4792,7 +4842,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "node_redundancy",
+    "one_source": 13,
+    "of": 36
+   }
+  ],
   "unsettled": []
  },
  {
@@ -5568,7 +5624,13 @@
   "established_entries": 2,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "paths_k_shortest_weighted",
+    "one_source": 1,
+    "of": 14
+   }
+  ],
   "unsettled": []
  },
  {
@@ -5720,25 +5782,56 @@
  {
   "measure": "project",
   "state": "established",
-  "established_entries": 6,
+  "established_entries": 15,
   "waits": false,
-  "open": [
+  "open": [],
+  "partial": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "project_first_correlation",
-     "project_first_cosine",
-     "project_first_covariance",
-     "project_first_loops",
-     "project_first_product",
-     "project_second_correlation",
-     "project_second_cosine",
-     "project_second_covariance_loops",
-     "project_second_product"
-    ]
+    "entry": "project_first_correlation",
+    "one_source": 4,
+    "of": 5
+   },
+   {
+    "entry": "project_first_cosine",
+    "one_source": 4,
+    "of": 5
+   },
+   {
+    "entry": "project_first_covariance",
+    "one_source": 4,
+    "of": 5
+   },
+   {
+    "entry": "project_first_loops",
+    "one_source": 4,
+    "of": 5
+   },
+   {
+    "entry": "project_first_product",
+    "one_source": 2,
+    "of": 3
+   },
+   {
+    "entry": "project_second_correlation",
+    "one_source": 4,
+    "of": 5
+   },
+   {
+    "entry": "project_second_cosine",
+    "one_source": 4,
+    "of": 5
+   },
+   {
+    "entry": "project_second_covariance_loops",
+    "one_source": 4,
+    "of": 5
+   },
+   {
+    "entry": "project_second_product",
+    "one_source": 2,
+    "of": 3
    }
   ],
-  "partial": [],
   "unsettled": []
  },
  {
@@ -5747,36 +5840,102 @@
   "established_entries": 4,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "projection_count",
+    "one_source": 15,
+    "of": 41
+   },
+   {
+    "entry": "projection_jaccard",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "projection_min",
+    "one_source": 16,
+    "of": 41
+   },
+   {
+    "entry": "projection_newman",
+    "one_source": 16,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
   "measure": "proximity",
   "state": "established",
-  "established_entries": 11,
+  "established_entries": 22,
   "waits": false,
   "open": [
    {
     "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
     "entries": [
-     "spatial_knn_c1",
-     "spatial_knn_c2_p1",
-     "spatial_knn_c2_p1_5",
-     "spatial_knn_c3_manhattan",
-     "spatial_knn_c4_p3",
-     "spatial_knn_c5_chebyshev",
      "spatial_knn_ll2_chord",
      "spatial_knn_ll3_chord",
-     "spatial_knn_ll3_surface",
-     "spatial_knn_pl3",
-     "spatial_within_ll2_chord",
-     "spatial_within_ll3_chord",
-     "spatial_within_ll3_surface",
-     "spatial_within_ll3_surface_tie"
+     "spatial_knn_ll3_surface"
     ]
    }
   ],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "spatial_knn_c1",
+    "one_source": 33,
+    "of": 41
+   },
+   {
+    "entry": "spatial_knn_c2_p1",
+    "one_source": 33,
+    "of": 41
+   },
+   {
+    "entry": "spatial_knn_c2_p1_5",
+    "one_source": 33,
+    "of": 41
+   },
+   {
+    "entry": "spatial_knn_c3_manhattan",
+    "one_source": 33,
+    "of": 41
+   },
+   {
+    "entry": "spatial_knn_c4_p3",
+    "one_source": 33,
+    "of": 41
+   },
+   {
+    "entry": "spatial_knn_c5_chebyshev",
+    "one_source": 33,
+    "of": 41
+   },
+   {
+    "entry": "spatial_knn_pl3",
+    "one_source": 33,
+    "of": 41
+   },
+   {
+    "entry": "spatial_within_ll2_chord",
+    "one_source": 34,
+    "of": 41
+   },
+   {
+    "entry": "spatial_within_ll3_chord",
+    "one_source": 34,
+    "of": 41
+   },
+   {
+    "entry": "spatial_within_ll3_surface",
+    "one_source": 34,
+    "of": 41
+   },
+   {
+    "entry": "spatial_within_ll3_surface_tie",
+    "one_source": 34,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -5791,23 +5950,9 @@
  {
   "measure": "random_spanning_tree",
   "state": "established",
-  "established_entries": 6,
+  "established_entries": 10,
   "waits": false,
   "open": [
-   {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-    "entries": [
-     "rst_edge_freq_weighted",
-     "rst_pair_freq_weighted"
-    ]
-   },
-   {
-    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
-    "entries": [
-     "rst_edge_freq",
-     "rst_pair_freq"
-    ]
-   },
    {
     "why": "the reference is a level chosen here, not a quantity of the network",
     "entries": [
@@ -5816,6 +5961,11 @@
    }
   ],
   "partial": [
+   {
+    "entry": "rst_edge_freq",
+    "one_source": 16,
+    "of": 20
+   },
    {
     "entry": "rst_edge_freq_nx",
     "one_source": 16,
@@ -5827,12 +5977,27 @@
     "of": 7
    },
    {
+    "entry": "rst_edge_freq_weighted",
+    "one_source": 6,
+    "of": 7
+   },
+   {
+    "entry": "rst_pair_freq",
+    "one_source": 16,
+    "of": 20
+   },
+   {
     "entry": "rst_pair_freq_nx",
     "one_source": 18,
     "of": 20
    },
    {
     "entry": "rst_pair_freq_nx_weighted",
+    "one_source": 6,
+    "of": 7
+   },
+   {
+    "entry": "rst_pair_freq_weighted",
     "one_source": 6,
     "of": 7
    }
@@ -6053,8 +6218,8 @@
   "partial": [
    {
     "entry": "rich_club_normalized",
-    "one_source": 3,
-    "of": 11
+    "one_source": 2,
+    "of": 10
    }
   ],
   "unsettled": []
@@ -6268,16 +6433,21 @@
   "waits": false,
   "open": [
    {
-    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "why": "only a limit is compared, and two independent sources give the same one",
     "entries": [
-     "spinglass_quality"
+     "spinglass_energy"
     ]
    },
    {
-    "why": "the value is one random run of a single tool, which no other run repeats",
+    "why": "only a limit is compared, not a value",
     "entries": [
-     "spinglass_energy",
      "spinglass_energy_simple"
+    ]
+   },
+   {
+    "why": "sources agree only where the answer takes no work (no value, 0 or one number at every node, the components, one group of all nodes, or a network of one or two nodes), so a match says nothing about the tool",
+    "entries": [
+     "spinglass_quality"
     ]
    }
   ],
@@ -6413,10 +6583,17 @@
  },
  {
   "measure": "st_edge_cut",
-  "state": "established",
-  "established_entries": 1,
+  "state": "no_reference",
+  "established_entries": 0,
   "waits": false,
-  "open": [],
+  "open": [
+   {
+    "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+    "entries": [
+     "conn_st_edge_cut"
+    ]
+   }
+  ],
   "partial": [],
   "unsettled": []
  },
@@ -6448,8 +6625,8 @@
  },
  {
   "measure": "st_fill",
-  "state": "no_work",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 1,
   "waits": false,
   "open": [
    {
@@ -6512,8 +6689,8 @@
   "partial": [
    {
     "entry": "st_kfactor",
-    "one_source": 1,
-    "of": 40
+    "one_source": 2,
+    "of": 41
    }
   ],
   "unsettled": []
@@ -6611,7 +6788,13 @@
   "established_entries": 1,
   "waits": false,
   "open": [],
-  "partial": [],
+  "partial": [
+   {
+    "entry": "st_regular",
+    "one_source": 16,
+    "of": 41
+   }
+  ],
   "unsettled": []
  },
  {
@@ -6657,7 +6840,7 @@
  {
   "measure": "steiner_tree",
   "state": "established",
-  "established_entries": 4,
+  "established_entries": 2,
   "waits": false,
   "open": [
    {
@@ -6668,20 +6851,16 @@
      "steiner_bounds_mehlhorn",
      "steiner_bounds_mehlhorn_weighted"
     ]
-   }
-  ],
-  "partial": [
-   {
-    "entry": "steiner_mehlhorn",
-    "one_source": 12,
-    "of": 18
    },
    {
-    "entry": "steiner_mehlhorn_weighted",
-    "one_source": 3,
-    "of": 6
+    "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+    "entries": [
+     "steiner_mehlhorn",
+     "steiner_mehlhorn_weighted"
+    ]
    }
   ],
+  "partial": [],
   "unsettled": []
  },
  {
@@ -7147,9 +7326,15 @@
  {
   "measure": "tsp",
   "state": "established",
-  "established_entries": 3,
+  "established_entries": 2,
   "waits": false,
   "open": [
+   {
+    "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
+    "entries": [
+     "gt_tsp_christofides_tour"
+    ]
+   },
    {
     "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
     "entries": [
@@ -7157,13 +7342,7 @@
     ]
    }
   ],
-  "partial": [
-   {
-    "entry": "gt_tsp_christofides_tour",
-    "one_source": 1,
-    "of": 2
-   }
-  ],
+  "partial": [],
   "unsettled": []
  },
  {

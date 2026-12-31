@@ -1,5 +1,5 @@
 {
- "inputs": "04f3e15da0946f28f27d238192d2c93480117716fac1daa48bea41a2c444506a",
+ "inputs": "1889dbd8cdeeab6859b87c448a4ade36d577d708e4082748ae6a9eb7ff2abffb",
  "oracles": [
   "homophily",
   "igraph",
@@ -9,8 +9,8 @@
   "script": "ccf8224fb8aea3af659141c98a0bb00f224e98fdae85db8e4ae0409dd02b3bc9",
   "helpers": "71027fddd2127dc9491fd823125fe9cf6edf2b96897699dd02222eec049f6719",
   "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
-  "fixtures": "d4f44f8cb16017b73423c21d4485dce17baa8b85615f36948814fba7aecd174a",
-  "manifest": "5bad6fabb9c9ff4c9201aab9273f3e93cc8873222ec154f17c92c649694f4ccf"
+  "fixtures": "d6cea1e0bafa024d6be46b8c8525ccad186b687787d04846cb40b3afb7ade635",
+  "manifest": "2c2b90a6b0186b052de4bec9d832f3757698c7d63c29b5d6877f8702fceafe8a"
  },
  "tools": [
   "--args==missing",

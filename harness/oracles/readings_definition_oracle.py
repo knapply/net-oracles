@@ -31,6 +31,7 @@ put right in the script (fuzz/tests/test_tool_inputs.py).
 from __future__ import annotations
 
 import bisect
+import collections
 import heapq
 import math
 import random
@@ -282,7 +283,8 @@ def per_edge(given, fx, values, how, absent):
     whose pair the reading drops has the value `absent`."""
     at = {pair(fx, a, b): v for a, b, v in zip(fx.src, fx.tgt, values)}
     keys = [pair(given, a, b) for a, b in zip(given.src, given.tgt)]
-    return [at.get(k, absent) / (keys.count(k) if how == "share" else 1) for k in keys]
+    many = collections.Counter(keys)
+    return [at.get(k, absent) / (many[k] if how == "share" else 1) for k in keys]
 
 
 # ------------------------------------------------------------ the tools' own formulas
@@ -637,42 +639,34 @@ def networkx_edge_load(fx, e):
     n = fx.n
     cutoff = base_params(e).get("cutoff")
     out_nbrs = [set() for _ in range(n)]
+    into = [set() for _ in range(n)]
     for a, b in zip(fx.src, fx.tgt):
-        if a == b:
-            continue
-        out_nbrs[a].add(b)
-        if not fx.directed:
-            out_nbrs[b].add(a)
-    keys = set()
-    for a, b in zip(fx.src, fx.tgt):
-        keys.add((a, b))
-        keys.add((b, a))
-    total = {k: Fraction(0) for k in keys}
+        for u, v in ((a, b),) if fx.directed else ((a, b), (b, a)):
+            if u != v:
+                out_nbrs[u].add(v)
+                into[v].add(u)
+    more = {}                               # beyond the 1 that a key has of every source
     for s in range(n):
-        dist = {s: 0}
-        frontier = [s]
-        while frontier and (cutoff is None or dist[frontier[0]] < cutoff):
-            nxt = []
-            for u in frontier:
+        dist, order = {s: 0}, [s]           # `order` by distance
+        for u in order:
+            if cutoff is None or dist[u] < cutoff:
                 for w in out_nbrs[u]:
                     if w not in dist:
                         dist[w] = dist[u] + 1
-                        nxt.append(w)
-            frontier = nxt
-        preds = {v: sorted(u for u in dist if dist[u] == dist[v] - 1 and v in out_nbrs[u])
-                 for v in dist}
-        val = {k: Fraction(1) for k in keys}
-        for v in sorted(dist, key=lambda x: -dist[x]):
+                        order.append(w)
+        preds = {v: [u for u in into[v] if dist.get(u) == dist[v] - 1] for v in dist}
+        val = {}
+        for v in reversed(order):
             for w in preds[v]:
                 if w == s:
                     continue
-                share = len(preds[w])
+                there, back = (1 + val.get(k, 0) for k in ((v, w), (w, v)))
                 for x in preds[w]:
-                    val[(w, x)] += val[(v, w)] / share
-                    val[(x, w)] += val[(w, v)] / share
-        for k in keys:
-            total[k] += val[k]
-    return [(float(total[(a, b)]), float(total[(b, a)])) for a, b in zip(fx.src, fx.tgt)]
+                    val[(w, x)] = val.get((w, x), 0) + there / Fraction(len(preds[w]))
+                    val[(x, w)] = val.get((x, w), 0) + back / Fraction(len(preds[w]))
+        for k, x in val.items():
+            more[k] = more.get(k, 0) + x
+    return [(float(n + more.get((a, b), 0)), float(n + more.get((b, a), 0))) for a, b in zip(fx.src, fx.tgt)]
 
 
 @rule("igraph_bonacich", "documentation")
@@ -759,6 +753,10 @@ def gephi_pagerank(fx, e):
     return x
 
 
+ALONE = 8               # steps of a block that is no longer halved
+SAME = 1e-13            # two largest sums nearer than this are those of nodes alike, which rounding parts
+
+
 @rule("gephi_eigenvector", "output")
 def gephi_eigenvector(fx, e, runs=10 ** 6, first=4000):
     """Gephi's eigenvector centrality, fitted to its output (finding F014; the same to the last digits after
@@ -770,7 +768,11 @@ def gephi_eigenvector(fx, e, runs=10 ** 6, first=4000):
     A step is z = (I + A / m) z with m = max z. The first `first` steps are taken one by one. After them B steps
     are taken at once, B a quarter of those behind: they multiply z by exp(sum of log(I + A / m_j)), of which the
     terms to A^4 / m^4 are kept, and m_j, which grows by nearly the same amount at each step, is a polynomial
-    through its values at eight steps of the block, repeated until those values stand still."""
+    through its values at eight steps of the block, repeated until those values stand still. That holds while one
+    node has the largest sum. Where another takes over, m_j has a corner that no polynomial follows (on 106 nodes and 87 arcs
+    without a cycle, node 56 passes node 35 at step 42,614, and the block across it left 1.3e-8): a block at whose eight steps the node
+    of the largest sum is not the same is halved, down to `ALONE` steps, which are taken one by one. A node that is largest between two of
+    the eight and at none of them passes twice within a part of the block, over growths that differ by less than those steps show."""
     g = opposites_once(fx) if base_params(e).get("mode") == "all" else fx
     a = np.zeros((g.n, g.n))
     for u, v, w in edges_of(g):
@@ -784,9 +786,12 @@ def gephi_eigenvector(fx, e, runs=10 ** 6, first=4000):
         if not z.any():
             return [0.0] * g.n
         x, k = z / z.max(), k + 1
-    poly = np.polynomial.polynomial
+    poly, longest = np.polynomial.polynomial, runs
     while k < runs:
-        size = min(max(1, k // 4), runs - k)
+        size, held, one = min(max(1, k // 4), runs - k, longest), int(z.argmax()), True
+        if longest <= ALONE:                                                # beside a change of the node: one step
+            z, k, longest = z + a @ (z / z.max()), k + 1, 2 * ALONE
+            continue
         at = np.unique(np.round((1 - np.cos(np.pi * np.arange(8) / 7)) / 2 * size).astype(int))
         top = z.max()
         m = top * (1 + at / k)
@@ -803,9 +808,13 @@ def gephi_eigenvector(fx, e, runs=10 ** 6, first=4000):
                 if np.abs(term).max() <= 1e-17 * y.max():
                     break
             last, m = m, y.max(axis=1)
-            if np.abs(m - last).max() <= 1e-14 * m.max():
+            one = bool((y[:, held] >= m * (1 - SAME)).all())
+            if not one or np.abs(m - last).max() <= 1e-14 * m.max():
                 break
-        z, k = y[-1], k + size
+        if one:
+            z, k, longest = y[-1], k + size, 4 * size if longest < runs else runs
+        else:
+            longest = size // 2
     return [float(t) for t in z / z.max()]
 
 
@@ -2019,13 +2028,11 @@ def remstats_recency_ties(fx, e):
     kept = [np.asarray([column[i] for i in late], dtype=kind)
             for column, kind in zip(stream, (int, int, float, float, None))]
     spec["_arrays"] = tuple(kept)
-    off, out, seen = ~np.eye(fx.n, dtype=bool), [], {}
-    for s, r, t in zip(*stream[:3]):
-        if t not in seen:
-            last = rem_definition_oracle.history(kept, t, spec)[2]
-            m = rem_definition_oracle.recency(last, t)
-            seen[t] = (m, m[off].sum(), (m[off] ** 2).sum())
-        m, total, squares = seen[t]
+    off, out, now = ~np.eye(fx.n, dtype=bool), [], None
+    for s, r, t in zip(*stream[:3]):        # in the order of time: the matrix of one time point is held, not of all
+        if t != now:
+            m = rem_definition_oracle.recency(rem_definition_oracle.history(kept, t, spec)[2], t)
+            now, total, squares = t, m[off].sum(), (m[off] ** 2).sum()
         out.append((m[s, r], total, squares))
     return out
 

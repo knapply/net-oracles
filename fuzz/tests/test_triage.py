@@ -572,6 +572,24 @@ class AbsentDefinition(unittest.TestCase):
         self.assertEqual(blame({"tool": "graphtool", "cause": why[:1]}, "igraph", out, sides), "contradicted")
         self.assertEqual(blame({"tool": "graphtool", "cause": why}, "igraph", out, [*sides, "definition"]), "contradicted")
 
+    def test_a_reading_that_stands_in_for_a_right_value_is_no_third_side(self):
+        """Both tools lose a tie and the definition has no value: y gives what its own key says of it, so x's key holds, and nothing
+        has held y to the right value."""
+        why = ["lost_ties", "other_is_strength_betweenness"]
+        edges = [(0, 1, 10.0), (1, 2, 15.0), (0, 2, 6.0), (0, 3, 7.0)]
+        lost, right = [(2.0,), (0.0,), (0.0,), (0.0,)], [(2.0,), (1.0,), (0.0,), (0.0,)]
+        near = [(2.0,), (0.5,), (0.0,), (0.0,)]                          # neither: y's own documented reading
+        key = {"entry": "e", "tool": "x", "group": "g", "class": "oracle_bug", "within": {"abs": 1.0}, "cause": why,
+               "others": {"y": [{"entry": "e", "tool": "y", "group": "g", "same_as": "definition/e_as_y"}]}}
+        known = {("e", "x"): [key]}
+        for y, held, want in ((right, why, "known"), (near, why[:1], "unknown"), ([(2.0,), (0.7,), (0.0,), (0.0,)], None, "unknown")):
+            fits = triage.within_fn(("x", "y"), lost, y, "values", n=4, graph=lambda: (edges, False), tol=(1e-9, 1e-12),
+                                    equals=lambda _key, v: v == near)
+            self.assertEqual(fits(key), held is not None)
+            if held:
+                self.assertEqual(fits.held(key), held)
+            self.assertEqual(triage.resolve(known, "e", "x", "y", {("x", "y"): ("differs", "")}, {"x": lost, "y": y}, frozenset(), fits)[0], want)
+
     def test_two_bindings_of_one_library_are_one_witness(self):
         self.assertEqual(run({"igraph": [2.0], "x": [1.0], "pyigraph": [2.0]}, [self.BARE]),
                          {("igraph", "x"): "unknown", ("pyigraph", "x"): "unknown"})
@@ -720,6 +738,42 @@ class SidesOfAKeyThatNamesNone(unittest.TestCase):
             for few, many in (pair, pair[::-1]):
                 got = committed("leiden_seeds_cpm", {few: sample(40), many: sample(30)}, edges, 1000, tags=("x",))
                 self.assertEqual(got, {pair: want}, few)
+
+
+class HeldByRowsAlone(unittest.TestCase):
+    """A sample that ends after one iteration of the Leiden method, under the name of a library that iterates: on this tree each of its rows
+    is one that a stable division has, though 12 of its 200 divisions are not stable."""
+
+    def test_the_pair_is_open_and_not_known(self):
+        from fuzz import leiden_runs
+        ties = ((2, 0), (1, 2), (3, 2), (4, 2), (7, 4), (6, 7), (5, 3))
+        one = [tuple(map(float, r)) for r in leiden_runs.networkx_rows(8, tuple((*e, 1) for e in ties), ("cpm", 0.1), 200)]
+        low, high = min(one), max(one)
+        right, edges = [low] * 3 + [high] * 197, [(*e, 1.0) for e in ties]
+        for sides, against in (({"leidenalg": one, "pyigraph": right}, "leidenalg and pyigraph"), ({"networkx": one, "pyigraph": right}, "pyigraph")):
+            # the bound of leidenalg's and python-igraph's laws, a key of its own, would explain the first pair
+            with mock.patch.dict(triage.cmod.CAUSES, {"stable_cpm_laws": lambda c: False}):
+                row, = committed_rows("leiden_seeds_cpm", sides, edges, 8, tags=("x",))
+            self.assertEqual((row["outcome"], row["status"], row["blamed"]), ("other_unjudged", "-", []))
+            self.assertIn(f"nothing here judges the value of {against}; each row of its sample is one that a stable division has", row["detail"])
+            self.assertEqual(row["open"], [("unjudged", against.split(" and "))])
+        # a third library with the law of the second bears that side out, and NetworkX's own sample is made here
+        with mock.patch.dict(triage.cmod.CAUSES, {"stable_cpm_laws": lambda c: False}):
+            got = committed("leiden_seeds_cpm", {"networkx": one, "pyigraph": right, "leidenalg": right[::-1]}, edges, 8, tags=("x",))
+        self.assertEqual(set(got.values()), {"known"})
+
+    def test_a_case_marked_open_passes_while_its_pairs_are_open_for_that_reason(self):
+        g = "case-leiden_seeds_cpm--networkx--6b7bb219"
+        row = {"graph": g, "entry": "leiden_seeds_cpm", "a": "leidenalg", "b": "networkx", "outcome": "other_unjudged", "status": "-", "class": "-",
+               "group": "-", "detail": f"{triage.UNJUDGED}leidenalg; {triage.ROWS_ALONE}; ks 0.3"}
+
+        def result(*rows):
+            return triage.check_cases([g], {g: list(rows)}, {})[0]["result"]
+        self.assertTrue(result(row).startswith("open: "))
+        for bad in ([dict(row, detail="nothing here judges the value of leidenalg; no words")], [dict(row, outcome="differs", status="unknown")],
+                    [row, dict(row, a="networkx", b="pyigraph", outcome="differs", status="unknown")], []):
+            self.assertTrue(result(*bad).startswith("not reproduced"), bad)
+        self.assertEqual(result(dict(row, outcome="differs", status="known", blamed=["networkx"], **{"class": "oracle_bug"})), "reproduced")
 
 
 class CurrentsOfAStar(unittest.TestCase):
@@ -1598,6 +1652,25 @@ class OneSided(unittest.TestCase):
         for a, b in (([3.9], [4.0]), ([NAN], [4.0]), ([5.0], [NAN]), ([5.0], [-1.0]), ([99.0], [4.0]), ([5.0, 1.0], [4.0])):
             self.assertEqual(self.outcome(a, b, low), "differs", (a, b))
 
+    def test_inside_the_bound_a_result_is_still_held_to_what_its_rule_says(self):
+        """The prover's rule of a search's result (runner/words.py one_sided) is asked of each one-sided side that the limits let pass."""
+        low = {"compare": "ge"}
+        spec = {"tolerance": {"rel": 1e-9, "abs": 0}, "oracles": {"y": low, "x": low}}
+        asked = []
+
+        def prove(_name):
+            return None
+        prove.one_sided = lambda side: asked.append(side) or ("a quality of no groups" if side == "x" else None)
+        got = triage.pair_outcome(spec, low, low, [5.0], [4.0], "g", set(), "y", "x", rng=lambda: (0.0, 9.0), prove=prove)
+        self.assertEqual((got[0], got[1], asked), ("differs", "x gives a quality of no groups", ["y", "x"]))
+        prove.one_sided = lambda side: None
+        self.assertEqual(triage.pair_outcome(spec, low, low, [5.0], [4.0], "g", set(), "y", "x", rng=lambda: (0.0, 9.0), prove=prove)[0], "bound")
+        asked.clear()                   # the definition's side has its value proven: only the search's is asked
+        prove.one_sided = lambda side: asked.append(side)
+        triage.pair_outcome({**spec, "oracles": {"definition": {}, "x": low}}, {}, low, [5.0], [4.0], "g", set(), "definition", "x",
+                            rng=lambda: (0.0, 9.0), prove=prove)
+        self.assertEqual(asked, ["x"])
+
     def test_words_never_let_a_value_pass_a_limit(self):
         self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"]}, tags=("loops",)), "differs")
         self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"], "expect": [{"values": {"is": [4], "at": [0]}}]},
@@ -1844,6 +1917,18 @@ class KeptValues(unittest.TestCase):
         self.assertEqual(set(kept), {("case-c", "e"), ("case-c", "also"), ("case-w", "seen")})
         self.assertEqual({(c["case"], c["entry"]) for c in res["cases"]}, set(kept))
         self.assertTrue(all("values" in c["result"] or c["result"] == "reproduced" for c in res["cases"]), res["cases"])
+
+
+class EveryStopLine(unittest.TestCase):
+    def test_no_line_is_covered_by_another(self):
+        """A line that another one covers wholly has no effect: were its size or its reason wrong, nothing would show it."""
+        stops, _silent = triage.load_silences()
+
+        def covers(b, a):
+            return b is not a and b["script"] in (a["script"], "*") and b["when"] <= a["when"] and b["min_n"] <= a["min_n"] \
+                and b["ties"] <= a["ties"] and b["output"].pattern == a["output"].pattern and (b["sometimes"] or not a["sometimes"]) \
+                and all(not b[k] or a[k] and a[k] <= b[k] for k in ("slow", "of"))
+        self.assertEqual([(a["script"], a["output"].pattern, a["min_n"]) for a in stops if any(covers(b, a) for b in stops)], [])
 
 
 class Silence(unittest.TestCase):
