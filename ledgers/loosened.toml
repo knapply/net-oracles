@@ -7738,7 +7738,7 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "yes"
+lets_pass = "more"
 why = "Four of the six let a right answer pass that was refused, and nothing wrong with it. _spectra enters a loop once, as the entry does: without it the rule refused every network with a loop. few_scores_above_zero allows the side that is held to the vector itself a rounding of at most n u below 0. near_best_partition scores the partitions of 10 nodes and not of 9 alone, in whole numbers, and still asks for the score of one of them. of() keeps the order of the nodes round a cycle when they are renamed, where it sorted them, so the four entries of cycles are now held to the cycles themselves: a wrong cycle through the right nodes, which passed as the sorted one, is refused. CONDITIONS has one condition more, for the time limit of graph-tool's tree draws, and measure() reads undirected cycles either way round, as the judge does."
 items = [
   "fuzz/causes.py: _spectra(): does 6bc7358850b7 -> 202effc89bc5",
