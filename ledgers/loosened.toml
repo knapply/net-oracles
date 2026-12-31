@@ -8046,6 +8046,14 @@ items = [
 
 [[loosened]]
 from = "commit"
+why = "The saved case of a singular value that is there twice says that its answer is not unique."
+commits = ["2a4635489"]
+items = [
+  "fuzz/cases/hits_authorities_networkx--sknetwork--99f8e84f: not_unique: none -> the largest singular value of A is there twice (the two sides of a bip... (a453c1100d)",
+]
+
+[[loosened]]
+from = "commit"
 why = "Rules for what the networks of seed 20261231600 met: the interval of rho with weights below 0, a ring whose leading eigenvalue double precision does not hold, R igraph's 0 for elements below 0; limits of time and memory, and eight open pairs checked apart."
 commits = ["8fb6efda4"]
 items = [
