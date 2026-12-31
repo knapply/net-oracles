@@ -24,7 +24,7 @@ bench.yml	publish	push,schedule,workflow_dispatch	python bench/published.py chec
 bench.yml	publish	push,schedule,workflow_dispatch	python bench/published.py write --merge run-results/tools.jsonl --event "${{ github.event_name }}"
 bench.yml	publish	push,schedule,workflow_dispatch	python bench/verdict.py export --tools-only artifacts/cells-*.jsonl -o run-results/tools.jsonl
 bench.yml	publish	push,schedule,workflow_dispatch	python bench/verdict.py report run-results/tools.jsonl --runs "${{ github.run_id }}" --page run-results/hosted.md --csv run-results/hosted-ratios.csv --aa-csv run-results/hosted-aa.csv
-bench.yml	publish	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt numpy PyYAML
+bench.yml	publish	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt numpy pyyaml zstandard
 bench.yml	publish	push,schedule,workflow_dispatch	python scripts/build.py
 bench.yml	publish	push,schedule,workflow_dispatch	python scripts/build.py --check
 bench.yml	references	push,schedule,workflow_dispatch	bash bench/install.sh networkit
