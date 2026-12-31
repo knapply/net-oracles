@@ -2099,10 +2099,9 @@ def _at_length_1(c, rows):
 
 def _backward_error_at_0(m, x) -> float:
     """As _backward_error for a complex eigenvalue z + i b, the elements of x that are 0 fitted with y, z and b (Gauss-Newton), and then, z and b
-    held, again with none of them above 0 (bounded least squares: in a part of the network with one number above 0 alone, the sign of the next
-    is free). The e of that vector; |y| at most 1."""
+    held, again with 0 for the largest that came out above 0, until none does by more than 1e-18 (in a part of the network with one number above 0 alone, the sign of the
+    next is free). The e of that vector, whichever it is; |y| at most 1."""
     import numpy as np
-    from scipy.optimize import lsq_linear
     n, size, at, x = len(x), float(np.linalg.norm(m, 2)), np.flatnonzero(x == 0), x.copy()
     one, given = m @ x, x.copy()
     z, b = np.linalg.lstsq(np.c_[one, x], m @ one, rcond=None)[0]
@@ -2121,7 +2120,14 @@ def _backward_error_at_0(m, x) -> float:
             return math.inf
     both = np.block([[b * eye, (m - z * eye)[:, at]], [m - z * eye, -b * eye[:, at]]])
     want = np.r_[z * given - m @ given, b * given]
-    got = lsq_linear(both, want, (-np.inf, np.r_[np.full(n, np.inf), np.zeros(len(at))]), method="bvls", tol=1e-15).x
+    free, got = np.ones(n + len(at), bool), np.zeros(n + len(at))
+    while True:
+        got[:] = 0.0
+        got[free] = np.linalg.lstsq(both[:, free], want, rcond=1e-15)[0]
+        top = n + int(got[n:].argmax())
+        if got[top] <= 1e-18:
+            break
+        free[top] = False           # one at a time: held at 0, it turns the ones before it below 0
     y = got[:n]
     return float(np.linalg.norm(both @ got - want)) / math.sqrt(given @ given + got[n:] @ got[n:] + y @ y) / size if y @ y <= 1 else math.inf
 
