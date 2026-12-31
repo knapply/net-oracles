@@ -94,6 +94,30 @@ gives = [0]
 other = [nan]
 what = "On the null graph python-igraph returns 0 like igraph, which the manifest declares undefined there; the python-igraph side lacks that declaration"
 
+# Hosted fuzz of seed 20261230500 (s021_cycle, s006_clique and the saved cases without nodes); fuzz.md, H2.
+[[key]]
+entry = "centralization_betweenness"
+tool = "graphtool"
+class = "harness"
+group = "H2"
+when = ["null_graph"]
+against = ["definition", "igraph"]
+within = {nonfinite = "other"}
+gives = [0]
+other = [nan]
+what = "On the null graph graph-tool's central_point_dominance gives 0 for 0 / 0, as on two nodes, where the manifest declares it; it lacks that declaration for no node"
+
+[[key]]
+entry = "rst_valid"
+tool = "graphtool"
+class = "harness"
+group = "H2"
+when = ["null_graph"]
+against = ["definition"]
+within = {shape = true}
+gives = [0, 1]
+what = "On the null graph our script writes that graph-tool's tree is not one of n - 1 = -1 edges and is drawn again the same, where the definition writes nothing: there is no tree to judge"
+
 [[key]]
 entry = "ged"
 tool = "*"
@@ -385,6 +409,8 @@ tool = "netrankr"
 class = "harness"
 group = "H21"
 against = ["definition", "graphtool", "networkx"]
+# the cause works out both sides, so no third is needed where the definition is out of time (566 nodes, seed 20261230500)
+alone = ["networkx"]
 when = ["disconnected"]
 # as for NetworkX
 within = {derived = "communicability_leak"}

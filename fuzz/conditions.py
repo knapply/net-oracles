@@ -227,6 +227,28 @@ def walk_gets_stuck(g: Network, moves=6, walks=200) -> bool:
     return stuck and sum(at.values()) ** walks < 1e-9
 
 
+def crossed_once_in_1e9_steps(g: Network) -> bool:
+    """Whether some two parts of the network, all of whose ties are read both ways, are joined by ties of which even the heaviest is
+    below 1e-9 of all weight, each tie counted from both ends. A random walk that goes along a tie in proportion to its weight is in
+    the long run on such a tie once in more than 1e9 steps. The heaviest spanning tree shows it: its lightest tie is the heaviest
+    between the two parts that it joins, and no two parts have a lighter heaviest."""
+    of = list(range(g.n))
+
+    def find(v):
+        while of[v] != v:
+            of[v] = of[of[v]]
+            v = of[v]
+        return v
+    ties, least = sorted(((float(w), a, b) for a, b, w in g.ties), reverse=True), None
+    if not ties or ties[-1][0] < 0:
+        return False
+    for w, a, b in ties:
+        x, y = find(a), find(b)
+        if x != y:
+            of[x], least = y, w
+    return least < 1e-9 * 2 * math.fsum(w for w, _a, _b in ties)
+
+
 def length_below(g: Network, share=1e-9) -> bool:
     """Whether the shortest edge between two nodes is below `share` of the largest distance, all edges having a length above 0."""
     near = defaultdict(dict)
@@ -590,6 +612,7 @@ CONDITIONS = {
     "no_arc_from_even": lambda g: not any(a % 2 == 0 or not g.directed and b % 2 == 0 for a, b in g.edges),   # nor an edge at one
     "no_edge_at_even": lambda g: not any(a % 2 == 0 or b % 2 == 0 for a, b in g.edges),
     "out_strength_0": lambda g: g.weighted and any(out == 0 for out in g.strengths()[0].values()),     # of a node that has an edge
+    "crossed_once_in_1e9_steps": lambda g: g.weighted and crossed_once_in_1e9_steps(g),
     "weights_1e7_apart": lambda g: g.weighted and (w := [abs(x) for x in g.weights if x]) != [] and max(w) >= 10**7 * min(w),
     "length_below_1e-9_of_a_distance": lambda g: g.weighted and length_below(g),
     "negative_closed_walk_from_ends": lambda g: g.weighted and any(w < 0 for w in g.weights) and any(shortest(g, v) is None for v in {0, g.n - 1}),

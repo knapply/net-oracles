@@ -312,13 +312,13 @@ def few_scores_above_zero(c) -> bool:
     """At most half of the scores are not 0: a vector whose sign is taken by counting entries can then be turned
     the wrong way (F120). The tool then clips every one of those scores to 0 and scales the residue left on the
     others to sum 1. The other side is held to the hub or authority vector itself: it lies in the leading singular
-    subspace of the matrix to 1e-9. The scores are those of one block of the hub-authority graph that holds the
+    subspace of the matrix to 1e-9, and a score of 0 may be a rounding below 0 in it (graph-tool's -7e-17), n u at most. The scores are those of one block of the hub-authority graph that holds the
     leading singular value; the residue is a product of the matrix and so lies only on nodes with an arc out (hubs)
     or in (authorities), those of the other blocks. It is the sign with more entries that is kept, so it has at least
     as many entries above 0 as there are true scores."""
     from runner import hits_spectrum
     o, t = c.flat(c.o), c.flat(c.t)
-    if not o or len(t) != len(o) or len(o) != c.n or not all(map(math.isfinite, o + t)) or min(o) < 0 or min(t) < 0 \
+    if not o or len(t) != len(o) or len(o) != c.n or not all(map(math.isfinite, o + t)) or min(o) < -c.n * 2.0 ** -53 or min(t) < 0 \
             or not any(o) or abs(math.fsum(t) - 1) > 1e-9:
         return False
     sp = hits_spectrum.classify(hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once"))
@@ -4612,34 +4612,38 @@ def p_at_level(c) -> bool:
 
 @cause
 def near_best_partition(c) -> bool:
-    """The tool's modularity is that of a partition of at most 9 nodes and lies below the best one's, the other side's, by no
-    more than the 1e-7 to which its integer program is solved."""
+    """The tool's modularity is that of a partition of at most 10 nodes and lies below the best one's, the other side's, by no
+    more than the 1e-7 to which its integer program is solved. Every partition is scored in whole numbers."""
     t, o = c.flat(c.t), c.flat(c.o)
-    total = sum((Fraction(w) for *_e, w in c.edges), Fraction(0))
-    if len(t) != 1 or len(o) != 1 or not 0 < c.n <= 9 or any(w < 0 for *_e, w in c.edges) or not total:
+    exact = [(u, v, Fraction(w)) for u, v, w in c.edges]
+    if len(t) != 1 or len(o) != 1 or not 0 < c.n <= 10 or any(w < 0 for *_e, w in exact) or not any(w for *_e, w in exact):
         return False
-    out, into = [Fraction(0)] * c.n, [Fraction(0)] * c.n
-    for u, v, w in c.edges:
-        out[u] += Fraction(w)
-        into[v] += Fraction(w)
+    unit = 2 * math.lcm(*(w.denominator for *_e, w in exact))       # twice, so that half a strength is whole too
+    out, into, tie = [0] * c.n, [0] * c.n, [[0] * c.n for _ in range(c.n)]
+    for u, v, w in exact:
+        x = int(w * unit)
+        out[u] += x
+        into[v] += x
+        tie[max(u, v)][min(u, v)] += x
+    total = sum(out)
     if not c.directed:
-        out = into = [(x + y) / 2 for x, y in zip(out, into)]
-    values = []
+        out = into = [(x + y) // 2 for x, y in zip(out, into)]
+    values = set()
 
-    def split(groups, v):
+    def split(groups, v, inside, chance):
+        """`groups`: the nodes, the strength out and the strength in of each; `chance`: the sum of the products of the two."""
         if v == c.n:
-            label = {x: k for k, g in enumerate(groups) for x in g}
-            inside = sum((Fraction(w) for a, b, w in c.edges if label[a] == label[b]), Fraction(0))
-            values.append(float(inside / total - sum(sum(out[x] for x in g) * sum(into[x] for x in g) for g in groups) / total ** 2))
+            values.add(inside * total - chance)
             return
-        for g in groups:
-            g.append(v)
-            split(groups, v + 1)
-            g.pop()
-        split([*groups, [v]], v + 1)
-    split([], 0)
-    best = max(values)
-    return abs(o[0] - best) <= 1e-12 and best - 1e-7 <= t[0] < best and any(abs(t[0] - x) <= 1e-15 for x in values)
+        for k, (nodes, x, y) in enumerate(groups):
+            groups[k] = [*nodes, v], x + out[v], y + into[v]
+            split(groups, v + 1, inside + tie[v][v] + sum(tie[v][a] for a in nodes), chance - x * y + (x + out[v]) * (y + into[v]))
+            groups[k] = nodes, x, y
+        split([*groups, ([v], out[v], into[v])], v + 1, inside + tie[v][v], chance + out[v] * into[v])
+    split([], 0, 0, 0)
+    scores = [float(Fraction(x, total ** 2)) for x in values]
+    best = max(scores)
+    return abs(o[0] - best) <= 1e-12 and best - 1e-7 <= t[0] < best and any(abs(t[0] - x) <= 1e-15 for x in scores)
 
 
 @per_graph
@@ -4686,6 +4690,24 @@ def leading_eigenvalue_of_parts(c) -> bool:
         if np.linalg.norm(a @ x - norm * x) > (3 * nu + 2e-15) * norm * np.linalg.norm(x):
             return False
     return True
+
+
+@cause
+def mixture_of_parts_beside_an_iterate(c) -> bool:
+    """As leading_eigenvalue_of_parts for one side alone (graph-tool), whose vector of the leading eigenspace weighs one of the parts
+    below 0. The other side ends an iteration from equal numbers before it is at a vector of that space (Gephi F014, NetworKit
+    F064): its scores are from 0 to 1, one of them 1, and off the space. What they are is held by its pairs with the other tools."""
+    import numpy as np
+    a, norm, parts = _leading_parts(c)
+    t, o, nu = np.array(c.flat(c.t)), np.array(c.flat(c.o)), c.n * 2.0 ** -53
+    if len(parts) < 2 or len(t) != c.n or len(o) != c.n or not (np.isfinite(t).all() and np.isfinite(o).all()):
+        return False
+    if t.min() >= 0:
+        t, o = o, t
+    room = (3 * nu + 2e-15) * norm
+    return bool(abs(t.max() - 1) <= 2.0 ** -51 and t.min() < 0 and t.sum() >= -nu * abs(t).sum()
+                and np.linalg.norm(a @ t - norm * t) <= room * np.linalg.norm(t)
+                and o.min() >= 0 and abs(o.max() - 1) <= 2.0 ** -51 and np.linalg.norm(a @ o - norm * o) > room * np.linalg.norm(o))
 
 
 @cause
@@ -6605,10 +6627,10 @@ def second_order_digits_loops_lost(n: int, directed: bool, edges) -> float:
 
 @per_graph
 def _spectra(c) -> list:
-    """(the nodes, the eigenvalues, the eigenvectors) of each component of the network without weights."""
+    """(the nodes, the eigenvalues, the eigenvectors) of each component of the network without weights, a loop entered once as the entry
+    has it."""
     import numpy as np
-    a = np.minimum(_matrix(c, False, False), 1.0)
-    np.fill_diagonal(a, 0.0)
+    a = np.minimum(_matrix(c, False), 1.0)
     out = []
     for part in sorted({tuple(sorted(r)) for r in c.reach(c.edges, False)}):
         out.append((list(part), *np.linalg.eigh(a[np.ix_(part, part)])))

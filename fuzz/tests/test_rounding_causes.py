@@ -279,6 +279,26 @@ class Partitions(unittest.TestCase):
         self.assertTrue(holds("near_best_partition", 4, edges, [-2.217481753774564e-11], [0]))     # igraph
         for wrong in ([-3e-11], [-4.642133061833736e-06], [1e-11], [0]):
             self.assertFalse(holds("near_best_partition", 4, edges, wrong, [0]), wrong)
+        star = [(8, 0, 0.0576437), (9, 0, 1.8285e-05), (4, 0, 55841.6), (1, 0, 245.924), (7, 0, 8.68632), (6, 0, 327.451), (5, 0, 51837.9),
+                (2, 0, 617563.0), (3, 0, 0.192917)]                                             # s022_star of seed 20261230500
+        self.assertTrue(holds("near_best_partition", 10, star, [-4.899187511836087e-14], [0]))
+        for wrong in ([-4.7e-14], [-9e-5], [0]):
+            self.assertFalse(holds("near_best_partition", 10, star, wrong, [0]), wrong)
+
+    def test_a_mixture_beside_an_iteration_that_has_not_ended(self):
+        def explained(x, y, edges, n=8):
+            return holds("mixture_of_parts_beside_an_iterate", n, edges, x, y)
+        # two pairs joined twice and a path of three: 2, 2 and the root of 2
+        ties = [(0, 1, 1.0), (0, 1, 1.0), (2, 3, 1.0), (2, 3, 1.0), (4, 5, 1.0), (5, 6, 1.0)]
+        mixed, iterate = [1, 1, -0.4, -0.4, 0, 0, 0, 0], [1, 1, 1, 1, 0.3, 0.4, 0.3, 0]
+        self.assertTrue(explained(mixed, iterate, ties) and explained(iterate, mixed, ties))
+        for x, y in ((mixed, [1, 1, 1, 1, 0, 0, 0, 0]),                      # a right answer: the pair of one side alone
+                     ([1, 1, 0.4, 0.4, 0, 0, 0, 0], iterate),                # no part below 0
+                     ([1, 1, -0.4, -0.4, 1e-9, 0, 0, 0], iterate),           # off the space
+                     ([1, 1, -1.1, -1.1, 0, 0, 0, 0], iterate),              # a sum below 0
+                     (mixed, [1, 1, 1, 1, 0.3, 1.2, 0.3, 0]), (mixed, [1, 1, 1, 1, 0.3, -0.4, 0.3, 0]), (mixed, [NAN] * 8), (mixed, [0] * 8)):
+            self.assertFalse(explained(x, y, ties), (x, y))
+        self.assertFalse(explained(mixed, iterate, ties[1:]))                # one part has the eigenvalue alone
 
     def test_a_shared_leading_eigenvalue(self):
         def explained(x, y, edges):

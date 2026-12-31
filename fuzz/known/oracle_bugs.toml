@@ -856,8 +856,9 @@ class = "oracle_bug"
 group = "O31"
 against = ["definition", "networkx", "graphblas", "rustworkx", "graphtool"]
 # scores that add to 1: the residue, scaled to sum 1, against the vector
-# two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do
-within = {abs = 1.0}
+# two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do, and
+# graph-tool's rounding makes that one 1.0000000000000002
+within = {abs = 1.000000001}
 cause = "few_scores_above_zero"
 what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few hub scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"
 
@@ -868,8 +869,9 @@ class = "oracle_bug"
 group = "O31"
 against = ["definition", "networkx", "graphblas", "rustworkx", "graphtool"]
 # scores that add to 1: the residue, scaled to sum 1, against the vector
-# two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do
-within = {abs = 1.0}
+# two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do, and
+# graph-tool's rounding makes that one 1.0000000000000002
+within = {abs = 1.000000001}
 cause = "few_scores_above_zero"
 what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few authority scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"
 
