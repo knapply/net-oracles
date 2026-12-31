@@ -7931,6 +7931,20 @@ items = [
   "scripts/zero_division.py: met(): does f665b2cbf530 -> 1061d96a64e9",
 ]
 
+[[loosened]]
+from = "commit"
+why = "The platforms record of run 52932352633: graph-tool's everyday script has no Windows build either, and on macOS its longest script leaves out one cell only."
+commits = ["bacfed669"]
+items = [
+  "harness/platforms/differences.tsv: rows of windows: + windows / script:graphtool_everyday_oracle.py / * / * / unavailable",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "harness/platforms/reasons.tsv: rows of windows: + windows / script:graphtool_everyday_oracle.py / *",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"
