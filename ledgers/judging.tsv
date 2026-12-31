@@ -622,7 +622,7 @@ fuzz/compare.py	tolerance()	5c34e5b0731c
 fuzz/compare.py	undefined()	0659ec14a94e
 fuzz/compare.py	uniform()	cb4623b95ec3
 fuzz/compare.py	weighted_edges()	9b52879f7eac
-fuzz/conditions.py	CONDITIONS	70f759fde215
+fuzz/conditions.py	CONDITIONS	d6b4c3b0e451
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
@@ -637,6 +637,7 @@ fuzz/conditions.py	cliques_have_members()	fd620f53be90
 fuzz/conditions.py	constraints_of_0()	7c9ec1b29c91
 fuzz/conditions.py	crossed_once_in_1e9_steps()	0c43e884a67d
 fuzz/conditions.py	degeneracy()	f11d52aa41f8
+fuzz/conditions.py	dense_beyond_counting()	6e5abbb6d81c
 fuzz/conditions.py	error_model_without_maximum()	63cb1d73fde0
 fuzz/conditions.py	flat_profile()	fe1582047f83
 fuzz/conditions.py	isolates_change_parity()	b853434cb6a9
