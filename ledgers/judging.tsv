@@ -777,7 +777,8 @@ fuzz/rejudge.py	RULE	7018ec4d17b4
 fuzz/rejudge.py	SAME_VALUES	41f59ef67d4f
 fuzz/rejudge.py	blob()	d1d1d7f41380
 fuzz/rejudge.py	changed()	12d5d194546c
-fuzz/rejudge.py	drop_cases()	be1c6d220ec0
+fuzz/rejudge.py	drop_cases()	15ba80c98520
+fuzz/rejudge.py	edge_rows()	0c8ffc1a97ed
 fuzz/rejudge.py	export()	c272e7722ca1
 fuzz/rejudge.py	git()	f8b95d205ef0
 fuzz/rejudge.py	judge()	a42b0a8ffff7
