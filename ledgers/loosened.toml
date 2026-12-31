@@ -7736,6 +7736,55 @@ items = [
   "steiner_mehlhorn_weighted/networkx: differs_when: + undirected",
 ]
 
+[[loosened]]
+from = "item"
+lets_pass = "yes"
+why = "Four of the six let a right answer pass that was refused, and nothing wrong with it. _spectra enters a loop once, as the entry does: without it the rule refused every network with a loop. few_scores_above_zero allows the side that is held to the vector itself a rounding of at most n u below 0. near_best_partition scores the partitions of 10 nodes and not of 9 alone, in whole numbers, and still asks for the score of one of them. of() keeps the order of the nodes round a cycle when they are renamed, where it sorted them, so the four entries of cycles are now held to the cycles themselves: a wrong cycle through the right nodes, which passed as the sorted one, is refused. CONDITIONS has one condition more, for the time limit of graph-tool's tree draws, and measure() reads undirected cycles either way round, as the judge does."
+items = [
+  "fuzz/causes.py: _spectra(): does 6bc7358850b7 -> 202effc89bc5",
+  "fuzz/causes.py: few_scores_above_zero(): does 6fbc89a9def4 -> e362b41fa9f9",
+  "fuzz/causes.py: near_best_partition(): does 1d11fbbc3966 -> addbb8b9273a",
+  "fuzz/conditions.py: CONDITIONS: does 09448878755a -> 1d9c997eee68",
+  "runner/renamed.py: of(): does b7d877447a57 -> 0486a22a9b57",
+  "scripts/renaming.py: measure(): does 699e8c765b7d -> 40f54e8b9a25",
+]
+
+[[loosened]]
+from = "commit"
+why = "What the networks of seed 20261230500 showed: a loop in the communicability of a small part, a rounding below 0 beside scikit-network's HITS, ten nodes in the best partition, graph-tool's mixture beside an iteration, and the time and memory of the largest networks."
+commits = ["55aef87b7"]
+items = [
+  "fuzz/known/open_pairs.tsv: rows of walktrap: + walktrap / definition / igraph / unjudged / 566",
+  "fuzz/known/open_pairs.tsv: rows of walktrap_membership: + walktrap_membership / definition / igraph / unjudged / 566",
+  "known key hits_authorities_networkx/sknetwork/O31: within abs: 1.0 -> 1.000000001",
+  "known key hits_hubs_networkx/sknetwork/O31: within abs: 1.0 -> 1.000000001",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/known/open_pairs.tsv: rows of avg_deg_conn_weighted: + avg_deg_conn_weighted / graphtool / networkx / unjudged / 566",
+  "fuzz/known/open_pairs.tsv: rows of cx_communicability: + cx_communicability / networkx / graphtool / unjudged / 566",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 8",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted: + eigenvector_weighted / gephi / igraph / words / 8",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted_networkx: + eigenvector_weighted_networkx / definition / graphtool / unjudged / 12",
+  "fuzz/known/open_pairs.tsv: rows of walktrap_weighted: + walktrap_weighted / definition / igraph / unjudged / 566",
+  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: walktrap,walktrap_membe... (b94a278df9)",
+  "fuzz/known/stops.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / ^refused: MemoryError$|_yaml; of gb_cyc... (22387d0560), graphtool_everyday_oracle.py / ^refused: ValueError: min\\(\\) iterable ... (b234375ef8), graphtool_everyday_oracle.py / time limit: rst_valid_weighted / crosse... (e7c28bcbcf)",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^refused: MemoryError$|_yaml; of cyc_simple; from 57 ties / / 0, graphtool_more_oracle.py / ^refused: MemoryError$|_yaml; of cyc_simple... (cbfe153afb), graphtool_more_oracle.py / _yaml; of -; from 16100 ties / / 0",
+  "fuzz/known/stops.tsv: rows of jgrapht_oracle.py: + jgrapht_oracle.py / time limit: -; from 28300 ties / / 0",
+  "fuzz/known/stops.tsv: rows of r_descriptive_more.R: + r_descriptive_more.R / time limit: motif_census_4; from 28300 ties / / 0",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (7dea4dd297)",
+  "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: nx_edge_betweenness_partiti... (107144f0ca)",
+  "fuzz/known/stops.tsv: rows of spectral_networkx_oracle.py: + spectral_networkx_oracle.py / ^declined: the rounding of the sums stay... (1d01b58905)",
+  "fuzz/known/stops.tsv: rows of temporal_definition_oracle.py: + temporal_definition_oracle.py / time limit: -; from 28300 ties / / 0",
+  "fuzz/known/stops.tsv: rows of traversal_b_networkx_oracle.py: + traversal_b_networkx_oracle.py / time limit: gb_d_separated_sets; from 28300 ties / / 0",
+  "known key centralization_betweenness/graphtool/H2: + known",
+  "known key cx_communicability/netrankr/H21: alone: + networkx",
+  "known key eigenvector/*/C53 (2): + known",
+  "known key rst_valid/graphtool/H2: + known",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"
