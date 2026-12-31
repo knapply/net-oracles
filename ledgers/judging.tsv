@@ -74,7 +74,7 @@ fuzz/causes.py	_edit_pair()	55cbb955bb2f
 fuzz/causes.py	_eigen_equation()	cfbe153a9a45
 fuzz/causes.py	_eigenpairs_stated()	a6629dfbca37
 fuzz/causes.py	_eliminated()	9adffac4feaf
-fuzz/causes.py	_end_of_rho()	a38b0b3c7f3a
+fuzz/causes.py	_end_of_rho()	1bc1894d998e
 fuzz/causes.py	_ends_of_a_search()	8dfd545bef8d
 fuzz/causes.py	_even_pairs()	2cfa8a5575b9
 fuzz/causes.py	_events()	04c3a28386e1
@@ -188,7 +188,7 @@ fuzz/causes.py	_plain_edges()	dec85fdeb879
 fuzz/causes.py	_positive_part_of_another()	429fe9eb092b
 fuzz/causes.py	_power_law_distances()	47aa232c1f65
 fuzz/causes.py	_power_law_fit()	d4449aad196e
-fuzz/causes.py	_profile()	302ee630dc8f
+fuzz/causes.py	_profile()	6fda01ba45e1
 fuzz/causes.py	_quality()	47e53ab4c4ea
 fuzz/causes.py	_queue_not_searched_out()	c7b9ae14f985
 fuzz/causes.py	_ranks_apart()	92642b73bcfb
@@ -204,6 +204,7 @@ fuzz/causes.py	_return_in_doubles()	a3591f2a2a03
 fuzz/causes.py	_reversals()	aa41d80f2960
 fuzz/causes.py	_rounded_stop()	daba2fc25797
 fuzz/causes.py	_rounding_of_nothing()	31dfc3e453f5
+fuzz/causes.py	_rows_at_1()	d1af6e4b3da5
 fuzz/causes.py	_runs_away()	7df86cbd6830
 fuzz/causes.py	_runs_on_a_forest()	023899b1bc93
 fuzz/causes.py	_samples()	6d585f7391c6
@@ -482,7 +483,7 @@ fuzz/causes.py	other_is_unit_edge_flow()	aef431545814
 fuzz/causes.py	other_is_unit_edge_flow_mean()	8d308c1833c0
 fuzz/causes.py	other_is_unit_information()	74bcab40a227
 fuzz/causes.py	other_is_vector_of_0_weighted()	671708e0a02a
-fuzz/causes.py	own_likelihood()	4d0687cf7ca7
+fuzz/causes.py	own_likelihood()	3ea2cfaa8329
 fuzz/causes.py	p_at_level()	9f4538d1988b
 fuzz/causes.py	pair_at_its_old_place	dda2729e7a4d
 fuzz/causes.py	pair_at_its_old_place_groups	73538cad1881

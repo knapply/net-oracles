@@ -4144,19 +4144,24 @@ def pair_left_whole_groups(c) -> bool:
         return False
 
 
-def _end_of_rho(c) -> float:
-    """1 / r, r the spectral radius of the weights with their rows scaled to 1 where a weight is below 0, else 1."""
+def _rows_at_1(c, weighted):
+    """The ties, or their weights, with every row that does not add up to 0 scaled to 1: the W of the autocorrelation models."""
     import numpy as np
-    if not any(z < 0 for *_e, z in c.ties):
-        return 1.0
     w = np.zeros((c.n, c.n))
     for u, v, z in c.ties:
         for i, j in ((u, v),) if c.directed else ((u, v), (v, u)):
-            w[i, j] += z
+            w[i, j] = w[i, j] + z if weighted else 1.0
     s = w.sum(axis=1)
     w[s != 0] /= s[s != 0][:, None]
-    top = float(abs(np.linalg.eigvals(w)).max())
-    return 1 / top if top else math.inf
+    return w
+
+
+def _end_of_rho(w) -> float:
+    """The end of the definition's interval of rho: 1 / r, r the spectral radius of W, where an element of W is below 0, and 1 elsewhere. A weight
+    below 0 that is alone in its row is 1 in W."""
+    import numpy as np
+    top = float(abs(np.linalg.eigvals(w)).max()) if (w < 0).any() else 1.0
+    return 1 / top if top > 0 else 1.0
 
 
 @cause
@@ -4165,13 +4170,16 @@ def own_likelihood(c) -> bool:
     (rows of the weights scaled to 1) has poles, or short of the maximum. Its coefficients, variance and
     log-likelihood must be those of the model at the parameter it reports, and inside the interval its likelihood
     no higher than the other side's, which must be those of the model at a parameter within it. r, the spectral radius, is 1
-    without a weight below 0; with one it can be larger (16.4 on s015_messy of seed 20261231600, from a complex pair)."""
+    without an element of W below 0; with one it can be larger (16.4 on s015_messy of seed 20261231600, from a complex pair)."""
     if not (len(c.t) == len(c.o) == 2 and len(c.t[1]) == len(c.o[1]) == 3):
         return False
-    end = _end_of_rho(c)
-    return any(
-        _profile(c, c.t, m, 1e-9) and _profile(c, c.o, m, 1e-9) and abs(c.o[1][0]) <= end * (1 + 1e-9) and (
-            abs(c.t[1][0]) > end or c.t[1][2] <= c.o[1][2] + 1e-6 * abs(c.t[1][2])) for m in ("lag", "error"))
+    for w in (_rows_at_1(c, False), _rows_at_1(c, True)):
+        for m in ("lag", "error"):
+            if _profile(c, c.t, m, 1e-9, w) and _profile(c, c.o, m, 1e-9, w):
+                end = _end_of_rho(w)
+                if abs(c.o[1][0]) <= end * (1 + 1e-9) and (abs(c.t[1][0]) > end or c.t[1][2] <= c.o[1][2] + 1e-6 * abs(c.t[1][2])):
+                    return True
+    return False
 
 
 def _runs_away(n, directed, edges) -> bool:
@@ -4209,34 +4217,23 @@ def runaway_likelihood(n: int, directed: bool, edges) -> float:
     return math.inf if _runs_away(n, directed, edges) else 0.0
 
 
-def _profile(c, rows, model, near) -> bool:
-    """Whether the coefficients, variance and log-likelihood are the model's at the parameter reported."""
+def _profile(c, rows, model, near, w) -> bool:
+    """Whether the coefficients, variance and log-likelihood are the model's, W given, at the parameter reported."""
     import numpy as np
     if c.n < 3 or not all(map(math.isfinite, rows[0] + rows[1])):
         return False
     rho, sigma, like = rows[1]
     y = np.array([(7 * v) % 11 for v in range(c.n)], dtype=float)
     x = np.column_stack([np.ones(c.n), [(3 * v) % 5 for v in range(c.n)]])
-    for weighted in (False, True):
-        w = np.zeros((c.n, c.n))
-        for u, v, z in c.ties:
-            for i, j in ((u, v),) if c.directed else ((u, v), (v, u)):
-                w[i, j] = w[i, j] + z if weighted else 1.0
-        s = w.sum(axis=1)
-        w[s != 0] /= s[s != 0][:, None]
-        a = np.eye(c.n) - rho * w
-        left, right = (a @ y, x) if model == "lag" else (a @ y, a @ x)
-        beta = np.linalg.lstsq(right, left, rcond=None)[0]
-        res = left - right @ beta
-        var = float(res @ res) / c.n
-        sign, logdet = np.linalg.slogdet(a)
-        if var <= 0:
-            continue
-        ll = logdet - c.n / 2 * (math.log(2 * math.pi * var) + 1)
-        if all(abs(p - q) <= near * max(abs(p), abs(q), 0.01) < math.inf
-               for p, q in zip([*beta, sigma, like], [*rows[0], math.sqrt(var), ll])):
-            return True
-    return False
+    a = np.eye(c.n) - rho * w
+    left, right = (a @ y, x) if model == "lag" else (a @ y, a @ x)
+    beta = np.linalg.lstsq(right, left, rcond=None)[0]
+    res = left - right @ beta
+    var = float(res @ res) / c.n
+    if var <= 0:
+        return False
+    ll = np.linalg.slogdet(a)[1] - c.n / 2 * (math.log(2 * math.pi * var) + 1)
+    return all(abs(p - q) <= near * max(abs(p), abs(q), 0.01) < math.inf for p, q in zip([*beta, sigma, like], [*rows[0], math.sqrt(var), ll]))
 
 
 @cause

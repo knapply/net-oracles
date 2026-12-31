@@ -394,6 +394,28 @@ class Partitions(unittest.TestCase):
         self.assertEqual(causes.derived("runaway_likelihood", 4, more, True), 0)
         self.assertEqual(causes.derived("runaway_likelihood", 4, [], True), 0)
 
+    def test_the_interval_of_rho_with_weights_below_0(self):
+        """sna on s015_messy of seed 20261231600, whose W has a complex pair of size 16.39: the definition ends at 1 / 16.39, sna beyond it.
+        Weights below 0 that are alone in their rows are 1 in W, and W without weights has none below 0: there the interval ends at 1."""
+        ties = [(6, 5, 1.797302), (8, 4, -1.227316), (4, 0, -0.487316), (0, 7, -1.062519), (7, 7, 3.774998), (6, 7, 3.026489), (2, 8, -0.910593), (0, 8, -0.877744), (11, 4, 0.593772), (0, 5, -1.25211), (8, 10, 3.270764)]
+        ties += [(0, 3, -0.15878), (10, 7, -1.653336), (4, 6, -1.83627), (11, 11, 1.831992), (4, 1, 1.802682), (7, 2, 1.646081), (9, 0, -1.888416), (2, 4, 1.108805), (9, 6, 3.324789), (10, 10, -1.024512), (11, 10, -1.988965)]
+        sna = [(-0.14336811392867874, 1.3445797844244496), (0.1659367551109785, 3.3046322473745233, -28.691164091199884)]
+        due = [(1.7472411330138549, 1.0674409115258447), (0.06099637741534368, 3.0371341939795067, -29.562489965872892)]
+
+        def explained(tool, other, edges=ties):
+            return causes.CAUSES["own_likelihood"](causes.Case(12, edges, False, tool, other))
+        self.assertTrue(explained(sna, due))
+        self.assertFalse(explained(due, sna))               # the definition beyond its own interval
+        for wrong in ([(-0.144, sna[0][1]), sna[1]], [sna[0], (0.17, *sna[1][1:])], [sna[0], (*sna[1][:2], -28.6)]):
+            self.assertFalse(explained(wrong, due), wrong)
+            self.assertFalse(explained(sna, wrong), wrong)
+        self.assertFalse(explained(sna, due, [(u, v, abs(w)) for u, v, w in ties]))
+        case = causes.Case(12, ties, False, [], [])
+        self.assertAlmostEqual(causes._end_of_rho(causes._rows_at_1(case, True)), due[1][0], delta=1e-14)
+        self.assertEqual(causes._end_of_rho(causes._rows_at_1(case, False)), 1.0)
+        star = causes.Case(5, [(k, 0, -float(k)) for k in range(1, 5)], True, [], [])
+        self.assertEqual(causes._end_of_rho(causes._rows_at_1(star, True)), 1.0)
+
     def test_the_places_of_one_arc(self):
         """sna and the definition on s015_messy of seed 20261231700: ten nodes, the arc 2 -> 0 and a loop."""
         ties = [(7, 7, 2.0), (7, 7, 7.0), (2, 0, 9.0), (2, 0, 2.0)]
