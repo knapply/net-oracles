@@ -7761,9 +7761,9 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "More networks may be without a result, and no value is judged by it. One condition more for the time limit of graph-tool's tree draws. crossed_once_in_1e9_steps holds too where the least tie is 0, which a walk never crosses. ways_round_2_36 is new and narrows four lines that covered every network of 57 ties and more: they now ask for a block whose choices multiply to 2^36, met by 28 networks of two random runs, all but one of them stopped. strong_part_of_600_arcs has become strong_part_of_620_arcs, which fewer networks meet."
+why = "More networks may be without a result, and no value is judged by it. One condition more for the time limit of graph-tool's tree draws. crossed_once_in_1e9_steps holds too where the least tie is 0, which a walk never crosses. ways_round_2_36 is new and narrows four lines that covered every network of 57 ties and more: they now ask for a block whose choices multiply to 2^36, met by 28 networks of two random runs, all but one of them stopped. strong_part_of_600_arcs has become strong_part_of_620_arcs, which fewer networks meet. dense_beyond_counting is new and narrows a line of igraph's that covered every network of 11,100 ties and more: of the six such networks of the two runs one meets it, the one whose cliques igraph could not hold."
 items = [
-  "fuzz/conditions.py: CONDITIONS: does 09448878755a -> 70f759fde215",
+  "fuzz/conditions.py: CONDITIONS: does 09448878755a -> d6b4c3b0e451",
 ]
 
 [[loosened]]
@@ -7797,6 +7797,14 @@ items = [
 ]
 
 [[loosened]]
+from = "commit"
+why = "igraph's lists of cliques run out of memory on a dense network that is not complete; the sizes from which Gephi's million steps can pass their time."
+commits = ["12259dc7b"]
+items = [
+  "fuzz/known/silent.tsv: rows of gephi: + gephi / eigenvector_undirected / sometimes / 42, gephi / eigenvector_weighted / sometimes / 42",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "fuzz/known/open_pairs.tsv: rows of avg_deg_conn_weighted: + avg_deg_conn_weighted / graphtool / networkx / unjudged / 566",
@@ -7814,7 +7822,7 @@ items = [
   "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: factions_correlation_k2 / / 18",
   "fuzz/known/stops.tsv: rows of jgrapht_oracle.py: + jgrapht_oracle.py / time limit: -; from 28300 ties / / 0",
   "fuzz/known/stops.tsv: rows of r_descriptive_more.R: + r_descriptive_more.R / time limit: motif_census_4; from 28300 ties / / 0",
-  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (7dea4dd297)",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (bbdf3c07f9)",
   "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: nx_edge_betweenness_partiti... (107144f0ca)",
   "fuzz/known/stops.tsv: rows of spectral_networkx_oracle.py: + spectral_networkx_oracle.py / ^declined: the rounding of the sums stay... (1d01b58905)",
   "fuzz/known/stops.tsv: rows of temporal_definition_oracle.py: + temporal_definition_oracle.py / time limit: -; from 28300 ties / / 0",
