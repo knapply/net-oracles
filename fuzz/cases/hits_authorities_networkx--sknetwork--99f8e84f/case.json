@@ -2,5 +2,6 @@
  "class": "harness",
  "entry": "hits_authorities_networkx",
  "group": "H31",
+ "not_unique": "the largest singular value of A is there twice (the two sides of a bipartite network of 40 nodes: runner/hits_spectrum.py), so every side is checked against the leading singular subspace, not against another side: scikit-network's vector, another mixture of the two from machine to machine, lay 6.9e-12 off that space in the run of seed 20261229000 (H31) and lies in it in others",
  "tool": "sknetwork"
 }
