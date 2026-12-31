@@ -39,7 +39,9 @@ open_silences = 0
 # take the place of two lines that spoke of every network of 88 nodes and more. And sna's load of a digraph with a single arc, which gives a
 # value in some runs and ends R in others (F101)
 # 38 to 36: the two lines of nauty went; a digraph is given to it as an undirected graph now, and its search ends
-sometimes_silences = 36
+# 36 to 41 (seeds 20261230000 and 20261230500): graph-tool's list of all cycles, four lines (the refusal and the end of the process, of two scripts): of 28 networks
+# with a block of 2^36 ways round one is answered, its 407,855 cycles listed; and python-igraph's Leiden with weights, which with some seeds does not end (F490)
+sometimes_silences = 41
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
@@ -119,4 +121,6 @@ loose_keys = 44
 # leak (H21); and Walktrap with weights, run apart, gives the definition's modularity to 1e-15. On 8 nodes a leading eigenvalue of two loops, where
 # igraph gives 0 everywhere and Gephi its unweighted iterate (F014). On 12 nodes a leading eigenvalue that is there twice with one vector: a power
 # iteration is 0.4 / k off it after k steps, 4.0e-7 after a million, and graph-tool 4.4e-7
-open_pairs = 388
+# 388 to 389 (seed 20261230000): igraph beside Gephi where a digraph read without directions has a leading eigenvalue twice; igraph's is one of the two
+# parts' vectors to 2e-16, and Gephi's its iteration after a million steps, worked out apart (runner/at_least.py gephi_iterate)
+open_pairs = 389

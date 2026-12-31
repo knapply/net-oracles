@@ -115,7 +115,7 @@ group = "H2"
 when = ["null_graph"]
 against = ["definition", "networkx"]
 within = {shape = true}
-gives = [0, 1]
+cause = "no_tree_on_no_nodes"
 what = "On the null graph our script writes that graph-tool's tree is not one of n - 1 = -1 edges and is drawn again the same, where the definition writes nothing: there is no tree to judge"
 
 [[key]]

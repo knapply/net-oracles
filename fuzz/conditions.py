@@ -529,7 +529,65 @@ def leading_parts_in_a_row(g: Network, most=400) -> bool:
     return any(lead[i] and after[i] for i in range(len(parts)))
 
 
-def strong_part_of(g: Network, arcs=600) -> bool:
+def ways_round(g: Network, twos=36) -> bool:
+    """Whether some block of the network (without directions: no node of it alone holds it together; with them: a strongly connected
+    part), parallel ties once and loops left out, has choices for a walk that multiply to 2^twos: at each node the ties it has there but
+    the one it came by, with directions the arcs out. The cycles of it grow with that number, and no bound of them is claimed."""
+    near = [set() for _ in range(g.n)]
+    for a, b, _w in g.ties:
+        near[a].add(b)
+        if not g.directed:
+            near[b].add(a)
+    if g.directed:
+        back = [set() for _ in range(g.n)]
+        for a in range(g.n):
+            for b in near[a]:
+                back[b].add(a)
+
+        def reach(v, to):
+            seen, work = {v}, [v]
+            while work:
+                work += (new := to[work.pop()] - seen)
+                seen |= new
+            return seen
+        left, blocks = set(range(g.n)), []
+        while left:
+            v = next(iter(left))
+            blocks.append(reach(v, near) & reach(v, back))
+            left -= blocks[-1]
+        return any(sum(math.log2(max(1, len(near[v] & x))) for v in x) >= twos for x in blocks)
+    at, low, choices = {}, {}, 0.0
+    for s in range(g.n):                    # Hopcroft and Tarjan's search in depth, its ties on a stack
+        work, ties = [] if s in at else [(s, -1, iter(near[s]))], []
+        at.setdefault(s, len(at))
+        low.setdefault(s, at[s])
+        while work:
+            v, up, rest = work[-1]
+            w = next((x for x in rest if x != up), None)
+            if w is None:
+                work.pop()
+                if up >= 0:
+                    low[up] = min(low[up], low[v])
+                    if low[v] >= at[up]:
+                        ends: dict = defaultdict(int)
+                        while True:
+                            a, b = ties.pop()
+                            ends[a] += 1
+                            ends[b] += 1
+                            if (a, b) == (up, v):
+                                break
+                        choices = max(choices, sum(math.log2(max(1, k - 1)) for k in ends.values()))
+            elif w not in at:
+                at[w] = low[w] = len(at)
+                ties.append((v, w))
+                work.append((w, v, iter(near[w])))
+            elif at[w] < at[v]:
+                ties.append((v, w))
+                low[v] = min(low[v], at[w])
+    return choices >= twos
+
+
+def strong_part_of(g: Network, arcs=620) -> bool:
     """Whether the nodes of some strongly connected part of a digraph have `arcs` arcs among them, parallel ones once and loops left out."""
     out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
     for a, b, _w in g.ties:
@@ -625,7 +683,8 @@ CONDITIONS = {
     "typed_event_numbers_of_60_million": typed_event_numbers,
     "leading_parts_in_a_row": leading_parts_in_a_row,
     "isolates_change_parity": isolates_change_parity,
-    "strong_part_of_600_arcs": strong_part_of,
+    "strong_part_of_620_arcs": strong_part_of,
+    "ways_round_2_36": ways_round,
 }
 
 

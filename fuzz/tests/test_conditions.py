@@ -74,8 +74,13 @@ CASES = {
                                 (5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4), (0, 2), (2, 0), (4, 2), (2, 4)], None, True),
                                 (3, PATH, None, True), (3, [*PATH, (2, 0)], None, True), (5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4)]),
                                 (5, [(4, 0), (0, 4), (0, 4), (3, 1), (1, 3), (3, 4)], None, True), (0, [], None, True)]),
-    # all 600 arcs among 25 nodes; 552 among 24 and 552 among 24 others, joined one way; 1,225 arcs without a cycle; an undirected network
-    "strong_part_of_600_arcs": ([(26, [(a, b) for a in range(25) for b in range(25) if a != b] + [(0, 25)], None, True)],
+    # all 66 ties among 12 nodes, 10 ways on at each; the 132 arcs; two sets of 8 nodes that share one, 6 ways on at each; ten nodes' arcs; 66 arcs without a cycle
+    "ways_round_2_36": ([(13, [(a, b) for a in range(12) for b in range(a)] + [(0, 12)]), (12, [(a, b) for a in range(12) for b in range(12) if a != b], None, True)],
+                        [(15, [(a, b) for a in range(8) for b in range(a)] + [(a, b) for a in range(7, 15) for b in range(7, a)]),
+                         (10, [(a, b) for a in range(10) for b in range(10) if a != b] * 3, None, True), (12, [(a, b) for a in range(12) for b in range(a)], None, True),
+                         (90, [(k, k + 1) for k in range(89)]), (3, []), (0, [])]),
+    # all 650 arcs among 26 nodes; 552 among 24 and 552 among 24 others, joined one way; 1,225 arcs without a cycle; an undirected network
+    "strong_part_of_620_arcs": ([(27, [(a, b) for a in range(26) for b in range(26) if a != b] + [(0, 26)], None, True)],
                                 [(48, [(a, b) for a in range(48) for b in range(48) if a != b and (a // 24 == b // 24 or a < b and a % 9 == 0)], None, True),
                                  (50, [(a, b) for a in range(50) for b in range(a)], None, True), (50, [(a, b) for a in range(50) for b in range(a)]), (0, [], None, True),
                                  (25, [(a, b) for a in range(25) for b in range(25) if (a, b) != (3, 4)], None, True)]),

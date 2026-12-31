@@ -2114,7 +2114,8 @@ def tool_of_a_matrix_within_rounding(c) -> bool:
 
 def _missed_leading(c, weighted) -> bool:
     """The tool's vector is not of the leading eigenvalue of a digraph's matrix a^T, in one of the ways that R igraph's Arnoldi
-    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size, or with weights on
+    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size (0.92 above 150 nodes: 19.62 beside
+    21.15 on 211), or with weights on
     three nodes, a loop among them, with three real eigenvalues and the second at least 2/5 of the leading one's size (seen, not derived:
     on 163 of 7,133 random networks of three nodes, from 0.43 on, the same in every call; on none of 26,588 of four to nine whose
     second is below 19/20), the real part of
@@ -2129,7 +2130,8 @@ def _missed_leading(c, weighted) -> bool:
     size, root = np.sort(abs(z)), max(z.real)
     if not x.any():
         three = weighted and c.n == 3 and a.diagonal().any() and abs(z.imag).max() <= 1e-9 * size[-1]
-        return len(z) > 1 and size[-2] >= (0.4 if three else 0.95) * size[-1] > 1e-9 * abs(a).max()
+        near = 0.4 if three else 0.92 if c.n > 150 else 0.95
+        return len(z) > 1 and size[-2] >= near * size[-1] > 1e-9 * abs(a).max()
     x = x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
         return bool(abs(x @ a.T @ x - root) <= 1e-3 * size[-1])
@@ -2580,7 +2582,7 @@ def adjacency_eigenvalue_repeated(c) -> bool:
     without one or more of the copies (it returned the next eigenvalue in place of a copy), each stated as the entry asks;
     the other side states the three largest."""
     import numpy as np
-    one, v, right = _largest_eigenpairs(c)
+    one, v, right = _largest_eigenpairs(c)          # `one`: without the parallel edges, of which NetworKit keeps one
     k, t = min(3, c.n), c.flat(c.t)
     if not right or len(t) != 2 * k + k * c.n:
         return False
@@ -4692,22 +4694,38 @@ def leading_eigenvalue_of_parts(c) -> bool:
     return True
 
 
+def _gephis_iterate(c, rows) -> bool:
+    """The values are Gephi's eigenvector centrality (F014) as runner/at_least.py works it out, on up to 400 nodes: a million steps, a
+    digraph without its directions, the weights not used."""
+    from runner import at_least
+    if c.n > at_least.GEPHI_MOST or not c.edges:
+        return False
+    return _is(c, at_least.gephi_iterate(c, c.directed)[0], rows)
+
+
 @cause
 def mixture_of_parts_beside_an_iterate(c) -> bool:
     """As leading_eigenvalue_of_parts for one side alone (graph-tool), whose vector of the leading eigenspace weighs one of the parts
-    below 0. The other side ends an iteration from equal numbers before it is at a vector of that space (Gephi F014, NetworKit
-    F064): its scores are from 0 to 1, one of them 1, and off the space. What they are is held by its pairs with the other tools."""
+    below 0. The other side ends an iteration from equal numbers before it is at a vector of that space, and is worked out: Gephi's
+    (_gephis_iterate) or, without directions, NetworKit's (iterate_at_a_rounded_stop_unweighted, F064)."""
     import numpy as np
     a, norm, parts = _leading_parts(c)
     t, o, nu = np.array(c.flat(c.t)), np.array(c.flat(c.o)), c.n * 2.0 ** -53
     if len(parts) < 2 or len(t) != c.n or len(o) != c.n or not (np.isfinite(t).all() and np.isfinite(o).all()):
         return False
-    if t.min() >= 0:
-        t, o = o, t
-    room = (3 * nu + 2e-15) * norm
-    return bool(abs(t.max() - 1) <= 2.0 ** -51 and t.min() < 0 and t.sum() >= -nu * abs(t).sum()
-                and np.linalg.norm(a @ t - norm * t) <= room * np.linalg.norm(t) < math.inf
-                and o.min() >= 0 and abs(o.max() - 1) <= 2.0 ** -51 and room * np.linalg.norm(o) < np.linalg.norm(a @ o - norm * o) < math.inf)
+    rows = c.o
+    if t.min() >= -2 * nu:
+        t, o, rows = o, t, c.t
+    return bool(abs(t.max() - 1) <= 2.0 ** -51 and t.min() < -2 * nu and t.sum() >= -nu * abs(t).sum()
+                and np.linalg.norm(a @ t - norm * t) <= (3 * nu + 2e-15) * norm * np.linalg.norm(t) < math.inf
+                and (_gephis_iterate(c, rows) or _rounded_stop(Case(c.n, c.edges, c.directed, rows, rows), False, 1000)))
+
+
+@cause
+def other_is_gephis_iterate(c) -> bool:
+    """The other side is Gephi's iteration on the arcs into each node, without the weights (F014), on up to 400 nodes."""
+    from runner import at_least
+    return 0 < c.n <= at_least.GEPHI_MOST and bool(c.edges) and _is(c, at_least.gephi_iterate(c)[0], c.o)
 
 
 @cause
@@ -6694,6 +6712,13 @@ def communicability_leaks(c) -> bool:
         elif not (_leaks(c, c.t, i) and _leaks(c, c.o, i)):
             return False
     return True
+
+
+@both
+def no_tree_on_no_nodes(c) -> bool:
+    """No node: our script writes (0, 1) of graph-tool's tree, no tree of n - 1 edges and the same one drawn again, and the other side
+    writes nothing, for there is no tree to judge."""
+    return c.n == 0 and c.flat(c.t) == [0, 1] and not c.o
 
 
 @cause

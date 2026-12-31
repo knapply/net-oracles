@@ -332,6 +332,18 @@ within = {abs = 2.0}
 cause = ["missed_leading_vector_weighted", "other_is_leading_vector_weighted"]
 what = "As for eigenvector, with weights: 0 at every node of a network of 165 nodes whose leading eigenvalue is 9.757 and the next in size 9.323 (version 1.6.0 gives the value 0 in every call), and on 9 nodes with weights below 0 the real part of the vector of the eigenvalue -0.03 + 2.57 i where the leading one is 2.891. On three nodes with a loop it gives 0 where the second eigenvalue is much smaller too, 2.867 beside 3.407: in runs of version 1.6.0 on random weighted networks, on 163 of 7,133 of three nodes, the second at least 0.43 of the leading one in size, and on none of 26,588 of four to nine nodes with a second below 0.95. The 0.4 that the cause asks for there is seen in these runs, not derived"
 
+# Hosted fuzz of seed 20261230000 (l002_mutual); fuzz.md, O15.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["gephi"]
+when = ["directed"]
+within = {abs = 2.0}
+cause = ["missed_leading_vector_weighted", "other_is_gephis_iterate"]
+what = "As the key above, beside Gephi, which reads no weights: 0 at every node of 211 whose leading eigenvalue is 21.146 and the next in size -19.624, where Gephi gives its iteration on the arcs without their weights"
+
 [[key]]
 entry = "eig_adjacency_largest_lanczos"
 tool = "networkit"
@@ -341,6 +353,18 @@ when = ["symmetric_nodes"]
 within = {abs = 0.23}
 cause = "adjacency_eigenvalue_repeated"
 what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place (a 60-node cycle: 2, 1.989, 1.989 in 38 of 40 calls, 2, 1.989, 1.956 in 2)"
+
+# Hosted fuzz of seed 20261230000 (hits_authorities_networkx--sknetwork--99f8e84f); fuzz.md, O10.
+[[key]]
+entry = "eig_adjacency_largest_lanczos"
+tool = "networkit"
+class = "oracle_bug"
+group = "O10"
+when = ["multi_edges", "symmetric_nodes"]
+# the definition adds parallel edges and NetworKit keeps one of them: the cause works out both sides' three, and a repeated one has no vector (NaN)
+within = {abs = 2.0, nonfinite = "any"}
+cause = "adjacency_eigenvalue_repeated"
+what = "As the key above on a network with parallel edges, which NetworKit does not add up: a cycle of 40 nodes has 2, 1.9754 and 1.9754, and it gives 2, 1.9754 and 1.9021, where the definition, with both ties of a pair, has 2.502, 2.498 and 1.989"
 
 [[key]]
 entry = "eig_adjacency_largest_lanczos"
