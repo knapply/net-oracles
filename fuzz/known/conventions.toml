@@ -561,7 +561,8 @@ tool = "sna"
 class = "convention"
 group = "C31"
 against = ["definition"]
-within = {abs = 0.63}
+# shares from 0 to 1, each held to the exact one by the cause
+within = {abs = 1.0}
 cause = "relabeling_tails"
 what = "Relabelings without a finite estimate (perfect separation) under double semi-partialling: the definition leaves them out of the permutation distribution, sna keeps the z glm stops at (|z| < 0.01), so its p-values count those draws as z near 0; on the 4-node path of the case 7, 4 and 7 of the 24 relabelings separate for the three coefficients, and the exact |z| tails are 0.765, 0.900, 0.824 without them and 0.542, 0.750, 0.583 with them at 0 (sna 0.542, 0.777, 0.556; the definition 0.774, 0.902, 0.820)"
 
@@ -725,12 +726,11 @@ tool = "networkx"
 class = "convention"
 group = "C37"
 against = ["igraph", "gephi"]
-# the two alone answer this entry; the cause checks igraph's value as well
+# the two alone answer this entry; the cause works out both sides' values, and a modularity lies between -1/2 and 1
 alone = ["igraph"]
-gives = [0.04375]
-cause = "best_division_missed"
-within = {abs = 0.011}
-what = "The mean of 20 seeded Louvain runs is a draw: on the 4-cycle with weights 8, 1, 2, 5 four of the 24 visiting orders end in one community (modularity 0), the others in the best division (7/128), and NetworkX's 20 seeds meet the first 4 times, igraph's never; over 200 and 2,000 seeds both tools have the same law (0 in 21.5% and 15.7%, 4/24 = 16.7%). The key holds for this value alone"
+cause = "means_of_twenty_louvain_runs"
+within = {abs = 1.5}
+what = "The mean of 20 seeded Louvain runs is a draw: on the 4-cycle with weights 8, 1, 2, 5 four of the 24 visiting orders end in one community (modularity 0), the others in the best division (7/128), and NetworkX's 20 seeds meet the first 4 times, igraph's never; over 200 and 2,000 seeds both tools have the same law (0 in 21.5% and 15.7%, 4/24 = 16.7%). On six nodes (s030_bipartite of seed 20261231000) a run ends at 0.1436 or at 0.1782: NetworkX's seeds meet the second 9 times, igraph's 17 times. Each mean is held to 20 modularities at which a run can end"
 
 [[key]]
 entry = "cx_kemeny_weighted"

@@ -688,6 +688,7 @@ CONDITIONS = {
     "flat_profile": flat_profile,
     "cliques_of_120_million_members": cliques_have_members,
     "dense_beyond_counting": dense_beyond_counting,
+    "cliques_beyond_counting": lambda g: cliques(g) is None,        # the work of `cliques` ends before its maximal cliques do
     "clique_and_independent_set_of_327": clique_and_independent_set,
     "typed_event_numbers_of_60_million": typed_event_numbers,
     "leading_parts_in_a_row": leading_parts_in_a_row,

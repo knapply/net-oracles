@@ -123,4 +123,7 @@ loose_keys = 44
 # iteration is 0.4 / k off it after k steps, 4.0e-7 after a million, and graph-tool 4.4e-7
 # 388 to 389 (seed 20261230000): igraph beside Gephi where a digraph read without directions has a leading eigenvalue twice; igraph's is one of the two
 # parts' vectors to 2e-16, and Gephi's its iteration after a million steps, worked out apart (runner/at_least.py gephi_iterate)
-open_pairs = 389
+# 389 to 395 (seed 20261231000, 311 networks): every pair was worked out by hand first, both sides, from the edges alone. On 500 nodes with 102,844 ties
+# bctpy's clustering is its reading to 1e-15, and both Steiner trees join the 167 terminals with 166 ties; on 1,249 nodes every tie of both cut trees is the
+# greatest flow between its ends and the capacity of the cut it makes
+open_pairs = 395
