@@ -8001,8 +8001,6 @@ commits = ["93e2b2e73"]
 items = [
   "fuzz/known/open_pairs.tsv: rows of walktrap_steps2: + walktrap_steps2 / igraph / definition / unjudged / 170",
   "fuzz/known/pins.toml: open_pairs: 395 -> 399",
-  "known key eigenvector_undirected/*/C53 (2): outside: true -> none",
-  "known key eigenvector_undirected/*/C53 (2): when: [\"directed\"] -> none",
 ]
 
 [[loosened]]
@@ -8027,8 +8025,6 @@ items = [
   "known key centralization_eigenvector/*/C53: + known",
   "known key cx_communicability/graphtool/H21 (2): + known",
   "known key eigenvector/igraph/O52: + known",
-  "known key eigenvector_undirected/*/C53 (2): against: [\"gephi\", \"graphtool\"] -> [\"graphtool\", \"igraph\"]",
-  "known key eigenvector_undirected/*/C53 (2): cause: mixture_of_parts_beside_an_iterate -> near_pair_of_leading_values",
   "known key eigenvector_undirected/*/C53 (3): + known",
   "known key eigenvector_weighted/igraph/O52: + known",
   "known key hits_authorities/igraph/O27 (2): + known",
