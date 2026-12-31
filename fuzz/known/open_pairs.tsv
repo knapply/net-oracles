@@ -101,12 +101,13 @@ conn_node_cut_networkx	networkx	pyigraph	unjudged	27	the formula worked out a se
 constraint	networkx	igraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
 constraint	networkx	manynet	untested	1082	the reading has no value on a network of that size: the time of the script is up
 constraint	networkx	pyigraph	untested	1082	the reading has no value on a network of that size: the time of the script is up
+coreness_all	rustworkx	*	untested	2717	it counts two parallel arcs once, as the reading of bctpy does (1 at every node of a path where the others give 2 at the two nodes of the doubled arc), and that reading is not at hand on a network of that size: the time of the script is up
 cx_bc_all_distinct_weighted	networkx	*	words	122	its words have a rule (runner/in_words.py), which does not decide there: more than 3,000,000 nodes times arcs
-cx_bc_sampled	graphtool	pyigraph	untested	2027	the reading has no value on a network of that size: the time of the script is up; or from 88909 ties
-cx_bc_sampled	networkx	*	untested	633	the reading has no value on a network of that size: the time of the script is up; or from 88909 ties
+cx_bc_sampled	graphtool	*	untested	440	the reading has no value on a network of that size: the time of the script is up; on 440 nodes and 39,719 ties its values are the definition's times 439/440, and 7/6 of that at the nodes among the 7 sources: the scale of NetworkX's reading; or from 88909 ties
+cx_bc_sampled	networkx	*	untested	440	the reading has no value on a network of that size: the time of the script is up; or from 88909 ties; or 440 nodes and 39,719 ties (l000_isolates of seed 20261231700), where the tool's values are the definition's times 439/440, and 7/6 of that at the nodes among the 7 sources: the scale of its reading
 cx_bc_sampled	pyigraph	graphtool	unjudged	1297	the formula worked out a second time does not reach a network of that size
 cx_bc_sampled	pyigraph	networkx	unjudged	1297	the formula worked out a second time does not reach a network of that size
-cx_bc_sampled_raw	networkx	*	untested	633	the reading has no value on a network of that size: the time of the script is up; or from 88909 ties
+cx_bc_sampled_raw	networkx	*	untested	440	the reading has no value on a network of that size: the time of the script is up; or from 88909 ties; or 440 nodes and 39,719 ties (l000_isolates of seed 20261231700), where the tool's values are the definition's times 439/440, and 7/6 of that at the nodes among the 7 sources: the scale of its reading
 cx_bc_sampled_raw	pyigraph	networkx	unjudged	1297	the formula worked out a second time does not reach a network of that size
 cx_bc_sampled_weighted	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 cx_bc_sampled_weighted	pyigraph	graphtool	unjudged	1297	the formula worked out a second time does not reach a network of that size; or from 79800 ties
@@ -199,6 +200,7 @@ eigenvector	gephi	graphtool	words	0	the vector is not unique there: the reading 
 eigenvector	gephi	networkit	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	gephi	pyigraph	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	graphtool	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
+eigenvector	graphtool	gephi	unjudged	416	a cycle of 416 arcs with two loops: graph-tool's vector is that of the leading root 1.01926318 worked out in 60 digits, to 1.1e-14, and Gephi gives what its reading (F014) gives; the definition has no value there, and no other tool was at hand
 eigenvector	graphtool	gephi	words	5	the leading eigenvalue is there two or three times, each time with a vector of its own: graph-tool's words have a rule (runner/in_words.py), which finds its vector one of them, and Gephi, whose reading has no value for that, gives what its iteration has after a million steps (F014), off them by up to 3e-6 on four such networks
 eigenvector	igraph	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
 eigenvector	igraph	gephi	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
@@ -218,7 +220,7 @@ eigenvector_networkx	rustworkx	graphtool	unjudged	41	the formula has no one valu
 eigenvector_sna	definition	sna	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 eigenvector_sna	sna	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
 eigenvector_undirected	gephi	graphtool	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
-eigenvector_undirected	gephi	igraph	words	18	two parts share the leading eigenvalue 10: igraph gives the vector of one, and Gephi, whose reading has no value for that, its iteration after a million steps (F014), which is off every vector of the two by 0.02 at a third part
+eigenvector_undirected	gephi	igraph	words	9	two parts share the leading eigenvalue 10: igraph gives the vector of one, and Gephi, whose reading has no value for that, its iteration after a million steps (F014), which is off every vector of the two by 0.02 at a third part; or three parts of nine nodes share the eigenvalue 2 (s012_components of seed 20261231700)
 eigenvector_weighted	gephi	igraph	words	8	two nodes with a loop each share the leading eigenvalue: igraph gives 0 at every node and Gephi, whose reading has no value for that, what its iteration has after a million steps (F014); each is at fault alone beside graph-tool and python-igraph
 eigenvector_weighted	graphtool	*	words	0	its words have a rule (runner/in_words.py), which does not decide there: with weights below 0 a complex pair can lead, which has no real vector; more than 400 nodes
 eigenvector_weighted	igraph	*	words	0	its words have a rule (runner/in_words.py), which does not decide there: with weights below 0 a complex pair can lead, which has no real vector; more than 400 nodes
@@ -323,7 +325,7 @@ nx_seeded_labels	definition	networkx	unjudged	61	the check of the thing found is
 nxo_directed_clustering_weighted	definition	bctpy	unjudged	265	the formula worked out a second time does not reach a network of that size
 nxo_directed_clustering_weighted	definition	graphblas	unjudged	265	the formula worked out a second time does not reach a network of that size
 nxo_directed_clustering_weighted	definition	networkx	unjudged	265	the formula worked out a second time does not reach a network of that size
-nxo_harmonic_function	definition	networkx	unjudged	1082	the formula worked out a second time does not reach a network of that size
+nxo_harmonic_function	definition	networkx	unjudged	440	the formula worked out a second time does not reach a network of that size; at the 32 nodes of l000_isolates that no labelled node reaches the definition has no number and NetworkX 0, as its reading of 30 steps does
 nxo_local_global_weighted	definition	networkx	unjudged	250	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 nxo_prominent_greedy	definition	networkx	unjudged	0	more sets of equal worth than the second way looks at
 nxo_prominent_greedy	networkx	*	words	0	the block has no form: the manifest gives the reason in words
@@ -353,6 +355,8 @@ radius	boost	*	untested	1391	the reading has no value on a network of that size:
 robins_alexander	definition	networkx	unjudged	730	the formula worked out a second time does not reach a network of that size
 rst_edge_freq_weighted	networkx	definition	unjudged	0	the weights leave the resistances of a double-precision method no bound (F191); the definition works in decimals
 rst_pair_freq_weighted	networkx	definition	unjudged	0	the weights leave the resistances of a double-precision method no bound (F191); the definition works in decimals
+square_clustering	definition	graphblas	unjudged	440	the definition gives no number at the 41 nodes without a tie, 0 / 0, and the tool 0, as its reading does; the other values are equal, and the formula worked out a second time does not reach a network of that size
+square_clustering	definition	networkx	unjudged	440	the definition gives no number at the 41 nodes without a tie, 0 / 0, and the tool 0, as its reading does; the other values are equal, and the formula worked out a second time does not reach a network of that size
 square_clustering	graphblas	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 square_clustering	networkx	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 st_asteroidal	definition	networkx	unjudged	61	the check of the thing found is tried on networks up to 60 nodes, and a search may be cut short on larger ones
@@ -390,7 +394,7 @@ walktrap_membership	igraph	*	words	50	its words have a rule (runner/in_words.py)
 walktrap_merges	definition	igraph	unjudged	0	every side beside it documents a difference of its own on some networks, and the entry has no formula worked out a second time
 walktrap_steps2	definition	igraph	unjudged	1082	the formula worked out a second time does not reach a network of that size
 walktrap_steps2	igraph	*	words	50	its words have a rule (runner/in_words.py), which does not decide there: more mergers than are followed where many are equally good, or more than 200 nodes
-walktrap_steps2	igraph	definition	unjudged	201	where many pairs of groups may stand at an old place in igraph's queue (F010), the runs are too many to follow, and on more than 200 nodes they are not followed; the value is held to what every run must have (O60)
+walktrap_steps2	igraph	definition	unjudged	170	where many pairs of groups may stand at an old place in igraph's queue (F010), the runs are too many to follow, and on more than 200 nodes they are not followed; the value is held to what every run must have (O60)
 walktrap_weighted	definition	igraph	unjudged	566	the formula worked out a second time does not reach a network of that size, nor does the rule for igraph's words; an independent run of the method makes the 336 mergers of the definition there and gives its modularity, and igraph's is another (F010)
 walktrap_weighted	igraph	*	words	50	its words have a rule (runner/in_words.py), which does not decide there: more mergers than are followed where many are equally good, or more than 200 nodes
 walktrap_weighted	igraph	definition	unjudged	41	where many pairs of groups may stand at an old place in igraph's queue (F010), the runs are too many to follow (O60)

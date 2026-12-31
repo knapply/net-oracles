@@ -126,4 +126,4 @@ loose_keys = 44
 # 389 to 395 (seed 20261231000, 311 networks): every pair was worked out by hand first, both sides, from the edges alone. On 500 nodes with 102,844 ties
 # bctpy's clustering is its reading to 1e-15, and both Steiner trees join the 167 terminals with 166 ties; on 1,249 nodes every tie of both cut trees is the
 # greatest flow between its ends and the capacity of the cut it makes
-open_pairs = 395
+open_pairs = 399

@@ -606,6 +606,19 @@ gives = [nan]
 cause = "authority_of_node_0"
 what = "R igraph's HITS on two nodes that link to no common node, node 1 with the more links (F122): on the digraph 1 -> 0 hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
 
+# Hosted fuzz of seed 20261231700 (s002_isolates); fuzz.md, O27.
+[[key]]
+entry = "hits_authorities"
+tool = "igraph"
+class = "oracle_bug"
+group = "O27"
+against = ["gephi"]
+when = ["two_nodes"]
+within = {nonfinite = "tool"}
+gives = [nan]
+cause = ["no_authority_of_node_0", "other_is_authority_of_node_1"]
+what = "As the key above, beside Gephi, whose own reading (F014's iteration) gives 0 at both nodes of an undirected network with loops at node 1 alone"
+
 [[key]]
 entry = "hits_authorities"
 tool = "*"
@@ -654,6 +667,32 @@ within = {abs = 1.0}
 gives = [0, 1]
 cause = "eigenvector_of_node_0"
 what = "As for eigenvector (F430), in R igraph's eigen_centrality(directed = FALSE): (1, 0) for the one loop 1-1, as for the one loop 0-0, where the eigenvector is (0, 1)"
+
+# Hosted fuzz of seed 20261231700 (s002_isolates, two nodes, two loops at node 1); fuzz.md, O52.
+[[key]]
+entry = "eigenvector"
+tool = "igraph"
+class = "oracle_bug"
+group = "O52"
+against = ["definition", "gephi", "graphtool", "networkit"]
+when = ["two_nodes"]
+within = {abs = 1.0}
+gives = [0, 1]
+cause = "eigenvector_of_node_0"
+what = "As for eigenvector_undirected (F430), on an undirected network: R igraph gives (1, 0) where node 1 has the only loops and the eigenvector is (0, 1)"
+
+# Hosted fuzz of seed 20261231700 (s002_isolates); fuzz.md, O52.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O52"
+against = ["definition", "gephi", "graphtool", "networkit"]
+when = ["two_nodes"]
+within = {abs = 1.0}
+gives = [0, 1]
+cause = "eigenvector_of_node_0_weighted"
+what = "As for eigenvector (F430), with weights: loops of weight -2 and 3 at node 1, 1 in all, and R igraph gives (1, 0)"
 
 # Found by a round of seed 20270207111 (s049_messy); fuzz.md, O67.
 [[key]]

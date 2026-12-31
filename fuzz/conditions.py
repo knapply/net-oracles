@@ -596,7 +596,8 @@ def ways_round(g: Network, twos=36) -> bool:
 
 
 def strong_part_of(g: Network, arcs=620) -> bool:
-    """Whether the nodes of some strongly connected part of a digraph have `arcs` arcs among them, parallel ones once and loops left out."""
+    """Whether the nodes of some strongly connected part of a digraph have `arcs` arcs among them, parallel ones once and loops left out,
+    and not every one of them there both ways: then one of each two is the answer, whatever the order of the nodes."""
     out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
     for a, b, _w in g.ties:
         out[a].add(b)
@@ -623,11 +624,35 @@ def strong_part_of(g: Network, arcs=620) -> bool:
             if part[v] < 0:
                 part[v] = s
                 work += (x for x in into[v] if part[x] < 0)
-    count = defaultdict(int)
+    count, one_way = defaultdict(int), set()
     for a in range(g.n):
         for b in out[a]:
-            count[part[a]] += part[a] == part[b]
-    return max(count.values()) >= arcs
+            if part[a] == part[b]:
+                count[part[a]] += 1
+                if a not in out[b]:
+                    one_way.add(part[a])
+    return any(count[p] >= arcs for p in one_way)
+
+
+def attenuated_walks_swell(g: Network, size=80, alpha=0.5) -> bool:
+    """Whether in a digraph without a cycle the walks of some number k of arcs, each weighed as in attenuated_walks_grow, add up to 10^size
+    times those of none. Their sum over all k ends all the same."""
+    if not g.directed or g.n == 0 or any(w < 0 for w in g.weights) or not acyclic(g):
+        return False
+    arcs = [(a, b, alpha * float(w)) for a, b, w in g.ties]
+    x, height = [1 / g.n] * g.n, 0.0
+    for _ in range(g.n):
+        new = [0.0] * g.n
+        for a, b, w in arcs:
+            new[b] += w * x[a]
+        whole = math.fsum(new)
+        if whole == 0:
+            return False
+        height += math.log10(whole)
+        if height >= size:
+            return True
+        x = [y / whole for y in new]
+    return False
 
 
 def isolates_change_parity(g: Network, ways=10 ** 9) -> bool:
@@ -670,6 +695,7 @@ CONDITIONS = {
     "one_path": one_path,
     "one_arc": one_arc,
     "attenuated_walks_grow": attenuated_walks_grow,
+    "attenuated_walks_swell": attenuated_walks_swell,
     "acyclic": lambda g: g.directed and acyclic(g),
     "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,
     "error_model_without_maximum": error_model_without_maximum,

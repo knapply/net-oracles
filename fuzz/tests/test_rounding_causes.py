@@ -338,6 +338,82 @@ class Partitions(unittest.TestCase):
         # a loop counts twice: one node with a loop and a pair joined twice share 2; the pair's sum is twice the node's
         self.assertEqual(causes.derived("leading_parts_spread", 3, [(0, 0, 1.0), (1, 2, 1.0), (2, 1, 1.0)], True), 3)
 
+    def test_two_leading_values_of_one_part(self):
+        """A cycle with loops at two nodes: far apart the leading values are one double, near each other two."""
+        n = 120
+        ring = [(i, (i + 1) % n, 1.0) for i in range(n)]
+        far, near = [*ring, (0, 0, 1.0), (60, 60, 1.0)], [*ring, (0, 0, 1.0), (6, 6, 1.0)]
+        a = np.zeros((n, n))
+        for u, v, _w in far:
+            a[u, v] += 1
+            a[v, u] += 1
+        w, q = np.linalg.eigh(a)
+        self.assertLess(w[-1] - w[-2], 1e-13)
+
+        def mixed(first, second):
+            """The vector of the two with these values at nodes 0 and 60."""
+            return q[:, -2:] @ np.linalg.solve(q[[0, 60], -2:], [first, second])
+        graphtool, igraph = mixed(1, -0.25), abs(mixed(1, 0.9999))
+        for x in (graphtool, igraph, mixed(-0.4, 1), mixed(1, 0)):
+            x /= x.max()
+            self.assertTrue(holds("near_pair_of_leading_values", n, far, x, igraph / igraph.max(), True))
+            self.assertFalse(holds("near_pair_of_leading_values", n, near, x, igraph, True))
+        for wrong in (graphtool + 1e-9 * (np.arange(n) == 30), graphtool / 2, np.ones(n), np.zeros(n), np.full(n, NAN), mixed(1, -1.2)):
+            self.assertFalse(holds("near_pair_of_leading_values", n, far, wrong, igraph, True))
+        self.assertFalse(holds("near_pair_of_leading_values", n, far, igraph, graphtool, True))      # igraph's has nothing below 0
+
+        def centralization(x):
+            return [float((1 - x / x.max()).sum() / (n - 2))]
+        ends = centralization(mixed(1, 1)), centralization(graphtool)
+        self.assertTrue(holds("centralization_of_a_near_pair", n, far, *ends, True))
+        self.assertFalse(holds("centralization_of_a_near_pair", n, near, *ends, True))
+        room = causes.derived("near_pair_centralization", n, far, True)
+        self.assertLess(abs(ends[0][0] - ends[1][0]), room)
+        self.assertLess(room, 0.06)
+        self.assertEqual(causes.derived("near_pair_centralization", n, near, True), 0)
+        for wrong in ([ends[0][0] - room], [ends[1][0] + room], [NAN], [0.0]):
+            self.assertFalse(holds("centralization_of_a_near_pair", n, far, wrong, ends[1], True), wrong)
+            self.assertFalse(holds("centralization_of_a_near_pair", n, far, ends[1], wrong, True), wrong)
+
+    def test_a_likelihood_without_an_end(self):
+        """sna on s024_gnp_sparse of seed 20261231700, beside the same network with an arc more, which has a maximum."""
+        arcs = [(0, 1, 1.0), (0, 3, 1.0), (1, 0, 1.0), (1, 2, 1.0), (2, 0, 1.0), (2, 3, 1.0), (3, 1, 1.0), (3, 2, 1.0)]
+        sna = [(0.33333333210504357, 2.3333333339474769), (-15532.527086711007, 0.3333333331797988, 26.977558337468729)]
+        due = [(0.0909090909090913, 2.4545454545454546), (-1.0, 0.30151134457776446, -0.87996358722196111)]
+
+        def explained(tool, other, edges=arcs):
+            return causes.CAUSES["likelihood_without_end"](causes.Case(4, edges, True, tool, other))
+        self.assertTrue(explained(sna, due))
+        self.assertEqual(causes.derived("runaway_likelihood", 4, arcs, True), math.inf)
+        for wrong in ([sna[0], (-15000.0, *sna[1][1:])], [sna[0], (*sna[1][:2], 27.0)], [(0.34, sna[0][1]), sna[1]], due, [(NAN, NAN), (NAN,) * 3]):
+            self.assertFalse(explained(wrong, due), wrong)
+        self.assertFalse(explained(sna, [due[0], (-1.0, 0.31, due[1][2])]))
+        self.assertFalse(explained(sna, sna))
+        more = [*arcs, (0, 2, 1.0)]
+        self.assertFalse(explained(sna, due, more))
+        self.assertEqual(causes.derived("runaway_likelihood", 4, more, True), 0)
+        self.assertEqual(causes.derived("runaway_likelihood", 4, [], True), 0)
+
+    def test_the_places_of_one_arc(self):
+        """sna and the definition on s015_messy of seed 20261231700: ten nodes, the arc 2 -> 0 and a loop."""
+        ties = [(7, 7, 2.0), (7, 7, 7.0), (2, 0, 9.0), (2, 0, 2.0)]
+        sna = [(0.31, 0.78, 0.271), (0.724, 0.254, 0.763), (0.31, 0.518, 0.552)]
+        due = [(0.6831275720164609, 0.5967078189300411, 0.3065843621399177), (0.38271604938271603, 0.4691358024691358, 0.7592592592592593),
+               (0.6831275720164609, 0.9032921810699589, 0.668724279835391)]
+
+        def explained(tool, other, edges=ties):
+            return causes.CAUSES["relabeling_tails_of_ties"](causes.Case(10, edges, True, tool, other))
+        self.assertTrue(explained(sna, due))
+        self.assertFalse(explained(due, sna))
+        self.assertFalse(explained(sna, sna))
+        self.assertFalse(explained(due, due))
+        for i in range(3):
+            for j in range(3):
+                for x, y in ((sna, due), (due, sna)):
+                    moved = [tuple(v + 0.17 * (r == i and k == j) for k, v in enumerate(row)) for r, row in enumerate(x)]
+                    self.assertFalse(explained(*((moved, y) if x is sna else (y, moved))), (i, j))
+        self.assertFalse(explained(sna, due, [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (3, 4, 1.0)]))      # 5 nodes with ties: 30,240 places
+
     def test_a_shared_leading_eigenvalue_in_unit_vectors(self):
         # case eigenvector--any--6671a84b: four ties that share no node
         ties = [(0, 6, 1.0), (2, 4, 1.0), (3, 7, 1.0), (5, 1, 1.0)]

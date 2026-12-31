@@ -394,6 +394,18 @@ class NodeZeroOfTwo(unittest.TestCase):
         self.assertFalse(holds("hub_of_node_0", 2, [(0, 1, 1.0), (1, 1, 1.0)], [1.0, 0.0], [0.0, 1.0], True))
         self.assertTrue(holds("authorities_of_node_0", 2, [(1, 0, 1.0)], [nan, nan], [0.0, 0.0], True))
         self.assertFalse(holds("authorities_of_node_0", 2, [(0, 0, 1.0), (1, 1, 1.0), (1, 1, 1.0)], [nan, nan], [0.0, 0.0], True))
+        # undirected, the loops at node 1 alone (s002_isolates of seed 20261231700): igraph has no number, python-igraph node 0
+        for w in ([(1, 1, 1.0)], [(1, 1, -2.0), (1, 1, 3.0)]):
+            self.assertTrue(holds("authority_of_node_0", 2, w, [nan, nan], [0.0, 1.0]))
+            self.assertTrue(holds("authorities_of_node_0", 2, w, [nan, nan], [1.0, 0.0]))
+            self.assertTrue(holds("no_authority_of_node_0", 2, w, [nan, nan], [0.0, 0.0]))
+            self.assertTrue(holds("other_is_authority_of_node_1", 2, w, [nan, nan], [0.0, 1.0]))
+            for other in ([0.0, 0.0], [0.0, 1.0], [nan, nan]):
+                self.assertFalse(holds("authorities_of_node_0", 2, w, [nan, nan], other), other)
+            self.assertFalse(holds("other_is_authority_of_node_1", 2, w, [nan, nan], [0.0, 0.0]))
+            self.assertFalse(holds("no_authority_of_node_0", 2, w, [nan, 1.0], [0.0, 0.0]))
+        # with a loop at node 0 as well igraph has a number there
+        self.assertFalse(holds("authority_of_node_0", 2, [(0, 0, 1.0), (1, 1, 1.0), (1, 1, 1.0)], [nan, nan], [0.0, 1.0]))
 
 
 class DigitsOfATree(unittest.TestCase):

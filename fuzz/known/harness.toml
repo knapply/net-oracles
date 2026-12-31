@@ -442,6 +442,19 @@ cause = "communicability_leaks"
 outside = true
 what = "As NetworkX: graph-tool takes the exponential of an undirected network from the eigenvectors of its whole matrix, as documented, and gives the isolated node beside the dense part of 59 nodes 1.0000000073 for the 1 it has with itself"
 
+# Hosted fuzz of seed 20261231700 (l000_isolates): neither the definition nor any third side is right there, so the other side is worked out here
+[[key]]
+entry = "cx_communicability"
+tool = "graphtool"
+class = "harness"
+group = "H21"
+against = ["definition", "netrankr", "networkx"]
+when = ["disconnected"]
+within = {derived = "communicability_leak"}
+cause = ["communicability_leaks", "other_is_communicability_and_its_leak"]
+outside = true
+what = "As the key above, beside a dense part of 399 nodes with the leading eigenvalue 199.6: graph-tool gives one node without a tie 6.0e23 for 1 where NetworkX gives 1.0000000000000002"
+
 # Found by a round of seed 20270104666 (s036_isolates); fuzz.md, H22.
 [[key]]
 entry = "eigenvector_weighted"
