@@ -91,11 +91,17 @@ CASES = {
                          (10, [(a, b) for a in range(10) for b in range(10) if a != b] * 3, None, True), (12, [(a, b) for a in range(12) for b in range(a)], None, True),
                          (90, [(k, k + 1) for k in range(89)]), (3, []), (0, [])]),
     # all arcs among 26 nodes but one, 649; 552 among 24 and 552 among 24 others, joined one way; 1,225 arcs without a cycle; an undirected network
-    "strong_part_of_620_arcs": ([(27, [(a, b) for a in range(26) for b in range(26) if a != b and (a, b) != (3, 4)] + [(0, 26)], None, True)],
+    "strong_part_of_550_arcs": ([(25, [(a, b) for a in range(24) for b in range(24) if a != b and (a, b) != (3, 4)] + [(0, 24)], None, True)],     # 551
+                                [(24, [(a, b) for a in range(24) for b in range(24) if a != b and {a, b} != {3, 4}], None, True),       # 550, all both ways
+                                 (24, [(a, b) for a in range(24) for b in range(24) if a != b], None, True),
+                                 (24, [(a, b) for a in range(24) for b in range(24) if a != b and (a, b) not in ((3, 4), (4, 5), (5, 6))], None, True),
+                                 (0, [], None, True)]),
+    "strong_part_of_620_arcs": ([(27, [(a, b) for a in range(26) for b in range(26) if a != b and (a, b) != (3, 4)] + [(0, 26)], None, True),
+                                 (26, [(a, b) for a in range(26) for b in range(26) if a != b and {a, b} != {3, 4}], None, True)],       # 648, all both ways
                                 [(48, [(a, b) for a in range(48) for b in range(48) if a != b and (a // 24 == b // 24 or a < b and a % 9 == 0)], None, True),
                                  (50, [(a, b) for a in range(50) for b in range(a)], None, True), (50, [(a, b) for a in range(50) for b in range(a)]), (0, [], None, True),
                                  (25, [(a, b) for a in range(25) for b in range(25) if (a, b) != (3, 4)], None, True),
-                                 (30, [(a, b) for a in range(30) for b in range(30) if a != b], None, True),       # every arc both ways
+                                 (30, [(a, b) for a in range(30) for b in range(30) if a != b], None, True),       # complete
                                  (31, [(a, b) for a in range(30) for b in range(30) if a != b] + [(0, 30)], None, True)]),
     # 8 even nodes and 7 odd ones without an edge; as many of each; an odd number of nodes; too few of them
     "isolates_change_parity": ([(24, [(1, 3), (3, 5), (5, 7), (7, 9), (9, 0), (0, 2), (2, 4), (4, 1)])],
@@ -105,9 +111,10 @@ CASES = {
                  [(3, [*PATH, (2, 0)]), (4, [(0, 1), (0, 2), (0, 3)]), (4, PATH), (1, []), (5, [(0, 1), (2, 3), (3, 4), (4, 2)])]),
     "one_arc": ([(2, [(0, 1)], None, True), (3, [(1, 1), (0, 2), (0, 2)], [1, 2, 3], True), (3, PATH, [0, 5], True)],
                 [(2, [(0, 1)]), (3, PATH, None, True), (2, [(0, 1), (1, 0)], None, True), (2, [(0, 1), (0, 1)], [0, 6], True), (3, [], None, True), (1, LOOP, None, True)]),
-    # a path of 200 whose arcs weigh 2,000 and 0.2 in turns: 10^2 for two of them, halved each, so 10^198 for the 99 pairs of arcs; of 60 nodes, 10^58
-    "attenuated_walks_swell": ([(200, [(k, k + 1) for k in range(199)], [2000 if k % 2 else 0.2 for k in range(199)], True)],
-                               [(60, [(k, k + 1) for k in range(59)], [2000 if k % 2 else 0.2 for k in range(59)], True), (0, [], [], True),
+    # a path of 200 whose arcs weigh 2,000 and 0.2 in turns: 10^2 for two of them, halved each, so 10^198 for the 99 pairs of arcs; of 60 nodes, 10^58; of 20, 10^20
+    "attenuated_walks_swell": ([(200, [(k, k + 1) for k in range(199)], [2000 if k % 2 else 0.2 for k in range(199)], True),
+                                (60, [(k, k + 1) for k in range(59)], [2000 if k % 2 else 0.2 for k in range(59)], True)],
+                               [(20, [(k, k + 1) for k in range(19)], [2000 if k % 2 else 0.2 for k in range(19)], True), (0, [], [], True),
                                 (200, [(k, k + 1) for k in range(199)], None, True), (200, [(k, k + 1) for k in range(199)], [2000] * 199),
                                 (200, [(k, (k + 1) % 200) for k in range(200)], [2000] * 200, True)]),
     "attenuated_walks_grow": ([(151, [(k, k + 1) for k in range(150)], [3] * 150, True), (40, [(k, k + 1) for k in range(39)], [3] * 39, True)],

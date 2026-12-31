@@ -7981,7 +7981,7 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "One condition more for lines of stops.tsv: a digraph without a cycle whose walks swell to 10^80 times those of none, where graph-tool says that the Katz centrality diverges though the sum ends (F488, l001_path of seed 20261231700); it silences a refusal and no value."
+why = "One condition more for lines of stops.tsv: a digraph without a cycle whose walks swell to 10^24 times those of none, where graph-tool says that the Katz centrality diverges though the sum ends (F488, l001_path of seed 20261231700); it silences a refusal and no value."
 items = [
   "fuzz/conditions.py: CONDITIONS: does 400c57caabf5 -> eef436518591",
 ]

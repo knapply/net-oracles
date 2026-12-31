@@ -616,8 +616,8 @@ against = ["gephi"]
 when = ["two_nodes"]
 within = {nonfinite = "tool"}
 gives = [nan]
-cause = ["no_authority_of_node_0", "other_is_authority_of_node_1"]
-what = "As the key above, beside Gephi, whose own reading (F014's iteration) gives 0 at both nodes of an undirected network with loops at node 1 alone"
+cause = ["no_authority_of_node_0", "other_is_gephis_zero_without_links"]
+what = "As the key above, beside Gephi, which leaves loops out and gives 0 at every node of a network without other ties: two nodes with loops at node 1 alone, undirected"
 
 [[key]]
 entry = "hits_authorities"
@@ -1802,6 +1802,28 @@ against = ["definition", "graphblas", "rustworkx", "graphtool"]
 within = {abs = 2.0}
 cause = ["tool_of_a_matrix_within_rounding", "other_is_perron_in_digits"]
 what = "NetworkX's eigenvector_centrality_numpy asks ARPACK for the eigenvalue of largest real part, and on a digraph whose matrix is far from normal double precision does not hold it (F456): on a ring of 102 arcs with weights from 1.2e-6 to 9.8e5 the leading eigenvalue is 1.678 (the geometric mean of the weights), and ARPACK returns vectors of 7.5 to 10.5, another from call to call, each right for a matrix within 2e-16 of the size of this one. Node 2 has 1.5914607e-6 in 100 digits, as graphblas-algorithms and rustworkx have it to 6e-12, whose iteration adds positive numbers only, and NetworkX 0.0113 to 0.0201"
+
+# Hosted fuzz of seed 20261231600 (s004_cycle); fuzz.md, O62.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O62"
+against = ["definition", "graphtool"]
+within = {abs = 1.0}
+cause = ["tool_of_a_matrix_within_rounding", "other_is_perron_in_digits"]
+what = "As for NetworkX in the key above, python-igraph's ARPACK: on a ring of six arcs with weights from 2.7e-6 to 8,083 it has 6.6836e-4 at node 1, where the vector has 6.67532846e-4 in 60 digits, as graph-tool gives it; its vector is right for a matrix within 0.0071 u of the size of this one"
+
+# Hosted fuzz of seed 20261231600 (s004_cycle); fuzz.md, O62.
+[[key]]
+entry = "eigenvector_weighted_networkx"
+tool = "*"
+class = "oracle_bug"
+group = "O62"
+against = ["definition", "graphblas", "rustworkx", "graphtool"]
+within = {abs = 1.0e-7}
+cause = ["tool_of_a_matrix_within_rounding", "other_is_perron_in_digits"]
+what = "graphblas-algorithms and rustworkx stop their iteration on the ring of the key above 4.5e-10 from the vector, which graph-tool has to 1.4e-14: either side is within 1e-7 of the vector in 100 digits and right for a matrix within rounding of this one"
 
 # Hosted fuzz of seed 20261226000; fuzz.md, O63.
 [[key]]

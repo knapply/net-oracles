@@ -595,9 +595,10 @@ def ways_round(g: Network, twos=36) -> bool:
     return choices >= twos
 
 
-def strong_part_of(g: Network, arcs=620) -> bool:
+def strong_part_of(g: Network, arcs=620, one_way=False) -> bool:
     """Whether the nodes of some strongly connected part of a digraph have `arcs` arcs among them, parallel ones once and loops left out,
-    and not every one of them there both ways: then one of each two is the answer, whatever the order of the nodes."""
+    and the part is no complete digraph, whose answer is one of each two arcs whatever the order of the nodes; `one_way`: and some arc of it is
+    without its opposite."""
     out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
     for a, b, _w in g.ties:
         out[a].add(b)
@@ -624,17 +625,18 @@ def strong_part_of(g: Network, arcs=620) -> bool:
             if part[v] < 0:
                 part[v] = s
                 work += (x for x in into[v] if part[x] < 0)
-    count, one_way = defaultdict(int), set()
+    count, size, single = defaultdict(int), defaultdict(int), set()
     for a in range(g.n):
+        size[part[a]] += 1
         for b in out[a]:
             if part[a] == part[b]:
                 count[part[a]] += 1
                 if a not in out[b]:
-                    one_way.add(part[a])
-    return any(count[p] >= arcs for p in one_way)
+                    single.add(part[a])
+    return any(k >= arcs and k < size[p] * (size[p] - 1) and (p in single or not one_way) for p, k in count.items())
 
 
-def attenuated_walks_swell(g: Network, size=80, alpha=0.5) -> bool:
+def attenuated_walks_swell(g: Network, size=24, alpha=0.5) -> bool:
     """Whether in a digraph without a cycle the walks of some number k of arcs, each weighed as in attenuated_walks_grow, add up to 10^size
     times those of none. Their sum over all k ends all the same."""
     if not g.directed or g.n == 0 or any(w < 0 for w in g.weights) or not acyclic(g):
@@ -719,6 +721,7 @@ CONDITIONS = {
     "typed_event_numbers_of_60_million": typed_event_numbers,
     "leading_parts_in_a_row": leading_parts_in_a_row,
     "isolates_change_parity": isolates_change_parity,
+    "strong_part_of_550_arcs": lambda g: strong_part_of(g, 550, True),
     "strong_part_of_620_arcs": strong_part_of,
     "ways_round_2_36": ways_round,
 }

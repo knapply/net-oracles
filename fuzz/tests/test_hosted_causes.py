@@ -562,6 +562,21 @@ class SeedOfThe27th(Held):
         self.assertFalse(holds(name, n, [(u, v, w or 1e-3) for u, v, w in arcs], one, two, True))       # the cycle has a weight: an eigenvalue that is not 0
         self.assertFalse(holds(name, n, [e for e in arcs if e[2]], one, two, True))                    # no cycle at all: other keys speak there
 
+    def test_near_vectors_with_0_for_what_is_below_0(self):
+        """A ring of 24 nodes, one tie of weight 0 and 23 of weight 2: x_k = Re(z^k) / 2^k along the ties before the largest element, z = 0.15 + 0.035i.
+        The real part is below 0 from the seventh on, where the angle of z passes a right angle, and R igraph writes 0 there."""
+        n, name, z = 24, "near_vectors_without_a_cycle_of_weight", complex(0.15, 0.035)
+        arcs = [(k, (k + 1) % n, 0.0 if k == n - 1 else 2.0) for k in range(n)]
+        x = [(z ** (n - 1 - k)).real / 2 ** (n - 1 - k) for k in range(n)]
+        self.assertEqual([k for k in range(n) if x[k] < 0][-1], n - 8)
+        cut, one = [max(v, 0.0) for v in x], [0.0] * (n - 1) + [1.0]
+        self.assertTrue(holds(name, n, arcs, cut, one, True))
+        self.assertTrue(holds(name, n, arcs, [v / math.sqrt(sum(a * a for a in x)) for v in x], one, True))                 # at length 1
+        for k in range(n - 7, n - 1):
+            self.assertFalse(holds(name, n, arcs, [v * (1 + 1e-2 * (i == k)) for i, v in enumerate(cut)], one, True), k)
+            self.assertFalse(holds(name, n, arcs, [v * (i != k) for i, v in enumerate(cut)], one, True), k)
+        self.assertFalse(holds(name, n, arcs, [v + 1e-6 * (i == 3) for i, v in enumerate(cut)], one, True))
+
     def test_the_eigenvalue_zero_of_a_digraph_without_a_cycle(self):
         """0 -> 1 -> 2 with weights -1 and 1, and 1 -> 3 with -2: x = (0, 1, 0, 0) leaves B x = (0, 0, 1, -2), the eigenvector, and B B x = 0."""
         arcs, gephi = [(0, 1, -1.0), (1, 2, 1.0), (1, 3, -2.0)], None

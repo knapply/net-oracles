@@ -376,18 +376,19 @@ def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list
     return "known" if status == "in part" else status, recs
 
 
-def beneath(r: dict, spec: dict, g: Graph, o: str, was: list, w: list) -> bool:
-    """Whether a wrong value `w` of the blamed tool lies no farther from the one it had, `was`, than the bound that its key
+def beneath(r: dict, spec: dict, g: Graph, x: str, o: str, was: list, w: list) -> bool:
+    """Whether a wrong value `w` of the blamed tool `x` (of either
+    side, for a key of any tool) lies no farther from the one it had, `was`, than the bound that its key
     computes for the tool's rounding, and for that of the other side `o` where it is a tool with the same defect, beside what the
     conditioned bound of the entry leaves the pair there: an error that the instrument cannot tell from the rounding. It is counted apart (`beneath`)."""
     if "derived" not in r["within"]:
         return False
     bound = lambda name: causes.derived(name, g.meta["n"], *g.edges())     # noqa: E731
-    room = bound(r["within"]["derived"]) + triage.other_room(r, o, bound)
-    x, y = triage.flat(was), triage.flat(w)
-    more = leaves_of(spec, g, *sorted((r["tool"], o))) or []
-    more = more if len(more) == len(x) else [0.0] * len(x)
-    return math.isfinite(room) and len(x) == len(y) and all(p == q or abs(p - q) <= room + e for p, q, e in zip(x, y, more))
+    room = bound(r["within"]["derived"]) + (0.0 if r["tool"] == triage.ANY else triage.other_room(r, o, bound))
+    first, then = triage.flat(was), triage.flat(w)
+    more = leaves_of(spec, g, *sorted((x, o))) or []
+    more = more if len(more) == len(first) else [0.0] * len(first)
+    return math.isfinite(room) and len(first) == len(then) and all(p == q or abs(p - q) <= room + e for p, q, e in zip(first, then, more))
 
 
 def bites(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> tuple[int, list[str]]:
@@ -409,7 +410,7 @@ def bites(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> tuple[i
                 status, recs = judge(known, spec, g, {**left, side: w}, x, o)
                 n += status in ("known", "unknown", "changed")
                 if status == "known" and recs:
-                    hid = name in SMALL and who == "tool" and beneath(r, spec, g, o, sides[side], w)
+                    hid = name in SMALL and who == "tool" and beneath(r, spec, g, side, o, sides[side], w)
                     bad.append(f"{who}:{name}:{how}" + BENEATH * hid)
     return n, bad
 
@@ -444,7 +445,7 @@ def bites_defect(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> 
             status, recs = judge(known, spec, g, {**left, x if who == "tool" else o: w}, x, o)
             n += status in ("known", "unknown", "changed")
             if status == "known" and recs:
-                hid = name in SMALL and who == "tool" and beneath(r, spec, g, o, sides[x], w)
+                hid = name in SMALL and who == "tool" and beneath(r, spec, g, x, o, sides[x], w)
                 bad.append(f"{who}:{name}:{how}" + BENEATH * hid)
     return n, bad
 

@@ -1956,12 +1956,16 @@ def _near_vector_of_no_cycle(c, rows) -> bool:
     2-norm n u ||B||_2 at most (_backward_error): what an iteration that has ended gives, whatever B is. The imaginary part is no longer than
     the real one: B sends vectors to 0 here, and with a long one of them for the imaginary part any values would do. On a ring of nine nodes
     with one tie of weight 0 the two elements before the largest may so be anything small (z and its square, z the number near 0 the
-    iteration ended at), and one moved by 1e-9 at a node that has a tie of weight 0 before it is refused."""
+    iteration ended at), and one moved by 1e-9 at a node that has a tie of weight 0 before it is refused.
+    Or the vector at length 1, as NetworkX has it. And a vector without an element below 0 may have 0 where the eigenvector
+    has a number below 0, as R igraph writes it: the elements that are 0 are then fitted as well, none of them above 0. On m002_cycle of
+    seed 20261231600 the six numbers before the largest follow one z, which makes the seventh -3e-11, where R igraph has 0."""
     import numpy as np
-    x = np.array([r[0] for r in rows])
-    if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9:
+    x = _at_length_1(c, rows)
+    if x is None:
         return False
-    return min(_backward_error(_matrix(c, True).T, x / np.linalg.norm(x), 1.0)) <= c.n * 2.0 ** -53
+    m, most = _matrix(c, True).T, c.n * 2.0 ** -53
+    return min(_backward_error(m, x, 1.0)) <= most or x.min() >= 0 and 0 < (x == 0).sum() < c.n and _backward_error_at_0(m, x) <= most
 
 
 @cause
@@ -2073,14 +2077,53 @@ def _perron_in_digits(c, start, steps=40) -> tuple[list[float], float] | None:
 
 @cause
 def other_is_perron_in_digits(c) -> bool:
-    """The other side's value is the leading eigenvector of the weight matrix at length 1, worked out in 100 digits
-    (_perron_in_digits), every element within 1e-7. A power iteration stops at a step of n 1e-14 while the error is as many times
+    """The other side's value is the leading eigenvector of the weight matrix, worked out in 100 digits
+    (_perron_in_digits), every element at length 1 within 1e-7. A power iteration stops at a step of n 1e-14 while the error is as many times
     larger as the iteration is slow: 1e-8 on a ring of 60 nodes."""
-    y = [r[0] for r in c.o]
-    if len(y) != c.n or not all(map(math.isfinite, y)):
+    y = _at_length_1(c, c.o)
+    if y is None:
         return False
     got = _perron_in_digits(c, y)
     return got is not None and max(abs(a - b) for a, b in zip(got[0], y)) <= 1e-7
+
+
+def _at_length_1(c, rows):
+    """The numbers, one a node, at length 1, where they are given so or with the largest 1; None where they are not."""
+    import numpy as np
+    x = np.array([r[0] for r in rows])
+    if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all():
+        return None
+    size = float(np.linalg.norm(x))
+    return x / size if abs(size - 1) <= 1e-9 or abs(x.max() - 1) <= 1e-9 else None
+
+
+def _backward_error_at_0(m, x) -> float:
+    """As _backward_error for a complex eigenvalue z + i b, the elements of x that are 0 fitted with y, z and b (Gauss-Newton), and then, z and b
+    held, again with none of them above 0 (bounded least squares: in a part of the network with one number above 0 alone, the sign of the next
+    is free). The e of that vector; |y| at most 1."""
+    import numpy as np
+    from scipy.optimize import lsq_linear
+    n, size, at, x = len(x), float(np.linalg.norm(m, 2)), np.flatnonzero(x == 0), x.copy()
+    one, given = m @ x, x.copy()
+    z, b = np.linalg.lstsq(np.c_[one, x], m @ one, rcond=None)[0]
+    z, b = z / 2, -b - z * z / 4
+    if not b > 0:
+        return math.inf
+    b, eye = math.sqrt(b), np.eye(n)
+    y = (z * x - one) / b
+    for _ in range(12):
+        left = np.r_[m @ x - z * x + b * y, m @ y - z * y - b * x]
+        move = np.linalg.lstsq(np.block([[b * eye, -x[:, None], y[:, None], (m - z * eye)[:, at]],
+                                         [m - z * eye, -y[:, None], -x[:, None], -b * eye[:, at]]]), -left, rcond=1e-15)[0]
+        y, z, b = y + move[:n], z + move[n], b + move[n + 1]
+        x[at] += move[n + 2:]
+        if not (np.isfinite(y).all() and np.isfinite(x).all() and b > 0):
+            return math.inf
+    both = np.block([[b * eye, (m - z * eye)[:, at]], [m - z * eye, -b * eye[:, at]]])
+    want = np.r_[z * given - m @ given, b * given]
+    got = lsq_linear(both, want, (-np.inf, np.r_[np.full(n, np.inf), np.zeros(len(at))]), method="bvls", tol=1e-15).x
+    y = got[:n]
+    return float(np.linalg.norm(both @ got - want)) / math.sqrt(given @ given + got[n:] @ got[n:] + y @ y) / size if y @ y <= 1 else math.inf
 
 
 def _backward_error(m, x, most=math.inf) -> list[float]:
@@ -2115,13 +2158,13 @@ def tool_of_a_matrix_within_rounding(c) -> bool:
     """Double precision does not determine the leading eigenvector of the weight matrix A' to the tolerance of the entries: a
     rounding of n u ||A||_2 (what a backward-stable eigensolver may leave: the measure of the definition's own
     `determined`) moves the leading eigenvalue r by n u ||A||_2 / (l.x), l and x its left and right vectors of length 1
-    (Wilkinson's condition number, both vectors in 100 digits), and that is more than 1e-9 r. And the tool's vector, of length 1
-    and a sum that is not negative, is right for such a matrix: the real part of an eigenvector of A' + E, ||E||_2 <= n u ||A||_2.
+    (Wilkinson's condition number, both vectors in 100 digits), and that is more than 1e-9 r. And the tool's vector, brought to length 1,
+    its sum not negative, is right for such a matrix: the real part of an eigenvector of A' + E, ||E||_2 <= n u ||A||_2.
     On a ring whose weights span twelve orders of magnitude such an E moves 1.68 to 10. Which E, and so which vector, is the
     solver's: the cause does not say which vector comes out, but that it is one of those."""
     import numpy as np
-    x = np.array([r[0] for r in c.t])
-    if len(x) != c.n or not np.isfinite(x).all() or abs(np.linalg.norm(x) - 1) > 1e-9 or x.sum() < 0:
+    x = _at_length_1(c, c.t)
+    if x is None or x.sum() < 0:
         return False
     got = _perron_in_digits(c, [r[0] for r in c.o])
     left = got and min(got[0]) > 0 and _perron_in_digits(Case(c.n, [(v, u, w) for u, v, w in c.edges], True, [], []), [1 / a for a in got[0]], 200)    # on a ring l_v = 1 / x_v
@@ -3992,10 +4035,10 @@ def no_authority_of_node_0(c) -> bool:
 
 
 @cause
-def other_is_authority_of_node_1(c) -> bool:
-    """The other side has the authorities of the hub, node 1."""
-    both = _authorities_of_node_0(c)
-    return both is not None and _is(c, both[0], c.o)
+def other_is_gephis_zero_without_links(c) -> bool:
+    """The other side is Gephi's HITS where every tie is a loop: it leaves loops out and gives 0 at every node of a network without links
+    (harness/manifest/readings.yaml, hits_authorities_as_gephi)."""
+    return bool(c.edges) and all(u == v for u, v, _w in c.edges) and _is(c, [0.0] * c.n, c.o)
 
 
 @cause
@@ -4095,15 +4138,34 @@ def pair_left_whole_groups(c) -> bool:
         return False
 
 
+def _end_of_rho(c) -> float:
+    """1 / r, r the spectral radius of the weights with their rows scaled to 1 where a weight is below 0, else 1."""
+    import numpy as np
+    if not any(z < 0 for *_e, z in c.ties):
+        return 1.0
+    w = np.zeros((c.n, c.n))
+    for u, v, z in c.ties:
+        for i, j in ((u, v),) if c.directed else ((u, v), (v, u)):
+            w[i, j] += z
+    s = w.sum(axis=1)
+    w[s != 0] /= s[s != 0][:, None]
+    top = float(abs(np.linalg.eigvals(w)).max())
+    return 1 / top if top else math.inf
+
+
 @cause
 def own_likelihood(c) -> bool:
-    """The tool stopped at another value of the autocorrelation parameter: outside [-1, 1], where the likelihood
+    """The tool stopped at another value of the autocorrelation parameter: outside the definition's interval [-1 / r, 1 / r], where the likelihood
     (rows of the weights scaled to 1) has poles, or short of the maximum. Its coefficients, variance and
-    log-likelihood must be those of the model at the parameter it reports, and inside [-1, 1] its likelihood
-    no higher than the other side's, which must be those of the model at a parameter within [-1, 1]."""
-    return len(c.t) == len(c.o) == 2 and len(c.t[1]) == len(c.o[1]) == 3 and any(
-        _profile(c, c.t, m, 1e-9) and _profile(c, c.o, m, 1e-9) and abs(c.o[1][0]) <= 1 + 1e-9 and (
-            abs(c.t[1][0]) > 1 or c.t[1][2] <= c.o[1][2] + 1e-6 * abs(c.t[1][2])) for m in ("lag", "error"))
+    log-likelihood must be those of the model at the parameter it reports, and inside the interval its likelihood
+    no higher than the other side's, which must be those of the model at a parameter within it. r, the spectral radius, is 1
+    without a weight below 0; with one it can be larger (16.4 on s015_messy of seed 20261231600, from a complex pair)."""
+    if not (len(c.t) == len(c.o) == 2 and len(c.t[1]) == len(c.o[1]) == 3):
+        return False
+    end = _end_of_rho(c)
+    return any(
+        _profile(c, c.t, m, 1e-9) and _profile(c, c.o, m, 1e-9) and abs(c.o[1][0]) <= end * (1 + 1e-9) and (
+            abs(c.t[1][0]) > end or c.t[1][2] <= c.o[1][2] + 1e-6 * abs(c.t[1][2])) for m in ("lag", "error"))
 
 
 def _runs_away(n, directed, edges) -> bool:
@@ -4773,7 +4835,7 @@ def near_pair_of_leading_values(c) -> bool:
         x = np.array(c.flat(rows))
         if len(x) != c.n or not np.isfinite(x).all() or abs(x.max() - 1) > 2.0 ** -51 or x.min() < low or x.sum() < -nu * abs(x).sum():
             return False
-        if np.linalg.norm(a @ x - norm * x) > (3 * nu + 2e-15) * norm * np.linalg.norm(x):
+        if not np.linalg.norm(a @ x - norm * x) <= (3 * nu + 2e-15) * norm * np.linalg.norm(x) < math.inf:
             return False
     return True
 
@@ -5548,7 +5610,7 @@ def _where_the_steps_stop(x, y):
         eta = x @ b
         mu = np.clip(1 / (1 + np.exp(-np.clip(eta, -500, 500))), 2.0 ** -52, 1 - 2.0 ** -52)
         new = -2 * float(np.where(y == 1, np.log(mu), np.log1p(-mu)).sum())
-        if abs(new - old) < 1e-8 * (abs(new) + 0.1):
+        if abs(new - old) < 1e-8 * (abs(new) + 0.1) < math.inf:
             break
         old = new
     return [float(v) for v in b / spread]
