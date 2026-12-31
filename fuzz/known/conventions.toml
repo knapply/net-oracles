@@ -980,17 +980,6 @@ what = "Two parts of the network share the leading eigenvalue, so its eigenvecto
 
 # Hosted fuzz of seed 20261231700 (l002_cycle); fuzz.md, C53.
 [[key]]
-entry = "eigenvector_undirected"
-tool = "*"
-class = "convention"
-group = "C53"
-against = ["graphtool", "igraph"]
-within = {abs = 2.0}
-cause = "near_pair_of_leading_values"
-what = "One part whose two leading eigenvalues are one number in double precision: a cycle of 416 nodes with loops at two nodes 183 steps apart, where both are 2.8284271247461898 and the exact ones differ by about 1e-140. igraph gives 1 at one of the two nodes and 0.999997 at the other, graph-tool 4.6 1 and -0.253, each a mixture of the two vectors to rounding"
-
-# Hosted fuzz of seed 20261231700 (l002_cycle); fuzz.md, C53.
-[[key]]
 entry = "centralization_eigenvector"
 tool = "*"
 class = "convention"
@@ -1041,6 +1030,17 @@ within = {abs = 2.0}
 cause = "mixture_of_parts_beside_an_iterate"
 outside = true
 what = "Two parts of six nodes each, all joined, have the leading eigenvalue 10: graph-tool 4.6 weighs one by 1 and the other by -0.135, and Gephi gives 1 at both and up to 0.02 at the six nodes of a third part, which its iteration has not left after a million steps (F014)"
+
+# Hosted fuzz of seed 20261231700 (l002_cycle); fuzz.md, C53.
+[[key]]
+entry = "eigenvector_undirected"
+tool = "*"
+class = "convention"
+group = "C53"
+against = ["graphtool", "igraph"]
+within = {abs = 2.0}
+cause = "near_pair_of_leading_values"
+what = "One part whose two leading eigenvalues are one number in double precision: a cycle of 416 nodes with loops at two nodes 183 steps apart, where both are 2.8284271247461898 and the exact ones differ by about 1e-140. igraph gives 1 at one of the two nodes and 0.999997 at the other, graph-tool 4.6 1 and -0.253, each a mixture of the two vectors to rounding"
 
 # The case of the key above, in the entry of unit vectors; fuzz.md, C53.
 [[key]]

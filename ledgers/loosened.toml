@@ -7951,6 +7951,90 @@ items = [
   "fuzz/nightly.tsv: rows: + 52972810137",
 ]
 
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two sizes of their own for two new causes of seed 20261231700: how far the centralizations of two mixtures of leading vectors can lie apart where the two leading eigenvalues are one double (0.0117 on l002_cycle), and no size where the likelihood of the error model has no maximum; both are 0 on every other network, so no key gains from them there."
+items = [
+  "fuzz/causes.py: APART: does 8c7c2062f58e -> cc5d9cea1b8c",
+  "fuzz/causes.py: DERIVED: does 50fb91884450 -> e8573d808ba3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Relabelings of the network on six to thirty nodes are judged as well, where the nodes with ties have at most 1,000 places: each p-value must lie within 0.08 of the exact share over all places, wider by the root of the draws left out on the definition's side. On s015_messy a value moved by 0.17 on either side is refused; on five nodes and fewer nothing changes."
+items = [
+  "fuzz/causes.py: _logit_tails(): does 6ceeb6239afe -> 6b14750d1eea",
+  "fuzz/causes.py: _relabeling_tails(): does dcf6681f1320 -> ea17a5956c0a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "R igraph's missing number at both nodes is accepted on an undirected network of two nodes with loops at node 1 alone as well, where it divides 0 by 0 as on the arc 1 -> 0 (s002_isolates); with a loop at node 0 it is refused, and python-igraph's side must then be (1, 0)."
+items = [
+  "fuzz/causes.py: authorities_of_node_0(): does e8d32af74663 -> b06969fe3ebe",
+  "fuzz/causes.py: authority_of_node_0(): does 9ecc38255a4b -> 0e7b5f89c4ba",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "One condition more for lines of stops.tsv: a digraph without a cycle whose walks swell to 10^80 times those of none, where graph-tool says that the Katz centrality diverges though the sum ends (F488, l001_path of seed 20261231700); it silences a refusal and no value."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does 400c57caabf5 -> eef436518591",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A strongly connected part whose every arc has its opposite no longer excuses the integer program of python-igraph: it gives the answer on complete digraphs of 102 and 127 nodes, so a refusal there is reported again."
+items = [
+  "fuzz/conditions.py: strong_part_of(): does b44122ccc368 -> 0a70574fbdb3",
+]
+
+[[loosened]]
+from = "commit"
+why = "Rules for what the networks of seed 20261231700 met: a likelihood without a maximum, two leading values that are one double, the leak beside a dense part, igraph's two nodes with loops at one, relabelings of one arc on ten nodes; limits of time and memory, and four open pairs."
+commits = ["93e2b2e73"]
+items = [
+  "fuzz/known/open_pairs.tsv: rows of walktrap_steps2: + walktrap_steps2 / igraph / definition / unjudged / 170",
+  "fuzz/known/pins.toml: open_pairs: 395 -> 399",
+  "known key eigenvector_undirected/*/C53 (2): outside: true -> none",
+  "known key eigenvector_undirected/*/C53 (2): when: [\"directed\"] -> none",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/known/open_pairs.tsv: rows of coreness_all: + coreness_all / rustworkx / * / untested / 2717",
+  "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled: + cx_bc_sampled / graphtool / * / untested / 440, cx_bc_sampled / networkx / * / untested / 440",
+  "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled_raw: + cx_bc_sampled_raw / networkx / * / untested / 440",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / unjudged / 416",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_undirected: + eigenvector_undirected / gephi / igraph / words / 9",
+  "fuzz/known/open_pairs.tsv: rows of nxo_harmonic_function: + nxo_harmonic_function / definition / networkx / unjudged / 440",
+  "fuzz/known/open_pairs.tsv: rows of square_clustering: + square_clustering / definition / graphblas / unjudged / 440, square_clustering / definition / networkx / unjudged / 440",
+  "fuzz/known/stops.tsv: rows of combinatorial_definition_oracle.py: + combinatorial_definition_oracle.py / time limit: max_weight_clique; fr... (624ddd2cc8)",
+  "fuzz/known/stops.tsv: rows of connectivity_pyigraph_oracle.py: + connectivity_pyigraph_oracle.py / time limit: -; from 10300 ties / undirected / 0",
+  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (4700acb1bc)",
+  "fuzz/known/stops.tsv: rows of graphtool_matrices_oracle.py: + graphtool_matrices_oracle.py / ^refused: MemoryError$; of gmx_non_back... (b9a819d680)",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^refused: MemoryError$; of cyc_simple_bound... (118c8e4c09), graphtool_more_oracle.py / _yaml; of -; from 10300 ties / undirected / 0, graphtool_more_oracle.py / _yaml; of cyc_simple_bound4,cyc_simple_boun... (7ce49be44c)",
+  "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: -,fast_greedy,fast_greedy_me... (da4f25b6ef), groups_definition_oracle.py / time limit: core_periphery_correlation / / 416, groups_definition_oracle.py / time limit: core_periphery_minres,core_p... (5962d7acfe)",
+  "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / cannot allocate memory for thread-local data: AB... (71fb75d3c8)",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: memory exhausted$; of max_cliques; from 3900... (8c7f6a27f5)",
+  "fuzz/known/stops.tsv: rows of similarity_networkx_oracle.py: + similarity_networkx_oracle.py / time limit: simrank_converged / / 416",
+  "known key centralization_eigenvector/*/C53: + known",
+  "known key cx_communicability/graphtool/H21 (2): + known",
+  "known key eigenvector/igraph/O52: + known",
+  "known key eigenvector_undirected/*/C53 (2): against: [\"gephi\", \"graphtool\"] -> [\"graphtool\", \"igraph\"]",
+  "known key eigenvector_undirected/*/C53 (2): cause: mixture_of_parts_beside_an_iterate -> near_pair_of_leading_values",
+  "known key eigenvector_undirected/*/C53 (3): + known",
+  "known key eigenvector_weighted/igraph/O52: + known",
+  "known key hits_authorities/igraph/O27 (2): + known",
+  "known key network_error_model/sna/C17 (2): + known",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"
