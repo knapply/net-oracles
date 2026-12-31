@@ -959,7 +959,7 @@ fuzz/triage.py	own_free()	ff66975847a8
 fuzz/triage.py	pair_outcome()	dc5c1cf92e46
 fuzz/triage.py	pair_tolerance()	26cc679d0e22
 fuzz/triage.py	pairs_written()	45a0a2d6b1e5
-fuzz/triage.py	passed()	6ac6400eb6e2
+fuzz/triage.py	passed()	94050826d59a
 fuzz/triage.py	pin_problems()	6ae0f1d2cb9c
 fuzz/triage.py	prover()	32e900de64dd
 fuzz/triage.py	range_fn()	7be02038cc9b
