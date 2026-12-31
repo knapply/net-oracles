@@ -89,7 +89,10 @@ def of(kind, flat, mode, r):
     elif kind == "groups":
         if not all(_nodes(v if isinstance(v, tuple) else (v,), n) for v in vals):
             return None
-        out = sorted(tuple(sorted(float(perm[int(x)]) for x in (v if isinstance(v, tuple) else (v,)))) for v in vals)
+        # the order of the nodes in a group is kept: a cycle is one, and the mode says what of it is free
+        out = [tuple(float(perm[int(x)]) for x in (v if isinstance(v, tuple) else (v,))) for v in vals]
+        if mode not in refs.LISTS:
+            out = sorted(tuple(sorted(v)) for v in out)
     else:
         raise ValueError(f"unknown kind {kind!r}")
-    return refs.mode_values(out, mode)
+    return refs.mode_values(out, mode, r.directed)
