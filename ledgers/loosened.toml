@@ -7945,6 +7945,12 @@ items = [
   "harness/platforms/reasons.tsv: rows of windows: + windows / script:graphtool_everyday_oracle.py / *",
 ]
 
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/nightly.tsv: rows: + 52972810137",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"
