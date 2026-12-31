@@ -7767,6 +7767,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "More runs come out green, and no value is judged by it. A recorded case marked open, whose pairs check_cases finds open for the reason it names and none of them unknown or contradicted, now counts among the results that pass. That was its meaning when the mark was made and the name of its test, and the list did not have it, so a run with the case was red whatever else it held. The pair itself stays listed in open_pairs.tsv."
+items = [
+  "fuzz/triage.py: passed(): does 6ac6400eb6e2 -> 94050826d59a",
+]
+
+[[loosened]]
 from = "commit"
 why = "The five open pairs of seed 20261230500 worked out by hand, NetworkX held to e^A but for the leak it shows, a stop of a script as a whole, and a case that no longer stands for an entry at the edge of its tolerance."
 commits = ["0ff55b834"]
