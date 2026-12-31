@@ -415,9 +415,11 @@ class Within(unittest.TestCase):
     def test_the_igraph_eigenvector_keys_excuse_zeros_only(self):
         known = triage.load_known(ROOT / "fuzz" / "known")
         for entry in ("eigenvector", "eigenvector_weighted"):
-            (key,) = [k for k in known[(entry, "igraph")] if k["group"] == "O15" and "gives" in k]
-            self.assertTrue(triage.gives(key, [0.0, 0.0]))
-            self.assertFalse(triage.gives(key, [5.96e-8, 4.3143e-5, 1.0]))
+            keys = [k for k in known[(entry, "igraph")] if k["group"] == "O15" and "gives" in k]
+            self.assertEqual(len(keys), 2 if entry == "eigenvector_weighted" else 1)        # with weights one more, beside Gephi
+            for key in keys:
+                self.assertTrue(triage.gives(key, [0.0, 0.0]))
+                self.assertFalse(triage.gives(key, [5.96e-8, 4.3143e-5, 1.0]))
 
     def test_a_reading_is_what_the_error_is_measured_from(self):
         # an edge and a loop: the definition gives 2, the tool's reading 3; the tool is held to 3 within the bound, once
