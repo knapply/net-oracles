@@ -3,6 +3,7 @@ committed value is a draw of the law the lines were measured on, right answers p
 law), and the wrong methods named below still fail."""
 import csv
 import math
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -173,11 +174,12 @@ class Drawn(unittest.TestCase):
                           (good + good, "twice"), (good.replace("\t0\tvalue", "\t1\tvalue"), "indices"),
                           (good.replace("\t0.1\t", "\tnan\t"), "finite"), ("e\tn\t0\n", "fields"),
                           (good.replace("\tnormal\t", "\tflat\t"), "rule"), (good.replace("\t0.9\t", "\t0.1\t"), "range")):
-            with tempfile.NamedTemporaryFile("w", suffix=".tsv") as f:
-                f.write(bad)
-                f.flush()
+            with tempfile.TemporaryDirectory() as d:            # a file that is still open cannot be read by name on Windows
+                path = os.path.join(d, "bad.tsv")
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(bad)
                 with self.assertRaisesRegex(ValueError, word):
-                    drawn.load(f.name)
+                    drawn.load(path)
 
 
 # (failed on, passed on) of each wrong method, on the networks its answers are given for

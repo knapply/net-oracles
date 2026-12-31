@@ -84,7 +84,8 @@ class Found(unittest.TestCase):
         return items, summary
 
     def test_a_lookup_that_finds_the_renaming_fails(self):
-        for unknown in ('raise Unsupported("unknown network")', "return 0.25"):
+        # the networks are other ones in each run, and a number that a measure can have there (1/4 was one) is right by chance
+        for unknown in ('raise Unsupported("unknown network")', "return 0.2537190846"):
             with self.subTest(unknown):
                 items, summary = self.run_it(unknown)
                 self.assertEqual([it for it in items if not it["canary"] and it["klass"] == "FAIL"], [])
