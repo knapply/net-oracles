@@ -7775,6 +7775,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "More case graphs are judged when an earlier run is judged again: a weight written 4.0 by the run and 4 in the stored case is one number, and two of 260 graphs were left out for it. Other nodes, another weight, another order of the edges, an edge more or fewer and a case that is gone are left out as before (the test holds each)."
+items = [
+  "fuzz/rejudge.py: drop_cases(): does be1c6d220ec0 -> 15ba80c98520",
+]
+
+[[loosened]]
 from = "commit"
 why = "The five open pairs of seed 20261230500 worked out by hand, NetworkX held to e^A but for the leak it shows, a stop of a script as a whole, and a case that no longer stands for an entry at the edge of its tolerance."
 commits = ["0ff55b834"]
