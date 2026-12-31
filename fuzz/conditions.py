@@ -229,7 +229,7 @@ def walk_gets_stuck(g: Network, moves=6, walks=200) -> bool:
 
 def crossed_once_in_1e9_steps(g: Network) -> bool:
     """Whether some two parts of the network, all of whose ties are read both ways, are joined by ties of which even the heaviest is
-    below 1e-9 of all weight, each tie counted from both ends. A random walk that goes along a tie in proportion to its weight is in
+    0, or below 1e-9 of all weight, each tie counted from both ends. A random walk that goes along a tie in proportion to its weight is in
     the long run on such a tie once in more than 1e9 steps. The heaviest spanning tree shows it: its lightest tie is the heaviest
     between the two parts that it joins, and no two parts have a lighter heaviest."""
     of = list(range(g.n))
@@ -246,7 +246,7 @@ def crossed_once_in_1e9_steps(g: Network) -> bool:
         x, y = find(a), find(b)
         if x != y:
             of[x], least = y, w
-    return least < 1e-9 * 2 * math.fsum(w for w, _a, _b in ties)
+    return least is not None and (least == 0 or least < 1e-9 * 2 * math.fsum(w for w, _a, _b in ties))
 
 
 def length_below(g: Network, share=1e-9) -> bool:

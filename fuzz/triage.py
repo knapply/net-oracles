@@ -410,7 +410,7 @@ OVER_BUDGET = "time limit (the graph was not begun: the budget of the script was
 SLOW = TIME_LIMIT + ": "        # an `output` that names the entries, parted by commas, whose time limit it speaks of
 OR_TIES = re.compile(r"; or from (\d+) ties$")   # at the end of a `reason` of open_pairs.tsv: a network of fewer nodes with that many edges is open too
 TIES = re.compile(r"; from (\d+) ties$")        # at the end of an `output`: the least number of edges, where time or memory goes with them
-OF = re.compile(r"; of ([\w,]+)$")             # at the end of an `output`: the entries it speaks of
+OF = re.compile(r"; of (-|[\w,]+)$")           # at the end of an `output`: the entries it speaks of, `-` for the script as a whole
 SOMETIMES = "sometimes"         # in `when`: the tool answers on some of these networks, and nothing the network shows tells which
 NEVER = "never"                 # the `when` of a tool that answers the entry on no generated graph
 

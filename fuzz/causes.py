@@ -4706,8 +4706,8 @@ def mixture_of_parts_beside_an_iterate(c) -> bool:
         t, o = o, t
     room = (3 * nu + 2e-15) * norm
     return bool(abs(t.max() - 1) <= 2.0 ** -51 and t.min() < 0 and t.sum() >= -nu * abs(t).sum()
-                and np.linalg.norm(a @ t - norm * t) <= room * np.linalg.norm(t)
-                and o.min() >= 0 and abs(o.max() - 1) <= 2.0 ** -51 and np.linalg.norm(a @ o - norm * o) > room * np.linalg.norm(o))
+                and np.linalg.norm(a @ t - norm * t) <= room * np.linalg.norm(t) < math.inf
+                and o.min() >= 0 and abs(o.max() - 1) <= 2.0 ** -51 and room * np.linalg.norm(o) < np.linalg.norm(a @ o - norm * o) < math.inf)
 
 
 @cause
@@ -6694,6 +6694,13 @@ def communicability_leaks(c) -> bool:
         elif not (_leaks(c, c.t, i) and _leaks(c, c.o, i)):
             return False
     return True
+
+
+@cause
+def other_is_communicability_and_its_leak(c) -> bool:
+    """The other side is e^A within every component, the largest one too, but for the leak it shows itself between the components
+    and for the rounding of one eigendecomposition (_leaks); what stands between two components is held elsewhere (between_components)."""
+    return all(_leaks(c, c.o, i) for i in range(len(_spectra(c))))
 
 
 def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int, float]], loop: float = 0.0) -> float:

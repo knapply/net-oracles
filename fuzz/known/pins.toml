@@ -114,4 +114,9 @@ loose_keys = 44
 # 378 to 376: edge betweenness has a value on dense networks of 195 nodes too: the two lines that stood for its time are gone
 # 376 to 383: samples of the Leiden method held by their rows alone, which had been known: each library that iterates, in leiden_seeds and
 # leiden_seeds_cpm, and igraph beside leidenalg in leiden_cpm_quality; five pairs on two networks of the night of 311
-open_pairs = 383
+# 383 to 388 (seed 20261230500, 311 networks): every pair was worked out by hand first, both sides, from the edges alone. On 566 nodes with 28,306 ties, where
+# definitions run out of time: graph-tool's mean degree of the neighbours is its reading to the last place; NetworkX's communicability is e^A but for its
+# leak (H21); and Walktrap with weights, run apart, gives the definition's modularity to 1e-15. On 8 nodes a leading eigenvalue of two loops, where
+# igraph gives 0 everywhere and Gephi its unweighted iterate (F014). On 12 nodes a leading eigenvalue that is there twice with one vector: a power
+# iteration is 0.4 / k off it after k steps, 4.0e-7 after a million, and graph-tool 4.4e-7
+open_pairs = 388

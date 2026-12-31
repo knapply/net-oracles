@@ -1981,6 +1981,14 @@ class Silence(unittest.TestCase):
             _rows, st, _text = self.judge(self.V, ran, stops=f"a_networkx_oracle.py\t{output}\tloops\t0\ta reason\n")
             self.assertEqual((st, bool(self.wide)), ([status], wide), output)
 
+    def test_a_line_of_stops_of_the_script_as_a_whole(self):
+        """The process ended after its entries (`-`): a line says so, and speaks neither of an entry nor of a refusal in words."""
+        for entry, output, status in (("-", "_yaml; of -", "known"), ("e", "_yaml; of -", "unknown"), ("-", "_yaml; of e", "unknown"),
+                                      ("-", "^refused: MemoryError$|_yaml; of -", "unknown")):
+            ran = dict(self.RAN, **{"a_networkx_oracle.py": {"errors": [{"graph": "h", "entry": entry, "tail": "yaml._yaml (total: 112)"}]}})
+            _rows, st, _text = self.judge(self.V, ran, stops=f"a_networkx_oracle.py\t{output}\tloops\t0\ta reason\n")
+            self.assertEqual(st, [status], (entry, output))
+
     def test_a_condition_nobody_knows_is_refused(self):
         for when in ("lops", "loops,edgless", "Sometimes"):
             with self.assertRaisesRegex(ValueError, "neither a tag nor a condition"):

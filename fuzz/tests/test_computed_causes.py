@@ -1338,6 +1338,13 @@ class SmallPartBesideALargeOne(unittest.TestCase):
         leaky = looped + math.exp(w[-1]) * (np.outer(y, y) - np.outer(flat, flat))
         self.assertTrue(holds("communicability_leaks", self.N, [*self.EDGES, (7, 7, 1.0)], rows(leaky), rows(looped)))
         self.assertFalse(held(leaky, looped))
+        plain = lambda o, edges=self.EDGES: holds("other_is_communicability_and_its_leak", self.N, edges, rows(tool), rows(o))     # noqa: E731
+        self.assertTrue(plain(right) and plain(tool) and plain(looped, [*self.EDGES, (7, 7, 1.0)]))
+        self.assertFalse(plain(looped) or plain(right * math.nan) or plain(right[:5]))
+        for i, j, by in ((63, 63, 1e-8), (61, 62, -1e-6), (3, 3, 1e-6 * right[3, 3])):
+            wrong = right.copy()
+            wrong[i, j] += by
+            self.assertFalse(plain(wrong), (i, j))
         turn = right + 0
         x[63] = 1e-12                                               # farther than rounding turns an eigenvector
         turn[:60, 63] = turn[63, :60] = math.exp(big) * lead * x[63]
