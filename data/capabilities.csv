@@ -2069,7 +2069,7 @@ leiden,igraph,checked-agrees,cluster_leiden,23,0,
 leiden,leidenalg,checked-defect,,49,10,
 leiden,networkit,checked-convention,ParallelLeiden,12,9,API listing
 leiden,networkx,checked-defect,leiden_communities; leiden_partitions,16,24,
-leiden,pyigraph,checked-convention,community_leiden,26,11,
+leiden,pyigraph,checked-defect,community_leiden,26,11,
 leiden,sknetwork,reported-in-docs,Leiden,0,0,API listing
 leiden,ucinet,reported-in-docs,localgreedy,0,0,API listing
 lexicographic,graphtool,checked-agrees,,41,0,
