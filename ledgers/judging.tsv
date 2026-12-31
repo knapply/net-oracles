@@ -87,6 +87,7 @@ fuzz/causes.py	_from_one()	4dd476e6ab97
 fuzz/causes.py	_from_the_first()	d8ea3cc7014b
 fuzz/causes.py	_geodesics()	e55f38f1aff8
 fuzz/causes.py	_gephi_iteration()	ba69b04ff853
+fuzz/causes.py	_gephis_iterate()	dde955579f4c
 fuzz/causes.py	_greedy()	888ea076d153
 fuzz/causes.py	_greedy_by_networkx()	fbb637469fbb
 fuzz/causes.py	_grounded()	f243eba0f8ee
@@ -143,7 +144,7 @@ fuzz/causes.py	_lost_ties()	1969e8440fd8
 fuzz/causes.py	_matrix()	f4361ff9d48f
 fuzz/causes.py	_maximal_blocks()	a5e88de928ba
 fuzz/causes.py	_mean_within_slack()	4cdb4f16d7f7
-fuzz/causes.py	_missed_leading()	03df0f4ff82b
+fuzz/causes.py	_missed_leading()	6635c1def43d
 fuzz/causes.py	_modularity()	2741a2a91d3d
 fuzz/causes.py	_modularity_of_no_division()	7214517cc7f3
 fuzz/causes.py	_named_first()	994f3552e4ea
@@ -395,7 +396,7 @@ fuzz/causes.py	means_of_stable_divisions_cpm()	a9989f8b63d2
 fuzz/causes.py	missed_leading_vector()	48ea86783509
 fuzz/causes.py	missed_leading_vector_weighted()	e07a9d1aef97
 fuzz/causes.py	missed_one_dominating_node()	9fa2e7c805a0
-fuzz/causes.py	mixture_of_parts_beside_an_iterate()	49d85c2e8441
+fuzz/causes.py	mixture_of_parts_beside_an_iterate()	16ea9ca72247
 fuzz/causes.py	modularity_in_doubles()	ba6c95e42022
 fuzz/causes.py	modularity_over_zero()	d2040b96d008
 fuzz/causes.py	move_short_of_the_loops()	38e7edfbd387
@@ -406,6 +407,7 @@ fuzz/causes.py	negative_loop_unreached()	847449e78d97
 fuzz/causes.py	new_group_passed_over()	7c793e911f8b
 fuzz/causes.py	newman_strength_digits()	7c83e5aad583
 fuzz/causes.py	no_ties()	6d0518207225
+fuzz/causes.py	no_tree_on_no_nodes()	9c026b118ca2
 fuzz/causes.py	nobody_away()	5f4e051e9a04
 fuzz/causes.py	nobody_joined()	d4bd03aa1081
 fuzz/causes.py	nobody_reached()	d34ff1105d75
@@ -424,9 +426,11 @@ fuzz/causes.py	one_loop_all_cost()	ae612459c836
 fuzz/causes.py	one_loop_all_weight()	86c6963cf5e4
 fuzz/causes.py	only_zero_ties_close_cycles()	9698807a042e
 fuzz/causes.py	other_is_best_cutoff()	c4f249fd64e6
+fuzz/causes.py	other_is_communicability_and_its_leak()	4a3ce0a4506e
 fuzz/causes.py	other_is_communicability_betweenness()	871f48612381
 fuzz/causes.py	other_is_current_flow()	e17b40285dad
 fuzz/causes.py	other_is_current_flow_closeness()	451440638e5a
+fuzz/causes.py	other_is_gephis_iterate()	007441c7cc39
 fuzz/causes.py	other_is_heaviest()	e8a4aa4b06bf
 fuzz/causes.py	other_is_information_centrality()	9e2f2fc01721
 fuzz/causes.py	other_is_kemeny()	bdc2cfbeea3d
@@ -618,7 +622,7 @@ fuzz/compare.py	tolerance()	5c34e5b0731c
 fuzz/compare.py	undefined()	0659ec14a94e
 fuzz/compare.py	uniform()	cb4623b95ec3
 fuzz/compare.py	weighted_edges()	9b52879f7eac
-fuzz/conditions.py	CONDITIONS	1d9c997eee68
+fuzz/conditions.py	CONDITIONS	70f759fde215
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
@@ -631,7 +635,7 @@ fuzz/conditions.py	clique_and_independent_set()	813b0f8d5eed
 fuzz/conditions.py	cliques()	d8f9354b1251
 fuzz/conditions.py	cliques_have_members()	fd620f53be90
 fuzz/conditions.py	constraints_of_0()	7c9ec1b29c91
-fuzz/conditions.py	crossed_once_in_1e9_steps()	5c3cfb0a3c60
+fuzz/conditions.py	crossed_once_in_1e9_steps()	0c43e884a67d
 fuzz/conditions.py	degeneracy()	f11d52aa41f8
 fuzz/conditions.py	error_model_without_maximum()	63cb1d73fde0
 fuzz/conditions.py	flat_profile()	fe1582047f83
@@ -649,12 +653,13 @@ fuzz/conditions.py	pieces()	f16182325ea0
 fuzz/conditions.py	reaches_at_0()	7753bb467ebc
 fuzz/conditions.py	ring_of_length_0()	a08f6a7e54c9
 fuzz/conditions.py	shortest()	197721230d41
-fuzz/conditions.py	strong_part_of()	0b055d226665
+fuzz/conditions.py	strong_part_of()	b44122ccc368
 fuzz/conditions.py	triangle()	390bad31d440
 fuzz/conditions.py	typed_event_numbers()	81b3c4b38535
 fuzz/conditions.py	untrue()	d8937b09b28d
 fuzz/conditions.py	walk_gets_stuck()	7207960704f3
 fuzz/conditions.py	ways_out()	a9e97b87cbd9
+fuzz/conditions.py	ways_round()	88636e178ab7
 fuzz/generators.py	FAMILIES	e7906e6b091e
 fuzz/generators.py	FuzzGraph.family	d7f1f3f1412f
 fuzz/generators.py	FuzzGraph.params	d6cabb60f23a
@@ -859,7 +864,7 @@ fuzz/triage.py	KNOWN	297cf138b504
 fuzz/triage.py	LABELS	4c562fcf4319
 fuzz/triage.py	NEVER	e884f5664437
 fuzz/triage.py	NO_BOUND	870ae73d2a3e
-fuzz/triage.py	OF	95532a759aea
+fuzz/triage.py	OF	ad426abdb306
 fuzz/triage.py	OPEN_COLS	c86d411d86fe
 fuzz/triage.py	OPEN_KINDS	9f77eee89be6
 fuzz/triage.py	OR_TIES	04fb57fe8098
