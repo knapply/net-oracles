@@ -772,6 +772,9 @@ class HeldByRowsAlone(unittest.TestCase):
         def result(*rows):
             return triage.check_cases([g], {g: list(rows)}, {})[0]["result"]
         self.assertTrue(result(row).startswith("open: "))
+        run = lambda *rows: dict(broken=[], keys=[], silences=[], stops=[], open=[], cases=triage.check_cases([g], {g: list(rows)}, {}))     # noqa: E731
+        self.assertFalse(triage.failing(run(row), {"changed", "cases", "unknown", "open"}))
+        self.assertTrue(triage.failing(run(), {"cases"}))
         for bad in ([dict(row, detail="nothing here judges the value of leidenalg; no words")], [dict(row, outcome="differs", status="unknown")],
                     [row, dict(row, a="networkx", b="pyigraph", outcome="differs", status="unknown")], []):
             self.assertTrue(result(*bad).startswith("not reproduced"), bad)

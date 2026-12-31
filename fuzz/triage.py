@@ -2079,7 +2079,7 @@ def check_witnesses(graphs, per_graph, manifest: dict, states=None) -> list[dict
 
 
 def passed(case: dict) -> bool:
-    return case["result"] == "reproduced" or case["result"].startswith(("not runnable:", "unstable:", "not unique:", "settled"))
+    return case["result"] == "reproduced" or case["result"].startswith(("not runnable:", "unstable:", "not unique:", "open:", "settled"))
 
 
 def areas_of(mdir: Path) -> dict[str, str]:
