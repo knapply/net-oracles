@@ -229,6 +229,25 @@ class Stopped(Planted):
         _taken, slow = zd.met({"by_guard": entry("a share")}, {"by_guard": "m"}, ("empty", "star8", "path10"), 0.2)
         self.assertEqual(slow, {"by_guard": "star8"})
 
+    def test_a_clock_that_a_library_hides(self):
+        """NumPy's comparison of rows with several fields answers the clock's exception with a TypeError of its own (seen on the hosted
+        runner): the entry was stopped by the clock all the same. The same error without the clock is a fault of the script."""
+        def hidden(fx):
+            if fx.n < 6:
+                return 0.0
+            try:
+                while not at_once:
+                    pass
+            except zd.Slow:
+                pass
+            raise TypeError("Cannot compare structured arrays unless they have a common dtype")
+        self.names["by_guard"], at_once = hidden, []
+        asked = {"by_guard": entry("a share")}, {"by_guard": "m"}, ("empty", "star8", "path10"), 0.2
+        self.assertEqual(zd.met(*asked)[1], {"by_guard": "star8"})
+        at_once.append(True)
+        with self.assertRaises(TypeError):
+            zd.met(*asked)
+
     def test_the_networks_where_divisors_vanish_come_first(self):
         small = [*zd.DEGENERATE, *zd.BARELY]
         self.assertEqual(list(zd.NETWORKS[:len(small)]), small)
