@@ -7997,14 +7997,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "With a weight below 0 the end of the definition's interval of rho is 1 / r, r the spectral radius, and no longer 1: an answer of sna between the two with a higher likelihood than the end's passes, if its numbers are those of the model at the rho it reports. Without a weight below 0 nothing changes."
-items = [
-  "fuzz/causes.py: own_likelihood(): does 6e4fb9654cf7 -> 4d0687cf7ca7",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "The check of planted errors broke off with a KeyError on a key of any tool whose limit is worked out from the network (centralization_eigenvector, C53); the tool at fault is now handed in. For every key of one tool the numbers are the ones before."
 items = [
@@ -8034,6 +8026,22 @@ from = "item"
 why = "Not among the pairs checked apart: on 122 nodes the runs of igraph's Walktrap are too many to follow (m006_gnp_dense of seed 20261231600), as on 170 before, and the value is held to what every run of the method must have (O60)."
 items = [
   "fuzz/known/open_pairs.tsv: rows of walktrap_steps2: + walktrap_steps2 / igraph / definition / unjudged / 122",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "It is handed one W and no longer tries both, so the two sides must now be the model's on the same W: a tool's numbers on the ties beside the other side's on the weights no longer pass."
+items = [
+  "fuzz/causes.py: _profile(): does 302ee630dc8f -> 6fda01ba45e1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Where an element of W, its rows scaled to 1, is below 0, the end of the definition's interval of rho is 1 / r, r the spectral radius, and no longer 1: an answer of sna between the two with a higher likelihood than the end's passes, if its numbers are those of the model at the rho it reports. On every other W the end is 1 as before."
+items = [
+  "fuzz/causes.py: own_likelihood(): does 6e4fb9654cf7 -> 3ea2cfaa8329",
 ]
 
 [[loosened]]
