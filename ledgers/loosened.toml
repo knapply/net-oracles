@@ -7923,6 +7923,14 @@ items = [
   "known key louvain_quality_weighted/networkx/C37: within abs: 0.011 -> 1.5",
 ]
 
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A clock that rings inside NumPy's comparison of rows comes out as a TypeError, which stopped the whole check; the entry is now counted as stopped by the clock, as it is wherever else the clock rings. The same error without the clock still fails the check."
+items = [
+  "scripts/zero_division.py: met(): does f665b2cbf530 -> 1061d96a64e9",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"
