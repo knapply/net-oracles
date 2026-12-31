@@ -439,6 +439,14 @@ def cliques_have_members(g: Network, least=120_000_000) -> bool:
     return found is not None and found[1] >= least
 
 
+def dense_beyond_counting(g: Network, least=Fraction(7, 8)) -> bool:
+    """Whether at least 7/8 of the pairs of the nodes with ties are tied, in the simple network without directions, and `cliques` does not
+    get to the end of its maximal cliques. A network with every pair tied is dense too and has one."""
+    pairs = {(min(a, b), max(a, b)) for a, b, _w in g.ties}
+    k = len({v for e in pairs for v in e})
+    return k > 1 and Fraction(2 * len(pairs), k * (k - 1)) >= least and cliques(g) is None
+
+
 def clique_and_independent_set(g: Network, least=327) -> bool:
     """Whether a set of nodes all tied and a set of nodes without a tie among them, found here one node at a time, have `least`
     nodes together, in the simple network without directions. A search that sets one node apart and goes on among its neighbours or
@@ -679,6 +687,7 @@ CONDITIONS = {
     "walk_gets_stuck": lambda g: g.weighted and walk_gets_stuck(g),
     "flat_profile": flat_profile,
     "cliques_of_120_million_members": cliques_have_members,
+    "dense_beyond_counting": dense_beyond_counting,
     "clique_and_independent_set_of_327": clique_and_independent_set,
     "typed_event_numbers_of_60_million": typed_event_numbers,
     "leading_parts_in_a_row": leading_parts_in_a_row,

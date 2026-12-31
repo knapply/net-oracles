@@ -74,6 +74,12 @@ CASES = {
                                 (5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4), (0, 2), (2, 0), (4, 2), (2, 4)], None, True),
                                 (3, PATH, None, True), (3, [*PATH, (2, 0)], None, True), (5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4)]),
                                 (5, [(4, 0), (0, 4), (0, 4), (3, 1), (1, 3), (3, 4)], None, True), (0, [], None, True)]),
+    # 100 nodes, 93 % of the pairs tied without a pattern; half of them; 90 nodes and a pattern whose 18 cliques are counted; all tied; 45 pairs left out: 2^45 cliques
+    "dense_beyond_counting": ([(102, [(a, b) for a in range(100) for b in range(a) if pow(a * b + 7, 3, 1009) % 11])],
+                              [(100, [(a, b) for a in range(100) for b in range(a) if pow(a * b + 7, 3, 1009) % 2]),
+                               (90, [(a, b) for a in range(90) for b in range(a) if (a * a + b * b + a * b) % 5]),
+                               (90, [(a, b) for a in range(90) for b in range(a)]), (90, [(a, b) for a in range(90) for b in range(a) if a != b + 45]),
+                               (2, [(0, 1)]), (1, LOOP), (0, [])]),
     # all 66 ties among 12 nodes, 10 ways on at each; the 132 arcs; two sets of 8 nodes that share one, 6 ways on at each; ten nodes' arcs; 66 arcs without a cycle
     "ways_round_2_36": ([(13, [(a, b) for a in range(12) for b in range(a)] + [(0, 12)]), (12, [(a, b) for a in range(12) for b in range(12) if a != b], None, True)],
                         [(15, [(a, b) for a in range(8) for b in range(a)] + [(a, b) for a in range(7, 15) for b in range(7, a)]),
