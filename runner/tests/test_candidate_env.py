@@ -34,7 +34,9 @@ class Variables(unittest.TestCase):
         """PYTHONHOME would move the interpreter of the proxy itself, so a proxy that got it would not start."""
         with tempfile.TemporaryDirectory() as d:
             c = written(d, {"PYTHONHOME": "/nowhere", "MY_OWN": "7"})
-            c.cmd = ["/bin/sh", "-c", 'read line; echo "{\\"own\\": \\"$MY_OWN\\", \\"home\\": \\"$PYTHONHOME\\"}"']
+            # -I: a Python that does not follow PYTHONHOME itself; there is no /bin/sh on Windows
+            c.cmd = [sys.executable, "-I", "-c", "import json, os; input(); "
+                     "print(json.dumps({'own': os.environ.get('MY_OWN'), 'home': os.environ.get('PYTHONHOME')}))"]
             t = c.fault_tool({"fault": "P3"})
             self.assertEqual(t["env"], {})
             p = subprocess.run(t["cmd"], input='{"op": "hello"}\n', capture_output=True, text=True, timeout=60,

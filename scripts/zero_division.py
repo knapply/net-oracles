@@ -405,7 +405,10 @@ def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS
     division it makes on some network and not on one of DEGENERATE where it writes a number}, {entry stopped by the clock:
     the network it stopped on, which was not seen, nor those after it}). The clock counts the seconds this process
     computes: a busy machine stops no more of them."""
+    rang = []
+
     def late(*_):
+        rang.append(True)
         raise Slow
     signal.signal(signal.SIGPROF, late)
     nets = [barely(n) if n in BARELY else common.load_fixture(n) for n in networks]
@@ -426,6 +429,7 @@ def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS
             for seen in (HITS, MADE, WHOLE, BARE):
                 seen.clear()
             fresh()
+            rang.clear()
             signal.setitimer(signal.ITIMER_PROF, seconds)
             try:
                 value = UNITS[area].cell(e, spec, fx)
@@ -435,6 +439,9 @@ def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS
             except (unit.Refused, unit.Declined, FileNotFoundError):    # no answer; a file of its own networks
                 continue
             except Exception as x:      # an error is no number; on the committed networks it is a fault of the script
+                if rang:                # NumPy's comparison of rows says TypeError when the clock stops it
+                    slow[e] = Path(fx.name).name
+                    break
                 if Path(fx.name).name not in BARELY:
                     raise
                 if isinstance(x, ZeroDivisionError):
