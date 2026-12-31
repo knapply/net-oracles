@@ -7856,6 +7856,73 @@ items = [
   "known key rst_valid/graphtool/H2: + known",
 ]
 
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The matrices were built up to 700 nodes; on 1,249 nodes (seed 20261231000, l003_power_law) the rules take 3 s together. The mergers of the published rule were worked out there apart, from the distances of all pairs: they are the definition's 1,248 in the same order, so igraph's are the ones that differ (F010)."
+items = [
+  "fuzz/causes.py: _walk_positions(): does 92ea638ae31c -> 7ca6fb928737",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The rule knew one network and one value and is gone: means_of_twenty_louvain_runs works out the ends of a run on any network of up to 7 nodes and holds both sides to them."
+items = [
+  "fuzz/causes.py: best_division_missed(): does b03d1b656421 -> gone",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Above 500 nodes the second evaluation of the definition gives no verdict, and the rule failed for that alone. The definition's groups are held there to the first best level of the run worked out in the rule itself."
+items = [
+  "fuzz/causes.py: groups_of_another_run(): does 8b72f0e336c8 -> b344ee177f25",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "One condition more, cliques_beyond_counting, for the lines of igraph's maximal cliques in R; all the others are as they were."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does d6b4c3b0e451 -> 400c57caabf5",
+]
+
+[[loosened]]
+from = "item"
+why = "The p-values are shares from 0 to 1, and the cause (relabeling_tails) holds each of either side to its exact share, worked out over all relabelings, within 0.08 on the network that asked for this (s016_tree of seed 20261231000, three nodes): there the two sides count the relabelings without an estimate in opposite ways and lie 0.669 apart. The bound of the key says no more than the cause does."
+items = [
+  "known key lr_qap_p/sna/C31: within abs: 0.63 -> 1.0",
+]
+
+[[loosened]]
+from = "commit"
+why = "Rules for the random networks of 31 December: means of Louvain runs worked out, Walktrap to 1,500 nodes, six open pairs checked apart."
+commits = ["2863a22dd"]
+items = [
+  "fuzz/known/pins.toml: open_pairs: 389 -> 395",
+  "known key louvain_quality_weighted/networkx/C37: gives: [0.04375] -> none",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/known/open_pairs.tsv: rows of average_clustering_onnela: + average_clustering_onnela / bctpy / * / untested / 500",
+  "fuzz/known/open_pairs.tsv: rows of clustering_onnela: + clustering_onnela / bctpy / * / untested / 500",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 5",
+  "fuzz/known/open_pairs.tsv: rows of flow_gomory_hu_tree: + flow_gomory_hu_tree / networkx / pyigraph / untested / 1249, flow_gomory_hu_tree / pyigraph / networkx / untested / 1249",
+  "fuzz/known/open_pairs.tsv: rows of steiner_mehlhorn: + steiner_mehlhorn / networkx / rustworkx / untested / 500, steiner_mehlhorn / rustworkx / networkx / untested / 500",
+  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / time limit: max_cliques,max_cliques_min3; from 6000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / ^refused: MemoryError$; of construct_li... (46293d30c3)",
+  "fuzz/known/stops.tsv: rows of graphtool_search_oracle.py: + graphtool_search_oracle.py / time limit: motif_census_4_directed; from 20000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of r_inference.R: + r_inference.R / ^refused: initial value in 'vmmin' is not finite$ / three_nodes / 0",
+  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: missing value where TRUE/FALSE needed$; from 6000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of clique_number,max_clique... (b215baf608), r_subgroups.R / ^refused: .*Out of memory; of clique_number; from 1110... (e2e1662446), r_subgroups.R / ^refused: .*Out of memory; of max_cliques,max_cliques_... (824172fde6)",
+  "fuzz/known/stops.tsv: rows of rem_definition_oracle.py: + rem_definition_oracle.py / time limit: -; from 6000 ties / / 0",
+  "known key louvain_quality_weighted/networkx/C37: cause: best_division_missed -> means_of_twenty_louvain_runs",
+  "known key louvain_quality_weighted/networkx/C37: within abs: 0.011 -> 1.5",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"
