@@ -324,13 +324,19 @@ def unpack(pack: Path, dest: Path, refuse) -> tuple[dict, int]:
     return meta, left
 
 
+def edge_rows(p: Path) -> list[list]:
+    """The header and the edges of a file in their order, each weight as the number it is: a run writes 4.0 where a case has 4."""
+    head, *rows = [line.split(",") for line in p.read_text().split()]
+    return [head, *([r[0], r[1], *map(float, r[2:])] for r in rows)]
+
+
 def drop_cases(root: Path, cases: Path) -> list[str]:
     """Removes the case graphs whose edges or case this tree does not have; returns their names."""
     import shutil
     out = []
     for g in sorted((root / "graphs").glob("case-*")):
         mine = cases / g.name.removeprefix("case-") / "edges.csv"
-        if not mine.is_file() or mine.read_bytes() != (g / "edges.csv").read_bytes():
+        if not mine.is_file() or edge_rows(mine) != edge_rows(g / "edges.csv"):
             out.append(g.name)
             shutil.rmtree(g)
     return out

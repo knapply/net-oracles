@@ -980,6 +980,34 @@ cause = "leading_eigenvalue_of_parts"
 outside = true
 what = "As for eigenvector_undirected, on an undirected network: on four ties that share no node python-igraph gives 1, 1, 0 and 0.057, graph-tool 4.6 0.50, 1, -0.41 and -0.75, each an eigenvector of the eigenvalue 1"
 
+# Hosted fuzz of seed 20261230500 (m011_bipartite); fuzz.md, C53.
+[[key]]
+entry = "eigenvector"
+tool = "*"
+class = "convention"
+group = "C53"
+against = ["gephi", "graphtool", "networkit"]
+when = ["undirected"]
+# graph-tool's from -1 to 1 beside scores from 0 to 1
+within = {abs = 2.0}
+cause = "mixture_of_parts_beside_an_iterate"
+outside = true
+what = "As the key above, beside a tool whose iteration ends off every eigenvector: with two parts of leading eigenvalue 2.449 graph-tool 4.6 weighs one by 1 and the other by -0.49, Gephi has not left a third part of 2.394 after a million steps (F014), and NetworKit stops at one of the two vectors between which a two-mode network turns (F064)"
+
+# Hosted fuzz of seed 20261230000 (m010_components); fuzz.md, C53.
+[[key]]
+entry = "eigenvector_undirected"
+tool = "*"
+class = "convention"
+group = "C53"
+against = ["gephi", "graphtool"]
+when = ["directed"]
+# graph-tool's from -1 to 1 beside scores from 0 to 1
+within = {abs = 2.0}
+cause = "mixture_of_parts_beside_an_iterate"
+outside = true
+what = "Two parts of six nodes each, all joined, have the leading eigenvalue 10: graph-tool 4.6 weighs one by 1 and the other by -0.135, and Gephi gives 1 at both and up to 0.02 at the six nodes of a third part, which its iteration has not left after a million steps (F014)"
+
 # The case of the key above, in the entry of unit vectors; fuzz.md, C53.
 [[key]]
 entry = "eigenvector_networkx"

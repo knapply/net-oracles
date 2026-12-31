@@ -237,7 +237,7 @@ jobs:
     # Every definition script runs again on small networks: a definition changed without the values it gives is seen on the push
     if: ${{ github.event_name != 'workflow_run' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45     # the renamings take 6 minutes
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
@@ -246,6 +246,9 @@ jobs:
       - run: python harness/tools/pip_lock.py install runner/requirements.txt
       - name: The definitions of the tree give the values of the tree (plants in scripts/tests/test_definitions_hold.py)
         run: python scripts/definitions_hold.py check
+      - name: Every measure follows a renaming of the nodes as the list says that the runner asks by (plants in scripts/tests/test_renaming.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/renaming.py check
 
   catalogue:
     if: ${{ github.event_name != 'workflow_run' }}

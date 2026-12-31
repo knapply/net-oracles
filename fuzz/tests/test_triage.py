@@ -415,9 +415,11 @@ class Within(unittest.TestCase):
     def test_the_igraph_eigenvector_keys_excuse_zeros_only(self):
         known = triage.load_known(ROOT / "fuzz" / "known")
         for entry in ("eigenvector", "eigenvector_weighted"):
-            (key,) = [k for k in known[(entry, "igraph")] if k["group"] == "O15" and "gives" in k]
-            self.assertTrue(triage.gives(key, [0.0, 0.0]))
-            self.assertFalse(triage.gives(key, [5.96e-8, 4.3143e-5, 1.0]))
+            keys = [k for k in known[(entry, "igraph")] if k["group"] == "O15" and "gives" in k]
+            self.assertEqual(len(keys), 2 if entry == "eigenvector_weighted" else 1)        # with weights one more, beside Gephi
+            for key in keys:
+                self.assertTrue(triage.gives(key, [0.0, 0.0]))
+                self.assertFalse(triage.gives(key, [5.96e-8, 4.3143e-5, 1.0]))
 
     def test_a_reading_is_what_the_error_is_measured_from(self):
         # an edge and a loop: the definition gives 2, the tool's reading 3; the tool is held to 3 within the bound, once
@@ -770,6 +772,9 @@ class HeldByRowsAlone(unittest.TestCase):
         def result(*rows):
             return triage.check_cases([g], {g: list(rows)}, {})[0]["result"]
         self.assertTrue(result(row).startswith("open: "))
+        run = lambda *rows: dict(broken=[], keys=[], silences=[], stops=[], open=[], cases=triage.check_cases([g], {g: list(rows)}, {}))     # noqa: E731
+        self.assertFalse(triage.failing(run(row), {"changed", "cases", "unknown", "open"}))
+        self.assertTrue(triage.failing(run(), {"cases"}))
         for bad in ([dict(row, detail="nothing here judges the value of leidenalg; no words")], [dict(row, outcome="differs", status="unknown")],
                     [row, dict(row, a="networkx", b="pyigraph", outcome="differs", status="unknown")], []):
             self.assertTrue(result(*bad).startswith("not reproduced"), bad)
@@ -1980,6 +1985,14 @@ class Silence(unittest.TestCase):
                                      ("ValueError: no", "known", False)):
             _rows, st, _text = self.judge(self.V, ran, stops=f"a_networkx_oracle.py\t{output}\tloops\t0\ta reason\n")
             self.assertEqual((st, bool(self.wide)), ([status], wide), output)
+
+    def test_a_line_of_stops_of_the_script_as_a_whole(self):
+        """The process ended after its entries (`-`): a line says so, and speaks neither of an entry nor of a refusal in words."""
+        for entry, output, status in (("-", "_yaml; of -", "known"), ("e", "_yaml; of -", "unknown"), ("-", "_yaml; of e", "unknown"),
+                                      ("-", "^refused: MemoryError$|_yaml; of -", "unknown")):
+            ran = dict(self.RAN, **{"a_networkx_oracle.py": {"errors": [{"graph": "h", "entry": entry, "tail": "yaml._yaml (total: 112)"}]}})
+            _rows, st, _text = self.judge(self.V, ran, stops=f"a_networkx_oracle.py\t{output}\tloops\t0\ta reason\n")
+            self.assertEqual(st, [status], (entry, output))
 
     def test_a_condition_nobody_knows_is_refused(self):
         for when in ("lops", "loops,edgless", "Sometimes"):

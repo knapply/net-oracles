@@ -227,6 +227,28 @@ def walk_gets_stuck(g: Network, moves=6, walks=200) -> bool:
     return stuck and sum(at.values()) ** walks < 1e-9
 
 
+def crossed_once_in_1e9_steps(g: Network) -> bool:
+    """Whether some two parts of the network, all of whose ties are read both ways, are joined by ties of which even the heaviest is
+    0, or below 1e-9 of all weight, each tie counted from both ends. A random walk that goes along a tie in proportion to its weight is in
+    the long run on such a tie once in more than 1e9 steps. The heaviest spanning tree shows it: its lightest tie is the heaviest
+    between the two parts that it joins, and no two parts have a lighter heaviest."""
+    of = list(range(g.n))
+
+    def find(v):
+        while of[v] != v:
+            of[v] = of[of[v]]
+            v = of[v]
+        return v
+    ties, least = sorted(((float(w), a, b) for a, b, w in g.ties), reverse=True), None
+    if not ties or ties[-1][0] < 0:
+        return False
+    for w, a, b in ties:
+        x, y = find(a), find(b)
+        if x != y:
+            of[x], least = y, w
+    return least is not None and (least == 0 or least < 1e-9 * 2 * math.fsum(w for w, _a, _b in ties))
+
+
 def length_below(g: Network, share=1e-9) -> bool:
     """Whether the shortest edge between two nodes is below `share` of the largest distance, all edges having a length above 0."""
     near = defaultdict(dict)
@@ -417,6 +439,14 @@ def cliques_have_members(g: Network, least=120_000_000) -> bool:
     return found is not None and found[1] >= least
 
 
+def dense_beyond_counting(g: Network, least=Fraction(7, 8)) -> bool:
+    """Whether at least 7/8 of the pairs of the nodes with ties are tied, in the simple network without directions, and `cliques` does not
+    get to the end of its maximal cliques. A network with every pair tied is dense too and has one."""
+    pairs = {(min(a, b), max(a, b)) for a, b, _w in g.ties}
+    k = len({v for e in pairs for v in e})
+    return k > 1 and Fraction(2 * len(pairs), k * (k - 1)) >= least and cliques(g) is None
+
+
 def clique_and_independent_set(g: Network, least=327) -> bool:
     """Whether a set of nodes all tied and a set of nodes without a tie among them, found here one node at a time, have `least`
     nodes together, in the simple network without directions. A search that sets one node apart and goes on among its neighbours or
@@ -507,7 +537,65 @@ def leading_parts_in_a_row(g: Network, most=400) -> bool:
     return any(lead[i] and after[i] for i in range(len(parts)))
 
 
-def strong_part_of(g: Network, arcs=600) -> bool:
+def ways_round(g: Network, twos=36) -> bool:
+    """Whether some block of the network (without directions: no node of it alone holds it together; with them: a strongly connected
+    part), parallel ties once and loops left out, has choices for a walk that multiply to 2^twos: at each node the ties it has there but
+    the one it came by, with directions the arcs out. The cycles of it grow with that number, and no bound of them is claimed."""
+    near = [set() for _ in range(g.n)]
+    for a, b, _w in g.ties:
+        near[a].add(b)
+        if not g.directed:
+            near[b].add(a)
+    if g.directed:
+        back = [set() for _ in range(g.n)]
+        for a in range(g.n):
+            for b in near[a]:
+                back[b].add(a)
+
+        def reach(v, to):
+            seen, work = {v}, [v]
+            while work:
+                work += (new := to[work.pop()] - seen)
+                seen |= new
+            return seen
+        left, blocks = set(range(g.n)), []
+        while left:
+            v = next(iter(left))
+            blocks.append(reach(v, near) & reach(v, back))
+            left -= blocks[-1]
+        return any(sum(math.log2(max(1, len(near[v] & x))) for v in x) >= twos for x in blocks)
+    at, low, choices = {}, {}, 0.0
+    for s in range(g.n):                    # Hopcroft and Tarjan's search in depth, its ties on a stack
+        work, ties = [] if s in at else [(s, -1, iter(near[s]))], []
+        at.setdefault(s, len(at))
+        low.setdefault(s, at[s])
+        while work:
+            v, up, rest = work[-1]
+            w = next((x for x in rest if x != up), None)
+            if w is None:
+                work.pop()
+                if up >= 0:
+                    low[up] = min(low[up], low[v])
+                    if low[v] >= at[up]:
+                        ends: dict = defaultdict(int)
+                        while True:
+                            a, b = ties.pop()
+                            ends[a] += 1
+                            ends[b] += 1
+                            if (a, b) == (up, v):
+                                break
+                        choices = max(choices, sum(math.log2(max(1, k - 1)) for k in ends.values()))
+            elif w not in at:
+                at[w] = low[w] = len(at)
+                ties.append((v, w))
+                work.append((w, v, iter(near[w])))
+            elif at[w] < at[v]:
+                ties.append((v, w))
+                low[v] = min(low[v], at[w])
+    return choices >= twos
+
+
+def strong_part_of(g: Network, arcs=620) -> bool:
     """Whether the nodes of some strongly connected part of a digraph have `arcs` arcs among them, parallel ones once and loops left out."""
     out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
     for a, b, _w in g.ties:
@@ -590,6 +678,7 @@ CONDITIONS = {
     "no_arc_from_even": lambda g: not any(a % 2 == 0 or not g.directed and b % 2 == 0 for a, b in g.edges),   # nor an edge at one
     "no_edge_at_even": lambda g: not any(a % 2 == 0 or b % 2 == 0 for a, b in g.edges),
     "out_strength_0": lambda g: g.weighted and any(out == 0 for out in g.strengths()[0].values()),     # of a node that has an edge
+    "crossed_once_in_1e9_steps": lambda g: g.weighted and crossed_once_in_1e9_steps(g),
     "weights_1e7_apart": lambda g: g.weighted and (w := [abs(x) for x in g.weights if x]) != [] and max(w) >= 10**7 * min(w),
     "length_below_1e-9_of_a_distance": lambda g: g.weighted and length_below(g),
     "negative_closed_walk_from_ends": lambda g: g.weighted and any(w < 0 for w in g.weights) and any(shortest(g, v) is None for v in {0, g.n - 1}),
@@ -598,11 +687,13 @@ CONDITIONS = {
     "walk_gets_stuck": lambda g: g.weighted and walk_gets_stuck(g),
     "flat_profile": flat_profile,
     "cliques_of_120_million_members": cliques_have_members,
+    "dense_beyond_counting": dense_beyond_counting,
     "clique_and_independent_set_of_327": clique_and_independent_set,
     "typed_event_numbers_of_60_million": typed_event_numbers,
     "leading_parts_in_a_row": leading_parts_in_a_row,
     "isolates_change_parity": isolates_change_parity,
-    "strong_part_of_600_arcs": strong_part_of,
+    "strong_part_of_620_arcs": strong_part_of,
+    "ways_round_2_36": ways_round,
 }
 
 

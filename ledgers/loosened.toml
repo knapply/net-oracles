@@ -7736,6 +7736,126 @@ items = [
   "steiner_mehlhorn_weighted/networkx: differs_when: + undirected",
 ]
 
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Four of the six let a right answer pass that was refused, and nothing wrong with it. _spectra enters a loop once, as the entry does: without it the rule refused every network with a loop. few_scores_above_zero allows the side that is held to the vector itself a rounding of at most n u below 0. near_best_partition scores the partitions of 10 nodes and not of 9 alone, in whole numbers, and still asks for the score of one of them. of() keeps the order of the nodes round a cycle when they are renamed, where it sorted them, so the four entries of cycles are now held to the cycles themselves: a wrong cycle through the right nodes, which passed as the sorted one, is refused. CONDITIONS has one condition more, for the time limit of graph-tool's tree draws, and measure() reads undirected cycles either way round, as the judge does."
+items = [
+  "fuzz/causes.py: _spectra(): does 6bc7358850b7 -> 202effc89bc5",
+  "fuzz/causes.py: few_scores_above_zero(): does 6fbc89a9def4 -> e362b41fa9f9",
+  "fuzz/causes.py: near_best_partition(): does 1d11fbbc3966 -> addbb8b9273a",
+  "runner/renamed.py: of(): does b7d877447a57 -> 0486a22a9b57",
+  "scripts/renaming.py: measure(): does 699e8c765b7d -> 40f54e8b9a25",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "More is let pass, each for a case that was read. _missed_leading: above 150 nodes the second eigenvalue may be 0.92 of the leading one, for 0.95: igraph gives 0 at all 211 nodes of a network with 21.146 and -19.624, where graph-tool and python-igraph agree to 8e-14. It holds only where the tool gives 0 at every node. strong_part_of asks for 620 arcs, for 600, so it excuses fewer refusals: 602 arcs were answered. OF reads '; of -', a stop of the script as a whole; a line without it means what it did."
+items = [
+  "fuzz/causes.py: _missed_leading(): does 03df0f4ff82b -> 6635c1def43d",
+  "fuzz/conditions.py: strong_part_of(): does 0b055d226665 -> b44122ccc368",
+  "fuzz/triage.py: OF: does 95532a759aea -> ad426abdb306",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "More networks may be without a result, and no value is judged by it. One condition more for the time limit of graph-tool's tree draws. crossed_once_in_1e9_steps holds too where the least tie is 0, which a walk never crosses. ways_round_2_36 is new and narrows four lines that covered every network of 57 ties and more: they now ask for a block whose choices multiply to 2^36, met by 28 networks of two random runs, all but one of them stopped. strong_part_of_600_arcs has become strong_part_of_620_arcs, which fewer networks meet. dense_beyond_counting is new and narrows a line of igraph's that covered every network of 11,100 ties and more: of the six such networks of the two runs one meets it, the one whose cliques igraph could not hold."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does 09448878755a -> d6b4c3b0e451",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "More runs come out green, and no value is judged by it. A recorded case marked open, whose pairs check_cases finds open for the reason it names and none of them unknown or contradicted, now counts among the results that pass. That was its meaning when the mark was made and the name of its test, and the list did not have it, so a run with the case was red whatever else it held. The pair itself stays listed in open_pairs.tsv."
+items = [
+  "fuzz/triage.py: passed(): does 6ac6400eb6e2 -> 94050826d59a",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "More case graphs are judged when an earlier run is judged again: a weight written 4.0 by the run and 4 in the stored case is one number, and two of 260 graphs were left out for it. Other nodes, another weight, another order of the edges, an edge more or fewer and a case that is gone are left out as before (the test holds each)."
+items = [
+  "fuzz/rejudge.py: drop_cases(): does be1c6d220ec0 -> 15ba80c98520",
+]
+
+[[loosened]]
+from = "commit"
+why = "The five open pairs of seed 20261230500 worked out by hand, NetworkX held to e^A but for the leak it shows, a stop of a script as a whole, and a case that no longer stands for an entry at the edge of its tolerance."
+commits = ["0ff55b834"]
+items = [
+  "fuzz/cases/cx_effective_resistance_weighted--networkx--9309f841: also: - information_centrality_weighted",
+]
+
+[[loosened]]
+from = "commit"
+why = "What the networks of seed 20261230500 showed: a loop in the communicability of a small part, a rounding below 0 beside scikit-network's HITS, ten nodes in the best partition, graph-tool's mixture beside an iteration, and the time and memory of the largest networks."
+commits = ["55aef87b7"]
+items = [
+  "fuzz/known/open_pairs.tsv: rows of walktrap: + walktrap / definition / igraph / unjudged / 566",
+  "fuzz/known/open_pairs.tsv: rows of walktrap_membership: + walktrap_membership / definition / igraph / unjudged / 566",
+  "known key hits_authorities_networkx/sknetwork/O31: within abs: 1.0 -> 1.000000001",
+  "known key hits_hubs_networkx/sknetwork/O31: within abs: 1.0 -> 1.000000001",
+]
+
+[[loosened]]
+from = "commit"
+why = "What the networks of seed 20261230000 showed: python-igraph's Leiden that does not end (F490), the ways round a block for the lists of all cycles, a mixture held to the other tool's own iteration, and the rule for a tree on no nodes narrowed."
+commits = ["0ed9da0b9"]
+items = [
+  "fuzz/known/pins.toml: open_pairs: 383 -> 389",
+  "fuzz/known/pins.toml: sometimes_silences: 36 -> 41",
+  "fuzz/known/stops.tsv: rows of bipartite_nx_networkx_oracle.py: + bipartite_nx_networkx_oracle.py / ValueError: not enough values to unp... (320f1a3445)",
+  "known key eigenvector_weighted/igraph/O15 (3): outside: true -> none",
+]
+
+[[loosened]]
+from = "commit"
+why = "igraph's lists of cliques run out of memory on a dense network that is not complete; the sizes from which Gephi's million steps can pass their time."
+commits = ["12259dc7b"]
+items = [
+  "fuzz/known/silent.tsv: rows of gephi: + gephi / eigenvector_undirected / sometimes / 42, gephi / eigenvector_weighted / sometimes / 42",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/known/open_pairs.tsv: rows of avg_deg_conn_weighted: + avg_deg_conn_weighted / graphtool / networkx / unjudged / 566",
+  "fuzz/known/open_pairs.tsv: rows of cx_communicability: + cx_communicability / networkx / graphtool / unjudged / 566",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector: + eigenvector / graphtool / gephi / words / 8",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_undirected: + eigenvector_undirected / gephi / igraph / words / 18",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted: + eigenvector_weighted / gephi / igraph / words / 8",
+  "fuzz/known/open_pairs.tsv: rows of eigenvector_weighted_networkx: + eigenvector_weighted_networkx / definition / graphtool / unjudged / 12, eigenvector_weighted_networkx / rustworkx / graphtool / unjudged / 92",
+  "fuzz/known/open_pairs.tsv: rows of walktrap_weighted: + walktrap_weighted / definition / igraph / unjudged / 566",
+  "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: walktrap,walktrap_membe... (b94a278df9)",
+  "fuzz/known/stops.tsv: rows of communities_pyigraph_oracle.py: + communities_pyigraph_oracle.py / time limit: leiden_modularity_weighted / sometimes / 0",
+  "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (3192666b82)",
+  "fuzz/known/stops.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / ^refused: MemoryError$; of gb_cycle_cou... (193b63a6b8), graphtool_everyday_oracle.py / ^refused: ValueError: min\\(\\) iterable ... (b234375ef8), graphtool_everyday_oracle.py / _yaml; of gb_cycle_count; from 57 ties ... (cb66315ec4), graphtool_everyday_oracle.py / time limit: rst_valid_weighted / crosse... (e7c28bcbcf)",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^refused: MemoryError$; of cyc_simple; from... (8dedf6463f), graphtool_more_oracle.py / ^refused: MemoryError$; of cyc_simple_bound... (dc00dcdf7d), graphtool_more_oracle.py / _yaml; of -; from 16100 ties / / 0, graphtool_more_oracle.py / _yaml; of cyc_simple; from 57 ties / ways_r... (cd793ca3d8), graphtool_more_oracle.py / _yaml; of cyc_simple_bound4,cyc_simple_boun... (9199af222e)",
+  "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: factions_correlation_k2 / / 18",
+  "fuzz/known/stops.tsv: rows of jgrapht_oracle.py: + jgrapht_oracle.py / time limit: -; from 28300 ties / / 0",
+  "fuzz/known/stops.tsv: rows of r_descriptive_more.R: + r_descriptive_more.R / time limit: motif_census_4; from 28300 ties / / 0",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of max_cliques,clique_numbe... (bbdf3c07f9)",
+  "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: nx_edge_betweenness_partiti... (107144f0ca)",
+  "fuzz/known/stops.tsv: rows of spectral_networkx_oracle.py: + spectral_networkx_oracle.py / ^declined: the rounding of the sums stay... (1d01b58905)",
+  "fuzz/known/stops.tsv: rows of temporal_definition_oracle.py: + temporal_definition_oracle.py / time limit: -; from 28300 ties / / 0",
+  "fuzz/known/stops.tsv: rows of traversal_b_networkx_oracle.py: + traversal_b_networkx_oracle.py / time limit: gb_d_separated_sets; from 28300 ties / / 0",
+  "known key centralization_betweenness/graphtool/H2: + known",
+  "known key cx_communicability/netrankr/H21 (2): + known",
+  "known key eig_adjacency_largest_lanczos/networkit/O10 (2): cause: adjacency_eigenvalue_zero_missed -> adjacency_eigenvalue_repeated",
+  "known key eig_adjacency_largest_lanczos/networkit/O10 (3): + known",
+  "known key eigenvector/*/C53 (2): + known",
+  "known key eigenvector_undirected/*/C53 (2): + known",
+  "known key eigenvector_weighted/igraph/O15 (3): against: [\"definition\", \"pyigraph\"] -> [\"gephi\"]",
+  "known key eigenvector_weighted/igraph/O15 (3): cause: plane_of_another_pair -> [\"missed_leading_vector_weighted\", \"other_is_gephis_iterate\"]",
+  "known key eigenvector_weighted/igraph/O15 (3): when: [\"negative_weights\"] -> [\"directed\"]",
+  "known key eigenvector_weighted/igraph/O15 (4): + known",
+  "known key rst_valid/graphtool/H2: + known",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"

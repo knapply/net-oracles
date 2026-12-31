@@ -229,6 +229,19 @@ class Judge(unittest.TestCase):
         self.assertIn(f"judged by      {'f' * 40}", text)
         self.assertEqual(res["graphs_left_out"], ["case-gone"])
 
+    def test_a_case_graph_stays_whose_edges_are_the_same_numbers(self):
+        head, mine = "from,to,weight\n", "from,to,weight\n0,1,4\n0,2,0.5\n"
+        made = {"same": "0,1,4.0\n0,2,0.5\n", "weight": "0,1,4.0\n0,2,0.25\n", "turned": "0,2,0.5\n0,1,4.0\n", "node": "0,1,4\n1,2,0.5\n",
+                "more": "0,1,4\n0,2,0.5\n0,2,0.5\n", "fewer": "0,1,4\n", "gone": "0,1,4\n0,2,0.5\n"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root, cases = Path(tmp) / "pack", Path(tmp) / "cases"
+            for name, rows in made.items():
+                for d, text in [(root / "graphs" / f"case-{name}", head + rows)] + [(cases / name, mine)] * (name != "gone"):
+                    d.mkdir(parents=True)
+                    (d / "edges.csv").write_text(text)
+            self.assertEqual(rejudge.drop_cases(root, cases), sorted(f"case-{name}" for name in made if name != "same"))
+            self.assertEqual([g.name for g in (root / "graphs").iterdir()], ["case-same"])
+
     def test_the_entry_of_a_changed_script_is_refused_not_judged(self):
         self.moved = {NX: ["harness/oracles/" + NX]}
         with mock.patch.object(rejudge, "drop_cases", lambda root, cases: []):

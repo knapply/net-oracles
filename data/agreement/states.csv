@@ -629,7 +629,7 @@ leiden,igraph,checked-agrees,23,0,0,0,1,0,0,0,0,0,0,22,0,1,0,0,0,0,0,1
 leiden,leidenalg,checked-defect,49,10,0,7,9,0,0,0,0,0,0,22,30,41,0,0,0,0,0,1
 leiden,networkit,checked-convention,12,9,0,4,4,0,0,0,0,0,0,0,16,25,0,0,0,0,0,0
 leiden,networkx,checked-defect,16,24,0,26,31,0,0,0,1,0,0,5,8,10,0,0,0,0,0,1
-leiden,pyigraph,checked-convention,26,11,0,6,7,0,0,0,9,0,0,0,36,25,0,0,0,0,0,0
+leiden,pyigraph,checked-defect,26,11,0,6,7,0,0,0,9,0,0,0,36,25,0,0,0,0,0,0
 lexicographic,graphtool,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 lexicographic,networkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 lexicographic,rustworkx,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

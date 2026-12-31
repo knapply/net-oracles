@@ -279,6 +279,44 @@ class Partitions(unittest.TestCase):
         self.assertTrue(holds("near_best_partition", 4, edges, [-2.217481753774564e-11], [0]))     # igraph
         for wrong in ([-3e-11], [-4.642133061833736e-06], [1e-11], [0]):
             self.assertFalse(holds("near_best_partition", 4, edges, wrong, [0]), wrong)
+        star = [(8, 0, 0.0576437), (9, 0, 1.8285e-05), (4, 0, 55841.6), (1, 0, 245.924), (7, 0, 8.68632), (6, 0, 327.451), (5, 0, 51837.9),
+                (2, 0, 617563.0), (3, 0, 0.192917)]                                             # s022_star of seed 20261230500
+        self.assertTrue(holds("near_best_partition", 10, star, [-4.899187511836087e-14], [0]))
+        for wrong in ([-4.7e-14], [-9e-5], [0]):
+            self.assertFalse(holds("near_best_partition", 10, star, wrong, [0]), wrong)
+
+    def test_a_mixture_beside_an_iteration_that_has_not_ended(self):
+        def explained(x, y, edges=None, directed=False):
+            return holds("mixture_of_parts_beside_an_iterate", 10, edges or ties, x, y, directed)
+        # two rings of three joined both ways, eigenvalue 2, and a path of four, 1.618: Gephi has not left it after a million steps
+        ring = lambda a: [(a, a + 1, 1.0), (a + 1, a + 2, 1.0), (a + 2, a, 1.0)]        # noqa: E731
+        ties = [*ring(0), *ring(3), (6, 7, 5.0), (7, 8, 1.0), (8, 9, 1.0)]
+        from runner import at_least
+        due = lambda e, d: at_least.gephi_iterate(causes.Case(10, e, d, [], []), d)[0]     # noqa: E731
+        iterate, mixed = due(ties, False), [1, 1, 1, -0.4, -0.4, -0.4, 0, 0, 0, 0]
+        self.assertTrue(1e-9 < iterate[7] < 0.1)
+        self.assertTrue(explained(mixed, iterate) and explained(iterate, mixed))
+        arcs = [*ties, *((b, a, w) for a, b, w in ties)]                        # an arc each way, read as one tie
+        self.assertTrue(explained(mixed, due(arcs, True), arcs, True))
+        for x, y in ((mixed, [1.0] * 6 + [0.0] * 4), (mixed, [v + 1e-6 * (k == 7) for k, v in enumerate(iterate)]), (mixed, [v / 2 for v in iterate]),
+                     ([1, 1, 1, 0.4, 0.4, 0.4, 0, 0, 0, 0], iterate),       # no part below 0
+                     ([1, 1, 1, -0.4, -0.4, -0.4, 0, 1e-9, 0, 0], iterate), ([1, 1, 1, -1.1, -1.1, -1.1, 0, 0, 0, 0], iterate),
+                     (mixed, [NAN] * 10), (mixed, mixed), (iterate, iterate)):
+            self.assertFalse(explained(x, y), (x, y))
+        self.assertFalse(explained(mixed, iterate, ties[1:]))                # one part has the eigenvalue alone
+
+    def test_nothing_is_drawn_on_no_nodes(self):
+        self.assertTrue(holds("no_tree_on_no_nodes", 0, [], [0, 1], []))
+        for x, y, n in (([1, 1], [], 0), ([0, 0], [], 0), ([0], [], 0), ([0, 1], [0, 1], 0), ([], [], 0), ([0, 1], [], 1)):
+            self.assertFalse(holds("no_tree_on_no_nodes", n, [], x, y), (x, y, n))
+
+    def test_zeros_beside_gephis_iterate(self):
+        arcs = [(0, 1, 3.0), (1, 2, 1.0), (2, 0, 1.0), (2, 1, 1.0)]
+        from runner import at_least
+        due = at_least.gephi_iterate(causes.Case(3, arcs, True, [], []))[0]
+        self.assertTrue(holds("other_is_gephis_iterate", 3, arcs, [0, 0, 0], due, True))
+        for wrong in ([0, 0, 0], [due[0] + 1e-6, *due[1:]], [NAN] * 3, due[:2]):
+            self.assertFalse(holds("other_is_gephis_iterate", 3, arcs, [0, 0, 0], wrong, True), wrong)
 
     def test_a_shared_leading_eigenvalue(self):
         def explained(x, y, edges):

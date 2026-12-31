@@ -74,8 +74,19 @@ CASES = {
                                 (5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4), (0, 2), (2, 0), (4, 2), (2, 4)], None, True),
                                 (3, PATH, None, True), (3, [*PATH, (2, 0)], None, True), (5, [(4, 0), (0, 4), (3, 1), (1, 3), (3, 4)]),
                                 (5, [(4, 0), (0, 4), (0, 4), (3, 1), (1, 3), (3, 4)], None, True), (0, [], None, True)]),
-    # all 600 arcs among 25 nodes; 552 among 24 and 552 among 24 others, joined one way; 1,225 arcs without a cycle; an undirected network
-    "strong_part_of_600_arcs": ([(26, [(a, b) for a in range(25) for b in range(25) if a != b] + [(0, 25)], None, True)],
+    # 100 nodes, 93 % of the pairs tied without a pattern; half of them; 90 nodes and a pattern whose 18 cliques are counted; all tied; 45 pairs left out: 2^45 cliques
+    "dense_beyond_counting": ([(102, [(a, b) for a in range(100) for b in range(a) if pow(a * b + 7, 3, 1009) % 11])],
+                              [(100, [(a, b) for a in range(100) for b in range(a) if pow(a * b + 7, 3, 1009) % 2]),
+                               (90, [(a, b) for a in range(90) for b in range(a) if (a * a + b * b + a * b) % 5]),
+                               (90, [(a, b) for a in range(90) for b in range(a)]), (90, [(a, b) for a in range(90) for b in range(a) if a != b + 45]),
+                               (2, [(0, 1)]), (1, LOOP), (0, [])]),
+    # all 66 ties among 12 nodes, 10 ways on at each; the 132 arcs; two sets of 8 nodes that share one, 6 ways on at each; ten nodes' arcs; 66 arcs without a cycle
+    "ways_round_2_36": ([(13, [(a, b) for a in range(12) for b in range(a)] + [(0, 12)]), (12, [(a, b) for a in range(12) for b in range(12) if a != b], None, True)],
+                        [(15, [(a, b) for a in range(8) for b in range(a)] + [(a, b) for a in range(7, 15) for b in range(7, a)]),
+                         (10, [(a, b) for a in range(10) for b in range(10) if a != b] * 3, None, True), (12, [(a, b) for a in range(12) for b in range(a)], None, True),
+                         (90, [(k, k + 1) for k in range(89)]), (3, []), (0, [])]),
+    # all 650 arcs among 26 nodes; 552 among 24 and 552 among 24 others, joined one way; 1,225 arcs without a cycle; an undirected network
+    "strong_part_of_620_arcs": ([(27, [(a, b) for a in range(26) for b in range(26) if a != b] + [(0, 26)], None, True)],
                                 [(48, [(a, b) for a in range(48) for b in range(48) if a != b and (a // 24 == b // 24 or a < b and a % 9 == 0)], None, True),
                                  (50, [(a, b) for a in range(50) for b in range(a)], None, True), (50, [(a, b) for a in range(50) for b in range(a)]), (0, [], None, True),
                                  (25, [(a, b) for a in range(25) for b in range(25) if (a, b) != (3, 4)], None, True)]),
@@ -96,6 +107,10 @@ CASES = {
     "no_arc_from_even": ([(3, [(1, 2), (1, 0)], None, True), (4, [(1, 3)])], [(3, PATH, None, True), (3, [(1, 2)])]),
     "no_edge_at_even": ([(4, [(1, 3)], None, True), (2, [])], [(3, [(1, 2)], None, True), (3, [(1, 2)])]),
     "out_strength_0": ([(2, [(0, 1)], [0], True), (3, PATH, [1, -1])], [(2, [(0, 1)], [1], True), (3, PATH, [1, 2]), (3, PATH)]),
+    "crossed_once_in_1e9_steps": ([(3, PATH, [1, 1e-9]), (3, PATH, [1, 0]), (3, [*PATH, (2, 0)], [1, 1e-10, 1e-9]), (4, [(0, 1), (2, 3)], [1, 1e-9]),
+                                   (3, PATH, [1, 0], True), (2, [(0, 1)], [0])],
+                                  [(3, PATH, [1, 2.1e-9]), (3, [*PATH, (2, 0)], [1, 1e-10, 1]), (3, PATH), (3, [], []), (2, [(0, 1), (0, 0)], [1, 0]), (1, LOOP, [0]),
+                                   (3, PATH, [1, -1])]),
     "weights_1e7_apart": ([(3, PATH, [1, 1e7]), (3, PATH, [-1e-4, 2e3])], [(3, PATH, [1, 9.9e6]), (3, PATH, [0, 1e9])]),
     "length_below_1e-9_of_a_distance": ([(3, PATH, [1, 2e9]), (3, [*PATH, (0, 1)], [5e9, 6e9, 1])],
                                         [(3, PATH, [1, 9e8]), (3, PATH, [0, 1e9]), (3, [*PATH, (0, 1)], [1, 9e8, 5e9]),

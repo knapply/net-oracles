@@ -5100,5 +5100,26 @@
    "version": "2.3.4",
    "date": "2026-12-27"
   }
+ },
+ {
+  "id": "F490",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "leiden",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "community_leiden with n_iterations = -1 does not end on a network of seven nodes",
+  "affected_if": "you call community_leiden with a negative n_iterations, which is documented to run until a stable iteration: with some states of the random numbers it never returns",
+  "reproduction": "import os, random, resource\nimport igraph as ig\n\nties = [(5, 6, 4), (5, 4, 4), (5, 5, 8), (2, 0, 1), (3, 1, 4), (2, 0, 9), (1, 2, 1), (2, 3, 2), (2, 5, 7), (6, 2, 9), (6, 0, 6), (6, 6, 1), (3, 4, 1)]\n\n\ndef leiden(seed, steps):\n    random.seed(seed)\n    g = ig.Graph([t[:2] for t in ties])\n    return g.community_leiden(objective_function=\"modularity\", weights=[t[2] for t in ties], n_iterations=steps).membership\n\n\ndef ends(seed, seconds=5):                      # n_iterations = -1, in a process of its own\n    child = os.fork()\n    if child == 0:\n        resource.setrlimit(resource.RLIMIT_CPU, (seconds, seconds))\n        leiden(seed, -1)\n        os._exit(0)\n    return os.waitpid(child, 0)[1] == 0\n\n\nprint(\"seeds of 1 to 40 with which n_iterations = -1 has not ended after 5 s:\", [s for s in range(1, 41) if not ends(s)])\nfor steps in (2, 3, 1000):\n    print(\"seed 30 after\", steps, \"iterations:\", leiden(30, steps))",
+  "reproduction_env": "pyigraph",
+  "reproduction_output": "seeds of 1 to 40 with which n_iterations = -1 has not ended after 5 s: [30, 36]\nseed 30 after 2 iterations: [0, 1, 0, 1, 1, 1, 0]\nseed 30 after 3 iterations: [0, 1, 0, 1, 1, 1, 0]\nseed 30 after 1000 iterations: [0, 1, 0, 1, 1, 1, 0]",
+  "observed": "With 2 of 40 seeds the call has not returned after 5 seconds of processor time, on a network of seven nodes whose weights are small whole numbers.",
+  "expected": "An end after a few iterations, as with the other seeds: a negative number of iterations is documented to run until a stable iteration is encountered, one during which the quality was not increased, and with seed 30 the division after 2, 3 and 1,000 iterations is one and the same.",
+  "evidence": "Met on a random network, where the call ran into a time limit. The 1,000 iterations take a hundredth of a second, so the call is not slow, it goes on. The division that stays has the modularity 262/1083 in exact arithmetic and the best one 105/361, so it is not the best either. Why an iteration that leaves the division as it was does not count as stable is not known. A fixed number of iterations always ends. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "1.0.0",
+   "date": "2026-12-30"
+  }
  }
 ]

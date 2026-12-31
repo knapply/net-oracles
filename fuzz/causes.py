@@ -312,13 +312,13 @@ def few_scores_above_zero(c) -> bool:
     """At most half of the scores are not 0: a vector whose sign is taken by counting entries can then be turned
     the wrong way (F120). The tool then clips every one of those scores to 0 and scales the residue left on the
     others to sum 1. The other side is held to the hub or authority vector itself: it lies in the leading singular
-    subspace of the matrix to 1e-9. The scores are those of one block of the hub-authority graph that holds the
+    subspace of the matrix to 1e-9, and a score of 0 may be a rounding below 0 in it (graph-tool's -7e-17), n u at most. The scores are those of one block of the hub-authority graph that holds the
     leading singular value; the residue is a product of the matrix and so lies only on nodes with an arc out (hubs)
     or in (authorities), those of the other blocks. It is the sign with more entries that is kept, so it has at least
     as many entries above 0 as there are true scores."""
     from runner import hits_spectrum
     o, t = c.flat(c.o), c.flat(c.t)
-    if not o or len(t) != len(o) or len(o) != c.n or not all(map(math.isfinite, o + t)) or min(o) < 0 or min(t) < 0 \
+    if not o or len(t) != len(o) or len(o) != c.n or not all(map(math.isfinite, o + t)) or min(o) < -c.n * 2.0 ** -53 or min(t) < 0 \
             or not any(o) or abs(math.fsum(t) - 1) > 1e-9:
         return False
     sp = hits_spectrum.classify(hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once"))
@@ -2114,7 +2114,8 @@ def tool_of_a_matrix_within_rounding(c) -> bool:
 
 def _missed_leading(c, weighted) -> bool:
     """The tool's vector is not of the leading eigenvalue of a digraph's matrix a^T, in one of the ways that R igraph's Arnoldi
-    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size, or with weights on
+    iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size (0.92 above 150 nodes: 19.62 beside
+    21.15 on 211), or with weights on
     three nodes, a loop among them, with three real eigenvalues and the second at least 2/5 of the leading one's size (seen, not derived:
     on 163 of 7,133 random networks of three nodes, from 0.43 on, the same in every call; on none of 26,588 of four to nine whose
     second is below 19/20), the real part of
@@ -2129,7 +2130,8 @@ def _missed_leading(c, weighted) -> bool:
     size, root = np.sort(abs(z)), max(z.real)
     if not x.any():
         three = weighted and c.n == 3 and a.diagonal().any() and abs(z.imag).max() <= 1e-9 * size[-1]
-        return len(z) > 1 and size[-2] >= (0.4 if three else 0.95) * size[-1] > 1e-9 * abs(a).max()
+        near = 0.4 if three else 0.92 if c.n > 150 else 0.95
+        return len(z) > 1 and size[-2] >= near * size[-1] > 1e-9 * abs(a).max()
     x = x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
         return bool(abs(x @ a.T @ x - root) <= 1e-3 * size[-1])
@@ -2580,7 +2582,7 @@ def adjacency_eigenvalue_repeated(c) -> bool:
     without one or more of the copies (it returned the next eigenvalue in place of a copy), each stated as the entry asks;
     the other side states the three largest."""
     import numpy as np
-    one, v, right = _largest_eigenpairs(c)
+    one, v, right = _largest_eigenpairs(c)          # `one`: without the parallel edges, of which NetworKit keeps one
     k, t = min(3, c.n), c.flat(c.t)
     if not right or len(t) != 2 * k + k * c.n:
         return False
@@ -4612,34 +4614,38 @@ def p_at_level(c) -> bool:
 
 @cause
 def near_best_partition(c) -> bool:
-    """The tool's modularity is that of a partition of at most 9 nodes and lies below the best one's, the other side's, by no
-    more than the 1e-7 to which its integer program is solved."""
+    """The tool's modularity is that of a partition of at most 10 nodes and lies below the best one's, the other side's, by no
+    more than the 1e-7 to which its integer program is solved. Every partition is scored in whole numbers."""
     t, o = c.flat(c.t), c.flat(c.o)
-    total = sum((Fraction(w) for *_e, w in c.edges), Fraction(0))
-    if len(t) != 1 or len(o) != 1 or not 0 < c.n <= 9 or any(w < 0 for *_e, w in c.edges) or not total:
+    exact = [(u, v, Fraction(w)) for u, v, w in c.edges]
+    if len(t) != 1 or len(o) != 1 or not 0 < c.n <= 10 or any(w < 0 for *_e, w in exact) or not any(w for *_e, w in exact):
         return False
-    out, into = [Fraction(0)] * c.n, [Fraction(0)] * c.n
-    for u, v, w in c.edges:
-        out[u] += Fraction(w)
-        into[v] += Fraction(w)
+    unit = 2 * math.lcm(*(w.denominator for *_e, w in exact))       # twice, so that half a strength is whole too
+    out, into, tie = [0] * c.n, [0] * c.n, [[0] * c.n for _ in range(c.n)]
+    for u, v, w in exact:
+        x = int(w * unit)
+        out[u] += x
+        into[v] += x
+        tie[max(u, v)][min(u, v)] += x
+    total = sum(out)
     if not c.directed:
-        out = into = [(x + y) / 2 for x, y in zip(out, into)]
-    values = []
+        out = into = [(x + y) // 2 for x, y in zip(out, into)]
+    values = set()
 
-    def split(groups, v):
+    def split(groups, v, inside, chance):
+        """`groups`: the nodes, the strength out and the strength in of each; `chance`: the sum of the products of the two."""
         if v == c.n:
-            label = {x: k for k, g in enumerate(groups) for x in g}
-            inside = sum((Fraction(w) for a, b, w in c.edges if label[a] == label[b]), Fraction(0))
-            values.append(float(inside / total - sum(sum(out[x] for x in g) * sum(into[x] for x in g) for g in groups) / total ** 2))
+            values.add(inside * total - chance)
             return
-        for g in groups:
-            g.append(v)
-            split(groups, v + 1)
-            g.pop()
-        split([*groups, [v]], v + 1)
-    split([], 0)
-    best = max(values)
-    return abs(o[0] - best) <= 1e-12 and best - 1e-7 <= t[0] < best and any(abs(t[0] - x) <= 1e-15 for x in values)
+        for k, (nodes, x, y) in enumerate(groups):
+            groups[k] = [*nodes, v], x + out[v], y + into[v]
+            split(groups, v + 1, inside + tie[v][v] + sum(tie[v][a] for a in nodes), chance - x * y + (x + out[v]) * (y + into[v]))
+            groups[k] = nodes, x, y
+        split([*groups, ([v], out[v], into[v])], v + 1, inside + tie[v][v], chance + out[v] * into[v])
+    split([], 0, 0, 0)
+    scores = [float(Fraction(x, total ** 2)) for x in values]
+    best = max(scores)
+    return abs(o[0] - best) <= 1e-12 and best - 1e-7 <= t[0] < best and any(abs(t[0] - x) <= 1e-15 for x in scores)
 
 
 @per_graph
@@ -4686,6 +4692,40 @@ def leading_eigenvalue_of_parts(c) -> bool:
         if np.linalg.norm(a @ x - norm * x) > (3 * nu + 2e-15) * norm * np.linalg.norm(x):
             return False
     return True
+
+
+def _gephis_iterate(c, rows) -> bool:
+    """The values are Gephi's eigenvector centrality (F014) as runner/at_least.py works it out, on up to 400 nodes: a million steps, a
+    digraph without its directions, the weights not used."""
+    from runner import at_least
+    if c.n > at_least.GEPHI_MOST or not c.edges:
+        return False
+    return _is(c, at_least.gephi_iterate(c, c.directed)[0], rows)
+
+
+@cause
+def mixture_of_parts_beside_an_iterate(c) -> bool:
+    """As leading_eigenvalue_of_parts for one side alone (graph-tool), whose vector of the leading eigenspace weighs one of the parts
+    below 0. The other side ends an iteration from equal numbers before it is at a vector of that space, and is worked out: Gephi's
+    (_gephis_iterate) or, without directions, NetworKit's (iterate_at_a_rounded_stop_unweighted, F064)."""
+    import numpy as np
+    a, norm, parts = _leading_parts(c)
+    t, o, nu = np.array(c.flat(c.t)), np.array(c.flat(c.o)), c.n * 2.0 ** -53
+    if len(parts) < 2 or len(t) != c.n or len(o) != c.n or not (np.isfinite(t).all() and np.isfinite(o).all()):
+        return False
+    rows = c.o
+    if t.min() >= -2 * nu:
+        t, o, rows = o, t, c.t
+    return bool(abs(t.max() - 1) <= 2.0 ** -51 and t.min() < -2 * nu and t.sum() >= -nu * abs(t).sum()
+                and np.linalg.norm(a @ t - norm * t) <= (3 * nu + 2e-15) * norm * np.linalg.norm(t) < math.inf
+                and (_gephis_iterate(c, rows) or _rounded_stop(Case(c.n, c.edges, c.directed, rows, rows), False, 1000)))
+
+
+@cause
+def other_is_gephis_iterate(c) -> bool:
+    """The other side is Gephi's iteration on the arcs into each node, without the weights (F014), on up to 400 nodes."""
+    from runner import at_least
+    return 0 < c.n <= at_least.GEPHI_MOST and bool(c.edges) and _is(c, at_least.gephi_iterate(c)[0], c.o)
 
 
 @cause
@@ -6605,10 +6645,10 @@ def second_order_digits_loops_lost(n: int, directed: bool, edges) -> float:
 
 @per_graph
 def _spectra(c) -> list:
-    """(the nodes, the eigenvalues, the eigenvectors) of each component of the network without weights."""
+    """(the nodes, the eigenvalues, the eigenvectors) of each component of the network without weights, a loop entered once as the entry
+    has it."""
     import numpy as np
-    a = np.minimum(_matrix(c, False, False), 1.0)
-    np.fill_diagonal(a, 0.0)
+    a = np.minimum(_matrix(c, False), 1.0)
     out = []
     for part in sorted({tuple(sorted(r)) for r in c.reach(c.edges, False)}):
         out.append((list(part), *np.linalg.eigh(a[np.ix_(part, part)])))
@@ -6672,6 +6712,20 @@ def communicability_leaks(c) -> bool:
         elif not (_leaks(c, c.t, i) and _leaks(c, c.o, i)):
             return False
     return True
+
+
+@both
+def no_tree_on_no_nodes(c) -> bool:
+    """No node: our script writes (0, 1) of graph-tool's tree, no tree of n - 1 edges and the same one drawn again, and the other side
+    writes nothing, for there is no tree to judge."""
+    return c.n == 0 and c.flat(c.t) == [0, 1] and not c.o
+
+
+@cause
+def other_is_communicability_and_its_leak(c) -> bool:
+    """The other side is e^A within every component, the largest one too, but for the leak it shows itself between the components
+    and for the rounding of one eigendecomposition (_leaks); what stands between two components is held elsewhere (between_components)."""
+    return all(_leaks(c, c.o, i) for i in range(len(_spectra(c))))
 
 
 def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int, float]], loop: float = 0.0) -> float:

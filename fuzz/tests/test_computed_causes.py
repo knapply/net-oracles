@@ -987,6 +987,8 @@ class Bounds(unittest.TestCase):
         two, one = [(0.3,), (0.7,), (0.0,), (0.0,), (0.0,)], [(0.0,), (1.0,), (0.0,), (0.0,), (0.0,)]
         self.assertTrue(holds("few_scores_above_zero", 5, many, two, right, True))
         self.assertFalse(holds("few_scores_above_zero", 5, many, one, right, True))
+        for low, due in ((-7e-17, True), (-5 * 2.0 ** -53, True), (-6 * 2.0 ** -53, False), (-1e-12, False)):     # graph-tool's rounding of 0
+            self.assertIs(holds("few_scores_above_zero", 5, many, two, [(low,), *right[1:]], True), due, low)
         self.assertFalse(holds("few_scores_above_zero", 5, many, [(0.3,), (0.700002,), (0.0,), (0.0,), (0.0,)], right, True))
 
     def test_communicability_where_the_exponential_decides(self):
@@ -1327,6 +1329,22 @@ class SmallPartBesideALargeOne(unittest.TestCase):
             wrong = right.copy()
             wrong[i, j] += by                                       # the other side has no leak to show for it
             self.assertFalse(held(tool, wrong), (i, j, by))
+        # a loop on the large part is entered once (seed 20261230500, l000_isolates): the same leak beside another right answer
+        w, v = np.linalg.eigh(np.array([[a[u, t] or float(u == t == 7) for u in range(60)] for t in range(60)]))
+        looped = right.copy()
+        looped[:60, :60] = (v * np.exp(w)) @ v.T
+        y = np.concatenate([v[:, -1], [5e-16, -7e-16, 7e-16, 1e-15]])
+        flat = np.concatenate([v[:, -1], [0.0] * 4])
+        leaky = looped + math.exp(w[-1]) * (np.outer(y, y) - np.outer(flat, flat))
+        self.assertTrue(holds("communicability_leaks", self.N, [*self.EDGES, (7, 7, 1.0)], rows(leaky), rows(looped)))
+        self.assertFalse(held(leaky, looped))
+        plain = lambda o, edges=self.EDGES: holds("other_is_communicability_and_its_leak", self.N, edges, rows(tool), rows(o))     # noqa: E731
+        self.assertTrue(plain(right) and plain(tool) and plain(looped, [*self.EDGES, (7, 7, 1.0)]))
+        self.assertFalse(plain(looped) or plain(right * math.nan) or plain(right[:5]))
+        for i, j, by in ((63, 63, 1e-8), (61, 62, -1e-6), (3, 3, 1e-6 * right[3, 3])):
+            wrong = right.copy()
+            wrong[i, j] += by
+            self.assertFalse(plain(wrong), (i, j))
         turn = right + 0
         x[63] = 1e-12                                               # farther than rounding turns an eigenvector
         turn[:60, 63] = turn[63, :60] = math.exp(big) * lead * x[63]

@@ -94,6 +94,30 @@ gives = [0]
 other = [nan]
 what = "On the null graph python-igraph returns 0 like igraph, which the manifest declares undefined there; the python-igraph side lacks that declaration"
 
+# Hosted fuzz of seed 20261230500 (s021_cycle, s006_clique and the saved cases without nodes); fuzz.md, H2.
+[[key]]
+entry = "centralization_betweenness"
+tool = "graphtool"
+class = "harness"
+group = "H2"
+when = ["null_graph"]
+against = ["definition", "igraph", "sna"]
+within = {nonfinite = "other"}
+gives = [0]
+other = [nan]
+what = "On the null graph graph-tool's central_point_dominance gives 0 for 0 / 0, as on two nodes, where the manifest declares it; it lacks that declaration for no node"
+
+[[key]]
+entry = "rst_valid"
+tool = "graphtool"
+class = "harness"
+group = "H2"
+when = ["null_graph"]
+against = ["definition", "networkx"]
+within = {shape = true}
+cause = "no_tree_on_no_nodes"
+what = "On the null graph our script writes that graph-tool's tree is not one of n - 1 = -1 edges and is drawn again the same, where the definition writes nothing: there is no tree to judge"
+
 [[key]]
 entry = "ged"
 tool = "*"
@@ -391,6 +415,19 @@ within = {derived = "communicability_leak"}
 cause = "communicability_leaks"
 outside = true
 what = "As NetworkX: netrankr's walks_exp of the whole network gives an isolated node 1.0000005972797 for 1 beside a dense part of 59 nodes and 1,638 edges"
+
+# Hosted fuzz of seed 20261230500 (l000_isolates): the definition is out of its time on 566 nodes, so the other side is worked out here
+[[key]]
+entry = "cx_communicability"
+tool = "netrankr"
+class = "harness"
+group = "H21"
+against = ["definition", "graphtool", "networkx"]
+when = ["disconnected"]
+within = {derived = "communicability_leak"}
+cause = ["communicability_leaks", "other_is_communicability_and_its_leak"]
+outside = true
+what = "As the key above, beside a dense part of 337 nodes: netrankr gives one node without a tie 1.03e34 for 1 where NetworkX gives 1.0000000000000016, and both give another 1.73e41"
 
 [[key]]
 entry = "cx_communicability"

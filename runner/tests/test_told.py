@@ -177,6 +177,16 @@ class Measured(unittest.TestCase):
         self.assertEqual([sized.unflatten(renamed.of(k, both, "values", arcs), "values") for k in ("ends", "couples")],
                          [[(2.0, 0.0), (3.0, 1.0)], [(0.0, 2.0), (1.0, 3.0)]])
         self.assertEqual(self.of("groups", [(0.0, 1.0), (2.0, 3.0)], "sets"), [(0.0, 2.0), (1.0, 3.0)])
+
+    def test_a_cycle_keeps_its_order_after_the_renaming(self):
+        """0 - 1 - 2 - 3 - 0 becomes 2 - 0 - 3 - 1 - 2: not the cycle through the same nodes in the order of their numbers."""
+        ring = [(0, 1), (1, 2), (2, 3), (3, 0)]
+        for directed, due, other in ((True, (0.0, 3.0, 1.0, 2.0), (0.0, 2.0, 1.0, 3.0)), (False, (0.0, 2.0, 1.0, 3.0), (0.0, 1.0, 2.0, 3.0))):
+            way = renamed.Renaming(self.PERM, [0, 1, 2, 3], ring, directed)
+            got = renamed.of("groups", refs.mode_values([(0.0, 1.0, 2.0, 3.0)], "cycles", directed), "cycles", way)
+            self.assertEqual(got, refs.mode_values([due], "cycles", directed))
+            self.assertEqual(got, refs.received(refs.flatten([due[2:] + due[:2]]), "cycles", directed))
+            self.assertNotEqual(got, refs.mode_values([other], "cycles", directed))
         m = [[float(4 * i + j) for j in range(4)] for i in range(4)]
         new = self.of("matrix", [tuple(r) for r in m])
         flat = self.of("pair", [x for r in m for x in r])

@@ -115,7 +115,7 @@ def measure(script: Path, networks, renamings: int, tmp: Path, seconds: float, r
             mode, tol = spec.get("compare", "values"), {}
             try:
                 raw = [refs.parse_golden(str(x[g, e])) for x in (was, now)]
-                a, b = (refs.mode_values(x, mode) for x in raw)
+                a, b = (refs.mode_values(x, mode, perms[k, g].directed) for x in raw)
                 tol = tolerance(spec, raw[0], lambda: verify.weights_of(str(base / g / "edges.csv")))
             except (KeyError, ValueError):
                 a = b = None            # a value on one of the two alone: the answer depends on the numbering
