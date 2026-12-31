@@ -13,6 +13,7 @@ assortativity_degree	networkit	definition	untested	2517	the reading has no value
 assortativity_degree	networkit	graphtool	untested	2517	the reading has no value on a network of that size: the time of the script is up
 assortativity_degree	networkit	homophily	untested	2517	the reading has no value on a network of that size: the time of the script is up
 assortativity_degree	networkit	igraph	untested	2517	the reading has no value on a network of that size: the time of the script is up
+average_clustering_onnela	bctpy	*	untested	500	the reading has no value on a network of that size: the time of the script is up. Worked out apart on 500 nodes and 102,844 ties, 17,023 of them of weight 0: bctpy's is the mean with the ties of weight 0 left out of the degrees, to 1e-15
 average_clustering_onnela	definition	bctpy	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 average_clustering_onnela	definition	graphtool	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 average_clustering_onnela	definition	networkx	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
@@ -87,6 +88,7 @@ clustering_barrat	definition	igraph	unjudged	0	the formula has no one value ther
 clustering_barrat	definition	pyigraph	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 clustering_barrat	definition	tnet	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 clustering_barrat	tnet	graphtool	unjudged	1391	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
+clustering_onnela	bctpy	*	untested	500	the reading has no value on a network of that size: the time of the script is up. Worked out apart on 500 nodes and 102,844 ties, 17,023 of them of weight 0: bctpy's are those with the ties of weight 0 left out of the degrees, to 1e-15
 clustering_onnela	definition	bctpy	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 clustering_onnela	definition	graphtool	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 clustering_onnela	definition	networkx	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
@@ -197,7 +199,7 @@ eigenvector	gephi	graphtool	words	0	the vector is not unique there: the reading 
 eigenvector	gephi	networkit	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	gephi	pyigraph	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	graphtool	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
-eigenvector	graphtool	gephi	words	8	the leading eigenvalue is there two or three times, each time with a vector of its own: graph-tool's words have a rule (runner/in_words.py), which finds its vector one of them, and Gephi, whose reading has no value for that, gives what its iteration has after a million steps (F014), off them by up to 3e-6 on three such networks
+eigenvector	graphtool	gephi	words	5	the leading eigenvalue is there two or three times, each time with a vector of its own: graph-tool's words have a rule (runner/in_words.py), which finds its vector one of them, and Gephi, whose reading has no value for that, gives what its iteration has after a million steps (F014), off them by up to 3e-6 on four such networks
 eigenvector	igraph	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
 eigenvector	igraph	gephi	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
 eigenvector	igraph	networkit	words	0	the vector is not unique there: the reading has no value, and the manifest gives the reason in words
@@ -251,6 +253,8 @@ ergm_terms_stats_undirected	ergm	definition	untested	730	the reading has no valu
 fast_greedy	igraph	*	words	41	its words have a rule (runner/in_words.py), which does not decide there: more partitions than are followed where many mergers are equally good; igraph can also pass over the best merger, and then only what holds whatever it joined is asked (F480)
 fast_greedy_membership	networkx	*	words	30	its words have a rule (runner/in_words.py), which does not decide there: more partitions than are followed where many mergers are equally good
 fast_greedy_weighted	igraph	*	words	107	its words have a rule (runner/in_words.py), which does not decide there: more partitions than are followed where many mergers are equally good; igraph can also pass over the best merger, and then only what holds whatever it joined is asked (F480)
+flow_gomory_hu_tree	networkx	pyigraph	untested	1249	the check of a tree has no answer there: too many nodes to cut between all of them. Checked apart on 1,249 nodes: each of the 1,248 ties of either tree has the capacity of the cut it makes, which is the greatest flow between its ends
+flow_gomory_hu_tree	pyigraph	networkx	untested	1249	the check of a tree has no answer there: too many nodes to cut between all of them. Checked apart on 1,249 nodes: each of the 1,248 ties of either tree has the capacity of the cut it makes, which is the greatest flow between its ends
 gb_cycle_count	ergm	networkx	untested	11	the reading has no value there: 5.5 million cycles on 11 nodes, and the time of the script is up
 gb_edge_disjoint	pyigraph	networkx	unjudged	0-1	a network of no node or one, for which the second way says nothing
 gm_modularity_weighted	pyigraph	graphtool	unjudged	0	not what the formula gives, but this side documents a difference of its own there, and so does every side beside it
@@ -362,6 +366,8 @@ st_kfactor_edges	definition	networkx	unjudged	0	more sets of equal worth than th
 st_mwm_pairs	definition	networkx	unjudged	61	the check of the thing found is tried on networks up to 60 nodes, and a search may be cut short on larger ones
 st_triads	definition	networkx	unjudged	1472	the formula worked out a second time does not reach a network of that size
 st_tsp	definition	networkx	unjudged	61	the check of the thing found is tried on networks up to 60 nodes, and a search may be cut short on larger ones
+steiner_mehlhorn	networkx	rustworkx	untested	500	the check of a tree takes more than its 180 s there. Checked apart on 500 nodes and 102,844 ties: either tree joins the 167 terminals with 166 ties and no other node, the fewest there can be
+steiner_mehlhorn	rustworkx	networkx	untested	500	the check of a tree takes more than its 180 s there. Checked apart on 500 nodes and 102,844 ties: either tree joins the 167 terminals with 166 ties and no other node, the fewest there can be
 structural_equivalence_correlation	sna	*	untested	127	the reading has no value on a network of that size: the time of the script is up
 structural_equivalence_euclidean_weighted	sna	blockmodeling	unjudged	203	the definition is not in the pack at that size, and the entry has no formula worked out a second time
 swap_directed	definition	networkx	unjudged	38	the formula worked out a second time does not reach a network of that size

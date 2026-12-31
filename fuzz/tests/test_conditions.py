@@ -80,6 +80,11 @@ CASES = {
                                (90, [(a, b) for a in range(90) for b in range(a) if (a * a + b * b + a * b) % 5]),
                                (90, [(a, b) for a in range(90) for b in range(a)]), (90, [(a, b) for a in range(90) for b in range(a) if a != b + 45]),
                                (2, [(0, 1)]), (1, LOOP), (0, [])]),
+    # 220 nodes, four in five of the pairs tied without a pattern; half of the pairs of 100; all of 90; 45 pairs left out of them
+    "cliques_beyond_counting": ([(220, [(a, b) for a in range(220) for b in range(a) if pow(a * b + 7, 3, 1009) % 5])],
+                                [(100, [(a, b) for a in range(100) for b in range(a) if pow(a * b + 7, 3, 1009) % 2]),
+                                 (90, [(a, b) for a in range(90) for b in range(a)]), (90, [(a, b) for a in range(90) for b in range(a) if a != b + 45]),
+                                 (2, [(0, 1)]), (1, LOOP), (0, [])]),
     # all 66 ties among 12 nodes, 10 ways on at each; the 132 arcs; two sets of 8 nodes that share one, 6 ways on at each; ten nodes' arcs; 66 arcs without a cycle
     "ways_round_2_36": ([(13, [(a, b) for a in range(12) for b in range(a)] + [(0, 12)]), (12, [(a, b) for a in range(12) for b in range(12) if a != b], None, True)],
                         [(15, [(a, b) for a in range(8) for b in range(a)] + [(a, b) for a in range(7, 15) for b in range(7, a)]),

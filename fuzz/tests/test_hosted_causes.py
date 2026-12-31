@@ -31,6 +31,31 @@ def holds(name, n, edges, t, o, directed=False):
     return causes.holds(name, n, [(u, v, float(w)) for u, v, w in edges], directed, rows(t), rows(o), 1e-12, 1e-14)
 
 
+class LouvainRuns(unittest.TestCase):
+    """louvain_quality_weighted (C37): the mean of 20 runs on a small network."""
+    SIX = [(0, 4, 2.5), (0, 5, 2.5), (5, 1, 1.5), (2, 3, 0.5), (4, 2, 1.5)]
+    FOUR = [(0, 1, 2.0), (1, 2, 1.0), (2, 3, 8.0), (3, 0, 5.0)]
+
+    def test_each_mean_is_of_twenty_ends(self):
+        low, high = 41.5 / 289, 51.5 / 289              # each a modularity over (2 m)^2 = 17^2
+        mean = lambda k: [(k * high + (20 - k) * low) / 20]     # noqa: E731
+        said = lambda x, y, n=6, e=self.SIX, d=False: causes.holds("means_of_twenty_louvain_runs", n, e, d, x, y)     # noqa: E731
+        self.assertTrue(said(mean(9), mean(17)) and said(mean(17), mean(9)))
+        self.assertTrue(said([0.04375], [7 / 128], 4, self.FOUR))
+        for x in ([high / 2], [0.0], [mean(9)[0] * 1.01], [mean(9)[0] + 1e-9], [-mean(9)[0]], [math.nan], [0.2], [], mean(9) * 2):
+            self.assertFalse(said(x, mean(17)), x)
+            self.assertFalse(said(mean(17), x), x)
+        self.assertFalse(said(mean(9), mean(17), d=True))
+        self.assertFalse(said([0.04375], [7 / 128], 4, [(u, v, 1.0) for u, v, _w in self.FOUR]))
+        self.assertFalse(said(mean(9), mean(17), 8))
+
+    def test_the_ends(self):
+        ends = causes._louvain_ends(causes.Case(4, self.FOUR, False, [], []))
+        self.assertEqual(ends, [0.0, 7 / 128])
+        self.assertIsNone(causes._louvain_ends(causes.Case(4, [(0, 1, -1.0), (1, 2, 3.0)], False, [], [])))
+        self.assertIsNone(causes._louvain_ends(causes.Case(3, [(0, 1, 0.0)], False, [], [])))
+
+
 class Held(unittest.TestCase):
     """`both`: the cause holds the two answers, and neither with a fault put in."""
 
@@ -917,6 +942,8 @@ class SeedOfThe28th(Held):
                 first = causes._walktrap_run(case, False)[0][0][0]
                 apart = [2 if v == first else x for v, x in enumerate(groups)]       # the first merge, which every run makes, undone
                 self.both("groups_of_another_run", 6, edges, groups, groups, [apart, [0, 1, 0, 0, 1, 1], [0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 1, 0.5], [0, 0, 0, 7, 7, 7]], [apart])
+                with unittest.mock.patch.dict(again.AGAIN, {"walktrap_membership": lambda g, v: None}):      # as above 500 nodes
+                    self.both("groups_of_another_run", 6, edges, groups, groups, [apart, [0, 1, 0, 0, 1, 1], [0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 1, 0.5], [0, 0, 0, 7, 7, 7]], [apart])
             finally:
                 in_words.TRIES, in_words.LARGE = kept
                 in_words._search.cache_clear()

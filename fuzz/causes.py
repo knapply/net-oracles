@@ -225,17 +225,38 @@ def total_weight_zero(c) -> bool:
     return abs(math.fsum(ws)) <= 1e-12 * math.fsum(abs(w) for w in ws)
 
 
-@cause
-def best_division_missed(c) -> bool:
-    """The 4-cycle whose ties weigh 8, 1, 2 and 5 in turn: a run of the Louvain method ends in its best division,
-    of modularity 7/128, or in one group, of modularity 0. The tool's mean over 20 runs holds one of the second
-    kind at least, the other side's 20 all found the first."""
-    if sorted(w for *_e, w in c.edges) != [1, 2, 5, 8] or c.n != 4 or len(c.t) != 1 or len(c.o) != 1:
+def _louvain_ends(c) -> list[float] | None:
+    """The modularities at which a run of the Louvain method with the weights may end on a network of at most 7 nodes without directions: of
+    the divisions in which no two groups joined gain more than 1e-7 (NetworkX's threshold), since a run ends on a level where no
+    group moves to another. None for other networks and above 8 values."""
+    from runner import optima
+    ties = [(u, v, Fraction(w)) for u, v, w in c.edges]
+    m = sum(w for *_e, w in ties)
+    if c.directed or not 0 < c.n <= 7 or min((w for *_e, w in ties), default=0) < 0 or not m:
+        return None
+    ends = set()
+    for g in optima.partitions(c.n):
+        inside, degree = defaultdict(Fraction), defaultdict(Fraction)
+        for u, v, w in ties:
+            inside[tuple(sorted((g[u], g[v])))] += w / m
+            degree[g[u]] += w / (2 * m)
+            degree[g[v]] += w / (2 * m)
+        if all(a == b or x - 2 * degree[a] * degree[b] <= Fraction(1, 10 ** 7) for (a, b), x in inside.items()):
+            ends.add(sum(x for (a, b), x in inside.items() if a == b) - sum(d * d for d in degree.values()))
+    return sorted(map(float, ends)) if len(ends) <= 8 else None
+
+
+@both
+def means_of_twenty_louvain_runs(c) -> bool:
+    """Each side's value is a mean of 20 modularities at which a run of the Louvain method may end (_louvain_ends), to 1e-11: the runs
+    of one side met another end more often than those of the other. A mean no higher than half way from the lowest end to the highest is
+    reported: twenty runs of which most stop at a poor division are no accident of the draw."""
+    ends = _louvain_ends(c)
+    if ends is None or len(ends) < 2 or len(c.t) != 1 or len(c.o) != 1:
         return False
-    ends = {w: {u, v} for u, v, w in c.edges}
-    ring = all(len(ends[a] & ends[b]) == 1 for a, b in ((8, 1), (1, 2), (2, 5), (5, 8))) and not ends[8] & ends[2]
-    runs = c.t[0][0] / (7 / 128) * 20
-    return ring and abs(runs - round(runs)) <= 1e-9 and 0 <= round(runs) < 20 and abs(c.o[0][0] - 7 / 128) <= 1e-9
+    sums = [math.fsum(x) / 20 for x in itertools.combinations_with_replacement(ends, 20)]
+    half = (ends[0] + ends[-1]) / 2
+    return all(len(v) == 1 and v[0] > half + 1e-11 and any(abs(v[0] - x) <= 1e-11 for x in sums) for v in (c.t[0], c.o[0]))
 
 
 @cause
@@ -7021,7 +7042,7 @@ def _walk_positions(c, weighted, steps=4):
     """What Walktrap starts from: each node's distribution after `steps` steps of the walk with a loop at every node (of
     the mean weight of its ties), the degrees, and the neighbours. None where a node has no strength or the network is large."""
     import numpy as np
-    if c.n > 700:
+    if c.n > 1500:
         return None
     a, count = np.zeros((c.n, c.n)), np.zeros(c.n)
     for u, v, w in c.ties:
@@ -7207,6 +7228,13 @@ def two_groups_of_another_run(c) -> bool:
     return all(len(reach[t.index(x)]) == t.count(x) for x in (0.0, 1.0)) and all(t[a] == t[b] for a, b in forced)
 
 
+def _groups_named(names) -> set[frozenset]:
+    groups = defaultdict(set)
+    for v, x in enumerate(names):
+        groups[x].add(v)
+    return {frozenset(g) for g in groups.values()}
+
+
 @both
 def groups_of_another_run(c) -> bool:
     """The groups of Walktrap's best level: the other side has those of the published rule (runner/again.py), and whether a run
@@ -7231,8 +7259,14 @@ def groups_of_another_run(c) -> bool:
     if any(len(reach[g[0]]) != len(g) for g in groups.values()) or any(t[a] != t[b] for a, b in made) \
             or _level_quality(c, list(groups.values()), False) < max(least) - 1e-12:
         return False
-    return in_words.OWN["walktrap_membership", "igraph"](c, c.flat(c.t)) is None \
-        and again.AGAIN["walktrap_membership"](c, c.flat(c.o)) == ""
+    if in_words.OWN["walktrap_membership", "igraph"](c, c.flat(c.t)) is not None:
+        return False
+    said = again.AGAIN["walktrap_membership"](c, c.flat(c.o))
+    if said is None:                                        # a network too large for it: the first best level of the run worked out here
+        quality = [_level_quality(c, level, False) for level in run[1]]
+        best = run[1][next(i for i, q in enumerate(quality) if q >= max(quality) - 1e-12)]
+        said = "" if {frozenset(g) for g in best} == _groups_named(c.flat(c.o)) else "another division"
+    return said == ""
 
 
 def _descend(loss, x) -> float:
