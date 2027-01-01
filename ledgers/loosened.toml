@@ -8201,6 +8201,46 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On a network without a tie every group has the betweenness 0, so 0 with any three different nodes of the network is right; only NetworkX's group of no nodes (F291) was let through before, and a wrong value or a repeated node is still refused."
+items = [
+  "runner/at_least.py: prominent_greedy(): does 935b69f545fe -> 426a843efcc1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "As for the greedy group: without a tie 0 with any two different nodes in order passes beside NetworkX's empty group; with a tie anywhere nothing is changed."
+items = [
+  "runner/at_least.py: prominent_members(): does 1919b2153f8c -> 706d347b2b24",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "In an undirected network with a self-link the codelength may count it twice, as the definition of map_equation does, or once, as Infomap can, beside leaving it out; each is worked out from the formula, and without a self-link nothing is changed."
+items = [
+  "runner/objects.py: _codelength_of_partition(): does 32bd29e93ed1 -> faf5d6d203a0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "It can add a self-link to the degree of its node, and does so only where it is asked to; without that it gives the flow it gave."
+items = [
+  "runner/objects.py: walk_flow(): does aa9a537ebcc8 -> cd06b5d1497c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Whether a partition beats the idle ones is asked under the flow whose codelength was stated, where it was always the one without self-links; an answer still has to be shorter than each of them, or the shortest."
+items = [
+  "runner/standing.py: _codelength(): does fd9696f659ea -> 1cfb76f6ef66",
+]
+
+[[loosened]]
 from = "commit"
 why = "Rules for what the networks of seed 20261231800 met: a centralization over 0, runs of the division carried out, flows beside a large capacity, sets of more than 1,000 nodes; k-connected sets found faster on dense networks; limits of time and memory, and six open pairs checked apart."
 commits = ["5a4c2f2a4"]
