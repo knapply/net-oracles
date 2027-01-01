@@ -8292,14 +8292,6 @@ from = "item"
 lets_pass = "fewer"
 why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
 items = [
-  "runner/objects.py: _christofides(): does a332ea91f58b -> 126067794eda",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
-items = [
   "runner/objects.py: _closed_tour(): does 1577078b02c9 -> 9e740e4c0bb5",
 ]
 
@@ -8477,6 +8469,134 @@ lets_pass = "fewer"
 why = "The heaviest matching of a given size is found without the ties that no matching of that size holds, whose weight hid the rest from the solver, and is declined where the solver leaves too much open; before, a lighter matching could be given as the heaviest."
 items = [
   "harness/oracles/structure_nx_definition_oracle.py: the file: does b21f35f4a0fe -> 301038cf84b2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NA, no value, in place of NaN is no longer passed beside the summary of a sized reference: the summary counts and places the two apart, and beside one written before that the entry's declared tokens decide or the row is not judged."
+items = [
+  "harness/sizes/sized.py: lookup(): does ed9710c7182b -> ca83e8438ec2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NA, no value, in place of NaN is no longer passed beside the summary of a sized reference: the summary counts and places the two apart, and beside one written before that the entry's declared tokens decide or the row is not judged."
+items = [
+  "harness/sizes/sized.py: record(): does b7c9f8e54eae -> 111977972a0e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NA, no value, in place of NaN is no longer passed beside the summary of a sized reference: the summary counts and places the two apart, and beside one written before that the entry's declared tokens decide or the row is not judged."
+items = [
+  "harness/sizes/sized.py: summarize(): does 60d0b2cb1a92 -> a2040b02efbf",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NA, no value, in place of NaN is no longer passed beside the summary of a sized reference: the summary counts and places the two apart, and beside one written before that the entry's declared tokens decide or the row is not judged."
+items = [
+  "harness/sizes/sized.py: summary_agree(): does fe492461ce2f -> 3e4675f2913f",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "No value is the token NA alone; a NaN in its place passed before as the answer that there is none."
+items = [
+  "runner/objects.py: _k_factors(): does e25b89b3392a -> a0e90eb8a34e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Pairs within 1e-9 of the most are counted again in fractions and held to the largest but for the rounding of a sum of doubles; a pair with 1 in 20020 of a path less than the best passed before."
+items = [
+  "runner/objects.py: _prominent_pair(): does 84f02f0fa337 -> 622ff8926f96",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "No value is the token NA alone; a NaN in its place passed before as the answer that there is none."
+items = [
+  "runner/objects.py: _random_answers(): does 619a02ba1d37 -> 59b95065b5f3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The same sum, in doubles as before or, for the pairs that are named, in fractions."
+items = [
+  "runner/objects.py: pairs_betweenness(): does 983d11f2b63d -> 55ba27641abe",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NA, no value, in place of NaN is no longer passed beside the summary of a sized reference: the summary counts and places the two apart, and beside one written before that the entry's declared tokens decide or the row is not judged."
+items = [
+  "runner/sized.py: lookup(): does cef73093f26a -> 528d8877a2fb",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NA, no value, in place of NaN is no longer passed beside the summary of a sized reference: the summary counts and places the two apart, and beside one written before that the entry's declared tokens decide or the row is not judged."
+items = [
+  "runner/sized.py: summaries_agree(): does bc4a0bcb04da -> c3a7e4e5caa9",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NA, no value, in place of NaN is no longer passed beside the summary of a sized reference: the summary counts and places the two apart, and beside one written before that the entry's declared tokens decide or the row is not judged."
+items = [
+  "runner/sized.py: summarize(): does 60d0b2cb1a92 -> a2040b02efbf",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NA, no value, in place of NaN is no longer passed beside the summary of a sized reference: the summary counts and places the two apart, and beside one written before that the entry's declared tokens decide or the row is not judged."
+items = [
+  "runner/sized.py: summary_agree(): does 02f871d0a9e0 -> b6a8e41c1315",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NA, no value, in place of NaN is no longer passed beside the summary of a sized reference: the summary counts and places the two apart, and beside one written before that the entry's declared tokens decide or the row is not judged."
+items = [
+  "runner/verify.py: build_sized(): does 11450d1b04ac -> a7fdf5828424",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NA, no value, in place of NaN is no longer passed beside the summary of a sized reference: the summary counts and places the two apart, and beside one written before that the entry's declared tokens decide or the row is not judged."
+items = [
+  "runner/verify.py: sized_outcome(): does cb50955c1acc -> 9f28e04e18b6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Where a record says which of its cells are NA, NaN and NA are each held to the entry's declared tokens; before, either token covered both."
+items = [
+  "scripts/golden_audit.py: sized_nonnumbers(): does e6711defa5a5 -> ab46a698e6b5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles. And no value is the token NA alone: a NaN passed before as the answer that there is no tour."
+items = [
+  "runner/objects.py: _christofides(): does a332ea91f58b -> cf49a9769b3e",
 ]
 
 [[loosened]]
