@@ -284,6 +284,7 @@ spectral_definition_oracle.py	^declined: the largest singular value is repeated:
 spectral_definition_oracle.py	^declined: the system I - beta A is singular within rounding$		0	the answer is rounding alone
 steiner_definition_oracle.py	^declined: Kou's construction gives \d+ different trees$		0	ties among shortest paths and spanning trees leave the construction several answers of different weight
 structure_nx_definition_oracle.py	^declined: more than 16 nodes, not bipartite and no short odd hole found$		0	an odd hole or antihole of any length is searched for up to 16 nodes; above, the graph may be perfect or not
+structure_nx_definition_oracle.py	^declined: the integer program leaves more of the weight of a matching of the most pairs open than 1e-10 of it$	sometimes	0	the solver ends 2e-12 of the largest difference of weights from the best total; where weights of both signs cancel to less, and no tie at either end of them can be left out, the total is not told
 topography_definition_oracle.py	^declined: distances of 0 \(weights of 0 or below\): no reciprocal$		0	the formula divides by the value or takes a shortest path that does not exist
 topography_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes, an eigenvector proved in exact numbers; degrees, density, betweenness and components go on
 topography_definition_oracle.py	^declined: more than 400 nodes$		401	size limit of closeness centralization: distances in steps over all triples of nodes, in exact numbers
