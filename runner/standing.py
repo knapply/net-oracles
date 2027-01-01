@@ -372,7 +372,7 @@ def _tour(g, d, tour, known, factor):
     if factor and not is_index_tour(tour) and (objects.no_more(length, 2 * optima.tree_length(d)) or
                                               objects.no_more(length, 2 * _at_least(g, d, known))):
         return ""                                  # a tour is no shorter than a spanning tree
-    if objects.no_more(length, known) and (g.n <= 12 or objects.no_more(length, _at_least(g, d, known))):
+    if objects.no_longer(length, known, g.n * g.n) and (g.n <= 12 or objects.no_longer(length, _at_least(g, d, known), g.n * g.n)):
         return ""
     if factor:
         return ("the nodes in index order, a tour that takes no search" if is_index_tour(tour) else

@@ -1170,5 +1170,40 @@ class Manifest(unittest.TestCase):
             self.assertEqual(v.get("compare", "values"), "values", k)
 
 
+class ALightTieBesideHeavyOnes(unittest.TestCase):
+    """A weight of 0.0001 beside weights of 1000000 is a whole tie, and an answer that is worse by it is worse: a relative
+    1e-9 of the total hid it, where the rounding of a sum of doubles is all a tool is owed."""
+
+    def checks(self, name, n, edges, lines, params=None):
+        from runner import standing
+        g = objects.Graph(n, False, edges, True)
+        got = objects.CHECKS[name](g, params or {}, lines)
+        return got, standing.of({"check": name}, g, params or {}, lines, got)
+
+    def test_a_tour_that_is_longer_by_it_is_not_the_shortest(self):
+        far, near = 1000000.0001, 1000000.0
+        edges = [(0, 1, near), (1, 2, near), (2, 3, near), (3, 0, near), (0, 2, far), (1, 3, far)]
+        for tour, length, right in (([0, 1, 2, 3, 0], 4000000.0, 1.0), ([0, 1, 3, 2, 0], 4000000.0002, 0.0)):
+            self.assertEqual(self.checks("closed_tour", 4, edges, [length] + [float(v) for v in tour]), ([right], ""))
+        short, long_ = [4000000.0, 0.0, 1.0, 2.0, 3.0, 0.0], [4000000.0002, 0.0, 1.0, 3.0, 2.0, 0.0]
+        self.assertEqual(self.checks("five_closed_tours", 4, edges, short + long_ + short * 3)[0][1], 0.0)     # 2-opt: an exchange shortens it
+        self.assertEqual(self.checks("five_closed_tours", 4, edges, short * 5)[0], [1.0] * 5)
+
+    def test_a_label_that_scores_less_by_it_is_not_dominant(self):
+        edges = [(0, 1, 1000000.0), (0, 2, 1000000.0001), (2, 3, 5000000.0)]
+        self.assertEqual(self.checks("label_prop_fixed_point", 4, edges, [1.0, 1.0, 2.0, 2.0], {"weighted": True})[0], [0.75])
+        self.assertEqual(self.checks("label_prop_fixed_point", 4, edges, [2.0, 2.0, 2.0, 2.0], {"weighted": True})[0], [1.0])
+
+    def test_a_path_that_is_longer_by_it_is_beyond_the_stretch(self):
+        path = [(0, 1, 1000000.0), (1, 2, 1000000.0), (2, 3, 1000000.0001)]
+        lines = [(0.0, 1.0), (1.0, 2.0), (2.0, 3.0)]
+        self.assertEqual(self.checks("spanner", 4, path + [(0, 3, 1000000.0)], lines, {"stretch": 3})[0], [0.0])
+        self.assertEqual(self.checks("spanner", 4, path + [(0, 3, 1000000.0001)], lines, {"stretch": 3})[0], [1.0])
+
+    def test_the_last_place_of_a_sum_of_doubles_is_no_difference(self):
+        self.assertTrue(objects.no_longer(0.1 + 0.2, 0.3, 2))
+        self.assertFalse(objects.no_longer(1000000.0001, 1000000.0, 16))
+
+
 if __name__ == "__main__":
     unittest.main()

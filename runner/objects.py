@@ -98,6 +98,13 @@ def no_more(x, y):
     return x <= y or (x - y) * 10**9 <= max(abs(x), abs(y))
 
 
+def no_longer(x, y, terms):
+    """Whether x is at most y, but for the rounding of sums of `terms` doubles: where an answer is held to the least or
+    the most there is, a tool that adds its weights in doubles may take either of two totals that differ in their last
+    places, and no more. A relative 1e-9 hid a whole tie there: 0.0001 beside 1000000."""
+    return x <= y or (x - y) * 2**52 <= terms * max(abs(x), abs(y))
+
+
 # ------------------------------------------------------------------ decoding
 
 def lines_of(flat):
@@ -737,7 +744,7 @@ def _fixed_point(g, params, lines):
     """[the share of nodes whose label is dominant among their neighbours] in the candidate's
     partition of the simple graph (loops dropped; with `weighted`, a neighbour's label scores the
     total weight of the parallel edges to it, in the decimals they are written as, else 1): a node with no
-    neighbour, or whose own label scores the most (ties included, to a relative 1e-9 when weighted), counts. The null graph's empty labelling is
+    neighbour, or whose own label scores the most (ties included, to the rounding of a sum of doubles when weighted: no_longer), counts. The null graph's empty labelling is
     trivially a fixed point: 1. A label is passed from neighbour to neighbour, so an answer with one on
     two components is none of the method's: 0. Object: one line per node, its label."""
     if g.n == 0:
@@ -762,7 +769,7 @@ def _fixed_point(g, params, lines):
         score[b_][lab[a]] = score[b_].get(lab[a], Fraction(0)) + x
     if not _inside_components(g.simple_adj(), lab):
         return [0.0]
-    ok = sum(1 for v in range(g.n) if not score[v] or no_more(max(score[v].values()), score[v].get(lab[v], Fraction(0))))
+    ok = sum(1 for v in range(g.n) if not score[v] or no_longer(max(score[v].values()), score[v].get(lab[v], Fraction(0)), len(g.edges) + 1))
     return [ok / g.n]
 
 
@@ -1947,13 +1954,13 @@ def _closed_tour(g, params, lines):
     every other node once, node 0 again, the length the sum of the shortest-path distances between
     consecutive nodes. Up to 12 nodes the runner has the length of a shortest tour (Held and Karp 1962),
     beyond them that of a tour of its own (runner/optima.py), which an exact answer cannot exceed; the lengths
-    are compared to a relative 1e-9 (no_more), as the stated one is. Object:
+    are compared to the rounding of sums of doubles (no_longer), the stated one to a relative 1e-9. Object:
     the length, then the n + 1 nodes."""
     tour, = _stated_tours(g, lines, 1)
     if tour is None:
         return [0.0]
     d, _unit = closure(g)
-    return [b(no_more(optima.length_of(d, tour), shortest_known(g, d)))]
+    return [b(no_longer(optima.length_of(d, tour), shortest_known(g, d), g.n * g.n))]
 
 
 # Two distances this close, as one part in TIED, may change places in a tool's order: it adds the weights of a path
@@ -1989,13 +1996,13 @@ def _greedy_edge(d, tour):
 
 
 def _two_optimal(d, tour):
-    """Whether no exchange of two of the tour's edges for two others shortens it by more than a relative 1e-9."""
-    n, least = len(tour), Fraction(optima.length_of(d, tour), 10**9)
+    """Whether no exchange of two of the tour's edges for two others shortens it, but for the rounding of sums of doubles."""
+    n = len(tour)
     for i in range(n - 1):
         a, c = tour[i], tour[i + 1]
         for j in range(i + 2, n if i else n - 1):
             x, y = tour[j], tour[(j + 1) % n]
-            if d[a][c] + d[x][y] - d[a][x] - d[c][y] > least:
+            if not no_longer(d[a][c] + d[x][y], d[a][x] + d[c][y], 4 * n):
                 return False
     return True
 
@@ -2879,7 +2886,7 @@ def _best_cycle(g, params, lines):
 @check("spanner")
 def _spanner(g, params, lines):
     """[1] when the lines are distinct edges of the simple graph and, along them, the ends of every edge of the graph are no
-    further apart than `stretch` times its weight (Peleg and Schaeffer 1989), to a relative 1e-9. A pair joined more than
+    further apart than `stretch` times its weight (Peleg and Schaeffer 1989), to the rounding of a sum of doubles. A pair joined more than
     once has its least weight. A loop of the network may stay in it, once: it is an edge and changes no distance. Object: one
     line per edge, its two nodes."""
     edges, held = _edge_lines(g, [ln for ln in lines if not _loop_of(g, ln)])
@@ -2913,7 +2920,7 @@ def _stretch_held(g, params, edges):
         if c not in near[a]:
             if a not in far:
                 far[a] = _distances(near, a)
-            if c not in far[a] or not no_more(far[a][c], params.get("stretch", 3) * w):
+            if c not in far[a] or not no_longer(far[a][c], params.get("stretch", 3) * w, g.n + 1):
                 return False
     return True
 
