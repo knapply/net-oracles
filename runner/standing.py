@@ -311,7 +311,7 @@ def _energy(g, params, lines):
 @rule("codelength_of_partition")
 def _codelength(g, params, lines):
     value, *lab = [x for ln in lines for x in objects.group(ln)]
-    flow, adj = objects.walk_flow(g), g.simple_adj()
+    flow, adj = objects.stated_flow(g, value, lab) or objects.walk_flow(g), g.simple_adj()
     idle = {name: layers.map_equation_of(flow, list(x)) for name, x in idle_partitions(adj).items()}
     name = min(idle, key=idle.get)
     if value < idle[name] - 1e-9 * max(1.0, idle[name]):

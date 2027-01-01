@@ -1584,6 +1584,7 @@ runner/at_least.py	(GEPHI_MOST, GEPHI_ALONE)	655bf811d4b1
 runner/at_least.py	OVERSTATED	98ca1808789d
 runner/at_least.py	_group()	5dd41603983f
 runner/at_least.py	_less()	5b8c113c2a43
+runner/at_least.py	_no_tie()	48ffe2160edf
 runner/at_least.py	_overstated()	51e6ced26ec7
 runner/at_least.py	_reaching()	1da992e0f14b
 runner/at_least.py	_stated()	e1f1b25ed51d
@@ -1610,8 +1611,8 @@ runner/at_least.py	nodes_in()	c69557903726
 runner/at_least.py	of_groups()	119d672ddeed
 runner/at_least.py	outcomes()	5085b75aca01
 runner/at_least.py	peak_said()	42cd530d2325
-runner/at_least.py	prominent_greedy()	935b69f545fe
-runner/at_least.py	prominent_members()	1919b2153f8c
+runner/at_least.py	prominent_greedy()	426a843efcc1
+runner/at_least.py	prominent_members()	706d347b2b24
 runner/at_least.py	quality()	47b640f8ee4f
 runner/at_least.py	reaching()	c2f62b2c6f7e
 runner/at_least.py	reports()	720a0a4db336
@@ -2282,7 +2283,7 @@ runner/objects.py	_classical_scaling()	5f6c10d618f4
 runner/objects.py	_clique_removal()	efa19888c6c2
 runner/objects.py	_cliques_twice()	ddb82feb07fb
 runner/objects.py	_closed_tour()	1577078b02c9
-runner/objects.py	_codelength_of_partition()	32bd29e93ed1
+runner/objects.py	_codelength_of_partition()	faf5d6d203a0
 runner/objects.py	_codelength_told()	5dccc2f44bf0
 runner/objects.py	_colour_bound()	311e9b58548f
 runner/objects.py	_colours()	958488390688
@@ -2449,12 +2450,13 @@ runner/objects.py	scaling_distances()	fc674d6f944a
 runner/objects.py	shortest_known()	4db8e3d2fda2
 runner/objects.py	start_side()	301d965c62b0
 runner/objects.py	stated()	9df06d7ec886
+runner/objects.py	stated_flow()	fd6b093349f2
 runner/objects.py	the lines outside every function	be40e65259ab
 runner/objects.py	to_check()	fb5f0ebd674b
 runner/objects.py	tree_laws()	8ad175cfe896
 runner/objects.py	tree_readings()	5288ea8ed42a
 runner/objects.py	value_and_labels()	5482d9aa502a
-runner/objects.py	walk_flow()	aa9a537ebcc8
+runner/objects.py	walk_flow()	cd06b5d1497c
 runner/objects.py	written()	def2d63eafd7
 runner/optima.py	Pairs.__init__()	04dd79ce7145
 runner/optima.py	Pairs._gain()	d6f110477bbd
@@ -3086,7 +3088,7 @@ runner/standing.py	_beats_idle()	9c2ac240a406
 runner/standing.py	_bisection()	42a7b4d1a2be
 runner/standing.py	_bound()	f3db7aad2089
 runner/standing.py	_by_saturation()	4b627f932332
-runner/standing.py	_codelength()	fd9696f659ea
+runner/standing.py	_codelength()	1cfb76f6ef66
 runner/standing.py	_energy()	29229912f5a2
 runner/standing.py	_exact_tour()	1c29517ed9e7
 runner/standing.py	_fas()	0c3eedbffdd2

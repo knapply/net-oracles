@@ -260,6 +260,14 @@ def _overstated(g, p, group):
     return float((total - _less(d, group, n)) / ((n - k) * (n - k - 1)))
 
 
+def _no_tie(v, k, n):
+    """Without a tie every group has the betweenness 0: k different nodes of the network are an answer, and so is no node (F291)."""
+    nodes = list(v[1:])
+    if list(v[:1]) == [0.0] and (not nodes or len(nodes) == len(set(nodes)) == k and all(x in range(n) for x in nodes)):
+        return ""
+    return f"0 is due without a tie, and {k} different nodes or none"
+
+
 def _group(g, v, k):
     if g.n < k + 2 or g.n * g.n * (len(g.edges) + g.n) * k > again.WORK * 3:
         raise TooLarge
@@ -270,9 +278,10 @@ def _group(g, v, k):
 
 def prominent_members(g, v):
     """The value and the two nodes in order, of a pair that has the most betweenness with endpoints: NetworkX looks for that
-    one, and where the network falls apart it need not be the one that has the most without them (F002). Without a tie no node is due (F291)."""
+    one, and where the network falls apart it need not be the one that has the most without them (F002). Without a tie every pair
+    has as much (_no_tie)."""
     if not any(near_of(g)):
-        return "" if list(v) == [0.0] else "0 and no node is due without a tie"
+        return _no_tie(v, 2, g.n) or ("" if list(v[1:]) == sorted(v[1:]) else "the nodes are not in order")
     try:
         group, wrong = _group(g, v, 2)
         if wrong or list(v[1:]) != sorted(v[1:]):
@@ -295,10 +304,10 @@ def prominent_members(g, v):
 
 def prominent_greedy(k):
     """The value of the group stated, and each node one whose joining gives the most betweenness with endpoints, any of them
-    where several do; without a tie a group of no nodes and 0 (F291)."""
+    where several do; without a tie any group (_no_tie)."""
     def rule(g, v):
         if not any(near_of(g)):
-            return "" if list(v) == [0.0] else "0 and no node is due without a tie"
+            return _no_tie(v, k, g.n)
         try:
             group, wrong = _group(g, v, k)
             if wrong:

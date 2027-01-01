@@ -113,6 +113,21 @@ class AtLeast(unittest.TestCase):
             self.assertTrue(all(met), (entry, side, met))
 
 
+class AGroupWithoutATie(unittest.TestCase):
+    """Every group has the betweenness 0 there: NetworkX's group of no nodes is not the only answer (F291)."""
+
+    def test_any_group_is_an_answer(self):
+        for entry, k in (("nxo_prominent_greedy", 3), ("nxo_prominent_group_members", 2)):
+            def said(*v):
+                return words.verdict(entry, "networkx", objects.Graph(6, False, [(1, 1, 1.0)], True), list(v))
+            for good in ((0.0,), (0.0, 0.0, 4.0, 5.0)[:k + 1], (0.0, 1.0, 2.0, 3.0)[:k + 1]):
+                self.assertEqual(said(*good), "", (entry, good))
+            for bad in ((), (0.1,), (math.nan,), (0.5, 0.0, 1.0, 2.0)[:k + 1], (0.0, 1.0), (0.0, 1.0, 1.0, 2.0)[:k + 1] if k == 3 else (0.0, 1.0, 1.0),
+                        (0.0, 1.0, 9.0, 2.0)[:k + 1], (0.0, 1.0, 2.5, 3.0)[:k + 1], (0.0, 1.0, math.nan, 3.0)[:k + 1], (0.0, 0.0, 1.0, 2.0, 3.0), (0.0, -1.0, 2.0, 3.0)[:k + 1]):
+                self.assertTrue(said(*bad), (entry, bad))
+        self.assertTrue(words.verdict("nxo_prominent_group_members", "networkx", objects.Graph(6, False, [], True), [0.0, 3.0, 1.0]))
+
+
 class TheMeanWeightOfATie(unittest.TestCase):
     """cx_reaching_*_weighted: of parallel ties the strongest alone is on a shortest path; the mean that divides counts it alone, or all."""
 

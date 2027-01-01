@@ -2486,8 +2486,9 @@ def value_and_labels(g, lines):
     return float(lines[0]), lab
 
 
-def walk_flow(g):
-    """The flow of the random walk that the map equation codes (codelength_of_partition)."""
+def walk_flow(g, loop=0):
+    """The flow of the random walk that the map equation codes (codelength_of_partition); in an undirected network a
+    self-link adds `loop` to the degree of its node."""
     if g.directed:
         arcs = [(u, v, 1) for u, v, _ in g.edges]
         flow = layers.teleport_flow(g.n, arcs) if arcs else layers.Flow(g.n, [1 / g.n] * g.n, [1.0] * g.n, [])
@@ -2495,8 +2496,11 @@ def walk_flow(g):
         links = [(u, v) for u, v, _ in g.edges if u != v]
         if not links:
             raise ObjectError("without an edge the walk of the map equation does not exist")
-        two_m = 2 * len(links)
         degree = [0] * g.n
+        for u, v, _ in g.edges:
+            if u == v:
+                degree[u] += loop
+        two_m = 2 * len(links) + sum(degree)
         for x in links:
             for u in x:
                 degree[u] += 1
@@ -2509,12 +2513,21 @@ def walk_flow(g):
 def _codelength_of_partition(g, params, lines):
     """[the stated codelength is that of the stated partition]: the two-level map equation of Rosvall
     and Bergstrom (2008), computed from the paper's formula (runner/layers.py). Undirected: visit rates
-    in proportion to the degree, no teleportation, self-links left out. Directed: teleportation 0.15 to
+    in proportion to the degree, no teleportation, self-links left out, counted twice as in the degree (the
+    definition of map_equation) or once (Infomap's own, where it is told to keep them). Directed: teleportation 0.15 to
     nodes, recorded, self-links kept. Weights are not read; parallel edges add up.
     Object: the codelength in bits, then one label per node."""
     value, lab = value_and_labels(g, lines)
-    flow = walk_flow(g)
-    return [stated(value, layers.map_equation_of(flow, lab))]
+    return [b(stated_flow(g, value, lab) is not None)]
+
+
+def stated_flow(g, value, lab):
+    """The flow under which the partition has the codelength stated, None where there is none."""
+    for loop in (0, 1, 2) if not g.directed and any(u == v for u, v, _ in g.edges) else (0,):
+        flow = walk_flow(g, loop)
+        if stated(value, layers.map_equation_of(flow, lab)):
+            return flow
+    return None
 
 
 @check("energy_of_partition")

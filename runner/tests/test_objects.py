@@ -734,6 +734,13 @@ class Planted(unittest.TestCase):
         # by hand: one module costs the entropy of the visit rates, 1 bit on an edge; one group of a triangle
         # has 3 - (4 / 6) 3 = 1 edge more than the null model
         self.assertEqual(run("codelength_of_partition", objects.Graph(2, False, [(0, 1, 1)]), [1.0, 0.0, 0.0]), [1.0])
+        # an edge and a loop on one of its nodes: one module costs the entropy of (1, 1) / 2, (2, 1) / 3 or (3, 1) / 4, as the loop is left
+        # out, counted once or twice
+        looped = objects.Graph(2, False, [(0, 1, 1), (0, 0, 1)])
+        for bits, due in ((1.0, 1.0), (math.log2(3) - 2 / 3, 1.0), (2 - 0.75 * math.log2(3), 1.0), (2.5 - math.log2(5), 0.0), (0.9, 0.0), (math.nan, 0.0)):
+            self.assertEqual(run("codelength_of_partition", looped, [bits, 0.0, 0.0]), [due], bits)
+        self.assertEqual(run("codelength_of_partition", objects.Graph(2, False, [(0, 1, 1)]), [2 - 0.75 * math.log2(3), 0.0, 0.0]), [0.0])
+        self.assertEqual(run("codelength_of_partition", objects.Graph(2, True, [(0, 1, 1), (1, 0, 1), (0, 0, 1)]), [1.0, 0.0, 0.0]), [0.0])
         triangle = objects.Graph(3, False, [(0, 1, 1), (1, 2, 1), (0, 2, 1)])
         self.assertEqual(run("energy_of_partition", triangle, [-1.0, 0.0, 0.0, 0.0]), [1.0])
         self.assertEqual(run("energy_of_partition", triangle, [0.0, 0.0, 1.0, 2.0]), [1.0])
