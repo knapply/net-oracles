@@ -1114,6 +1114,20 @@ class Seed20261231800(unittest.TestCase):
                 want |= {(k, frozenset(s)) for s in good if not any(s < t for t in good)}
             self.assertEqual({(k, s) for k, s in right if len(s) > k}, want)
 
+    def test_nodes_all_tied_to_one_another(self):
+        from itertools import combinations
+        rng = random.Random(4)
+        for _ in range(150):
+            n = rng.randint(1, 9)
+            near = {v: set() for v in range(n)}
+            for u, v in combinations(range(n), 2):
+                if rng.random() < rng.choice((0.3, 0.7, 0.95)):
+                    near[u].add(v)
+                    near[v].add(u)
+            inside = frozenset(rng.sample(range(n), rng.randint(1, n)))
+            most = max(k for k in range(1, len(inside) + 1) if any(all(b in near[a] for a, b in combinations(x, 2)) for x in combinations(inside, k)))
+            self.assertEqual([causes._all_tied(near, inside, k) for k in range(1, n + 2)], [k <= most for k in range(1, n + 2)])
+
     def test_a_set_of_a_large_network_has_two_names(self):
         """Node 1001 at k = 1 and node 1 at k = 2 are the number 2001."""
         n = 1010

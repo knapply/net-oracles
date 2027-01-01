@@ -6875,6 +6875,33 @@ def _maximal_blocks(adj, k, among) -> set:
     return {s for s in found if not any(s < x for x in found)}
 
 
+def _all_tied(adj, inside, size) -> bool:
+    """Whether some `size` of the nodes `inside` are all tied to one another. Nodes of one colour, no two of them tied, give one at most, so a
+    choice is followed only while the colours of a greedy colouring are enough."""
+    order = sorted(inside, key=lambda v: (-len(adj[v] & inside), v))
+    at = {v: i for i, v in enumerate(order)}
+    near = [sum(1 << at[w] for w in adj[v] & inside) for v in order]
+
+    def some(left, want) -> bool:
+        if want <= 0:
+            return True
+        colour, last, rest = 0, [], left
+        while rest:                                     # a class of nodes no two of which are tied at a time
+            colour, free = colour + 1, rest
+            while free:
+                i = (free & -free).bit_length() - 1
+                free &= ~(near[i] | 1 << i)
+                rest &= ~(1 << i)
+                if colour >= want:                      # the nodes coloured before hold fewer than `want` all tied
+                    last.append(i)
+        for i in reversed(last):
+            left &= ~(1 << i)
+            if some(left & near[i], want - 1):
+                return True
+        return False
+    return some((1 << len(order)) - 1, size)
+
+
 @per_graph
 def _blocks(c) -> tuple:
     """(each node's neighbours, the maximal k-connected sets as (k, nodes) for every k) of the simple graph."""
@@ -6898,8 +6925,6 @@ def blocks_not_maximal(c) -> bool:
     components (k = 1) are right; deeper down the tool may miss a set altogether, but none that holds k + 1 nodes all tied to
     one another, which no cut parts (3000 random graphs of 4 to 60 nodes). The maximal sets are computed here from
     least cuts (_maximal_blocks), so that a larger set than the tool's stands without a third side."""
-    from runner.objects import _maximal_cliques
-
     adj, right = _blocks(c)
     # from 1000 nodes on a number can be read in two ways, 2001 as node 1 for k = 2 and as node 1001 for k = 1: the maximal sets must then
     # have names of their own, and a set of the tool is read as one of them where it can be, else as the first k that holds (below)
@@ -6917,11 +6942,8 @@ def blocks_not_maximal(c) -> bool:
                 return k, a
         return None
     t = [named.get(x) or inside(x) for x in t]
-
-    def tied(a) -> int:
-        return max((len(q) for q in _maximal_cliques({v: adj[v] & a for v in a})), default=0)
     return None not in t and {x for x in t if x[0] == 1} == {x for x in right if x[0] == 1} and all(
-        any(k == j and b <= a for j, b in t) or tied(a) <= k for k, a in right)
+        any(k == j and b <= a for j, b in t) or not _all_tied(adj, a, k + 1) for k, a in right)
 
 
 def _power_law_fit(values, low, exponent=None) -> tuple[float, float, float]:
