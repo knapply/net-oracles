@@ -426,7 +426,7 @@ fuzz/causes.py	mixture_of_parts_beside_an_iterate()	16ea9ca72247
 fuzz/causes.py	modularity_in_doubles()	ba6c95e42022
 fuzz/causes.py	modularity_over_zero()	d2040b96d008
 fuzz/causes.py	move_short_of_the_loops()	38e7edfbd387
-fuzz/causes.py	near_best_partition()	b84182d4b568
+fuzz/causes.py	near_best_partition()	067fef269117
 fuzz/causes.py	near_pair_centralization()	5d2f9651e59f
 fuzz/causes.py	near_pair_of_leading_values()	fbf3fb566f9d
 fuzz/causes.py	near_vectors_without_a_cycle_of_weight()	dd85fd05eea9

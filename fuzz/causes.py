@@ -4966,7 +4966,7 @@ def near_best_partition(c) -> bool:
     if len(t) != 1 or len(o) != 1 or not c.n or any(w < 0 for *_e, w in exact) or not any(w for *_e, w in exact):
         return False
     if c.n > 10:
-        return o[0] == 0 and not c.directed and -1e-7 <= t[0] < 0 and any(abs(t[0] - x) <= min(1e-15, 1e-3 * abs(x)) for x in _lightest_apart(c.n, exact))
+        return o[0] == 0 and not c.directed and -1e-7 <= t[0] < 0 and any(abs(t[0] - x) <= min(1e-15, 1e-3 * abs(x)) < math.inf for x in _lightest_apart(c.n, exact))
     unit = 2 * math.lcm(*(w.denominator for *_e, w in exact))       # twice, so that half a strength is whole too
     out, into, tie = [0] * c.n, [0] * c.n, [[0] * c.n for _ in range(c.n)]
     for u, v, w in exact:
