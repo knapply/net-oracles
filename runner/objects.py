@@ -1688,7 +1688,7 @@ def _two_matchings(g, params, lines):
         used = {v: g.edges[i][2] for i in at for v in g.edges[i][:2]}
         return used if len(used) == 2 * len(at) else None
     greedy, growing = (ends(x) for x in _counted(lines, 2))
-    led = greedy is not None and all(max(greedy.get(a, 0), greedy.get(c, 0)) >= w for a, c, w in g.edges if a != c)
+    led = greedy is not None and all(max(greedy.get(a, 0), greedy.get(c, 0)) >= w for a, c, w in g.edges if a != c and w > 0)
     half = growing is not None and (greedy is None or no_more(sum(map(written, greedy.values())),
                                                               2 * sum(map(written, growing.values()))))
     return [b(greedy is not None), b(led), b(half)]

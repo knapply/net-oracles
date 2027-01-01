@@ -1208,5 +1208,22 @@ class ALightTieBesideHeavyOnes(unittest.TestCase):
         self.assertFalse(objects.no_longer(1000000.0001, 1000000.0, 16))
 
 
+class OnlyEdgesOfPositiveWeightAreHeldToTheGreedyMatching(unittest.TestCase):
+    """two_matchings_valid: "every positive-weight non-loop edge meets an edge of the matching that weighs no less". An edge of
+    weight -1 between two matched ties of -3 is no such edge, and was held to it."""
+
+    def test_a_negative_edge_beside_lighter_matched_ones(self):
+        g = objects.Graph(4, False, [(0, 1, -3.0), (2, 3, -3.0), (0, 2, -1.0)], True)
+        self.assertEqual(objects.CHECKS["two_matchings_valid"](g, {}, [2.0, 0.0, 1.0, 0.0]), [1.0, 1.0, 1.0])
+
+    def test_the_lighter_of_two_parallel_edges_of_negative_weight(self):
+        g = objects.Graph(2, False, [(0, 1, -1.0), (0, 1, -2.0)], True)
+        self.assertEqual(objects.CHECKS["two_matchings_valid"](g, {}, [1.0, 1.0, 1.0, 0.0]), [1.0, 1.0, 1.0])
+
+    def test_a_positive_edge_is_still_held_to_it(self):
+        g = objects.Graph(4, False, [(0, 1, -3.0), (2, 3, -3.0), (0, 2, 1.0)], True)
+        self.assertEqual(objects.CHECKS["two_matchings_valid"](g, {}, [2.0, 0.0, 1.0, 0.0]), [1.0, 0.0, 1.0])
+
+
 if __name__ == "__main__":
     unittest.main()
