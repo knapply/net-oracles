@@ -70,7 +70,8 @@ Value encoding: an int, or a Fraction. Vectors are lists; component sizes are
 a list. `exact` rows are compared with tolerance 0 (integers, dyadic
 rationals and single correctly rounded divisions), `float` rows with relative
 tolerance 1e-12 (|x - y| <= 1e-12 * max(1, |y|)): sums of reciprocals,
-iterative results, non-dyadic accumulations.
+iterative results, non-dyadic accumulations. A whole number among the `float` rows is held to 2/5 of one
+unit where 1e-12 of it is more (tolerance).
 
     python3 -m runner.known gen        # rewrite the generated catalog files
     python3 -m runner.known check      # fail when the files differ from this module
@@ -143,6 +144,7 @@ NAN = float("nan")
 
 EXACT_TOL = 0
 FLOAT_TOL = 1e-12
+WHOLE = F(2, 5)                 # of one unit: the most a whole number may be missed by, whatever its size (tolerance)
 
 
 class Known:
@@ -644,7 +646,14 @@ def _normalize(v):
 
 
 def tolerance(k: Known) -> float:
-    return EXACT_TOL if k.exact else FLOAT_TOL
+    """The tolerance of a known answer, per unit (max(1, |value|)). A whole number that is compared as a float (a count
+    that tools take from a floating determinant) stays a whole number: 1e-12 of the 10,021,992,194,369 spanning trees
+    of the 5 x 7 grid is 10 trees, so there the tolerance is WHOLE of one unit over the value, and a count that is
+    one tree off fails."""
+    if k.exact:
+        return EXACT_TOL
+    top = max((abs(x) for x in flat(k.value) if isinstance(x, F) and x.denominator == 1), default=0)
+    return min(FLOAT_TOL, float(WHOLE / top)) if top else FLOAT_TOL
 
 
 def flat(value) -> list[F]:

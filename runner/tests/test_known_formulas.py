@@ -73,6 +73,39 @@ class Formulas(unittest.TestCase):
         two_triangles = known.values("windmill", {"k": 2})
         self.assertEqual((two_triangles["node_connectivity"].value, two_triangles["edge_connectivity"].value), (1, 2))
 
+    def test_a_count_that_is_one_off_is_not_within_its_tolerance(self):
+        """The 5 x 7 grid has 10,021,992,194,369 spanning trees (the determinant of its Laplacian without one node,
+        in fractions). At 1e-12 of the count a tool that gave ten trees more agreed with it."""
+        rows, cols = 5, 7
+        n = rows * cols
+        lap = [[F(0)] * n for _ in range(n)]
+        for r in range(rows):
+            for c in range(cols):
+                for rr, cc in ((r + 1, c), (r, c + 1)):
+                    if rr < rows and cc < cols:
+                        i, j = r * cols + c, rr * cols + cc
+                        lap[i][j] -= 1; lap[j][i] -= 1; lap[i][i] += 1; lap[j][j] += 1
+        m, det = [row[1:] for row in lap[1:]], F(1)
+        for k in range(n - 1):
+            p = next(i for i in range(k, n - 1) if m[i][k])
+            if p != k:
+                m[k], m[p], det = m[p], m[k], -det
+            det *= m[k][k]
+            for i in range(k + 1, n - 1):
+                f = m[i][k] / m[k][k]
+                m[i] = [x - f * y for x, y in zip(m[i], m[k])]
+        k = known.values("grid", {"rows": rows, "cols": cols})["number_of_spanning_trees"]
+        self.assertEqual((det, k.value), (10021992194369, 10021992194369))
+        tol = known.tolerance(k)
+        self.assertTrue(known.within(10021992194368.904, k.value, tol))         # a floating determinant of it (NetworkX)
+        for off in (-10, -1, 1, 10):
+            self.assertTrue(known.within(float(det + off), k.value, known.FLOAT_TOL))
+            self.assertFalse(known.within(float(det + off), k.value, tol), off)
+        for family, params, _ in known.all_graphs():                           # and no other row changes
+            for label, v in known.values(family, params).items():
+                if (family, label) != ("grid", "number_of_spanning_trees") or params != {"rows": rows, "cols": cols}:
+                    self.assertEqual(known.tolerance(v), known.EXACT_TOL if v.exact else known.FLOAT_TOL, (family, label))
+
     def test_three_sizes(self):
         for family, sizes in known.SIZES.items():
             self.assertEqual(len(sizes), 1 if family == "single" else 3)
