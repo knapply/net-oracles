@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from runner import again, declared, objects, perron, proven, words
+from runner import again, declared, in_words, objects, perron, proven, words
 
 
 def cycle(weights, chords=()):
@@ -276,6 +276,13 @@ class Judged(unittest.TestCase):
         long = answer(0.0)[:14] + [x * (1 + 5e-9) for x in answer(0.0)[14:]]           # the length 5e-9 off, where the entry asks for 1e-9
         self.assertEqual([old(g, long), rule(g, long)], ["", None])
         self.assertEqual(rule(g, long, 1e-8), "")                                       # within the room of a tool that states it
+        for entry in ("eig_laplacian_smallest", "eig_laplacian_smallest_lanczos", "eig_laplacian_weighted"):      # the tool's rule in words too
+            self.assertIn((entry, "networkit"), in_words.OWN)
+            self.assertIs(words.OWN[entry, "networkit"], words.NEAR[entry, "networkit"])
+        said = [words.verdict("eig_laplacian_weighted", "networkit", g, answer(part)) for part in (0.0, 2e-4, 1e-2)]
+        self.assertEqual(said[:2], ["", None])
+        self.assertIn("vector 2 is not", said[2])
+        self.assertEqual(in_words.verdict("eig_laplacian_weighted", "networkit", g, answer(2e-4)), "")
         for entry in ("eig_laplacian_smallest", "eig_laplacian_smallest_lanczos", "eig_laplacian_weighted", "eig_adjacency_smallest",
                       "eig_adjacency_largest", "eig_adjacency_largest_lanczos", "hits_hubs_networkx", "hits_authorities_networkx"):
             self.assertIs(proven.AGAIN[entry], proven.PROVEN[entry])
