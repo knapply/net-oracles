@@ -1340,7 +1340,7 @@ harness/oracles/temporal_definition_oracle.py	the file	1dc1576a1d85
 harness/oracles/temporal_pathpy_oracle.py	the file	6dfa4dde6c4e
 harness/oracles/temporal_reticula_oracle.py	the file	f8e575844193
 harness/oracles/tool_common.py	the file	9325c7ae4e27
-harness/oracles/topography_definition_oracle.py	the file	4d7b4edeb8ca
+harness/oracles/topography_definition_oracle.py	the file	514995f8ac75
 harness/oracles/topography_networkx_oracle.py	the file	a0fe19f3be85
 harness/oracles/traversal_b_definition_oracle.py	the file	9ddde1fdd26f
 harness/oracles/traversal_b_networkx_oracle.py	the file	f77466738961
