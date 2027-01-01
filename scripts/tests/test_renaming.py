@@ -40,5 +40,27 @@ class Measured(unittest.TestCase):
         self.assertEqual(renaming.tolerance(wider, [5.0], [])["abs"], 1e-6)             # heavy values widen nothing
 
 
+class StartsAtTheFirstNode(unittest.TestCase):
+    def test_a_walk_that_starts_at_node_0_is_not_asked_again(self):
+        """rws_nodes_weighted holds min(5, what node 0 reaches): one tie 0 - 1 among four nodes gives [1, 2], and the same
+        network with the tie called 1 - 3 gives [1, 1]. No renaming of the fifteen networks showed it, so the list has the
+        entry as one that stays the same, and the probe has to leave it out by name."""
+        import importlib.util
+        from types import SimpleNamespace
+        from runner import verify
+        sys.path.insert(0, str(ROOT / "harness"))
+        at = ROOT / "harness" / "oracles" / "random_walks_definition_oracle.py"
+        spec = importlib.util.spec_from_file_location(at.stem, at)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        params = {"fn": "random_walk_sampling", "stat": "nodes", "weighted": True}
+        net = lambda a, b: SimpleNamespace(n=4, directed=False, weighted=True, src=[a], tgt=[b], weights=[0.5])
+        self.assertEqual(mod.compute(net(0, 1), params), [1, 2])
+        self.assertEqual(mod.compute(net(1, 3), params), [1, 1])
+        rules = verify.load_relabel()
+        for entry in ("rws_nodes", "rws_nodes_weighted"):
+            self.assertTrue(entry not in rules["kinds"] or entry in rules["excluded_entries"], entry)
+
+
 if __name__ == "__main__":
     unittest.main()
