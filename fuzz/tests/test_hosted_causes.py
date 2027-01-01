@@ -1179,8 +1179,11 @@ class Seed20261231900(unittest.TestCase):
         self.assertTrue(causes.holds("other_is_leading_vector", 6, [(u, v, 1.0) for u, v, _w in arcs], True, rows(tool), rows(right)))
         for good in (right, [0, 0, 0, 0, 1, 0], [1, 1, 1, 1, 0.5, 0.25]):
             self.assertFalse(holds("missed_leading_vector", 6, arcs, good, right, True))
-        for bad in ([0.2, 0.2, 0.2, 0.9, 1.0, 0.0], [1, 0, 0, 0, 0, 0], [1, 0.5, 1, 1, 0, 0], [math.nan] * 6):
+        for bad in ([0.2, 0.2, 0.2, 0.9, 1.0, 0.0], [1, 0, 0, 0, 0, 0], [1, 0.5, 1, 1, 0, 0], [math.nan] * 6, [x / 2 for x in tool], [x * 0.99 for x in tool]):
             self.assertFalse(holds("missed_leading_vector", 6, arcs, bad, right, True))
+            self.assertFalse(holds("missed_repeated_leading_vector", 6, arcs, bad, right, True))
+        self.assertTrue(holds("missed_repeated_leading_vector", 6, arcs, tool, right, True))
+        self.assertFalse(holds("missed_repeated_leading_vector", 6, arcs, [0] * 6, right, True))
 
     def test_a_reading_is_asked_about_the_numbers_as_written(self):
         """Edges of weight 2 and -2 between two nodes: the network's Laplacian has 0 twice, and that of the last edge alone -4 with one vector."""

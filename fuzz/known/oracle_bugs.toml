@@ -304,7 +304,7 @@ group = "O15"
 against = ["gephi"]
 when = ["directed"]
 within = {abs = 2.0}
-cause = ["missed_leading_vector", "other_is_gephis_iterate"]
+cause = ["missed_repeated_leading_vector", "other_is_gephis_iterate"]
 what = "As the key below, beside Gephi's own iterate: on 25 nodes whose leading eigenvalue 1 is there four times R igraph gives 0.1610 at a node whose only tied node of the vector has 0.1887"
 
 # Found when the vectors that igraph documents as not unique were held to the leading eigenspace; fuzz.md, O15.

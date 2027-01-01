@@ -2191,7 +2191,7 @@ def _missed_leading(c, weighted) -> bool:
     second is below 19/20), the real part of
     an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), that real part with its values below 0 set to 0
     (_positive_part_of_another, every element to 1e-8), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
-    x a^T x is r within a two-hundredth (1.00003 for 1; 1.0039 for 1, which is there four times)."""
+    x a^T x is r within a two-hundredth (1.00003 for 1; 1.0039 for 1, which is there four times), its largest element 1."""
     import numpy as np
     x, a = np.array(c.flat(c.t), dtype=float), _matrix(c, weighted)
     if not c.directed or len(x) != c.n or not np.isfinite(x).all() or not a.any() or not _leading_verdict(weighted, c, c.t):
@@ -2202,9 +2202,9 @@ def _missed_leading(c, weighted) -> bool:
         three = weighted and c.n == 3 and a.diagonal().any() and abs(z.imag).max() <= 1e-9 * size[-1]
         near = 0.4 if three else 0.92 if c.n > 150 else 0.95
         return len(z) > 1 and size[-2] >= near * size[-1] > 1e-9 * abs(a).max()
-    x = x / np.linalg.norm(x)
+    top, x = x.max(), x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
-        return bool(abs(x @ a.T @ x - root) <= 5e-3 * size[-1])
+        return bool(abs(top - 1) <= 1e-9 and abs(x @ a.T @ x - root) <= 5e-3 * size[-1])
     return _of_another_eigenvalue(a, [(y,) for y in (x if x.sum() >= 0 else -x)], 1e-3) or _positive_part_of_another(a, x, root, size[-1])
 
 
@@ -2277,6 +2277,16 @@ def _leading_verdict(weighted, c, rows) -> str | None:
     """What the rule of runner/in_words.py says of the rows as a leading eigenvector with the largest number 1."""
     from runner import in_words
     return in_words.leading_eigenvector(weighted, loops=2, scale="max")(c, c.flat(rows))
+
+
+@cause
+def missed_repeated_leading_vector(c) -> bool:
+    """As missed_leading_vector, where the leading eigenvalue is repeated and the tool's vector is not 0."""
+    import numpy as np
+    if not any(c.flat(c.t)) or not _missed_leading(c, False):
+        return False
+    z = _spectrum(_matrix(c, False))
+    return bool(sum(abs(z - max(z.real)) <= 1e-6 * np.abs(z).max()) > 1)
 
 
 @cause
