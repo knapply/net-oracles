@@ -8306,7 +8306,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
 why = "One line more is marked as met only sometimes: on a star of nine nodes the search of sna::lnam came to an end far out, where the likelihood has no maximum; it had run out of time on every other such network."
 items = [
   "fuzz/known/pins.toml: sometimes_silences: 41 -> 42",
