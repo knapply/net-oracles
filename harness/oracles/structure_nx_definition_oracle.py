@@ -606,23 +606,56 @@ def edge_program(n, pairs, cost, node_lb, node_ub, total=None):
     return sum(c * xi for c, xi in zip(cost, x)), sum(x)
 
 
+SEEN = Fraction(1, 10**10)      # of a total: what the integer program may leave of it open
+
+
 def least_of_size(n, pairs, weights, size):
     """The least total weight of a matching of `size` edges. A constant added to every weight adds the same to each such
     matching, so the weights are counted from the least one, and an edge that alone weighs more than the best matching found
     is in no better one: it is left out and the rest solved again, until the total stays. Without that, weights over many
-    orders of magnitude leave a total that the solver's tolerance does not see."""
-    exact = [Fraction(w) for w in weights]
-    base = min(exact, default=Fraction(0))
-    left, best = [(p, w - base) for p, w in zip(pairs, exact)], None
+    orders of magnitude leave a total that the solver's tolerance does not see.
+
+    What the solver leaves open is still a share of the largest cost, and the total can be small beside it: with the ties
+    0-1 and 2-3 of weight 5, 1-2 and 0-3 of weight 1 and 0-2 of weight 1e16, the heaviest matching of two ties weighs 10, no
+    such matching holds 0-2, every other tie lacks 1e16 to it, and the program gave 2. So the total counts where what is
+    left open (2e-6 of the costs with the largest at 1e6, and 1e-12 of the total: milp_proved.closed) is at most SEEN of
+    it, or less than the least by which two totals can differ. Else the ties of the least and of the largest weight that are in no matching of this size are left out, and the
+    rest is solved again; where none is, there is no value."""
+    kept = list(zip(pairs, (Fraction(w) for w in weights)))
+    while True:
+        found = least_once(n, kept, size)
+        if found is None:
+            return None
+        total, left_open = found
+        # the weights are multiples of one power of two, and so are the totals: two that differ, differ by that much
+        if left_open <= SEEN * abs(total) or left_open * max(w.denominator for _p, w in kept) < 1:
+            return float(total)
+        ends = {min(w for _p, w in kept), max(w for _p, w in kept)}
+        gone = [(p, w) for p, w in kept if w in ends and edge_program(
+            n, rest := [q for q, _w in kept if not set(q) & set(p)], [0.0] * len(rest), 0, 1, total=size - 1) is None]
+        if not gone:
+            raise unit.Declined("the integer program leaves more of the weight of a matching of the most pairs open than 1e-10 of it")
+        kept = [x for x in kept if x not in gone]
+
+
+def least_once(n, kept, size):
+    """(the least total weight of a matching of `size` of the edges `kept`, what the solver may have left open of it), None
+    without such a matching."""
+    base = min((w for _p, w in kept), default=Fraction(0))
+    left, best, left_open = [(p, w - base) for p, w in kept], None, None
     while True:
         cost = [w for _p, w in left]
         found = edge_program(n, [p for p, _w in left], cost, 0, 1, total=size)
-        if found is None or best is not None and found[0] >= best:
-            return None if best is None else float(best + size * base)
+        if found is None:
+            return None if best is None else (best + size * base, left_open)
+        # the best total is no further below the one found, and so below an earlier one that is no larger
+        left_open = (2 * max(cost, default=Fraction(0)) + found[0]) / 10**12
+        if best is not None and found[0] >= best:
+            return best + size * base, left_open
         best = found[0]
         fewer = [(p, w) for p, w in left if w <= best]
         if len(fewer) == len(left):
-            return float(best + size * base)
+            return best + size * base, left_open
         left = fewer
 
 

@@ -774,11 +774,12 @@ def minres_cp(fx, weighted, output):
         return c / norm if norm > 0 else np.full(fx.n, math.nan)
     c, settled = polished(best.x)
     least, out = float(objective(c)[0]), unit_length(c)
+    if not settled:
+        # A star has no minimizer (the hub's c grows without end, the residual falls to 0): where the steps stop is no value,
+        # and neither is the residual there (4.2e-9 on the path of three nodes, where it has no least value and falls to 0).
+        raise unit.Declined("the search for the coreness does not settle: there may be no minimizer")
     if output == "residual":
         return [least]
-    if not settled:
-        # A star has no minimizer (the hub's c grows without end, the residual falls to 0): where the steps stop is no value.
-        raise unit.Declined("the search for the coreness does not settle: there may be no minimizer")
     # Another start may end at another point of the same residual (a mirror image, where the minimizer has not the
     # network's symmetry). Which of the two came first was decided by the rounding of the search: there is no one
     # coreness, and the value is nan, as for the networks above.
