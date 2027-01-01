@@ -256,6 +256,30 @@ class Judged(unittest.TestCase):
         self.assertTrue(perron.near_the_line(np.diag([1.0, 0.5]), 1.0, 2e-8))
         self.assertTrue(perron.near_the_line(np.array([[3.0]]), 3.0, 1.0))
 
+    def test_an_eigenpair_is_held_to_the_distance_of_the_next_eigenvalue(self):
+        """Two ties of weights 1 and 1.00000003: the Laplacian has 0 twice, then 2 with the vector 1, -1, 0, 0 over its length, then
+        2.00000006. With 0.0002 of the vector of that one beside it, 1.7e-11 is left of L x - 2 x, and the older rule calls it right:
+        at node 2, L x is 2.00000006 times x and not 2 times."""
+        g = objects.Graph(4, False, [(0, 1, 1.0), (2, 3, 1.00000003)], True)
+        self.assertNotEqual(Fraction("1.00000003") * 2 * Fraction(2, 10000), 2 * Fraction(2, 10000))
+
+        def answer(part):
+            x = np.array([1.0, -1.0, part, -part])
+            return [0.0, 0.0, 2.0, 0.0, 0.0, 1.0, *[math.nan] * 8, *(x / np.linalg.norm(x))]
+        old, rule = again.AGAIN["eig_laplacian_weighted"], proven.AGAIN["eig_laplacian_weighted"]
+        self.assertEqual([old(g, answer(0.0)), rule(g, answer(0.0))], ["", ""])
+        self.assertEqual(old(g, answer(2e-4)), "")
+        for part in (2e-4, 1e-6, 1e-8):
+            self.assertIsNone(rule(g, answer(part)), part)
+        self.assertIn("vector 2 is not", rule(g, answer(1e-2)))
+        self.assertEqual(rule(g, answer(1e-13)), "")
+        long = answer(0.0)[:14] + [x * (1 + 5e-9) for x in answer(0.0)[14:]]           # the length 5e-9 off, where the entry asks for 1e-9
+        self.assertEqual([old(g, long), rule(g, long)], ["", None])
+        self.assertEqual(rule(g, long, 1e-8), "")                                       # within the room of a tool that states it
+        for entry in ("eig_laplacian_smallest", "eig_laplacian_smallest_lanczos", "eig_laplacian_weighted", "eig_adjacency_smallest",
+                      "eig_adjacency_largest", "eig_adjacency_largest_lanczos"):
+            self.assertIs(proven.AGAIN[entry], proven.PROVEN[entry])
+
 
 if __name__ == "__main__":
     unittest.main()
