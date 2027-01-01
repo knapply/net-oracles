@@ -5,6 +5,7 @@ import math
 import glob
 import os
 import unittest
+from fractions import Fraction
 
 from runner import cells, config, declared, garbage, objects, references, several
 
@@ -92,6 +93,44 @@ class Procedures(unittest.TestCase):
         self.assertIs(has("prominent_pair_valid", two, [0.33, 4, 1]), True)
         self.assertIs(has("prominent_pair_valid", two, [0.17, 0, 1]), False)       # the value is theirs, and another pair has more
         self.assertIs(has("prominent_pair_valid", objects.Graph(3, False, []), [0, 0, 1]), False)
+
+    def test_a_pair_with_a_little_less_is_not_the_most_prominent(self):
+        """Three arms on a hub, each a node v with six parts hung on it: two ends s and t joined by D - 1 nodes between them,
+        v tied to s and, in three of the six, to t as well. Where it is tied to both, v lies on 1 of the D shortest paths from
+        s to t and back. Two arms are tied so to the parts of 7, 10 and 20, the third to those of 8, 11 and 13: every other
+        pair of nodes counts alike in all three, so the pair of the first two arms has 2 (1/7 + 1/10 + 1/20) - 2 (1/8 + 1/11 +
+        1/13) = 1/20020 more than a pair with the third, among 227 * 226 pairs of others: 9.7e-10 of them, which passed as no
+        less."""
+        edges, n, arms = [], 1, []
+        for both in ((7, 10, 20), (7, 10, 20), (8, 11, 13)):
+            v, n = n, n + 1
+            arms.append(v)
+            edges.append((0, v, 1.0))
+            for d in (8, 11, 13, 7, 10, 20):
+                s, t, n = n, n + 1, n + 2
+                for _ in range(d - 1):
+                    edges += [(s, n, 1.0), (n, t, 1.0)]
+                    n += 1
+                edges += [(v, s, 1.0)] + [(v, t, 1.0)] * (d in both)
+        g = objects.Graph(n, False, edges)
+        self.assertEqual(n, 229)
+        exact = objects.pairs_betweenness(g, [(arms[0], arms[1]), (arms[0], arms[2]), (arms[1], arms[2])])
+        self.assertEqual(exact[arms[0], arms[1]] - exact[arms[0], arms[2]], Fraction(1, 20020))
+        self.assertEqual(exact[arms[0], arms[2]], exact[arms[1], arms[2]])
+        value = float(exact[arms[0], arms[1]] / (227 * 226))
+        self.assertEqual(objects.CHECKS["prominent_pair_valid"](g, {}, [value, float(arms[1]), float(arms[0])]), [1.0, 1.0, 1.0])
+        for other in ((arms[0], arms[2]), (arms[2], arms[1])):
+            self.assertEqual(objects.CHECKS["prominent_pair_valid"](g, {}, [value, *map(float, other)]), [1.0, 1.0, 0.0], other)
+
+    def test_pairs_that_tie_are_each_the_most_prominent(self):
+        ring = objects.Graph(7, True, [(i, (i + 1) % 7, 1.0) for i in range(7)])
+        by = objects.pairs_betweenness(ring)
+        top = [p for p, x in by.items() if x == max(by.values())]
+        self.assertGreater(len(top), 1)
+        for p in top:
+            self.assertEqual(objects.CHECKS["prominent_pair_valid"](ring, {}, [by[p] / 20, *map(float, p)])[2], 1.0, p)
+        exact = objects.pairs_betweenness(ring, list(by))
+        self.assertTrue(all(abs(float(exact[p]) - by[p]) < 1e-12 for p in by))
 
     def test_prominent_threes(self):
         """The group is asked for, not NetworkX's order of its members, and a better group than the tool's is right."""
