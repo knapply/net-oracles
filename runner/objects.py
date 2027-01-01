@@ -1185,7 +1185,8 @@ def _prominent_pair(g, params, lines):
     then the two nodes; with fewer than four nodes there is no pair of others, and nothing is right. Which pair has the most
     is a comparison of fractions: the pairs that rounding leaves within 1e-9 of the most are counted again without it, so
     that a pair with a little less than another is not called the one with the most (before, 1 in 20020 of a path less among
-    51,302 pairs of others passed)."""
+    51,302 pairs of others passed). A tool that adds the shares of those pairs in doubles is left the rounding of that sum
+    (no_longer, with as many terms as there are pairs of others), and no more."""
     flat = [x for ln in lines for x in group(ln)]
     pair = node_set(g, flat[1:])
     if g.n < 4 or pair is None or len(pair) != 2:
@@ -1197,7 +1198,7 @@ def _prominent_pair(g, params, lines):
         near = [p for p, x in by.items() if most - x / pairs <= 1e-9]
         if len(near) > 1:
             exact = pairs_betweenness(g, near)
-            best = exact[mine] == max(exact.values())
+            best = no_longer(max(exact.values()), exact[mine], pairs)
     return [1.0, b(abs(flat[0] - own) <= 0.005 + 1e-9), b(best)]
 
 

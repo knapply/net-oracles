@@ -122,6 +122,14 @@ class Procedures(unittest.TestCase):
         for other in ((arms[0], arms[2]), (arms[2], arms[1])):
             self.assertEqual(objects.CHECKS["prominent_pair_valid"](g, {}, [value, *map(float, other)]), [1.0, 1.0, 0.0], other)
 
+    def test_the_rounding_of_a_sum_of_doubles_is_left_to_a_tool(self):
+        """What a pair may have less than the most and still be one a tool that adds in doubles can answer: the last places of
+        a sum of as many terms as there are pairs of others, as every other check of a least or a most allows."""
+        most, pairs = Fraction(1522751, 35), 227 * 226
+        self.assertTrue(objects.no_longer(most, most - most * pairs / 2 ** 52, pairs))
+        self.assertFalse(objects.no_longer(most, most - 2 * most * pairs / 2 ** 52, pairs))
+        self.assertFalse(objects.no_longer(most, most - Fraction(1, 20020), pairs))
+
     def test_pairs_that_tie_are_each_the_most_prominent(self):
         ring = objects.Graph(7, True, [(i, (i + 1) % 7, 1.0) for i in range(7)])
         by = objects.pairs_betweenness(ring)
