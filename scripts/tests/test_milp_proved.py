@@ -85,5 +85,81 @@ class TestAnOptimumIsProved(unittest.TestCase):
         self.assertEqual(bare, {"graph_theory_definition_oracle.py", "milp_proved.py"})
 
 
+class TestALightTieBesideAHeavyOne(unittest.TestCase):
+    """Two ties apart, of 1000000 and of 0.0001: both are the heaviest matching. The heavy one alone is 1e-10 of the total short,
+    which a relative 1e-9 passed, and is below what the solver's proof can see where the light one weighs 1e-6."""
+    FAR = [(0, 1, 1000000.0), (2, 3, 0.0001)]
+
+    def checks(self, name, answer):
+        from runner import objects
+        return objects.CHECKS[name](objects.Graph(4, False, self.FAR, True), {}, [float(x) for x in answer])
+
+    def test_the_heavy_tie_alone_is_no_heaviest_matching(self):
+        both = [2, 0, 1, 2, 3]
+        self.assertEqual(self.checks("three_best_matchings", both * 3), [1.0, 1.0, 1.0])
+        self.assertEqual(self.checks("three_best_matchings", [1, 0, 1] + both * 2), [0.0, 1.0, 1.0])
+        self.assertEqual(self.checks("three_bmatchings", [2, 0, 1] * 3), [1.0, 1.0, 1.0])
+        self.assertEqual(self.checks("three_bmatchings", [2, 0, 1, 1, 0, 2, 0, 1]), [1.0, 0.0, 1.0])
+
+    def test_the_last_place_of_a_sum_of_doubles_is_no_shortfall(self):
+        from runner import objects
+        self.assertTrue(objects.as_heavy([0.1, 0.2], 0.1 + 0.2))
+        self.assertTrue(objects.as_heavy([0.1, 0.2], 0.3))
+        self.assertFalse(objects.as_heavy([1000000.0], 1000000.0001))
+        self.assertFalse(objects.as_heavy([], 1e-6))
+
+    def test_what_the_solver_cannot_see_is_searched(self):
+        """A solver that ends at the heavy tie, with a bound that meets it to 1e-6 of a largest weight of 1e6."""
+        def blind(c, **_program):
+            return types.SimpleNamespace(status=0, success=True, fun=float(c[0]), mip_dual_bound=float(c.sum()), x=np.array([1.0, 0.0]), message="")
+        far = [(0, 1, 1000000.0), (2, 3, 0.000001)]
+        with mock.patch.object(scipy.optimize, "milp", blind):
+            self.assertEqual(program.solve(far, [0] * 4, [1] * 4), 1000000.000001)
+            with mock.patch.object(program, "SEARCH_STEPS", 1):
+                self.assertIsNone(program.solve(far, [0] * 4, [1] * 4))
+            self.assertIsNone(program.solve(far, [0, 0, 1, 0], [1] * 4))              # a node that must be met: no search
+        self.assertEqual(program.solve(far, [0] * 4, [1] * 4), 1000000.000001)
+
+    def test_the_search_finds_the_heaviest_set_of_a_given_size(self):
+        rows = [(0, 1, Fraction(5)), (1, 2, Fraction(7)), (2, 3, Fraction(5)), (3, 0, Fraction(1))]
+        self.assertEqual(program.none_heavier(rows, [0] * 4, [1] * 4, None, Fraction(0)), 10)
+        self.assertEqual(program.none_heavier(rows, [0] * 4, [1] * 4, 1, Fraction(0)), 7)
+        self.assertEqual(program.none_heavier(rows, [0] * 4, [1] * 4, 2, Fraction(0)), 10)
+        self.assertEqual(program.none_heavier(rows, [0] * 4, [2] * 4, 3, Fraction(0)), 17)
+        self.assertEqual(program.none_heavier(rows, [0] * 4, [1] * 4, 3, Fraction(-99)), -99)      # no set of three: what was at hand
+
+
+class TestAHeavyTieThatNoSetOfTheSizeHolds(unittest.TestCase):
+    """With a count the weights are counted as what they lack to the heaviest tie. Where no set of that size holds it, every tie
+    lacks nearly all of it, and the solver ends 2e-12 of the largest cost from the best total: two networks on which it then said 9
+    for 21 and 7 for 8, every matching of three pairs listed in fractions."""
+    SIX = [(0, 1, 1.0), (0, 2, 8.0), (1, 2, 8.0), (1, 3, 4e18), (1, 5, 6.0), (2, 4, 1.0), (3, 4, 7.0), (3, 5, 7.0)]
+    SEVEN = [(0, 1, -1.0), (0, 5, 6.0), (1, 2, 5.0), (1, 3, 6.0), (1, 6, 8e14), (2, 5, 5.0), (3, 5, 1.0), (4, 6, -4.0), (5, 6, 5.0)]
+
+    @staticmethod
+    def listed(edges, count):
+        def rec(i, used, size, total):
+            if i == len(edges):
+                return [total] if size == count else []
+            a, b, w = edges[i]
+            out = rec(i + 1, used, size, total)
+            return out + rec(i + 1, used | {a, b}, size + 1, total + Fraction(w)) if not {a, b} & used else out
+        return max(rec(0, frozenset(), 0, Fraction(0)))
+
+    def test_the_heaviest_three_pairs(self):
+        for n, edges, due in ((6, self.SIX, 21), (7, self.SEVEN, 8)):
+            self.assertEqual(self.listed(edges, 3), due)
+            self.assertEqual(program.solve(edges, [0] * n, [1] * n, 3), float(due))
+
+    def test_the_lightest_three_pairs_by_the_weights_turned_round(self):
+        for n, edges in ((6, self.SIX), (7, self.SEVEN)):
+            back = [(a, b, -w) for a, b, w in edges]
+            self.assertEqual(program.solve(back, [0] * n, [1] * n, 3), float(self.listed(back, 3)))
+
+    def test_a_search_that_does_not_end_leaves_it_undecided(self):
+        with mock.patch.object(program, "SEARCH_STEPS", 1):
+            self.assertIsNone(program.solve(self.SIX, [0] * 6, [1] * 6, 3))
+
+
 if __name__ == "__main__":
     unittest.main()

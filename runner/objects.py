@@ -98,6 +98,13 @@ def no_more(x, y):
     return x <= y or (x - y) * 10**9 <= max(abs(x), abs(y))
 
 
+def no_longer(x, y, terms):
+    """Whether x is at most y, but for the rounding of sums of `terms` doubles: where an answer is held to the least or
+    the most there is, a tool that adds its weights in doubles may take either of two totals that differ in their last
+    places, and no more. A relative 1e-9 hid a whole tie there: 0.0001 beside 1000000."""
+    return x <= y or (x - y) * 2**52 <= terms * max(abs(x), abs(y))
+
+
 # ------------------------------------------------------------------ decoding
 
 def lines_of(flat):
@@ -737,7 +744,7 @@ def _fixed_point(g, params, lines):
     """[the share of nodes whose label is dominant among their neighbours] in the candidate's
     partition of the simple graph (loops dropped; with `weighted`, a neighbour's label scores the
     total weight of the parallel edges to it, in the decimals they are written as, else 1): a node with no
-    neighbour, or whose own label scores the most (ties included, to a relative 1e-9 when weighted), counts. The null graph's empty labelling is
+    neighbour, or whose own label scores the most (ties included, to a relative 1e-9 when weighted, as the entry's statement writes it), counts. The null graph's empty labelling is
     trivially a fixed point: 1. A label is passed from neighbour to neighbour, so an answer with one on
     two components is none of the method's: 0. Object: one line per node, its label."""
     if g.n == 0:
@@ -1210,7 +1217,7 @@ def _steiner(g, params, lines):
         total += x
         joined.add(t)
         rest.remove(t)
-    return [b(ok), b(no_more(sum((weigh(w) for _a, _c, w in tree), Fraction(0)), total))]
+    return [b(ok), b(no_longer(sum((weigh(w) for _a, _c, w in tree), Fraction(0)), total, len(g.edges) + 1))]
 
 
 def _tree_of_bags(g, bags, links):
@@ -1400,7 +1407,7 @@ def _tour_walks(g, params, lines):
         raise ObjectError("the lines are not three walks")
     good = [bool(w) and None not in w and set(w) == set(range(g.n)) and all(c in near[a] for a, c in zip(w, w[1:]))
             and (k == 2 or w[0] == w[-1]) for k, w in enumerate(walks)]
-    short = good[0] and twice is not None and no_more(sum(near[a][c] for a, c in zip(walks[0], walks[0][1:])), twice)
+    short = good[0] and twice is not None and no_longer(sum(near[a][c] for a, c in zip(walks[0], walks[0][1:])), twice, len(walks[0]) + g.n)
     return [b(x) for x in good + [short]]
 
 
@@ -1472,7 +1479,7 @@ def _christofides(g, params, lines):
     for a, c in zip(tour, tour[1:]):
         total += _distances(near, a)[c]
     stated = Fraction(flat[0]) if math.isfinite(flat[0]) else Fraction(-1)
-    return [1.0, b(abs(stated - total) <= Fraction(1, 10**9) * total), b(no_more(total, twice))]
+    return [1.0, b(abs(stated - total) <= Fraction(1, 10**9) * total), b(no_longer(total, twice, g.n * g.n))]
 
 
 def _distances(near, s):
@@ -1681,9 +1688,9 @@ def _two_matchings(g, params, lines):
         used = {v: g.edges[i][2] for i in at for v in g.edges[i][:2]}
         return used if len(used) == 2 * len(at) else None
     greedy, growing = (ends(x) for x in _counted(lines, 2))
-    led = greedy is not None and all(max(greedy.get(a, 0), greedy.get(c, 0)) >= w for a, c, w in g.edges if a != c)
-    half = growing is not None and (greedy is None or no_more(sum(map(written, greedy.values())),
-                                                              2 * sum(map(written, growing.values()))))
+    led = greedy is not None and all(max(greedy.get(a, 0), greedy.get(c, 0)) >= w for a, c, w in g.edges if a != c and w > 0)
+    half = growing is not None and (greedy is None or no_longer(sum(map(written, greedy.values())),
+                                                                2 * sum(map(written, growing.values())), g.n + 1))
     return [b(greedy is not None), b(led), b(half)]
 
 
@@ -1947,23 +1954,25 @@ def _closed_tour(g, params, lines):
     every other node once, node 0 again, the length the sum of the shortest-path distances between
     consecutive nodes. Up to 12 nodes the runner has the length of a shortest tour (Held and Karp 1962),
     beyond them that of a tour of its own (runner/optima.py), which an exact answer cannot exceed; the lengths
-    are compared to a relative 1e-9 (no_more), as the stated one is. Object:
+    are compared to the rounding of sums of doubles (no_longer), the stated one to a relative 1e-9. Object:
     the length, then the n + 1 nodes."""
     tour, = _stated_tours(g, lines, 1)
     if tour is None:
         return [0.0]
     d, _unit = closure(g)
-    return [b(no_more(optima.length_of(d, tour), shortest_known(g, d)))]
+    return [b(no_longer(optima.length_of(d, tour), shortest_known(g, d), g.n * g.n))]
 
 
-# Two distances this close, as one part in TIED, may change places in a tool's order: it adds the weights of a path
-# in floating point, and the sums of two paths of one length differ in their last digits.
-TIED = 10**12
+def tied(n):
+    """Two distances between n nodes as close as one part in this may change places in a tool's order: it adds the weights
+    of a path in floating point, and the sums of two paths of one length differ in their last places, by the rounding of a
+    sum of n doubles and no more. One part in 10^12 hid a whole tie: 0.000001 beside 1000000."""
+    return 2**52 // max(n, 1)
 
 
 def _greedy_edge(d, tour):
     """Whether taking the pairs by rising length, each that leaves no node with three and closes no cycle, can
-    give the tour: every pair outside it has, among the tour's own pairs that are no longer (TIED), two at one of
+    give the tour: every pair outside it has, among the tour's own pairs that are no longer (tied), two at one of
     its ends or a path between them."""
     n = len(tour)
     if n < 4:
@@ -1976,7 +1985,7 @@ def _greedy_edge(d, tour):
             x = parent[x]
         return x
     own = {frozenset(e) for e in zip(tour, tour[1:] + tour[:1])}
-    pairs = sorted((d[a][c] * (TIED + (frozenset((a, c)) not in own)), frozenset((a, c)) not in own, a, c)
+    pairs = sorted((d[a][c] * (tied(n) + (frozenset((a, c)) not in own)), frozenset((a, c)) not in own, a, c)
                    for a in range(n) for c in range(a))
     for _x, outside, a, c in pairs:                  # the tour's pairs before the others of the same length
         if not outside:
@@ -1989,27 +1998,27 @@ def _greedy_edge(d, tour):
 
 
 def _two_optimal(d, tour):
-    """Whether no exchange of two of the tour's edges for two others shortens it by more than a relative 1e-9."""
-    n, least = len(tour), Fraction(optima.length_of(d, tour), 10**9)
+    """Whether no exchange of two of the tour's edges for two others shortens it, but for the rounding of sums of doubles."""
+    n = len(tour)
     for i in range(n - 1):
         a, c = tour[i], tour[i + 1]
         for j in range(i + 2, n if i else n - 1):
             x, y = tour[j], tour[(j + 1) % n]
-            if d[a][c] + d[x][y] - d[a][x] - d[c][y] > least:
+            if not no_longer(d[a][c] + d[x][y], d[a][x] + d[c][y], 4 * n):
                 return False
     return True
 
 
 def _nearest_neighbour(d, tour):
     """Whether from some node and in one of the two directions each next node of the tour is a nearest one of
-    those not yet met (TIED)."""
+    those not yet met (tied)."""
     n = len(tour)
     for turn in (tour, tour[::-1]):
         for s in range(n):
             line, left = turn[s:] + turn[:s], set(tour)
             for a, c in zip(line, line[1:]):
                 left.discard(a)
-                if any(d[a][w] * (TIED + 1) < d[a][c] * TIED for w in left):
+                if any(d[a][w] * (tied(n) + 1) < d[a][c] * tied(n) for w in left):
                     break
             else:
                 return True
@@ -2030,7 +2039,7 @@ def _five_closed_tours(g, params, lines):
     d, _unit = closure(g)
     least = min([optima.length_of(d, t) for t in tours if t is not None] + [shortest_known(g, d)])
     rules = (_greedy_edge, _two_optimal, lambda d, t: True, _nearest_neighbour, lambda d, t:
-             no_more(optima.length_of(d, t), 2 * optima.tree_length(d)) and no_more(2 * optima.length_of(d, t), 3 * least))
+             no_longer(optima.length_of(d, t), 2 * optima.tree_length(d), g.n * g.n) and no_longer(2 * optima.length_of(d, t), 3 * least, g.n * g.n))
     return [b(t is not None and rule(d, t)) for rule, t in zip(rules, tours)]
 
 
@@ -2879,7 +2888,7 @@ def _best_cycle(g, params, lines):
 @check("spanner")
 def _spanner(g, params, lines):
     """[1] when the lines are distinct edges of the simple graph and, along them, the ends of every edge of the graph are no
-    further apart than `stretch` times its weight (Peleg and Schaeffer 1989), to a relative 1e-9. A pair joined more than
+    further apart than `stretch` times its weight (Peleg and Schaeffer 1989), to the rounding of a sum of doubles. A pair joined more than
     once has its least weight. A loop of the network may stay in it, once: it is an edge and changes no distance. Object: one
     line per edge, its two nodes."""
     edges, held = _edge_lines(g, [ln for ln in lines if not _loop_of(g, ln)])
@@ -2913,7 +2922,7 @@ def _stretch_held(g, params, edges):
         if c not in near[a]:
             if a not in far:
                 far[a] = _distances(near, a)
-            if c not in far[a] or not no_more(far[a][c], params.get("stretch", 3) * w):
+            if c not in far[a] or not no_longer(far[a][c], params.get("stretch", 3) * w, g.n + 1):
                 return False
     return True
 
@@ -2934,6 +2943,15 @@ def heaviest_edges(g, key, edges, least, most, count=None):
     return g.found[key]
 
 
+def as_heavy(weights, due):
+    """Whether edges of these weights weigh as much as the heaviest set, `due` (runner/program.py, which proves it or does
+    not decide): in the decimals they are written as, less the rounding of a sum of so many doubles alone, so that a
+    tool that adds its weights in doubles is not refused for their last place. A tie left out is a lighter set, however
+    light the tie beside the rest."""
+    have, size = sum(map(written, weights), Fraction(0)), max(sum(map(abs, map(written, weights))), abs(written(due)))
+    return have >= written(due) - (len(weights) + 1) * size / 2**52
+
+
 def heaviest_bmatching(g, weighted):
     """The largest total weight a b-matching has."""
     return heaviest_edges(g, ("bmatching", bool(weighted)), [e[1:] for e in bmatching_edges(g, weighted)], [0] * g.n,
@@ -2944,7 +2962,7 @@ def heaviest_bmatching(g, weighted):
 def _three_bmatchings(g, params, lines):
     """For each of three b-matchings, 1 when its edges are distinct, no loop, of weight above zero where the network has
     weights (the second and the third), with at most 1 + v % 3 of them at every node v, and: the first has as many
-    edges as any; the second weighs as much as any; the third is what taking the edges by falling weight leaves,
+    edges as any; the second weighs as much as any (as_heavy); the third is what taking the edges by falling weight leaves,
     whatever the order of equal ones: every edge left out has an end that is full of edges no lighter. Object: per
     matching its number of edges, then their input positions."""
     out = []
@@ -2958,8 +2976,7 @@ def _three_bmatchings(g, params, lines):
                 full[v].append(may[i][2])
         good = good and all(len(x) <= 1 + v % 3 for v, x in full.items())
         if good and k < 2:
-            due, have = heaviest_bmatching(g, g.weighted and k > 0), math.fsum(may[i][2] for i in at)
-            good = have >= due - 1e-9 * abs(due)
+            good = as_heavy([may[i][2] for i in at], heaviest_bmatching(g, g.weighted and k > 0))
         elif good:
             taken = set(at)
             good = all(any(len(full[v]) == 1 + v % 3 and min(full[v]) >= w for v in (a, c))
@@ -2996,7 +3013,7 @@ def _count_of(flat, at):
 def _three_best_matchings(g, params, lines):
     """For each of three matchings of the simple graph (a pair weighs what its heaviest edge does, for the third its
     lightest), 1 when its pairs are
-    ties of the network with no node in two of them, and: the first weighs as much as any matching; the second as much as
+    ties of the network with no node in two of them, and: the first weighs as much as any matching (as_heavy: to the rounding of a sum of doubles, no further); the second as much as
     any of the matchings with the most pairs; the third as little as any of those. Object: per matching its number of
     pairs, then the two nodes of each."""
     flat, at, free, once = [one(x) for x in lines], 0, [0] * g.n, [1] * g.n
@@ -3008,16 +3025,14 @@ def _three_best_matchings(g, params, lines):
         met = [v for e in pairs for v in e]
         good = all(e in weight for e in pairs) and len(set(met)) == len(met)
         if good:
-            have = math.fsum(weight[e] for e in pairs)
+            have = [weight[e] for e in pairs]
             if k == 0:
-                due = heaviest_edges(g, ("matching", "weight"), edges, free, once)
+                good = as_heavy(have, heaviest_edges(g, ("matching", "weight"), edges, free, once))
             else:
                 size = heaviest_edges(g, ("matching", "size"), [(a, c, 1.0) for a, c, _w in edges], free, once)
-                good, sign = len(pairs) == round(size), 1 if k == 1 else -1
-                have *= sign
-                due = heaviest_edges(g, ("matching", sign), [(a, c, sign * w) for a, c, w in edges], free, once,
-                                     round(size)) if good else have
-            good = good and have >= due - 1e-9 * abs(due)
+                sign = 1 if k == 1 else -1
+                good = len(pairs) == round(size) and as_heavy([sign * w for w in have], heaviest_edges(
+                    g, ("matching", sign), [(a, c, sign * w) for a, c, w in edges], free, once, round(size)))
         out.append(b(good))
     if at != len(flat):
         raise ObjectError("more numbers than three matchings announce")

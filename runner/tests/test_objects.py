@@ -1170,5 +1170,102 @@ class Manifest(unittest.TestCase):
             self.assertEqual(v.get("compare", "values"), "values", k)
 
 
+class ALightTieBesideHeavyOnes(unittest.TestCase):
+    """A weight of 0.0001 beside weights of 1000000 is a whole tie, and an answer that is worse by it is worse: a relative
+    1e-9 of the total hid it, where the rounding of a sum of doubles is all a tool is owed."""
+
+    def checks(self, name, n, edges, lines, params=None):
+        from runner import standing
+        g = objects.Graph(n, False, edges, True)
+        got = objects.CHECKS[name](g, params or {}, lines)
+        return got, standing.of({"check": name}, g, params or {}, lines, got)
+
+    def test_a_tour_that_is_longer_by_it_is_not_the_shortest(self):
+        far, near = 1000000.0001, 1000000.0
+        edges = [(0, 1, near), (1, 2, near), (2, 3, near), (3, 0, near), (0, 2, far), (1, 3, far)]
+        for tour, length, right in (([0, 1, 2, 3, 0], 4000000.0, 1.0), ([0, 1, 3, 2, 0], 4000000.0002, 0.0)):
+            self.assertEqual(self.checks("closed_tour", 4, edges, [length] + [float(v) for v in tour]), ([right], ""))
+        short, long_ = [4000000.0, 0.0, 1.0, 2.0, 3.0, 0.0], [4000000.0002, 0.0, 1.0, 3.0, 2.0, 0.0]
+        self.assertEqual(self.checks("five_closed_tours", 4, edges, short + long_ + short * 3)[0][1], 0.0)     # 2-opt: an exchange shortens it
+        self.assertEqual(self.checks("five_closed_tours", 4, edges, short * 5)[0], [1.0] * 5)
+
+    def test_labels_tie_within_the_margin_their_statement_writes(self):
+        """harness/statements/communities.toml: scores are equal up to a relative 1e-9, so the light tie is none here."""
+        edges = [(0, 1, 1000000.0), (0, 2, 1000000.0001), (2, 3, 5000000.0)]
+        self.assertEqual(self.checks("label_prop_fixed_point", 4, edges, [1.0, 1.0, 2.0, 2.0], {"weighted": True})[0], [1.0])
+        far = [(0, 1, 1000000.0), (0, 2, 1000000.01), (2, 3, 5000000.0)]
+        self.assertEqual(self.checks("label_prop_fixed_point", 4, far, [1.0, 1.0, 2.0, 2.0], {"weighted": True})[0], [0.75])
+        self.assertEqual(self.checks("label_prop_fixed_point", 4, edges, [2.0, 2.0, 2.0, 2.0], {"weighted": True})[0], [1.0])
+
+    def test_a_path_that_is_longer_by_it_is_beyond_the_stretch(self):
+        path = [(0, 1, 1000000.0), (1, 2, 1000000.0), (2, 3, 1000000.0001)]
+        lines = [(0.0, 1.0), (1.0, 2.0), (2.0, 3.0)]
+        self.assertEqual(self.checks("spanner", 4, path + [(0, 3, 1000000.0)], lines, {"stretch": 3})[0], [0.0])
+        self.assertEqual(self.checks("spanner", 4, path + [(0, 3, 1000000.0001)], lines, {"stretch": 3})[0], [1.0])
+
+    def test_the_last_place_of_a_sum_of_doubles_is_no_difference(self):
+        self.assertTrue(objects.no_longer(0.1 + 0.2, 0.3, 2))
+        self.assertFalse(objects.no_longer(1000000.0001, 1000000.0, 16))
+
+
+class ABoundPassedByALightTie(unittest.TestCase):
+    """What a method proves of its answer (twice a spanning tree, half a matching, the tree of the terminals' distances) and the
+    order of its steps were held to a relative 1e-9 and 1e-12, which hid a tie of 0.0001 or 0.000001 beside 1000000."""
+    PATH = [(0, 1, 1000000.0), (1, 2, 0.00005), (2, 3, 1000000.0)]         # a spanning tree of 2000000.00005
+
+    def checks(self, name, n, edges, lines, params=None):
+        return objects.CHECKS[name](objects.Graph(n, False, edges, True), params or {}, lines)
+
+    def test_a_tour_longer_than_twice_the_tree(self):
+        there = [4000000.0001, 0.0, 1.0, 2.0, 3.0, 0.0]                    # 0-1-2-3 and straight back: twice the tree
+        over = [4000000.0002, 0.0, 2.0, 1.0, 3.0, 0.0]                     # the middle edge four times
+        self.assertEqual(self.checks("christofides_tour_valid", 4, self.PATH, there), [1.0, 1.0, 1.0])
+        self.assertEqual(self.checks("christofides_tour_valid", 4, self.PATH, over), [1.0, 1.0, 0.0])
+        self.assertEqual(self.checks("five_closed_tours", 4, self.PATH, there * 4 + over)[4], 0.0)
+        self.assertEqual(self.checks("five_closed_tours", 4, self.PATH, there * 5)[4], 1.0)
+
+    def test_a_walk_longer_than_twice_the_tree(self):
+        back = [7.0, 0.0, 1.0, 2.0, 3.0, 2.0, 1.0, 0.0]
+        over = [9.0, 0.0, 1.0, 2.0, 1.0, 2.0, 3.0, 2.0, 1.0, 0.0]
+        self.assertEqual(self.checks("tour_walks_valid", 4, self.PATH, back * 3), [1.0] * 4)
+        self.assertEqual(self.checks("tour_walks_valid", 4, self.PATH, over + back * 2), [1.0, 1.0, 1.0, 0.0])
+
+    def test_a_matching_of_less_than_half_the_greedy_one(self):
+        edges = [(0, 1, 2000000.0002), (2, 3, 1000000.0), (0, 2, 1000000.0001)]
+        self.assertEqual(self.checks("two_matchings_valid", 4, edges, [1.0, 0.0, 1.0, 1.0])[2], 0.0)
+        self.assertEqual(self.checks("two_matchings_valid", 4, edges, [1.0, 0.0, 1.0, 2.0])[2], 1.0)
+
+    def test_a_tree_heavier_than_the_terminals_distance(self):
+        edges = [(0, 3, 1000000.0), (0, 1, 500000.0), (1, 2, 0.0001), (2, 3, 500000.0)]       # the terminals: nodes 0 and 3
+        self.assertEqual(self.checks("steiner_mehlhorn_valid", 4, edges, [1.0, 2.0, 3.0], {"weighted": True}), [1.0, 0.0])
+        self.assertEqual(self.checks("steiner_mehlhorn_valid", 4, edges, [0.0], {"weighted": True}), [1.0, 1.0])
+
+    def test_a_step_to_a_node_that_is_farther_by_it(self):
+        near, far = 1000000.0, 1000000.000001
+        edges = [(0, 1, near), (1, 3, near), (2, 3, near), (0, 2, far), (0, 3, far), (1, 2, far)]
+        first = [4000000.000001, 0.0, 1.0, 3.0, 2.0, 0.0]                  # the three near pairs and the pair that closes them
+        third = [4000000.000003, 0.0, 2.0, 1.0, 3.0, 0.0]                  # one near pair: every start leaves a nearer node aside
+        self.assertEqual(self.checks("five_closed_tours", 4, edges, first * 5), [1.0] * 5)
+        got = self.checks("five_closed_tours", 4, edges, third * 5)
+        self.assertEqual((got[0], got[3]), (0.0, 0.0))
+
+
+class OnlyEdgesOfPositiveWeightAreHeldToTheGreedyMatching(unittest.TestCase):
+    """two_matchings_valid: "every positive-weight non-loop edge meets an edge of the matching that weighs no less". An edge of
+    weight -1 between two matched ties of -3 is no such edge, and was held to it."""
+
+    def test_a_negative_edge_beside_lighter_matched_ones(self):
+        g = objects.Graph(4, False, [(0, 1, -3.0), (2, 3, -3.0), (0, 2, -1.0)], True)
+        self.assertEqual(objects.CHECKS["two_matchings_valid"](g, {}, [2.0, 0.0, 1.0, 0.0]), [1.0, 1.0, 1.0])
+
+    def test_the_lighter_of_two_parallel_edges_of_negative_weight(self):
+        g = objects.Graph(2, False, [(0, 1, -1.0), (0, 1, -2.0)], True)
+        self.assertEqual(objects.CHECKS["two_matchings_valid"](g, {}, [1.0, 1.0, 1.0, 0.0]), [1.0, 1.0, 1.0])
+
+    def test_a_positive_edge_is_still_held_to_it(self):
+        g = objects.Graph(4, False, [(0, 1, -3.0), (2, 3, -3.0), (0, 2, 1.0)], True)
+        self.assertEqual(objects.CHECKS["two_matchings_valid"](g, {}, [2.0, 0.0, 1.0, 0.0]), [1.0, 0.0, 1.0])
+
+
 if __name__ == "__main__":
     unittest.main()
