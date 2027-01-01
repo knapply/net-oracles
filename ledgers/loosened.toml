@@ -8154,14 +8154,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "The least strong part on which igraph's integer program for a feedback arc set runs out of time is one of 500 arcs in place of 550: seen on 51 nodes with 502 arcs, where the tool refuses in its own words."
-items = [
-  "fuzz/conditions.py: CONDITIONS: does 54edef2c03d9 -> 97f8fb20b40b",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "Walks that add up to 1e11 times those of none are enough in place of 1e24, for graph-tool refused such a path of 47 nodes; its line in stops.tsv asks for 31 nodes at least, so short paths with heavy arcs are not covered."
 items = [
   "fuzz/conditions.py: attenuated_walks_swell(): does 85cd0170c1ee -> 56321e2aaf2d",
@@ -8241,6 +8233,86 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The part of the network also needs four arcs for each of its nodes, so igraph's refusal of a sparser one is no longer excused: 322 nodes with 819 arcs have a value."
+items = [
+  "fuzz/conditions.py: strong_part_of(): does 0f8fc8e69471 -> 47413b27c675",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The integer program's total is taken only where the solver's own bound meets it, else it is solved again and otherwise ends in an error, so no answer rests on an optimum that was not proved; the definition itself is the one it was."
+items = [
+  "harness/oracles/bipartite_nx_definition_oracle.py: the file: does c18a3bb62e2a -> 0ed3f31bb3e6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The integer program's total is taken only where the solver's own bound meets it, else it is solved again and otherwise ends in an error, so no answer rests on an optimum that was not proved; the definition itself is the one it was."
+items = [
+  "harness/oracles/bmatching_definition_oracle.py: the file: does f73edd35f8b4 -> 382af248a8c6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The integer program's total is taken only where the solver's own bound meets it, else it is solved again and otherwise ends in an error, so no answer rests on an optimum that was not proved; the definition itself is the one it was."
+items = [
+  "harness/oracles/partitions_exact.py: the file: does d4a156f2e1c7 -> d279e8d31708",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The integer program's total is taken only where the solver's own bound meets it, else it is solved again and otherwise ends in an error, so no answer rests on an optimum that was not proved; the definition itself is the one it was."
+items = [
+  "harness/oracles/steiner_exact.py: the file: does 439da826409a -> 7d4dcc78eb40",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The integer program's total is taken only where the solver's own bound meets it, else it is solved again and otherwise ends in an error, so no answer rests on an optimum that was not proved; the definition itself is the one it was."
+items = [
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does b21f35f4a0fe -> 4b700da3a3a3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "On a network of more than two parts no merger leaves two groups, whatever its size, so there the definition is held to having no value; above 500 nodes this was not judged before."
+items = [
+  "runner/again.py: walktrap(): does 0c6a11fac61b -> a6dd344fd948",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A total counts only where the solver's bound meets it, else the program is solved again or stays undecided. Largest matchings of 47 pairs pass that were called wrong beside an unproved 46, and a matching that is one pair short no longer passes as the largest."
+items = [
+  "runner/program.py: heaviest_once(): does 16d2db322d81 -> 6d20d95f0658",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "igraph's refusal of a feedback arc set is excused from a strong part of 500 arcs in place of 550, as seen on 51 nodes with 502 arcs; and a name is added for graph-tool's refusal of Katz centrality at the larger share, where the walks of some number of arcs reach 1e4 times those of none."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does 54edef2c03d9 -> 09f141ae0fcf",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "One line more is marked as met only sometimes: on a star of nine nodes the search of sna::lnam came to an end far out, where the likelihood has no maximum; it had run out of time on every other such network."
+items = [
+  "fuzz/known/pins.toml: sometimes_silences: 41 -> 42",
+]
+
+[[loosened]]
 from = "commit"
 why = "Rules for what the networks of seed 20261231800 met: a centralization over 0, runs of the division carried out, flows beside a large capacity, sets of more than 1,000 nodes; k-connected sets found faster on dense networks; limits of time and memory, and six open pairs checked apart."
 commits = ["5a4c2f2a4"]
@@ -8261,31 +8333,45 @@ items = [
 ]
 
 [[loosened]]
+from = "commit"
+why = "Newman's division is judged up to 1,000 nodes, and three parts are never two groups of Walktrap."
+commits = ["e59120b10"]
+items = [
+  "runner/leading_eigen.py: MAX_NODES: 600 -> 1000",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "fuzz/known/loose.tsv: rows of flow_betweenness_capacity: + flow_betweenness_capacity / pyigraph / H32 / other:millionth, flow_betweenness_capacity / sna / H32 / other:millionth",
   "fuzz/known/open_pairs.tsv: rows of centralization_eigenvector: + centralization_eigenvector / igraph / sna / words / 1497, centralization_eigenvector / sna / igraph / unjudged / 1497",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled: + cx_bc_sampled / definition / graphtool / unjudged / 366, cx_bc_sampled / definition / networkx / unjudged / 366",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled_raw: + cx_bc_sampled_raw / definition / networkx / unjudged / 366",
-  "fuzz/known/open_pairs.tsv: rows of cx_ebc_subset_nx: + cx_ebc_subset_nx / pyigraph / networkx / unjudged / 1025",
+  "fuzz/known/open_pairs.tsv: rows of cx_ebc_subset_nx: + cx_ebc_subset_nx / pyigraph / networkx / unjudged / 913",
   "fuzz/known/open_pairs.tsv: rows of cyc_min_basis_weights_weighted: + cyc_min_basis_weights_weighted / definition / networkx / unjudged / 208",
   "fuzz/known/open_pairs.tsv: rows of eccentricity: + eccentricity / bct / * / untested / 1338, eccentricity / boost / * / untested / 1338",
+  "fuzz/known/open_pairs.tsv: rows of fast_greedy_weighted: + fast_greedy_weighted / igraph / * / words / 87",
   "fuzz/known/open_pairs.tsv: rows of max_cliques: + max_cliques / graphtool / * / untested / 105, max_cliques / graphtool / jgrapht / unjudged / 105",
   "fuzz/known/open_pairs.tsv: rows of radius: + radius / bct / * / untested / 1338, radius / boost / * / untested / 1338",
   "fuzz/known/open_pairs.tsv: rows of walktrap: + walktrap / igraph / definition / unjudged / 135",
+  "fuzz/known/open_pairs.tsv: rows of walktrap_steps2: + walktrap_steps2 / definition / igraph / unjudged / 913",
   "fuzz/known/stops.tsv: rows of cores_definition_oracle.py: + cores_definition_oracle.py / time limit: truss_numbers; from 53000 ties / / 0",
   "fuzz/known/stops.tsv: rows of ergm_definition_oracle.py: + ergm_definition_oracle.py / time limit: ergm_terms_change_sums_directe... (0b4fabd7c8)",
   "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (4bcb08d415)",
-  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (ada9b8ef55)",
+  "fuzz/known/stops.tsv: rows of graphtool_centrality_oracle.py: + graphtool_centrality_oracle.py / time limit: cx_cbc / / 913",
+  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (9fb7405fe7), graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (ada9b8ef55)",
   "fuzz/known/stops.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / ^refused: MemoryError$; of construct_li... (bdc3d7419b), graphtool_everyday_oracle.py / ^refused: MemoryError$; of paths_simple... (728cd78696)",
-  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^refused: MemoryError$; of cyc_simple_bound... (87a088f9d9), graphtool_more_oracle.py / _yaml; of cyc_simple_bound4,cyc_simple_boun... (b9d62684e5)",
-  "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: core_periphery_correlation / / 366, groups_definition_oracle.py / time limit: factions_correlation_k2 / / 17",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^refused: MemoryError$; of cyc_simple_bound... (0737f874a6), graphtool_more_oracle.py / _yaml; of -; from 9800 ties / undirected / 0, graphtool_more_oracle.py / _yaml; of cyc_simple_bound4,cyc_simple_boun... (b9d62684e5), graphtool_more_oracle.py / time limit: vf2pp_iso,vf2pp_iso_labels; from 48 ties / / 0",
+  "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: core_periphery_correlation / / 332, groups_definition_oracle.py / time limit: factions_correlation_k2 / / 17, groups_definition_oracle.py / time limit: fast_greedy_membership,fast_... (7aee3ac8a8)",
   "fuzz/known/stops.tsv: rows of matching_definition_oracle.py: + matching_definition_oracle.py / time limit: square_clustering; from 53000 ties / / 0",
   "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / time limit: clique_number,max_cliques,max_clique... (72dc372f5e)",
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term sociality: .*could not allocate memory .... (20b5921e3d)",
+  "fuzz/known/stops.tsv: rows of r_inference.R: + r_inference.R / ^refused: lnam reached the limit of 300 s$; of network... (22da667e5c)",
   "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; of rem_cyclic_binary,rem_inertia_... (5604dfa86d)",
   "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of clique_number,max_clique... (374eb1b16b), r_subgroups.R / ^refused: cannot allocate vector of size .*; of louvai... (2100764129)",
+  "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: - / / 913",
   "fuzz/known/stops.tsv: rows of traversal_b_definition_oracle.py: + traversal_b_definition_oracle.py / time limit: gb_spanning_trees; from 53000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of traversal_b_networkx_oracle.py: + traversal_b_networkx_oracle.py / time limit: gb_snap_groups / / 913",
   "fuzz/known/stops.tsv: rows of traversal_b_pyigraph_oracle.py: + traversal_b_pyigraph_oracle.py / time limit: gb_mcb_weight; from 53000 ties / / 0",
   "known key centralization_eigenvector/igraph/C53: + known",
   "known key eigenvector/igraph/O15 (2): against: [\"definition\", \"graphtool\", \"pyigraph\"] -> [\"gephi\"]",
