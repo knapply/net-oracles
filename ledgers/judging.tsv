@@ -96,6 +96,7 @@ fuzz/causes.py	_flow_through()	41612f7eff2e
 fuzz/causes.py	_forced_levels()	32b17bd3405d
 fuzz/causes.py	_from_one()	4dd476e6ab97
 fuzz/causes.py	_from_the_first()	d8ea3cc7014b
+fuzz/causes.py	_gap()	74acbb6af2fd
 fuzz/causes.py	_geodesics()	e55f38f1aff8
 fuzz/causes.py	_gephi_iteration()	ba69b04ff853
 fuzz/causes.py	_gephis_iterate()	dde955579f4c
@@ -177,6 +178,7 @@ fuzz/causes.py	_of_another_eigenvalue()	7f36a4aff8c2
 fuzz/causes.py	_of_no_division()	cb3b6df6bab8
 fuzz/causes.py	_of_one_iteration()	92f6153761ee
 fuzz/causes.py	_of_shifted()	be93296fddd0
+fuzz/causes.py	_of_these()	07eb88705fcf
 fuzz/causes.py	_on_simple_paths()	9c9c870b8302
 fuzz/causes.py	_one_loop()	ffff7038ec65
 fuzz/causes.py	_one_pass()	fe003b49e5cd
@@ -186,7 +188,7 @@ fuzz/causes.py	_other_is_pagerank()	ff7027fb0e2a
 fuzz/causes.py	_other_is_ratio_of_loop()	e74be82b5a9c
 fuzz/causes.py	_pair_at_its_old_place()	8a8a70262fe6
 fuzz/causes.py	_pair_divisions()	cb366b6474fd
-fuzz/causes.py	_pair_left_whole()	4e1f0c200efe
+fuzz/causes.py	_pair_left_whole()	367572c11e51
 fuzz/causes.py	_parallel()	ab5617254d94
 fuzz/causes.py	_parts()	d49e38092d64
 fuzz/causes.py	_path_betweenness()	bd42f62b3e67
@@ -534,7 +536,7 @@ fuzz/causes.py	second_vector_without_a_cycle_weighted()	7ff7cb7691c9
 fuzz/causes.py	seed_laws_near()	5116a89a5a92
 fuzz/causes.py	seed_laws_near_of_many_groups()	ceb4dafe4145
 fuzz/causes.py	shifted_weight_digits()	2aaa4e580503
-fuzz/causes.py	small_eigenvalue_left_whole_weighted()	e0e898c4ac4f
+fuzz/causes.py	small_eigenvalue_left_whole_weighted()	a735497fc6f1
 fuzz/causes.py	smallest_tie_digits()	ac90de55b06a
 fuzz/causes.py	sna_load_gap()	2610559025e9
 fuzz/causes.py	stable_cpm_laws()	626d4fe82d84
