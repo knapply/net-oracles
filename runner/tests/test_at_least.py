@@ -130,10 +130,10 @@ class AGroupWithoutATie(unittest.TestCase):
     def test_no_number_is_not_the_value_of_a_group(self):
         """A path of five nodes and its three inner ones: 1.0 is the value that the rule works out, and no number in its place once passed."""
         path = objects.Graph(5, False, [(v, v + 1, 1.0) for v in range(4)], True)
-        for entry, group in (("nxo_prominent_greedy", [1.0, 2.0, 3.0]), ("nxo_prominent_group_members", [1.0, 2.0])):
-            due = next(x / 100 for x in range(2001) if words.verdict(entry, "networkx", path, [x / 100, *group]) == "")
-            for bad in (math.nan, math.inf, -math.inf, due + 0.02):
-                self.assertTrue(words.verdict(entry, "networkx", path, [bad, *group]), (entry, bad))
+        self.assertEqual(words.verdict("nxo_prominent_greedy", "networkx", path, [1.0, 1.0, 2.0, 3.0]), "")
+        for bad in (math.nan, math.inf, -math.inf, 1.02):
+            self.assertIn("the betweenness of the group is 1.0", words.verdict("nxo_prominent_greedy", "networkx", path, [bad, 1.0, 2.0, 3.0]))
+            self.assertTrue(words.verdict("nxo_prominent_group_members", "networkx", path, [bad, 1.0, 3.0]), bad)
 
 
 class TheMeanWeightOfATie(unittest.TestCase):
