@@ -248,6 +248,13 @@ class Matrices(Held):
         two = 5 / 14
         self.both("small_eigenvalue_left_whole_weighted", 6, ties(1e-9), [0.0], [two], [[two], [0.1]], [[0.0], [0.3]])
         self.assertFalse(holds("small_eigenvalue_left_whole_weighted", 6, ties(1e-8), [0.0], [two]))      # igraph divides there
+        # two small components left in one group beside a tie of 635: 9.4e-13 of modularity, and no other value so near passes
+        far = [(0, 4, 0.00188617), (5, 6, 635.037), (3, 1, 0.000100366), (2, 7, 0.00445137)]
+        t, o = 2.0275320630080972e-05, 2.0275321569284772e-05
+        held = lambda t, o: holds("small_eigenvalue_left_whole_weighted", 8, far, [t], [o])               # noqa: E731
+        self.assertTrue(held(t, o))
+        for x, y in ((o, o), (o, t), ((t + o) / 2, o), (t - 1e-13, o), (t + 1e-13, o), (o + 1e-13, o), (t, o + 1e-7)):
+            self.assertFalse(held(x, y), (x, y))
 
     def test_an_iteration_that_stops_early(self):
         import numpy as np

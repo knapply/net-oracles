@@ -4272,15 +4272,27 @@ def _pair_divisions(c, weighted):
     return Divisions(c.n, edges, ws), PairsWhole(c.n, edges, ws)
 
 
+def _gap(x, div) -> float:
+    """How far x lies from the nearest modularity of these divisions."""
+    return min((abs(x - float(v)) for v in div.values()), default=math.inf)
+
+
+def _of_these(x, div, others) -> bool:
+    """Whether x is a modularity of `div` and none of `others`: within 1e-12 of the one, and a hundred times as far from the other
+    (two small components left in one group cost 9.4e-13 of modularity beside a tie of 635: s029_components of seed
+    20270101000)."""
+    mine, other = _gap(x, div), _gap(x, others)
+    return mine <= 1e-12 and 100 * mine <= other and other > 0
+
+
 def _pair_left_whole(c, weighted) -> bool:
     from runner.leading_eigen import Unresolved
     if c.directed or len(c.t) != 1 or len(c.o) != 1:
         return False
     t, o = c.t[0][0], c.o[0][0]
-    near = lambda x, div: any(abs(x - float(v)) <= 1e-12 for v in div.values())
     try:
         method, pairs = _pair_divisions(c, weighted)
-        return near(o, method) and near(t, pairs) and not near(t, method)
+        return _gap(o, method) <= 1e-12 and _of_these(t, pairs, method)
     except Unresolved:
         return False
 
@@ -4308,12 +4320,11 @@ def small_eigenvalue_left_whole_weighted(c) -> bool:
     from runner.leading_eigen import Unresolved
     if c.directed or len(c.t) != 1 or len(c.o) != 1:
         return False
-    near = lambda x, div: any(abs(x - float(v)) <= 1e-12 for v in div.values())
     try:
         method, pairs = _pair_divisions(c, True)
         floor = _pair_divisions(c, True)[1]
         floor.least = EIGENVALUE_TAKEN
-        return near(c.o[0][0], method) and near(c.t[0][0], floor) and not near(c.t[0][0], pairs)
+        return _gap(c.o[0][0], method) <= 1e-12 and _of_these(c.t[0][0], floor, pairs)
     except Unresolved:
         return False
 
