@@ -145,3 +145,18 @@ class GroupSummaries(unittest.TestCase):
         self.assertTrue(any(w.endswith(" lens") for w, _a, _b in out), out)
         # a summary that already binds its rows cannot lose a field
         self.assertTrue(self.cells(self.new, self.old))
+
+    def test_the_places_of_no_value_are_compared_where_both_sides_tell_them(self):
+        from runner import cells
+        vals = [0.5 + i for i in range(1500)]
+        vals[3], vals[4] = cells.NA, float("nan")
+        new = self.hsized.summarize(vals)
+        self.assertEqual((new["nan"], new["na"]), (2, 1))
+        old = {k: v for k, v in new.items() if k not in ("na", "nas")}
+        self.assertEqual(self.cells(old, new), [])              # written before NA was told from NaN
+        self.assertTrue(self.cells(new, old))                   # what was told is not lost
+        vals[3], vals[4] = vals[4], vals[3]
+        self.assertEqual([w for w, _a, _b in self.cells(new, self.hsized.summarize(vals))], ["x nas"])
+        full = {"full": [None, 1.0], "na": [0]}
+        self.assertEqual(reproduce.compare_record(full, dict(full), reproduce.Tally(1e-9), "x"), [])
+        self.assertTrue(reproduce.compare_record(full, {"full": [None, 1.0]}, reproduce.Tally(1e-9), "x"))
