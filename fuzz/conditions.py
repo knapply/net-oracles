@@ -597,6 +597,7 @@ def ways_round(g: Network, twos=36) -> bool:
 
 def strong_part_of(g: Network, arcs=620, one_way=False) -> bool:
     """Whether the nodes of some strongly connected part of a digraph have `arcs` arcs among them, parallel ones once and loops left out,
+    at least four for each of them, since a sparser part has few cycles to cut,
     and the part is no complete digraph, whose answer is one of each two arcs whatever the order of the nodes; `one_way`: and some arc of it is
     without its opposite."""
     out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
@@ -633,7 +634,7 @@ def strong_part_of(g: Network, arcs=620, one_way=False) -> bool:
                 count[part[a]] += 1
                 if a not in out[b]:
                     single.add(part[a])
-    return any(k >= arcs and k < size[p] * (size[p] - 1) and (p in single or not one_way) for p, k in count.items())
+    return any(k >= max(arcs, 4 * size[p]) and k < size[p] * (size[p] - 1) and (p in single or not one_way) for p, k in count.items())
 
 
 def attenuated_walks_swell(g: Network, size=11, alpha=0.5) -> bool:
@@ -698,6 +699,7 @@ CONDITIONS = {
     "one_arc": one_arc,
     "attenuated_walks_grow": attenuated_walks_grow,
     "attenuated_walks_swell": attenuated_walks_swell,
+    "attenuated_walks_swell_at_080": lambda g: attenuated_walks_swell(g, 4, 0.8),
     "acyclic": lambda g: g.directed and acyclic(g),
     "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,
     "error_model_without_maximum": error_model_without_maximum,

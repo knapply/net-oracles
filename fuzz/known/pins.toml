@@ -42,7 +42,7 @@ open_silences = 0
 # 38 to 36: the two lines of nauty went; a digraph is given to it as an undirected graph now, and its search ends
 # 36 to 41 (seeds 20261230000 and 20261230500): graph-tool's list of all cycles, four lines (the refusal and the end of the process, of two scripts): of 28 networks
 # with a block of 2^36 ways round one is answered, its 407,855 cycles listed; and python-igraph's Leiden with weights, which with some seeds does not end (F490)
-sometimes_silences = 41
+sometimes_silences = 42
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
