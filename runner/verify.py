@@ -1195,6 +1195,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                                                      estimated.get(key), special),
                                "overlay": False, "sized": True, "tier": g["tier"], "sized_source": label,
                                "summary": summary, "exact": sizedmod.is_exact(mode, otol),
+                               "non_numbers": tuple(spec.get("non_numbers") or ()),
                                "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
                                **held_forms(spec, os_, key, gid, declared_on(declared, (gid, key, oracle), g), decl, waiver, special,
                                             tags, g, named_here),
@@ -2070,7 +2071,8 @@ def sized_outcome(meta, ours, tol):
     extremes, order statistics, top values and a seeded sample within the row's tolerance; the
     sha256 of the canonical text where the comparison is exact (zero tolerance, partition, sets).
     One-sided rows compare the sample on their side and, like every one-sided row, need finite
-    values; where the sample is not the whole vector there is nothing to pass (UNREAD)."""
+    values; where the sample is not the whole vector there is nothing to pass (UNREAD). NA, no value, is another answer
+    than NaN, as on a plain row: where an older summary cannot tell them the row is not judged (sized.na_apart)."""
     if meta.get("special") in ("ge", "le") and not sizedmod.whole(meta["summary"]):
         return Outcome.undecided, UNREAD
     mode = meta.get("special") or meta.get("mode", "values")
@@ -2078,9 +2080,12 @@ def sized_outcome(meta, ours, tol):
         i = next(k for k, v in enumerate(ours) if not math.isfinite(v))
         return Outcome.mismatch_value, f"index {i}: {ours[i]!r} (a one-sided row needs finite values)"
     ok, detail, shape = sizedmod.summary_agree(sizedmod.unflatten(ours, meta.get("mode", "values")),
-                                               meta["summary"], tol["rel"], tol["abs"], mode, meta.get("exact", False))
+                                               meta["summary"], tol["rel"], tol["abs"], mode, meta.get("exact", False),
+                                               meta.get("non_numbers"))
     if ok:
         return Outcome.match, ""               # what the summary can miss: by_summary
+    if ok is None:
+        return Outcome.undecided, detail       # NA beside a summary that does not tell it from NaN (sized.na_apart)
     return (Outcome.mismatch_shape if shape else Outcome.mismatch_value), detail
 
 

@@ -1130,10 +1130,13 @@ def _group_closeness_cut(g, params, lines):
     return _greedy_closeness(g, lines, cut)
 
 
-def pairs_betweenness(g):
+def pairs_betweenness(g, only=None):
     """{(a, b): the sum over the ordered pairs s != t of other nodes of the share of their shortest paths that meet a or b},
     a < b, on the simple graph with every edge of length 1. The paths through a and then b start at s with the share
-    sigma(s, a) sigma(a, b) / sigma(s, b) of what s sends through b (Puzis, Elovici and Dolev 2007)."""
+    sigma(s, a) sigma(a, b) / sigma(s, b) of what s sends through b (Puzis, Elovici and Dolev 2007). With `only`, the
+    pairs named alone, and in fractions: the counts of paths are whole numbers, so nothing is rounded."""
+    part = (lambda x, y: Fraction(x, y)) if only is not None else (lambda x, y: x / y)
+    zero = Fraction(0) if only is not None else 0.0
     n, near = g.n, [set() for _ in range(g.n)]
     for x, y, _w in g.edges:
         if x != y:
@@ -1151,11 +1154,11 @@ def pairs_betweenness(g):
                     order.append(w)
                 if dist[w] == dist[v] + 1:
                     paths[w] += paths[v]
-        through = [0.0] * n
+        through = [zero] * n
         for v in reversed(order):
             for w in near[v]:
                 if dist[w] == dist[v] + 1:
-                    through[v] += paths[v] / paths[w] * (1 + through[w])
+                    through[v] += part(paths[v], paths[w]) * (1 + through[w])
         d.append(dist)
         sigma.append(paths)
         sent.append(through)
@@ -1163,14 +1166,14 @@ def pairs_betweenness(g):
     def share(s, a, c):
         """Of the shortest s-c paths, those through a."""
         on = d[s][a] >= 0 and d[a][c] >= 0 and d[s][a] + d[a][c] == d[s][c]
-        return sigma[s][a] * sigma[a][c] / sigma[s][c] if on else 0.0
+        return part(sigma[s][a] * sigma[a][c], sigma[s][c]) if on else zero
     whole = [sum(sent[s][v] for s in range(n) if s != v) for v in range(n)]
-    got = {(a, c): [share(s, a, c) for s in range(n)] for a in range(n) for c in range(n) if a != c}
+    asked = sorted(combinations(range(n), 2) if only is None else {tuple(sorted(p)) for p in only})
     out = {}
-    for a, c in combinations(range(n), 2):
+    for a, c in asked:
         others = [s for s in range(n) if s not in (a, c)]
         out[a, c] = whole[a] + whole[c] - sum(
-            sent[y][x] + sum(got[x, y][s] * (1 + sent[s][y]) for s in others) for x, y in ((a, c), (c, a)))
+            sent[y][x] + sum(share(s, x, y) * (1 + sent[s][y]) for s in others) for x, y in ((a, c), (c, a)))
     return out
 
 
@@ -1179,14 +1182,24 @@ def _prominent_pair(g, params, lines):
     """[two nodes; the value is their group betweenness over the (n - 2)(n - 3) pairs of the others, to two decimals; no
     two nodes have a larger one]: true of every pair of nodes that may be called the most prominent, whichever of
     several a search meets first and in whichever order it lists them. An exact half may go either way. Object: the value,
-    then the two nodes; with fewer than four nodes there is no pair of others, and nothing is right."""
+    then the two nodes; with fewer than four nodes there is no pair of others, and nothing is right. Which pair has the most
+    is a comparison of fractions: the pairs that rounding leaves within 1e-9 of the most are counted again without it, so
+    that a pair with a little less than another is not called the one with the most (before, 1 in 20020 of a path less among
+    51,302 pairs of others passed). A tool that adds the shares of those pairs in doubles is left the rounding of that sum
+    (no_longer, with as many terms as there are pairs of others), and no more."""
     flat = [x for ln in lines for x in group(ln)]
     pair = node_set(g, flat[1:])
     if g.n < 4 or pair is None or len(pair) != 2:
         return [0.0] * 3
-    by, pairs = pairs_betweenness(g), (g.n - 2) * (g.n - 3)
-    own = by[tuple(sorted(pair))] / pairs
-    return [1.0, b(abs(flat[0] - own) <= 0.005 + 1e-9), b(max(by.values()) / pairs - own <= 1e-9)]
+    by, pairs, mine = pairs_betweenness(g), (g.n - 2) * (g.n - 3), tuple(sorted(pair))
+    own, most = by[mine] / pairs, max(by.values()) / pairs
+    best = most - own <= 1e-9
+    if best:
+        near = [p for p, x in by.items() if most - x / pairs <= 1e-9]
+        if len(near) > 1:
+            exact = pairs_betweenness(g, near)
+            best = no_longer(max(exact.values()), exact[mine], pairs)
+    return [1.0, b(abs(flat[0] - own) <= 0.005 + 1e-9), b(best)]
 
 
 @check("steiner_mehlhorn_valid")
@@ -1471,7 +1484,7 @@ def _christofides(g, params, lines):
     near, twice = _first_weights(g)
     flat = [one(x) for x in lines]
     tour = [node(g, x) for x in flat[1:]]
-    if twice is None and len(flat) == 1 and flat[0] != flat[0]:
+    if twice is None and len(flat) == 1 and cells.is_na(flat[0]):      # no value; a NaN is another answer (runner/cells.py)
         return [1.0, 1.0, 1.0]
     if twice is None or len(tour) != g.n + 1 or tour[0] != 0 or tour[-1] != 0 or set(tour) != set(range(g.n)):
         return [0.0, 0.0, 0.0]
@@ -1742,7 +1755,7 @@ def _k_factors(g, params, lines):
     for k in (1, 2):
         if i >= len(flat):
             raise ObjectError("the lines are not two lists, each its number of edges and their ends")
-        if flat[i] != flat[i]:
+        if cells.is_na(flat[i]):                # no value; a NaN is another answer (runner/cells.py), and no count
             i += 1
             good.append(1.0)
             open_ = open_ or not (g.n * k % 2 or any(len(x) < k for x in adj.values()))
@@ -1819,7 +1832,7 @@ def _random_answers(g, params, lines):
         wide = max(max(r.values()) for r in reach)
         found = far == far and wide <= 2 * far and far <= wide
     else:
-        found = far != far
+        found = cells.is_na(far)                # no value; a NaN is another answer (runner/cells.py)
     last = cuts[1][0]
     settled = last is not None and all(2 * sum((w in last) != (v in last) for w in adj[v]) >= len(adj[v]) for v in adj)
     return [b(independent(adj, s) and all(v in s or adj[v] & s for v in adj)),
