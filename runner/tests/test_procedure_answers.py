@@ -255,6 +255,23 @@ class Procedures(unittest.TestCase):
             self.assertIs(has("cut_tree_valid", g, flat(rows)), False, rows)
         self.assertIsNone(has("cut_tree_valid", objects.Graph(2, False, [(0, 1, -1.0)], True), flat([(0, 1, -1)])))
 
+    def test_a_cut_tree_that_leaves_out_a_light_tie_is_not_one(self):
+        """0 and 1, and 1 and 2, tied by 1000000, 0 and 2 by 0.0001: every cut between two nodes has 1000000.0001 or 2000000
+        (all six, below), so 1000000 is the capacity of none. At a relative 1e-9 the tree that states it passed."""
+        ties = [(0, 1, 1000000.0), (1, 2, 1000000.0), (0, 2, 0.0001)]
+        g = objects.Graph(3, False, ties, True)
+        flat = lambda rows: references.flatten([tuple(map(float, x)) for x in rows])  # noqa: E731
+        for u, v in itertools.combinations(range(3), 2):
+            cuts = [sum(Fraction(repr(w)) for a, c, w in ties if (a in side) != (c in side))
+                    for k in (1, 2) for side in itertools.combinations(range(3), k) if (u in side) != (v in side)]
+            self.assertEqual(min(cuts), Fraction("1000000.0001"))
+        self.assertIs(has("cut_tree_valid", g, flat([(0, 1, 1000000.0001), (1, 2, 1000000.0001)])), True)
+        self.assertIs(has("cut_tree_valid", g, flat([(0, 2, 1000000.0001), (1, 2, 1000000.0001)])), True)
+        self.assertTrue(objects.no_more(1000000.0001, 1000000.0))                        # what the check asked before
+        for rows in ([(0, 1, 1000000.0), (1, 2, 1000000.0)], [(0, 1, 1000000.0001), (1, 2, 1000000.0)],
+                     [(0, 1, 1000000.0002), (1, 2, 1000000.0001)]):
+            self.assertIs(has("cut_tree_valid", g, flat(rows)), False, rows)
+
     def test_edge_cuts(self):
         """Any smallest cut is right: the one nearest to node 0 as the one nearest to the last node."""
         line = objects.Graph(4, True, [(0, 1, 1.0), (0, 1, 1.0), (1, 2, 1.0), (2, 1, 1.0), (2, 3, 1.0), (1, 1, 1.0)])

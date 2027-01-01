@@ -9,7 +9,7 @@ from fractions import Fraction
 from itertools import combinations, permutations
 
 from runner import objects
-from runner.objects import NotDecided, b, check, group, no_longer, no_more, node, node_set, written
+from runner.objects import NotDecided, b, check, group, no_longer, node, node_set, written
 
 
 def judged(*args, **known):
@@ -89,7 +89,9 @@ def _cut_tree(g, params, lines):
     """[the ties are a tree on all nodes; for every two nodes the smallest weight on the tree's path between them is the least
     capacity of a cut that separates them]: what NetworkX and igraph both document of a Gomory-Hu tree. Several trees have it, and
     which one a tool builds follows the order in which it takes the nodes. Object: a line u, v, weight per tie of the tree.
-    Not decided on a negative weight, or where the flows are too many to work out here."""
+    Not decided on a negative weight, or where the flows are too many to work out here. A weight of the tree is held to the least
+    capacity but for the rounding of a sum of as many doubles as the network has ties (objects.no_longer): a relative 1e-9 passed
+    1000000 for the least cut of 1000000.0001, which leaves out a whole tie of 0.0001."""
     rows = [group(ln) for ln in lines]
     if any(len(r) != 3 or node(g, r[0]) is None or node(g, r[1]) is None or not math.isfinite(r[2]) for r in rows):
         return [0.0, 0.0]
@@ -101,7 +103,9 @@ def _cut_tree(g, params, lines):
     if "cuts" not in g.found:
         g.found["cuts"] = least_cuts(g)
     due, scale = g.found["cuts"]
-    return [1.0, b(all(no_more(x, float(Fraction(due[e], scale))) and no_more(float(Fraction(due[e], scale)), x) for e, x in got.items()))]
+    terms = max(1, len(g.edges))            # a capacity is a sum of at most so many weights
+    return [1.0, b(all(no_longer(x, float(Fraction(due[e], scale)), terms) and no_longer(float(Fraction(due[e], scale)), x, terms)
+                       for e, x in got.items()))]
 
 
 @check("st_edge_cut_valid")
