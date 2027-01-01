@@ -2934,6 +2934,15 @@ def heaviest_edges(g, key, edges, least, most, count=None):
     return g.found[key]
 
 
+def as_heavy(weights, due):
+    """Whether edges of these weights weigh as much as the heaviest set, `due` (runner/program.py, which proves it or does
+    not decide): in the decimals they are written as, less the rounding of a sum of so many doubles alone, so that a
+    tool that adds its weights in doubles is not refused for their last place. A tie left out is a lighter set, however
+    light the tie beside the rest."""
+    have, size = sum(map(written, weights), Fraction(0)), max(sum(map(abs, map(written, weights))), abs(written(due)))
+    return have >= written(due) - (len(weights) + 1) * size / 2**52
+
+
 def heaviest_bmatching(g, weighted):
     """The largest total weight a b-matching has."""
     return heaviest_edges(g, ("bmatching", bool(weighted)), [e[1:] for e in bmatching_edges(g, weighted)], [0] * g.n,
@@ -2944,7 +2953,7 @@ def heaviest_bmatching(g, weighted):
 def _three_bmatchings(g, params, lines):
     """For each of three b-matchings, 1 when its edges are distinct, no loop, of weight above zero where the network has
     weights (the second and the third), with at most 1 + v % 3 of them at every node v, and: the first has as many
-    edges as any; the second weighs as much as any; the third is what taking the edges by falling weight leaves,
+    edges as any; the second weighs as much as any (as_heavy); the third is what taking the edges by falling weight leaves,
     whatever the order of equal ones: every edge left out has an end that is full of edges no lighter. Object: per
     matching its number of edges, then their input positions."""
     out = []
@@ -2958,8 +2967,7 @@ def _three_bmatchings(g, params, lines):
                 full[v].append(may[i][2])
         good = good and all(len(x) <= 1 + v % 3 for v, x in full.items())
         if good and k < 2:
-            due, have = heaviest_bmatching(g, g.weighted and k > 0), math.fsum(may[i][2] for i in at)
-            good = have >= due - 1e-9 * abs(due)
+            good = as_heavy([may[i][2] for i in at], heaviest_bmatching(g, g.weighted and k > 0))
         elif good:
             taken = set(at)
             good = all(any(len(full[v]) == 1 + v % 3 and min(full[v]) >= w for v in (a, c))
@@ -2996,7 +3004,7 @@ def _count_of(flat, at):
 def _three_best_matchings(g, params, lines):
     """For each of three matchings of the simple graph (a pair weighs what its heaviest edge does, for the third its
     lightest), 1 when its pairs are
-    ties of the network with no node in two of them, and: the first weighs as much as any matching; the second as much as
+    ties of the network with no node in two of them, and: the first weighs as much as any matching (as_heavy: to the rounding of a sum of doubles, no further); the second as much as
     any of the matchings with the most pairs; the third as little as any of those. Object: per matching its number of
     pairs, then the two nodes of each."""
     flat, at, free, once = [one(x) for x in lines], 0, [0] * g.n, [1] * g.n
@@ -3008,16 +3016,14 @@ def _three_best_matchings(g, params, lines):
         met = [v for e in pairs for v in e]
         good = all(e in weight for e in pairs) and len(set(met)) == len(met)
         if good:
-            have = math.fsum(weight[e] for e in pairs)
+            have = [weight[e] for e in pairs]
             if k == 0:
-                due = heaviest_edges(g, ("matching", "weight"), edges, free, once)
+                good = as_heavy(have, heaviest_edges(g, ("matching", "weight"), edges, free, once))
             else:
                 size = heaviest_edges(g, ("matching", "size"), [(a, c, 1.0) for a, c, _w in edges], free, once)
-                good, sign = len(pairs) == round(size), 1 if k == 1 else -1
-                have *= sign
-                due = heaviest_edges(g, ("matching", sign), [(a, c, sign * w) for a, c, w in edges], free, once,
-                                     round(size)) if good else have
-            good = good and have >= due - 1e-9 * abs(due)
+                sign = 1 if k == 1 else -1
+                good = len(pairs) == round(size) and as_heavy([sign * w for w in have], heaviest_edges(
+                    g, ("matching", sign), [(a, c, sign * w) for a, c, w in edges], free, once, round(size)))
         out.append(b(good))
     if at != len(flat):
         raise ObjectError("more numbers than three matchings announce")

@@ -85,5 +85,49 @@ class TestAnOptimumIsProved(unittest.TestCase):
         self.assertEqual(bare, {"graph_theory_definition_oracle.py", "milp_proved.py"})
 
 
+class TestALightTieBesideAHeavyOne(unittest.TestCase):
+    """Two ties apart, of 1000000 and of 0.0001: both are the heaviest matching. The heavy one alone is 1e-10 of the total short,
+    which a relative 1e-9 passed, and is below what the solver's proof can see where the light one weighs 1e-6."""
+    FAR = [(0, 1, 1000000.0), (2, 3, 0.0001)]
+
+    def checks(self, name, answer):
+        from runner import objects
+        return objects.CHECKS[name](objects.Graph(4, False, self.FAR, True), {}, [float(x) for x in answer])
+
+    def test_the_heavy_tie_alone_is_no_heaviest_matching(self):
+        both = [2, 0, 1, 2, 3]
+        self.assertEqual(self.checks("three_best_matchings", both * 3), [1.0, 1.0, 1.0])
+        self.assertEqual(self.checks("three_best_matchings", [1, 0, 1] + both * 2), [0.0, 1.0, 1.0])
+        self.assertEqual(self.checks("three_bmatchings", [2, 0, 1] * 3), [1.0, 1.0, 1.0])
+        self.assertEqual(self.checks("three_bmatchings", [2, 0, 1, 1, 0, 2, 0, 1]), [1.0, 0.0, 1.0])
+
+    def test_the_last_place_of_a_sum_of_doubles_is_no_shortfall(self):
+        from runner import objects
+        self.assertTrue(objects.as_heavy([0.1, 0.2], 0.1 + 0.2))
+        self.assertTrue(objects.as_heavy([0.1, 0.2], 0.3))
+        self.assertFalse(objects.as_heavy([1000000.0], 1000000.0001))
+        self.assertFalse(objects.as_heavy([], 1e-6))
+
+    def test_what_the_solver_cannot_see_is_searched(self):
+        """A solver that ends at the heavy tie, with a bound that meets it to 1e-6 of a largest weight of 1e6."""
+        def blind(c, **_program):
+            return types.SimpleNamespace(status=0, success=True, fun=float(c[0]), mip_dual_bound=float(c.sum()), x=np.array([1.0, 0.0]), message="")
+        far = [(0, 1, 1000000.0), (2, 3, 0.000001)]
+        with mock.patch.object(scipy.optimize, "milp", blind):
+            self.assertEqual(program.solve(far, [0] * 4, [1] * 4), 1000000.000001)
+            with mock.patch.object(program, "SEARCH_STEPS", 1):
+                self.assertIsNone(program.solve(far, [0] * 4, [1] * 4))
+            self.assertIsNone(program.solve(far, [0, 0, 1, 0], [1] * 4))              # a node that must be met: no search
+        self.assertEqual(program.solve(far, [0] * 4, [1] * 4), 1000000.000001)
+
+    def test_the_search_finds_the_heaviest_set_of_a_given_size(self):
+        rows = [(0, 1, Fraction(5)), (1, 2, Fraction(7)), (2, 3, Fraction(5)), (3, 0, Fraction(1))]
+        self.assertEqual(program.none_heavier(rows, [0] * 4, [1] * 4, None, Fraction(0)), 10)
+        self.assertEqual(program.none_heavier(rows, [0] * 4, [1] * 4, 1, Fraction(0)), 7)
+        self.assertEqual(program.none_heavier(rows, [0] * 4, [1] * 4, 2, Fraction(0)), 10)
+        self.assertEqual(program.none_heavier(rows, [0] * 4, [2] * 4, 3, Fraction(0)), 17)
+        self.assertEqual(program.none_heavier(rows, [0] * 4, [1] * 4, 3, Fraction(-99)), -99)      # no set of three: what was at hand
+
+
 if __name__ == "__main__":
     unittest.main()
