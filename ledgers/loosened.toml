@@ -8192,6 +8192,15 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Where ties are parallel, an answer divided by the mean weight of all of them passes beside one divided by that of the strongest, as the entry's reason already said; the same mean must hold at every node, and without parallel ties nothing changes."
+items = [
+  "runner/at_least.py: _reaching(): does d53b2ba95ae2 -> 1da992e0f14b",
+  "runner/at_least.py: reaching(): does 8bdd6dffba0b -> c2f62b2c6f7e",
+]
+
+[[loosened]]
 from = "commit"
 why = "Rules for what the networks of seed 20261231800 met: a centralization over 0, runs of the division carried out, flows beside a large capacity, sets of more than 1,000 nodes; k-connected sets found faster on dense networks; limits of time and memory, and six open pairs checked apart."
 commits = ["5a4c2f2a4"]
