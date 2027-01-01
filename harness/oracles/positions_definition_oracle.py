@@ -37,6 +37,7 @@ Undefined values (NaN) are written as nan (reference format 2, runner/cells.py).
 
 from __future__ import annotations
 
+import itertools
 import math
 import sys
 from fractions import Fraction
@@ -215,40 +216,71 @@ def structural_equivalence(fx, method: str, weighted: bool, constant: float = ma
 
 # ---- CONCOR ------------------------------------------------------------------
 
-def concor(fx, depth: int, weighted: bool, tol: float, max_iter: int) -> list | None:
-    """CONCOR blocks, or None when the partition is numerically fragile:
-    a node's correlation with the reference node passes near zero
-    (NEAR_ZERO), or relative perturbations of 1e-12 in the iterates (four
-    seeded runs) change the partition. CONCOR's iteration amplifies small
-    differences, so such a partition is decided by rounding, here and in
-    any other implementation."""
-    base = _concor(fx, depth, weighted, tol, max_iter, None)
+RENAMINGS = 24          # of the nodes under which a CONCOR partition has to be the same: every one of 4 nodes
+
+
+def renamings(n: int) -> list[list[int]]:
+    """All orders of up to 4 nodes; beyond, RENAMINGS orders, as many nodes as there are in the first place by turns and
+    the others drawn (seeded)."""
+    if n <= 4:
+        return [list(q) for q in itertools.permutations(range(n))]
+    rng = np.random.default_rng(12345)
+    out = [list(range(n - 1, -1, -1))]
+    for k in range(1, RENAMINGS):
+        q = [int(v) for v in rng.permutation(n)]
+        q.remove(k * n // RENAMINGS)
+        out.append([k * n // RENAMINGS, *q])
+    return out
+
+
+def standing(blocks, n: int) -> list | None:
+    """The partition `blocks(order, rng)` finds on the n nodes named in that order, or None where it finds none, where relative perturbations of
+    1e-12 in the iterates (four seeded runs, rng) change it, or where another order of the nodes does: what CONCOR's rule
+    says of a network cannot hang on the names of the nodes. Rounding differs from one order to another, and the iteration amplifies it:
+    on 192 of the 4,096 directed networks of 4 nodes the rule with missing correlations gave two partitions or more under
+    the 24 orders, the one with 0 in their place on 16, and the four runs saw none of it."""
+    named = list(range(n))
+    base = blocks(named, None)
     if base is None:
         return None
     rng = np.random.default_rng(12345)
-    for _ in range(4):
-        if _concor(fx, depth, weighted, tol, max_iter, rng) != base:
+    if any(blocks(named, rng) != base for _ in range(4)):
+        return None
+    parts = lambda label: {frozenset(v for v, x in enumerate(label) if x == k) for k in set(label)}          # noqa: E731
+    want = parts(base)
+    for q in renamings(n):
+        got = blocks(q, None)
+        if got is None:
+            return None
+        back = [0.0] * n
+        for place, v in enumerate(q):
+            back[v] = got[place]
+        if parts(back) != want:
             return None
     return base
 
 
-def _concor(fx, depth: int, weighted: bool, tol: float, max_iter: int, rng) -> list | None:
+def concor(fx, depth: int, weighted: bool, tol: float, max_iter: int) -> list | None:
+    """CONCOR blocks, or None when the partition is numerically fragile: a node's correlation with the reference node passes
+    near zero (NEAR_ZERO), or the partition does not stand (`standing`). CONCOR's iteration amplifies small
+    differences, so such a partition is decided by rounding, here and in any other implementation."""
     a = tie_matrix(fx, weighted)
-    if not weighted:
-        a = binary(a)
-    n = fx.n
+    start = _first_correlations(a if weighted else binary(a))
+    return standing(lambda q, rng: _concor(start, q, depth, tol, max_iter, rng), fx.n)
+
+
+def _first_correlations(a) -> tuple:
+    """(the correlations of the profiles, 0 where one does not exist; {node: value} of the constant profiles)."""
+    n = len(a)
     A = np.array([[float(x) for x in row] for row in a]) if n else np.zeros((0, 0))
     # Profiles with the diagonal missing: row then column of each node.
     np.fill_diagonal(A, np.nan) if n else None
     P = np.vstack([A, A.T])  # column v is node v's profile
-    constant = {}
-    active = []
+    flat = {}
     for v in range(n):
         vals = P[:, v][~np.isnan(P[:, v])]
         if vals.size == 0 or np.all(vals == vals[0]):
-            constant.setdefault(float(vals[0]) if vals.size else 0.0, []).append(v)
-        else:
-            active.append(v)
+            flat[v] = float(vals[0]) if vals.size else 0.0
     C = np.zeros((n, n))
     for i in range(n):
         for j in range(n):
@@ -256,7 +288,20 @@ def _concor(fx, depth: int, weighted: bool, tol: float, max_iter: int, rng) -> l
             x, y = P[mask, i], P[mask, j]
             if x.size >= 2 and x.std() > 0 and y.std() > 0:
                 C[i, j] = np.corrcoef(x, y)[0, 1]
+    return C, flat
 
+
+def _concor(start, q: list[int], depth: int, tol: float, max_iter: int, rng) -> list | None:
+    """The blocks of the nodes in the order q (the k-th of the result is that of node q[k])."""
+    C, flat = start
+    n, C = len(q), C[np.ix_(q, q)]
+    constant = {}
+    active = []
+    for k, v in enumerate(q):
+        if v in flat:
+            constant.setdefault(flat[v], []).append(k)
+        else:
+            active.append(k)
     fragile = False
 
     def converge(M):
@@ -328,19 +373,12 @@ def pairwise_correlations(X):
 
 def concor_missing(fx, depth: int) -> list | None:
     """CONCOR blocks under the missing-correlation rule, or None where the rule gives no
-    partition (see _concor_missing) or relative perturbations of 1e-12 in the iterates (four
-    seeded runs) change it."""
-    base = _concor_missing(fx, depth, None)
-    if base is None:
-        return None
-    rng = np.random.default_rng(12345)
-    for _ in range(4):
-        if _concor_missing(fx, depth, rng) != base:
-            return None
-    return base
+    partition (see _concor_missing) or the partition does not stand (`standing`)."""
+    a = binary(tie_matrix(fx, False))
+    return standing(lambda q, rng: _concor_missing([[a[u][v] for v in q] for u in q], depth, rng), fx.n)
 
 
-def _concor_missing(fx, depth: int, rng) -> list | None:
+def _concor_missing(a, depth: int, rng) -> list | None:
     """Isolates form a block of their own and are left out of the network. A block of the others is split by the columns
     of the stacked matrix [A; A'] (diagonal missing) that belong to its nodes: their pairwise
     complete correlations, correlated again (pairwise complete) until every entry that
@@ -351,8 +389,7 @@ def _concor_missing(fx, depth: int, rng) -> list | None:
     while others exist, when one comes within NEAR_ZERO of zero on the way, or when the
     limit's signs do not part the block in two (positive within each part, negative between
     them): the split would hang on which node is called the first."""
-    n = fx.n
-    a = binary(tie_matrix(fx, False))
+    n = len(a)
     A = np.array([[float(x) for x in row] for row in a]).reshape(n, n)
     isolates = [v for v in range(n) if not A[v].any() and not A[:, v].any()]
     others = [v for v in range(n) if v not in set(isolates)]

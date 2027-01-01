@@ -1015,6 +1015,21 @@ class FeedbackSizes(unittest.TestCase):
                 kept += len(set(alone)) > 1
         self.assertGreater(kept, 10)
 
+    def test_the_blocks_of_concor_do_not_hang_on_the_names_of_the_nodes(self):
+        """Two networks of 4 nodes on which rounding chose the blocks, another choice for another order of the nodes: there is no
+        partition. And one that every order splits alike. Six orders of each are asked from outside."""
+        swaps = [(0, 1, 2, 3), (3, 2, 1, 0), (1, 2, 3, 0), (2, 0, 3, 1), (1, 0, 3, 2), (0, 3, 1, 2)]
+        for entry, arcs, want in (("concor_missing", [(0, 2), (0, 3), (1, 0), (1, 2)], None),
+                                  ("concor_missing", [(3, 0), (0, 2), (1, 0), (1, 2)], None),
+                                  ("concor", [(0, 1), (1, 2), (2, 0)], None),
+                                  ("concor", [(0, 1), (1, 0), (2, 3), (3, 2), (0, 2)], "one")):
+            got = set()
+            for q in swaps:
+                v = value_or_none("positions_definition_oracle", entry, graph(4, [(q[a], q[b]) for a, b in arcs], True))
+                got.add(None if v is None else frozenset(frozenset(k for k in range(4) if v[q[k]] == x) for x in set(v)))
+            self.assertEqual(len(got), 1, (entry, arcs, got))
+            self.assertEqual(got == {None}, want is None, (entry, arcs, got))
+
 
 class NoWeightAboveZero(unittest.TestCase):
     def test_onnela_over_a_largest_weight_of_zero(self):
