@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from runner import again, declared, objects, perron, proven, words
+from runner import again, declared, in_words, objects, perron, proven, words
 
 
 def cycle(weights, chords=()):
@@ -230,6 +230,100 @@ class Judged(unittest.TestCase):
         behind = objects.Graph(4, True, [*two.edges, (1, 2, 1.0)], True)
         self.assertEqual(proven.AGAIN["eigenvector_weighted"](behind, [0.0, 0.0, 1.0, 1.0]), "")
         self.assertIn("no eigenvector", proven.AGAIN["eigenvector_weighted"](behind, [1.0, 1.0, 1.0, 1.0]))
+
+    def test_little_left_over_beside_a_near_eigenvalue_is_no_right_vector(self):
+        """Two ties of weights 1 and 0.99998: the eigenvalues 1 and 0.99998, and 1, 1, 0, 0 the vector of the largest. With a
+        thousandth of the other's vector beside it, 2e-8 is left of A x - x, and that passed for right. In fractions: A x is
+        1, 1, 0.00099998, 0.00099998, which is no multiple of x."""
+        ties = [(0, 1, 1.0), (2, 3, 0.99998)]
+        wrong = [Fraction(1), Fraction(1), Fraction(1, 1000), Fraction(1, 1000)]
+        ax = [wrong[1], wrong[0], Fraction("0.99998") * wrong[3], Fraction("0.99998") * wrong[2]]
+        self.assertNotEqual(ax[0] / wrong[0], ax[2] / wrong[2])
+        below = [*ties, (4, 5, -0.5)]               # with a weight below 0 the eigenvalues are the solver's, held by a bound
+        for entry, directed, edges in (("eigenvector_weighted", False, ties), ("eigenvector_weighted", False, below),
+                                       ("eigenvector_weighted", True, [(a, b, w) for x, y, w in ties for a, b in ((x, y), (y, x))])):
+            g = objects.Graph(max(max(e[:2]) for e in edges) + 1, directed, edges, True)
+            rule, more = proven.AGAIN[entry], [0.0] * (g.n - 4)
+            self.assertEqual(rule(g, [1.0, 1.0, 0.0, 0.0, *more]), "")
+            self.assertEqual(rule(g, [1.0, 1.0, 1e-15, 0.0, *more]), "")
+            for part in (1e-3, 1e-4, 1e-6):
+                self.assertIsNone(rule(g, [1.0, 1.0, part, part, *more]), part)
+            self.assertIn("no eigenvector", rule(g, [1.0, 1.0, 0.01, 0.01, *more]))
+        two = objects.Graph(2, False, [(0, 0, 0.5), (1, 1, 0.49999)], True)         # the smallest: two loops, each counted twice
+        self.assertEqual(proven.AGAIN["eigenvector_weighted"](two, [1.0, 0.0]), "")
+        self.assertIsNone(proven.AGAIN["eigenvector_weighted"](two, [1.0, 0.001]))
+        self.assertFalse(perron.near_the_line(np.diag([1.0, 0.99998]), 1.0, 2e-8))
+        self.assertTrue(perron.near_the_line(np.diag([1.0, 0.5]), 1.0, 2e-8))
+        self.assertTrue(perron.near_the_line(np.array([[3.0]]), 3.0, 1.0))
+
+    def test_an_eigenpair_is_held_to_the_distance_of_the_next_eigenvalue(self):
+        """Two ties of weights 1 and 1.00000003: the Laplacian has 0 twice, then 2 with the vector 1, -1, 0, 0 over its length, then
+        2.00000006. With 0.0002 of the vector of that one beside it, 1.7e-11 is left of L x - 2 x, and the older rule calls it right:
+        at node 2, L x is 2.00000006 times x and not 2 times."""
+        g = objects.Graph(4, False, [(0, 1, 1.0), (2, 3, 1.00000003)], True)
+        self.assertNotEqual(Fraction("1.00000003") * 2 * Fraction(2, 10000), 2 * Fraction(2, 10000))
+
+        def answer(part):
+            x = np.array([1.0, -1.0, part, -part])
+            return [0.0, 0.0, 2.0, 0.0, 0.0, 1.0, *[math.nan] * 8, *(x / np.linalg.norm(x))]
+        old, rule = again.AGAIN["eig_laplacian_weighted"], proven.AGAIN["eig_laplacian_weighted"]
+        self.assertEqual([old(g, answer(0.0)), rule(g, answer(0.0))], ["", ""])
+        self.assertEqual(old(g, answer(2e-4)), "")
+        for part in (2e-4, 1e-5, 1e-6):
+            self.assertIsNone(rule(g, answer(part)), part)
+        # a solver's own rounding, 4 * 2^-52 of the row sum 2 over the distance 6e-8, holds no vector nearer than 3e-8 on this network
+        self.assertEqual(rule(g, answer(1e-8)), "")
+        self.assertIn("vector 2 is not", rule(g, answer(1e-2)))
+        self.assertEqual(rule(g, answer(1e-13)), "")
+        long = answer(0.0)[:14] + [x * (1 + 5e-9) for x in answer(0.0)[14:]]           # the length 5e-9 off, where the entry asks for 1e-9
+        self.assertEqual([old(g, long), rule(g, long)], ["", None])
+        self.assertEqual(rule(g, long, 1e-8), "")                                       # within the room of a tool that states it
+        for entry in ("eig_laplacian_smallest", "eig_laplacian_smallest_lanczos", "eig_laplacian_weighted"):      # the tool's rule in words too
+            self.assertIn((entry, "networkit"), in_words.OWN)
+            self.assertIs(words.OWN[entry, "networkit"], words.NEAR[entry, "networkit"])
+        said = [words.verdict("eig_laplacian_weighted", "networkit", g, answer(part)) for part in (0.0, 2e-4, 1e-2)]
+        self.assertEqual(said[:2], ["", None])
+        self.assertIn("vector 2 is not", said[2])
+        self.assertEqual(in_words.verdict("eig_laplacian_weighted", "networkit", g, answer(2e-4)), "")
+        for entry in ("eig_laplacian_smallest", "eig_laplacian_smallest_lanczos", "eig_laplacian_weighted", "eig_adjacency_smallest",
+                      "eig_adjacency_largest", "eig_adjacency_largest_lanczos", "hits_hubs_networkx", "hits_authorities_networkx"):
+            self.assertIs(proven.AGAIN[entry], proven.PROVEN[entry])
+
+    def test_hub_scores_are_held_to_the_distance_of_the_next_eigenvalue(self):
+        """Two parts of 6 and 7 nodes whose largest eigenvalues of A A' are 11.45099 and 11.45063: the scores are those of the first part
+        and 0 in the other. With 0.0002 of the other part's vector beside them, 1e-8 of the eigenvalue is left over, and the older rule
+        calls it right; the other part by itself has no vector of 11.45099."""
+        first = [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 5), (2, 3), (2, 5)]
+        other = [(0, 1), (0, 3), (0, 4), (0, 5), (0, 6), (1, 2), (2, 3), (2, 6), (3, 4), (3, 6), (4, 5)]
+        g = objects.Graph(13, False, [(a, b, 1.0) for a, b in first] + [(a + 6, b + 6, 1.0) for a, b in other])
+        a = np.zeros((13, 13))
+        for x, y, _w in g.edges:
+            a[x, y] = a[y, x] = 1
+        m = a @ a
+        top, lead = (np.linalg.eigh(m[s, s]) for s in (slice(0, 6), slice(6, 13)))
+        self.assertGreater(top[0][-1], lead[0][-1] * (1 + 2e-5))                        # the first part leads, by 3e-5 of itself
+        self.assertGreater(top[0][-1] - top[0][-2], 1.0)
+        right, beside = np.zeros(13), np.zeros(13)
+        right[:6], beside[6:] = abs(top[1][:, -1]), abs(lead[1][:, -1])
+        old, rule = again.AGAIN["hits_hubs_networkx"], proven.AGAIN["hits_hubs_networkx"]
+        for entry in ("hits_hubs_networkx", "hits_authorities_networkx"):
+            self.assertEqual(proven.AGAIN[entry](g, list(right / right.sum())), "", entry)
+        wrong = right + 2e-4 * beside
+        self.assertGreater(min(wrong[6:] / wrong.sum()), 1e-5)                          # where 0 is due
+        self.assertEqual(old(g, list(wrong / wrong.sum())), "")
+        self.assertIsNone(rule(g, list(wrong / wrong.sum())))
+        self.assertTrue(rule(g, list((right + 1e-2 * beside) / (right + 1e-2 * beside).sum())))
+        one = right / right.sum()
+        self.assertEqual(rule(g, [x * (1 + 5e-10) for x in one]), None)                 # the sum 5e-10 off
+        self.assertEqual(rule(g, [x * (1 + 5e-10) for x in one], 1e-9), "")
+        # a committed network: the score 0.00064 of node 2 a millionth of itself off, where the entry asks for 2e-11
+        root = Path(__file__).resolve().parents[2] / "harness"
+        loops = objects.Graph.from_csv(root / "fixtures/multi_loops_dir/edges.csv", 20, True, False)
+        due = [float(x) for x in (root / "golden/definition/multi_loops_dir/hits_hubs_networkx.csv").read_text().split()[1:]]
+        moved = [x * (1 + 1e-6 * (i == 2)) for i, x in enumerate(due)]
+        self.assertLess(due[2], 1e-3)
+        self.assertEqual([old(loops, due), rule(loops, due), old(loops, moved)], ["", "", ""])
+        self.assertIsNone(rule(loops, moved))
 
 
 if __name__ == "__main__":

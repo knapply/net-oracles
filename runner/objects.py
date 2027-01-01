@@ -2927,6 +2927,7 @@ def _stretch_held(g, params, edges):
     return True
 
 
+
 def bmatching_edges(g, weighted):
     """[(input position, ends, weight)] of the edges a b-matching may take: no loop, and none of weight zero or less where
     weights count."""
