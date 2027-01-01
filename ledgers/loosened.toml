@@ -8276,7 +8276,7 @@ items = [
 from = "item"
 why = "One line more is marked as met only sometimes: on a star of nine nodes the search of sna::lnam came to an end far out, where the likelihood has no maximum; it had run out of time on every other such network."
 items = [
-  "fuzz/known/pins.toml: sometimes_silences: 41 -> 43",
+  "fuzz/known/pins.toml: sometimes_silences: 41 -> 44",
 ]
 
 [[loosened]]
@@ -8718,7 +8718,7 @@ items = [
   "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / time limit: clique_number,max_cliques,max_clique... (72dc372f5e)",
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term sociality: .*could not allocate memory .... (20b5921e3d)",
   "fuzz/known/stops.tsv: rows of r_inference.R: + r_inference.R / ^refused: lnam reached the limit of 300 s$; of network... (22da667e5c)",
-  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; from 3700 ties / sometimes / 0, r_rem.R / ^refused: std::bad_alloc$; of rem_cyclic_binary,rem_inertia_... (5604dfa86d)",
+  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; from 3700 ties / sometimes / 0",
   "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of clique_number,max_clique... (374eb1b16b), r_subgroups.R / ^refused: cannot allocate vector of size .*; of louvai... (2100764129)",
   "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: - / / 913",
   "fuzz/known/stops.tsv: rows of structure_nx_definition_oracle.py: + structure_nx_definition_oracle.py / ^declined: the integer program lea... (4ede87d7d4)",
