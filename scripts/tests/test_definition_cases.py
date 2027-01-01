@@ -176,6 +176,23 @@ class StrengthsFarApart(unittest.TestCase):
             unit.answer(topography, "eigenvector_weighted", MANIFEST["eigenvector_weighted"], fx)
 
 
+    def test_a_repeated_eigenvalue_with_one_vector_is_answered_under_every_numbering(self):
+        """Arcs 0 <-> 3, 1 <-> 2 and 0 -> 1, 0 -> 2: the eigenvalue 1 twice, and x = A' x says x0 = x3, x1 = x0 + x2,
+        x2 = x0 + x1, so x0 = 0 and the in-scores are (0, 1, 1, 0) alone; the out-scores, x = A x with x1 = x2, x3 = x0 and x0 = x1 + x2 + x3,
+        are (1, 0, 0, 1). The solver returns the two eigenvalues as a complex
+        pair or as 1 - 1.1e-8 and 1 + 1.1e-8 by the numbering of the nodes, and under 2 of the 24 numberings the definition
+        had taken the second for another eigenvalue and declined."""
+        import itertools
+        arcs = [(0, 1), (0, 2), (0, 3), (1, 2), (2, 1), (3, 0)]
+        for perm in itertools.permutations(range(4)):
+            fx = graph(4, [(perm[a], perm[b]) for a, b in arcs], True)
+            for entry, ones in (("eigenvector", (1, 2)), ("eigenvector_sna", (0, 3))):
+                due = [0.0] * 4
+                for v in ones:
+                    due[perm[v]] = 1.0
+                got = unit.answer(topography, entry, MANIFEST[entry], fx)
+                self.assertEqual([x / max(got) for x in got], due, (entry, perm))
+
 class SwapsOfLoops(unittest.TestCase):
     def test_two_loops_become_one_edge(self):
         # Loops at 0 and 1 and two single nodes: the one swap there is would make the edge 0 - 1 twice, so the

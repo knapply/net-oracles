@@ -402,7 +402,15 @@ def _principal(exact, undirected, whole=True):
         # without an outgoing tie in the mode's direction and 0 to the rest; the manifest
         # records it as that tool's rule.)
         return unit.nothing("no positive eigenvalue: no leading eigenvector")
-    if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * lead:
+    # A largest eigenvalue that is repeated and has one eigenvector only (below) comes back from the solver as two values
+    # that differ by the root of its rounding, about 1e-8 of it: as a complex pair with one real part, or as two real ones
+    # 2e-8 apart, by the order of the nodes alone (arcs 0 -> 1, 0 -> 2, 0 -> 3, 1 <-> 2, 3 -> 0 against the same network
+    # under other names). So a vector that double precision does not determine is asked as a repeated one too.
+    near = n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * lead
+    loose = n > 1 and not near and not determined(m, vals, vecs, order[0], undirected)
+    if loose and (undirected or not whole or (m < 0).any()):
+        return unit.nothing("the leading eigenvector is not determined in double precision")
+    if near or loose:
         # The eigenvalue is repeated. A symmetric matrix then has a plane of eigenvectors and
         # nonnegative ones in it for every component that reaches the eigenvalue: no value.
         # A nonnegative matrix that is not symmetric can still have one nonnegative
@@ -417,6 +425,8 @@ def _principal(exact, undirected, whole=True):
         roots = power.perron_roots(b)
         top = roots[0][0]
         tied = [(root, cls) for root, cls in roots if root >= top * (1 - 1e-8)]
+        if loose and (len(tied) < 2 or any(root < top * (1 - power.SAME) for root, cls in tied)):
+            return unit.nothing("the leading eigenvector is not determined in double precision")
         if len(tied) < 2 or any(root < top * (1 - power.SAME) for root, cls in tied):
             return unit.nothing("the largest eigenvalue is repeated: no one eigenvector")  # not told from a tie, or from equal roots, in double precision
         final = perron.final_classes(b, [cls for root, cls in tied])
@@ -429,8 +439,6 @@ def _principal(exact, undirected, whole=True):
         x = np.zeros(n)
         x[support] = sub
         return x
-    if n > 1 and not determined(m, vals, vecs, order[0], undirected):
-        return unit.nothing("the leading eigenvector is not determined in double precision")
     # the solver's vector is off by up to DETERMINED: worked out from the exact matrix and proved (harness/eigen_check.py)
     x = exact_vector(exact, float(np.ldexp(lead, math.frexp(top)[1])), vecs[:, order[0]].real)
     if x is None:
