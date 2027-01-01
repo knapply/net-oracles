@@ -63,6 +63,7 @@ class TestAnOptimumIsProved(unittest.TestCase):
     def test_a_bound_that_is_not_told_proves_nothing(self):
         self.assertEqual(milp_proved.milp([1.0], solve=short(1.0, None)).status, 4)
         self.assertFalse(program.proved(1.0, None))
+        self.assertFalse(program.proved(float("inf"), 1.0))
 
     def test_a_closed_gap_and_a_program_without_a_solution_pass_as_they_are(self):
         self.assertEqual(milp_proved.milp([1.0], solve=short(1.0, 1.0 - 1e-9)).status, 0)

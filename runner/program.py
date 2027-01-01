@@ -5,6 +5,7 @@ time is up.
     python3 -m runner.program < problem.json       {"edges": [[a, b, weight]], "least": [...], "most": [...], "count": k or null}
 """
 import json
+import math
 import subprocess
 import sys
 from fractions import Fraction
@@ -64,7 +65,7 @@ def heaviest_once(edges, least, most, count):
 
 def proved(total, bound, times=1.0):
     """Whether the bound the solver tells, `times` over, meets the total: to the 1e-6 at which it ends, and the last places of the sums."""
-    return bound is not None and abs(total - bound * times) <= 2e-6 + 1e-12 * abs(total)
+    return bound is not None and abs(total - bound * times) <= 2e-6 + 1e-12 * abs(total) < math.inf
 
 
 def heaviest(edges, least, most, count=None):

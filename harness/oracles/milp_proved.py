@@ -10,7 +10,7 @@ from __future__ import annotations
 
 def closed(got) -> bool:
     """Whether the bound of a solved program meets its total: to the 1e-6 at which HiGHS ends, and the last places of the sums."""
-    return got.mip_dual_bound is not None and abs(got.fun - got.mip_dual_bound) <= 2e-6 + 1e-12 * abs(got.fun)
+    return got.mip_dual_bound is not None and abs(got.fun - got.mip_dual_bound) <= 2e-6 + 1e-12 * abs(got.fun) < float("inf")
 
 
 def milp(c, *, options=None, solve=None, **program):
@@ -29,7 +29,7 @@ def milp(c, *, options=None, solve=None, **program):
     if most > 1:
         # the gap is asked of the costs as given: at the smaller ones the solver ends 1e-6 of the largest from the best total
         again = solve(c / most, options={**options, "presolve": False}, **program)
-        if again.status == 0 and abs(again.fun - again.mip_dual_bound) * most <= 2e-6 + 1e-12 * abs(again.fun) * most:
+        if again.status == 0 and abs(again.fun - again.mip_dual_bound) * most <= 2e-6 + 1e-12 * abs(again.fun) * most < float("inf"):
             again.fun, again.mip_dual_bound = float(c @ again.x), again.mip_dual_bound * most
             return again
     got.status, got.success, got.message = 4, False, f"not proved: the total {got.fun!r} beside the bound {got.mip_dual_bound!r}"
