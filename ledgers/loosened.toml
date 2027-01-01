@@ -8154,14 +8154,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "On more than 10 nodes, where the best is one group of all, a value of igraph no more than 1e-7 below 0 is explained if it is the modularity with the lightest nodes each alone, to 1e-15; other values are refused as before."
-items = [
-  "fuzz/causes.py: near_best_partition(): does addbb8b9273a -> b84182d4b568",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "The least strong part on which igraph's integer program for a feedback arc set runs out of time is one of 500 arcs in place of 550: seen on 51 nodes with 502 arcs, where the tool refuses in its own words."
 items = [
   "fuzz/conditions.py: CONDITIONS: does 54edef2c03d9 -> 97f8fb20b40b",
@@ -8189,6 +8181,14 @@ lets_pass = "more"
 why = "A side that reads another network is held to its own words with the vector it wrote, where the triage had left that vector out and the rule refused every answer; a wrong vector is still refused, as the test shows."
 items = [
   "fuzz/triage.py: prover(): does 32e900de64dd -> 4f2d13a45d82",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On more than 10 nodes, where the best is one group of all, a value of igraph no more than 1e-7 below 0 is explained if it is the modularity with the lightest nodes each alone, to 1e-15; other values are refused as before."
+items = [
+  "fuzz/causes.py: near_best_partition(): does addbb8b9273a -> 067fef269117",
 ]
 
 [[loosened]]
