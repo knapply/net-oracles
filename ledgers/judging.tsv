@@ -2072,6 +2072,7 @@ runner/known.py	MEASURES	c309f158f1e7
 runner/known.py	NAN	d737de5b3583
 runner/known.py	ROOT	bf4a0309f6d5
 runner/known.py	SIZES	38121ea946ba
+runner/known.py	WHOLE	a6a614b7550f
 runner/known.py	_FAMILY	7ebbdc5d833b
 runner/known.py	_betw_norm()	b76be3b22d02
 runner/known.py	_bipartite()	63602c43394b
@@ -2115,7 +2116,7 @@ runner/known.py	merge_region()	878600cdf7fe
 runner/known.py	node_count()	2bc66132c797
 runner/known.py	read_edges()	f6472b918bb5
 runner/known.py	the lines outside every function	f2c9c20971ed
-runner/known.py	tolerance()	ecca5c54e86b
+runner/known.py	tolerance()	bc5a48cce0f0
 runner/known.py	values()	14994e35cf45
 runner/known.py	within()	ceea9e58f006
 runner/known.py	write_edges_csv()	0b7e25e20002
@@ -3017,14 +3018,14 @@ runner/schema.py	values_digest()	4cfe5a69fa8d
 runner/schema.py	values_from_text()	ed911d9febac
 runner/schema.py	values_pieces()	3e449cf19290
 runner/schema.py	values_text()	fee0f198b882
-runner/several.py	_cut_tree()	40965987f759
-runner/several.py	_prominent_three()	02c4009a1498
+runner/several.py	_cut_tree()	dc433cc6f5f8
+runner/several.py	_prominent_three()	d6357f72fed2
 runner/several.py	_st_edge_cut()	61db7dde128b
 runner/several.py	judged()	679a2e255c4e
 runner/several.py	least_cuts()	a8683c20b9d1
 runner/several.py	max_flow()	ac8d9cdd3156
 runner/several.py	narrowest()	160673f7cd51
-runner/several.py	triples_betweenness()	b6ec767ec651
+runner/several.py	triples_betweenness()	28ad66ae7374
 runner/sized.py	FIXTURES	6d07d0d866ce
 runner/sized.py	GENERATED	7d29b013adf8
 runner/sized.py	GOLDEN	555bd739cde2
@@ -3327,7 +3328,7 @@ runner/verify.py	carries_plants()	01d4f4a6e588
 runner/verify.py	cell_counts()	7ec5f9db24e7
 runner/verify.py	cell_states()	24259f42bb25
 runner/verify.py	cells_text()	ed2e37325946
-runner/verify.py	changes_of()	5a201c261739
+runner/verify.py	changes_of()	eda2b543d35b
 runner/verify.py	class Built	f865256c77f3
 runner/verify.py	class Declaration	fd888affea45
 runner/verify.py	class SessionExecutor	b91c7665fe3d
