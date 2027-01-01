@@ -2138,7 +2138,7 @@ class Silence(unittest.TestCase):
                 self.assertEqual(triage.listed(stops, "twomode_networkx_oracle.py", said, tags, 1, "project_first"), want, (said, tags))
 
     def test_the_dense_networks_of_seed_20261229000(self):
-        """101 nodes with 4,094 ties, 82 with 6,642: known from 4,000, 6,000, 6,600 and 2,501 ties on. The plants: a tie fewer, another entry, another reason."""
+        """101 nodes with 4,094 ties, 82 with 6,642: known from 4,000, 6,000, 6,600, 3,700 and 2,501 ties on. The plants: a tie fewer, another entry, another reason."""
         stops, silent = triage.load_silences(triage.KNOWN)
         memory = "  could not allocate memory (0 Mb) in C function 'R_AllocStringBuffer' | Calls: run_oracle ... deparse | Execution halted"
         cycles = "refused: more than 2500 edges: too many cycles of at most 4 nodes to list"
@@ -2148,7 +2148,8 @@ class Silence(unittest.TestCase):
                 ("r_subgroups.R", memory, 101, "max_cliques", 4000, ["ego_density"]),
                 ("networkit_oracle.py", "refused: MemoryError", 101, "max_cliques", 4000, []),
                 ("rem_definition_oracle.py", "time limit", 82, "-", 6000, []),
-                ("r_rem.R", "refused: std::bad_alloc", 82, "rem_cyclic", 6600, []),
+                ("r_rem.R", "refused: cannot allocate vector of size 336.6 Mb", 82, "rem_cyclic", 6600, []),
+                ("r_rem.R", "refused: std::bad_alloc", 82, "rem_cyclic", 3700, []),
                 ("cycles_pyigraph_oracle.py", cycles, 82, "cyc_simple_bound4", 2501, [])):
             says = lambda m, e=entry, t=tail: triage.listed(stops, script, t, {"onemode"}, n, e, m)       # noqa: B023, E731
             self.assertEqual([says(least), says(least - 1)], [True, False], script)
