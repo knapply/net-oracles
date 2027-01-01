@@ -129,5 +129,37 @@ class TestALightTieBesideAHeavyOne(unittest.TestCase):
         self.assertEqual(program.none_heavier(rows, [0] * 4, [1] * 4, 3, Fraction(-99)), -99)      # no set of three: what was at hand
 
 
+class TestAHeavyTieThatNoSetOfTheSizeHolds(unittest.TestCase):
+    """With a count the weights are counted as what they lack to the heaviest tie. Where no set of that size holds it, every tie
+    lacks nearly all of it, and the solver ends 2e-12 of the largest cost from the best total: two networks on which it then said 9
+    for 21 and 7 for 8, every matching of three pairs listed in fractions."""
+    SIX = [(0, 1, 1.0), (0, 2, 8.0), (1, 2, 8.0), (1, 3, 4e18), (1, 5, 6.0), (2, 4, 1.0), (3, 4, 7.0), (3, 5, 7.0)]
+    SEVEN = [(0, 1, -1.0), (0, 5, 6.0), (1, 2, 5.0), (1, 3, 6.0), (1, 6, 8e14), (2, 5, 5.0), (3, 5, 1.0), (4, 6, -4.0), (5, 6, 5.0)]
+
+    @staticmethod
+    def listed(edges, count):
+        def rec(i, used, size, total):
+            if i == len(edges):
+                return [total] if size == count else []
+            a, b, w = edges[i]
+            out = rec(i + 1, used, size, total)
+            return out + rec(i + 1, used | {a, b}, size + 1, total + Fraction(w)) if not {a, b} & used else out
+        return max(rec(0, frozenset(), 0, Fraction(0)))
+
+    def test_the_heaviest_three_pairs(self):
+        for n, edges, due in ((6, self.SIX, 21), (7, self.SEVEN, 8)):
+            self.assertEqual(self.listed(edges, 3), due)
+            self.assertEqual(program.solve(edges, [0] * n, [1] * n, 3), float(due))
+
+    def test_the_lightest_three_pairs_by_the_weights_turned_round(self):
+        for n, edges in ((6, self.SIX), (7, self.SEVEN)):
+            back = [(a, b, -w) for a, b, w in edges]
+            self.assertEqual(program.solve(back, [0] * n, [1] * n, 3), float(self.listed(back, 3)))
+
+    def test_a_search_that_does_not_end_leaves_it_undecided(self):
+        with mock.patch.object(program, "SEARCH_STEPS", 1):
+            self.assertIsNone(program.solve(self.SIX, [0] * 6, [1] * 6, 3))
+
+
 if __name__ == "__main__":
     unittest.main()
