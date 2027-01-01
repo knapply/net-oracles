@@ -8656,6 +8656,22 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "CONCOR has blocks only where every order of the nodes that is tried gives the same; before, rounding chose them on 192 of the 4,096 directed networks of 4 nodes, and another order of the nodes gave others."
+items = [
+  "harness/oracles/positions_definition_oracle.py: the file: does 6eff36afe6c8 -> ba118e5c41d5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A repeated largest eigenvalue with one eigenvector is answered under every order of the nodes; before, the order decided on 6 of the 218 directed networks of 4 nodes whether there was a reference value, and without one a wrong answer was not judged."
+items = [
+  "harness/oracles/topography_definition_oracle.py: the file: does 4d7b4edeb8ca -> 514995f8ac75",
+]
+
+[[loosened]]
 from = "commit"
 why = "Rules for what the networks of seed 20261231800 met: a centralization over 0, runs of the division carried out, flows beside a large capacity, sets of more than 1,000 nodes; k-connected sets found faster on dense networks; limits of time and memory, and six open pairs checked apart."
 commits = ["5a4c2f2a4"]
@@ -8673,6 +8689,14 @@ commits = ["1f36a0bbe"]
 items = [
   "fuzz/known/pins.toml: loose_keys: 45 -> 47",
   "fuzz/known/pins.toml: open_pairs: 407 -> 417",
+]
+
+[[loosened]]
+from = "commit"
+why = "The null deviance of lr_qap is not asked again on a renamed network: it has a value only where the whole model has a maximum, which the numbering of the nodes decides."
+commits = ["02ea52f62"]
+items = [
+  "runner/catalog/relabel.toml: rules.excluded_entries: + gm_adjacency_weighted_as_rustworkx, lr_qap_null, rws_nodes_weighted",
 ]
 
 [[loosened]]
