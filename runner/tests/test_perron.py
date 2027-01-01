@@ -269,8 +269,10 @@ class Judged(unittest.TestCase):
         old, rule = again.AGAIN["eig_laplacian_weighted"], proven.AGAIN["eig_laplacian_weighted"]
         self.assertEqual([old(g, answer(0.0)), rule(g, answer(0.0))], ["", ""])
         self.assertEqual(old(g, answer(2e-4)), "")
-        for part in (2e-4, 1e-6, 1e-8):
+        for part in (2e-4, 1e-5, 1e-6):
             self.assertIsNone(rule(g, answer(part)), part)
+        # a solver's own rounding, 4 * 2^-52 of the row sum 2 over the distance 6e-8, holds no vector nearer than 3e-8 on this network
+        self.assertEqual(rule(g, answer(1e-8)), "")
         self.assertIn("vector 2 is not", rule(g, answer(1e-2)))
         self.assertEqual(rule(g, answer(1e-13)), "")
         long = answer(0.0)[:14] + [x * (1 + 5e-9) for x in answer(0.0)[14:]]           # the length 5e-9 off, where the entry asks for 1e-9

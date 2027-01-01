@@ -316,7 +316,8 @@ def pairs_near(weighted, kind="laplacian", count=3, last=False, drops=False):
     0.99999997 the adjacency matrix has 1 and 0.99999997, and 1, 1, 0.0002, 0.0002 over its length leaves 8.5e-12 where
     1, 1, 0, 0 over its length is due. A vector of a symmetric matrix lies no further from the eigenvector than what it leaves over the distance
     to the nearest other eigenvalue: right is what that holds within the room, 1e-10 or the tool's own, and the length as near 1;
-    what the older rule passes beyond that is not decided."""
+    what the older rule passes beyond that is not decided. The rounding of a solver, n times 2^-52 of the largest row sum, is left
+    to every vector: beside a tie of weight 1e6 the best vector in doubles leaves 1e-10."""
     before = again.laplacian_pairs(weighted, kind, count, last, drops)
 
     def rule(g, v, rel=0.0, abs_=0.0):
@@ -337,12 +338,13 @@ def pairs_near(weighted, kind="laplacian", count=3, last=False, drops=False):
                 m[a, b] -= w
                 m[b, a] -= w
         all_, room = np.linalg.eigvalsh(m), max(again.CLOSE, rel, abs_)
+        rounding = n * 2.0 ** -52 * abs(m).sum(axis=1).max()        # what a solver leaves of its own vector (fuzz/compare.py _eigen_bound)
         for i in range(k):
             x = np.array(v[2 * k + i * n:2 * k + (i + 1) * n], dtype=float)
             if np.isnan(x).any():
                 continue
             gap = min(sorted(abs(y - v[i]) for y in all_)[1:2], default=math.inf)
-            if abs(np.linalg.norm(x) - 1) > room or np.linalg.norm(m @ x - v[i] * x) > room * gap:
+            if abs(np.linalg.norm(x) - 1) > room or np.linalg.norm(m @ x - v[i] * x) > room * gap + rounding:
                 return None
         return ""
     return rule
