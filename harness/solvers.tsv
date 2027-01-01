@@ -5,8 +5,8 @@
 # stop is that of the tool that a reading follows).
 script	solver	answer	why
 harness/eigen_check.py	eigh, eigvalsh, ldl, inv, refinement	scaled	each bound is in proportion to the largest absolute row sum of the matrix; before, it was at least that of a matrix of row sum 1; the leading vector, where an element of it may be zero, is corrected in whole numbers until its residual proves it to 1e-20 (sharp_leading); any other vector by Newton's method, each element proved to 1e-18 (exact_vector)
-harness/oracles/bipartite_nx_definition_oracle.py	milp, eigh, series	unit	covers and matchings by number, costs from 1 to 7; the projections are 0/1; the series stops at 1e-18 of its sum
-harness/oracles/bmatching_definition_oracle.py	milp	scaled	HiGHS stops 1e-6 from the best total: the largest weight counts as 1e6; up to 18 edges every set is tried
+harness/oracles/bipartite_nx_definition_oracle.py	milp, eigh, series	unit	covers and matchings by number, costs from 1 to 7; the projections are 0/1; the series stops at 1e-18 of its sum; the optimum counts where the bound of HiGHS meets it (milp_proved.py)
+harness/oracles/bmatching_definition_oracle.py	milp	scaled	HiGHS stops 1e-6 from the best total: the largest weight counts as 1e6; up to 18 edges every set is tried; the optimum counts where the bound of HiGHS meets it (milp_proved.py)
 harness/oracles/centrality_extra_definition_oracle.py	pinv, series	scaled	the inverse of a Laplacian in decimals, with as many digits as the spread of the weights asks for (laplacian.py); the series of the 0/1 matrix stops at 1e-24 of the smallest element, by a bound on the tail
 harness/oracles/css_definition_oracle.py	iteration	unit	probabilities; the iteration ends at a step of 1e-12, and a dyad within reach of 1/2 has no value
 harness/oracles/cycle_ratio_definition_oracle.py	Bellman and Ford	exact	whole numbers; no cycle below the ratio is left. Before, a bisection to 1e-13 with a slack of 1e-12
@@ -19,7 +19,7 @@ harness/oracles/groups_definition_oracle.py	eigh, minimize	unit	the bounds of th
 harness/oracles/inference_definition_oracle.py	brentq, minimize_scalar, Newton	unit	the weights are shares of their row sums (a row that sums to 0 stays as it is, by the convention of harness/manifest/inference.yaml, and moves with the weights); the attributes are written in the script; statistics are held equal to 1e-10
 harness/oracles/nx_order_definition_oracle.py	search	exact	path lengths are whole numbers of any size, shares of paths are compared to 1e-9 of the largest
 harness/oracles/nx_power_definition_oracle.py	eigvalsh, eigvals, refinement	scaled	every bound is in proportion to the root; the vector is certified by an inverse
-harness/oracles/partitions_exact.py	milp	scaled	the largest gain counts as 1e6. Before, HiGHS stopped 1e-6 from the best total and took gains below 1e-7 for none: 0.2884 for 0.2905 on a network of weights times 1e-9
+harness/oracles/partitions_exact.py	milp	scaled	the largest gain counts as 1e6. Before, HiGHS stopped 1e-6 from the best total and took gains below 1e-7 for none: 0.2884 for 0.2905 on a network of weights times 1e-9; the optimum counts where the bound of HiGHS meets it (milp_proved.py)
 harness/oracles/positions_definition_oracle.py	iterated correlations	scaled	a column is constant where its variance is 1e-12 of its sum of squares; before, of at least 1. The correlations have a size of their own
 harness/oracles/readings_definition_oracle.py	iterations, eig	tool	the stops are those the tools document or their source has (NetworKit 1e-9 and 1e-15, NetworkX 1e-8), and move with the weights as the tools do; a series of its own stops at 1e-17 of its largest element
 harness/oracles/rem_definition_oracle.py	Newton	unit	counts and recencies of events, no weights; whether the estimate exists is settled in fractions first; ends at a step of 1e-11 of the largest coefficient
@@ -28,7 +28,7 @@ harness/oracles/similarity_definition_oracle.py	iteration	unit	the weights are s
 harness/oracles/spatial_definition_oracle.py	series	unit	angles, in decimals; a series ends below the last digit carried
 harness/oracles/spectral_definition_oracle.py	solve	scaled	a solution is certified to 1e-9 of its largest element by an inverse, else there is no value; that of Bonacich power, and of Katz with weights below 0, is then refined in fractions
 harness/oracles/spectral_matrices_definition_oracle.py	eigvalsh	scaled	each eigenvalue is certified within the bound of harness/eigen_check.py, which is in proportion to the matrix
-harness/oracles/structure_nx_definition_oracle.py	milp	scaled	the largest weight counts as 1e6, and an edge that alone weighs more than the best matching found is left out and the rest solved again. Before, HiGHS stopped 1e-6 from a total of 1.2e-4
+harness/oracles/structure_nx_definition_oracle.py	milp	scaled	the largest weight counts as 1e6, and an edge that alone weighs more than the best matching found is left out and the rest solved again. Before, HiGHS stopped 1e-6 from a total of 1.2e-4; the optimum counts where the bound of HiGHS meets it (milp_proved.py)
 harness/oracles/topography_definition_oracle.py	eigh, eig	scaled	the matrix is brought to a largest element between 1/2 and 1, and the vector is proved from the exact one (harness/eigen_check.py)
 harness/oracles/trees_random_definition_oracle.py	pinv	scaled	the inverse of a Laplacian in decimals, with as many digits as the spread of the weights asks for (laplacian.py)
 harness/oracles/twomode_definition_oracle.py	svd	scaled	the leading singular value is apart from the next by 1e-8 of itself, and its vectors are proved from the exact matrix (harness/eigen_check.py)
@@ -42,12 +42,12 @@ harness/oracles/paths_networkx_oracle.py	comparison of searches	scaled	two searc
 harness/oracles/r_groups.R	comparison of two divisions	tool	an eigenvalue of 1e-8 or less divides nothing, which is igraph's own step (F457): it returns 0 for one below
 harness/oracles/r_inference.R	comparison of draws	unit	statistics without a unit, equal within 1e-10
 harness/oracles/sknetwork_oracle.py	eigvalsh	unit	the normalized Laplacian, whose eigenvalues lie between 0 and 2
-runner/program.py	milp	scaled	as harness/oracles/structure_nx_definition_oracle.py, for the checks of matchings that a tool hands over
+runner/program.py	milp	scaled	as harness/oracles/structure_nx_definition_oracle.py, for the checks of matchings that a tool hands over; the optimum counts where the bound of HiGHS meets it, else the program is solved again or stays undecided
 harness/laplacian.py	pinv	scaled	elimination in decimals, with as many digits as the spread of the weights asks for
 harness/spectral_radius.py	solve, eigvalsh	scaled	the radius of each strong component lies between two bounds that meet within 1e-12 of it, or, with weights below 0, is that of radius_digits.py; else none is given
 harness/radius_digits.py	eig, solve	scaled	the eigenvalues of the largest modulus are taken with what they lack of solving their equation in twice the digits, and the norm of a power shows for the whole matrix that every eigenvalue near the largest modulus lies within 1e-12 of it from one of them; else they are worked out in 200 binary digits and shown again, or none is given
 harness/oracles/relations_pyigraph_oracle.py	eigvalsh	scaled	two eigenvalues are apart by 1e-6 of the largest
-harness/oracles/steiner_exact.py	milp	scaled	the tree of the dynamic programme in whole numbers counts as 1, no heavier edge is offered, and the tree must weigh the same within 1e-5; that programme gives the value
+harness/oracles/steiner_exact.py	milp	scaled	the tree of the dynamic programme in whole numbers counts as 1, no heavier edge is offered, and the tree must weigh the same within 1e-5; that programme gives the value; the optimum counts where the bound of HiGHS meets it (milp_proved.py)
 runner/again.py	eigh, eigvals, eigvalsh	scaled	each bound on an eigenvalue or a residual is in proportion to the matrix; the exponential is of a 0/1 matrix
 runner/eigen_space.py	eig, eigh, eigvals	scaled	two eigenvalues are looked at within 1e-8 of the largest, and a repetition is proved in fractions
 runner/hits_spectrum.py	svd	scaled	the singular values of a block are compared in proportion to the largest
@@ -57,3 +57,4 @@ runner/in_words.py	eigvals, svd	scaled	each bound is in proportion to the 2-norm
 runner/leading_eigen.py	eigh	scaled	each bound is in proportion to the mean absolute row sum of the matrix of the group; igraph's own step of 1e-8 is a step of the tool (F457)
 runner/perron.py	eig, eigvals	scaled	the bounds of the largest eigenvalue are quotients of the matrix's own numbers after it is scaled part by part; the bound of the others is in proportion to the matrix
 runner/at_least.py	eigvals	unit	each row of the matrix is divided by its sum, so no weight changes its size; the values only say where rho has a pole
+harness/oracles/milp_proved.py	milp	scaled	no program of its own: each script names its units; the total counts where the bound of HiGHS meets it to 2e-6, 1e-6 being where HiGHS ends

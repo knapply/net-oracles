@@ -46,11 +46,25 @@ def heaviest_once(edges, least, most, count):
     n, k, w = len(least), len(edges), np.array([e[2] for e in edges], dtype=float)
     at = csr_array((np.ones(2 * k), ([v for e in edges for v in e[:2]], [i for i in range(k) for _ in "ab"])), (n, k))
     held = [LinearConstraint(at, least, most)] + ([] if count is None else [LinearConstraint(np.ones((1, k)), count, count)])
-    # HiGHS stops 1e-6 from the best total, whatever the weights: the largest counts as 1e6
-    got = milp(-w * (1e6 / np.abs(w).max() if w.any() else 1), constraints=held, integrality=np.ones(k), bounds=Bounds(0, 1), options={"mip_rel_gap": 0.0, "time_limit": SECONDS})
-    if got.status == 2:
-        return "none"
-    return sum((e[2] for e, y in zip(edges, got.x) if y > 0.5), Fraction(0)) if got.status == 0 else None
+    top = np.abs(w).max() if w.any() else 1
+    # HiGHS stops 1e-6 from the best total, whatever the weights: the largest counts as 1e6. It can also say "optimal" with a gap of its own
+    # left open (46 pairs beside a bound of 47, seed 20270101000, m000_isolates): a total counts where the bound meets it, else the
+    # program is solved without presolve, and with the largest weight at 1
+    for units, presolve in ((1e6, True), (1e6, False), (1, False)):
+        got = milp(-w * (units / top), constraints=held, integrality=np.ones(k), bounds=Bounds(0, 1),
+                   options={"mip_rel_gap": 0.0, "time_limit": SECONDS, "presolve": presolve})
+        if got.status == 2:
+            return "none"
+        if got.status != 0:
+            return None
+        if proved(got.fun * (1e6 / units), got.mip_dual_bound, 1e6 / units):
+            return sum((e[2] for e, y in zip(edges, got.x) if y > 0.5), Fraction(0))
+    return None
+
+
+def proved(total, bound, times=1.0):
+    """Whether the bound the solver tells, `times` over, meets the total: to the 1e-6 at which it ends, and the last places of the sums."""
+    return bound is not None and abs(total - bound * times) <= 2e-6 + 1e-12 * abs(total)
 
 
 def heaviest(edges, least, most, count=None):

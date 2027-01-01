@@ -581,7 +581,8 @@ def edge_program(n, pairs, cost, node_lb, node_ub, total=None):
     node's chosen degree in [node_lb, node_ub] (and the edge count fixed
     when total is given). None if infeasible."""
     import numpy as np
-    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.optimize import Bounds, LinearConstraint
+    from milp_proved import milp
 
     if not pairs:
         ok = node_lb <= 0 and (total is None or total == 0)
@@ -597,7 +598,9 @@ def edge_program(n, pairs, cost, node_lb, node_ub, total=None):
     most = max(map(abs, cost))
     res = milp(np.array(cost, dtype=float) * (1e6 / most if most else 1), constraints=cons, integrality=np.ones(len(pairs)),
                bounds=Bounds(0, 1), options={"mip_rel_gap": 0})
-    if res.status != 0:
+    if res.status not in (0, 2):
+        raise RuntimeError(f"HiGHS: {res.message}")
+    if res.status == 2:
         return None
     x = [round(v) for v in res.x]
     return sum(c * xi for c, xi in zip(cost, x)), sum(x)

@@ -319,7 +319,8 @@ def _bm(fx, e):
 
 @measure("vertex_cover")
 def _vc(fx, e):
-    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.optimize import Bounds, LinearConstraint
+    from milp_proved import milp
 
     succ, _ = sets(fx)
     edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
@@ -332,6 +333,8 @@ def _vc(fx, e):
         a[i, u] = a[i, v] = 1
     res = milp(np.ones(fx.n), constraints=LinearConstraint(a, lb=1),
                integrality=np.ones(fx.n), bounds=Bounds(0, 1))
+    if res.status != 0:
+        raise RuntimeError(f"HiGHS: {res.message}")
     return [(int(round(res.fun)), 1)]
 
 
@@ -346,7 +349,8 @@ def _bip_edges(fx):
 def _assignment(fx, edges, cost, need):
     """Integer program: choose edges, each node at most once, `need` edges
     in all; minimize the total cost. None if infeasible."""
-    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.optimize import Bounds, LinearConstraint
+    from milp_proved import milp
 
     if not edges:
         return 0.0 if need == 0 else None
@@ -356,7 +360,9 @@ def _assignment(fx, edges, cost, need):
     cons = [LinearConstraint(a, ub=1), LinearConstraint(np.ones((1, len(edges))), lb=need, ub=need)]
     res = milp(np.array(cost), constraints=cons, integrality=np.ones(len(edges)),
                bounds=Bounds(0, 1))
-    return None if res.status != 0 else res.fun
+    if res.status not in (0, 2):
+        raise RuntimeError(f"HiGHS: {res.message}")
+    return None if res.status == 2 else res.fun
 
 
 @measure("hopcroft_karp")
@@ -366,12 +372,15 @@ def _hk(fx, e):
         raise unit.Refused(NOT_SPLIT)
     if not edges:
         return [(0, 1)]
-    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.optimize import Bounds, LinearConstraint
+    from milp_proved import milp
     a = np.zeros((fx.n, len(edges)))
     for j, (u, v) in enumerate(edges):
         a[u, j] = a[v, j] = 1
     res = milp(-np.ones(len(edges)), constraints=LinearConstraint(a, ub=1),
                integrality=np.ones(len(edges)), bounds=Bounds(0, 1))
+    if res.status != 0:
+        raise RuntimeError(f"HiGHS: {res.message}")
     return [(int(round(-res.fun)), 1)]
 
 

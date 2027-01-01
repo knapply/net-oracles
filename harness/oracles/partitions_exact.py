@@ -547,7 +547,8 @@ def _optimal_modularity(fx, weighted, gamma):
         return best
     if fx.n > MILP_MAX_NODES:
         return "skip"
-    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.optimize import Bounds, LinearConstraint
+    from milp_proved import milp
     from scipy.sparse import lil_matrix
     n = fx.n
     a = np.zeros((n, n))
