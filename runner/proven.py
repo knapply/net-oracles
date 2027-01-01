@@ -75,9 +75,10 @@ def leading_vector(weighted, loops, into, simple=False, unit=False):
             return "the vector due has the size 1 and a sum above 0"
         if not below:
             return perron.judged(a, x)
-        if np.linalg.norm(a @ x - top * x) > 1e-7 * top:
+        left = float(np.linalg.norm(a @ x - top * x))
+        if left > 1e-7 * top:
             return f"no eigenvector of the largest eigenvalue {float(top)!r}"
-        return ""
+        return "" if perron.near_the_line(a, top, left) else None       # beside an eigenvalue that near, as little is left of a wrong vector
     return rule
 
 

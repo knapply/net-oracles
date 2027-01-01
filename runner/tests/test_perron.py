@@ -231,6 +231,31 @@ class Judged(unittest.TestCase):
         self.assertEqual(proven.AGAIN["eigenvector_weighted"](behind, [0.0, 0.0, 1.0, 1.0]), "")
         self.assertIn("no eigenvector", proven.AGAIN["eigenvector_weighted"](behind, [1.0, 1.0, 1.0, 1.0]))
 
+    def test_little_left_over_beside_a_near_eigenvalue_is_no_right_vector(self):
+        """Two ties of weights 1 and 0.99998: the eigenvalues 1 and 0.99998, and 1, 1, 0, 0 the vector of the largest. With a
+        thousandth of the other's vector beside it, 2e-8 is left of A x - x, and that passed for right. In fractions: A x is
+        1, 1, 0.00099998, 0.00099998, which is no multiple of x."""
+        ties = [(0, 1, 1.0), (2, 3, 0.99998)]
+        wrong = [Fraction(1), Fraction(1), Fraction(1, 1000), Fraction(1, 1000)]
+        ax = [wrong[1], wrong[0], Fraction("0.99998") * wrong[3], Fraction("0.99998") * wrong[2]]
+        self.assertNotEqual(ax[0] / wrong[0], ax[2] / wrong[2])
+        below = [*ties, (4, 5, -0.5)]               # with a weight below 0 the eigenvalues are the solver's, held by a bound
+        for entry, directed, edges in (("eigenvector_weighted", False, ties), ("eigenvector_weighted", False, below),
+                                       ("eigenvector_weighted", True, [(a, b, w) for x, y, w in ties for a, b in ((x, y), (y, x))])):
+            g = objects.Graph(max(max(e[:2]) for e in edges) + 1, directed, edges, True)
+            rule, more = proven.AGAIN[entry], [0.0] * (g.n - 4)
+            self.assertEqual(rule(g, [1.0, 1.0, 0.0, 0.0, *more]), "")
+            self.assertEqual(rule(g, [1.0, 1.0, 1e-15, 0.0, *more]), "")
+            for part in (1e-3, 1e-4, 1e-6):
+                self.assertIsNone(rule(g, [1.0, 1.0, part, part, *more]), part)
+            self.assertIn("no eigenvector", rule(g, [1.0, 1.0, 0.01, 0.01, *more]))
+        two = objects.Graph(2, False, [(0, 0, 0.5), (1, 1, 0.49999)], True)         # the smallest: two loops, each counted twice
+        self.assertEqual(proven.AGAIN["eigenvector_weighted"](two, [1.0, 0.0]), "")
+        self.assertIsNone(proven.AGAIN["eigenvector_weighted"](two, [1.0, 0.001]))
+        self.assertFalse(perron.near_the_line(np.diag([1.0, 0.99998]), 1.0, 2e-8))
+        self.assertTrue(perron.near_the_line(np.diag([1.0, 0.5]), 1.0, 2e-8))
+        self.assertTrue(perron.near_the_line(np.array([[3.0]]), 3.0, 1.0))
+
 
 if __name__ == "__main__":
     unittest.main()

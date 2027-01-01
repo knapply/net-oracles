@@ -144,10 +144,20 @@ def top_of(a) -> float | None:
     return float(max(got[0].real))
 
 
+def near_the_line(a, value, left, room=1e-7) -> bool:
+    """Whether a vector that leaves `left` of a - value lies within `room` of the eigenvectors of `value`, where they are one line.
+    What is left over does not say so by itself: beside an eigenvalue 2e-5 below, a thousandth of that one's vector leaves 2e-8 of an
+    eigenvalue of 1 (two ties of weights 1 and 0.99998: 1, 1, 0.001, 0.001 where 1, 1, 0, 0 is due). The least singular value of
+    a - value is 0, on that line, and the vector is no further from it than what it leaves over the second least."""
+    n = len(a)
+    return n == 1 or left <= room * float(np.linalg.svd(np.asarray(a, dtype=float) - value * np.eye(n), compute_uv=False)[-2])
+
+
 def judged(a, x) -> str | None:
     """What is wrong with x as an eigenvector of the largest eigenvalue of a, a matrix without an element below 0; empty: nothing;
-    None: not decided. Right is what a x leaves within 1e-7 of that eigenvalue, or what lies within 1e-7 of the vector that is
-    proven. Wrong is only what leaves more than an error of 1e-9 in each of its numbers can: a right answer with that error leaves up to
+    None: not decided. Right is what a x leaves within 1e-7 of that eigenvalue and of the second least singular value of a less
+    that eigenvalue (near_the_line), or what lies within 1e-7 of the vector that is
+    proven; what leaves as little beside another eigenvalue that near is not decided. Wrong is only what leaves more than an error of 1e-9 in each of its numbers can: a right answer with that error leaves up to
     |a| times it, which on weights that lie far apart is much."""
     low, high, parts = radius(a)
     if not met(low, high) or not high:
@@ -160,12 +170,15 @@ def judged(a, x) -> str | None:
     value = min(max(float(x @ ax) / length ** 2, low), high)
     # what is left over is taken in the scale the answer has, its largest number 1 or its length 1
     left = float(np.linalg.norm(ax - value * x))
-    if left <= 1e-7 * high:
+    small = left <= 1e-7 * high
+    if small and near_the_line(a, value, left):
         return ""
     if len(parts) == 1 and (due := vector(a)) is not None and due[1] < 1e-8:
         scale = 1 / np.linalg.norm(due[0]) if abs(length - 1) <= 1e-9 else 1.0         # length 1, or largest number 1
         if np.abs(due[0] * scale - x).max() <= 1e-7:
             return ""
+    if small:
+        return None
     if left > 1e-9 * math.sqrt(len(a)) * float(np.linalg.norm(a, 2)) + (high - low):
         return f"no eigenvector of the largest eigenvalue {float(value)!r}"
     return None
