@@ -1484,7 +1484,7 @@ def _christofides(g, params, lines):
     near, twice = _first_weights(g)
     flat = [one(x) for x in lines]
     tour = [node(g, x) for x in flat[1:]]
-    if twice is None and len(flat) == 1 and flat[0] != flat[0]:
+    if twice is None and len(flat) == 1 and cells.is_na(flat[0]):      # no value; a NaN is another answer (runner/cells.py)
         return [1.0, 1.0, 1.0]
     if twice is None or len(tour) != g.n + 1 or tour[0] != 0 or tour[-1] != 0 or set(tour) != set(range(g.n)):
         return [0.0, 0.0, 0.0]
@@ -1755,7 +1755,7 @@ def _k_factors(g, params, lines):
     for k in (1, 2):
         if i >= len(flat):
             raise ObjectError("the lines are not two lists, each its number of edges and their ends")
-        if flat[i] != flat[i]:
+        if cells.is_na(flat[i]):                # no value; a NaN is another answer (runner/cells.py), and no count
             i += 1
             good.append(1.0)
             open_ = open_ or not (g.n * k % 2 or any(len(x) < k for x in adj.values()))
@@ -1832,7 +1832,7 @@ def _random_answers(g, params, lines):
         wide = max(max(r.values()) for r in reach)
         found = far == far and wide <= 2 * far and far <= wide
     else:
-        found = far != far
+        found = cells.is_na(far)                # no value; a NaN is another answer (runner/cells.py)
     last = cuts[1][0]
     settled = last is not None and all(2 * sum((w in last) != (v in last) for w in adj[v]) >= len(adj[v]) for v in adj)
     return [b(independent(adj, s) and all(v in s or adj[v] & s for v in adj)),

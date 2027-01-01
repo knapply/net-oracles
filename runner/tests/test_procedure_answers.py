@@ -71,9 +71,10 @@ class Procedures(unittest.TestCase):
         self.assertIs(has("k_factors_valid", SQUARE, [1, 0, 1] + two), False)            # two nodes are left out
         self.assertIs(has("k_factors_valid", SQUARE, [2, 0, 2, 1, 3] + two), False)      # no edges of the graph
         self.assertIs(has("k_factors_valid", SQUARE, one + [4, 0, 1, 0, 1, 2, 3, 2, 3]), False)
-        self.assertIsNone(has("k_factors_valid", SQUARE, one + [math.nan]))              # there is one: not decided here
+        self.assertIsNone(has("k_factors_valid", SQUARE, one + [cells.NA]))              # there is one: not decided here
+        self.assertIs(has("k_factors_valid", SQUARE, one + [math.nan]), False)           # a NaN is not "there is none"
         star = objects.Graph(4, False, [(0, 1, 1.0), (0, 2, 1.0), (0, 3, 1.0)])
-        self.assertIs(has("k_factors_valid", star, [math.nan, 0]), False)
+        self.assertIs(has("k_factors_valid", star, [cells.NA, 0]), False)
 
     def test_matchings(self):
         light, heavy = [2, 0, 1, 2, 3], [2, 1, 2, 3, 0]
