@@ -90,5 +90,27 @@ class ReadsTheOrderOfTheRows(unittest.TestCase):
         self.assertTrue(entry not in rules["kinds"] or entry in rules["excluded_entries"])
 
 
+class NoValueUnderAnotherNumbering(unittest.TestCase):
+    def test_a_deviance_that_waits_for_the_whole_model_is_not_asked_again(self):
+        """lr_qap_null reads the ties alone, and both reference scripts give it only where the whole model, whose covariates
+        are made from the numbers of the nodes, has a maximum. cut_node_multi has one as it stands and none with node i
+        called 2, 1, 3, 4, 0, 5: the probe would have asked for a value there that neither script gives."""
+        from dataclasses import replace
+        from runner import verify
+        sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+        import common
+        import inference_definition_oracle as inference
+        import unit
+        fx = common.load_fixture("cut_node_multi")
+        perm = [2, 1, 3, 4, 0, 5]
+        other = replace(fx, src=[perm[a] for a in fx.src], tgt=[perm[a] for a in fx.tgt])
+        e = {"fn": "lr_qap", "method": "dsp", "reps": 0, "seed": 1, "part": "null_deviance"}
+        self.assertEqual(len(inference.compute(fx, e)), 1)
+        with self.assertRaisesRegex(unit.Declined, "no maximum"):
+            inference.compute(other, e)
+        rules = verify.load_relabel()
+        self.assertTrue("lr_qap_null" not in rules["kinds"] or "lr_qap_null" in rules["excluded_entries"])
+
+
 if __name__ == "__main__":
     unittest.main()
