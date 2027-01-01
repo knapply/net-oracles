@@ -690,3 +690,27 @@ group = "H31"
 within = {abs = 1.0}
 cause = "tied_singular_vector"
 what = "The largest singular value is there twice (the two sides of a bipartite network), so every mixture of two vectors is an answer; the one ARPACK gives scikit-network lies 6.9e-12 off them at a node, where the check allows 6.0e-12 and speaks of a vector found to the last digits. Its singular value is right to the last digit, which is all that the solver can tell"
+
+# Hosted fuzz of seed 20261231800 (s026_gnm); fuzz.md, H32.
+[[key]]
+entry = "flow_betweenness_capacity"
+tool = "pyigraph"
+class = "harness"
+group = "H32"
+against = ["definition"]
+# what rounding the largest capacity can move the sum of the flows by, worked out from the network
+within = {derived = "flows_in_rounding"}
+cause = "flows_of_large_capacities"
+what = "A capacity of 863,220 beside flows of 0.0001: a maximum flow is the sum and difference of capacities, each rounded to 2^-53 of the largest, which is 1e-10 and moves the flow betweenness of 0.000775 by up to 2.6e-11"
+
+# Hosted fuzz of seed 20261231800 (s026_gnm); fuzz.md, H32.
+[[key]]
+entry = "flow_betweenness_capacity"
+tool = "sna"
+class = "harness"
+group = "H32"
+against = ["definition", "pyigraph"]
+# what rounding the largest capacity can move the sum of the flows by, worked out from the network
+within = {derived = "flows_in_rounding"}
+cause = "flows_of_large_capacities"
+what = "A capacity of 863,220 beside flows of 0.0001: a maximum flow is the sum and difference of capacities, each rounded to 2^-53 of the largest, which is 1e-10 and moves the flow betweenness of 0.000775 by up to 2.6e-11"

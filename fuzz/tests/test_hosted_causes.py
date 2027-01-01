@@ -1035,5 +1035,96 @@ class SeedOfThe30th(Held):
         self.assertFalse(causes.holds(name, n, many[:2000], True, right[:3000], right[:3000]))
 
 
+class Seed20261231800(unittest.TestCase):
+    """The causes of the networks of seed 20261231800 (fuzz.md, C9, C24, C53, O32, H32)."""
+
+    def test_a_centralization_over_zero(self):
+        name, loops = "centralization_over_zero", [(0, 0, 1), (0, 0, 1), (1, 1, 1), (1, 1, 1)]
+        self.assertTrue(holds(name, 2, loops, [math.inf], [math.nan]))
+        for t, o in (([math.nan], [math.inf]), ([-math.inf], [math.nan]), ([1.0], [math.nan]), ([math.inf], [0.0]), ([math.inf], [math.inf]), ([], [math.nan]),
+                     ([math.inf] * 2, [math.nan])):
+            self.assertFalse(holds(name, 2, loops, t, o))
+        for n, edges in ((2, loops[:3]), (2, [(0, 1, 1)]), (3, [*loops, (2, 2, 1), (2, 2, 1)])):        # one leading part; three nodes
+            self.assertFalse(holds(name, n, edges, [math.inf], [math.nan]))
+
+    def test_a_run_of_the_division_is_carried_out(self):
+        name = "runs_of_the_division_drawn"
+        ring = [(v, (v + 1) % 6, 1) for v in range(6)]                                # all six edges tie, and then two or three
+        rng, runs = random.Random(1), {}
+        division = causes._Division(causes.Case(6, ring, False, [], []))
+        for _ in range(40):
+            q, best = division.run(rng.choice)
+            runs[q] = runs.get(q, set()) | set(best)
+        m, deg = 6, [2] * 6
+        for q, best in runs.items():
+            for part in best:                                                         # the modularity, counted here from its definition
+                inside = sum(any(u in g and v in g for g in part) for u, v, _w in ring)
+                self.assertEqual(Fraction(q), Fraction(inside, m) - sum(Fraction(sum(deg[v] for v in g), 2 * m) ** 2 for g in part))
+        labels = [[next(i for i, g in enumerate(part) if v in g) for v in range(6)] for best in runs.values() for part in best]
+        self.assertGreater(len(labels), 1)
+        for x in labels:
+            self.assertTrue(holds(name, 6, ring, x, labels[0]))
+        for bad in ([0] * 6, list(range(6)), [0, 1, 0, 1, 0, 1], [*labels[0][:5], math.nan], labels[0][:5]):
+            if bad not in labels:
+                self.assertFalse(holds(name, 6, ring, bad, labels[0]), bad)
+                self.assertFalse(holds(name, 6, ring, labels[0], bad), bad)
+        q = float(max(runs))
+        self.assertTrue(holds(name, 6, ring, [q], [q]))
+        for bad in (q + 1e-9, q / 2, -q, math.nan, math.inf):
+            self.assertFalse(holds(name, 6, ring, [bad], [q]))
+            self.assertFalse(holds(name, 6, ring, [q], [bad]))
+
+    def test_flows_beside_a_large_capacity(self):
+        name = "flows_of_large_capacities"
+        edges = [(0, 1, 863220.0), (1, 2, 1e-4), (0, 2, 3e-5), (2, 3, 2e-4)]
+        # by hand: node 0 passes 3e-5 of each of the flows 1-2 and 1-3; node 1 passes 1e-4 of 0-2 and 0-3; node 2 3e-5 of 0-1 and all of 0-3 and 1-3
+        right = [6e-5, 2e-4, 2.9e-4, 0.0]
+        room = causes.flows_in_rounding(4, False, edges)
+        self.assertEqual(room, 2 * 3 * 4 * 2.0 ** -53 * 863220.0)
+        near = [x + s * room / 2 for x, s in zip(right, (1, -1, 1, 0))]
+        self.assertTrue(holds(name, 4, edges, near, right) and holds(name, 4, edges, right, near))
+        for bad in ([x + 3 * room for x in right], [*right[:3], 1e-6], [x * 2 for x in right], [0.0] * 4, [math.nan, *right[1:]], [math.inf] * 4, right[:3]):
+            self.assertFalse(holds(name, 4, edges, bad, right))
+            self.assertFalse(holds(name, 4, edges, right, bad))
+
+    def test_the_sets_held_together_by_k_paths(self):
+        """The cut of fewer than k nodes is looked for between two nodes with fewer than k neighbours in common only, and the sets are those found over all subsets."""
+        rng = random.Random(3)
+        for _ in range(40):
+            n = rng.randint(4, 7)
+            edges = [(u, v, 1) for u in range(n) for v in range(u) if rng.random() < rng.choice((0.4, 0.6, 0.9))]
+            right = causes._blocks(causes.Case(n, edges, False, [], []))[1]
+            near = {v: {a + b - v for a, b, _w in edges if v in (a, b)} for v in range(n)}
+
+            def held(s, k):
+                """Whether no k - 1 nodes part the set"""
+                from itertools import combinations
+                def whole(s):
+                    seen, stack = {min(s)}, [min(s)]
+                    while stack:
+                        for w in near[stack.pop()] & s - seen:
+                            seen.add(w)
+                            stack.append(w)
+                    return seen == s
+                return len(s) > k and all(whole(s - set(x)) for z in range(k) for x in combinations(s, z))
+            subsets = [{v for v in range(n) if i >> v & 1} for i in range(1, 2 ** n)]
+            want = set()
+            for k in range(1, n):
+                good = [s for s in subsets if held(s, k)]
+                want |= {(k, frozenset(s)) for s in good if not any(s < t for t in good)}
+            self.assertEqual({(k, s) for k, s in right if len(s) > k}, want)
+
+    def test_a_set_of_a_large_network_has_two_names(self):
+        """Node 1001 at k = 1 and node 1 at k = 2 are the number 2001."""
+        n = 1010
+        edges = [*((v, v + 1, 1.0) for v in range(n - 1)), (0, 3, 1.0)]                # a square on a path
+        whole, square = tuple(float(1000 + v) for v in range(n)), (2000.0, 2001.0, 2002.0, 2003.0)
+        said = lambda t, o: causes.holds("blocks_not_maximal", n, edges, False, t, o)     # noqa: E731
+        self.assertTrue(said([whole], [whole, square]))
+        for t, o in (([whole], [whole]), ([whole], [whole, square[:3]]), ([whole[:-1]], [whole, square]), ([whole, square[:3]], [whole, square]), ([], [whole, square]),
+                     ([whole, square], [whole])):
+            self.assertFalse(said(t, o))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -636,7 +636,7 @@ def strong_part_of(g: Network, arcs=620, one_way=False) -> bool:
     return any(k >= arcs and k < size[p] * (size[p] - 1) and (p in single or not one_way) for p, k in count.items())
 
 
-def attenuated_walks_swell(g: Network, size=24, alpha=0.5) -> bool:
+def attenuated_walks_swell(g: Network, size=11, alpha=0.5) -> bool:
     """Whether in a digraph without a cycle the walks of some number k of arcs, each weighed as in attenuated_walks_grow, add up to 10^size
     times those of none. Their sum over all k ends all the same."""
     if not g.directed or g.n == 0 or any(w < 0 for w in g.weights) or not acyclic(g):

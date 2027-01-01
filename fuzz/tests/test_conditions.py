@@ -111,10 +111,11 @@ CASES = {
                  [(3, [*PATH, (2, 0)]), (4, [(0, 1), (0, 2), (0, 3)]), (4, PATH), (1, []), (5, [(0, 1), (2, 3), (3, 4), (4, 2)])]),
     "one_arc": ([(2, [(0, 1)], None, True), (3, [(1, 1), (0, 2), (0, 2)], [1, 2, 3], True), (3, PATH, [0, 5], True)],
                 [(2, [(0, 1)]), (3, PATH, None, True), (2, [(0, 1), (1, 0)], None, True), (2, [(0, 1), (0, 1)], [0, 6], True), (3, [], None, True), (1, LOOP, None, True)]),
-    # a path of 200 whose arcs weigh 2,000 and 0.2 in turns: 10^2 for two of them, halved each, so 10^198 for the 99 pairs of arcs; of 60 nodes, 10^58; of 20, 10^20
+    # a path of 200 whose arcs weigh 2,000 and 0.2 in turns: 10^2 for two of them, halved each, so 10^198 for the 99 pairs of arcs; of 60 nodes, 10^58; of 20, 10^18; of 10, 10^8
     "attenuated_walks_swell": ([(200, [(k, k + 1) for k in range(199)], [2000 if k % 2 else 0.2 for k in range(199)], True),
-                                (60, [(k, k + 1) for k in range(59)], [2000 if k % 2 else 0.2 for k in range(59)], True)],
-                               [(20, [(k, k + 1) for k in range(19)], [2000 if k % 2 else 0.2 for k in range(19)], True), (0, [], [], True),
+                                (60, [(k, k + 1) for k in range(59)], [2000 if k % 2 else 0.2 for k in range(59)], True),
+                                (20, [(k, k + 1) for k in range(19)], [2000 if k % 2 else 0.2 for k in range(19)], True)],
+                               [(10, [(k, k + 1) for k in range(9)], [2000 if k % 2 else 0.2 for k in range(9)], True), (0, [], [], True),
                                 (200, [(k, k + 1) for k in range(199)], None, True), (200, [(k, k + 1) for k in range(199)], [2000] * 199),
                                 (200, [(k, (k + 1) % 200) for k in range(200)], [2000] * 200, True)]),
     "attenuated_walks_grow": ([(151, [(k, k + 1) for k in range(150)], [3] * 150, True), (40, [(k, k + 1) for k in range(39)], [3] * 39, True)],

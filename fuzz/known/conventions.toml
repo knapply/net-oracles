@@ -127,6 +127,16 @@ class = "convention"
 group = "C9"
 against = ["definition", "igraph"]
 within = {shape = true}
+cause = "runs_of_the_division_drawn"
+what = "Edges of equal betweenness are removed in the tool's order: on 159 nodes and 519 edges each tool's 59 groups are those of a run drawn here"
+
+[[key]]
+entry = "girvan_newman_membership"
+tool = "networkx"
+class = "convention"
+group = "C9"
+against = ["definition", "igraph"]
+within = {shape = true}
 cause = "division_of_tied_edges"
 what = "Ties broken by the tool's own order"
 
@@ -355,6 +365,16 @@ against = ["definition", "igraph"]
 within = {abs = 0.012}
 cause = "runs_of_the_division_on_a_forest"
 what = "As below, on a tree of 136 nodes: 300 runs with the tied edges drawn end at two modularities, 0.832812 (154) and 0.832483 (146); the one is NetworkX's and the other igraph's"
+
+[[key]]
+entry = "girvan_newman"
+tool = "networkx"
+class = "convention"
+group = "C24"
+against = ["definition", "igraph"]
+within = {abs = 0.012}
+cause = "runs_of_the_division_drawn"
+what = "Edges of equal betweenness are removed in the tool's order: on 182 nodes and 225 edges both modularities, 0.738005 and 0.737985, are those of runs drawn here with the tied edges taken at random"
 
 [[key]]
 entry = "girvan_newman"
@@ -977,6 +997,17 @@ against = ["graphtool", "igraph"]
 within = {derived = "leading_parts_spread"}
 cause = "leading_eigenvalue_of_parts"
 what = "Two parts of the network share the leading eigenvalue, so its eigenvector is not unique (the definition gives none): on two pairs of nodes joined both ways igraph gives 1 at one pair and 0 at the other, graph-tool 4.6 1 and -0.19 (4.1 gave 1 at both)"
+
+# Hosted fuzz of seed 20261231800 (s015_messy); fuzz.md, C53.
+[[key]]
+entry = "centralization_eigenvector"
+tool = "igraph"
+class = "convention"
+group = "C53"
+against = ["definition", "graphtool"]
+within = {nonfinite = "any"}
+cause = "centralization_over_zero"
+what = "On two nodes with two loops each every vector is a leading one, and the largest centralization, n - 2, is 0: igraph takes a vector of unequal elements and divides its sum by 0 (infinite), where equal elements give 0 / 0, no value"
 
 # Hosted fuzz of seed 20261231700 (l002_cycle); fuzz.md, C53.
 [[key]]

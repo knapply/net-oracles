@@ -126,4 +126,8 @@ loose_keys = 45
 # 389 to 395 (seed 20261231000, 311 networks): every pair was worked out by hand first, both sides, from the edges alone. On 500 nodes with 102,844 ties
 # bctpy's clustering is its reading to 1e-15, and both Steiner trees join the 167 terminals with 166 ties; on 1,249 nodes every tie of both cut trees is the
 # greatest flow between its ends and the capacity of the cut it makes
-open_pairs = 407
+# 407 to 413 (seeds 20261231800 and 20261231900): every pair was worked out by hand first, both sides, from the edges alone. On 1,338 nodes bct's eccentricity
+# and radius are the distances to the nodes that are reached; on 105 nodes with 911,392 maximal cliques graph-tool lists all but the 8 nodes without a
+# tie (two lines); on 1,497 nodes a leading eigenvalue is there twelve times, and igraph's and sna's vectors are two mixtures (two lines); on 1,025 nodes
+# python-igraph's edge betweenness from a subset is half the formula in fractions. That is six lines more; seven older ones begin at fewer nodes
+open_pairs = 413

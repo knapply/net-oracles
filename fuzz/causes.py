@@ -3760,6 +3760,183 @@ def runs_of_the_division_on_a_forest(c) -> bool:
     return False
 
 
+@per_graph
+def _flow_through(c) -> list | None:
+    """Freeman, Borgatti and White's flow betweenness with the weights as capacities, in fractions, on up to 10 nodes: by how much the maximum
+    flow between two nodes falls without a third, over the pairs (ordered ones in a digraph). None with a capacity below 0."""
+    if c.n > 10 or not all(0 <= w < math.inf for *_e, w in c.ties):
+        return None
+    cap: dict = defaultdict(Fraction)
+    for u, v, w in c.ties:
+        for arc in ((u, v),) if c.directed else ((u, v), (v, u)):
+            cap[arc] += Fraction(w)
+
+    def flow(s, t, gone=None) -> Fraction:
+        left = defaultdict(Fraction, {a: w for a, w in cap.items() if gone not in a})
+        near, found = defaultdict(set), Fraction(0)
+        for u, v in list(left):
+            near[u].add(v)
+            near[v].add(u)
+        while True:
+            up, queue = {s: None}, [s]
+            for x in queue:
+                for y in near[x]:
+                    if y not in up and left[x, y] > 0:
+                        up[y] = x
+                        queue.append(y)
+            if t not in up:
+                return found
+            path = []
+            while up[t] is not None:
+                path.append((up[t], t))
+                t = up[t]
+            t, most = path[0][1], min(left[a] for a in path)
+            for u, v in path:
+                left[u, v] -= most
+                left[v, u] += most
+            found += most
+    out = [Fraction(0)] * c.n
+    for s in range(c.n):
+        for t in range(0 if c.directed else s + 1, c.n):
+            if s != t:
+                whole = flow(s, t)
+                for v in set(range(c.n)) - {s, t}:
+                    out[v] += whole - flow(s, t, v)
+    return out
+
+
+def flows_in_rounding(n: int, directed: bool, edges) -> float:
+    """What rounding can move a node's flow betweenness by capacities: two maximum flows for every pair, and each flow is the sum and
+    difference of capacities, of which the largest, C, is rounded to 2^-53 C. 9,000 flows of python-igraph between two nodes of 1,500 random networks
+    of 3 to 9 nodes, capacities from 1e-6 to 1e6, lie up to 2.08 such units from the exact ones; the bound allows 4 a flow."""
+    pairs = (n - 1) * (n - 2) // (1 if directed else 2)
+    return 2 * pairs * 4 * 2.0 ** -53 * max((abs(w) for u, v, w in edges if u != v), default=0.0)
+
+
+@both
+def flows_of_large_capacities(c) -> bool:
+    """Both sides' values are the flow betweenness by capacities (_flow_through) to what rounding moves it by where a capacity is far above
+    the value (flows_in_rounding)."""
+    right = _flow_through(c)
+    room = flows_in_rounding(c.n, c.directed, c.edges)
+    return right is not None and all(len(x) == c.n and all(abs(a - float(b)) <= room < math.inf for a, b in zip(x, right))
+                                     for x in (c.flat(c.t), c.flat(c.o)))
+
+
+class _Division:
+    """Girvan and Newman's division of a network of ties each there once: the edge of the largest betweenness goes, among those that tie
+    the one that `pick` takes. The betweenness is worked out part by part in double precision, as the tools have it, and edges
+    within 1e-9 of the largest tie; a part met again is not worked out again."""
+
+    def __init__(self, c):
+        self.n, self.edges, self.judged = c.n, sorted(_simple(c)), {}
+        self.deg = [0] * c.n
+        for e in self.edges:
+            for v in e:
+                self.deg[v] += 1
+
+    def parts(self, edges, among) -> list:
+        """(nodes, edges) of each part that holds one of the nodes `among`."""
+        near, out, seen = defaultdict(list), [], set()
+        for u, v in edges:
+            near[u].append(v)
+            near[v].append(u)
+        for v in among:
+            if v not in seen:
+                part, stack = {v}, [v]
+                while stack:
+                    for w in near[stack.pop()]:
+                        if w not in part:
+                            part.add(w)
+                            stack.append(w)
+                seen |= part
+                out.append((frozenset(part), frozenset(e for e in edges if e[0] in part)))
+        return out
+
+    def top(self, part) -> tuple:
+        """The largest betweenness in the part, and the edges that have it."""
+        if part not in self.judged:
+            edges = sorted(part[1])
+            b = _betweenness_of_a_part(sorted(part[0]), edges)
+            self.judged[part] = float(b.max()), [e for e, x in zip(edges, b) if x >= b.max() * (1 - 1e-9)]
+        return self.judged[part]
+
+    def run(self, pick) -> tuple:
+        """(the largest modularity of the run, the partitions that have it)"""
+        m, begun = len(self.edges), self.parts(self.edges, range(self.n))
+        groups = {p for p, _e in begun}
+        active = [x for x in begun if x[1]]
+
+        def quality() -> int:
+            at = {v: i for i, p in enumerate(groups) for v in p}
+            return 4 * m * sum(at[u] == at[v] for u, v in self.edges) - sum(sum(self.deg[v] for v in p) ** 2 for p in groups)
+        best, held = quality(), {frozenset(groups)}
+        while active:
+            tops = [self.top(x) for x in active]
+            most = max(b for b, _e in tops)
+            i, e = pick([(i, e) for i, (b, es) in enumerate(tops) if b >= most * (1 - 1e-9) for e in es])
+            whole, edges = active.pop(i)
+            new = self.parts(edges - {e}, e)
+            active += [x for x in new if x[1]]
+            if len(new) == 2:
+                groups = groups - {whole} | {p for p, _e in new}
+                q = quality()
+                if q >= best:
+                    best, held = q, {frozenset(groups)} | (held if q == best else set())
+        return Fraction(best, 4 * m * m), held
+
+
+def _betweenness_of_a_part(nodes, edges):
+    """The betweenness of each edge of a connected network, each pair of nodes once: the numbers of shortest paths level by level."""
+    import numpy as np
+    at, k = {v: i for i, v in enumerate(nodes)}, len(nodes)
+    u, v = (np.array([at[e[i]] for e in edges]) for i in (0, 1))
+    a = np.zeros((k, k))
+    a[u, v] = a[v, u] = 1
+    far, paths, front, level = np.where(np.eye(k) > 0, 0, -1), np.eye(k), np.eye(k), 0
+    while True:
+        front = np.where(far < 0, front @ a, 0)
+        if not front.any():
+            break
+        level += 1
+        far[front > 0] = level
+        paths += front
+    on = np.zeros((k, k))                   # on[s, v]: what flows from s through v to the nodes behind it
+    for x in range(level, 0, -1):
+        on += np.where(far == x - 1, paths * (np.where(far == x, (1 + on) / paths, 0) @ a), 0)
+    share = (1 + on) / paths
+    return sum(np.where(far[:, y] == far[:, x] + 1, paths[:, x] * share[:, y], 0).sum(axis=0) for x, y in ((u, v), (v, u))) / 2
+
+
+@defined
+def runs_of_the_division_drawn(c) -> bool:
+    """Each side's answer is that of a run of the division that was carried out here (_Division), on up to 400 nodes: the modularity
+    the largest of the run, or the partition one that has it. The edges that tie are drawn, for a partition those first that lie
+    between two of its groups. For networks where the runs are too many to follow all (division_of_tied_edges then
+    holds an answer to what every run has). At most 200 runs a side."""
+    import random
+    if not _simple(c) or not 1 < c.n <= 400:
+        return False
+    rng, division = random.Random(c.n), _Division(c)
+
+    def met(rows) -> bool:
+        if not all(len(r) == 1 and math.isfinite(r[0]) for r in rows):
+            return False
+        if len(rows) == 1:
+            return any(abs(float(division.run(rng.choice)[0]) - rows[0][0]) <= 1e-12 for _ in range(200))
+        if len(rows) != c.n:
+            return False
+        groups = defaultdict(set)
+        for v, (x,) in enumerate(rows):
+            groups[x].add(v)
+        want = frozenset(map(frozenset, groups.values()))
+
+        def toward(ties):
+            return rng.choice([x for x in ties if rows[x[1][0]] != rows[x[1][1]]] or ties)
+        return any(want in division.run(toward)[1] for _ in range(200))
+    return met(c.t) and met(c.o)
+
+
 @cause
 def division_of_tied_edges(c) -> bool:
     """Both sides' value (a partition, or its modularity) is that of some run of the division, whichever of the edges
@@ -4858,6 +5035,14 @@ def _near_pair_range(c):
     value = np.where(keep, c.n - x.sum(axis=1) / np.where(keep, top, 1.0), np.nan) / (c.n - 2)
     step = float(np.nanmax(abs(np.diff(value))))
     return float(np.nanmin(value)) - step, float(np.nanmax(value)) + step
+
+
+@cause
+def centralization_over_zero(c) -> bool:
+    """Two nodes, each a part of its own, whose loops give them the same leading eigenvalue: every vector is a leading one. The centralization is
+    the sum of (largest - x) over n - 2 = 0: nothing over nothing for equal elements (the other side), infinite for any others (the tool)."""
+    return c.n == 2 and len(_leading_parts(c)[2]) == 2 and len(c.t) == len(c.o) == 1 and c.t[0] == (math.inf,) \
+        and len(c.o[0]) == 1 and math.isnan(c.o[0][0])
 
 
 @cause
@@ -6629,11 +6814,16 @@ def _cut_below(adj, inside, k):
     v = min(sorted(inside), key=lambda v: len(near[v]))
     if len(near[v]) < k and len(near[v]) + 1 < len(inside):
         return near[v]
-    for s in sorted(inside)[:k]:
-        for t in inside - near[s] - {s}:
+    asked: set = set()
+    for s in sorted(inside, key=lambda v: (-len(near[v]), v))[:k]:          # those tied to most leave the fewest pairs
+        asked.add(s)
+        for t in sorted(inside - near[s] - asked):
+            between = near[s] & near[t]             # a path of two ties each
+            if len(between) >= k:
+                continue
             # a node is an arc from (v, 0), where paths arrive, to (v, 1), where they leave; `used`: the arcs with a path
-            used: set = set()
-            for _ in range(k):
+            used = {x for v in between for x in (((s, 1), (v, 0)), ((v, 0), (v, 1)), ((v, 1), (t, 0)))}
+            for _ in range(k - len(between)):
                 back, queue = {(s, 1): None}, [(s, 1)]
                 for v, side in queue:
                     if (v, side) == (t, 0):
@@ -6685,21 +6875,9 @@ def _maximal_blocks(adj, k, among) -> set:
     return {s for s in found if not any(s < x for x in found)}
 
 
-@cause
-def blocks_not_maximal(c) -> bool:
-    """The other side's sets (k * 1000 + node) are the maximal k-connected ones of the simple graph for every k; each of
-    the tool's that is none of them has more than k nodes, is k-connected and lies inside one for the same k. The
-    components (k = 1) are right; deeper down the tool may miss a set altogether, but none that holds k + 1 nodes all tied to
-    one another, which no cut parts (3000 random graphs of 4 to 60 nodes). The maximal sets are computed here from
-    least cuts (_maximal_blocks), so that a larger set than the tool's stands without a third side."""
-    from runner.objects import _maximal_cliques
-
-    def sets(rows) -> list:
-        return [(int(r[0]) // 1000, frozenset(int(x) % 1000 for x in r)) for r in rows
-                if len({int(x) // 1000 for x in r}) == 1 and len(set(r)) == len(r)]
-    t, o = sets(c.t), sets(c.o)
-    if len(t) != len(c.t) or len(set(t)) != len(t) or len(o) != len(c.o) or len(set(o)) != len(o):
-        return False
+@per_graph
+def _blocks(c) -> tuple:
+    """(each node's neighbours, the maximal k-connected sets as (k, nodes) for every k) of the simple graph."""
     adj = {v: set() for v in range(c.n)}
     for u, v, _w in c.ties:
         if u != v:
@@ -6710,14 +6888,39 @@ def blocks_not_maximal(c) -> bool:
         among = _maximal_blocks(adj, k, among)
         right |= {(k, s) for s in among}
         k += 1
-    if set(o) != right:
+    return adj, right
+
+
+@cause
+def blocks_not_maximal(c) -> bool:
+    """The other side's sets (k * 1000 + node) are the maximal k-connected ones of the simple graph for every k; each of
+    the tool's that is none of them has more than k nodes, is k-connected and lies inside one for the same k. The
+    components (k = 1) are right; deeper down the tool may miss a set altogether, but none that holds k + 1 nodes all tied to
+    one another, which no cut parts (3000 random graphs of 4 to 60 nodes). The maximal sets are computed here from
+    least cuts (_maximal_blocks), so that a larger set than the tool's stands without a third side."""
+    from runner.objects import _maximal_cliques
+
+    adj, right = _blocks(c)
+    # from 1000 nodes on a number can be read in two ways, 2001 as node 1 for k = 2 and as node 1001 for k = 1: the maximal sets must then
+    # have names of their own, and a set of the tool is read as one of them where it can be, else as the first k that holds (below)
+    named = {frozenset(k * 1000 + v for v in s): (k, s) for k, s in right}
+    t, o = [frozenset(map(int, r)) for r in c.t], [frozenset(map(int, r)) for r in c.o]
+    if len(named) != len(right) or set(o) != set(named) or len(o) != len(named) \
+            or len(set(t)) != len(t) or any(len(x) != len(r) for x, r in zip([*t, *o], [*c.t, *c.o])):
         return False
+
+    def inside(x):
+        """The set x as a k-connected one inside a maximal one for the same k, or None."""
+        for k in range(1, max(x, default=0) // 1000 + 1):
+            a = frozenset(y - 1000 * k for y in x)
+            if all(0 <= v < c.n for v in a) and len(a) > k and any(k == j and a <= b for j, b in right) and _cut_below(adj, a, k) is None:
+                return k, a
+        return None
+    t = [named.get(x) or inside(x) for x in t]
 
     def tied(a) -> int:
         return max((len(q) for q in _maximal_cliques({v: adj[v] & a for v in a})), default=0)
-    return {x for x in t if x[0] == 1} == {x for x in right if x[0] == 1} and all(
-        any(k == j and a <= b for j, b in right) and len(a) > k and _cut_below(adj, a, k) is None
-        for k, a in set(t) - right) and all(
+    return None not in t and {x for x in t if x[0] == 1} == {x for x in right if x[0] == 1} and all(
         any(k == j and b <= a for j, b in t) or tied(a) <= k for k, a in right)
 
 
@@ -8038,7 +8241,7 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "modularity_matrix_digits_loops_twice": lambda n, d, edges: _digits_lost("modularity_matrix", "gm_modularity")(
                n, d, [e for e in edges for _ in range(1 if d or e[0] != e[1] else 2)]),
            "chained_root": chained_root, "leading_parts_spread": leading_parts_spread,
-           "runaway_likelihood": runaway_likelihood, "near_pair_centralization": near_pair_centralization,
+           "runaway_likelihood": runaway_likelihood, "near_pair_centralization": near_pair_centralization, "flows_in_rounding": flows_in_rounding,
            "leading_parts_spread_unit": leading_parts_spread_unit, "howard_slack": howard_slack,
            "zero_length_paths": zero_length_paths, "zero_length_paths_through": zero_length_paths_through,
            "tied_division_spread": tied_division_spread, "group_number_span": group_number_span,
