@@ -113,6 +113,31 @@ class AtLeast(unittest.TestCase):
             self.assertTrue(all(met), (entry, side, met))
 
 
+class TheMeanWeightOfATie(unittest.TestCase):
+    """cx_reaching_*_weighted: of parallel ties the strongest alone is on a shortest path; the mean that divides counts it alone, or all."""
+
+    def test_a_doubled_tie_worked_out_by_hand(self):
+        # ties 0-1 of 4 and of 2, and 1-2 of 3: the means of the paths are 4, 3.5 and 3, and the mean weight is 7 / 2 or 9 / 3
+        for directed, local in ((False, [3.75, 3.5, 3.25]), (True, [3.75, 1.5, 0.0])):
+            g = objects.Graph(3, directed, [(0, 1, 4.0), (0, 1, 2.0), (1, 2, 3.0)], True)
+            whole = sum(max(local) - x for x in local) / 2
+            for entry, sums in (("cx_reaching_local_weighted", local), ("cx_reaching_global_weighted", [whole])):
+                def said(v):
+                    return words.verdict(entry, "networkx", g, v)
+                for mean in (3.5, 3.0):
+                    self.assertEqual(said([x / mean for x in sums]), "", (entry, mean))
+                for bad in ([x / 3.25 for x in sums], [x / 2 for x in sums], [x / 9 for x in sums], [math.nan] * len(sums), [*sums, 1.0]):
+                    self.assertTrue(said(bad), (entry, bad))
+            # one mean for a node and the other for the rest
+            self.assertTrue(words.verdict("cx_reaching_local_weighted", "networkx", g, [local[0] / 3.5, local[1] / 3, local[2] / 3]))
+            self.assertTrue(words.verdict("cx_reaching_local_weighted", "networkx", g, [local[0] / 3, local[1] / 3.5, local[2] / 3.5]))
+
+    def test_without_parallel_ties_there_is_one_mean(self):
+        g = objects.Graph(3, False, [(0, 1, 4.0), (1, 2, 3.0)], True)
+        self.assertEqual(words.verdict("cx_reaching_local_weighted", "networkx", g, [3.75 / 3.5, 1.0, 3.25 / 3.5]), "")
+        self.assertTrue(words.verdict("cx_reaching_local_weighted", "networkx", g, [3.75 / 3, 3.5 / 3, 3.25 / 3]))
+
+
 class GephisIteration(unittest.TestCase):
     """Finding F014: the iteration followed in blocks of steps, beside the same steps taken one by one."""
     # 13 of the 106 nodes of m005_gnp_sparse, seed 20261229000: another node takes the largest sum after step 4,000

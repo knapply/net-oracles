@@ -113,12 +113,15 @@ def nearest_all(g, v):
 
 def _reaching(g):
     """For each node the least and the largest sum, over the nodes it reaches, of the mean weight of the ties on a shortest path
-    (lengths 1 / weight, of parallel ties the strongest) by the mean weight of a tie, over n - 1."""
+    (lengths 1 / weight, of parallel ties the strongest) by the mean weight of a tie, over n - 1; and what that is to be multiplied by
+    where the mean weight is that of every tie, the weaker parallel ones too."""
     best: dict = {}
+    every = []
     for a, b, w in g.edges:
         w = written(w)
         if w <= 0:
             raise TooLarge
+        every.append(w)
         k = (a, b) if g.directed else (min(a, b), max(a, b))
         best[k] = max(w, best.get(k, w))
     if g.n < 2 or not best or g.n * g.n * len(best) > again.WORK * 10:
@@ -161,15 +164,16 @@ def _reaching(g):
             low += min(lo / k for k, (lo, _h) in mine.items())
             high += max(hi / k for k, (_l, hi) in mine.items())
         ends.append((low / norm / (g.n - 1), high / norm / (g.n - 1)))
-    return ends
+    return ends, norm * len(every) / sum(every)
 
 
 def reaching(whole):
     """The local reaching centrality with weights, each path one of the shortest: a node's value lies between the least and the
-    largest that its shortest paths give, and is the answer where the two are one."""
+    largest that its shortest paths give, and is the answer where the two are one. The mean weight of a tie is that of the strongest
+    of parallel ones or that of all of them, the same for every node."""
     def rule(g, v):
         try:
-            ends = _reaching(g)
+            ends, by = _reaching(g)
         except TooLarge:
             return None
         if whole:
@@ -178,10 +182,17 @@ def reaching(whole):
                      sum(top[1] - lo for lo, _hi in ends) / (g.n - 1))]
         if len(v) != len(ends):
             return f"{len(ends)} numbers are due, not {len(v)}"
-        for i, (x, (lo, hi)) in enumerate(zip(v, ends)):
-            if not float(lo) * (1 - ROUND) - 1e-12 <= x <= float(hi) * (1 + ROUND) + 1e-12:
-                return f"index {i}: {x!r} is not between {float(lo)!r} and {float(hi)!r}, whatever shortest paths are taken"
-        return "" if all(lo == hi for lo, hi in ends) else None
+        said = ""
+        for times in dict.fromkeys((Fraction(1), by)):
+            off = next(((i, x, float(lo * times), float(hi * times)) for i, (x, (lo, hi)) in enumerate(zip(v, ends))
+                        if not float(lo * times) * (1 - ROUND) - 1e-12 <= x <= float(hi * times) * (1 + ROUND) + 1e-12), None)
+            if off is None:
+                return "" if all(lo == hi for lo, hi in ends) else None
+            i, x, lo, hi = off
+            said = said or f"index {i}: {x!r} is not between {lo!r} and {hi!r}, whatever shortest paths are taken"
+            if times != 1:
+                said += f"; nor, with every parallel tie in the mean weight, index {i} between {lo!r} and {hi!r}"
+        return said
     return rule
 
 
