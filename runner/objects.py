@@ -2918,6 +2918,13 @@ def _stretch_held(g, params, edges):
     return True
 
 
+# How far below the best total of the integer program a set of edges may weigh and still be as heavy as any. The set's own total
+# is the sum of its weights, and the program proves its own to 2e-12 of the largest weight (runner/program.py), so the room is
+# that of the sums: NetworkX's matchings on weights over 16 orders of magnitude fell 1.4e-16 of the total short at most. It was
+# 1e-9: beside a tie of weight 1, the matching without a tie of weight 1e-10 that it could have taken passed for a heaviest one.
+AS_HEAVY = 1e-12
+
+
 def bmatching_edges(g, weighted):
     """[(input position, ends, weight)] of the edges a b-matching may take: no loop, and none of weight zero or less where
     weights count."""
@@ -2959,7 +2966,7 @@ def _three_bmatchings(g, params, lines):
         good = good and all(len(x) <= 1 + v % 3 for v, x in full.items())
         if good and k < 2:
             due, have = heaviest_bmatching(g, g.weighted and k > 0), math.fsum(may[i][2] for i in at)
-            good = have >= due - 1e-9 * abs(due)
+            good = have >= due - AS_HEAVY * abs(due)
         elif good:
             taken = set(at)
             good = all(any(len(full[v]) == 1 + v % 3 and min(full[v]) >= w for v in (a, c))
@@ -3017,7 +3024,7 @@ def _three_best_matchings(g, params, lines):
                 have *= sign
                 due = heaviest_edges(g, ("matching", sign), [(a, c, sign * w) for a, c, w in edges], free, once,
                                      round(size)) if good else have
-            good = good and have >= due - 1e-9 * abs(due)
+            good = good and have >= due - AS_HEAVY * abs(due)
         out.append(b(good))
     if at != len(flat):
         raise ObjectError("more numbers than three matchings announce")
