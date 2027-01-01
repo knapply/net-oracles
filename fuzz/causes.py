@@ -2286,7 +2286,8 @@ def missed_repeated_leading_vector(c) -> bool:
     if not any(c.flat(c.t)) or not _missed_leading(c, False):
         return False
     z = _spectrum(_matrix(c, False))
-    return bool(sum(abs(z - max(z.real)) <= 1e-6 * np.abs(z).max()) > 1)
+    root, size = max(z.real), np.abs(z).max()
+    return sum(bool(abs(x - root) <= 1e-6 * size < math.inf) for x in z) > 1
 
 
 @cause
