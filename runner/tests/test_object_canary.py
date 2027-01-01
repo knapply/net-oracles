@@ -79,6 +79,22 @@ class ObjectCanary(unittest.TestCase):
         self.assertFalse(summary["passed"])
 
 
+class NoSuchObject(unittest.TestCase):
+    """Two arcs into one node: no path meets all three nodes, NA is the right answer, and no number of it can be changed.
+    The canary then tried nothing and said that every change had passed."""
+
+    def test_the_answer_that_there_is_none_has_a_change_and_the_check_refuses_it(self):
+        from runner import cells, objects
+        g = objects.Graph(3, True, [(0, 2, 1.0), (1, 2, 1.0)])
+        check = objects.CHECKS["hamiltonian_path_valid"]
+        self.assertEqual(check(g, {}, [cells.NA]), [1.0])
+        changes = verify.changes_of([cells.NA])
+        self.assertEqual(changes, [(0, 0.0)])
+        self.assertEqual(check(g, {}, [changes[0][1]]), [0.0])
+        self.assertEqual(verify.changes_of([cells.NA, cells.NA]), [(0, 0.0)])          # one NA for each k of two_factors
+        self.assertTrue(all(v == v for _i, v in verify.changes_of([3.0, 1.0, 2.0])))   # an object of numbers as before
+
+
 class ValidObjects(unittest.TestCase):
     """Every colouring of complete6 by six colours is one that some order gives: a seventh colour in it is no fault."""
 

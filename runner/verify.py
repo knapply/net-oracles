@@ -3462,8 +3462,12 @@ CHANGES_TRIED = 48          # single changes of an object before a check is said
 
 def changes_of(vals):
     """Single changes (index, value) of an object of whole numbers or labels: at up to 16 places spread over it, another number that the
-    object holds, and the next one up and down. No NaN or fraction: that only shows that the answer is read."""
+    object holds, and the next one up and down. No NaN or fraction: that only shows that the answer is read. An answer that there is
+    no such object (NA alone, objects.NONE_IS_AN_ANSWER) holds no number to change: its change is the object of one node in its
+    place, so that a check which passes "there is none" is shown to refuse an object where there is none."""
     n, held = len(vals), sorted({v for v in vals if math.isfinite(v)})
+    if vals and all(map(cells.is_na, vals)):
+        return [(0, 0.0)]
     out = []
     for i in sorted({(2 * k + 1) * n // 32 for k in range(16)}):
         v = vals[i]
