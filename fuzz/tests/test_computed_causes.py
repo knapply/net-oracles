@@ -394,6 +394,19 @@ class NodeZeroOfTwo(unittest.TestCase):
         self.assertFalse(holds("hub_of_node_0", 2, [(0, 1, 1.0), (1, 1, 1.0)], [1.0, 0.0], [0.0, 1.0], True))
         self.assertTrue(holds("authorities_of_node_0", 2, [(1, 0, 1.0)], [nan, nan], [0.0, 0.0], True))
         self.assertFalse(holds("authorities_of_node_0", 2, [(0, 0, 1.0), (1, 1, 1.0), (1, 1, 1.0)], [nan, nan], [0.0, 0.0], True))
+        # undirected, the loops at node 1 alone (s002_isolates of seed 20261231700): igraph has no number, python-igraph node 0
+        for w in ([(1, 1, 1.0)], [(1, 1, -2.0), (1, 1, 3.0)]):
+            self.assertTrue(holds("authority_of_node_0", 2, w, [nan, nan], [0.0, 1.0]))
+            self.assertTrue(holds("authorities_of_node_0", 2, w, [nan, nan], [1.0, 0.0]))
+            self.assertTrue(holds("no_authority_of_node_0", 2, w, [nan, nan], [0.0, 0.0]))
+            self.assertTrue(holds("other_is_gephis_zero_without_links", 2, w, [nan, nan], [0.0, 0.0]))
+            self.assertFalse(holds("other_is_gephis_zero_without_links", 2, [*w, (1, 0, 1.0)], [nan, nan], [0.0, 0.0]))
+            for other in ([0.0, 0.0], [0.0, 1.0], [nan, nan]):
+                self.assertFalse(holds("authorities_of_node_0", 2, w, [nan, nan], other), other)
+            self.assertFalse(holds("other_is_gephis_zero_without_links", 2, w, [nan, nan], [0.0, 1.0]))
+            self.assertFalse(holds("no_authority_of_node_0", 2, w, [nan, 1.0], [0.0, 0.0]))
+        # with a loop at node 0 as well igraph has a number there
+        self.assertFalse(holds("authority_of_node_0", 2, [(0, 0, 1.0), (1, 1, 1.0), (1, 1, 1.0)], [nan, nan], [0.0, 1.0]))
 
 
 class DigitsOfATree(unittest.TestCase):
@@ -474,6 +487,17 @@ class PerronInDigits(unittest.TestCase):
             self.assertFalse(holds(self.KEY[0], self.N, edges, wrong, right, True))
         for wrong in (ones, x, right[1:] + right[:1], [2 * a for a in right], right[:-1], [math.nan] * self.N):
             self.assertFalse(holds(self.KEY[1], self.N, edges, x, wrong, True))
+
+    def test_the_largest_element_1(self):
+        """The same two vectors with their largest element 1, as python-igraph and graph-tool give them."""
+        edges, right, _g = self.ring()
+        x, y = [float(a) for a in self.of_a_solver(edges)], [a / max(right) for a in right]
+        x = [a / max(x) for a in x]
+        for name in self.KEY:
+            self.assertTrue(holds(name, self.N, edges, x, y, True), name)
+        for v in range(self.N):
+            self.assertFalse(holds(self.KEY[0], self.N, edges, [a + 1e-5 * (i == v) * (a < 1) + 1e-3 * (a == 1 and i == v) for i, a in enumerate(x)], y, True), v)
+            self.assertFalse(holds(self.KEY[1], self.N, edges, x, [a * (1 - 1e-3 * (a == 1)) + 1e-5 * (i == v) for i, a in enumerate(y)], True), v)
 
     def test_a_matrix_that_double_precision_holds(self):
         """Weights from 0.5 to 2: no vector but the right one is excused, not even one that solves the equation of another eigenvalue."""

@@ -77,7 +77,7 @@ toothless_keys = 3
 # 1.2 MB, too large to record; the cause gives graph-tool's value to its last places
 # 43 to 44 (seed 20261230100): one hundredth more on a number of 6.2e-8 in igraph's vector on a path of 115 nodes is below what igraph's own numbers are off
 # there (3e-9); every other plant on that network is refused, an error of 1e-6 at any node among them
-loose_keys = 44
+loose_keys = 45
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
@@ -126,4 +126,4 @@ loose_keys = 44
 # 389 to 395 (seed 20261231000, 311 networks): every pair was worked out by hand first, both sides, from the edges alone. On 500 nodes with 102,844 ties
 # bctpy's clustering is its reading to 1e-15, and both Steiner trees join the 167 terminals with 166 ties; on 1,249 nodes every tie of both cut trees is the
 # greatest flow between its ends and the capacity of the cut it makes
-open_pairs = 395
+open_pairs = 407

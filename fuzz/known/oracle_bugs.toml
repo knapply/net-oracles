@@ -606,6 +606,19 @@ gives = [nan]
 cause = "authority_of_node_0"
 what = "R igraph's HITS on two nodes that link to no common node, node 1 with the more links (F122): on the digraph 1 -> 0 hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
 
+# Hosted fuzz of seed 20261231700 (s002_isolates); fuzz.md, O27.
+[[key]]
+entry = "hits_authorities"
+tool = "igraph"
+class = "oracle_bug"
+group = "O27"
+against = ["gephi"]
+when = ["two_nodes"]
+within = {nonfinite = "tool"}
+gives = [nan]
+cause = ["no_authority_of_node_0", "other_is_gephis_zero_without_links"]
+what = "As the key above, beside Gephi, which leaves loops out and gives 0 at every node of a network without other ties: two nodes with loops at node 1 alone, undirected"
+
 [[key]]
 entry = "hits_authorities"
 tool = "*"
@@ -654,6 +667,32 @@ within = {abs = 1.0}
 gives = [0, 1]
 cause = "eigenvector_of_node_0"
 what = "As for eigenvector (F430), in R igraph's eigen_centrality(directed = FALSE): (1, 0) for the one loop 1-1, as for the one loop 0-0, where the eigenvector is (0, 1)"
+
+# Hosted fuzz of seed 20261231700 (s002_isolates, two nodes, two loops at node 1); fuzz.md, O52.
+[[key]]
+entry = "eigenvector"
+tool = "igraph"
+class = "oracle_bug"
+group = "O52"
+against = ["definition", "gephi", "graphtool", "networkit"]
+when = ["two_nodes"]
+within = {abs = 1.0}
+gives = [0, 1]
+cause = "eigenvector_of_node_0"
+what = "As for eigenvector_undirected (F430), on an undirected network: R igraph gives (1, 0) where node 1 has the only loops and the eigenvector is (0, 1)"
+
+# Hosted fuzz of seed 20261231700 (s002_isolates); fuzz.md, O52.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O52"
+against = ["definition", "gephi", "graphtool", "networkit"]
+when = ["two_nodes"]
+within = {abs = 1.0}
+gives = [0, 1]
+cause = "eigenvector_of_node_0_weighted"
+what = "As for eigenvector (F430), with weights: loops of weight -2 and 3 at node 1, 1 in all, and R igraph gives (1, 0)"
 
 # Found by a round of seed 20270207111 (s049_messy); fuzz.md, O67.
 [[key]]
@@ -1763,6 +1802,28 @@ against = ["definition", "graphblas", "rustworkx", "graphtool"]
 within = {abs = 2.0}
 cause = ["tool_of_a_matrix_within_rounding", "other_is_perron_in_digits"]
 what = "NetworkX's eigenvector_centrality_numpy asks ARPACK for the eigenvalue of largest real part, and on a digraph whose matrix is far from normal double precision does not hold it (F456): on a ring of 102 arcs with weights from 1.2e-6 to 9.8e5 the leading eigenvalue is 1.678 (the geometric mean of the weights), and ARPACK returns vectors of 7.5 to 10.5, another from call to call, each right for a matrix within 2e-16 of the size of this one. Node 2 has 1.5914607e-6 in 100 digits, as graphblas-algorithms and rustworkx have it to 6e-12, whose iteration adds positive numbers only, and NetworkX 0.0113 to 0.0201"
+
+# Hosted fuzz of seed 20261231600 (s004_cycle); fuzz.md, O62.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O62"
+against = ["definition", "graphtool"]
+within = {abs = 1.0}
+cause = ["tool_of_a_matrix_within_rounding", "other_is_perron_in_digits"]
+what = "As for NetworkX in the key above, python-igraph's ARPACK: on a ring of six arcs with weights from 2.7e-6 to 8,083 it has 6.6836e-4 at node 1, where the vector has 6.67532846e-4 in 60 digits, as graph-tool gives it; its vector is right for a matrix within 0.0071 u of the size of this one"
+
+# Hosted fuzz of seed 20261231600 (s004_cycle); fuzz.md, O62.
+[[key]]
+entry = "eigenvector_weighted_networkx"
+tool = "*"
+class = "oracle_bug"
+group = "O62"
+against = ["definition", "graphblas", "rustworkx", "graphtool"]
+within = {abs = 1.0e-7}
+cause = ["tool_of_a_matrix_within_rounding", "other_is_perron_in_digits"]
+what = "graphblas-algorithms and rustworkx stop their iteration on the ring of the key above 4.5e-10 from the vector, which graph-tool has to 1.4e-14: either side is within 1e-7 of the vector in 100 digits and right for a matrix within rounding of this one"
 
 # Hosted fuzz of seed 20261226000; fuzz.md, O63.
 [[key]]

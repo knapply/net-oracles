@@ -1956,12 +1956,16 @@ def _near_vector_of_no_cycle(c, rows) -> bool:
     2-norm n u ||B||_2 at most (_backward_error): what an iteration that has ended gives, whatever B is. The imaginary part is no longer than
     the real one: B sends vectors to 0 here, and with a long one of them for the imaginary part any values would do. On a ring of nine nodes
     with one tie of weight 0 the two elements before the largest may so be anything small (z and its square, z the number near 0 the
-    iteration ended at), and one moved by 1e-9 at a node that has a tie of weight 0 before it is refused."""
+    iteration ended at), and one moved by 1e-9 at a node that has a tie of weight 0 before it is refused.
+    Or the vector at length 1, as NetworkX has it. And a vector without an element below 0 may have 0 where the eigenvector
+    has a number below 0, as R igraph writes it: the elements that are 0 are then fitted as well, none of them above 0. On m002_cycle of
+    seed 20261231600 the six numbers before the largest follow one z, which makes the seventh -3e-11, where R igraph has 0."""
     import numpy as np
-    x = np.array([r[0] for r in rows])
-    if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all() or abs(x.max() - 1) > 1e-9:
+    x = _at_length_1(c, rows)
+    if x is None:
         return False
-    return min(_backward_error(_matrix(c, True).T, x / np.linalg.norm(x), 1.0)) <= c.n * 2.0 ** -53
+    m, most = _matrix(c, True).T, c.n * 2.0 ** -53
+    return min(_backward_error(m, x, 1.0)) <= most or x.min() >= 0 and 0 < (x == 0).sum() < c.n and _backward_error_at_0(m, x) <= most
 
 
 @cause
@@ -2073,14 +2077,59 @@ def _perron_in_digits(c, start, steps=40) -> tuple[list[float], float] | None:
 
 @cause
 def other_is_perron_in_digits(c) -> bool:
-    """The other side's value is the leading eigenvector of the weight matrix at length 1, worked out in 100 digits
-    (_perron_in_digits), every element within 1e-7. A power iteration stops at a step of n 1e-14 while the error is as many times
+    """The other side's value is the leading eigenvector of the weight matrix, worked out in 100 digits
+    (_perron_in_digits), every element at length 1 within 1e-7. A power iteration stops at a step of n 1e-14 while the error is as many times
     larger as the iteration is slow: 1e-8 on a ring of 60 nodes."""
-    y = [r[0] for r in c.o]
-    if len(y) != c.n or not all(map(math.isfinite, y)):
+    y = _at_length_1(c, c.o)
+    if y is None:
         return False
     got = _perron_in_digits(c, y)
     return got is not None and max(abs(a - b) for a, b in zip(got[0], y)) <= 1e-7
+
+
+def _at_length_1(c, rows):
+    """The numbers, one a node, at length 1, where they are given so or with the largest 1; None where they are not."""
+    import numpy as np
+    x = np.array([r[0] for r in rows])
+    if len(x) != c.n or any(len(r) != 1 for r in rows) or not np.isfinite(x).all():
+        return None
+    size = float(np.linalg.norm(x))
+    return x / size if abs(size - 1) <= 1e-9 or abs(x.max() - 1) <= 1e-9 else None
+
+
+def _backward_error_at_0(m, x) -> float:
+    """As _backward_error for a complex eigenvalue z + i b, the elements of x that are 0 fitted with y, z and b (Gauss-Newton), and then, z and b
+    held, again with 0 for the largest that came out above 0, until none does by more than 1e-18 (in a part of the network with one number above 0 alone, the sign of the
+    next is free). The e of that vector, whichever it is; |y| at most 1."""
+    import numpy as np
+    n, size, at, x = len(x), float(np.linalg.norm(m, 2)), np.flatnonzero(x == 0), x.copy()
+    one, given = m @ x, x.copy()
+    z, b = np.linalg.lstsq(np.c_[one, x], m @ one, rcond=None)[0]
+    z, b = z / 2, -b - z * z / 4
+    if not b > 0:
+        return math.inf
+    b, eye = math.sqrt(b), np.eye(n)
+    y = (z * x - one) / b
+    for _ in range(12):
+        left = np.r_[m @ x - z * x + b * y, m @ y - z * y - b * x]
+        move = np.linalg.lstsq(np.block([[b * eye, -x[:, None], y[:, None], (m - z * eye)[:, at]],
+                                         [m - z * eye, -y[:, None], -x[:, None], -b * eye[:, at]]]), -left, rcond=1e-15)[0]
+        y, z, b = y + move[:n], z + move[n], b + move[n + 1]
+        x[at] += move[n + 2:]
+        if not (np.isfinite(y).all() and np.isfinite(x).all() and b > 0):
+            return math.inf
+    both = np.block([[b * eye, (m - z * eye)[:, at]], [m - z * eye, -b * eye[:, at]]])
+    want = np.r_[z * given - m @ given, b * given]
+    free, got = np.ones(n + len(at), bool), np.zeros(n + len(at))
+    while True:
+        got[:] = 0.0
+        got[free] = np.linalg.lstsq(both[:, free], want, rcond=1e-15)[0]
+        top = n + int(got[n:].argmax())
+        if got[top] <= 1e-18:
+            break
+        free[top] = False           # one at a time: held at 0, it turns the ones before it below 0
+    y = got[:n]
+    return float(np.linalg.norm(both @ got - want)) / math.sqrt(given @ given + got[n:] @ got[n:] + y @ y) / size if y @ y <= 1 else math.inf
 
 
 def _backward_error(m, x, most=math.inf) -> list[float]:
@@ -2115,13 +2164,13 @@ def tool_of_a_matrix_within_rounding(c) -> bool:
     """Double precision does not determine the leading eigenvector of the weight matrix A' to the tolerance of the entries: a
     rounding of n u ||A||_2 (what a backward-stable eigensolver may leave: the measure of the definition's own
     `determined`) moves the leading eigenvalue r by n u ||A||_2 / (l.x), l and x its left and right vectors of length 1
-    (Wilkinson's condition number, both vectors in 100 digits), and that is more than 1e-9 r. And the tool's vector, of length 1
-    and a sum that is not negative, is right for such a matrix: the real part of an eigenvector of A' + E, ||E||_2 <= n u ||A||_2.
+    (Wilkinson's condition number, both vectors in 100 digits), and that is more than 1e-9 r. And the tool's vector, brought to length 1,
+    its sum not negative, is right for such a matrix: the real part of an eigenvector of A' + E, ||E||_2 <= n u ||A||_2.
     On a ring whose weights span twelve orders of magnitude such an E moves 1.68 to 10. Which E, and so which vector, is the
     solver's: the cause does not say which vector comes out, but that it is one of those."""
     import numpy as np
-    x = np.array([r[0] for r in c.t])
-    if len(x) != c.n or not np.isfinite(x).all() or abs(np.linalg.norm(x) - 1) > 1e-9 or x.sum() < 0:
+    x = _at_length_1(c, c.t)
+    if x is None or x.sum() < 0:
         return False
     got = _perron_in_digits(c, [r[0] for r in c.o])
     left = got and min(got[0]) > 0 and _perron_in_digits(Case(c.n, [(v, u, w) for u, v, w in c.edges], True, [], []), [1 / a for a in got[0]], 200)    # on a ring l_v = 1 / x_v
@@ -3972,7 +4021,7 @@ def _authorities_of_node_0(c):
     if a is None:
         return None
     if not c.directed:
-        return [0.0, 1.0], [1.0, 0.0]
+        return [0.0, 1.0], [1.0, 0.0]           # node 0 links to nobody but itself
     return tuple([float(x) / max(max(row), 1.0) for x in row] for row in (a[1] / a[1].max(), a[0]))
 
 
@@ -3981,15 +4030,29 @@ def authority_of_node_0(c) -> bool:
     """The same: the authorities are the nodes that node 1 links to; the tool gives those of node 0, all 0 where it has no link
     (python-igraph), or no number there (igraph)."""
     both = _authorities_of_node_0(c)
-    return both is not None and _is(c, both[0], c.o) and (_is(c, both[1]) or not any(both[1]) and _is(c, [math.nan, math.nan]))
+    return both is not None and _is(c, both[0], c.o) and (_is(c, both[1]) or no_authority_of_node_0(c))
+
+
+@cause
+def no_authority_of_node_0(c) -> bool:
+    """The tool's side alone, where node 0 has neither a link nor a loop: igraph gives no number at both nodes, 0 / 0."""
+    a = _second_leads(c, False, True)
+    return a is not None and not a[0].any() and _is(c, [math.nan, math.nan])
+
+
+@cause
+def other_is_gephis_zero_without_links(c) -> bool:
+    """The other side is Gephi's HITS where every tie is a loop: it leaves loops out and gives 0 at every node of a network without links
+    (harness/manifest/readings.yaml, hits_authorities_as_gephi)."""
+    return bool(c.edges) and all(u == v for u, v, _w in c.edges) and _is(c, [0.0] * c.n, c.o)
 
 
 @cause
 def authorities_of_node_0(c) -> bool:
-    """The same, the two tools at fault beside each other where node 0 has no link: igraph gives no number, python-igraph no
-    node a value."""
+    """The same, the two tools at fault beside each other where node 0 has no link: igraph gives no number, and python-igraph no
+    node a value, or on an undirected network node 0."""
     both = _authorities_of_node_0(c)
-    return both is not None and not any(both[1]) and _is(c, [math.nan, math.nan]) and _is(c, [0.0, 0.0], c.o)
+    return both is not None and no_authority_of_node_0(c) and _is(c, both[1], c.o)
 
 
 def _pair_divisions(c, weighted):
@@ -4081,45 +4144,96 @@ def pair_left_whole_groups(c) -> bool:
         return False
 
 
+def _rows_at_1(c, weighted):
+    """The ties, or their weights, with every row that does not add up to 0 scaled to 1: the W of the autocorrelation models."""
+    import numpy as np
+    w = np.zeros((c.n, c.n))
+    for u, v, z in c.ties:
+        for i, j in ((u, v),) if c.directed else ((u, v), (v, u)):
+            w[i, j] = w[i, j] + z if weighted else 1.0
+    s = w.sum(axis=1)
+    w[s != 0] /= s[s != 0][:, None]
+    return w
+
+
+def _end_of_rho(w) -> float:
+    """The end of the definition's interval of rho: 1 / r, r the spectral radius of W, where an element of W is below 0, and 1 elsewhere. A weight
+    below 0 that is alone in its row is 1 in W."""
+    import numpy as np
+    top = float(abs(np.linalg.eigvals(w)).max()) if (w < 0).any() else 1.0
+    return 1 / top if top > 0 else 1.0
+
+
 @cause
 def own_likelihood(c) -> bool:
-    """The tool stopped at another value of the autocorrelation parameter: outside [-1, 1], where the likelihood
+    """The tool stopped at another value of the autocorrelation parameter: outside the definition's interval [-1 / r, 1 / r], where the likelihood
     (rows of the weights scaled to 1) has poles, or short of the maximum. Its coefficients, variance and
-    log-likelihood must be those of the model at the parameter it reports, and inside [-1, 1] its likelihood
-    no higher than the other side's, which must be those of the model at a parameter within [-1, 1]."""
-    return len(c.t) == len(c.o) == 2 and len(c.t[1]) == len(c.o[1]) == 3 and any(
-        _profile(c, c.t, m, 1e-9) and _profile(c, c.o, m, 1e-9) and abs(c.o[1][0]) <= 1 + 1e-9 and (
-            abs(c.t[1][0]) > 1 or c.t[1][2] <= c.o[1][2] + 1e-6 * abs(c.t[1][2])) for m in ("lag", "error"))
+    log-likelihood must be those of the model at the parameter it reports, and inside the interval its likelihood
+    no higher than the other side's, which must be those of the model at a parameter within it. r, the spectral radius, is 1
+    without an element of W below 0; with one it can be larger (16.4 on s015_messy of seed 20261231600, from a complex pair)."""
+    if not (len(c.t) == len(c.o) == 2 and len(c.t[1]) == len(c.o[1]) == 3):
+        return False
+    for w in (_rows_at_1(c, False), _rows_at_1(c, True)):
+        for m in ("lag", "error"):
+            if _profile(c, c.t, m, 1e-9, w) and _profile(c, c.o, m, 1e-9, w):
+                end = _end_of_rho(w)
+                if abs(c.o[1][0]) <= end * (1 + 1e-9) and (abs(c.t[1][0]) > end or c.t[1][2] <= c.o[1][2] + 1e-6 * abs(c.t[1][2])):
+                    return True
+    return False
 
 
-def _profile(c, rows, model, near) -> bool:
-    """Whether the coefficients, variance and log-likelihood are the model's at the parameter reported."""
+def _runs_away(n, directed, edges) -> bool:
+    """Whether the likelihood of the error model has no maximum over all rho: with W y = W X b for some b, W the ties with rows
+    scaled to 1, the residual (I - rho W)(y - X b) is y - X b at every rho, so the variance stays below a bound while
+    log |det(I - rho W)| grows without end with |rho|, as W is not 0."""
+    import numpy as np
+    if n < 3:
+        return False
+    w = np.zeros((n, n))
+    for u, v, *_w in edges:
+        w[u, v] = 1.0
+        if not directed:
+            w[v, u] = 1.0
+    s = w.sum(axis=1)
+    w[s != 0] /= s[s != 0][:, None]
+    y = np.array([(7 * v) % 11 for v in range(n)], dtype=float)
+    x = np.column_stack([np.ones(n), [(3 * v) % 5 for v in range(n)]])
+    left, right = w @ y, w @ x
+    rest = left - right @ np.linalg.lstsq(right, left, rcond=None)[0]
+    # some eigenvalue of W is not 0: without one det(I - rho W) is 1 at every rho
+    turns = abs(np.linalg.eigvals(w)).max() > 1e-3
+    return bool(turns and left.any() and np.linalg.norm(rest) <= 1e-12 * np.linalg.norm(left))
+
+
+@cause
+def likelihood_without_end(c) -> bool:
+    """The error model where the likelihood grows without end (_runs_away): the tool stopped far outside [-1, 1] at a likelihood
+    above the other side's, and both sides' numbers are those of the model at the rho they report (own_likelihood)."""
+    return own_likelihood(c) and _runs_away(c.n, c.directed, c.ties) and abs(c.t[1][0]) > 1 and c.t[1][2] > c.o[1][2]
+
+
+def runaway_likelihood(n: int, directed: bool, edges) -> float:
+    """No size bounds the rho at which a search stops where the likelihood has no maximum; 0 where it has one."""
+    return math.inf if _runs_away(n, directed, edges) else 0.0
+
+
+def _profile(c, rows, model, near, w) -> bool:
+    """Whether the coefficients, variance and log-likelihood are the model's, W given, at the parameter reported."""
     import numpy as np
     if c.n < 3 or not all(map(math.isfinite, rows[0] + rows[1])):
         return False
     rho, sigma, like = rows[1]
     y = np.array([(7 * v) % 11 for v in range(c.n)], dtype=float)
     x = np.column_stack([np.ones(c.n), [(3 * v) % 5 for v in range(c.n)]])
-    for weighted in (False, True):
-        w = np.zeros((c.n, c.n))
-        for u, v, z in c.ties:
-            for i, j in ((u, v),) if c.directed else ((u, v), (v, u)):
-                w[i, j] = w[i, j] + z if weighted else 1.0
-        s = w.sum(axis=1)
-        w[s != 0] /= s[s != 0][:, None]
-        a = np.eye(c.n) - rho * w
-        left, right = (a @ y, x) if model == "lag" else (a @ y, a @ x)
-        beta = np.linalg.lstsq(right, left, rcond=None)[0]
-        res = left - right @ beta
-        var = float(res @ res) / c.n
-        sign, logdet = np.linalg.slogdet(a)
-        if var <= 0:
-            continue
-        ll = logdet - c.n / 2 * (math.log(2 * math.pi * var) + 1)
-        if all(abs(p - q) <= near * max(abs(p), abs(q), 0.01) < math.inf
-               for p, q in zip([*beta, sigma, like], [*rows[0], math.sqrt(var), ll])):
-            return True
-    return False
+    a = np.eye(c.n) - rho * w
+    left, right = (a @ y, x) if model == "lag" else (a @ y, a @ x)
+    beta = np.linalg.lstsq(right, left, rcond=None)[0]
+    res = left - right @ beta
+    var = float(res @ res) / c.n
+    if var <= 0:
+        return False
+    ll = np.linalg.slogdet(a)[1] - c.n / 2 * (math.log(2 * math.pi * var) + 1)
+    return all(abs(p - q) <= near * max(abs(p), abs(q), 0.01) < math.inf for p, q in zip([*beta, sigma, like], [*rows[0], math.sqrt(var), ll]))
 
 
 @cause
@@ -4691,6 +4805,72 @@ def _leading_parts(c, loop=2):
             parts.append((float(values[-1]), x))
     norm = max((r for r, _x in parts), default=0.0)
     return a, norm, [x for r, x in parts if norm > 0 and r >= norm * (1 - 2 * c.n * 2.0 ** -53)]
+
+
+def _near_pair(n, directed, edges):
+    """(the matrix, ||A||_2, two unit vectors) of the network read undirected, a loop twice, where its two largest eigenvalues are
+    one number to the rounding of a symmetric eigensolver, 2 n u ||A||_2, and the third is a thousandth of ||A||_2 below them;
+    None otherwise. Two nodes with loops far apart on a long cycle do this: the exact values differ by some 0.41^(2 d) at a
+    distance d. No solver in double precision tells the two vectors apart, and gives any mixture of them."""
+    import numpy as np
+    a = _leading_parts(Case(n, edges, directed, [], []))[0]
+    if n < 3:
+        return None
+    w, q = np.linalg.eigh(a)
+    norm = float(abs(w).max())
+    if not 0 < norm or w[-2] < norm * (1 - 2 * n * 2.0 ** -53) or w[-3] > norm * (1 - 1e-3):
+        return None
+    return a, norm, q[:, -2:]
+
+
+@cause
+def near_pair_of_leading_values(c) -> bool:
+    """The two largest eigenvalues of the network are one number in double precision (_near_pair), so the leading vector cannot be
+    told from a mixture of two. Each side gives such a mixture with a largest element of 1, to the residual that
+    leading_eigenvalue_of_parts allows: graph-tool's with a sum not below 0, igraph's with nothing below 0."""
+    import numpy as np
+    got = _near_pair(c.n, c.directed, c.edges)
+    if got is None:
+        return False
+    a, norm, _q = got
+    nu = c.n * 2.0 ** -53
+    for rows, low in ((c.t, -math.inf), (c.o, 0.0)):
+        x = np.array(c.flat(rows))
+        if len(x) != c.n or not np.isfinite(x).all() or abs(x.max() - 1) > 2.0 ** -51 or x.min() < low or x.sum() < -nu * abs(x).sum():
+            return False
+        if not np.linalg.norm(a @ x - norm * x) <= (3 * nu + 2e-15) * norm * np.linalg.norm(x) < math.inf:
+            return False
+    return True
+
+
+@per_graph
+def _near_pair_range(c):
+    """(the least, the largest) centralization of a mixture of the two vectors of _near_pair with a sum above 0 and a largest element
+    of 1, over 20,000 mixtures around the circle, each end moved out by the largest step between neighbours; None without such a pair."""
+    import numpy as np
+    got = _near_pair(c.n, c.directed, c.edges)
+    if got is None:
+        return None
+    turn = np.linspace(0, 2 * math.pi, 20_001)
+    x = np.column_stack([np.cos(turn), np.sin(turn)]) @ got[2].T
+    keep = x.sum(axis=1) > 1e-6
+    top = x.max(axis=1)
+    value = np.where(keep, c.n - x.sum(axis=1) / np.where(keep, top, 1.0), np.nan) / (c.n - 2)
+    step = float(np.nanmax(abs(np.diff(value))))
+    return float(np.nanmin(value)) - step, float(np.nanmax(value)) + step
+
+
+@cause
+def centralization_of_a_near_pair(c) -> bool:
+    """Where the leading vector cannot be told from a mixture of two (_near_pair), each side is the centralization of some mixture."""
+    ends = _near_pair_range(c)
+    return ends is not None and all(len(s) == 1 and len(s[0]) == 1 and ends[0] <= s[0][0] <= ends[1] for s in (c.t, c.o))
+
+
+def near_pair_centralization(n: int, directed: bool, edges) -> float:
+    """How far the centralizations of two such mixtures can lie apart; 0 where the leading vector is one."""
+    ends = _near_pair_range(Case(n, edges, directed, [], []))
+    return ends[1] - ends[0] if ends else 0.0
 
 
 @cause
@@ -5386,8 +5566,20 @@ def _logit_tails(n, directed, ties, by_y):
     seen = z(x, y)
     if seen is None:
         return None
-    draws, orders = [], list(itertools.permutations(range(n)))
-    if by_y:
+    draws, orders = [], list(itertools.permutations(range(n))) if n <= 5 else []
+    if by_y and n > 5:          # the nodes with ties go to every choice of places equally often, and the others add nothing
+        moved = sorted({v for e in ties for v in e if e[0] != e[1]})
+        at = {cell: i for i, cell in enumerate(cells)}
+        fits = []
+        for places in itertools.permutations(range(n), len(moved)):
+            to, there = dict(zip(moved, places)), np.zeros(len(cells))
+            for u, v in ties:
+                for e in () if u == v else ((u, v),) if directed else ((u, v), (v, u)):
+                    if (to[e[0]], to[e[1]]) in at:
+                        there[at[to[e[0]], to[e[1]]]] = 1
+            fits.append((z(x, there), _where_the_steps_stop(x, there)))
+        draws = [[(f if f is None else f[i], end[i]) for f, end in fits] for i in range(3)]
+    elif by_y:
         fits = [z(x, relabelled(a, p)) for p in orders]
         draws = [[f if f is None else f[i] for f in fits] for i in range(3)]
     else:
@@ -5403,20 +5595,51 @@ def _logit_tails(n, directed, ties, by_y):
     return seen, draws
 
 
+def _where_the_steps_stop(x, y):
+    """The z of each coefficient where Fisher's scoring, begun at the fitted values (y + 1/2) / 2, stops by the rule that R documents
+    for glm.control: the deviance D moved by less than 1e-8 (|D| + 0.1), or 25 steps. Where the ties are separated in part, some
+    coefficients run off and the z of the others is a number like any."""
+    import numpy as np
+    mu = (y + 0.5) / 2
+    eta, old = np.log(mu / (1 - mu)), math.inf
+    for _ in range(25):
+        w = mu * (1 - mu)
+        h = x.T @ (x * w[:, None])
+        try:
+            b = np.linalg.solve(h, x.T @ (w * eta + y - mu))
+            spread = np.sqrt(np.diag(np.linalg.inv(h)))
+        except np.linalg.LinAlgError:
+            return [0.0] * x.shape[1]
+        eta = x @ b
+        mu = np.clip(1 / (1 + np.exp(-np.clip(eta, -500, 500))), 2.0 ** -52, 1 - 2.0 ** -52)
+        new = -2 * float(np.where(y == 1, np.log(mu), np.log1p(-mu)).sum())
+        if abs(new - old) < 1e-8 * (abs(new) + 0.1) < math.inf:
+            break
+        old = new
+    return [float(v) for v in b / spread]
+
+
 def _relabeling_tails(c, by_y) -> bool:
     import numpy as np
-    if not 2 <= c.n <= 5 or any(len(s) != 3 or any(len(r) != 3 for r in s) for s in (c.t, c.o)):
+    moved = len({v for u, w, _w in c.ties for v in (u, w) if u != w})
+    if c.n < 2 or c.n > 5 and not (by_y and c.n <= 30 and 0 < moved and math.perm(c.n, moved) <= 1000):
+        return False
+    if any(len(s) != 3 or any(len(r) != 3 for r in s) for s in (c.t, c.o)):
         return False
     got = _logit_tails(c.n, c.directed, tuple(sorted({(u, v) for u, v, _w in c.ties})), by_y)
     if got is None:
         return False
     for i, (z, draws) in enumerate(zip(*got)):
         for side, split in ((c.o, False), (c.t, True)):
-            d = np.array([x if x is not None else 0.0 for x in draws if x is not None or split])
+            if c.n > 5:         # each relabeling with its estimate, or none, and with what the steps end at
+                d = np.array([end for _x, end in draws] if split else [x for x, _end in draws if x is not None])
+            else:
+                d = np.array([x if x is not None else 0.0 for x in draws if x is not None or split])
+            near = 0.08 if split or c.n <= 5 or not len(d) else 0.08 * math.sqrt(len(draws) / len(d))
             for r, (stat, at) in enumerate(((-d, -z), (d, z), (np.abs(d), abs(z)))):
                 most = (stat >= at - 1e-9 * max(1.0, abs(at))).mean() if len(d) else math.nan
                 least = (stat > at + 1e-9 * max(1.0, abs(at))).mean() if split and len(d) else most
-                if not least - 0.08 <= side[r][i] <= most + 0.08:
+                if not least - near <= side[r][i] <= most + near:
                     return False
     return True
 
@@ -5431,7 +5654,9 @@ def relabeling_tails(c) -> bool:
 
 @cause
 def relabeling_tails_of_ties(c) -> bool:
-    """As relabeling_tails, the network relabelled."""
+    """As relabeling_tails, the network relabelled; also on more nodes, up to 30, where the few that have ties can be laid on
+    the nodes in at most 1,000 ways. There a relabeling without an estimate has, on the tool's side, the z where the steps of the fit
+    stop (_where_the_steps_stop), and the other side's draws are the fewer that have an estimate."""
     return _relabeling_tails(c, True)
 
 
@@ -7813,6 +8038,7 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "modularity_matrix_digits_loops_twice": lambda n, d, edges: _digits_lost("modularity_matrix", "gm_modularity")(
                n, d, [e for e in edges for _ in range(1 if d or e[0] != e[1] else 2)]),
            "chained_root": chained_root, "leading_parts_spread": leading_parts_spread,
+           "runaway_likelihood": runaway_likelihood, "near_pair_centralization": near_pair_centralization,
            "leading_parts_spread_unit": leading_parts_spread_unit, "howard_slack": howard_slack,
            "zero_length_paths": zero_length_paths, "zero_length_paths_through": zero_length_paths_through,
            "tied_division_spread": tied_division_spread, "group_number_span": group_number_span,
@@ -7855,7 +8081,7 @@ def _derived(name: str, n: int, directed: bool, edges: tuple) -> float:
 
 
 # the bounds that say how far the two values can lie apart, not how far one of them lies from the right one
-APART = ("degree_span", "leading_parts_spread", "leading_parts_spread_unit", "tied_division_spread", "group_number_span", "infinite_length_tally",
+APART = ("degree_span", "near_pair_centralization", "leading_parts_spread", "leading_parts_spread_unit", "tied_division_spread", "group_number_span", "infinite_length_tally",
          "infinite_length_tally_edges", "leading_vector_top")
 
 
