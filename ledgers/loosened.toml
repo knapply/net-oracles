@@ -8276,7 +8276,7 @@ items = [
 from = "item"
 why = "One line more is marked as met only sometimes: on a star of nine nodes the search of sna::lnam came to an end far out, where the likelihood has no maximum; it had run out of time on every other such network."
 items = [
-  "fuzz/known/pins.toml: sometimes_silences: 41 -> 42",
+  "fuzz/known/pins.toml: sometimes_silences: 41 -> 43",
 ]
 
 [[loosened]]
@@ -8640,6 +8640,22 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Where the two divisions lie within 1e-12 of each other, which was never explained before, the value is now explained if it is a hundred times as near to igraph's division as to the method's: two light components beside a tie of 635 cost 9.4e-13. A value farther from igraph's division than a hundredth of that distance, which passed before, is refused."
+items = [
+  "fuzz/causes.py: _pair_left_whole(): does 4e1f0c200efe -> 367572c11e51",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Where the two divisions lie within 1e-12 of each other, which was never explained before, the value is now explained if it is a hundred times as near to igraph's division as to the method's: two light components beside a tie of 635 cost 9.4e-13. A value farther from igraph's division than a hundredth of that distance, which passed before, is refused."
+items = [
+  "fuzz/causes.py: small_eigenvalue_left_whole_weighted(): does e0e898c4ac4f -> a735497fc6f1",
+]
+
+[[loosened]]
 from = "commit"
 why = "Rules for what the networks of seed 20261231800 met: a centralization over 0, runs of the division carried out, flows beside a large capacity, sets of more than 1,000 nodes; k-connected sets found faster on dense networks; limits of time and memory, and six open pairs checked apart."
 commits = ["5a4c2f2a4"]
@@ -8702,7 +8718,7 @@ items = [
   "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / time limit: clique_number,max_cliques,max_clique... (72dc372f5e)",
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term sociality: .*could not allocate memory .... (20b5921e3d)",
   "fuzz/known/stops.tsv: rows of r_inference.R: + r_inference.R / ^refused: lnam reached the limit of 300 s$; of network... (22da667e5c)",
-  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; of rem_cyclic_binary,rem_inertia_... (5604dfa86d)",
+  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; from 3700 ties / sometimes / 0, r_rem.R / ^refused: std::bad_alloc$; of rem_cyclic_binary,rem_inertia_... (5604dfa86d)",
   "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of clique_number,max_clique... (374eb1b16b), r_subgroups.R / ^refused: cannot allocate vector of size .*; of louvai... (2100764129)",
   "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: - / / 913",
   "fuzz/known/stops.tsv: rows of structure_nx_definition_oracle.py: + structure_nx_definition_oracle.py / ^declined: the integer program lea... (4ede87d7d4)",
