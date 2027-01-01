@@ -318,7 +318,7 @@ def prominent_greedy(k):
                 more = _overstated(g, p, [int(y) for y in v[1:]])
                 if more is not None and abs(v[0] - more) <= 0.005 + 1e-9 < abs(v[0] - x):
                     return OVERSTATED
-            if abs(v[0] - x) > 0.005 + 1e-9:
+            if not abs(v[0] - x) <= 0.005 + 1e-9:       # no number in its place is as far from it
                 return f"the betweenness of the group is {x!r}"
             left, had = set(group), set()
             while left:                                 # the order in which they joined is not told

@@ -59,7 +59,7 @@ PLANTS = {
     ("cx_reaching_local_weighted", "networkx"): [at(0, lambda x: x * 1.5 + 1), at(-1, -0.1), lambda v: v[1:]],
     ("cx_reaching_global_weighted", "networkx"): [at(0, lambda x: x + 0.5), at(0, -0.1)],
     ("nxo_prominent_group_members", "networkx"): [at(0, lambda x: x + 0.02), at(0, lambda x: x - 0.02), at(1, 0.5), lambda v: v[:2]],
-    ("nxo_prominent_greedy", "networkx"): [at(0, lambda x: x + 0.02), at(0, lambda x: x - 0.02), lambda v: [*v, 1.0]],
+    ("nxo_prominent_greedy", "networkx"): [at(0, lambda x: x + 0.02), at(0, lambda x: x - 0.02), lambda v: [*v, 1.0], at(0, math.nan)],
     ("network_lag_model", "sna"): [at(i, lambda x: x * 1.01 + 0.01) for i in range(5)],
     ("network_error_model", "sna"): [at(i, lambda x: x * 1.01 + 0.01) for i in (0, 1, 3, 4)],
     ("paths_goldberg_radzik_shift", "networkx"): [lambda v: [0.0], lambda v: [math.nan, 1.0]],
@@ -126,6 +126,14 @@ class AGroupWithoutATie(unittest.TestCase):
                         (0.0, 1.0, 9.0, 2.0)[:k + 1], (0.0, 1.0, 2.5, 3.0)[:k + 1], (0.0, 1.0, math.nan, 3.0)[:k + 1], (0.0, 0.0, 1.0, 2.0, 3.0), (0.0, -1.0, 2.0, 3.0)[:k + 1]):
                 self.assertTrue(said(*bad), (entry, bad))
         self.assertTrue(words.verdict("nxo_prominent_group_members", "networkx", objects.Graph(6, False, [], True), [0.0, 3.0, 1.0]))
+
+    def test_no_number_is_not_the_value_of_a_group(self):
+        """A path of five nodes and its three inner ones: 1.0 is the value that the rule works out, and no number in its place once passed."""
+        path = objects.Graph(5, False, [(v, v + 1, 1.0) for v in range(4)], True)
+        for entry, group in (("nxo_prominent_greedy", [1.0, 2.0, 3.0]), ("nxo_prominent_group_members", [1.0, 2.0])):
+            due = next(x / 100 for x in range(2001) if words.verdict(entry, "networkx", path, [x / 100, *group]) == "")
+            for bad in (math.nan, math.inf, -math.inf, due + 0.02):
+                self.assertTrue(words.verdict(entry, "networkx", path, [bad, *group]), (entry, bad))
 
 
 class TheMeanWeightOfATie(unittest.TestCase):
