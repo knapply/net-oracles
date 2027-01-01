@@ -8195,14 +8195,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "On a network without a tie every group has the betweenness 0, so 0 with any three different nodes of the network is right; only NetworkX's group of no nodes (F291) was let through before, and a wrong value or a repeated node is still refused."
-items = [
-  "runner/at_least.py: prominent_greedy(): does 935b69f545fe -> 426a843efcc1",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "As for the greedy group: without a tie 0 with any two different nodes in order passes beside NetworkX's empty group; with a tie anywhere nothing is changed."
 items = [
   "runner/at_least.py: prominent_members(): does 1919b2153f8c -> 706d347b2b24",
@@ -8261,23 +8253,7 @@ from = "item"
 lets_pass = "fewer"
 why = "The integer program's total is taken only where the solver's own bound meets it, else it is solved again and otherwise ends in an error, so no answer rests on an optimum that was not proved; the definition itself is the one it was."
 items = [
-  "harness/oracles/partitions_exact.py: the file: does d4a156f2e1c7 -> d279e8d31708",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The integer program's total is taken only where the solver's own bound meets it, else it is solved again and otherwise ends in an error, so no answer rests on an optimum that was not proved; the definition itself is the one it was."
-items = [
   "harness/oracles/steiner_exact.py: the file: does 439da826409a -> 7d4dcc78eb40",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
-why = "The integer program's total is taken only where the solver's own bound meets it, else it is solved again and otherwise ends in an error, so no answer rests on an optimum that was not proved; the definition itself is the one it was."
-items = [
-  "harness/oracles/structure_nx_definition_oracle.py: the file: does b21f35f4a0fe -> 4b700da3a3a3",
 ]
 
 [[loosened]]
@@ -8286,14 +8262,6 @@ lets_pass = "fewer"
 why = "On a network of more than two parts no merger leaves two groups, whatever its size, so there the definition is held to having no value; above 500 nodes this was not judged before."
 items = [
   "runner/again.py: walktrap(): does 0c6a11fac61b -> a6dd344fd948",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
-why = "A total counts only where the solver's bound meets it, else the program is solved again or stays undecided. Largest matchings of 47 pairs pass that were called wrong beside an unproved 46, and a matching that is one pair short no longer passes as the largest."
-items = [
-  "runner/program.py: heaviest_once(): does 16d2db322d81 -> 6d20d95f0658",
 ]
 
 [[loosened]]
@@ -8309,6 +8277,206 @@ from = "item"
 why = "One line more is marked as met only sometimes: on a star of nine nodes the search of sna::lnam came to an end far out, where the likelihood has no maximum; it had run out of time on every other such network."
 items = [
   "fuzz/known/pins.toml: sometimes_silences: 41 -> 42",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The residual of a core-periphery fit without a least value is declined as its coreness is; before, the place where the search stopped was written as the value."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does dbffaa3ae23e -> 59ba62735006",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/objects.py: _christofides(): does a332ea91f58b -> 126067794eda",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/objects.py: _closed_tour(): does 1577078b02c9 -> 9e740e4c0bb5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/objects.py: _five_closed_tours(): does dbd420cddb2c -> 347e69073644",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/objects.py: _greedy_edge(): does 7da5acd695d0 -> 3811ad332374",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/objects.py: _nearest_neighbour(): does 27614018fa1b -> 57e0e19b47d2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/objects.py: _steiner(): does 7236251b441e -> 3a05f3a80a38",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/objects.py: _stretch_held(): does b9f8ff0c2924 -> 534157c278dd",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A matching lighter than the heaviest by a light tie beside heavy ones is refused; before, a relative 1e-9 of the total hid it. Only the rounding of a sum of doubles is left to a tool."
+items = [
+  "runner/objects.py: _three_best_matchings(): does bef37cf41142 -> a91c33c52128",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A matching lighter than the heaviest by a light tie beside heavy ones is refused; before, a relative 1e-9 of the total hid it. Only the rounding of a sum of doubles is left to a tool."
+items = [
+  "runner/objects.py: _three_bmatchings(): does a16eb63be27b -> 6abf74a2934e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/objects.py: _tour_walks(): does 5acd9667fbe2 -> 8e5144e94b48",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "An edge of no positive weight is no longer held to the greedy matching, as the statement says, so a matching that leaves out edges of negative weight passes. The half of the greedy matching's weight is held to the rounding of a sum of doubles in place of a relative 1e-9, which lets fewer pass."
+items = [
+  "runner/objects.py: _two_matchings(): does d8b2e6f46178 -> 1aeed6b28750",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/objects.py: _two_optimal(): does b1210f9274b2 -> ea316dddcb1d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A vector passes only where what it leaves is small beside the distance to the next eigenvalue; otherwise it is not judged, where before a small remainder alone let a wrong vector pass."
+items = [
+  "runner/perron.py: judged(): does 00c3affabf21 -> 9303a4a6dc21",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Where the weights lie so far apart that the solver cannot see a light tie, the total is proved by an exact search in fractions or left undecided; before, a lighter set could stand as the heaviest."
+items = [
+  "runner/program.py: solve(): does 40cc0713f536 -> 17f21bae5525",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A vector passes only where what it leaves is small beside the distance to the next eigenvalue; otherwise it is not judged, where before a small remainder alone let a wrong vector pass."
+items = [
+  "runner/proven.py: PROVEN: does f93b616965af -> b4051c80536e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A vector passes only where what it leaves is small beside the distance to the next eigenvalue; otherwise it is not judged, where before a small remainder alone let a wrong vector pass."
+items = [
+  "runner/proven.py: leading_vector(): does f0e164581acc -> e5da273956a2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/standing.py: _three_walks(): does d34d631415b1 -> da80f5fecb3d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/standing.py: _tour(): does 782ec07963d6 -> 64e8e36ccb7c",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "NetworKit's eigenpairs are held to the distance of the next eigenvalue as the definition's are, and NaN in place of the group's betweenness is no longer an answer that the words allow."
+items = [
+  "runner/words.py: OWN: does 784172ebfc20 -> e019fe94b722",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The entries of NEAR are asked of the rule that holds a vector to the distance of the next eigenvalue, which refuses or leaves open more than the one before."
+items = [
+  "runner/words.py: _verdict(): does 9722cfd58a3d -> 1ba7d3f62318",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A total counts only where the solver's bound meets it, or an exact search in fractions proves it, else the program is solved again or stays undecided. Largest matchings of 47 pairs pass that were called wrong beside an unproved 46, and a matching that is one pair short or one light tie lighter no longer passes as the best."
+items = [
+  "runner/program.py: heaviest_once(): does 16d2db322d81 -> 35280bc8487e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On a network without a tie every group has the betweenness 0, so 0 with any three different nodes of the network is right; only NetworkX's group of no nodes (F291) was let through before. A wrong value, NaN or a repeated node is refused."
+items = [
+  "runner/at_least.py: prominent_greedy(): does 935b69f545fe -> 210f5b6d114b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The integer program's total is taken only where the solver's own bound meets it, and the largest modularity only where what the solver leaves open is less than 1e-10 of it or than the weights' own unit; otherwise there is no value."
+items = [
+  "harness/oracles/partitions_exact.py: the file: does d4a156f2e1c7 -> 2d566c11c57b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The heaviest matching of a given size is found without the ties that no matching of that size holds, whose weight hid the rest from the solver, and is declined where the solver leaves too much open; before, a lighter matching could be given as the heaviest."
+items = [
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does b21f35f4a0fe -> 301038cf84b2",
 ]
 
 [[loosened]]
@@ -8337,6 +8505,14 @@ why = "Newman's division is judged up to 1,000 nodes, and three parts are never 
 commits = ["e59120b10"]
 items = [
   "runner/leading_eigen.py: MAX_NODES: 600 -> 1000",
+]
+
+[[loosened]]
+from = "commit"
+why = "A bound or a step passed by a light tie is passed. The bounds that a method proves of its answer were held to a relative 1e-9 that no entry declares: a tour or a walk within twice a spanning tree, Christofides' tour within 3/2 of the shortest, the path-growing matching at half the greedy one, a Steiner tree within the tree of its terminals' distances. Greedy edge and nearest neighbour took distances one part in 10^12 apart for equal."
+commits = ["fc0607c2a"]
+items = [
+  "runner/objects.py: TIED: 1000000000000 -> none",
 ]
 
 [[loosened]]
@@ -8369,6 +8545,7 @@ items = [
   "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; of rem_cyclic_binary,rem_inertia_... (5604dfa86d)",
   "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of clique_number,max_clique... (374eb1b16b), r_subgroups.R / ^refused: cannot allocate vector of size .*; of louvai... (2100764129)",
   "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: - / / 913",
+  "fuzz/known/stops.tsv: rows of structure_nx_definition_oracle.py: + structure_nx_definition_oracle.py / ^declined: the integer program lea... (4ede87d7d4)",
   "fuzz/known/stops.tsv: rows of traversal_b_definition_oracle.py: + traversal_b_definition_oracle.py / time limit: gb_spanning_trees; from 53000 ties / / 0",
   "fuzz/known/stops.tsv: rows of traversal_b_networkx_oracle.py: + traversal_b_networkx_oracle.py / time limit: gb_snap_groups / / 913",
   "fuzz/known/stops.tsv: rows of traversal_b_pyigraph_oracle.py: + traversal_b_pyigraph_oracle.py / time limit: gb_mcb_weight; from 53000 ties / / 0",
