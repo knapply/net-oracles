@@ -1189,9 +1189,12 @@ class ALightTieBesideHeavyOnes(unittest.TestCase):
         self.assertEqual(self.checks("five_closed_tours", 4, edges, short + long_ + short * 3)[0][1], 0.0)     # 2-opt: an exchange shortens it
         self.assertEqual(self.checks("five_closed_tours", 4, edges, short * 5)[0], [1.0] * 5)
 
-    def test_a_label_that_scores_less_by_it_is_not_dominant(self):
+    def test_labels_tie_within_the_margin_their_statement_writes(self):
+        """harness/statements/communities.toml: scores are equal up to a relative 1e-9, so the light tie is none here."""
         edges = [(0, 1, 1000000.0), (0, 2, 1000000.0001), (2, 3, 5000000.0)]
-        self.assertEqual(self.checks("label_prop_fixed_point", 4, edges, [1.0, 1.0, 2.0, 2.0], {"weighted": True})[0], [0.75])
+        self.assertEqual(self.checks("label_prop_fixed_point", 4, edges, [1.0, 1.0, 2.0, 2.0], {"weighted": True})[0], [1.0])
+        far = [(0, 1, 1000000.0), (0, 2, 1000000.01), (2, 3, 5000000.0)]
+        self.assertEqual(self.checks("label_prop_fixed_point", 4, far, [1.0, 1.0, 2.0, 2.0], {"weighted": True})[0], [0.75])
         self.assertEqual(self.checks("label_prop_fixed_point", 4, edges, [2.0, 2.0, 2.0, 2.0], {"weighted": True})[0], [1.0])
 
     def test_a_path_that_is_longer_by_it_is_beyond_the_stretch(self):

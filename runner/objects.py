@@ -744,7 +744,7 @@ def _fixed_point(g, params, lines):
     """[the share of nodes whose label is dominant among their neighbours] in the candidate's
     partition of the simple graph (loops dropped; with `weighted`, a neighbour's label scores the
     total weight of the parallel edges to it, in the decimals they are written as, else 1): a node with no
-    neighbour, or whose own label scores the most (ties included, to the rounding of a sum of doubles when weighted: no_longer), counts. The null graph's empty labelling is
+    neighbour, or whose own label scores the most (ties included, to a relative 1e-9 when weighted, as the entry's statement writes it), counts. The null graph's empty labelling is
     trivially a fixed point: 1. A label is passed from neighbour to neighbour, so an answer with one on
     two components is none of the method's: 0. Object: one line per node, its label."""
     if g.n == 0:
@@ -769,7 +769,7 @@ def _fixed_point(g, params, lines):
         score[b_][lab[a]] = score[b_].get(lab[a], Fraction(0)) + x
     if not _inside_components(g.simple_adj(), lab):
         return [0.0]
-    ok = sum(1 for v in range(g.n) if not score[v] or no_longer(max(score[v].values()), score[v].get(lab[v], Fraction(0)), len(g.edges) + 1))
+    ok = sum(1 for v in range(g.n) if not score[v] or no_more(max(score[v].values()), score[v].get(lab[v], Fraction(0))))
     return [ok / g.n]
 
 
