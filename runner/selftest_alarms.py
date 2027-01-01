@@ -378,6 +378,31 @@ def summary_plants():
     y[5], y[dfree[40]] = (dist[dfree[40]][0],) + dist[5][1:], (math.inf,) + dist[dfree[40]][1:]
     got = detail(y, {k: v for k, v in sd.items() if k != "sha"}, 1.0e-2, 1e3)
     plant("ZGN", "positions of NaN or infinite group members", got, "the unreachable pair in another group")
+    # NA, no value, is another answer than NaN: in the place of one, at another place than the reference's, and in a group
+    xn = list(x)
+    xn[free[7]] = xn[free[8]] = math.nan
+    sn = sizedmod.summarize(xn)
+    yn = list(xn)
+    yn[free[7]] = cells.NA
+    plant("ZVN", "NA (no value) at 1 places against 0", detail(yn, sn, *wide), "NA where the reference has NaN, off the sample")
+    sa = sizedmod.summarize(yn)
+    plant("ZVA", "NA (no value) at 0 places against 1", detail(xn, sa, *wide), "NaN where the reference has NA, off the sample")
+    yn[free[7]], yn[free[8]] = math.nan, cells.NA
+    plant("ZVP", "the places of NA (no value) differ", detail(yn, sa, *wide), "the NA and a NaN exchanged")
+    y = list(dist)
+    y[dfree[3]] = (cells.NA,) + y[dfree[3]][1:]
+    sv = sizedmod.summarize(y)
+    y[dfree[3]] = (math.nan,) + y[dfree[3]][1:]
+    plant("ZVG", "NA (no value) at 0 places against 1", detail(y, sv, 1e-9, 0.0, exact=True), "NaN for the NA of a group, exact")
+    # a summary written before: what the entry declares settles it, and where it does not the row is not judged
+    old = {k: v for k, v in sn.items() if k not in ("na", "nas")}
+    yn = list(xn)
+    yn[free[7]] = cells.NA
+    plant("ZVD", "the entry declares no NA", detail(yn, old, *wide, declared=("nan",)), "NA beside an older summary of an entry with NaN alone")
+    got = [verify.row_raw({"special": None, "mode": "values", "summary": old, "sized": True, "non_numbers": d}, v, [],
+                          {"abs": wide[1], "rel": wide[0]})[0] for d, v in ((("nan", "NA"), yn), (("nan", "NA"), xn), (("nan",), yn))]
+    out.append(_row("ZVO", "undecided, match, mismatch.value", ", ".join(got),
+                    "NA beside an older summary that cannot tell it from NaN: not judged"))
     return out
 
 

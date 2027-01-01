@@ -13,7 +13,7 @@ import tempfile
 import unittest
 import unittest.mock
 
-from runner import config, judge as judgemod, references, sized, verify
+from runner import cells, config, judge as judgemod, references, sized, verify
 
 HARNESS = os.path.join(config.REPO, "harness")
 GENERATING = os.path.join(HARNESS, "sizes", "sized.py")
@@ -689,6 +689,133 @@ class CommittedSummariesBindEveryRow(unittest.TestCase):
         self.assertTrue(sized.binds({"n": 5, "sha": "x"}, exact=True))
         self.assertFalse(sized.binds({"n": 5, "sha": "x"}))
         self.assertFalse(sized.binds({"n": 5, "kind": "tuple", "sum": 1.0}, exact=True))
+
+
+class NoValueIsNotNaN(unittest.TestCase):
+    """NA, no value, and NaN are two answers (runner/cells.py), and a plain row tells them. A summary counted them as one, so
+    that an NA where every reference tool has NaN passed on every network of more than 1,000 nodes."""
+
+    def setUp(self):
+        rng = random.Random(7)
+        self.ref = [rng.uniform(-5, 5) for _ in range(3000)]
+        self.holes = sorted(rng.sample(range(3000), 30))
+        for i in self.holes:
+            self.ref[i] = math.nan
+        self.summary = sized.summarize(self.ref)
+        kept = set(self.summary["idx"])
+        self.off = [i for i in self.holes if i not in kept]            # NaN of the reference that the sample does not hold
+        self.na = list(self.ref)
+        self.na[self.off[0]] = cells.NA
+
+    def test_a_plain_row_refuses_it(self):
+        tol = dict(judgemod.DEFAULT_TOL, rel=1e-9, abs=1e-12)
+        self.assertNotEqual(str(judgemod.compare(self.na[:900], self.ref[:900], [], tol)[0]), "match")
+
+    def test_na_for_nan_is_refused(self):
+        self.assertEqual(self.summary["na"], 0)
+        self.assertNotIn("nas", self.summary)
+        self.assertTrue(sized.summary_agree(self.ref, self.summary, 1e-9, 1e-12)[0])
+        ok, why, _shape = sized.summary_agree(self.na, self.summary, 1e-9, 1e-12)
+        self.assertIs(ok, False)
+        self.assertIn("NA (no value) at 1 places against 0", why)
+        everywhere = [cells.NA if v != v else v for v in self.ref]
+        self.assertIs(sized.summary_agree(everywhere, self.summary, 1e-9, 1e-12)[0], False)
+
+    def test_nan_for_na_and_na_elsewhere_are_refused(self):
+        s = sized.summarize(self.na)
+        self.assertEqual((s["na"], s["nan"]), (1, 30))                 # an NA is one of the cells that are no number
+        self.assertTrue(sized.summary_agree(self.na, s, 1e-9, 1e-12)[0])
+        self.assertIn("at 0 places against 1", sized.summary_agree(self.ref, s, 1e-9, 1e-12)[1])
+        moved = list(self.ref)
+        moved[self.off[1]] = cells.NA
+        ok, why, _shape = sized.summary_agree(moved, s, 1e-9, 1e-12)
+        self.assertIs(ok, False)
+        self.assertIn("the places of NA", why)
+
+    def test_groups(self):
+        rng = random.Random(8)
+        rows = [tuple(float(rng.randrange(9)) for _ in range(4)) for _ in range(2500)]
+        rows[77] = (math.nan,) + rows[77][1:]
+        s = sized.summarize(rows)
+        ours = list(rows)
+        ours[77] = (cells.NA,) + rows[77][1:]
+        for exact, rel in ((True, 0.0), (False, 1e-9)):
+            self.assertTrue(sized.summary_agree(rows, s, rel, 0.0, "values", exact)[0])
+            self.assertIs(sized.summary_agree(ours, s, rel, 0.0, "values", exact)[0], False, exact)
+            self.assertIs(sized.summary_agree(rows, sized.summarize(ours), rel, 0.0, "values", exact)[0], False, exact)
+
+    def test_a_summary_written_before_says_what_it_cannot_tell(self):
+        old = {k: v for k, v in self.summary.items() if k not in ("na", "nas")}
+        for declared in (None, ("nan",), ("nan", "NA")):
+            self.assertTrue(sized.summary_agree(self.ref, old, 1e-9, 1e-12, declared=declared)[0], declared)
+        # the entry declares NaN alone: the reference's are NaN, and an NA is wrong
+        ok, why, _shape = sized.summary_agree(self.na, old, 1e-9, 1e-12, declared=("nan",))
+        self.assertIs(ok, False)
+        self.assertIn("declares no NA", why)
+        # it declares NA alone: the reference's are NA
+        every = [cells.NA if v != v else v for v in self.ref]
+        self.assertTrue(sized.summary_agree(every, old, 1e-9, 1e-12, declared=("NA",))[0])
+        self.assertIs(sized.summary_agree(self.ref, old, 1e-9, 1e-12, declared=("NA",))[0], False)
+        self.assertIs(sized.summary_agree(self.na, old, 1e-9, 1e-12, declared=("NA",))[0], False)
+        # it declares both, or nothing is known: neither passed nor called wrong
+        for declared in (None, ("nan", "NA")):
+            ok, why, _shape = sized.summary_agree(self.na, old, 1e-9, 1e-12, declared=declared)
+            self.assertIsNone(ok)
+            self.assertEqual(why, sized.NA_UNTOLD)
+            meta = {"special": None, "mode": "values", "summary": old, "sized": True, "non_numbers": declared}
+            self.assertEqual(verify.row_raw(meta, self.na, [], {"rel": 1e-9, "abs": 1e-12}),
+                             (verify.Outcome.undecided, sized.NA_UNTOLD))
+        # a summary without a NaN: the NA is one cell without a number too many
+        clean = sized.summarize([1.5] * 2000)
+        clean = {k: v for k, v in clean.items() if k not in ("na", "nas")}
+        self.assertIs(sized.summary_agree([1.5] * 1999 + [cells.NA], clean, 1e-9, 0.0)[0], False)
+
+    def test_the_row_of_a_run(self):
+        for declared, want in ((("nan",), "mismatch.value"), (("nan", "NA"), "mismatch.value")):
+            meta = {"special": None, "mode": "values", "summary": self.summary, "sized": True, "non_numbers": declared}
+            self.assertEqual(str(verify.row_raw(meta, self.na, [], {"rel": 1e-9, "abs": 1e-12})[0]), want)
+            self.assertEqual(str(verify.row_raw(meta, self.ref, [], {"rel": 1e-9, "abs": 1e-12})[0]), "match")
+
+    def test_no_committed_reference_holds_an_na_that_a_pack_hides(self):
+        """A pack written before spells NaN and NA alike. Of the entries with such a cell in a committed pack, how many declare NA
+        at all: for them alone an answer with NA is not judged beside an older summary."""
+        import glob
+        import yaml
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        manifest = {}
+        for path in sorted(glob.glob(os.path.join(root, "harness", "manifest", "*.yaml"))):
+            with open(path) as f:
+                manifest.update(yaml.safe_load(f) or {})
+        open_, told = set(), 0
+        for path in sorted(glob.glob(os.path.join(root, "harness", "golden-sized", "*", "*.json.gz"))):
+            with gzip.open(path) as f:
+                pack = json.loads(f.read())
+            for entry, rec in pack["entries"].items():
+                s = rec.get("summary")
+                if s and "na" in s:
+                    told += 1
+                elif s and s.get("nan") and {"nan", "NA"} <= set((manifest.get(entry) or {}).get("non_numbers") or ()):
+                    open_.add(entry)
+        self.assertLessEqual(open_, {"closeness_normalized"}, "an older summary that cannot tell NA from NaN: compute the pack again")
+
+    @unittest.skipUnless(os.path.exists(GENERATING), "no harness/sizes/sized.py (an extracted runner asset)")
+    def test_the_writer_keeps_the_places(self):
+        h = _harness_sized()
+        for v in (self.ref, self.na, [(1.0, cells.NA), (math.nan,)] * 700):
+            self.assertEqual(repr(sized.summarize(v)), repr(h.summarize(v)))
+        s = h.summarize(self.na)
+        self.assertEqual(h.summary_agree(self.na, s, 1e-9, 1e-12)[0], True)
+        self.assertEqual(h.summary_agree(self.ref, s, 1e-9, 1e-12)[0], False)
+        self.assertEqual(h.summary_agree(self.na, h.summarize(self.ref), 1e-9, 1e-12)[0], False)
+        # a vector kept in full: JSON has one word for both, and the places are written beside it
+        for vals in (self.na[:800], [(1.0, cells.NA), (math.nan, 2.0), ()] * 50, self.ref[:800]):
+            rec = json.loads(json.dumps(h.record(vals)))
+            self.assertEqual("na" in rec, any(cells.is_na(x) for v in vals for x in (v if isinstance(v, tuple) else (v,))))
+            for back in (h.full(rec), sized.lookup({"entries": {"e": rec}}, "e")[1]):
+                kinds = lambda vs: [[cells.kind(x) for x in (v if isinstance(v, tuple) else (v,))] for v in vs]
+                self.assertEqual(kinds(back), kinds(vals))
+        # a record written before is read as it was: NaN
+        self.assertEqual([cells.kind(v) for v in sized.lookup({"entries": {"e": {"full": [None, 1.0]}}}, "e")[1]], ["nan", "num"])
 
 
 if __name__ == "__main__":

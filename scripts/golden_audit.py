@@ -635,7 +635,8 @@ def nonnumber_problems(root: Path, entries: dict, inband: dict) -> list[str]:
 
 def sized_nonnumbers(root: Path, entries: dict) -> tuple[list[str], int]:
     """(problems, values read) of the non-numbers in the packs of the sized tier, held to the entry's `non_numbers` as
-    the small references are. A pack writes one word for NaN and for no value, so either of the two covers it."""
+    the small references are. A pack writes one word for NaN and for no value; a record that says which of them are NA (`na`,
+    harness/sizes/sized.py) is held to each token by itself, and in one written before, either of the two covers the word."""
     import gzip
     import json
     sys.path.insert(0, str(ROOT / "harness" / "sizes"))
@@ -652,9 +653,13 @@ def sized_nonnumbers(root: Path, entries: dict) -> tuple[list[str], int]:
                 vals = [x for x in (s.get("min"), s.get("max")) if x is not None]
             read += 1
             declared = set((entries.get(name) or {}).get("non_numbers") or ())
-            for count, words in (("nan", {"nan", "NA"}), ("pinf", {"inf"}), ("ninf", {"-inf"})):
-                if s.get(count) and not words & declared:
-                    problems.append(f"{pack['oracle']} {pack['fixture']} {name}: {s[count]} of {s['n']} sized values are "
+            told = rec.get("na") is not None or "na" in (rec.get("summary") or {})
+            na = len(rec.get("na") or ()) if "full" in rec else s.get("na", 0)
+            counts = dict(s, nan=s.get("nan", 0) - na, na=na) if told else s
+            for count, words in ((("nan", {"nan"}), ("na", {"NA"})) if told else (("nan", {"nan", "NA"}),)) + (
+                    ("pinf", {"inf"}), ("ninf", {"-inf"})):
+                if counts.get(count) and not words & declared:
+                    problems.append(f"{pack['oracle']} {pack['fixture']} {name}: {counts[count]} of {s['n']} sized values are "
                                     f"{' or '.join(sorted(words))}, which the entry does not declare (non_numbers: "
                                     f"{sorted(declared) or 'none'})")
             held = sorted(set(LEGACY) & set(vals))

@@ -16,7 +16,9 @@ write (scripts/oracle_jobs.py carry_over): those values are not of the pack's `v
 
 A value record is, for a vector of at most FULL_MAX values, the vector
 itself (`{"full": [...]}`; a value is a number, a list of numbers for a
-group, null for NaN), and for a longer one a summary (`{"summary": {...}}`):
+group, null for NaN and for NA, no value, with the places of the NA among the
+members laid end to end in `na` where there are any), and for a longer one a
+summary (`{"summary": {...}}`):
 
     n         length
     kind      "int" (every finite value a whole number), "float", or
@@ -36,6 +38,10 @@ group, null for NaN), and for a longer one a summary (`{"summary": {...}}`):
               finite values in 64 blocks of positions (see projections); for
               kind "tuple", of the members of every group laid end to end
     nonfin    SHA-256 of the positions and kinds of NaN and infinities
+    na, nas   how many of the cells counted in `nan` are NA, no value
+              (runner/cells.py), and, where there are any, the SHA-256 of
+              their places; a summary written before has neither, and does
+              not tell NA from NaN
     members, lens   kind "tuple": the number of members of all groups, and the
               SHA-256 of the sizes of the groups in order (with nan, pinf, ninf
               counted over the members; q, top, min and max are not kept)
@@ -219,6 +225,22 @@ def _text(vals) -> str:
     return "\n".join(out)
 
 
+def na_places(vals):
+    """(how many, the sha256 of the places) of the cells that are NA, no value (runner/cells.py), counted over the members
+    laid end to end; the hash is None without any. A NaN and an NA are two answers: the formula has no number here, and the
+    measure has no value here. Both are in `nan` and `nonfin`, which count and place every cell that is no number; `na` and
+    `nas` say which of those are NA, so that one in the place of the other does not pass."""
+    out = [str(i) for i, x in enumerate(x for v in vals for x in (v if isinstance(v, tuple) else (v,))) if cells.is_na(x)]
+    return len(out), (hashlib.sha256("\n".join(out).encode()).hexdigest() if out else None)
+
+
+def _with_na(s, vals):
+    s["na"], nas = na_places(vals)
+    if nas:
+        s["nas"] = nas
+    return s
+
+
 def summarize(vals: list, proj: bool = True) -> dict:
     n = len(vals)
     if any(isinstance(v, tuple) for v in vals):
@@ -243,7 +265,7 @@ def summarize(vals: list, proj: bool = True) -> dict:
             nf = nonfinite_sha(members)
             if nf:
                 s["nonfin"] = nf
-        return s
+        return _with_na(s, vals)
     fin = [v for v in vals if v == v and not math.isinf(v)]
     s = {"n": n, "nan": sum(1 for v in vals if v != v),
          "pinf": sum(1 for v in vals if v == math.inf),
@@ -266,7 +288,7 @@ def summarize(vals: list, proj: bool = True) -> dict:
         nf = nonfinite_sha(vals)
         if nf:
             s["nonfin"] = nf
-    return s
+    return _with_na(s, vals)
 
 # A floating-point vector longer than FULL_MAX is also pinned element by element, at the row's tolerance
 # scheme, by seeded random projections: for each of PROJ_BLOCKS contiguous blocks of positions and each
@@ -392,6 +414,8 @@ def summary_agree(ours: list, theirs: dict, rel: float, abs_: float,
         for k in ("nan", "pinf", "ninf"):
             if k in theirs and mine[k] != theirs[k]:
                 return False, f"{k} count {mine[k]} vs {theirs[k]}"
+        if "na" in theirs and (mine["na"], mine.get("nas")) != (theirs["na"], theirs.get("nas")):
+            return False, "the places of NA (no value) differ"
         sample = list(zip(theirs["idx"], mine["val"], theirs["val"], mine["len"], theirs["len"]))
         if "lens" in theirs and mine["lens"] != theirs["lens"]:
             for i, a, b, la, lb in sample:
@@ -424,6 +448,8 @@ def summary_agree(ours: list, theirs: dict, rel: float, abs_: float,
     for k in ("nan", "pinf", "ninf"):
         if mine[k] != theirs[k]:
             return False, f"{k} count {mine[k]} vs {theirs[k]}"
+    if "na" in theirs and (mine["na"], mine.get("nas")) != (theirs["na"], theirs.get("nas")):
+        return False, "the places of NA (no value) differ"
     if mode in ("ge", "le"):
         idx = theirs["idx"]
         for i, a, b in zip(idx, [ours[i] for i in idx], theirs["val"]):
@@ -512,10 +538,26 @@ def _dec(v):
     return float("nan") if v is None else float(v)
 
 
+def full(rec: dict) -> list:
+    """The values of a `full` record, the NA among its cells that are no number put back by their places (`na`; record)."""
+    vals, na, i = [], set(rec.get("na") or ()), 0
+    for v in rec["full"]:
+        if isinstance(v, list):
+            vals.append(tuple(cells.NA if i + j in na else _dec(x) for j, x in enumerate(v)))
+            i += len(v)
+        else:
+            vals.append(cells.NA if i in na else _dec(v))
+            i += 1
+    return vals
+
+
 def record(vals: list) -> dict:
+    """The record of a vector in a pack: every value, or its summary. JSON spells NaN and NA alike (null), so the places of NA
+    among the members laid end to end are written beside the values where there are any (`na`; runner/sized.py _full)."""
     members = sum(len(v) if isinstance(v, tuple) else 1 for v in vals)
     if len(vals) <= FULL_MAX and members <= 4 * FULL_MAX:
-        return {"full": [_enc(v) for v in vals]}
+        na = [i for i, x in enumerate(x for v in vals for x in (v if isinstance(v, tuple) else (v,))) if cells.is_na(x)]
+        return {"full": [_enc(v) for v in vals], **({"na": na} if na else {})}
     return {"summary": summarize(vals)}
 
 
@@ -588,7 +630,7 @@ def lookup(oracle: str, fixture: str, variant: str):
     rec = pack["entries"].get(variant)
     if rec is not None:
         if "full" in rec:
-            return "full", [_dec(v) for v in rec["full"]]
+            return "full", full(rec)
         return "summary", rec["summary"]
     if variant in pack["skipped"]:
         return "skipped", pack["skipped"][variant]
