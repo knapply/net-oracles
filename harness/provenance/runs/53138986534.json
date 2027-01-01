@@ -1,27 +1,17 @@
 {
- "commit": "93275ff1cef2c63dfd2b150da9500ff441cb116f",
+ "commit": "56260f868fae279840b2c0a6d7cf725843706321",
  "jobs": {
   "base-1of6": {
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
    "python": "3.12.16"
   },
   "base-2of6": {
-   "arch": "x86_64",
-   "attempt": "1",
-   "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "Intel(R) Xeon(R) 6975P-C",
-   "image": "ubuntu24",
-   "image_version": "20261129.29.1",
-   "outcome": "success",
-   "python": "3.12.16"
-  },
-  "base-3of6": {
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: Haswell",
@@ -31,11 +21,21 @@
    "outcome": "success",
    "python": "3.12.16"
   },
+  "base-3of6": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: SkylakeX",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  },
   "base-4of6": {
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
@@ -55,7 +55,7 @@
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "cpu": "AMD EPYC 9V74 80-Core Processor",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
@@ -64,8 +64,8 @@
   "env-graph-tool": {
    "arch": "x86_64",
    "attempt": "1",
-   "blas_kernel": "chosen by the processor: Haswell, Zen",
-   "cpu": "AMD EPYC 7763 64-Core Processor",
+   "blas_kernel": "chosen by the processor: Cooperlake, SkylakeX",
+   "cpu": "AMD EPYC 9V45 96-Core Processor",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
@@ -85,7 +85,7 @@
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "AMD EPYC 9V45 96-Core Processor",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
@@ -94,8 +94,8 @@
   "env-rustworkx": {
    "arch": "x86_64",
    "attempt": "1",
-   "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "blas_kernel": "chosen by the processor: Haswell",
+   "cpu": "AMD EPYC 7763 64-Core Processor",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
@@ -105,7 +105,7 @@
    "arch": "x86_64",
    "attempt": "1",
    "blas_kernel": "chosen by the processor: SkylakeX",
-   "cpu": "AMD EPYC 9V74 80-Core Processor",
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
    "image": "ubuntu24",
    "image_version": "20261129.29.1",
    "outcome": "success",
