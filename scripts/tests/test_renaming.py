@@ -62,5 +62,33 @@ class StartsAtTheFirstNode(unittest.TestCase):
             self.assertTrue(entry not in rules["kinds"] or entry in rules["excluded_entries"], entry)
 
 
+class ReadsTheOrderOfTheRows(unittest.TestCase):
+    def test_a_reading_that_counts_the_first_loop_once_is_not_asked_again(self):
+        """gm_adjacency_weighted_as_rustworkx on cut_node_multi, whose node 2 has the loops 4 and 1 in its rows 2 and 6: 4 + 2 * 1 = 6
+        on the diagonal as the rows stand and 1 + 2 * 4 = 9 with the two rows exchanged. The probe writes the rows in another
+        order, and neither renaming of the measurement had moved the one loop before the other."""
+        import warnings
+        from dataclasses import replace
+        from runner import verify
+        sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+        import common
+        import readings_definition_oracle as readings
+        import unit
+        entry = "gm_adjacency_weighted_as_rustworkx"
+        spec = common.load_manifest()[entry]
+        fx = common.load_fixture("cut_node_multi")
+        self.assertEqual([(a, b, w) for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a == b], [(2, 2, 4.0), (2, 2, 1.0)])
+        rows = list(range(len(fx.src)))
+        rows[2], rows[6] = 6, 2
+        other = replace(fx, src=[fx.src[i] for i in rows], tgt=[fx.tgt[i] for i in rows], weights=[fx.weights[i] for i in rows])
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            at = [[x for row in unit.answer(readings, entry, spec, g) for x in (row if isinstance(row, (tuple, list)) else (row,))][2 * fx.n + 2]
+                  for g in (fx, other)]
+        self.assertEqual(at, [6.0, 9.0])
+        rules = verify.load_relabel()
+        self.assertTrue(entry not in rules["kinds"] or entry in rules["excluded_entries"])
+
+
 if __name__ == "__main__":
     unittest.main()
