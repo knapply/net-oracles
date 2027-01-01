@@ -277,8 +277,44 @@ class Judged(unittest.TestCase):
         self.assertEqual([old(g, long), rule(g, long)], ["", None])
         self.assertEqual(rule(g, long, 1e-8), "")                                       # within the room of a tool that states it
         for entry in ("eig_laplacian_smallest", "eig_laplacian_smallest_lanczos", "eig_laplacian_weighted", "eig_adjacency_smallest",
-                      "eig_adjacency_largest", "eig_adjacency_largest_lanczos"):
+                      "eig_adjacency_largest", "eig_adjacency_largest_lanczos", "hits_hubs_networkx", "hits_authorities_networkx"):
             self.assertIs(proven.AGAIN[entry], proven.PROVEN[entry])
+
+    def test_hub_scores_are_held_to_the_distance_of_the_next_eigenvalue(self):
+        """Two parts of 6 and 7 nodes whose largest eigenvalues of A A' are 11.45099 and 11.45063: the scores are those of the first part
+        and 0 in the other. With 0.0002 of the other part's vector beside them, 1e-8 of the eigenvalue is left over, and the older rule
+        calls it right; the other part by itself has no vector of 11.45099."""
+        first = [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 5), (2, 3), (2, 5)]
+        other = [(0, 1), (0, 3), (0, 4), (0, 5), (0, 6), (1, 2), (2, 3), (2, 6), (3, 4), (3, 6), (4, 5)]
+        g = objects.Graph(13, False, [(a, b, 1.0) for a, b in first] + [(a + 6, b + 6, 1.0) for a, b in other])
+        a = np.zeros((13, 13))
+        for x, y, _w in g.edges:
+            a[x, y] = a[y, x] = 1
+        m = a @ a
+        top, lead = (np.linalg.eigh(m[s, s]) for s in (slice(0, 6), slice(6, 13)))
+        self.assertGreater(top[0][-1], lead[0][-1] * (1 + 2e-5))                        # the first part leads, by 3e-5 of itself
+        self.assertGreater(top[0][-1] - top[0][-2], 1.0)
+        right, beside = np.zeros(13), np.zeros(13)
+        right[:6], beside[6:] = abs(top[1][:, -1]), abs(lead[1][:, -1])
+        old, rule = again.AGAIN["hits_hubs_networkx"], proven.AGAIN["hits_hubs_networkx"]
+        for entry in ("hits_hubs_networkx", "hits_authorities_networkx"):
+            self.assertEqual(proven.AGAIN[entry](g, list(right / right.sum())), "", entry)
+        wrong = right + 2e-4 * beside
+        self.assertGreater(min(wrong[6:] / wrong.sum()), 1e-5)                          # where 0 is due
+        self.assertEqual(old(g, list(wrong / wrong.sum())), "")
+        self.assertIsNone(rule(g, list(wrong / wrong.sum())))
+        self.assertTrue(rule(g, list((right + 1e-2 * beside) / (right + 1e-2 * beside).sum())))
+        one = right / right.sum()
+        self.assertEqual(rule(g, [x * (1 + 5e-10) for x in one]), None)                 # the sum 5e-10 off
+        self.assertEqual(rule(g, [x * (1 + 5e-10) for x in one], 1e-9), "")
+        # a committed network: the score 0.00064 of node 2 a millionth of itself off, where the entry asks for 2e-11
+        root = Path(__file__).resolve().parents[2] / "harness"
+        loops = objects.Graph.from_csv(root / "fixtures/multi_loops_dir/edges.csv", 20, True, False)
+        due = [float(x) for x in (root / "golden/definition/multi_loops_dir/hits_hubs_networkx.csv").read_text().split()[1:]]
+        moved = [x * (1 + 1e-6 * (i == 2)) for i, x in enumerate(due)]
+        self.assertLess(due[2], 1e-3)
+        self.assertEqual([old(loops, due), rule(loops, due), old(loops, moved)], ["", "", ""])
+        self.assertIsNone(rule(loops, moved))
 
 
 if __name__ == "__main__":

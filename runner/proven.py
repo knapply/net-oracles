@@ -348,6 +348,32 @@ def pairs_near(weighted, kind="laplacian", count=3, last=False, drops=False):
     return rule
 
 
+def hubs_near(hubs):
+    """hub_scores of runner/again.py, and right only where what the scores leave over holds them to the vector. That rule passes what
+    leaves 1e-8 of the largest eigenvalue t of A A', beside whatever other eigenvalue, and a sum within 1e-9 of 1: one score of
+    0.00064 raised by a millionth of itself passed, where the entry asks for 2e-11. The scores lie no further from the vector, as a share
+    of their length, than what they leave over the distance from t to the next eigenvalue: right is what that holds within the room,
+    1e-10 or the tool's own, and the sum as near 1; what the older rule passes beyond that is not decided."""
+    before = again.hub_scores(hubs)
+
+    def rule(g, v, rel=0.0, abs_=0.0):
+        import numpy as np
+        said = before(g, v, rel, abs_)
+        if said != "" or not g.edges:
+            return said
+        n = g.n
+        a = np.zeros((n, n))
+        for x, y, _w in g.edges:
+            a[x, y] += 1
+            if not g.directed and x != y:
+                a[y, x] += 1
+        m, x = a @ a.T if hubs else a.T @ a, np.array(v, dtype=float)
+        t, room = np.linalg.eigvalsh(m), max(again.CLOSE, rel, n * abs_)
+        near = n == 1 or np.linalg.norm(m @ x - t[-1] * x) <= room * (t[-1] - t[-2]) * np.linalg.norm(x)
+        return "" if near and abs(x.sum() - 1) <= room else None
+    return rule
+
+
 PROVEN = {
     "cyc_girth": without(again.girth, -2, math.inf),                                     # no cycle
     "nxo_local_global_weighted": without(again.spread(True), -1, math.nan),              # no class
@@ -371,6 +397,8 @@ PROVEN = {
     "eig_adjacency_smallest": pairs_near(False, "adjacency", 2),
     "eig_adjacency_largest": pairs_near(False, "adjacency", 3, True),
     "eig_adjacency_largest_lanczos": pairs_near(False, "adjacency", 3, True),
+    "hits_authorities_networkx": hubs_near(False),
+    "hits_hubs_networkx": hubs_near(True),
     "fast_greedy": greedy_on_more(False),
     "fast_greedy_weighted": greedy_on_more(True),
 }
