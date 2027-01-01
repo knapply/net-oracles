@@ -1373,13 +1373,16 @@ harness/sizes/sized.py	_mix_py()	112a9c6080d6
 harness/sizes/sized.py	_text()	4c0515b98196
 harness/sizes/sized.py	_tup()	e742ea4f9ad0
 harness/sizes/sized.py	_weights_np()	c43b816e2b8b
+harness/sizes/sized.py	_with_na()	6890a2264fbc
 harness/sizes/sized.py	admitted()	6736d22e45c1
 harness/sizes/sized.py	canonical()	d4d599c073bc
 harness/sizes/sized.py	cost_class()	a0e25ca1efa0
+harness/sizes/sized.py	full()	852bd14f8b3e
 harness/sizes/sized.py	graph_digest()	d061ebe819f1
 harness/sizes/sized.py	limits()	a428a1be3391
-harness/sizes/sized.py	lookup()	ed9710c7182b
+harness/sizes/sized.py	lookup()	ca83e8438ec2
 harness/sizes/sized.py	measure()	ae7b3e24773f
+harness/sizes/sized.py	na_places()	b940d06f9e5d
 harness/sizes/sized.py	no_one_answer()	d0fc93dd9e8f
 harness/sizes/sized.py	nonfinite_sha()	bdab6c052e6f
 harness/sizes/sized.py	oracle_name()	33e56149fa56
@@ -1388,12 +1391,12 @@ harness/sizes/sized.py	proj_agree()	13585d92fcfc
 harness/sizes/sized.py	projections()	6b671997b09a
 harness/sizes/sized.py	read_csv()	4a2320be7f87
 harness/sizes/sized.py	read_pack()	616fb5f2cc9b
-harness/sizes/sized.py	record()	b7c9f8e54eae
+harness/sizes/sized.py	record()	111977972a0e
 harness/sizes/sized.py	sample_indices()	81722e95fb52
 harness/sizes/sized.py	skip_state()	d9cb19ed505d
 harness/sizes/sized.py	stale()	ee43913a88c3
-harness/sizes/sized.py	summarize()	60d0b2cb1a92
-harness/sizes/sized.py	summary_agree()	fe492461ce2f
+harness/sizes/sized.py	summarize()	a2040b02efbf
+harness/sizes/sized.py	summary_agree()	3e4675f2913f
 harness/sizes/sized.py	the lines outside every function	d09a6bbd3dfa
 harness/sizes/sized.py	versions()	3232b6ee7131
 harness/sizes/sized.py	write_pack()	34b10da3ef9f
@@ -2279,7 +2282,7 @@ runner/objects.py	_by_rule()	ab454898cef7
 runner/objects.py	_by_saturation()	33a3e2891cc1
 runner/objects.py	_chordal()	318034e07885
 runner/objects.py	_chordal_cliques()	8d82bb0f7536
-runner/objects.py	_christofides()	126067794eda
+runner/objects.py	_christofides()	cf49a9769b3e
 runner/objects.py	_classical_scaling()	5f6c10d618f4
 runner/objects.py	_clique_removal()	efa19888c6c2
 runner/objects.py	_cliques_twice()	ddb82feb07fb
@@ -2327,7 +2330,7 @@ runner/objects.py	_inside_components()	1e7e842e5a5a
 runner/objects.py	_is_planar()	16c52c8daf1d
 runner/objects.py	_junction_tree()	0b65850b48d7
 runner/objects.py	_junction_tree_parts()	1c3b652a353c
-runner/objects.py	_k_factors()	e25b89b3392a
+runner/objects.py	_k_factors()	a0e90eb8a34e
 runner/objects.py	_kernighan_lin()	7b59586bb8a3
 runner/objects.py	_kuratowski_in_the_graph()	4ee9eae00f0a
 runner/objects.py	_kuratowski_subdivision()	1c52bcde881c
@@ -2362,9 +2365,9 @@ runner/objects.py	_planar_darts()	cf641879f77c
 runner/objects.py	_planar_drawing()	959bd15fc699
 runner/objects.py	_planar_embedding()	587347c4b271
 runner/objects.py	_planar_rotation()	29c1bafaf3fe
-runner/objects.py	_prominent_pair()	84f02f0fa337
+runner/objects.py	_prominent_pair()	622ff8926f96
 runner/objects.py	_ramsey_told()	a61418188901
-runner/objects.py	_random_answers()	619a02ba1d37
+runner/objects.py	_random_answers()	59b95065b5f3
 runner/objects.py	_random_approximations()	870eec0e5baa
 runner/objects.py	_removal_told()	2044ab45ede7
 runner/objects.py	_removed_arcs()	5c112f492990
@@ -2443,7 +2446,7 @@ runner/objects.py	of_fixture()	a04a4d8f0f8d
 runner/objects.py	off_the_law()	2c11673e29d5
 runner/objects.py	one()	935fb2f242bc
 runner/objects.py	only_division()	67387fc09a97
-runner/objects.py	pairs_betweenness()	983d11f2b63d
+runner/objects.py	pairs_betweenness()	55ba27641abe
 runner/objects.py	pieces()	c8be3f2fd179
 runner/objects.py	proper()	e4bcb32dc0ee
 runner/objects.py	reached()	917d07c744bb
@@ -3027,6 +3030,7 @@ runner/sized.py	GENERATED	7d29b013adf8
 runner/sized.py	GOLDEN	555bd739cde2
 runner/sized.py	LICENCES	e91cd9919ef2
 runner/sized.py	LIMITS	0e2fea80d109
+runner/sized.py	NA_UNTOLD	491589b435b4
 runner/sized.py	OFF_WHOLE	313effd7c76a
 runner/sized.py	RAW	668c2e7aeed8
 runner/sized.py	SOURCES	587dc248e51a
@@ -3036,6 +3040,7 @@ runner/sized.py	_blocks()	5f58a17593bc
 runner/sized.py	_close()	0fe40e756535
 runner/sized.py	_data_rows()	7d43a4054f53
 runner/sized.py	_dec()	07b2ac1df82f
+runner/sized.py	_full()	852bd14f8b3e
 runner/sized.py	_mix_py()	112a9c6080d6
 runner/sized.py	_numpy()	32807e70109b
 runner/sized.py	_room()	b9033cfce48a
@@ -3045,6 +3050,7 @@ runner/sized.py	_tolerances()	efb427c060a8
 runner/sized.py	_tup()	e742ea4f9ad0
 runner/sized.py	_weights_np()	c43b816e2b8b
 runner/sized.py	_whole()	6af1afa3a84f
+runner/sized.py	_with_na()	6890a2264fbc
 runner/sized.py	admission()	7ef0f82fd51c
 runner/sized.py	admitted()	3e198d9fef12
 runner/sized.py	allowance()	75ccadac81dd
@@ -3064,8 +3070,10 @@ runner/sized.py	inadmissible_goldens()	898487277cbf
 runner/sized.py	is_exact()	ef3bfb576377
 runner/sized.py	label()	776aee63481b
 runner/sized.py	load_limits()	e134a1a4e5e4
-runner/sized.py	lookup()	cef73093f26a
+runner/sized.py	lookup()	528d8877a2fb
 runner/sized.py	measure()	ae7b3e24773f
+runner/sized.py	na_apart()	75a461dd5bf9
+runner/sized.py	na_places()	b940d06f9e5d
 runner/sized.py	near()	44b0aceb7d0c
 runner/sized.py	nonfinite_sha()	bdab6c052e6f
 runner/sized.py	open_asset()	5d6c2c91966a
@@ -3080,9 +3088,9 @@ runner/sized.py	reach_text()	e68066401151
 runner/sized.py	read_pack()	f2ca9213e2bc
 runner/sized.py	real_problems()	5ba150ec34ed
 runner/sized.py	sample_indices()	81722e95fb52
-runner/sized.py	summaries_agree()	bc4a0bcb04da
-runner/sized.py	summarize()	60d0b2cb1a92
-runner/sized.py	summary_agree()	02f871d0a9e0
+runner/sized.py	summaries_agree()	c3a7e4e5caa9
+runner/sized.py	summarize()	a2040b02efbf
+runner/sized.py	summary_agree()	b6a8e41c1315
 runner/sized.py	unflatten()	132fdda6d343
 runner/sized.py	whole()	a1bb10d2dda1
 runner/spread.py	PROGRAM	6603820a4ce5
@@ -3310,7 +3318,7 @@ runner/verify.py	better()	24746d1c2df7
 runner/verify.py	bound_class()	50fe15553154
 runner/verify.py	broke_text()	ebe9bac7c239
 runner/verify.py	build()	6f454d499316
-runner/verify.py	build_sized()	11450d1b04ac
+runner/verify.py	build_sized()	a7fdf5828424
 runner/verify.py	by_one_source()	f6725c7b2e53
 runner/verify.py	by_summary()	be54ab3a417e
 runner/verify.py	by_words()	a35dca778211
@@ -3423,7 +3431,7 @@ runner/verify.py	shape_text()	e7492bbdd4a6
 runner/verify.py	share_text()	eaafdd1316df
 runner/verify.py	side_tolerance()	68d6ddd7fed8
 runner/verify.py	silent()	fcc21d372712
-runner/verify.py	sized_outcome()	cb50955c1acc
+runner/verify.py	sized_outcome()	9f28e04e18b6
 runner/verify.py	sized_output()	21f6b70cd30e
 runner/verify.py	sized_record()	a3a7eb6ac724
 runner/verify.py	sized_sources()	237d3a33fcf2
@@ -3919,7 +3927,7 @@ scripts/golden_audit.py	planned()	06aa81b65e52
 scripts/golden_audit.py	range_problems()	ab84cb032d27
 scripts/golden_audit.py	read_pairs()	da5dd210f6e0
 scripts/golden_audit.py	run_jobs()	a24c53153d72
-scripts/golden_audit.py	sized_nonnumbers()	e6711defa5a5
+scripts/golden_audit.py	sized_nonnumbers()	ab46a698e6b5
 scripts/golden_audit.py	sized_problems()	ea73a5ac5dd5
 scripts/golden_audit.py	small_metas()	b166ba92b3cc
 scripts/golden_audit.py	still_due()	15a1827ebac8
