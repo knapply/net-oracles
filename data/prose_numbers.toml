@@ -332,7 +332,7 @@ file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tvalue files$'
 
 [[number]]
-says = "{8,793} files were written in"
+says = "{9,021} files were written in"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\twritten by a job that failed$'
 
@@ -367,7 +367,7 @@ file = ".github/workflows/oracles.yml"
 pattern = 'name: oracles-\$\{\{ matrix.group \}\}\n +path: out/\n +retention-days: (\d+)$'
 
 [[number]]
-says = "and {8,793} of these were computed again"
+says = "and {8,792} of these were computed again"
 file = "harness/provenance/summary.tsv"
 pattern = '^(\d+)\tof those, computed again by a job that succeeded$'
 
