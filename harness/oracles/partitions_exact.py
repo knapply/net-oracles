@@ -617,7 +617,7 @@ def seen(fx, weighted, gamma, pairs, x) -> bool:
     node alone, modularity 0, where the triangles and the heavy pair give 1.8e-13. So what is left open, in fractions, is
     held against the modularity found; or it is less than the least by which two totals can differ, the costs being
     multiples of one fraction (whole weights: 1 over their sum)."""
-    n = fx.n
+    n, gamma = fx.n, Fraction(gamma)
     a = [[Fraction(0)] * n for _ in range(n)]
     for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
         w = Fraction(fx.weights[i]) if weighted else Fraction(1)
