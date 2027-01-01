@@ -1201,7 +1201,7 @@ harness/oracles/graphtool_more_oracle.py	the file	4b6e6ac9e264
 harness/oracles/graphtool_oracle.py	the file	41e4a2b09acc
 harness/oracles/graphtool_search_oracle.py	the file	bbe2287f3c16
 harness/oracles/graspologic_oracle.py	the file	cae549103670
-harness/oracles/groups_definition_oracle.py	the file	dbffaa3ae23e
+harness/oracles/groups_definition_oracle.py	the file	59ba62735006
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
@@ -1246,7 +1246,7 @@ harness/oracles/nx_shims_definition_oracle.py	the file	9e7b02549b7c
 harness/oracles/nx_shims_networkx_oracle.py	the file	b5bcaf779732
 harness/oracles/orderings_definition_oracle.py	the file	ed40d7559731
 harness/oracles/orderings_networkx_oracle.py	the file	c532e5f7c1e4
-harness/oracles/partitions_exact.py	the file	d279e8d31708
+harness/oracles/partitions_exact.py	the file	2d566c11c57b
 harness/oracles/paths_definition_oracle.py	the file	dff998d7ba5e
 harness/oracles/paths_networkx_oracle.py	the file	ceb88b5abfab
 harness/oracles/paths_pyigraph_oracle.py	the file	562afafc17df
@@ -1321,7 +1321,7 @@ harness/oracles/spectral_networkx_oracle.py	the file	e8d9b9d3bc16
 harness/oracles/steiner_definition_oracle.py	the file	8b4850cc64e3
 harness/oracles/steiner_exact.py	the file	7d4dcc78eb40
 harness/oracles/steiner_networkx_oracle.py	the file	be610fd03039
-harness/oracles/structure_nx_definition_oracle.py	the file	4b700da3a3a3
+harness/oracles/structure_nx_definition_oracle.py	the file	301038cf84b2
 harness/oracles/structure_nx_networkx_oracle.py	the file	970aac660238
 harness/oracles/subgroups_definition_oracle.py	the file	e29ba60237a6
 harness/oracles/subgroups_networkx_oracle.py	the file	99f01ce5be06
@@ -1612,7 +1612,7 @@ runner/at_least.py	nodes_in()	c69557903726
 runner/at_least.py	of_groups()	119d672ddeed
 runner/at_least.py	outcomes()	5085b75aca01
 runner/at_least.py	peak_said()	42cd530d2325
-runner/at_least.py	prominent_greedy()	426a843efcc1
+runner/at_least.py	prominent_greedy()	210f5b6d114b
 runner/at_least.py	prominent_members()	706d347b2b24
 runner/at_least.py	quality()	47b640f8ee4f
 runner/at_least.py	reaching()	c2f62b2c6f7e
@@ -2279,11 +2279,11 @@ runner/objects.py	_by_rule()	ab454898cef7
 runner/objects.py	_by_saturation()	33a3e2891cc1
 runner/objects.py	_chordal()	318034e07885
 runner/objects.py	_chordal_cliques()	8d82bb0f7536
-runner/objects.py	_christofides()	a332ea91f58b
+runner/objects.py	_christofides()	126067794eda
 runner/objects.py	_classical_scaling()	5f6c10d618f4
 runner/objects.py	_clique_removal()	efa19888c6c2
 runner/objects.py	_cliques_twice()	ddb82feb07fb
-runner/objects.py	_closed_tour()	1577078b02c9
+runner/objects.py	_closed_tour()	9e740e4c0bb5
 runner/objects.py	_codelength_of_partition()	faf5d6d203a0
 runner/objects.py	_codelength_told()	5dccc2f44bf0
 runner/objects.py	_colour_bound()	311e9b58548f
@@ -2307,7 +2307,7 @@ runner/objects.py	_fas_bound()	98b50689aaec
 runner/objects.py	_few_colours()	217c5a87e81f
 runner/objects.py	_first_fit()	165c2246b7ae
 runner/objects.py	_first_weights()	7d572253d8f3
-runner/objects.py	_five_closed_tours()	dbd420cddb2c
+runner/objects.py	_five_closed_tours()	347e69073644
 runner/objects.py	_fixed_point()	e7cc5a3025f2
 runner/objects.py	_fluid_group_count()	f8556c569c81
 runner/objects.py	_forest()	007bc33af72f
@@ -2316,7 +2316,7 @@ runner/objects.py	_girvan_newman()	cba0fbf584e2
 runner/objects.py	_greatest_bipartite_matching()	bf30cb4dd080
 runner/objects.py	_greedy_closeness()	81ad29cbd8e3
 runner/objects.py	_greedy_colour()	54bdbbca237f
-runner/objects.py	_greedy_edge()	7da5acd695d0
+runner/objects.py	_greedy_edge()	3811ad332374
 runner/objects.py	_group_closeness()	07f221ce7a9b
 runner/objects.py	_group_closeness_cut()	6151cdd22e07
 runner/objects.py	_groups_connected()	1d14b388abdf
@@ -2346,7 +2346,7 @@ runner/objects.py	_merge_optimum()	c6870df2a3d9
 runner/objects.py	_minimal_fill()	675ec81b6210
 runner/objects.py	_minimal_filling()	9f2c09f26a91
 runner/objects.py	_mis()	612d8bed4ee3
-runner/objects.py	_nearest_neighbour()	27614018fa1b
+runner/objects.py	_nearest_neighbour()	57e0e19b47d2
 runner/objects.py	_no_better_merge()	699e54e0a1c4
 runner/objects.py	_no_better_merge_arcs()	b3fa46039153
 runner/objects.py	_none()	0e41b6c45b3e
@@ -2377,16 +2377,16 @@ runner/objects.py	_spanner()	60aa39b2d65a
 runner/objects.py	_spanning_trees()	08c92e8ceaa7
 runner/objects.py	_st_colouring()	3c9168237a1b
 runner/objects.py	_stated_tours()	26d4dc37e651
-runner/objects.py	_steiner()	7236251b441e
+runner/objects.py	_steiner()	3a05f3a80a38
 runner/objects.py	_steps()	bfaf106db2d8
 runner/objects.py	_strategy_gives()	4fbe0f991b67
-runner/objects.py	_stretch_held()	b9f8ff0c2924
-runner/objects.py	_three_best_matchings()	bef37cf41142
-runner/objects.py	_three_bmatchings()	a16eb63be27b
+runner/objects.py	_stretch_held()	534157c278dd
+runner/objects.py	_three_best_matchings()	a91c33c52128
+runner/objects.py	_three_bmatchings()	6abf74a2934e
 runner/objects.py	_three_matchings()	fe91b6975f10
 runner/objects.py	_three_walks()	fca1ddf33556
 runner/objects.py	_threshold_order()	94e24408c132
-runner/objects.py	_tour_walks()	5acd9667fbe2
+runner/objects.py	_tour_walks()	8e5144e94b48
 runner/objects.py	_tournament_path()	9a97326fe625
 runner/objects.py	_tree_decomposition()	855e21017138
 runner/objects.py	_tree_decomposition_parts()	169790c98e29
@@ -2396,12 +2396,13 @@ runner/objects.py	_two_colourable()	2e93ffd3a6d5
 runner/objects.py	_two_colouring()	85d0222eed4a
 runner/objects.py	_two_connected_partitions()	b842ee164358
 runner/objects.py	_two_factors()	78b811964811
-runner/objects.py	_two_matchings()	d8b2e6f46178
-runner/objects.py	_two_optimal()	b1210f9274b2
+runner/objects.py	_two_matchings()	1aeed6b28750
+runner/objects.py	_two_optimal()	ea316dddcb1d
 runner/objects.py	_walks()	1a33d77d3a21
 runner/objects.py	_whole_part()	c1732e2ca054
 runner/objects.py	absent()	5b07ee92d8eb
 runner/objects.py	acyclic()	4e13ca2f400e
+runner/objects.py	as_heavy()	c14423d950ef
 runner/objects.py	b()	1ac04e9f6f1d
 runner/objects.py	bmatching_edges()	b293422b2995
 runner/objects.py	check()	6757f49b7259
@@ -2434,6 +2435,7 @@ runner/objects.py	labels()	174cf1df2c42
 runner/objects.py	leiden_pairs()	368efae3a4ab
 runner/objects.py	lines_of()	3c38d96edbcb
 runner/objects.py	most_numbers()	4d1184c2faef
+runner/objects.py	no_longer()	44e2d7def00e
 runner/objects.py	no_more()	d458ea704ab3
 runner/objects.py	node()	893fff0503b8
 runner/objects.py	node_set()	469f4995cff8
@@ -2453,6 +2455,7 @@ runner/objects.py	start_side()	301d965c62b0
 runner/objects.py	stated()	9df06d7ec886
 runner/objects.py	stated_flow()	fd6b093349f2
 runner/objects.py	the lines outside every function	be40e65259ab
+runner/objects.py	tied()	32fa2cccff7d
 runner/objects.py	to_check()	fb5f0ebd674b
 runner/objects.py	tree_laws()	8ad175cfe896
 runner/objects.py	tree_readings()	5288ea8ed42a
@@ -2517,8 +2520,9 @@ runner/pairs.py	says_none()	3b8e1f16cabc
 runner/pairs.py	unread()	a5e555b83748
 runner/perron.py	_cycle_scale()	aecf96069c76
 runner/perron.py	enclosure()	d8a6079c7d20
-runner/perron.py	judged()	00c3affabf21
+runner/perron.py	judged()	9303a4a6dc21
 runner/perron.py	met()	24f5ac3af32e
+runner/perron.py	near_the_line()	afcf18d5af09
 runner/perron.py	radius()	ccd63db25f36
 runner/perron.py	root()	26ff45e7c46f
 runner/perron.py	solver_is_off()	f11fc26ccbb8
@@ -2667,20 +2671,25 @@ runner/portable.py	unlock()	50cce8b30725
 runner/portable.py	usable_cpus()	fbeef13afc37
 runner/portable.py	win_pid_counters()	383a055a4191
 runner/program.py	heaviest()	b56ab6250bf4
-runner/program.py	heaviest_once()	6d20d95f0658
+runner/program.py	heaviest_once()	35280bc8487e
+runner/program.py	none_heavier()	af51d7d0c3a3
 runner/program.py	proved()	2f1909797056
-runner/program.py	solve()	40cc0713f536
+runner/program.py	solve()	17f21bae5525
+runner/program.py	step()	a278afab123a
 runner/program.py	the lines outside every function	1265089df5fb
+runner/program.py	written()	def2d63eafd7
 runner/proven.py	AGAIN	eebb7eeb1834
-runner/proven.py	PROVEN	f93b616965af
+runner/proven.py	PROVEN	b4051c80536e
 runner/proven.py	bonacich()	b3c37c0863a5
 runner/proven.py	communicability_betweenness()	205e04f770e7
 runner/proven.py	greedy_on_more()	ff1d324f304f
+runner/proven.py	hubs_near()	6fc46dd30747
 runner/proven.py	katz()	b66e592b97a7
 runner/proven.py	kemeny_weighted()	f961726ddc0d
-runner/proven.py	leading_vector()	f0e164581acc
+runner/proven.py	leading_vector()	e5da273956a2
 runner/proven.py	likelihood()	f2983e20da80
 runner/proven.py	one_leading_line()	656dd475fa67
+runner/proven.py	pairs_near()	aa4024969105
 runner/proven.py	personal_rank_weighted()	3e03f10d6a65
 runner/proven.py	without()	9acfab16e62d
 runner/randomized.py	(MATCH, FAIL, DOC)	488a2d2a5113
@@ -3116,8 +3125,8 @@ runner/standing.py	_seeded()	37b20c74e028
 runner/standing.py	_settled()	49da0cc8bb9b
 runner/standing.py	_spanner()	971de5fd9541
 runner/standing.py	_three()	b72d244e8f13
-runner/standing.py	_three_walks()	d34d631415b1
-runner/standing.py	_tour()	782ec07963d6
+runner/standing.py	_three_walks()	da80f5fecb3d
+runner/standing.py	_tour()	64e8e36ccb7c
 runner/standing.py	_tree_decomposition()	1e0fd2208014
 runner/standing.py	_trees()	12473acb0a53
 runner/standing.py	_two()	e30b39a9ed10
@@ -3450,15 +3459,16 @@ runner/verify.py	wrong_answers()	38b0c91ab6c2
 runner/words.py	AT_LEAST	4ee976794f59
 runner/words.py	BESIDE	2f0ccb9c8470
 runner/words.py	EIGEN	c311f80af854
+runner/words.py	NEAR	535d5027372f
 runner/words.py	NOT_FINITE	0a007af729fc
 runner/words.py	NO_RULE	4f242d16c663
 runner/words.py	OF_ROWS	0782355e30fc
-runner/words.py	OWN	784172ebfc20
+runner/words.py	OWN	e019fe94b722
 runner/words.py	SAMPLES	bec2f6744b18
 runner/words.py	WINDOW	27734a7edc15
 runner/words.py	WITHIN	0d6fffa4625b
 runner/words.py	_FIT	0b574ee91ceb
-runner/words.py	_verdict()	9722cfd58a3d
+runner/words.py	_verdict()	1ba7d3f62318
 runner/words.py	coloured()	7d993193a8e2
 runner/words.py	judged()	cdce4afbbcbe
 runner/words.py	on_proven_root()	337f173f4bf3
