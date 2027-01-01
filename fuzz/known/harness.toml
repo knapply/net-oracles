@@ -697,7 +697,7 @@ entry = "flow_betweenness_capacity"
 tool = "pyigraph"
 class = "harness"
 group = "H32"
-against = ["definition"]
+against = ["definition", "sna"]
 # what rounding the largest capacity can move the sum of the flows by, worked out from the network
 within = {derived = "flows_in_rounding"}
 cause = "flows_of_large_capacities"

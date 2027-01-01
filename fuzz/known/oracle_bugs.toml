@@ -295,6 +295,18 @@ gives = [0]
 cause = ["leading_modulus_tied", "other_is_perron"]
 what = "As for eigenvector_weighted (F104), without weights: on the 26-node directed cycle, whose 26 eigenvalues all have modulus 1, R igraph's eigen_centrality gives 0 where the Perron vector (all ones, scale max) is unique and the definition, python-igraph and graph-tool give 1"
 
+# The same beside Gephi, whose iteration over a digraph is at no eigenvector after its steps (F014) and is worked out; fuzz.md, O15.
+[[key]]
+entry = "eigenvector"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["gephi"]
+when = ["directed"]
+within = {abs = 2.0}
+cause = ["missed_leading_vector", "other_is_gephis_iterate"]
+what = "As the key below, beside Gephi's own iterate: on 25 nodes whose leading eigenvalue 1 is there four times R igraph gives 0.1610 at a node whose only tied node of the vector has 0.1887"
+
 # Found when the vectors that igraph documents as not unique were held to the leading eigenspace; fuzz.md, O15.
 [[key]]
 entry = "eigenvector"
@@ -994,8 +1006,7 @@ tool = "pyigraph"
 class = "oracle_bug"
 group = "O32"
 against = ["definition", "networkx", "graphtool"]
-# the definition stops at 5,000 edges or 20 seconds; the cause proves each set igraph lacks by its node connectivity
-alone = ["networkx"]
+# the definition stops at 5,000 edges or 20 seconds; the cause works out the maximal sets itself and holds the other side to them
 # a list of node sets has no size of difference
 within = {shape = true}
 cause = "blocks_not_maximal"

@@ -91,10 +91,10 @@ CASES = {
                          (10, [(a, b) for a in range(10) for b in range(10) if a != b] * 3, None, True), (12, [(a, b) for a in range(12) for b in range(a)], None, True),
                          (90, [(k, k + 1) for k in range(89)]), (3, []), (0, [])]),
     # all arcs among 26 nodes but one, 649; 552 among 24 and 552 among 24 others, joined one way; 1,225 arcs without a cycle; an undirected network
-    "strong_part_of_550_arcs": ([(25, [(a, b) for a in range(24) for b in range(24) if a != b and (a, b) != (3, 4)] + [(0, 24)], None, True)],     # 551
+    "strong_part_of_500_arcs": ([(25, [(a, b) for a in range(24) for b in range(24) if a != b and (a, b) != (3, 4)] + [(0, 24)], None, True)],     # 551
                                 [(24, [(a, b) for a in range(24) for b in range(24) if a != b and {a, b} != {3, 4}], None, True),       # 550, all both ways
                                  (24, [(a, b) for a in range(24) for b in range(24) if a != b], None, True),
-                                 (24, [(a, b) for a in range(24) for b in range(24) if a != b and (a, b) not in ((3, 4), (4, 5), (5, 6))], None, True),
+                                 (23, [(a, b) for a in range(23) for b in range(23) if a != b and not (a < 7 and b == a + 1)], None, True),        # 499
                                  (0, [], None, True)]),
     "strong_part_of_620_arcs": ([(27, [(a, b) for a in range(26) for b in range(26) if a != b and (a, b) != (3, 4)] + [(0, 26)], None, True),
                                  (26, [(a, b) for a in range(26) for b in range(26) if a != b and {a, b} != {3, 4}], None, True)],       # 648, all both ways

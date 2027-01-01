@@ -1140,5 +1140,66 @@ class Seed20261231800(unittest.TestCase):
             self.assertFalse(said(t, o))
 
 
+class Seed20261231900(unittest.TestCase):
+    """The causes of the networks of seed 20261231900 (fuzz.md, C27, O15, O48)."""
+
+    def test_the_lightest_leaves_of_a_star_left_out(self):
+        name, n = "near_best_partition", 13
+        weights = [3e-6, 1e-5, 4e-4, 0.002, 0.03, 0.4, 7.0, 90.0, 1100.0, 23000.0, 150000.0, 240000.0]
+        edges = [(0, v, w) for v, w in enumerate(weights, 1)]
+        m = sum(map(Fraction, weights))
+
+        def apart(k):
+            """The modularity with the k lightest leaves each alone, from its definition"""
+            w = [Fraction(x) for x in weights]
+            return (m - sum(w[:k])) / m - ((2 * m - sum(w[:k])) ** 2 + sum(x * x for x in w[:k])) / (2 * m) ** 2
+        for k in range(4, 8):
+            self.assertTrue(-1e-7 < apart(k) < 0)
+            self.assertTrue(holds(name, n, edges, [float(apart(k))], [0.0]), k)
+        x = float(apart(7))
+        for bad in (0.0, -x, x * 1.01, x / 2, -1e-6, float(apart(10)), math.nan, math.inf):
+            self.assertFalse(holds(name, n, edges, [bad], [0.0]), bad)
+        for bad in (1e-9, x, 0.2, math.nan):
+            self.assertFalse(holds(name, n, edges, [x], [bad]), bad)
+
+    def test_the_shorter_of_two_loops(self):
+        arcs = [(1, 0, 2), (0, 0, 1), (2, 3, 3), (3, 1, 1), (3, 3, 0), (3, 3, 3), (1, 3, 3)]
+        for edges in (arcs, [*arcs[:4], arcs[5], arcs[4], arcs[6]]):
+            self.assertTrue(holds("loop_among_predecessors", 4, edges, [0, 2, 0, 6], [0, 2, 0, 2], True))
+            for bad in ([0, 2, 0, 2], [0, 2, 0, 5], [0, 2, 0, 10], [0, 3, 0, 6], [0, 2, 0, math.nan]):
+                self.assertFalse(holds("loop_among_predecessors", 4, edges, bad, [0, 2, 0, 2], True))
+            self.assertFalse(holds("loop_among_predecessors", 4, edges, [0, 2, 0, 6], [0, 2, 0, 3], True))
+        self.assertFalse(holds("loop_among_predecessors", 4, [*arcs[:4], *arcs[5:]], [0, 2, 0, 6], [0, 2, 0, 2], True))
+
+    def test_a_repeated_leading_value_missed_at_one_node(self):
+        """A cycle of three, a tie out of it and two loops: the eigenvalue 1 three times."""
+        arcs = [(0, 1, 1), (1, 2, 1), (2, 0, 1), (0, 3, 1), (4, 4, 1), (5, 5, 1)]
+        right, tool = [0.2, 0.2, 0.2, 0.2, 1.0, 0.0], [0.2, 0.2, 0.2, 0.18, 1.0, 0.0]
+        self.assertTrue(holds("missed_leading_vector", 6, arcs, tool, right, True))
+        self.assertTrue(causes.holds("other_is_leading_vector", 6, [(u, v, 1.0) for u, v, _w in arcs], True, rows(tool), rows(right)))
+        for good in (right, [0, 0, 0, 0, 1, 0], [1, 1, 1, 1, 0.5, 0.25]):
+            self.assertFalse(holds("missed_leading_vector", 6, arcs, good, right, True))
+        for bad in ([0.2, 0.2, 0.2, 0.9, 1.0, 0.0], [1, 0, 0, 0, 0, 0], [1, 0.5, 1, 1, 0, 0], [math.nan] * 6):
+            self.assertFalse(holds("missed_leading_vector", 6, arcs, bad, right, True))
+
+    def test_a_reading_is_asked_about_the_numbers_as_written(self):
+        """Edges of weight 2 and -2 between two nodes: the network's Laplacian has 0 twice, and that of the last edge alone -4 with one vector."""
+        import tempfile
+        half, nan = math.sqrt(0.5), math.nan
+        wrote = [-4.0, 0.0, 1.0, 1.0, half, -half, half, half]
+        blank = [-4.0, 0.0, 1.0, 1.0, nan, nan, nan, nan]
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "edges.csv").write_text("from,to,weight\n0,1,2.0\n1,0,-2.0\n")
+            meta = {"n": 2, "directed": False, "weighted": True}
+
+            def said(raw, st):
+                return triage.prover(Path(d), meta, {}, {}, {"networkit": [(x,) for x in st]}, "values", "eig_laplacian_weighted",
+                                     raw and {"networkit": [(x,) for x in raw]}).own("networkit")
+            self.assertEqual(said(wrote, blank), "")
+            self.assertEqual(said(None, wrote), "")
+            self.assertTrue(said(None, blank))
+            self.assertTrue(said([-4.0, 0.0, 1.0, 1.0, half, half, half, half], blank))
+
+
 if __name__ == "__main__":
     unittest.main()

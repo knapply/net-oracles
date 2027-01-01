@@ -1004,7 +1004,7 @@ entry = "centralization_eigenvector"
 tool = "igraph"
 class = "convention"
 group = "C53"
-against = ["definition", "graphtool"]
+against = ["definition", "graphtool", "sna"]
 within = {nonfinite = "any"}
 cause = "centralization_over_zero"
 what = "On two nodes with two loops each every vector is a leading one, and the largest centralization, n - 2, is 0: igraph takes a vector of unequal elements and divides its sum by 0 (infinite), where equal elements give 0 / 0, no value"

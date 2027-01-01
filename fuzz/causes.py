@@ -2191,7 +2191,7 @@ def _missed_leading(c, weighted) -> bool:
     second is below 19/20), the real part of
     an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), that real part with its values below 0 set to 0
     (_positive_part_of_another, every element to 1e-8), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
-    x a^T x is r within a thousandth (1.00003 for 1)."""
+    x a^T x is r within a two-hundredth (1.00003 for 1; 1.0039 for 1, which is there four times)."""
     import numpy as np
     x, a = np.array(c.flat(c.t), dtype=float), _matrix(c, weighted)
     if not c.directed or len(x) != c.n or not np.isfinite(x).all() or not a.any() or not _leading_verdict(weighted, c, c.t):
@@ -2204,7 +2204,7 @@ def _missed_leading(c, weighted) -> bool:
         return len(z) > 1 and size[-2] >= near * size[-1] > 1e-9 * abs(a).max()
     x = x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
-        return bool(abs(x @ a.T @ x - root) <= 1e-3 * size[-1])
+        return bool(abs(x @ a.T @ x - root) <= 5e-3 * size[-1])
     return _of_another_eigenvalue(a, [(y,) for y in (x if x.sum() >= 0 else -x)], 1e-3) or _positive_part_of_another(a, x, root, size[-1])
 
 
@@ -4670,7 +4670,7 @@ def _path_betweenness(c, own_predecessor, edges=False):
     NetworkX."""
     adj: list[dict] = [{} for _ in range(c.n)]
     for u, v, w in c.edges if own_predecessor else c.ties:
-        adj[u][v] = w
+        w = adj[u][v] = min(w, adj[u].get(v, w))                    # of parallel edges the shortest
         if not c.directed:
             adj[v][u] = w
     out, on = [0.0] * c.n, defaultdict(float)
@@ -4924,14 +4924,38 @@ def p_at_level(c) -> bool:
     return differ
 
 
+def _lightest_apart(n, edges) -> list:
+    """The modularity of each partition of an undirected network into the k nodes of the least strengths, each alone, and one group of the
+    others, for k from 1 to n - 1, from weights in fractions."""
+    strength, near = [Fraction(0)] * n, defaultdict(list)
+    for u, v, w in edges:
+        strength[u] += w
+        strength[v] += w
+        if u != v:
+            near[u].append((v, w))
+            near[v].append((u, w))
+    twice = sum(strength)
+    inside, held, squares, apart, out = twice / 2, twice, twice ** 2, set(), []
+    for v in sorted(range(n), key=lambda v: (strength[v], v))[:-1]:
+        apart.add(v)
+        inside -= sum(w for u, w in near[v] if u not in apart)      # its loops stay within a group, its own
+        squares += (held - strength[v]) ** 2 - held ** 2 + strength[v] ** 2
+        held -= strength[v]
+        out.append(float(2 * inside / twice - squares / twice ** 2))
+    return out
+
+
 @cause
 def near_best_partition(c) -> bool:
-    """The tool's modularity is that of a partition of at most 10 nodes and lies below the best one's, the other side's, by no
-    more than the 1e-7 to which its integer program is solved. Every partition is scored in whole numbers."""
+    """The tool's modularity is that of a partition and lies below the best one's, the other side's, by no more than the 1e-7 to which its
+    integer program is solved. Every partition of up to 10 nodes is scored in whole numbers; on more nodes, where the best is one group of
+    all (0), those that leave the nodes of the least strengths, each alone, out of that group."""
     t, o = c.flat(c.t), c.flat(c.o)
     exact = [(u, v, Fraction(w)) for u, v, w in c.edges]
-    if len(t) != 1 or len(o) != 1 or not 0 < c.n <= 10 or any(w < 0 for *_e, w in exact) or not any(w for *_e, w in exact):
+    if len(t) != 1 or len(o) != 1 or not c.n or any(w < 0 for *_e, w in exact) or not any(w for *_e, w in exact):
         return False
+    if c.n > 10:
+        return o[0] == 0 and not c.directed and -1e-7 <= t[0] < 0 and any(abs(t[0] - x) <= min(1e-15, 1e-3 * abs(x)) for x in _lightest_apart(c.n, exact))
     unit = 2 * math.lcm(*(w.denominator for *_e, w in exact))       # twice, so that half a strength is whole too
     out, into, tie = [0] * c.n, [0] * c.n, [[0] * c.n for _ in range(c.n)]
     for u, v, w in exact:
@@ -6918,7 +6942,7 @@ def _blocks(c) -> tuple:
     return adj, right
 
 
-@cause
+@both
 def blocks_not_maximal(c) -> bool:
     """The other side's sets (k * 1000 + node) are the maximal k-connected ones of the simple graph for every k; each of
     the tool's that is none of them has more than k nodes, is k-connected and lies inside one for the same k. The

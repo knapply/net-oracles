@@ -721,7 +721,7 @@ CONDITIONS = {
     "typed_event_numbers_of_60_million": typed_event_numbers,
     "leading_parts_in_a_row": leading_parts_in_a_row,
     "isolates_change_parity": isolates_change_parity,
-    "strong_part_of_550_arcs": lambda g: strong_part_of(g, 550, True),
+    "strong_part_of_500_arcs": lambda g: strong_part_of(g, 500, True),
     "strong_part_of_620_arcs": strong_part_of,
     "ways_round_2_36": ways_round,
 }

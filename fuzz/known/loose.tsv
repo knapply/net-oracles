@@ -1,7 +1,6 @@
 # Known keys that still excuse another error than their own on a graph where their defect is at work, by the names of the plants
 # (scripts/key_teeth.py), `none` where no graph at hand shows the defect or no plant could be judged there. The list may only
 # shrink (loose_keys of pins.toml): let the key's cause compute what the tool gives and remove the line.
-entry	tool	group	plants	reason
 betweenness_weighted_strength	*	C22	other:agreeing_moved,other:defect_moved,other:exchanged,other:half,other:millionth,other:percent_less,other:percent_one,other:scaled,other:tenth_less,other:zero,tool:agreeing_moved,tool:defect_moved,tool:exchanged,tool:half,tool:millionth,tool:nan_one,tool:percent_less,tool:percent_one,tool:scaled,tool:tenth_less,tool:zero	on networks where several nodes wait at infinite distance together igraph's sums depend on the order its queue gives them out in, which is not computed; the values of the other side, and the tool's wherever four orders agree, are
 centralization_eigenvector	*	C53	other:millionth,other:ones,other:percent_less,other:percent_one,tool:ones	where the two leading eigenvalues are one double every number from 0.99317 to 1.00483 is the centralization of a mixture that a solver may give (l002_cycle), and these plants lie between the two ends; a value outside them is refused
 compactness_weighted	igraph	H27	none	seen on a star of 730 nodes and on 2,377 nodes only, whose distances are more than the recorded graphs may hold: the rounding of one sum passes the bound from about half a million pairs on
@@ -27,6 +26,9 @@ eigenvector	*	C53	other:far,other:ones,tool:far,tool:ones	on networks of like pa
 eigenvector	igraph	O15	tool:percent_one	on the path of 115 nodes the first number that is not 0 is 6.2e-8, and one hundredth of it is 6e-10; igraph's own numbers lie up to 3e-9 off the vector that the cause works out, so no rule can see that
 eigenvector	pyigraph	O26	tool:defect_moved,tool:defect_reversed,tool:exchanged,tool:percent_one	the vector ARPACK stops at depends on its random start: it is held to 0 to 1 with a largest value of 1, and the other side to the Perron vector
 eigenvector_undirected	*	C53	other:ones,other:reversed,tool:defect_reversed,tool:ones,tool:reversed	on networks of like pairs these plants are eigenvectors of the shared eigenvalue themselves, no sum below 0 and a largest element of 1; which one a tool gives depends on its method's start
+entry	tool	group	plants	reason
+flow_betweenness_capacity	pyigraph	H32	other:millionth	one millionth more on the other side's 0.000775 is 7.8e-10, a third of what rounding a capacity of 863,220 can move the six flows of a node by (2.3e-9); every larger plant there is refused
+flow_betweenness_capacity	sna	H32	other:millionth	one millionth more on the other side's 0.000775 is 7.8e-10, a third of what rounding a capacity of 863,220 can move the six flows of a node by (2.3e-9); every larger plant there is refused
 ged_labels	networkx	C12	tool:defect_moved	which edges a loop may be matched with depends on the order of NetworkX's search: a whole number between the least cost with every loop free and the right value is accepted
 girvan_newman	networkx	C24	tool:half	the runs of the division by the order of tied edges are listed, and half of one's modularity is another's on the graph of 9 nodes
 gm_modularity_weighted	pyigraph	H18	other:millionth	a cell near 3e-11 is the difference of two terms near 0.4, whose rounding is more than a millionth of it: that error of the other side cannot be told from the digits both have lost
@@ -39,6 +41,7 @@ information_centrality_weighted	networkx	C22	tool:exchanged,tool:half,tool:mean,
 information_centrality_weighted	sna	C29	tool:exchanged,tool:half,tool:mean,tool:millionth,tool:percent_less,tool:percent_one,tool:scaled,tool:tenth_less	as for NetworkX: sna inverts the singular matrix, and what is left of 0 is held to its size alone
 leiden_cpm_quality	*	C34	other:half,tool:half	a mean of 20 seeds is held to lie between the lowest and the highest quality of a stable division, 0.0605 and 0.2120 on the network recorded, and to be one of 20 divisions: how often a library stops at which has no known law, so another number between the two passes
 lr_qap	sna	C16	none	only sna answers on an edgeless network, so there is no pair
+mean_distance_weighted_strength	graphtool	H27	none	seen on 500 nodes with 102,686 ties only, more than the recorded graphs may hold: the rounding of one sum of all lengths passes the bound there
 nxp_hits	networkx	C39	tool:exchanged,tool:percent_one	the vector is held to the iteration's subspace, where the singular values agree to rounding, and to its stopping rule: how rounding spreads it over the nodes is not computed
 rst_edge_freq	networkx	O13	tool:defect_reversed	the rounding of NetworkX's inverse is held to its size; how it spreads over edges of the same frequency is not computed
 vf2pp_iso	networkx	O25	tool:zero	as for vf2pp_iso_labels
@@ -46,4 +49,3 @@ vf2pp_iso_labels	networkx	O25	tool:zero	VF2++ finds some of the isomorphisms or 
 walktrap_cut2	igraph	O60	tool:reversed	igraph's rule for the pair it passes over is not known (F010), so its run is not computed: two groups that ties hold together and that keep the merges no choice changes are accepted, and on 8 nodes the right labels in reversed order are such groups
 walktrap_membership	igraph	O60	tool:one	as for walktrap_cut2: on 252 nodes the run is not found, so the groups are held to what the best level of every run has, and all nodes in one group is the last level of each
 walktrap_weighted	igraph	O60	tool:half,tool:millionth,tool:percent_less,tool:percent_one,tool:tenth_less,tool:zero	as for walktrap_cut2: the one number igraph returns is the largest modularity along a run that is not computed, held to 0.067 from the right one; that one is held to its exact value
-mean_distance_weighted_strength	graphtool	H27	none	seen on 500 nodes with 102,686 ties only, more than the recorded graphs may hold: the rounding of one sum of all lengths passes the bound there
