@@ -8600,6 +8600,46 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A whole number that is compared as a float is held to 2/5 of one unit where 1e-12 of it is more: ten of the 10,021,992,194,369 spanning trees of the 5 x 7 grid too many passed before."
+items = [
+  "runner/known.py: tolerance(): does ecca5c54e86b -> bc5a48cce0f0",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
+items = [
+  "runner/several.py: _cut_tree(): does 40965987f759 -> dc433cc6f5f8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Groups within 1e-9 of the most are counted again in fractions and held to the largest but for the rounding of a sum of doubles; a group with 1/105950 of a path less than the best passed before."
+items = [
+  "runner/several.py: _prominent_three(): does 02c4009a1498 -> d6357f72fed2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The same sum, in doubles as before or, for the groups that are named, in fractions."
+items = [
+  "runner/several.py: triples_betweenness(): does b6ec767ec651 -> 28ad66ae7374",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "This plants wrong answers for the runner's own alarm and judges no candidate: where the answer is that there is no such object, an object is planted in its place, which the check has to refuse; before, nothing was planted and the alarm reported a fault."
+items = [
+  "runner/verify.py: changes_of(): does 5a201c261739 -> eda2b543d35b",
+]
+
+[[loosened]]
 from = "commit"
 why = "Rules for what the networks of seed 20261231800 met: a centralization over 0, runs of the division carried out, flows beside a large capacity, sets of more than 1,000 nodes; k-connected sets found faster on dense networks; limits of time and memory, and six open pairs checked apart."
 commits = ["5a4c2f2a4"]
