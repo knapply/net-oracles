@@ -8111,6 +8111,148 @@ items = [
   "known key network_error_model/sna/C17 (2): + known",
 ]
 
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "One bound more, flows_in_rounding: what rounding the largest capacity can move the flow betweenness of a node by, four units of its last place for each of the flows; only the two keys of flow_betweenness_capacity name it."
+items = [
+  "fuzz/causes.py: DERIVED: does e8573d808ba3 -> cbceb841b4dc",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The same cut or none, found faster: two nodes with k neighbours in common are never parted by fewer than k, and each pair is asked once; 600 random networks give the sets that listing every subset gives."
+items = [
+  "fuzz/causes.py: _cut_below(): does 2898ed867794 -> ad6b73242b90",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Where the leading eigenvalue is repeated, x A x may lie a two-hundredth from it in place of a thousandth (igraph's 1.0039 for 1 on 25 nodes); in return the largest element must be 1, which refuses a vector scaled by half or by 0.99."
+items = [
+  "fuzz/causes.py: _missed_leading(): does 6635c1def43d -> 43c40234c616",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Of parallel edges the shortest is taken and not the last one given, as NetworkX takes it, so that a loop of length 0 given before one of length 3 is seen; the values are worked out as before."
+items = [
+  "fuzz/causes.py: _path_betweenness(): does 0be8bac4868f -> bd42f62b3e67",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The sets of a network of more than 1,000 nodes are read right, where k and node share a number, and the rule stands in for a third side, for it works out every maximal set itself; the search for k + 1 nodes all tied asks the same as the list of cliques did."
+items = [
+  "fuzz/causes.py: blocks_not_maximal(): does c30fdc26fc0b -> 87e6e7b1add4",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "On more than 10 nodes, where the best is one group of all, a value of igraph no more than 1e-7 below 0 is explained if it is the modularity with the lightest nodes each alone, to 1e-15; other values are refused as before."
+items = [
+  "fuzz/causes.py: near_best_partition(): does addbb8b9273a -> b84182d4b568",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The least strong part on which igraph's integer program for a feedback arc set runs out of time is one of 500 arcs in place of 550: seen on 51 nodes with 502 arcs, where the tool refuses in its own words."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does 54edef2c03d9 -> 97f8fb20b40b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Walks that add up to 1e11 times those of none are enough in place of 1e24, for graph-tool refused such a path of 47 nodes; its line in stops.tsv asks for 31 nodes at least, so short paths with heavy arcs are not covered."
+items = [
+  "fuzz/conditions.py: attenuated_walks_swell(): does 85cd0170c1ee -> 56321e2aaf2d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "It keeps the sides as they were written beside those with a vector left out, and hands both to the prover; nothing else of the judging of a network is changed."
+items = [
+  "fuzz/triage.py: judge_graph(): does 80ae0d9ebd9b -> 87e83045080d",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A side that reads another network is held to its own words with the vector it wrote, where the triage had left that vector out and the rule refused every answer; a wrong vector is still refused, as the test shows."
+items = [
+  "fuzz/triage.py: prover(): does 32e900de64dd -> 4f2d13a45d82",
+]
+
+[[loosened]]
+from = "commit"
+why = "Rules for what the networks of seed 20261231800 met: a centralization over 0, runs of the division carried out, flows beside a large capacity, sets of more than 1,000 nodes; k-connected sets found faster on dense networks; limits of time and memory, and six open pairs checked apart."
+commits = ["5a4c2f2a4"]
+items = [
+  "fuzz/known/open_pairs.tsv: rows of diameter: + diameter / bctpy / * / untested / 1338, diameter / bctpy / boost / unjudged / 1338",
+  "fuzz/known/open_pairs.tsv: rows of walktrap_cut2: + walktrap_cut2 / definition / igraph / unjudged / 1025",
+  "fuzz/known/silent.tsv: rows of gephi: + gephi / eigenvector_undirected / sometimes / 41",
+  "known key girvan_newman/networkx/C24 (3): within derived: tied_division_spread -> none",
+]
+
+[[loosened]]
+from = "commit"
+why = "Rules for what the networks of seed 20261231900 met: the shorter of two loops, a repeated leading value missed at one node, the lightest leaves of a star, igraph's missing set beside graph-tool alone; a reading is asked about the numbers as they were written; limits of time and memory on dense networks, and five open pairs checked apart."
+commits = ["1f36a0bbe"]
+items = [
+  "fuzz/known/pins.toml: loose_keys: 45 -> 47",
+  "fuzz/known/pins.toml: open_pairs: 407 -> 417",
+]
+
+[[loosened]]
+from = "beside"
+items = [
+  "fuzz/known/loose.tsv: rows of flow_betweenness_capacity: + flow_betweenness_capacity / pyigraph / H32 / other:millionth, flow_betweenness_capacity / sna / H32 / other:millionth",
+  "fuzz/known/open_pairs.tsv: rows of centralization_eigenvector: + centralization_eigenvector / igraph / sna / words / 1497, centralization_eigenvector / sna / igraph / unjudged / 1497",
+  "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled: + cx_bc_sampled / definition / graphtool / unjudged / 366, cx_bc_sampled / definition / networkx / unjudged / 366",
+  "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled_raw: + cx_bc_sampled_raw / definition / networkx / unjudged / 366",
+  "fuzz/known/open_pairs.tsv: rows of cx_ebc_subset_nx: + cx_ebc_subset_nx / pyigraph / networkx / unjudged / 1025",
+  "fuzz/known/open_pairs.tsv: rows of cyc_min_basis_weights_weighted: + cyc_min_basis_weights_weighted / definition / networkx / unjudged / 208",
+  "fuzz/known/open_pairs.tsv: rows of eccentricity: + eccentricity / bct / * / untested / 1338, eccentricity / boost / * / untested / 1338",
+  "fuzz/known/open_pairs.tsv: rows of max_cliques: + max_cliques / graphtool / * / untested / 105, max_cliques / graphtool / jgrapht / unjudged / 105",
+  "fuzz/known/open_pairs.tsv: rows of radius: + radius / bct / * / untested / 1338, radius / boost / * / untested / 1338",
+  "fuzz/known/open_pairs.tsv: rows of walktrap: + walktrap / igraph / definition / unjudged / 135",
+  "fuzz/known/stops.tsv: rows of cores_definition_oracle.py: + cores_definition_oracle.py / time limit: truss_numbers; from 53000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of ergm_definition_oracle.py: + ergm_definition_oracle.py / time limit: ergm_terms_change_sums_directe... (0b4fabd7c8)",
+  "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (4bcb08d415)",
+  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (ada9b8ef55)",
+  "fuzz/known/stops.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / ^refused: MemoryError$; of construct_li... (bdc3d7419b), graphtool_everyday_oracle.py / ^refused: MemoryError$; of paths_simple... (728cd78696)",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^refused: MemoryError$; of cyc_simple_bound... (87a088f9d9), graphtool_more_oracle.py / _yaml; of cyc_simple_bound4,cyc_simple_boun... (b9d62684e5)",
+  "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: core_periphery_correlation / / 366, groups_definition_oracle.py / time limit: factions_correlation_k2 / / 17",
+  "fuzz/known/stops.tsv: rows of matching_definition_oracle.py: + matching_definition_oracle.py / time limit: square_clustering; from 53000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / time limit: clique_number,max_cliques,max_clique... (72dc372f5e)",
+  "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term sociality: .*could not allocate memory .... (20b5921e3d)",
+  "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; of rem_cyclic_binary,rem_inertia_... (5604dfa86d)",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of clique_number,max_clique... (374eb1b16b), r_subgroups.R / ^refused: cannot allocate vector of size .*; of louvai... (2100764129)",
+  "fuzz/known/stops.tsv: rows of traversal_b_definition_oracle.py: + traversal_b_definition_oracle.py / time limit: gb_spanning_trees; from 53000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of traversal_b_pyigraph_oracle.py: + traversal_b_pyigraph_oracle.py / time limit: gb_mcb_weight; from 53000 ties / / 0",
+  "known key centralization_eigenvector/igraph/C53: + known",
+  "known key eigenvector/igraph/O15 (2): against: [\"definition\", \"graphtool\", \"pyigraph\"] -> [\"gephi\"]",
+  "known key eigenvector/igraph/O15 (2): cause: [\"missed_leading_vector\", \"other_is_leading_vector\"] -> [\"missed_repeated_leading_vector\", \"other_is_gephis_iterate\"]",
+  "known key eigenvector/igraph/O15 (3): cause: [\"vector_of_a_near_eigenvalue\", \"other_is_leading_vector\"] -> [\"missed_leading_vector\", \"other_is_leading_vector\"]",
+  "known key eigenvector/igraph/O15 (3): when: [\"not_strongly_connected\"] -> [\"directed\"]",
+  "known key eigenvector/igraph/O15 (3): within abs: 1.0 -> 2.0",
+  "known key eigenvector/igraph/O15 (4): + known",
+  "known key flow_betweenness_capacity/pyigraph/H32: + known",
+  "known key flow_betweenness_capacity/sna/H32: + known",
+  "known key girvan_newman/networkx/C24 (2): cause: division_of_tied_edges -> runs_of_the_division_drawn",
+  "known key girvan_newman/networkx/C24 (4): + known",
+  "known key girvan_newman_membership/networkx/C9 (2): + known",
+  "known key girvan_newman_membership/networkx/C9: cause: division_of_tied_edges -> runs_of_the_division_drawn",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"
