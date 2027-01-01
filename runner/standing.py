@@ -369,8 +369,8 @@ def _tour(g, d, tour, known, factor):
     """"" where the tour is shown to be a shortest one, or, with `factor`, is within twice the shortest and is not
     the index order."""
     length = optima.length_of(d, tour)
-    if factor and not is_index_tour(tour) and (objects.no_more(length, 2 * optima.tree_length(d)) or
-                                              objects.no_more(length, 2 * _at_least(g, d, known))):
+    if factor and not is_index_tour(tour) and (objects.no_longer(length, 2 * optima.tree_length(d), g.n * g.n) or
+                                              objects.no_longer(length, 2 * _at_least(g, d, known), g.n * g.n)):
         return ""                                  # a tour is no shorter than a spanning tree
     if objects.no_longer(length, known, g.n * g.n) and (g.n <= 12 or objects.no_longer(length, _at_least(g, d, known), g.n * g.n)):
         return ""
@@ -491,7 +491,7 @@ def _three_walks(g, params, lines):
     if any(w < 0 for x in near.values() for w in x.values()):
         return "with negative weights no length is held against the walks"
     for k, w in enumerate(objects._walks(g, lines)):
-        if not objects.no_more(sum(near[a][c] for a, c in zip(w, w[1:])), twice):
+        if not objects.no_longer(sum(near[a][c] for a, c in zip(w, w[1:])), twice, len(w) + g.n):
             return f"walk {k + 1} is longer than there and back along a lightest spanning tree"
     return ""
 

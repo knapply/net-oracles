@@ -1217,7 +1217,7 @@ def _steiner(g, params, lines):
         total += x
         joined.add(t)
         rest.remove(t)
-    return [b(ok), b(no_more(sum((weigh(w) for _a, _c, w in tree), Fraction(0)), total))]
+    return [b(ok), b(no_longer(sum((weigh(w) for _a, _c, w in tree), Fraction(0)), total, len(g.edges) + 1))]
 
 
 def _tree_of_bags(g, bags, links):
@@ -1407,7 +1407,7 @@ def _tour_walks(g, params, lines):
         raise ObjectError("the lines are not three walks")
     good = [bool(w) and None not in w and set(w) == set(range(g.n)) and all(c in near[a] for a, c in zip(w, w[1:]))
             and (k == 2 or w[0] == w[-1]) for k, w in enumerate(walks)]
-    short = good[0] and twice is not None and no_more(sum(near[a][c] for a, c in zip(walks[0], walks[0][1:])), twice)
+    short = good[0] and twice is not None and no_longer(sum(near[a][c] for a, c in zip(walks[0], walks[0][1:])), twice, len(walks[0]) + g.n)
     return [b(x) for x in good + [short]]
 
 
@@ -1479,7 +1479,7 @@ def _christofides(g, params, lines):
     for a, c in zip(tour, tour[1:]):
         total += _distances(near, a)[c]
     stated = Fraction(flat[0]) if math.isfinite(flat[0]) else Fraction(-1)
-    return [1.0, b(abs(stated - total) <= Fraction(1, 10**9) * total), b(no_more(total, twice))]
+    return [1.0, b(abs(stated - total) <= Fraction(1, 10**9) * total), b(no_longer(total, twice, g.n * g.n))]
 
 
 def _distances(near, s):
@@ -1689,8 +1689,8 @@ def _two_matchings(g, params, lines):
         return used if len(used) == 2 * len(at) else None
     greedy, growing = (ends(x) for x in _counted(lines, 2))
     led = greedy is not None and all(max(greedy.get(a, 0), greedy.get(c, 0)) >= w for a, c, w in g.edges if a != c and w > 0)
-    half = growing is not None and (greedy is None or no_more(sum(map(written, greedy.values())),
-                                                              2 * sum(map(written, growing.values()))))
+    half = growing is not None and (greedy is None or no_longer(sum(map(written, greedy.values())),
+                                                                2 * sum(map(written, growing.values())), g.n + 1))
     return [b(greedy is not None), b(led), b(half)]
 
 
@@ -1963,14 +1963,16 @@ def _closed_tour(g, params, lines):
     return [b(no_longer(optima.length_of(d, tour), shortest_known(g, d), g.n * g.n))]
 
 
-# Two distances this close, as one part in TIED, may change places in a tool's order: it adds the weights of a path
-# in floating point, and the sums of two paths of one length differ in their last digits.
-TIED = 10**12
+def tied(n):
+    """Two distances between n nodes as close as one part in this may change places in a tool's order: it adds the weights
+    of a path in floating point, and the sums of two paths of one length differ in their last places, by the rounding of a
+    sum of n doubles and no more. One part in 10^12 hid a whole tie: 0.000001 beside 1000000."""
+    return 2**52 // max(n, 1)
 
 
 def _greedy_edge(d, tour):
     """Whether taking the pairs by rising length, each that leaves no node with three and closes no cycle, can
-    give the tour: every pair outside it has, among the tour's own pairs that are no longer (TIED), two at one of
+    give the tour: every pair outside it has, among the tour's own pairs that are no longer (tied), two at one of
     its ends or a path between them."""
     n = len(tour)
     if n < 4:
@@ -1983,7 +1985,7 @@ def _greedy_edge(d, tour):
             x = parent[x]
         return x
     own = {frozenset(e) for e in zip(tour, tour[1:] + tour[:1])}
-    pairs = sorted((d[a][c] * (TIED + (frozenset((a, c)) not in own)), frozenset((a, c)) not in own, a, c)
+    pairs = sorted((d[a][c] * (tied(n) + (frozenset((a, c)) not in own)), frozenset((a, c)) not in own, a, c)
                    for a in range(n) for c in range(a))
     for _x, outside, a, c in pairs:                  # the tour's pairs before the others of the same length
         if not outside:
@@ -2009,14 +2011,14 @@ def _two_optimal(d, tour):
 
 def _nearest_neighbour(d, tour):
     """Whether from some node and in one of the two directions each next node of the tour is a nearest one of
-    those not yet met (TIED)."""
+    those not yet met (tied)."""
     n = len(tour)
     for turn in (tour, tour[::-1]):
         for s in range(n):
             line, left = turn[s:] + turn[:s], set(tour)
             for a, c in zip(line, line[1:]):
                 left.discard(a)
-                if any(d[a][w] * (TIED + 1) < d[a][c] * TIED for w in left):
+                if any(d[a][w] * (tied(n) + 1) < d[a][c] * tied(n) for w in left):
                     break
             else:
                 return True
@@ -2037,7 +2039,7 @@ def _five_closed_tours(g, params, lines):
     d, _unit = closure(g)
     least = min([optima.length_of(d, t) for t in tours if t is not None] + [shortest_known(g, d)])
     rules = (_greedy_edge, _two_optimal, lambda d, t: True, _nearest_neighbour, lambda d, t:
-             no_more(optima.length_of(d, t), 2 * optima.tree_length(d)) and no_more(2 * optima.length_of(d, t), 3 * least))
+             no_longer(optima.length_of(d, t), 2 * optima.tree_length(d), g.n * g.n) and no_longer(2 * optima.length_of(d, t), 3 * least, g.n * g.n))
     return [b(t is not None and rule(d, t)) for rule, t in zip(rules, tours)]
 
 
