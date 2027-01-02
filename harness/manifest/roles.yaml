@@ -974,7 +974,8 @@ proximity_knn_planar:
 group_geometry_lonlat:
   params: {fn: group_geometry, crs: lonlat, partition: mod3}
   applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-9}
+  # metres: one rounding of the earth's radius is 1.4e-9 of them, and a few are left of a distance that is 0
+  tolerance: {rel: 1.0e-12, abs: 1.0e-8}
   oracles:
     definition:
       call: "size, geographic midpoint (normalized mean unit vector), mean and root-mean-square distance from it, per group (node %% 3)"
