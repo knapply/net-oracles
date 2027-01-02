@@ -252,7 +252,13 @@ def dichotomize(fx, e):
     n = fx.n
     possible = n * (n - 1) if fx.directed else n * (n - 1) // 2
     limit = math.floor(e["value"] * possible)
-    cand = {k: w for k, w in ties.items() if k[0] != k[1]}
+    # Which ties are of one weight is asked of the exact sums of the weights of a pair, not of the sums in doubles:
+    # 0.1 + 0.2 + 0.3 and 0.3 + 0.2 + 0.1 are one weight, and differ in the last digit when added one by one.
+    cand = {}
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if a != b:
+            key = (a, b) if fx.directed or a <= b else (b, a)
+            cand[key] = cand.get(key, 0) + (Fraction(fx.weights[i]) if fx.weighted else 1)
     kept = []
     for w in sorted(set(cand.values()), reverse=True):
         group = [k for k, x in cand.items() if x == w]

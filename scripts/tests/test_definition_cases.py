@@ -125,6 +125,21 @@ cat(fit(c(up, rep(down, 4), 0.3, 0.2, 0.2), "missing"), "\n")     # a tie that d
             self.assertTrue(math.isnan(groups.discrete_cp(fx, links, True)[0]))
 
 
+class TiesOfOneWeight(unittest.TestCase):
+    """Dichotomizing to a density keeps whole levels of weight: all the ties of one weight or none of them. Which ties are of
+    one weight was asked of the sums of their parallel weights in doubles."""
+
+    def test_one_sum_in_another_order_is_one_weight(self):
+        """Four nodes, so one tie may be kept (floor(0.3 x 6)). 0 - 1 has three ties of 0.1, 0.2 and 0.3 and 2 - 3 three of 0.3,
+        0.2 and 0.1: both 0.6, two ties of the top weight, so none is kept, as with 1, 2 and 3. In doubles the first sum is
+        0.6000000000000001, and 0 - 1 alone was kept."""
+        pairs = [(0, 1)] * 3 + [(2, 3)] * 3
+        for weights in ([0.1, 0.2, 0.3, 0.3, 0.2, 0.1], [1.0, 2.0, 3.0, 3.0, 2.0, 1.0], [0.3, 0.1, 0.2, 0.2, 0.3, 0.1]):
+            self.assertEqual(cell("descriptive_more_definition_oracle", "dichotomize_density", graph(4, pairs, weights=weights)), [])
+        got = cell("descriptive_more_definition_oracle", "dichotomize_density", graph(4, pairs, weights=[0.1, 0.2, 0.3, 0.3, 0.2, 0.2]))
+        self.assertEqual([tuple(map(int, row)) for row in got], [(2, 3)])
+
+
 class RowsThatAddUpToNothing(unittest.TestCase):
     """The weight matrix of the network autocorrelation models is divided row by row by the sum of the row, and a row whose
     weights add up to 0 is handed over as it is (manifest/inference.yaml). Whether they do was asked of their sum in doubles."""
