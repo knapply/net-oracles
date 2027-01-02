@@ -616,7 +616,10 @@ def seen(fx, weighted, gamma, pairs, x) -> bool:
     modularity itself can be small. With one tie of 1e14 and three triangles of weight 1 on eleven nodes it put every
     node alone, modularity 0, where the triangles and the heavy pair give 1.8e-13. So what is left open, in fractions, is
     held against the modularity found; or it is less than the least by which two totals can differ, the costs being
-    multiples of one fraction (whole weights: 1 over their sum)."""
+    multiples of one fraction (whole weights: 1 over their sum). That fraction is the largest of which every cost is a
+    multiple, so that the same network in other units has the same answer: with 1 over the common denominator of the
+    costs in its place, a star of ten ties of 0.1 (a double with 2^55 below the line) was declined, and of ten ties of 1
+    or 0.5 given its 0."""
     n, gamma = fx.n, Fraction(gamma)
     a = [[Fraction(0)] * n for _ in range(n)]
     for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
@@ -628,7 +631,8 @@ def seen(fx, weighted, gamma, pairs, x) -> bool:
     cost = [a[i][j] + a[j][i] - gamma * (kout[i] * kin[j] + kout[j] * kin[i]) / total for i, j in pairs]
     found = sum((c for c, xv in zip(cost, x) if xv > 0.5), Fraction(0))
     left_open = (2 * max(map(abs, cost)) + abs(found)) / 10**12
-    if left_open * math.lcm(*(c.denominator for c in cost)) < 1:
+    below = math.lcm(*(c.denominator for c in cost))
+    if left_open * below < math.gcd(*(int(c * below) for c in cost)) or not any(cost):
         return True
     alone = sum((a[v][v] - gamma * kout[v] * kin[v] / total for v in range(n)), Fraction(0))
     return left_open <= SEEN * abs(alone + found)

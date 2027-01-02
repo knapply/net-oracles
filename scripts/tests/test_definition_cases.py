@@ -162,6 +162,27 @@ class TiesThatCancel(unittest.TestCase):
         self.assertEqual([tuple(row) for row in got], [(0, 1, 0.1 + 0.2 + 0.3 - 0.1 - 0.2 - 0.25)])
 
 
+class OneNetworkInOtherUnits(unittest.TestCase):
+    """The modularity of a partition is that of the same network with every weight times one number, so its largest value
+    is too. The proof that the integer program ended at it was held to 1 over the common denominator of the costs: small
+    for whole weights and a 2^-55 for 0.1, so the same star was answered or declined by the unit of its weights."""
+
+    def test_a_star_of_equal_ties_has_one_answer(self):
+        star = [(0, v) for v in range(1, 11)]                                       # eleven nodes: past the listing of every partition
+        for w in (1.0, 0.5, 0.1, 0.3, 0.7, 1 / 3):
+            with self.subTest(w=w):
+                got = cell("communities_definition_oracle", "optimal_modularity_weighted", graph(11, star, weights=[w] * 10))
+                self.assertEqual([float(x) for x in got], [0.0])
+
+    def test_a_network_with_groups_has_one_answer(self):
+        """Two triangles joined, and a path of five: the best of all partitions with ties of 1 (the entry without weights)."""
+        ties = [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5), (2, 3), (6, 7), (7, 8), (8, 9), (9, 10), (5, 6)]
+        plain = cell("communities_definition_oracle", "optimal_modularity", graph(11, ties))
+        for w in (0.1, 0.7, 3.0):
+            got = cell("communities_definition_oracle", "optimal_modularity_weighted", graph(11, ties, weights=[w] * len(ties)))
+            close(self, [float(x) for x in got], [float(x) for x in plain], 1e-15)
+
+
 class RowsThatAddUpToNothing(unittest.TestCase):
     """The weight matrix of the network autocorrelation models is divided row by row by the sum of the row, and a row whose
     weights add up to 0 is handed over as it is (manifest/inference.yaml). Whether they do was asked of their sum in doubles."""
