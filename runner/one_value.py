@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from .layers import STAT_DIGITS
+from runner.layers import STAT_DIGITS
 
 
 def as_one(a, b, step=10.0 ** -STAT_DIGITS):
