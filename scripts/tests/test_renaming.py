@@ -39,6 +39,17 @@ class Measured(unittest.TestCase):
         self.assertAlmostEqual(renaming.tolerance(wider, was, [])["abs"] / 4.5e-17, 1)
         self.assertEqual(renaming.tolerance(wider, [5.0], [])["abs"], 1e-6)             # heavy values widen nothing
 
+    def test_the_mode_of_a_node_moves_with_the_node(self):
+        import json
+        import tempfile
+        src = ROOT / "harness" / "fixtures" / "twomode_split"
+        was = json.loads((src / "meta.json").read_text())["type"]
+        with tempfile.TemporaryDirectory() as tmp:
+            way = renaming.rename_network(src, Path(tmp) / "x", "1")
+            now = json.loads((Path(tmp) / "x" / "meta.json").read_text())["type"]
+        self.assertNotEqual(now, was)                                                   # or this renaming shows nothing
+        self.assertEqual([now[way.perm[i]] for i in range(len(was))], was)
+
 
 class StartsAtTheFirstNode(unittest.TestCase):
     def test_a_walk_that_starts_at_node_0_is_not_asked_again(self):

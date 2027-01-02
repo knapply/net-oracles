@@ -1375,7 +1375,6 @@ def load_relabel(path=RELABEL_CATALOG, renaming=RENAMING):
             "edge_group_checks": frozenset(t["object"]["edge_group_checks"]),
             "excluded_checks": frozenset(t["object"]["excluded_checks"]),
             "excluded_params": frozenset(t["rules"]["excluded_params"]),
-            "excluded_tags": frozenset(t["rules"]["excluded_tags"]),
             "excluded_entries": frozenset(t["rules"]["excluded_entries"])}
 
 
@@ -1393,7 +1392,7 @@ def relabel_kind(rules, r, m, g, ours, ref, tol):
     those that read the numbering. Else a plain value-checked row (no declaration, no special rule, not a constant
     reference). Both can be asked again at all (asks_again), and the vectors have the shape of its kind, and whose tolerance can absorb another
     summation order (a zero tolerance is kept only for whole numbers)."""
-    if not asks_again(rules, r, m) or set(g.get("tags") or ()) & rules["excluded_tags"]:
+    if not asks_again(rules, r, m):
         return None
     if m.get("object"):
         passed = r.info.get("class") in (OBJECT_CHECKED, VALID_ONLY) and m["special"] is None and m["decl"] is None
@@ -1555,6 +1554,8 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
         graphs[rid_g] = dict(g, path=new, sha256=_sha(new),
                              degree_digest=known.degree_digest(g["n"], [e[:2] for e in edges]),
                              edge_digest=runmod.graphio.edge_digest(edges, g["directed"], g["weighted"]))
+        if g.get("type") is not None:
+            graphs[rid_g]["type"] = renamed.of_nodes(g["type"], perm)
         on_renamed = objmod.Graph(g["n"], g["directed"], [e if len(e) == 3 else e + (1.0,) for e in edges], g["weighted"])
         for r, kind, ref, tol, _ours in by_fx[gid]:
             pid = "relabel/" + r.id
@@ -1635,7 +1636,7 @@ def fresh_asked(verdict, b, refs_dir):
         m = b.meta.get(r.id)
         if m is None or not asks_again(rules, r, m):
             continue
-        key, g = m["entry"], b.spec["graphs"][m["fixture"]]
+        key, g = m["entry"], b.catalog[m["fixture"]]        # the plan's own graphs carry no tags: no candidate is told them
         object_, cls = bool(m.get("object")), r.info.get("class")
         if m["oracle"] != "definition":
             if cls in ("match", OBJECT_CHECKED, VALID_ONLY):
@@ -1646,8 +1647,8 @@ def fresh_asked(verdict, b, refs_dir):
         seen.add(key)
         if cls in ("match", OBJECT_CHECKED, VALID_ONLY):
             asked.setdefault((key, bool(g["directed"]), bool(g["weighted"])), r)
-        elif not set(g.get("tags") or ()) & PLAIN_NOT:
-            by_tag = set(g.get("tags") or ()) & set((specs[key][1]["oracles"]["definition"] or {}).get("undefined_when") or ())
+        elif not set(g["tags"]) & PLAIN_NOT:
+            by_tag = set(g["tags"]) & set((specs[key][1]["oracles"]["definition"] or {}).get("undefined_when") or ())
             if cls == ONE_SOURCE:
                 single.add(key)
             elif m["decl"] not in ("undefined", "subspace"):
@@ -1683,11 +1684,11 @@ def parting_asked(verdict, b):
         if (m is None or m["entry"] not in named or m["oracle"] != "definition" or m.get("overlay") or r.canary or m.get("sized")
                 or m["special"]):
             continue
-        g = b.spec["graphs"][m["fixture"]]
+        g = b.catalog[m["fixture"]]
         if r.info.get("class") in ("match", OBJECT_CHECKED, VALID_ONLY):
             held.setdefault((m["entry"], bool(g["directed"])), r)
         elif r.info.get("class") != ONE_SOURCE and m["decl"] not in ("undefined", "subspace"):
-            apart.setdefault(m["entry"], []).append(set(g.get("tags") or ()) & PLAIN_NOT)
+            apart.setdefault(m["entry"], []).append(set(g["tags"]) & PLAIN_NOT)
     got, why = {}, {}
     here = {k: x for _a, k, x in refs.load_manifest(fresh.HARNESS)} if os.path.isdir(fresh.ORACLES) else {}
     areas = {k: (a, x) for a, k, x in b.manifest}

@@ -76,7 +76,9 @@ def rename_network(src: Path, dest: Path, seed: str, rows_only: bool = False) ->
     if not rows_only:
         rng.shuffle(perm)
     dest.mkdir(parents=True)
-    (dest / "meta.json").write_text((src / "meta.json").read_text())
+    if meta.get("type") is not None:
+        meta["type"] = renamed.of_nodes(meta["type"], perm)
+    (dest / "meta.json").write_text(json.dumps(meta))
     ties = [tuple(map(int, x.split(",")[:2])) for x in (src / "edges.csv").read_text().split()[1:]]
     order = rng.sample(range(len(ties)), len(ties))
     verify.write_renamed(src / "edges.csv", dest / "edges.csv", perm, rng, meta["directed"], order)
@@ -152,6 +154,7 @@ def main(argv=None) -> int:
     ap.add_argument("scripts", nargs="*")
     ap.add_argument("--into", type=Path)
     ap.add_argument("--networks", type=lambda s: tuple(s.split(",")), help="fixtures to run on")
+    ap.add_argument("--renamings", type=int, default=RENAMINGS, help="of each network, for measure")
     ap.add_argument("--seconds", type=float, default=600, help="for one run of one script")
     ap.add_argument("--from", dest="source", type=Path, nargs="+", help="directories of measure --into; an entry's runs count together")
     a = ap.parse_args(argv)
@@ -172,7 +175,7 @@ def main(argv=None) -> int:
         with tempfile.TemporaryDirectory(prefix="renaming-") as tmp:
             try:
                 got = measure(s, a.networks or (NETWORKS if a.cmd == "measure" else FEW),
-                              RENAMINGS if a.cmd == "measure" else 1, Path(tmp), a.seconds)
+                              a.renamings if a.cmd == "measure" else 1, Path(tmp), a.seconds)
             except (subprocess.TimeoutExpired, RuntimeError) as x:
                 print(f"{s.name}: not measured: {str(x)[-300:]}", flush=True)
                 bad += [f"{s.name}: not measured"] if a.cmd == "check" else []

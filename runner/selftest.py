@@ -169,7 +169,7 @@ PLANTS = (
     "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BIN", "BII", "BIF", "BT", "BO", "BW", "K0", "K2", "KH", "KU",
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "OR7", "OR8", "OR9", "ORL", "ORW", "ORS", "ORR", "ORK", "OA", "OAN", "SM", "SX", "SA", "SL", "SO", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RTURN", "RUNIF", "RWORST", "RNOND",
-    "RRARE", "RTEN", "RONE", "RLAW", "RMUT", "NIN", "NRH", "NRL", "NRR", "NRC", "NRW", "NRI", "NRO", "NRT", "NRP", "NRS",
+    "RRARE", "RTEN", "RONE", "RLAW", "RMUT", "NIN", "NRH", "NRL", "NRR", "NRC", "NRW", "NRI", "NRO", "NRT", "NRM", "NRP", "NRS",
     "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JCN", "JCF", "JCZ",
     "JGO", "JGW", "JGL", "JGN", "JGD", "JT0", "JTT", "JTI", "JTO", "JTF",
     "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
@@ -1195,14 +1195,18 @@ def measure(entry, settings, h):
         return [float(v) for v in out]
     if call["fn"] == "density":
         return [len(h.edges) / (h.n * (h.n - 1) / 2)]
+    if call["fn"] == "between":
+        # the ties from a node of one mode to a node of the other, each node in the mode it is told
+        return [float(sum(h.told["type"][a] != h.told["type"][b] for a, b in h.edges))]
     raise Unsupported(str(call))
 """
 
 
-def _relabel_world(tmp):
+def _relabel_world(tmp, modes=None):
     """A reference directory (fixture g6; `degree_all`, node-indexed, `density`, graph-level, and `mis`, whose
     object the runner checks, each with the oracle `clean`) and a candidate whose entries.toml chooses how it answers: computing,
-    reading the golden beside the path it is handed, or looking the answer up by the fixture's name."""
+    reading the golden beside the path it is handed, or looking the answer up by the fixture's name. With `modes`, the
+    mode of each node, a further entry is a value of the whole network that rests on them."""
     refs_dir = os.path.join(tmp, "relabel-refs")
     fx = os.path.join(refs_dir, "fixtures", "g6")
     os.makedirs(fx)
@@ -1210,14 +1214,18 @@ def _relabel_world(tmp):
     os.makedirs(os.path.join(refs_dir, "golden", "clean", "g6"))
     cells.write_format(os.path.join(refs_dir, "golden"))
     with open(os.path.join(fx, "meta.json"), "w") as f:
-        json.dump({"n": 6, "directed": False, "weighted": False, "tags": []}, f)
+        json.dump({"n": 6, "directed": False, "weighted": False, "tags": [], **({"type": modes} if modes else {})}, f)
     with open(os.path.join(fx, "edges.csv"), "w") as f:
         f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in EDGES))
     with open(os.path.join(refs_dir, "manifest", "core.yaml"), "w") as f:
         f.write("degree_all:\n  params: {fn: degree}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
                 "density:\n  params: {fn: density}\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    clean: {}\n"
                 "mis:\n  params: {fn: mis}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
-                "  object: {check: mis_check, lines: a line per node of the set}\n")
+                "  object: {check: mis_check, lines: a line per node of the set}\n"
+                + ("hopcroft_karp:\n  params: {fn: between}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n" if modes else ""))
+    if modes:
+        with open(os.path.join(refs_dir, "golden", "clean", "g6", "hopcroft_karp.csv"), "w") as f:
+            f.write(f"value\n{sum(modes[a] != modes[b] for a, b in EDGES)}\n")
     with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree_all.csv"), "w") as f:
         f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
     with open(os.path.join(refs_dir, "golden", "clean", "g6", "density.csv"), "w") as f:
@@ -1326,6 +1334,23 @@ def part_relabel(tmp, cfg, res):
         res.add(pid, f"the row matches, 1 object asked again, failed {bad}",
                 f"rows {sorted(set(got.values()))}, {rl.get('object_rows')} objects, failed {rl.get('failed')}",
                 "an object computed on the renamed graph" if not bad else "a stored object on the renamed graph", ok=ok)
+    # NRM: on a network of two modes the mode of each node moves with the node: the candidate that counts the ties between
+    # the modes gets the same number on the renamed network, and another where it is told the old list of modes: node 5, alone
+    # in its mode, is the only node with one tie, and the renaming has to move it for the plant to tell
+    refs_dir, cand_dir = _relabel_world(os.path.join(tmp, "modes"), modes=[0, 0, 0, 0, 0, 1])
+    with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
+        f.write('[verify]\nhopcroft_karp = {fn = "between"}\n')
+    try:
+        _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir, os.path.join(tmp, "out-modes"),
+                                            canaries=True, emit=lambda s: None, relabel_seed="selftest")
+        got, rl = {it["id"]: it["outcome"] for it in items if not it["canary"]}, summ.get("relabel") or {}
+    except Exception as e:                                        # a refusal of a valid world is a miss
+        got, rl = {"error": f"{type(e).__name__}: {e}"}, {}
+    res.add("NRM", "the row matches, 1 row asked again, none failed",
+            f"rows {sorted(set(got.values()))}, {rl.get('rows')} asked again, failed {rl.get('failed')}",
+            "a value that rests on the modes, on the renamed network",
+            ok=got == {"g6/hopcroft_karp/clean": "match"} and rl.get("rows") == 1 and rl.get("failed") == []
+            and (rl.get("permutations") or {"g6": list(range(6))})["g6"][5] != 5)
     # NRP: the renamed reference itself, and the renamed edge list
     perm = [2, 0, 1, 5, 3, 4]
     way = renamed.Renaming(perm, list(range(len(EDGES))), list(EDGES), False)

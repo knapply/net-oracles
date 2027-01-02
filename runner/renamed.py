@@ -35,6 +35,14 @@ def _simple(r, perm=None):
     return sorted({(p[a], p[b]) if r.directed or p[a] < p[b] else (p[b], p[a]) for a, b in r.ties if a != b})
 
 
+def of_nodes(xs, perm):
+    """One item per node, once node i is renamed perm[i]: the mode of each node of a two-mode network moves with its node."""
+    out = [None] * len(perm)
+    for i, x in enumerate(xs):
+        out[perm[i]] = x
+    return out
+
+
 def _nodes(xs, n):
     return all(isinstance(x, (int, float)) and 0 <= x < n and x == int(x) for x in xs)
 

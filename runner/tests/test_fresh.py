@@ -62,6 +62,11 @@ def lookup(d, unknown):
         f.write("[verify]\n" + "".join(f'{e} = {{entry = "{e}"}}\n' for e in ENTRIES))
 
 
+def handed(graphs):
+    """The graphs as a plan holds them: without the tags, which no candidate is told (verify.build)."""
+    return {k: {x: v for x, v in g.items() if x != "tags"} for k, g in graphs.items()}
+
+
 class Drawn(unittest.TestCase):
     def test_a_network_is_plain_and_follows_the_seed(self):
         for name, directed, weighted in fresh.KINDS:
@@ -265,7 +270,7 @@ class Parting(unittest.TestCase):
                 meta[f"r{i}"] = {"fixture": f"g{i}", "entry": "automorphism_orbits", "oracle": "definition", "decl": d, "special": None}
                 rows.append(SimpleNamespace(id=f"r{i}", canary=False, info={"class": c}))
             return verify.parting_asked(SimpleNamespace(rows=rows), SimpleNamespace(
-                meta=meta, manifest=refs.load_manifest(REFS), spec={"graphs": graphs}))[0]
+                meta=meta, manifest=refs.load_manifest(REFS), catalog=graphs, spec={"graphs": handed(graphs)}))[0]
         self.assertEqual(set(asked("match", None, [])), {"cycles_und", "looped_und"})
         self.assertEqual(set(asked("documented", "differs", ["loops"])), {"cycles_und"})
         self.assertEqual(asked("documented", "differs", []), {})
@@ -282,7 +287,7 @@ class Asked(unittest.TestCase):
             out.append(SimpleNamespace(id=f"r{i}", canary=False, info={"class": cls}))
         man = [x for x in refs.load_manifest(REFS) if x[0] == area]
         return verify.fresh_asked(SimpleNamespace(rows=out),
-                                  SimpleNamespace(meta=meta, manifest=man, spec={"graphs": graphs}), REFS)
+                                  SimpleNamespace(meta=meta, manifest=man, catalog=graphs, spec={"graphs": handed(graphs)}), REFS)
 
     def test_what_is_left_out_is_named(self):
         hit = ("degree_all", "definition", "match", None, [])
