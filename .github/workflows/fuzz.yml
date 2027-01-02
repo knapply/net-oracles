@@ -56,6 +56,7 @@ on:
       - "runner/not_unique.py"
       - "runner/judge.py"
       - "runner/layers.py"
+      - "runner/one_value.py"
       - "runner/objects.py"
       - "runner/optima.py"
       - "runner/tool_rules.py"

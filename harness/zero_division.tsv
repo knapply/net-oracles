@@ -137,6 +137,7 @@ site	positions.exact_correlation	sxy -> 0	a covariance of 0 over a variance that
 site	positions.holes	len(row) < n - 1 -> 0	the cell of a node that is no contact: 0 is its value, one of those the largest is of
 site	resilience.every_set	measure == 'distance_fragmentation' -> 1	the weight of a pair at distance r: 1 / r in distance fragmentation, 1 in fragmentation, where r is counted from 1 and no divisor is 0
 site	spatial.to_distance	key -> 0	a key of 0 is a distance of 0: the root of 0
+site	spectral.pagerank	sym -> 1	how often a self-loop enters the sum of its row, once in a directed network and twice in an undirected one: no divisor
 site	spectral_matrices.dense	i == j -> 0	an entry off the diagonal
 site	structure_nx.edge_program	most -> 1	every cost is 0, so the factor that brings the costs to one size for the solver may be any number: it is not in the answer
 site	temporal.closeness	i == j -> 0	the distance of a node to itself
