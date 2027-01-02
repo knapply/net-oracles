@@ -8266,14 +8266,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "igraph's refusal of a feedback arc set is excused from a strong part of 500 arcs in place of 550, as seen on 51 nodes with 502 arcs; and a name is added for graph-tool's refusal of Katz centrality at the larger share, where the walks of some number of arcs reach 1e4 times those of none."
-items = [
-  "fuzz/conditions.py: CONDITIONS: does 54edef2c03d9 -> 09f141ae0fcf",
-]
-
-[[loosened]]
-from = "item"
 why = "One line more is marked as met only sometimes: on a star of nine nodes the search of sna::lnam came to an end far out, where the likelihood has no maximum; it had run out of time on every other such network."
 items = [
   "fuzz/known/pins.toml: sometimes_silences: 41 -> 44",
@@ -8672,6 +8664,22 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "sna's consensus is also explained where it is a structure that the definition's own rounds pass on their way and at which the step rests, as sna ends after at most 30 rounds: on 4 nodes with 11 arcs the rounds hold it from the 7th to the 14th of 104. Any one cell of it turned is refused."
+items = [
+  "fuzz/causes.py: two_consensus_fits(): does 02c8916d2bb7 -> e3f3f61122e5",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "igraph's refusal of a feedback arc set is excused from a strong part of 500 arcs in place of 550, as seen on 51 nodes with 502 arcs; a name is added for graph-tool's refusal of Katz centrality at the larger share, where the walks of some number of arcs reach 1e4 times those of none; and one for the networks on which our own bound on the largest eigenvalue ends at its limit of steps, worked out by that same function."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does 54edef2c03d9 -> 6cc3e6f5a2a2",
+]
+
+[[loosened]]
 from = "commit"
 why = "Rules for what the networks of seed 20261231800 met: a centralization over 0, runs of the division carried out, flows beside a large capacity, sets of more than 1,000 nodes; k-connected sets found faster on dense networks; limits of time and memory, and six open pairs checked apart."
 commits = ["5a4c2f2a4"]
@@ -8684,11 +8692,19 @@ items = [
 
 [[loosened]]
 from = "commit"
+why = "The fourth random set: igraph's zeros on a ring, a complex pair beside a real root, a consensus ended on its way, and the steps of our own bound on the largest eigenvalue."
+commits = ["d064df311"]
+items = [
+  "fuzz/known/open_pairs.tsv: rows of mixing_degree_subset: + mixing_degree_subset / definition / networkx / unjudged / 89",
+  "fuzz/known/pins.toml: open_pairs: 407 -> 418",
+]
+
+[[loosened]]
+from = "commit"
 why = "Rules for what the networks of seed 20261231900 met: the shorter of two loops, a repeated leading value missed at one node, the lightest leaves of a star, igraph's missing set beside graph-tool alone; a reading is asked about the numbers as they were written; limits of time and memory on dense networks, and five open pairs checked apart."
 commits = ["1f36a0bbe"]
 items = [
   "fuzz/known/pins.toml: loose_keys: 45 -> 47",
-  "fuzz/known/pins.toml: open_pairs: 407 -> 417",
 ]
 
 [[loosened]]
@@ -8720,6 +8736,7 @@ from = "beside"
 items = [
   "fuzz/known/loose.tsv: rows of flow_betweenness_capacity: + flow_betweenness_capacity / pyigraph / H32 / other:millionth, flow_betweenness_capacity / sna / H32 / other:millionth",
   "fuzz/known/open_pairs.tsv: rows of centralization_eigenvector: + centralization_eigenvector / igraph / sna / words / 1497, centralization_eigenvector / sna / igraph / unjudged / 1497",
+  "fuzz/known/open_pairs.tsv: rows of clique_number: + clique_number / igraph / jgrapht / unjudged / 89",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled: + cx_bc_sampled / definition / graphtool / unjudged / 366, cx_bc_sampled / definition / networkx / unjudged / 366",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled_raw: + cx_bc_sampled_raw / definition / networkx / unjudged / 366",
   "fuzz/known/open_pairs.tsv: rows of cx_ebc_subset_nx: + cx_ebc_subset_nx / pyigraph / networkx / unjudged / 913",
@@ -8730,11 +8747,12 @@ items = [
   "fuzz/known/open_pairs.tsv: rows of radius: + radius / bct / * / untested / 1338, radius / boost / * / untested / 1338",
   "fuzz/known/open_pairs.tsv: rows of walktrap: + walktrap / igraph / definition / unjudged / 135",
   "fuzz/known/open_pairs.tsv: rows of walktrap_steps2: + walktrap_steps2 / definition / igraph / unjudged / 913",
+  "fuzz/known/stops.tsv: rows of *: + * / the largest eigenvalue is enclosed only between / radius_not_enclosed / 0",
   "fuzz/known/stops.tsv: rows of cores_definition_oracle.py: + cores_definition_oracle.py / time limit: truss_numbers; from 53000 ties / / 0",
   "fuzz/known/stops.tsv: rows of ergm_definition_oracle.py: + ergm_definition_oracle.py / time limit: ergm_terms_change_sums_directe... (0b4fabd7c8)",
   "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (4bcb08d415)",
   "fuzz/known/stops.tsv: rows of graphtool_centrality_oracle.py: + graphtool_centrality_oracle.py / time limit: cx_cbc / / 913",
-  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (9fb7405fe7), graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (ada9b8ef55)",
+  "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (9fb7405fe7), graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (ada9b8ef55), graphtool_core_oracle.py / time limit: max_cliques,max_cliques_min3; from 5200 ties / / 0",
   "fuzz/known/stops.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / ^refused: MemoryError$; of construct_li... (bdc3d7419b), graphtool_everyday_oracle.py / ^refused: MemoryError$; of paths_simple... (728cd78696)",
   "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^refused: MemoryError$; of cyc_simple_bound... (0737f874a6), graphtool_more_oracle.py / _yaml; of -; from 9800 ties / undirected / 0, graphtool_more_oracle.py / _yaml; of cyc_simple_bound4,cyc_simple_boun... (b9d62684e5), graphtool_more_oracle.py / time limit: vf2pp_iso,vf2pp_iso_labels; from 48 ties / / 0",
   "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: core_periphery_correlation / / 332, groups_definition_oracle.py / time limit: factions_correlation_k2 / / 17, groups_definition_oracle.py / time limit: fast_greedy_membership,fast_... (7aee3ac8a8)",
@@ -8743,7 +8761,7 @@ items = [
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term sociality: .*could not allocate memory .... (20b5921e3d)",
   "fuzz/known/stops.tsv: rows of r_inference.R: + r_inference.R / ^refused: lnam reached the limit of 300 s$; of network... (22da667e5c)",
   "fuzz/known/stops.tsv: rows of r_rem.R: + r_rem.R / ^refused: std::bad_alloc$; from 3700 ties / sometimes / 0",
-  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of clique_number,max_clique... (374eb1b16b), r_subgroups.R / ^refused: cannot allocate vector of size .*; of louvai... (2100764129)",
+  "fuzz/known/stops.tsv: rows of r_subgroups.R: + r_subgroups.R / ^refused: .*Out of memory; of clique_number,max_clique... (374eb1b16b), r_subgroups.R / ^refused: .*Out of memory; of max_cliques,max_cliques_... (eb2c5d9f2e), r_subgroups.R / ^refused: cannot allocate vector of size .*; of louvai... (2100764129)",
   "fuzz/known/stops.tsv: rows of relations_pyigraph_oracle.py: + relations_pyigraph_oracle.py / time limit: - / / 913",
   "fuzz/known/stops.tsv: rows of structure_nx_definition_oracle.py: + structure_nx_definition_oracle.py / ^declined: the integer program lea... (4ede87d7d4)",
   "fuzz/known/stops.tsv: rows of traversal_b_definition_oracle.py: + traversal_b_definition_oracle.py / time limit: gb_spanning_trees; from 53000 ties / / 0",
@@ -8756,6 +8774,11 @@ items = [
   "known key eigenvector/igraph/O15 (3): when: [\"not_strongly_connected\"] -> [\"directed\"]",
   "known key eigenvector/igraph/O15 (3): within abs: 1.0 -> 2.0",
   "known key eigenvector/igraph/O15 (4): + known",
+  "known key eigenvector/igraph/O15 (5): + known",
+  "known key eigenvector_weighted/igraph/O15 (5): + known",
+  "known key eigenvector_weighted/igraph/O15 (6): + known",
+  "known key eigenvector_weighted/igraph/O15 (7): + known",
+  "known key eigenvector_weighted/pyigraph/C62: + known",
   "known key flow_betweenness_capacity/pyigraph/H32: + known",
   "known key flow_betweenness_capacity/sna/H32: + known",
   "known key girvan_newman/networkx/C24 (2): cause: division_of_tied_edges -> runs_of_the_division_drawn",
