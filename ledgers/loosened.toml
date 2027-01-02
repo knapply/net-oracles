@@ -8846,6 +8846,39 @@ items = [
   "known key girvan_newman_membership/networkx/C9: cause: division_of_tied_edges -> runs_of_the_division_drawn",
 ]
 
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The best modularity and the best matching are given also where the weights are decimals: the proof asks by how much two totals can differ, and takes the largest unit of which every weight is a multiple, as it did for whole numbers. Ten equal ties of 0.1 in a star were declined, and of 1 answered. What is given is proved as before."
+items = [
+  "harness/oracles/partitions_exact.py: the file: does 2d566c11c57b -> 23109482373e",
+  "harness/oracles/structure_nx_definition_oracle.py: the file: does 301038cf84b2 -> 44b116179533",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Ties that are one number but for the rounding of their sums have no core, as in the definition: on four nodes whose ties add up to 0.6 in different orders the answer was 0.41 to 0.91, made of rounding."
+items = [
+  "harness/oracles/r_groups.R: the file: does 5792fa155ff7 -> b56b8340adaa",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Whether weights cancel, or two sums of weights are equal, is asked of the decimals they are written as and not of sums in doubles: 0.1 + 0.2 + 0.3 - 0.1 - 0.2 - 0.3 is no tie, and was one of 1.1e-16. The right answer takes the place of a wrong one on such networks; the catalogue has none, and no value of it moves (scripts/tests/test_definition_cases.py)."
+items = [
+  "fuzz/causes.py: _rows_at_1(): does d1af6e4b3da5 -> 9cabdce297d5",
+  "harness/oracles/descriptive_more_definition_oracle.py: the file: does e263ecc1a039 -> 162c82243d3d",
+  "harness/oracles/groups_definition_oracle.py: the file: does e385ff8c7d14 -> d0e5866aba0f",
+  "harness/oracles/inference_definition_oracle.py: the file: does 4b4b3ae926e0 -> d7db7d1b3577",
+  "harness/oracles/r_inference.R: the file: does 40a21f5f9e64 -> 9d020a2777c4",
+  "harness/oracles/r_signed.R: the file: does 7e2f7e4f8499 -> a9a0c8c3ede8",
+  "harness/oracles/roles_definition_oracle.py: the file: does 7449f5879f9b -> 5246b8fe99ff",
+  "harness/oracles/signed_definition_oracle.py: the file: does f58863dbc5c3 -> 683feb650f1d",
+  "harness/spectral_radius.py: the file: does 13b6d0568e20 -> 587a1487e593",
+]
+
 [[corrected]]
 item = "fuzz/causes.py: negative_loop_unreached(): does 2c4b2ebc71a0 -> 847449e78d97"
 said = "the same"
