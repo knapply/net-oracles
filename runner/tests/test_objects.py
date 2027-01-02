@@ -684,6 +684,13 @@ class Planted(unittest.TestCase):
         self.assertIsNotNone(objects.only_division(path.simple_adj(), levels=1))              # none yet
         with self.assertRaises(objects.ObjectError):
             run("girvan_newman", kite, [1.0], p)                                              # the constant
+        # no number is no group: the path 0 - 1 - 2 in three groups, node 0 without one, and no node with one
+        three = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)], False)
+        self.assertEqual(run("girvan_newman", three, [0.0, 1.0, 2.0], {"k": 3}), [1.0])
+        for none in ([float("nan"), 1.0, 2.0], [float("nan"), float("nan"), float("nan")], [math.nan] * 3,
+                     [math.inf, 1.0, 2.0], [0.0, 1.0, -math.inf]):
+            with self.assertRaises(objects.ObjectError, msg=none):
+                run("girvan_newman", three, none, {"k": 3})
 
     def test_classical_scaling(self):
         p = {"k": 2}

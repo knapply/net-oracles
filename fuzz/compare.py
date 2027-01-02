@@ -13,7 +13,7 @@ Modes (manifest `compare`):
     distribution  a seed sample, one line per seed (`quality groups`): two correct tools draw
                different seeds, so two samples are judged by the law of each column, never value
                by value: the two tests of the randomized lane's layer (c) per column
-               (runner.layers.two_sample, on values rounded to layers.STAT_DIGITS), Holm at
+               (runner.layers.two_sample, on values grouped by layers.as_one), Holm at
                alpha 0.001, the rule scripts/agreement.py compare_distribution applies
                (harness/randomized.md)
 
@@ -1849,8 +1849,9 @@ def first_difference(o, t, rel, abs_, a_name: str, b_name: str, between=None, co
 
 def same_law(a, b, alpha: float = LAW_ALPHA) -> tuple[bool, str]:
     """(agree, detail) of two seed samples: per column, the two tests of layer (c)
-    (runner.layers.two_sample) on values rounded as the randomized lane rounds them, Holm over all
-    tests at alpha. Equal values are no requirement."""
+    (runner.layers.two_sample), Holm over all tests at alpha. Equal values are no requirement. What two programs add up
+    for one partition counts as one value (runner.layers.as_one: numbers within 1e-10 above a value that occurs), not by
+    rounding each number, which parts two sums of one quality where it lies on the border of two rounded values."""
     from runner import layers
     rows_a = [v if isinstance(v, tuple) else (v,) for v in (a or [])]
     rows_b = [v if isinstance(v, tuple) else (v,) for v in (b or [])]
@@ -1859,8 +1860,7 @@ def same_law(a, b, alpha: float = LAW_ALPHA) -> tuple[bool, str]:
             f"seed sample of {len(rows_a)} lines against {len(rows_b)}"
     tests = []
     for j in range(max(len(r) for r in rows_a + rows_b)):
-        xa = [round(r[j], layers.STAT_DIGITS) for r in rows_a if len(r) > j]
-        xb = [round(r[j], layers.STAT_DIGITS) for r in rows_b if len(r) > j]
+        xa, xb = layers.as_one([r[j] for r in rows_a if len(r) > j], [r[j] for r in rows_b if len(r) > j])
         tests += [(j, t, x, p) for t, x, p in layers.two_sample(xa, xb)]
     rej = layers.holm([p for *_r, p in tests], alpha)
     bad = [f"column {j} {t} {x:.3g} (p {p:.2g})" for (j, t, x, p), r in zip(tests, rej) if r]

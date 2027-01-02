@@ -323,6 +323,10 @@ class Units(unittest.TestCase):
                 return ag.compare_distribution(spec, a, b, away)
         one, other, groups = flat(0, 3), flat(5, 3), flat(0, 9)
         self.assertEqual(judged(one, other, ())[0], "differs")
+        # one partition as two libraries add its modularity up (631 / 51200, runner/tests/test_layers.py): one law
+        sums = [[x for _ in range(20) for x in (q, 2.0)] for q in (0.012324218750000058, 0.012324218749999782, 0.0123242189)]
+        self.assertEqual(judged(sums[0], sums[1], ())[0], "agree")
+        self.assertEqual(judged(sums[0], sums[2], ())[0], "differs")
         self.assertEqual(judged(one, other, {"quality": "why"}), ("agree", "rounding decides the law of quality"))
         self.assertEqual(judged(one, groups, {"quality": "why"})[0], "differs")
         self.assertEqual(judged(one, other, {"quality": "", "groups": ""}),

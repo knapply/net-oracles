@@ -2391,11 +2391,15 @@ def _girvan_newman(g, params, lines):
     `level` partitions, or the first with at least `k` components. Every partition that some choice
     among tied edges reaches is right. Before the search: a level has one group more than the one before
     it, each group is connected and inside one of the level before.
-    Object: one line per node, its group (at each level: as many levels as removals make)."""
+    Object: one line per node, its group (at each level: as many levels as removals make). A group is named by a
+    finite number, as in every other check of labels (`labels`): no number names none, and two of them are the same
+    name or two by how they were read, not by what was answered."""
     adj = g.simple_adj()
     rows = [group(ln) for ln in lines]
     if len(rows) != g.n or len({len(r) for r in rows}) > 1:
         raise ObjectError(f"a line per node is due ({g.n}), each with as many levels")
+    if not all(math.isfinite(x) for r in rows for x in r):
+        raise ObjectError("a group per node is due at every level (finite numbers)")
     want = []
     for i in range(len(rows[0]) if rows else 0):
         members = {}
