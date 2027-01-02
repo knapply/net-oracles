@@ -955,6 +955,12 @@ record = "the oldest version whose modules the printed adapter imports; tested w
 
 # data/method.md
 
+[[passage]]
+page = "data/method.md"
+starts = "A weight of 0.1 is a tenth as it is written"
+numbers = "0.1 0.1 0.3 0.4"
+record = "an example, the triangle of scripts/tests/test_weight_readings.py"
+
 [[number]]
 page = "data/method.md"
 says = "A vector of more than {1,000} values is stored"
