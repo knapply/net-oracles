@@ -68,9 +68,9 @@ def cells(fx, weighted=False):
     a = [[Fraction(0)] * fx.n for _ in range(fx.n)]
     for s, t, w in zip(fx.src, fx.tgt, fx.weights if weighted else itertools.repeat(1)):
         if s != t:
-            a[s][t] += Fraction(w)
+            a[s][t] += Fraction(repr(float(w)))
             if not fx.directed:
-                a[t][s] += Fraction(w)
+                a[t][s] += Fraction(repr(float(w)))
     return a
 
 
