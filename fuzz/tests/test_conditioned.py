@@ -1344,6 +1344,24 @@ class ClassicalScaling(unittest.TestCase):
             j = np.eye(n) - 1 / n
             one, two = np.linalg.eigvalsh(-j @ d @ j / 2), np.linalg.eigvalsh(-(d - d.mean(0) - d.mean(1)[:, None] + d.mean()) / 2)
             self.assertLessEqual(np.abs(one - two)[-2:].max(), 2 * self.bound(n, edges)[0][0])
+            every = compare.conditioned_bound("classical_scaling", n, edges, False, {"fn": "classical_mds", "k": 2, "output": "eigenvalues"})
+            self.assertEqual(every, [self.bound(n, edges)[0][0]] * n)
+            self.assertLessEqual(np.abs(one - two).max(), 2 * every[0])
+
+    def test_every_eigenvalue_of_a_street_network(self):
+        """real_small_osm_village: the largest eigenvalue is 6822.36, and an eigenvalue 0 came back as 1.604e-12."""
+        import json
+        d = ROOT / "harness" / "fixtures" / "real_small_osm_village"
+        n = json.loads((d / "meta.json").read_text())["n"]
+        edges = [(int(a), int(b), 1.0) for a, b in (x.split(",")[:2] for x in (d / "edges.csv").read_text().split()[1:])]
+        right = [float(x) for x in (ROOT / "harness/golden/definition/real_small_osm_village/classical_mds_eigenvalues.csv").read_text().split()[1:]]
+        room = [2 * x for x in compare.conditioned_bound("classical_scaling", n, edges, False, {"fn": "classical_mds", "k": 2, "output": "eigenvalues"})]
+        self.assertLess(room[0], 5e-14 * right[0])
+        at = min(range(n), key=lambda i: abs(right[i]))
+        for off, flat, due in ((1.604e-12, False, True), (1.01 * room[0] + 1e-12, False, False), (1e-6, False, False)):
+            got = [x + off * (i == at) for i, x in enumerate(right)]
+            self.assertEqual(compare.agree(got, right, 1e-11, 1e-12), flat)
+            self.assertEqual(compare.agree(got, right, 1e-11, 1e-12, cond=room), due, off)
 
     def stress(self, n, edges):
         return compare.conditioned_bound("classical_scaling", n, edges, False, {"fn": "classical_mds", "k": 2, "output": "stress"})

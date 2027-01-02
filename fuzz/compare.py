@@ -275,8 +275,6 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _pair_correlation_bound(n, edges, directed, params)
         if kind == "modularity_matrix":
             return _modularity_matrix_bound(n, edges, directed, params, cap)
-        if kind == "classical_scaling":
-            return _classical_scaling_bound(n, edges, params)
         if kind == PATH_SUMS:
             return _path_sums_bound(n, edges, directed, params, offset)
         if kind in cancels.KINDS:
@@ -1119,56 +1117,6 @@ def _assortativity_bound(n, edges, directed, params):
     if not bound <= CONDITIONED_MAX:
         return None
     return [bound]
-
-
-def _classical_scaling_bound(n, edges, params):
-    """The two largest eigenvalues of B = -1/2 J D^2 J, D the hop distances (runner/objects.py classical_scaling), then the
-    line (1, 0), which is given no room.
-
-    The squared distances are integers. A side forms each entry of B from one of them, its row mean, its
-    column mean and the grand mean, all at most q = max D^2, by divisions and three additions, so within 6 u q of B; as a
-    matrix that is at most 6 n u q in the 2-norm. The eigenvalues it finds are those of a symmetric matrix within
-    tau(n) ||B||_2 of what it formed, and by Weyl's theorem an eigenvalue moves by no more than the 2-norm of the change of
-    the matrix, whatever its own size. The axes have the lengths of the square roots of the eigenvalues, so an eigenvalue 0 comes
-    back as a second axis of that length, not as none. Reading the eigenvalues of Y'Y off its trace and discriminant
-    rounds by 4 u of the largest."""
-    if params.get("output") not in ("points", "stress") or params.get("weighted") or n <= params.get("k", 2):
-        return None
-    import numpy as np
-    from runner import objects
-    sq = np.array(objects.scaling_distances(objects.Graph(n, False, edges).simple_adj()), dtype=float) ** 2
-    b = -(sq - sq.mean(0) - sq.mean(1)[:, None] + sq.mean()) / 2
-    e = (tau(n) + 4 * U) * float(np.linalg.norm(b, 2)) + 6 * n * U * float(sq.max())
-    if params["output"] == "stress":
-        return _stress_bound(b, e, params.get("k", 2))
-    return [(e, e), (0.0, 0.0)]
-
-
-def _stress_bound(b, e, k):
-    """Kruskal's stress-1 of the first k axes of B, ||sq. dist - D|| / ||dist|| over the pairs, for a side whose B lies
-    within e in the 2-norm.
-
-    The squared distance of two points is C_ii + C_jj - 2 C_ij, C the part of B on the r of the first k axes that have a
-    positive eigenvalue (above 2 e). With the gap g to the next eigenvalue the projector on them turns by at most e / (g - e)
-    (E moves a vector of one side by at least the gap times its part on the other),
-    so C moves by at most f = 2 l_1 e / (g - e) + e, and an axis at most 2 e long, up to 3 e as computed,
-    adds 3 e. The squared distance moves by at most 4 (f + 3 e) = h, a distance d by min(h / d, sqrt(h)); a coordinate, a unit vector's
-    times the root of l_1, is rounded by tau sqrt(l_1). The numerator is a norm, so it moves by no more than the norm of
-    these, and the denominator by that part of itself. None where the axes are not settled."""
-    import numpy as np
-    w, v = np.linalg.eigh(b)
-    w, v = w[::-1], v[:, ::-1]
-    r = int((w[:k] > 2 * e).sum())
-    if not r or not w[r - 1] - w[r] > 4 * e:
-        return None
-    x = v[:, :r] * np.sqrt(w[:r])
-    at = np.triu_indices(len(b), 1)
-    d = np.sqrt(((x[at[0]] - x[at[1]]) ** 2).sum(axis=1))
-    h = 4 * (2 * w[0] * e / (w[r - 1] - w[r] - e) + 4 * e)
-    off = np.minimum(h / np.maximum(d, 1e-300), math.sqrt(h)) + 2 * tau(len(b)) * math.sqrt(w[0])
-    part = float(np.linalg.norm(off) / np.linalg.norm(d))
-    true = np.sqrt(np.maximum(b[at[0], at[0]] + b[at[1], at[1]] - 2 * b[at], 0))        # the hop distances again
-    return None if part >= 0.5 else [part * (1 + float(np.linalg.norm(d - true) / np.linalg.norm(d))) / (1 - part)]
 
 
 def _modularity_matrix_bound(n, edges, directed, params, cap=CONDITIONED_MAX):

@@ -9,7 +9,7 @@ import unittest
 import networkx as nx
 import numpy as np
 
-from runner import cancels, config, judge, references as refs, verify
+from runner import cancels, config, judge, objects, references as refs, verify
 from runner.schema import Outcome
 
 REFS = os.path.join(config.REPO, "harness")
@@ -134,6 +134,30 @@ class Judged(unittest.TestCase):
         self.assertEqual(self.verdicts(ours, ref, flat, tol), (Outcome.mismatch_value, Outcome.match))
         ours[82] = ref[82] * (1 + 1e-6)
         self.assertEqual(self.verdicts(ours, ref, flat, tol)[1], Outcome.mismatch_value)
+
+    def test_an_eigenvalue_of_zero_beside_a_large_one(self):
+        """real_small_osm_village: the largest eigenvalue of classical scaling is 6822.36 and some are 0, which a solver in
+        doubles gives as rounding of the largest. One rounding of 6822.36 is 7.6e-13, and the entry's own tolerance 1e-12."""
+        _spec, meta, edges, ref, flat, tol = self.row("classical_mds_eigenvalues", "real_small_osm_village")
+        self.assertEqual(len(tol["more"]), meta["n"])
+        self.assertLess(tol["more"][0], 5e-14 * ref[0])
+        sq = np.array(objects.scaling_distances(objects.Graph(meta["n"], False, edges).simple_adj()), float) ** 2
+        j = np.eye(len(sq)) - 1 / len(sq)
+        self.assertEqual(judge.compare(list(np.linalg.eigvalsh(-j @ sq @ j / 2)[::-1]), ref, [], tol)[0], Outcome.match)
+        zero = min(range(len(ref)), key=lambda i: abs(ref[i]))
+        for off, want in ((1.604e-12, (Outcome.mismatch_value, Outcome.match)), (1.1 * tol["more"][0] + 1e-12, (Outcome.mismatch_value,) * 2)):
+            ours = list(ref)
+            ours[zero] += off
+            self.assertEqual(self.verdicts(ours, ref, flat, tol), want, off)
+
+    def test_the_same_allowance_for_a_solver_as_in_the_fuzz_comparison(self):
+        from fuzz import compare
+        for n in (2, 31, 32, 33, 400):
+            self.assertEqual(cancels.dense(n), compare.tau(n))
+
+    def test_an_answer_judged_as_an_object_gets_no_room_by_number(self):
+        points = {"conditioned": "classical_scaling", "object": {"check": "classical_scaling"}, "params": {"output": "points", "k": 2}}
+        self.assertIsNone(cancels.room(points, 5, lambda: [(i, i + 1, 1.0) for i in range(4)], False, 2))
 
     def test_no_bound_where_nothing_follows(self):
         p = {"fn": "dm_closeness_vitality", "weighted": True}

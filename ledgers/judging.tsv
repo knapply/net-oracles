@@ -603,7 +603,6 @@ fuzz/compare.py	_Known.__missing__()	67eceb24e64c
 fuzz/compare.py	_assortativity_bound()	eb7e928bf669
 fuzz/compare.py	_bonacich_bound()	205edc47c061
 fuzz/compare.py	_centralization_bound()	f046ff71026a
-fuzz/compare.py	_classical_scaling_bound()	e761ee22d311
 fuzz/compare.py	_closeness_conductances()	ac6016920b1f
 fuzz/compare.py	_cond_close()	47f722af408c
 fuzz/compare.py	_conductances()	179fea681408
@@ -626,7 +625,6 @@ fuzz/compare.py	_path_sums_bound()	0966ee3c70d4
 fuzz/compare.py	_peak()	96c5ddfe6e24
 fuzz/compare.py	_reciprocal_mean_bound()	34d2c7879ae0
 fuzz/compare.py	_spectrum_bound()	51a226d9902f
-fuzz/compare.py	_stress_bound()	d199cb2f31ae
 fuzz/compare.py	_unit_vector_bound()	368685cfc0d9
 fuzz/compare.py	_walk_bound()	d9082e48848c
 fuzz/compare.py	agree()	eed970f8c732
@@ -636,7 +634,7 @@ fuzz/compare.py	class _Known	6dc72b97770d
 fuzz/compare.py	close()	4c9c71e436eb
 fuzz/compare.py	compare()	c1b7a48e0cbd
 fuzz/compare.py	components_and_scale()	d00ae5d8c73c
-fuzz/compare.py	conditioned_bound()	e23c8ed3a66b
+fuzz/compare.py	conditioned_bound()	da407ad1ff7a
 fuzz/compare.py	conditioned_of()	c60e738b9a0d
 fuzz/compare.py	difference()	eccbf0da9fc5
 fuzz/compare.py	documented()	504b0a28180f
@@ -1068,7 +1066,7 @@ harness/check_manifest.py	bound_problem()	bc5e7e179fc4
 harness/check_manifest.py	candidate_mentions()	de316f20e5fd
 harness/check_manifest.py	candidate_problems()	07fa1e934feb
 harness/check_manifest.py	catalog_problems()	1c72b6aa89d7
-harness/check_manifest.py	check()	f182f95e354e
+harness/check_manifest.py	check()	9c00baacdde0
 harness/check_manifest.py	check_sizes()	48a1c63292cd
 harness/check_manifest.py	duplicate_keys()	793cfb860f3e
 harness/check_manifest.py	fixture_tags()	a7e09c4a54e4
@@ -1632,12 +1630,15 @@ runner/at_least.py	sums_of_orders()	c393508ff210
 runner/at_least.py	tied_groups()	a781ff507efb
 runner/at_least.py	triples_with_parallels()	9d3821c1c6cc
 runner/at_least.py	uphill()	a19f72c8cfb6
-runner/cancels.py	KINDS	2e186661a987
+runner/cancels.py	KINDS	6aa494e35760
 runner/cancels.py	_change_sums()	cb0019a762c0
+runner/cancels.py	_classical_scaling()	653488b1a965
+runner/cancels.py	_stress()	3a09aaf8594f
 runner/cancels.py	_vitality()	b8fbba5d9f82
-runner/cancels.py	bound()	52227c193312
+runner/cancels.py	bound()	0cfcf324a713
+runner/cancels.py	dense()	f55ad423943b
 runner/cancels.py	gamma()	6604fd03ab13
-runner/cancels.py	room()	e2fae8efa424
+runner/cancels.py	room()	e07346445fdd
 runner/candidate.py	(OWN_SHARE, DECLINED_SHARE)	6e8d7169a258
 runner/candidate.py	ANCHORED	d029112c594e
 runner/candidate.py	BUDGET_FILE	a31e71c3e34d
