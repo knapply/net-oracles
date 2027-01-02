@@ -1,0 +1,26 @@
+{
+ "commit": "a6f7b1336d8e82bf18754aaed912328488464b14",
+ "jobs": {
+  "base-2of6": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: SkylakeX",
+   "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  },
+  "base-6of6": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "chosen by the processor: SkylakeX",
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  }
+ },
+ "repository": "knapply/net-oracles"
+}
