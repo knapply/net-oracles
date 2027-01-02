@@ -480,7 +480,7 @@ def compare_distribution(spec: dict, va, vb, away=()) -> tuple[str, str]:
     the law of each statistic, two tests each (runner.layers.two_sample), Holm at the entry's alpha.
     Equal values are no requirement: two correct tools draw different seeds. The statistics of `away`, whose law rounding
     decides, are not compared; where none is left the pair is `not_judged`."""
-    from runner import layers
+    from runner import layers, one_value
     a, b = unflatten(va), unflatten(vb)
     if not a and not b:
         return "vacuous", ""
@@ -493,8 +493,8 @@ def compare_distribution(spec: dict, va, vb, away=()) -> tuple[str, str]:
     for j, name in enumerate(names):
         if name in away:
             continue
-        # two tools' float sums of one partition are one value (layers.as_one; rounding each parts them at a border)
-        xa, xb = layers.as_one([t[j] for t in a if len(t) > j], [t[j] for t in b if len(t) > j])
+        # two tools' float sums of one partition are one value (one_value.as_one; rounding each parts them at a border)
+        xa, xb = one_value.as_one([t[j] for t in a if len(t) > j], [t[j] for t in b if len(t) > j])
         tests += [(name, t, x, p) for t, x, p in layers.two_sample(xa, xb)]
     rej = layers.holm([p for *_r, p in tests], alpha)
     bad = [f"{n} {t} {x:.3g} (p {p:.2g})" for (n, t, x, p), r in zip(tests, rej) if r]

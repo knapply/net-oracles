@@ -12,7 +12,7 @@ import unittest
 import unittest.mock
 from fractions import Fraction
 
-from runner import config, layers, objects, randomized, references as refs
+from runner import config, layers, objects, one_value, randomized, references as refs
 
 HARNESS = os.path.join(config.REPO, "harness")
 # two triangles 0-1-2 and 3-4-5 joined by the edge 2-3
@@ -245,19 +245,19 @@ class Tests(unittest.TestCase):
         for x in (one, other):
             self.assertLess(abs(Fraction(x) - exact), Fraction(1, 10**15))
         self.assertNotEqual(round(one, layers.STAT_DIGITS), round(other, layers.STAT_DIGITS))
-        a, b = layers.as_one([one] * 20 + [0.25] * 20, [other] * 20 + [0.25] * 20)
+        a, b = one_value.as_one([one] * 20 + [0.25] * 20, [other] * 20 + [0.25] * 20)
         self.assertEqual(a, b)
         self.assertTrue(all(p == 1.0 for _t, _x, p in layers.two_sample(a, b)))
         # plants: another quality stays another value, 2e-10 away as well as far away, and on either side
         for shift in (2e-10, -2e-10, 1e-3):
-            a, b = layers.as_one([one] * 20, [other + shift] * 20)
+            a, b = one_value.as_one([one] * 20, [other + shift] * 20)
             self.assertNotEqual(a, b, shift)
             self.assertTrue(all(p < 1e-8 for _t, _x, p in layers.two_sample(a, b)), shift)
         nan, inf = math.nan, math.inf
-        a, b = layers.as_one([nan, inf, -inf, 1.0], [1.0 + 2e-16, inf])
+        a, b = one_value.as_one([nan, inf, -inf, 1.0], [1.0 + 2e-16, inf])
         self.assertTrue(a[0] != a[0] and a[1:] == [inf, -inf, 1.0] and b == [1.0, inf])
         # no chain: values each within the step of the next are not all one, a group is no wider than the step
-        a, _b = layers.as_one([0.0, 0.7e-10, 1.4e-10, 2.1e-10], [])
+        a, _b = one_value.as_one([0.0, 0.7e-10, 1.4e-10, 2.1e-10], [])
         self.assertEqual(a, [0.0, 0.0, 1.4e-10, 1.4e-10])
 
     def test_against_scipy(self):
