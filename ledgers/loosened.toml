@@ -8942,6 +8942,69 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The last comparison of a row dropped the room that cancelling leaves beside each number (runner/cancels.py), which the first one keeps: the two smallest eigenvalues of classical scaling on activsg200 and osm_village, of two lists that agree to that room, were a difference in the second pass alone. It is the room the first comparison has and no wider; a plant goes only where a number has none of it, so that no plant is hidden by it (runner/tests/test_cancels.py)."
+items = [
+  "runner/verify.py: _fault_for(): does 5a205850c1f5 -> 45719bff7c43",
+  "runner/verify.py: _pick_canary(): does f9cfc618b991 -> 42225b5f63da",
+  "runner/verify.py: _tol(): does 6c8471235332 -> 91c6d0cfd826",
+  "runner/verify.py: carries_plants(): does 01d4f4a6e588 -> ba24e0e38a2f",
+  "runner/verify.py: partial_outcome(): does 1b956162f4a9 -> 727f2da65bea",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A renamed network of two modes was handed over with the modes of the nodes as they were called before, so a right answer about modes was a wrong one. The mode moves with its node now. An answer that leaves the modes where they were passed and now fails: the plant NRM (runner/selftest.py), which the code before did not see."
+items = [
+  "scripts/renaming.py: rename_network(): does 0641604f6742 -> 4524f73f070c",
+  "runner/verify.py: run_relabel(): does 65388d831655 -> 998f99cf866e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A list of tags whose networks were not to be renamed is gone. The networks of a plan carry no tags, so that the list never left one out."
+items = [
+  "runner/verify.py: load_relabel(): does b72c8ea29690 -> 250774d9962c",
+  "runner/verify.py: relabel_kind(): does 743d03822688 -> c4becaf9396e",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "Which networks are ordinary ones was read from the networks of the plan, which carry no tags: every one counted as ordinary, and a documented difference on a network with loops or several parts alone took the measure out of what is asked on new networks. The tags are read from the catalogue now, and such a measure is asked (runner/tests/test_fresh.py)."
+items = [
+  "runner/verify.py: fresh_asked(): does f8dd9090cd9f -> 1d0a0d54aea5",
+  "runner/verify.py: parting_asked(): does a9d80a1a49b4 -> 3fe0695437e8",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Five entries are no longer asked on a renamed network, since a right answer changes there: the value of a greedy group (a tree of eight nodes gives 5/6 and 1), a cycle looked for from node n // 2, and three that were left out by name before. Forty-one are asked that were not. Found by more networks, and more renamings of each (scripts/tests/test_renaming.py)."
+items = [
+  "scripts/renaming.py: NETWORKS: does d9a21893af85 -> e2797da01daf",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The short check runs on a network of two modes too, where a renaming that leaves the modes behind shows."
+items = [
+  "scripts/renaming.py: FEW: does 0eb4597968c0 -> 5bb6c0832bba",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The number of renamings can be given to `measure`; nothing is judged by it."
+items = [
+  "scripts/renaming.py: main(): does 51b080e11a69 -> e35dfbc68232",
+]
+
+[[loosened]]
 from = "commit"
 why = "Distances on the globe: an allowed error of 1e-9 m was below one rounding of the earth's radius, 1.4e-9."
 commits = ["f59369526"]
@@ -8957,6 +9020,16 @@ items = [
   "harness/tool_arithmetic.tsv: rows of file: + file / line / kind / entries",
   "harness/tool_arithmetic.tsv: rows of r_groups.R: + r_groups.R / same_throughout <- function(x) length(x) == 0L || diff(ra... (b79146f6f0)",
   "harness/tool_arithmetic.tsv: rows of r_inference.R: + r_inference.R / if (!length(w) || !all(is.finite(w))) return(none) / input / -, r_inference.R / if (all(abs(whole / 10^k - w) <= .Machine$double.eps *... (773eb4da35), r_inference.R / if (sum(abs(whole)) < 2^53) { / input / -, r_inference.R / none <- !is.na(total) & total == 0 / input / -, r_inference.R / w[shares, ] <- w[shares, ] / rs[shares] / input / -, r_inference.R / whole <- round(w * 10^k) / input / -",
+]
+
+[[loosened]]
+from = "commit"
+why = "Which answers follow a renaming, measured on thirty-one networks and eight renamings of each instead of fifteen and two."
+commits = ["f307b6c33"]
+items = [
+  "runner/catalog/relabel.toml: rules.excluded_entries: + swap_connected_as_networkx",
+  "runner/catalog/renaming.tsv: - gm_adjacency_weighted_as_rustworkx / pair, grpcl_value / graph, nxs_find_cycle_check_none_source / graph, rws_nodes_weighted / graph, walktrap_steps2 / graph",
+  "scripts/renaming.py: RENAMINGS: 2 -> 8",
 ]
 
 [[loosened]]
