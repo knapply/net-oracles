@@ -90,7 +90,7 @@ def be_core(fx):
 
 def correlation(fx, core, links, weighted):
     a, mask = defn.value_matrix(fx, weighted)
-    if fx.n < 3 or np.var(a[mask]) == 0:
+    if fx.n < 3 or defn.same_throughout(a[mask]):
         raise unit.Refused(NO_VARIANCE)
     both = np.outer(core, core)
     neither = np.outer(~core, ~core)
@@ -104,7 +104,7 @@ def correlation(fx, core, links, weighted):
         keep = mask
         d = both[keep].astype(float)
     x = a[keep]
-    if len(x) < 2 or np.var(x) == 0 or np.var(d) == 0:
+    if len(x) < 2 or defn.same_throughout(x) or defn.same_throughout(d):
         raise unit.Refused("the ideal pattern of cpnet's core set is constant: it scores no correlation, so it bounds nothing")
     return float(np.corrcoef(x, d)[0, 1])
 
@@ -147,7 +147,7 @@ def compute(variant: str, spec: dict, fx):
             raise unit.Refused(NO_VARIANCE)
         return [correlation(fx, be_core(fx), e.get("links", "missing"), weighted)]
     a, mask = defn.value_matrix(fx, weighted)
-    if np.var(a[mask]) == 0:
+    if defn.same_throughout(a[mask]):
         raise unit.Refused(NO_VARIANCE)
     best = [residual(fx, c, weighted) for c in coreness_vectors(fx)]
     if not best:

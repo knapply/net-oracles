@@ -1160,7 +1160,7 @@ harness/oracles/core_definition_oracle.py	the file	b662d123bc5e
 harness/oracles/core_networkx_oracle.py	the file	6ce5ef9ca4be
 harness/oracles/cores_definition_oracle.py	the file	43fc545e1eae
 harness/oracles/cores_networkx_oracle.py	the file	392a7b0fcad6
-harness/oracles/cpnet_oracle.py	the file	a94a18038968
+harness/oracles/cpnet_oracle.py	the file	dcbf9ea30bde
 harness/oracles/cpu_limit.py	the file	f83dce3ed40c
 harness/oracles/css_definition_oracle.py	the file	444453ee86a6
 harness/oracles/cut_checks.py	the file	14275958331b
@@ -1206,7 +1206,7 @@ harness/oracles/graphtool_more_oracle.py	the file	4b6e6ac9e264
 harness/oracles/graphtool_oracle.py	the file	41e4a2b09acc
 harness/oracles/graphtool_search_oracle.py	the file	bbe2287f3c16
 harness/oracles/graspologic_oracle.py	the file	cae549103670
-harness/oracles/groups_definition_oracle.py	the file	59ba62735006
+harness/oracles/groups_definition_oracle.py	the file	e385ff8c7d14
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
@@ -1258,7 +1258,7 @@ harness/oracles/paths_pyigraph_oracle.py	the file	562afafc17df
 harness/oracles/planarity_boost_oracle.py	the file	9c448474ae5a
 harness/oracles/planarity_definition_oracle.py	the file	42e2a21df9d4
 harness/oracles/planarity_networkx_oracle.py	the file	ae10137a4d67
-harness/oracles/positions_definition_oracle.py	the file	ba118e5c41d5
+harness/oracles/positions_definition_oracle.py	the file	0bf5064640ba
 harness/oracles/positions_networkx_oracle.py	the file	0286e8974787
 harness/oracles/published_oracle.py	the file	e1b022fcfdc2
 harness/oracles/pyigraph_oracle.py	the file	e28e01850f13

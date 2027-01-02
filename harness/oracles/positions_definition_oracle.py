@@ -269,6 +269,12 @@ def concor(fx, depth: int, weighted: bool, tol: float, max_iter: int) -> list | 
     return standing(lambda q, rng: _concor(start, q, depth, tol, max_iter, rng), fx.n)
 
 
+def varies(x):
+    """Whether the values of x, or of each of its columns, are more than one number: their spread is above the rounding of sums and of
+    correlations, and above the perturbations of `standing`. The standard deviation of three times 0.1 is not 0 in doubles."""
+    return np.ptp(x, axis=0) > 1e-11 * np.abs(x).max(axis=0, initial=0.0)
+
+
 def _first_correlations(a) -> tuple:
     """(the correlations of the profiles, 0 where one does not exist; {node: value} of the constant profiles)."""
     n = len(a)
@@ -286,7 +292,7 @@ def _first_correlations(a) -> tuple:
         for j in range(n):
             mask = ~np.isnan(P[:, i]) & ~np.isnan(P[:, j])
             x, y = P[mask, i], P[mask, j]
-            if x.size >= 2 and x.std() > 0 and y.std() > 0:
+            if x.size >= 2 and varies(x) and varies(y):
                 C[i, j] = np.corrcoef(x, y)[0, 1]
     return C, flat
 
@@ -311,6 +317,8 @@ def _concor(start, q: list[int], depth: int, tol: float, max_iter: int, rng) -> 
                 break
             with np.errstate(invalid="ignore", divide="ignore"):
                 N = np.nan_to_num(np.corrcoef(M, rowvar=False), nan=0.0)
+            same = ~varies(M)               # no correlation with a column of one number: rounding would make one up
+            N[same, :] = N[:, same] = 0.0
             if rng is not None:
                 N = N * (1 + rng.uniform(-1e-12, 1e-12, N.shape))
             step = np.abs(N - M).max()

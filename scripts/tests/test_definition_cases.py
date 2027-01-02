@@ -61,6 +61,38 @@ def close(test, got, want, tol=1e-12):
         test.assertTrue((a != a and b != b) or abs(a - b) <= tol, (got, want))
 
 
+class OneNumberThroughout(unittest.TestCase):
+    """A profile, or a set of ties, that is one number has no correlation with anything (0/0). Its variance in doubles need not be 0:
+    that of three times 0.1 is 1.9e-34, and a correlation made from it is rounding of any size."""
+
+    def test_a_complete_network_of_equal_ties_has_no_core(self):
+        """On the triangle with every tie 0.7 the search found a core and periphery that fit with 1.0."""
+        for n in (3, 4, 5):
+            for w in (0.1, 0.3, 0.5, 0.7):
+                edges = [(i, j) for i in range(n) for j in range(i + 1, n)]
+                fx = graph(n, edges, weights=[w] * len(edges))
+                for got in [groups.discrete_cp(fx, links, True) for links in ("missing", "ones", "zeros")] + [groups.continuous_cp(fx, True)]:
+                    self.assertTrue(len(got) == 1 and math.isnan(got[0]), (n, w, got))
+
+    def test_ties_that_differ_keep_their_core(self):
+        fx = graph(4, [(0, 1), (0, 2), (0, 3), (1, 2)], weights=[0.7, 0.7, 0.7, 0.1])
+        self.assertGreater(groups.discrete_cp(fx, "missing", True)[0], 0.5)
+
+    def test_concor_makes_no_block_from_a_column_that_does_not_vary(self):
+        """9 nodes. The first split leaves {2, 6, 8}, whose correlations are 1, -1/13, 1; -1/13, 1, 1; 1, 1, 1: the third column
+        is one number, so nothing correlates with it, and the second split has no sign to go by. Its rounding gave 0.82, and with it blocks
+        under some orders of the nodes, others under others."""
+        arcs = [(0, 1), (0, 7), (1, 0), (5, 1), (5, 4), (5, 7), (6, 2), (6, 8), (8, 2)]
+        rng = random.Random(1)
+        for k in range(20):
+            p = list(range(9))
+            rng.shuffle(p) if k else None
+            fx = graph(9, [(p[a], p[b]) for a, b in arcs], directed=True)
+            one = cell("positions_definition_oracle", "concor", fx)
+            self.assertEqual(sorted(sorted(v for v in range(9) if one[p[v]] == b) for b in set(one)), [[0, 1, 4, 5, 7], [2, 6, 8], [3]])
+            self.assertIsNone(value_or_none("positions_definition_oracle", "concor_depth2", fx))
+
+
 class SpectralBipartivity(unittest.TestCase):
     def test_a_network_whose_powers_grow_for_hundreds_of_steps(self):
         # K_n has the eigenvalue n - 1 once and -1 n - 1 times: exp(A)_ii = (e^(n-1) + (n - 1) / e) / n and cosh(A)_ii =
