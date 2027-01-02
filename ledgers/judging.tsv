@@ -215,7 +215,7 @@ fuzz/causes.py	_return_in_doubles()	a3591f2a2a03
 fuzz/causes.py	_reversals()	aa41d80f2960
 fuzz/causes.py	_rounded_stop()	daba2fc25797
 fuzz/causes.py	_rounding_of_nothing()	31dfc3e453f5
-fuzz/causes.py	_rows_at_1()	d1af6e4b3da5
+fuzz/causes.py	_rows_at_1()	9cabdce297d5
 fuzz/causes.py	_runs_away()	7df86cbd6830
 fuzz/causes.py	_runs_on_a_forest()	023899b1bc93
 fuzz/causes.py	_samples()	6d585f7391c6
@@ -1172,7 +1172,7 @@ harness/oracles/cycles_definition_oracle.py	the file	85f414d8d575
 harness/oracles/cycles_networkx_oracle.py	the file	9dba853fbe82
 harness/oracles/cycles_pyigraph_oracle.py	the file	d1192cdb4a0b
 harness/oracles/descriptive_definition_oracle.py	the file	6e0ca15f37a3
-harness/oracles/descriptive_more_definition_oracle.py	the file	e263ecc1a039
+harness/oracles/descriptive_more_definition_oracle.py	the file	162c82243d3d
 harness/oracles/descriptive_more_networkx_oracle.py	the file	4eace8b26633
 harness/oracles/descriptive_networkx_oracle.py	the file	cb02d57671cc
 harness/oracles/distance_measures_definition_oracle.py	the file	6b62c4be8858
@@ -1206,11 +1206,11 @@ harness/oracles/graphtool_more_oracle.py	the file	4b6e6ac9e264
 harness/oracles/graphtool_oracle.py	the file	41e4a2b09acc
 harness/oracles/graphtool_search_oracle.py	the file	bbe2287f3c16
 harness/oracles/graspologic_oracle.py	the file	cae549103670
-harness/oracles/groups_definition_oracle.py	the file	e385ff8c7d14
+harness/oracles/groups_definition_oracle.py	the file	d0e5866aba0f
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
-harness/oracles/inference_definition_oracle.py	the file	4b4b3ae926e0
+harness/oracles/inference_definition_oracle.py	the file	d7db7d1b3577
 harness/oracles/infomap_oracle.py	the file	5914c17ce410
 harness/oracles/io_formats_cases.py	the file	57113fa59828
 harness/oracles/io_formats_common.py	the file	e8f3386d4baf
@@ -1251,7 +1251,7 @@ harness/oracles/nx_shims_definition_oracle.py	the file	9e7b02549b7c
 harness/oracles/nx_shims_networkx_oracle.py	the file	b5bcaf779732
 harness/oracles/orderings_definition_oracle.py	the file	ed40d7559731
 harness/oracles/orderings_networkx_oracle.py	the file	c532e5f7c1e4
-harness/oracles/partitions_exact.py	the file	2d566c11c57b
+harness/oracles/partitions_exact.py	the file	23109482373e
 harness/oracles/paths_definition_oracle.py	the file	dff998d7ba5e
 harness/oracles/paths_networkx_oracle.py	the file	ceb88b5abfab
 harness/oracles/paths_pyigraph_oracle.py	the file	562afafc17df
@@ -1275,8 +1275,8 @@ harness/oracles/r_descriptive_more.R	the file	6f58fa416b4d
 harness/oracles/r_egor.R	the file	98ad0ee1ae05
 harness/oracles/r_epidemics.R	the file	00bac38743cd
 harness/oracles/r_ergm.R	the file	5cef4e3102fc
-harness/oracles/r_groups.R	the file	5792fa155ff7
-harness/oracles/r_inference.R	the file	40a21f5f9e64
+harness/oracles/r_groups.R	the file	b56b8340adaa
+harness/oracles/r_inference.R	the file	9d020a2777c4
 harness/oracles/r_influencer.R	the file	efde7f37ae12
 harness/oracles/r_latentnet.R	the file	250b3b75089e
 harness/oracles/r_lib/declared.R	the file	6676c058957a
@@ -1290,7 +1290,7 @@ harness/oracles/r_rem.R	the file	f406775a0af6
 harness/oracles/r_resilience.R	the file	551e1f2b92ff
 harness/oracles/r_roles.R	the file	8772100afc22
 harness/oracles/r_siena.R	the file	c5e92904ba1a
-harness/oracles/r_signed.R	the file	7e2f7e4f8499
+harness/oracles/r_signed.R	the file	a9a0c8c3ede8
 harness/oracles/r_spectral.R	the file	8b710e7c7322
 harness/oracles/r_subgroups.R	the file	f3a54348d396
 harness/oracles/r_temporal.R	the file	e199be7bc7df
@@ -1306,13 +1306,13 @@ harness/oracles/resilience_definition_oracle.py	the file	73ef09b70234
 harness/oracles/resilience_networkx_oracle.py	the file	1d649100e2b6
 harness/oracles/rewiring_definition_oracle.py	the file	897281a99719
 harness/oracles/rewiring_networkx_oracle.py	the file	6463e717d192
-harness/oracles/roles_definition_oracle.py	the file	7449f5879f9b
+harness/oracles/roles_definition_oracle.py	the file	5246b8fe99ff
 harness/oracles/roles_networkx_oracle.py	the file	37aaa9920ad8
 harness/oracles/rustworkx_oracle.py	the file	d8fd09435bef
 harness/oracles/sbm_definition_oracle.py	the file	b8d8bff5228d
 harness/oracles/search_definition.py	the file	c613fa82e177
 harness/oracles/seeded_draw.py	the file	37a737cf021c
-harness/oracles/signed_definition_oracle.py	the file	f58863dbc5c3
+harness/oracles/signed_definition_oracle.py	the file	683feb650f1d
 harness/oracles/similarity_definition_oracle.py	the file	3791376c8281
 harness/oracles/similarity_networkx_oracle.py	the file	2b0c2a84b718
 harness/oracles/sknetwork_oracle.py	the file	c45e6c093ced
@@ -1326,7 +1326,7 @@ harness/oracles/spectral_networkx_oracle.py	the file	e8d9b9d3bc16
 harness/oracles/steiner_definition_oracle.py	the file	8b4850cc64e3
 harness/oracles/steiner_exact.py	the file	7d4dcc78eb40
 harness/oracles/steiner_networkx_oracle.py	the file	be610fd03039
-harness/oracles/structure_nx_definition_oracle.py	the file	301038cf84b2
+harness/oracles/structure_nx_definition_oracle.py	the file	44b116179533
 harness/oracles/structure_nx_networkx_oracle.py	the file	970aac660238
 harness/oracles/subgroups_definition_oracle.py	the file	e29ba60237a6
 harness/oracles/subgroups_networkx_oracle.py	the file	99f01ce5be06
@@ -1405,7 +1405,7 @@ harness/sizes/sized.py	summary_agree()	3e4675f2913f
 harness/sizes/sized.py	the lines outside every function	d09a6bbd3dfa
 harness/sizes/sized.py	versions()	3232b6ee7131
 harness/sizes/sized.py	write_pack()	34b10da3ef9f
-harness/spectral_radius.py	the file	13b6d0568e20
+harness/spectral_radius.py	the file	587a1487e593
 harness/unit.R	the file	3705a322b046
 harness/unit.py	the file	85c94f066b25
 harness/unit_adapter.py	HERE	bf4a0309f6d5
