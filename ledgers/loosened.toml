@@ -8918,6 +8918,24 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "igraph's best partition on 11 nodes, 1.4e-11 below the best one of all, was reported as unexplained: the cause scored the partitions of up to 10 nodes only. Above that it now leaves out the beginnings that cannot come within 2e-7 of the best, and does not hold where that takes more than 400,000 steps. What it asks is as before: the tool's number is that of a partition to 1e-15, below the best by no more than 1e-7 (fuzz/tests/test_rounding_causes.py: 1e-13 beside it on either side, the best itself and another best are refused)."
+items = [
+  "fuzz/causes.py: near_best_partition(): does 067fef269117 -> aa9bdfabe772",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The size from which a pair has no second evaluation, met on smaller networks and read by hand on those. 1,428 nodes, 928 of them alone: the closeness of a node alone is NaN, 0 or infinite as each tool declares; at the other 500 igraph and graph-tool agree, Boost and netrankr give 0, as they do on a network of several parts; the clustering of a node alone is NaN by definition and 0 in NetworkX. A path of 366 nodes: NetworkX's weighted information centrality is within 1e-3 of n over the sum of resistances in fractions, on a matrix far too badly conditioned for more, and sna's is its own declared reading."
+items = [
+  "fuzz/known/open_pairs.tsv: rows of clapprox_all: + clapprox_all / definition / networkx / unjudged / 1428",
+  "fuzz/known/open_pairs.tsv: rows of closeness: + closeness / igraph / boost / unjudged / 1428, closeness / igraph / graphtool / unjudged / 1428, closeness / igraph / netrankr / unjudged / 1428",
+  "fuzz/known/open_pairs.tsv: rows of information_centrality_weighted: + information_centrality_weighted / networkx / sna / unjudged / 366",
+]
+
+[[loosened]]
 from = "commit"
 why = "Distances on the globe: an allowed error of 1e-9 m was below one rounding of the earth's radius, 1.4e-9."
 commits = ["f59369526"]
@@ -8938,6 +8956,8 @@ items = [
 [[loosened]]
 from = "beside"
 items = [
+  "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: -,core_periphery_correlation / bipartite / 28",
+  "fuzz/known/stops.tsv: rows of spectral_matrices_networkx_oracle.py: + spectral_matrices_networkx_oracle.py / ^refused: RuntimeError$; of gsp... (c135a697a7)",
   "harness/tool_arithmetic.tsv: rows of r_signed.R: + r_signed.R / if (!length(w) || !all(is.finite(w))) return(w) / input / -, r_signed.R / if (all(abs(whole / 10^k - w) <= .Machine$double.eps * ab... (b3d40c07ed), r_signed.R / whole <- round(w * 10^k) / input / -",
 ]
 
