@@ -2889,6 +2889,7 @@ runner/renamed.py	_nodes()	ac9520e575df
 runner/renamed.py	_simple()	c31056a2c6aa
 runner/renamed.py	class Renaming	29388f655227
 runner/renamed.py	of()	0486a22a9b57
+runner/renamed.py	of_nodes()	fa8ca940e6e0
 runner/renamed.py	the lines outside every function	265268423746
 runner/rounding.py	HERE	7aa467c96af2
 runner/rounding.py	LAWS	c07cdb45cfc4
@@ -3301,9 +3302,9 @@ runner/verify.py	WITHIN_SAMPLING	2086ae856921
 runner/verify.py	WORDS	95cd7bdd9824
 runner/verify.py	_declaration()	bb3ea1087836
 runner/verify.py	_digest_file()	ebedb9781324
-runner/verify.py	_fault_for()	5a205850c1f5
+runner/verify.py	_fault_for()	45719bff7c43
 runner/verify.py	_finite_row()	a5c512ef2f5c
-runner/verify.py	_pick_canary()	f9cfc618b991
+runner/verify.py	_pick_canary()	42225b5f63da
 runner/verify.py	_pick_object()	1e9b578daba0
 runner/verify.py	_pick_overlay()	edc630391b6a
 runner/verify.py	_pick_sized()	c607379e5fe5
@@ -3317,7 +3318,7 @@ runner/verify.py	_row_group()	c5af2f5a6452
 runner/verify.py	_row_items()	60e6932f49aa
 runner/verify.py	_sha()	cdfd5bc17c95
 runner/verify.py	_table()	65458e1cc5a0
-runner/verify.py	_tol()	6c8471235332
+runner/verify.py	_tol()	91c6d0cfd826
 runner/verify.py	_tol_pick()	fef1cf53d669
 runner/verify.py	_vectors()	ef095659b033
 runner/verify.py	_weights()	4b1171b81782
@@ -3337,7 +3338,7 @@ runner/verify.py	by_one_source()	f6725c7b2e53
 runner/verify.py	by_summary()	be54ab3a417e
 runner/verify.py	by_words()	a35dca778211
 runner/verify.py	cannot_fail()	056d8102a581
-runner/verify.py	carries_plants()	01d4f4a6e588
+runner/verify.py	carries_plants()	ba24e0e38a2f
 runner/verify.py	cell_counts()	7ec5f9db24e7
 runner/verify.py	cell_states()	24259f42bb25
 runner/verify.py	cells_text()	ed2e37325946
@@ -3362,7 +3363,7 @@ runner/verify.py	exit_code()	b175eac7c329
 runner/verify.py	failures()	22a1f072b911
 runner/verify.py	fault_value()	2e11fb3cc012
 runner/verify.py	first_look()	385ed49f1d79
-runner/verify.py	fresh_asked()	f8dd9090cd9f
+runner/verify.py	fresh_asked()	1d0a0d54aea5
 runner/verify.py	fresh_text()	8546e4ab5ab3
 runner/verify.py	graph_of()	3a50a13194e6
 runner/verify.py	held_forms()	d2ed65d5cdf5
@@ -3384,7 +3385,7 @@ runner/verify.py	load_outside_domain()	8d6a9c70817a
 runner/verify.py	load_pins()	b03e7f407fec
 runner/verify.py	load_promised()	a75a9c447800
 runner/verify.py	load_reasons()	471b425d6b69
-runner/verify.py	load_relabel()	b72c8ea29690
+runner/verify.py	load_relabel()	250774d9962c
 runner/verify.py	load_sampling()	aabf57d4f5f5
 runner/verify.py	load_spread()	07e2245666f0
 runner/verify.py	load_totals()	b18a03eb2a88
@@ -3409,8 +3410,8 @@ runner/verify.py	own_fit_to()	fbcdb81eabf2
 runner/verify.py	own_note()	876da2eb67a9
 runner/verify.py	own_reading_problems()	f6836fb58cc2
 runner/verify.py	parse_shape()	42a5983e6e79
-runner/verify.py	partial_outcome()	1b956162f4a9
-runner/verify.py	parting_asked()	a9d80a1a49b4
+runner/verify.py	partial_outcome()	727f2da65bea
+runner/verify.py	parting_asked()	3fe0695437e8
 runner/verify.py	pin_digest()	78db8da7ebd4
 runner/verify.py	pin_is_long()	0fd9f83ca7c2
 runner/verify.py	plan_ids()	3499fe43c32d
@@ -3423,7 +3424,7 @@ runner/verify.py	read_fixture()	e1d8da93332d
 runner/verify.py	records_agree()	073dcb825a6a
 runner/verify.py	reference_noise()	9ab51d7b56dd
 runner/verify.py	refused_change()	c47c474e4561
-runner/verify.py	relabel_kind()	743d03822688
+runner/verify.py	relabel_kind()	c4becaf9396e
 runner/verify.py	relation()	896faab65d93
 runner/verify.py	renamed_edge_groups()	b0fd625f024d
 runner/verify.py	resolve_sized_jobs()	49cde7e3f372
@@ -3433,7 +3434,7 @@ runner/verify.py	rows_text()	91b239895832
 runner/verify.py	run_canaries()	3ee7012c42c6
 runner/verify.py	run_fresh()	f5a2fba2205c
 runner/verify.py	run_memory_limit_mb()	34259d0012a7
-runner/verify.py	run_relabel()	65388d831655
+runner/verify.py	run_relabel()	998f99cf866e
 runner/verify.py	run_verify()	ffec0359ff27
 runner/verify.py	same_as_pin()	2c5b3d24d7e7
 runner/verify.py	sampling_of()	012ffd9ade79
@@ -4254,19 +4255,19 @@ scripts/refpack.py	verify()	95707f5f0a68
 scripts/refpack.py	verify_runner()	dd03f7fe9e18
 scripts/refpack.py	version_key()	139bc5dd701e
 scripts/refpack.py	write_tar_zst()	fd41a305e0a3
-scripts/renaming.py	FEW	0eb4597968c0
+scripts/renaming.py	FEW	5bb6c0832bba
 scripts/renaming.py	HEAD	5a3ead3eebef
 scripts/renaming.py	LIST	8092c69c5f03
-scripts/renaming.py	NETWORKS	d9a21893af85
+scripts/renaming.py	NETWORKS	e2797da01daf
 scripts/renaming.py	ROOT	105d73ed2ade
 scripts/renaming.py	definitions()	9297b41479f6
 scripts/renaming.py	follows()	b8df8c1b1ae6
 scripts/renaming.py	kind_of()	a0ca4e4ce62a
 scripts/renaming.py	kinds()	7baa44d661a3
 scripts/renaming.py	load()	ba242c2bbe84
-scripts/renaming.py	main()	51b080e11a69
+scripts/renaming.py	main()	e35dfbc68232
 scripts/renaming.py	measure()	40f54e8b9a25
-scripts/renaming.py	rename_network()	0641604f6742
+scripts/renaming.py	rename_network()	4524f73f070c
 scripts/renaming.py	sys.path[:0]	e4cdc4f1fe22
 scripts/renaming.py	the lines outside every function	e3e8158c5b6c
 scripts/renaming.py	tolerance()	6ec5bf3ae1dc
