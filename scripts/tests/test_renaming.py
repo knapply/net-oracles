@@ -112,5 +112,27 @@ class NoValueUnderAnotherNumbering(unittest.TestCase):
         self.assertTrue("lr_qap_null" not in rules["kinds"] or "lr_qap_null" in rules["excluded_entries"])
 
 
+class DrawsInTheOrderOfTheNodes(unittest.TestCase):
+    def test_a_seeded_swap_that_meets_two_loops_is_not_asked_again(self):
+        """NetworkX's double_edge_swap draws its nodes in their order, and where two of them are self-loops it makes one
+        edge of the two: on multi_loops_und the ten swaps keep the degrees and the 52 edges as the fixture stands, and
+        lose an edge under another numbering. The reading gives both, as NetworkX does."""
+        from dataclasses import replace
+        from runner import verify
+        import yaml
+        sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+        import common
+        import readings_definition_oracle as readings
+        spec = yaml.safe_load((ROOT / "harness" / "manifest" / "readings.yaml").read_text())["swap_double_as_networkx"]
+        fx = common.load_fixture("multi_loops_und")
+        perm = [14, 15, 12, 10, 7, 6, 4, 1, 18, 2, 9, 0, 8, 17, 16, 3, 11, 13, 5, 19]
+        other = replace(fx, src=[perm[a] for a in fx.src], tgt=[perm[a] for a in fx.tgt])
+        self.assertEqual(readings.cell("swap_double_as_networkx", spec, fx), [(1, 1, 52)])
+        self.assertEqual(readings.cell("swap_double_as_networkx", spec, other), [(0, 1, 51)])
+        rules = verify.load_relabel()
+        self.assertTrue("swap_double_as_networkx" not in rules["kinds"]
+                        or "swap_double_as_networkx" in rules["excluded_entries"])
+
+
 if __name__ == "__main__":
     unittest.main()
