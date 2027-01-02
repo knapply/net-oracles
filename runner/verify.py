@@ -1999,7 +1999,8 @@ class SessionExecutor(runmod.Executor):
 # ------------------------------------------------------------------- judging
 
 def _tol(row_tol):
-    return {"abs": row_tol["abs"], "rel": row_tol["rel"]}
+    """The tolerance a row is settled by: with the room beside each number that cancelling leaves (left_by_cancelling), where it has one."""
+    return {k: row_tol[k] for k in ("abs", "rel", "more") if k in row_tol}
 
 
 def ordered_outcome(mode, ours, ref, tol, other=None):
@@ -2044,6 +2045,8 @@ def partial_outcome(ours, ref, tol):
     if len(ours) == len(ref):
         keep = [i for i, b in enumerate(ref) if b == b]
         ours, ref = [ours[i] for i in keep], [ref[i] for i in keep]
+        if tol.get("more"):
+            tol = dict(tol, more=[tol["more"][i] for i in keep])
     return judgemod.compare(ours, ref, [], dict(judgemod.DEFAULT_TOL, **tol))
 
 
@@ -3641,7 +3644,7 @@ def _pick_canary(pid, kind, rows, jmap, records, blobs, b):
                 if not (_plain(r, b.meta[r.id]) and _finite_row(r, jmap, records, blobs)):
                     continue
                 j, ours, ref = _vectors(r, jmap, records, blobs)
-                if len(ours) != len(ref):
+                if len(ours) != len(ref) or j.tol.get("more"):
                     continue
                 tol = dict(_tol(j.tol))
                 tol["rel" if base == "P1" else "abs"] = 1e-9
@@ -3765,7 +3768,8 @@ def _fault_for(pid, kind, special, ours, ref, j):
         return {"fault": "SET", "index": 0, "value": repr(float(new))}
     if kind == "plain":                      # a load report, or the last value dropped: whatever the values are
         return None if pid == "P3" and len(ours) < 2 else {"fault": pid}
-    i = next((k for k, x in enumerate(ref) if x == x and not math.isinf(x)), None)
+    # not where the number has more room beside it: two tolerances are no fault there
+    i = next((k for k, x in enumerate(ref) if x == x and not math.isinf(x) and judgemod.at(j.tol, k) is j.tol), None)
     if i is None or len(ours) != len(ref):
         return None
     val = fault_value(pid, special, ref[i], _tol(j.tol))
@@ -3778,7 +3782,7 @@ def carries_plants(m, tol, ref):
     never from the class the run gave the row, so a class that goes astray does not take the plants with it unseen."""
     return (m.get("special") is None and m.get("decl") is None and not any(
         m.get(k) for k in ("sized", "constant", "coarse", "estimate", "object", "one_source", "declined", "subspace"))
-        and tol["rel"] < 0.1 and ref is not None and len(ref) > 1 and all(map(math.isfinite, ref)) and any(ref)
+        and tol["rel"] < 0.1 and not tol.get("more") and ref is not None and len(ref) > 1 and all(map(math.isfinite, ref)) and any(ref)
         and not no_information(m, ref, tol))
 
 

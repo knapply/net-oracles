@@ -77,7 +77,11 @@ class Judged(unittest.TestCase):
         return spec, meta, edges, ref, flat, dict(flat, **more)
 
     def verdicts(self, ours, ref, flat, tol):
-        return judge.compare(ours, ref, [], flat)[0], judge.compare(ours, ref, [], tol)[0]
+        """What the lane says of the row: the judge's comparison, and the second one that settles it, which has the last word."""
+        said = [(judge.compare(ours, ref, [], x)[0], verify.row_raw({"special": None}, ours, ref, verify._tol(x))[0]) for x in (flat, tol)]
+        for one, settled in said:
+            self.assertEqual(one, settled)
+        return said[0][0], said[1][0]
 
     def change_sums(self, name, terms, **wrong):
         meta, _edges = network(name)
