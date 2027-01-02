@@ -8870,13 +8870,33 @@ why = "Whether weights cancel, or two sums of weights are equal, is asked of the
 items = [
   "fuzz/causes.py: _rows_at_1(): does d1af6e4b3da5 -> 9cabdce297d5",
   "harness/oracles/descriptive_more_definition_oracle.py: the file: does e263ecc1a039 -> 162c82243d3d",
-  "harness/oracles/groups_definition_oracle.py: the file: does e385ff8c7d14 -> d0e5866aba0f",
   "harness/oracles/inference_definition_oracle.py: the file: does 4b4b3ae926e0 -> d7db7d1b3577",
   "harness/oracles/r_inference.R: the file: does 40a21f5f9e64 -> 9d020a2777c4",
   "harness/oracles/r_signed.R: the file: does 7e2f7e4f8499 -> a9a0c8c3ede8",
-  "harness/oracles/roles_definition_oracle.py: the file: does 7449f5879f9b -> 5246b8fe99ff",
   "harness/oracles/signed_definition_oracle.py: the file: does f58863dbc5c3 -> 683feb650f1d",
   "harness/spectral_radius.py: the file: does 13b6d0568e20 -> 587a1487e593",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+items = [
+  "harness/contacts.py: the file: does 2b1d3ded3850 -> 1f56ae2d4eb1",
+  "harness/oracles/backbone_definition_oracle.py: the file: does 86a97e23cbee -> acbdc4f90ef3",
+  "harness/oracles/descriptive_definition_oracle.py: the file: does 6e0ca15f37a3 -> 36839cb8b4c0",
+  "harness/oracles/nx_power_definition_oracle.py: the file: does 3bec10362e8c -> 076e505cb84e",
+  "harness/oracles/positions_definition_oracle.py: the file: does 0bf5064640ba -> 532d748b1b70",
+  "harness/oracles/spectral_definition_oracle.py: the file: does 961650c69fe3 -> 799c6a3f08cc",
+  "runner/proven.py: PROVEN: does b4051c80536e -> 6828d1f01330",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = ""
+why = "(before: Whether weights cancel, or two sums of weights are equal, is asked of the decimals they are written as and not of sums in doubles: 0.1 + 0.2 + 0.3 - 0.1 - 0.2 - 0.3 is no tie, and was one of 1.1e-16. The right answer takes the place of a wrong one on such networks; the catalogue has none, and no value of it moves (scripts/tests/test_definition_cases.py).)"
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does e385ff8c7d14 -> eb27a367111f",
+  "harness/oracles/roles_definition_oracle.py: the file: does 7449f5879f9b -> 9f88c74c01e0",
 ]
 
 [[corrected]]

@@ -1,4 +1,3 @@
-file	line	kind	entries	words	step	tool_returns
 approximation_networkx_oracle.py	closed = round(ap.average_clustering(g, trials=200, seed=7) * 200)	formula	-	closed pairs: the estimate times its 200 trials, a whole number
 approximation_networkx_oracle.py	g.nodes[v]["w"] = v % 4 + 1	input	-	attribute or weight given to the tool
 assortativity_networkx_oracle.py	g.add_node(v, label=v % 3, value=float((v * 7) % 5))	input	-	attribute or weight given to the tool
@@ -92,6 +91,7 @@ epidemics_eon_oracle.py	out += [float(sums[k, 0] / RUNS), float(sums[k, 1] / RUN
 epidemics_eon_oracle.py	return out + [float(final / RUNS)]	formula	-	share of nodes, mean over runs
 epidemics_eon_oracle.py	sums[k, 0] += i_count[last] / fx.n	formula	-	share of nodes, mean over runs
 epidemics_eon_oracle.py	sums[k, 1] += r_count[last] / fx.n	formula	-	share of nodes, mean over runs
+file	line	kind	entries	words	step	tool_returns
 flow_networkx_oracle.py	arcs = [(a, b, c, flow[a][b] - (flow[b][a] if both else 0), not both) for a, b, c in between]	input	-	input, numbering or bound: no answer is changed
 flow_networkx_oracle.py	h.add_edge(f"{v}A", f"{v}B", capacity=float(v % 3 + 1))	input	-	attribute or weight given to the tool
 flow_networkx_oracle.py	mg.nodes[s[0]]["demand"] = -value	input	-	input, numbering or bound: no answer is changed
@@ -384,6 +384,7 @@ r_groups.R	if (ru$value >= fu(pu) - 1e-13) break	input	-	tolerance or guard
 r_groups.R	list(r = r, grad = 2 * t * dc, dc = dc)	input	-	step of the search for the best core, on the ties
 r_groups.R	s <- s0 / k	input	-	ties given to the tool
 r_groups.R	s0 <- (a + t(a)) / 2	input	-	ties given to the tool
+r_groups.R	same_throughout <- function(x) length(x) == 0L || diff(range(x)) <= 1e-12 * max(abs(x))	input	-	whether the ties given to the correlation are one number, and no value is written
 r_groups.R	ss <- sum(yc * yc)	input	-	step of the search for the best core, on the ties
 r_groups.R	u0 <- log(pmax(c0, max(c0) * 1e-30))	input	-	tolerance or guard
 r_groups.R	y <- if (max(abs(d)) < 0.5) d[I] + d[J] + d[I] * d[J] else (c[I] / m) * (c[J] / m)	input	-	step of the search for the best core, on the ties
@@ -395,16 +396,21 @@ r_inference.R	d <- draws[!is.na(draws)]	input	-	a draw or fit without a value is
 r_inference.R	det <- g[1, 1] * g[2, 2] - g[1, 2] * g[2, 1]	input	-	whole residuals of a covariate on the other two columns, for the same test of separation: made from the covariates, not from the fit
 r_inference.R	f$coefficients / sqrt(diag(cov))	formula	-	z: coefficient over its standard error
 r_inference.R	h <- 1e-9 * max(1, abs(t0[k]))	input	-	tolerance or guard
+r_inference.R	if (!length(w) || !all(is.finite(w))) return(none)	input	-	the weights given to the tool, added as the decimals they are written as: whether those of a pair or a node cancel
 r_inference.R	if (6 * max(abs(s))^3 >= 2^53) stop("the cross products of the rows are not whole numbers in double precision")	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
+r_inference.R	if (all(abs(whole / 10^k - w) <= .Machine$double.eps * abs(w))) {	input	-	the weights given to the tool, added as the decimals they are written as: whether those of a pair or a node cancel
 r_inference.R	if (k == 0) res else res / k	input	-	whole residuals of a covariate on the other two columns, for the same test of separation: made from the covariates, not from the fit
 r_inference.R	if (max(abs(res)) >= 2^53) stop("the whole residuals do not fit double precision")	input	-	whole residuals of a covariate on the other two columns, for the same test of separation: made from the covariates, not from the fit
+r_inference.R	if (sum(abs(whole)) < 2^53) {	input	-	the weights given to the tool, added as the decimals they are written as: whether those of a pair or a node cancel
+r_inference.R	none <- !is.na(total) & total == 0	input	-	the weights given to the tool, added as the decimals they are written as: whether those of a pair or a node cancel
 r_inference.R	res <- as.vector(det * col - others %*% coef)	input	-	whole residuals of a covariate on the other two columns, for the same test of separation: made from the covariates, not from the fit
 r_inference.R	s <- x * (2 * y - 1)	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
 r_inference.R	tail_of(function(x, o, h) abs(x) >= abs(o) - h))	scale	lr_qap_p,lr_qap_y_p	counted by r_inference.R	the p-values counted by our script from netlogit's own draws and statistics, a draw equal to the observed value up to rounding counted as equal	p-values of an exact comparison, which on a network with such ties follow the processor (on cycle7_dir 0.139 on one runner and 0.152 on another); they are recorded beside ours where no draw ties
 r_inference.R	tol <- 1e-10 * max(1, abs(observed))	input	-	tolerance or guard
 r_inference.R	tol <- ifelse(is.finite(t0), 1e-10 * pmax(1, abs(t0)), 0)	input	-	tolerance or guard
 r_inference.R	v <- cbind(a[, 2] * b[, 3] - a[, 3] * b[, 2], a[, 3] * b[, 1] - a[, 1] * b[, 3], a[, 1] * b[, 2] - a[, 2] * b[, 1]) %*% t(s)	input	-	whether the covariates and the outcome are separated: worked out from them, not from the fit, to decline a fit without a maximum
-r_inference.R	w[rs != 0, ] <- w[rs != 0, ] / rs[rs != 0]	input	-	input, numbering or bound: no answer is changed
+r_inference.R	w[shares, ] <- w[shares, ] / rs[shares]	input	-	input, numbering or bound: no answer is changed
+r_inference.R	whole <- round(w * 10^k)	input	-	the weights given to the tool, added as the decimals they are written as: whether those of a pair or a node cancel
 r_latentnet.R	b <- pmax(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_latentnet.R	lo <- pmin(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_latentnet.R	start <- list(Z = matrix(sin(seq_len(fx$n * d)^2), fx$n, d), beta = 0)	input	-	the start of the fit, whose estimates are replaced before anything is read
@@ -512,6 +518,9 @@ r_siena.R	if (length(mats) != 2L * e$runs) stop(sprintf("expected %d simulated n
 r_siena.R	nsub = 0, n3 = 2L * e$runs, simOnly = TRUE, seed = e$seed)	input	-	input, numbering or bound: no answer is changed
 r_siena.R	outdegree = sum(x), reciprocity = sum(x * t(x)),	formula	-	reciprocated ties of a simulated network
 r_signed.R	adiff = abs(outer(num7(n), num7(n), "-")), stop("unknown dyad rule ", rule))	input	-	a covariate given to the tool
+r_signed.R	if (!length(w) || !all(is.finite(w))) return(w)	input	-	the weights given to the tool, added as the decimals they are written as: whether those of a pair or a node cancel
+r_signed.R	if (all(abs(whole / 10^k - w) <= .Machine$double.eps * abs(w))) return(if (sum(abs(whole)) < 2^53) whole else w)	input	-	the weights given to the tool, added as the decimals they are written as: whether those of a pair or a node cancel
+r_signed.R	whole <- round(w * 10^k)	input	-	the weights given to the tool, added as the decimals they are written as: whether those of a pair or a node cancel
 r_spectral.R	c(size, i, e, if (i + e == 0) NaN else i / (i + e), if (n >= 2) (size - 1) / (n - 1) else NaN)	formula	-	shares, from the mixing matrix
 r_spectral.R	e <- if (meta$directed) off else off / 2	formula	-	ties across groups, from the mixing matrix
 r_spectral.R	i <- if (meta$directed) 2 * m[g, g] else m[g, g]	formula	-	ties inside a group, from the mixing matrix
