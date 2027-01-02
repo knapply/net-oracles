@@ -649,7 +649,7 @@ fuzz/compare.py	power_tol_of()	d8f9e2741479
 fuzz/compare.py	read_edges()	7f896ffd7cc2
 fuzz/compare.py	read_values()	b5b4477576fc
 fuzz/compare.py	row_agrees()	4ec170ae0756
-fuzz/compare.py	same_law()	41487a4b0c75
+fuzz/compare.py	same_law()	9cd5e9920c21
 fuzz/compare.py	subspace_of()	ace881cb4409
 fuzz/compare.py	subspace_valid()	46151b11ba4b
 fuzz/compare.py	tau()	18cb3d7e8990
@@ -2174,6 +2174,7 @@ runner/layers.py	_map_length()	a90403424196
 runner/layers.py	_map_modules()	b6c6a9201764
 runner/layers.py	_plogp()	fb2097912e90
 runner/layers.py	_probks()	b1f01dc5726a
+runner/layers.py	as_one()	6d0c0a7b0711
 runner/layers.py	blocks()	7e55ab62324b
 runner/layers.py	both_sided()	83fe31742c59
 runner/layers.py	both_ways()	c23df1ea2263
@@ -2324,7 +2325,7 @@ runner/objects.py	_fixed_point()	e7cc5a3025f2
 runner/objects.py	_fluid_group_count()	f8556c569c81
 runner/objects.py	_forest()	007bc33af72f
 runner/objects.py	_fvs()	80bab2a8335a
-runner/objects.py	_girvan_newman()	cba0fbf584e2
+runner/objects.py	_girvan_newman()	da2a1fa60c30
 runner/objects.py	_greatest_bipartite_matching()	bf30cb4dd080
 runner/objects.py	_greedy_closeness()	81ad29cbd8e3
 runner/objects.py	_greedy_colour()	54bdbbca237f
@@ -3534,7 +3535,7 @@ scripts/agreement.py	build()	1d76fca08c2b
 scripts/agreement.py	by_hand()	05fc400de489
 scripts/agreement.py	by_rounding()	08808ad34276
 scripts/agreement.py	capabilities()	c1ccd9e01ca8
-scripts/agreement.py	compare_distribution()	b5305ea69ca7
+scripts/agreement.py	compare_distribution()	0d09695f0f4a
 scripts/agreement.py	compare_sides()	3fb8f2d8f10e
 scripts/agreement.py	compare_values()	3e2e9d25cdd7
 scripts/agreement.py	convention_reason()	514c09c1ba79
