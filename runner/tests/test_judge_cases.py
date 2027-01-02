@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from runner import objects, proven  # noqa: E402
+from runner import objects, proven, references  # noqa: E402
 
 
 def in_doubles_vitality(n, ties):
@@ -124,6 +124,59 @@ class ModularityMatrixWithWeights(unittest.TestCase):
             self.assertEqual(rule(g, [-5e-14, 5e-14, 5e-14, -5e-14]), "", entry)
             for wrong in ([-5e-14, 5e-13, 5e-14, -5e-14], [0.0, 5e-14, 5e-14, -5e-14], [-5e-14, 5e-14 * (1 + 1e-9), 5e-14, -5e-14]):
                 self.assertTrue(rule(g, wrong), (entry, wrong))
+
+
+
+class NumbersThatGoWithTheWeights(unittest.TestCase):
+    """The second computation of an entry whose numbers go with the weights (manifest `scaled`) allowed an absolute 1e-12
+    whatever the weights: beside a tie of 1e-13 every answer up to ten times the right one passed."""
+    G = objects.Graph
+    # entry: (network, the right answer by hand, a wrong one within 1e-12 of it)
+    LIGHT = {
+        "dm_wiener_weighted": (G(2, False, [(0, 1, 1e-13)], True), [1e-13], [1e-12]),                 # the one distance
+        "dm_wiener_strength": (G(2, False, [(0, 1, 1e13)], True), [1e-13], [1e-12]),                  # its length is 1 / 1e13
+        "dm_closeness_vitality_weighted": (G(2, False, [(0, 1, 1e-13)], True), [1e-13, 1e-13], [1e-13, 1e-12]),
+        "symmetrize_max": (G(2, True, [(0, 1, 1e-13), (1, 0, 3e-13)], True), [0.0, 1.0, 3e-13], [0.0, 1.0, 1e-13]),   # the other arc's weight
+        "symmetrize_min": (G(2, True, [(0, 1, 1e-13), (1, 0, 3e-13)], True), [0.0, 1.0, 1e-13], [0.0, 1.0, 3e-13]),
+        "cyc_min_basis_weights_weighted": (G(3, False, [(0, 1, 1e-13), (1, 2, 1e-13), (0, 2, 1e-13)], True), [3e-13], [1.2e-12]),   # one cycle
+        "tree_minimal_branching": (G(3, True, [(0, 1, 1e-13), (1, 2, 1e-13), (0, 2, 3e-13)], True), [2e-13], [4e-13]),   # 0>1>2, not 0>1 and 0>2
+        "gm_modularity_weighted": (G(2, False, [(0, 1, 1e-13)], True), [-5e-14, 5e-14, 5e-14, -5e-14], [-5e-14, 5e-13, 5e-14, -5e-14]),
+        "gmx_modularity_weighted": (G(2, False, [(0, 1, 1e-13)], True), [-5e-14, 5e-14, 5e-14, -5e-14], [-5e-14, 5e-13, 5e-14, -5e-14]),
+        # two nodes and one tie of weight w: 2 w for each, as the rule works it out; twice that is wrong
+        "information_centrality_weighted": (G(2, False, [(0, 1, 1e-13)], True), [2e-13, 2e-13], [2e-13, 4e-13]),
+    }
+    # Rules of `scaled` entries that are not held by their size, and why no absolute room is theirs
+    OTHERWISE = {"cx_cfc_weighted": "only a single node, where there is no value",
+                 "dm_schultz_weighted": "only no node", "dm_gutman_weighted": "only no node",
+                 "dm_global_efficiency_weighted": "only fewer than two nodes",
+                 "eig_laplacian_weighted": "the room is taken times the largest row sum of the matrix (pairs_near)"}
+
+    def test_every_scaled_entry_is_held_by_its_size(self):
+        specs = {k: s for _a, k, s in references.load_manifest(str(ROOT / "harness"), set(proven.AGAIN))}
+        scaled = {k: s["scaled"] for k, s in specs.items() if s.get("scaled")}
+        self.assertEqual({k: v for k, v in scaled.items() if k not in self.OTHERWISE}, proven.BY_SIZE)
+        self.assertEqual(set(self.OTHERWISE) - set(scaled), set())
+        self.assertEqual(set(self.LIGHT), set(proven.BY_SIZE))
+
+    def test_a_wrong_answer_on_light_weights_is_refused(self):
+        for entry, (g, right, wrong) in self.LIGHT.items():
+            rule = proven.AGAIN[entry]
+            self.assertEqual(rule(g, right), "", entry)
+            self.assertTrue(all(abs(x - y) <= 1e-12 for x, y in zip(right, wrong)), entry)
+            self.assertTrue(rule(g, wrong), entry)
+            self.assertTrue(rule(g, [x * (1 + 1e-6) for x in right]), entry)
+
+    def test_the_same_network_a_million_million_times_heavier(self):
+        """Weights of 0.1 in place of 1e-13: the same answers pass and the same wrong ones fail."""
+        for entry, (g, right, wrong) in self.LIGHT.items():
+            k = 1e-12 if entry == "dm_wiener_strength" else 1e12
+            heavy = objects.Graph(g.n, g.directed, [(a, c, float(repr(w * k)[:3])) for a, c, w in g.edges], True)
+            self.assertEqual({w for *_e, w in heavy.edges} - {0.1, 0.3, 10.0}, set(), entry)
+            at = [x != 0 and x != 1 for x in right]
+            up = lambda v: [float(f"{x * 1e12:.3g}") if s else x for x, s in zip(v, at)]  # noqa: E731
+            rule = proven.AGAIN[entry]
+            self.assertEqual(rule(heavy, up(right)), "", entry)
+            self.assertTrue(rule(heavy, up(wrong)), entry)
 
 
 if __name__ == "__main__":

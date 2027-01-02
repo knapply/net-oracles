@@ -448,6 +448,11 @@ def hubs_near(hubs):
     return rule
 
 
+# How the numbers of the entries held by their size go with the weights: the manifest's `scaled` (runner/tests/test_judge_cases.py
+# holds each to it, and every rule of an entry that says `scaled` to a wrong answer on light weights).
+BY_SIZE = {"dm_closeness_vitality_weighted": 1, "gm_modularity_weighted": 1, "gmx_modularity_weighted": 1, "dm_wiener_weighted": 1,
+           "dm_wiener_strength": -1, "symmetrize_max": [0, 0, 1], "symmetrize_min": [0, 0, 1], "cyc_min_basis_weights_weighted": 1,
+           "information_centrality_weighted": 1, "tree_minimal_branching": 1}
 PROVEN = {
     "cyc_girth": without(again.girth, -2, math.inf),                                     # no cycle
     "nxo_local_global_weighted": without(again.spread(True), -1, math.nan),              # no class
@@ -455,6 +460,13 @@ PROVEN = {
     "dm_closeness_vitality_weighted": held_by_size(again.vitality("weights"), 1, room=vitality_room),
     "gm_modularity_weighted": held_by_size(again.modularity_matrix(True), 1, room=modularity_room),
     "gmx_modularity_weighted": held_by_size(again.modularity_matrix(True), 1, room=modularity_room),
+    "dm_wiener_weighted": held_by_size(again.wiener("weights"), 1),
+    "dm_wiener_strength": held_by_size(again.wiener("strength"), -1),
+    "symmetrize_max": held_by_size(again.symmetrized(max), [0, 0, 1]),
+    "symmetrize_min": held_by_size(again.symmetrized(min), [0, 0, 1]),
+    "cyc_min_basis_weights_weighted": held_by_size(again.least_basis(True), 1, order=True),
+    "information_centrality_weighted": held_by_size(again.information(True), 1, 1e-8),
+    "tree_minimal_branching": held_by_size(again.lightest_branching, 1),
     "walks_ppr_push_weighted": held(personal_rank_weighted, 2e-9),
     "cx_cbc": held(communicability_betweenness, 1e-7, 1e-9),
     "eigenvector": leading_vector(False, 2, True),
