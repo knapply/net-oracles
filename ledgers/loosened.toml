@@ -8666,14 +8666,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Where the leading eigenvalue is repeated, x A x may lie a two-hundredth from it in place of a thousandth (igraph's 1.0039 for 1 on 25 nodes); in return the largest element must be 1, which refuses a vector scaled by half or by 0.99. On more than 150 nodes 0 at every node is excused beside a second value of 0.7 of the leading one's size where that one is below 0 (1.432 beside 2.010 on 190 nodes), and on more than 100 nodes a vector may be off by three thousandths in place of one (0.0027 on 110 nodes)."
-items = [
-  "fuzz/causes.py: _missed_leading(): does 6635c1def43d -> 0a8b12fcfa93",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "igraph's refusal of a feedback arc set is excused from a strong part of 500 arcs in place of 550, as seen on 51 nodes with 502 arcs; a name is added for graph-tool's refusal of Katz centrality at the larger share, where the walks of some number of arcs reach 1e4 times those of none; and one for the networks on which our own bound on the largest eigenvalue ends at its limit of steps, worked out by that same function. The last name added is for networks of a mean degree above 80, and it narrows two lines of stops.tsv."
 items = [
   "fuzz/conditions.py: CONDITIONS: does 54edef2c03d9 -> 2d4cd17cb8b1",
@@ -8684,6 +8676,14 @@ from = "item"
 why = "Beside Gephi igraph's vector may be another than 0 at every node, as the key for the other tools has it: the cause alone holds it, and it asks for a vector of another eigenvalue (0.062 + 4.558 i in place of 3.530 on 110 nodes)."
 items = [
   "known key eigenvector_weighted/igraph/O15 (3): gives: [0] -> none",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Where the leading eigenvalue is repeated, x A x may lie a two-hundredth from it in place of a thousandth (igraph's 1.0039 for 1 on 25 nodes); in return the largest element must be 1, which refuses a vector scaled by half or by 0.99. On more than 150 nodes 0 at every node is excused beside a second value of 0.7 of the leading one's size where that one is below 0 (1.432 beside 2.010 on 190 nodes), and on more than 100 nodes a vector may be off by three thousandths in place of one (0.0027 on 110 nodes). Every such vector must have igraph's scale, its largest element 1 in size, which the rule did not ask of each before."
+items = [
+  "fuzz/causes.py: _missed_leading(): does 6635c1def43d -> 4850433f3a8c",
 ]
 
 [[loosened]]

@@ -1194,6 +1194,8 @@ class Seed20261231900(unittest.TestCase):
         for n, off, due in ((110, 0, True), (110, 0.002, True), (110, 0.005, False), (100, 0.002, False), (100, 0.0005, True)):
             x = [0.0] * 3 + [1.0, 0.3, off] + [0.0] * (n - 6)
             self.assertEqual(holds(name, n, arcs, x, [1.0] * 3 + [0.0] * (n - 3), True), due, (n, off))
+            self.assertFalse(holds(name, n, arcs, [v / 4 for v in x], [1.0] * 3 + [0.0] * (n - 3), True))        # not of igraph's scale
+        self.assertFalse(holds(name, 110, arcs, [0.0] * 9 + [0.25] + [0.0] * 100, [1.0] * 3 + [0.0] * 107, True))    # 0 everywhere, one element moved
 
     def test_a_repeated_leading_value_missed_at_one_node(self):
         """A cycle of three, a tie out of it and two loops: the eigenvalue 1 three times."""

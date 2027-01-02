@@ -2208,7 +2208,7 @@ def _missed_leading(c, weighted) -> bool:
     second is below 19/20), the real part of
     an eigenvector of another eigenvalue (to a thousandth, above 100 nodes to three: it has not converged to that one either), that real part with its values below 0 set to 0
     (_positive_part_of_another, every element to 1e-8), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
-    x a^T x is r within a two-hundredth (1.00003 for 1; 1.0039 for 1, which is there four times), its largest element 1."""
+    x a^T x is r within a two-hundredth (1.00003 for 1; 1.0039 for 1, which is there four times). The largest element of each is 1 in size."""
     import numpy as np
     x, a = np.array(c.flat(c.t), dtype=float), _matrix(c, weighted)
     if not c.directed or len(x) != c.n or not np.isfinite(x).all() or not a.any() or not _leading_verdict(weighted, c, c.t):
@@ -2221,6 +2221,8 @@ def _missed_leading(c, weighted) -> bool:
         below = second.real < 0 and abs(second.imag) <= 1e-9 * size[-1]
         near = 0.4 if three else 0.95 if c.n <= 150 else 0.7 if below else 0.92
         return len(z) > 1 and size[-2] >= near * size[-1] > 1e-9 * abs(a).max()
+    if abs(abs(x).max() - 1) > 1e-9:
+        return False                    # igraph divides its vector by the largest element
     top, x = x.max(), x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
         return bool(abs(top - 1) <= 1e-9 and abs(x @ a.T @ x - root) <= 5e-3 * size[-1])
