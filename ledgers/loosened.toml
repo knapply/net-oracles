@@ -8687,6 +8687,27 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "All eigenvalues of classical scaling, and the stress of the points, are judged with the room that rounding of the largest eigenvalue leaves, where a flat tolerance stood: on real_small_osm_village the largest is 6822.36, one rounding of it is 7.6e-13, and a solver in doubles was refused for 1.6e-12 in place of 0. The room there is 1.3e-10, 2e-14 of the largest, follows from the network alone, and a value just past it is refused (runner/tests/test_cancels.py, fuzz/tests/test_conditioned.py). The derivation stood in fuzz/compare.py for the points and the stress and is the same; it moved to runner/cancels.py, so that the judge and the fuzz comparison have one. An entry judged as an object gets no room by number."
+items = [
+  "fuzz/compare.py: _classical_scaling_bound(): does e761ee22d311 -> gone",
+  "fuzz/compare.py: _stress_bound(): does d199cb2f31ae -> gone",
+  "fuzz/compare.py: conditioned_bound(): does e23c8ed3a66b -> da407ad1ff7a",
+  "harness/check_manifest.py: check(): does f182f95e354e -> 9c00baacdde0",
+  "runner/cancels.py: KINDS: does 2e186661a987 -> 6aa494e35760",
+  "runner/cancels.py: bound(): does 52227c193312 -> 0cfcf324a713",
+  "runner/cancels.py: room(): does e2fae8efa424 -> e07346445fdd",
+]
+
+[[loosened]]
+from = "item"
+why = "An eigenvalue that is 0 in exact arithmetic comes back from a solver in doubles as rounding of the largest, 1.6e-12 beside 6822.36 on real_small_osm_village, and the flat tolerance of 1e-12 refused it. The bound is that of the two largest eigenvalues (classical_mds_points), which Weyl's theorem gives for all of them alike."
+items = [
+  "classical_mds_eigenvalues: conditioned: none -> classical_scaling",
+]
+
+[[loosened]]
 from = "commit"
 why = "Rules for what the networks of seed 20261231800 met: a centralization over 0, runs of the division carried out, flows beside a large capacity, sets of more than 1,000 nodes; k-connected sets found faster on dense networks; limits of time and memory, and six open pairs checked apart."
 commits = ["5a4c2f2a4"]
