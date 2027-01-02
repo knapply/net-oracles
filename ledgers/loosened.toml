@@ -8927,7 +8927,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
 why = "The size from which a pair has no second evaluation, met on smaller networks and read by hand on those. 1,428 nodes, 928 of them alone: the closeness of a node alone is NaN, 0 or infinite as each tool declares; at the other 500 igraph and graph-tool agree, Boost and netrankr give 0, as they do on a network of several parts; the clustering of a node alone is NaN by definition and 0 in NetworkX. A path of 366 nodes: NetworkX's weighted information centrality is within 1e-3 of n over the sum of resistances in fractions, on a matrix far too badly conditioned for more, and sna's is its own declared reading."
 items = [
   "fuzz/known/open_pairs.tsv: rows of clapprox_all: + clapprox_all / definition / networkx / unjudged / 1428",
