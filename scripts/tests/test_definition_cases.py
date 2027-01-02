@@ -136,6 +136,8 @@ class TiesOfOneWeight(unittest.TestCase):
         pairs = [(0, 1)] * 3 + [(2, 3)] * 3
         for weights in ([0.1, 0.2, 0.3, 0.3, 0.2, 0.1], [1.0, 2.0, 3.0, 3.0, 2.0, 1.0], [0.3, 0.1, 0.2, 0.2, 0.3, 0.1]):
             self.assertEqual(cell("descriptive_more_definition_oracle", "dichotomize_density", graph(4, pairs, weights=weights)), [])
+        two = graph(4, [(0, 1), (0, 1), (2, 3)], weights=[0.1, 0.2, 0.3])           # 0.1 + 0.2 is the 0.3 that is written
+        self.assertEqual(cell("descriptive_more_definition_oracle", "dichotomize_density", two), [])
         got = cell("descriptive_more_definition_oracle", "dichotomize_density", graph(4, pairs, weights=[0.1, 0.2, 0.3, 0.3, 0.2, 0.2]))
         self.assertEqual([tuple(map(int, row)) for row in got], [(2, 3)])
 
