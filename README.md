@@ -212,8 +212,8 @@ Two exceptions, counted in `harness/provenance/summary.tsv`:
 - Of 1,902 of the 121,075 files the run that wrote the bytes is not known: they are older than these records
   (`made` is `-`). A recorded run has computed each of them again and found the same value within the tolerance of a rerun.
 - Some jobs named here failed. A job runs many scripts, goes on after one that fails, and the
-  update takes what the others wrote; a sized job also fails when one of its values moved. 9,021 files were written in
-  such a job, and 8,792 of these were computed again by a job that succeeded. For 2,042 the last job to compute them again failed:
+  update takes what the others wrote; a sized job also fails when one of its values moved. 8,882 files were written in
+  such a job, and 8,882 of these were computed again by a job that succeeded. For 2,042 the last job to compute them again failed:
   2,042 of them were written by a job that succeeded, and the other 0 are among the 1,902, so that for these 0
   only their own script is known to have ended well. The check refuses a value of a failed job where neither holds.
 
