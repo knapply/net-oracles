@@ -12,7 +12,8 @@ what one of the kinds of runner/renamed.py says (one value per node in the renam
 same value, ...), at the entry's own tolerance, its absolute part times the size of the first run's values where
 the entry says `scaled` (runner/scaled.py). An entry whose values settle a tie by a node's number, name a node or read a list of nodes in
 its parameters does none of it on some network and is left out: nobody has to judge which those are. So is one that gives
-nothing on every network, or a value on fewer than MIN_NETWORKS.
+nothing on every network, or a value on fewer than MIN_NETWORKS. A slow script is measured a few networks at a time, and the
+networks that are not in NETWORKS, the largest, with four renamings each: `write` takes all runs of an entry together.
 """
 from __future__ import annotations
 
@@ -33,9 +34,12 @@ from runner import judge, references as refs, renamed, scaled, verify  # noqa: E
 
 NETWORKS = ("karate", "kite", "florentine", "two_cliques", "gnp_und_sparse", "multi_loops_und", "weighted_und", "real_weights_und",
             "cut_node_multi", "gnp_dir_sparse", "multi_loops_dir", "weighted_dir", "real_weights_dir", "repeated_arc_dir",
-            "real_small_borders_africa")
-FEW = ("karate", "weighted_dir", "cut_node_multi")       # what `check` runs on
-RENAMINGS = 2
+            "real_small_borders_africa", "davis_twomode", "twomode_weighted", "uniform_weights", "complete5_dir", "complete6", "cycle7_dir",
+            "path10", "star8", "two_triangles_isolate", "twomode_random", "twomode_split", "southern_women", "gnp_und_dense", "gnp_dir_dense",
+            "real_small_borders_europe", "empty")
+# What `check` runs on: one renaming of each, one of them with two modes
+FEW = ("karate", "weighted_dir", "cut_node_multi", "twomode_split")
+RENAMINGS = 8           # two were too few: the value of a greedy group of four nodes moved under 22 of 60 (real_weights_und)
 MIN_NETWORKS = 3        # with a value, for an entry to be listed
 LIST = ROOT / "runner" / "catalog" / "renaming.tsv"
 HEAD = """\

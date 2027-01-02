@@ -54,8 +54,8 @@ class Measured(unittest.TestCase):
 class StartsAtTheFirstNode(unittest.TestCase):
     def test_a_walk_that_starts_at_node_0_is_not_asked_again(self):
         """rws_nodes_weighted holds min(5, what node 0 reaches): one tie 0 - 1 among four nodes gives [1, 2], and the same
-        network with the tie called 1 - 3 gives [1, 1]. No renaming of the fifteen networks showed it, so the list has the
-        entry as one that stays the same, and the probe has to leave it out by name."""
+        network with the tie called 1 - 3 gives [1, 1]. The first list, from two renamings of fifteen networks, had the
+        entry as one that stays the same: the probe leaves it out by name."""
         import importlib.util
         from types import SimpleNamespace
         from runner import verify
@@ -70,6 +70,30 @@ class StartsAtTheFirstNode(unittest.TestCase):
         self.assertEqual(mod.compute(net(1, 3), params), [1, 1])
         rules = verify.load_relabel()
         for entry in ("rws_nodes", "rws_nodes_weighted"):
+            self.assertTrue(entry not in rules["kinds"] or entry in rules["excluded_entries"], entry)
+
+
+class SettlesATieByNumber(unittest.TestCase):
+    def test_the_value_of_a_greedy_group_is_not_asked_again(self):
+        """grpcl_value is the closeness of a group of three grown node by node, the lowest number first among equals. A tree of eight nodes
+        gives 5/6 and, renamed, 1. Two renamings of each network had not shown it, and a right answer failed the probe."""
+        import importlib.util
+        from types import SimpleNamespace
+        from runner import verify
+        sys.path.insert(0, str(ROOT / "harness"))
+        at = ROOT / "harness" / "oracles" / "approx_centrality_definition_oracle.py"
+        spec = importlib.util.spec_from_file_location(at.stem, at)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        def value(ties):
+            net = SimpleNamespace(n=8, directed=False, weighted=False, src=[a for a, _ in ties], tgt=[b for _, b in ties], weights=None)
+            return mod.compute(net, "grpcl_value", {"fn": "group_closeness", "stat": "value"})[0]
+        tree, perm = [(1, 0), (1, 2), (1, 4), (0, 5), (2, 3), (5, 6), (6, 7)], [1, 0, 2, 3, 4, 7, 5, 6]
+        self.assertAlmostEqual(value(tree), 5 / 6)
+        self.assertAlmostEqual(value([(perm[a], perm[b]) for a, b in tree]), 1.0)
+        rules = verify.load_relabel()
+        for entry in ("grpcl_value", "nxs_find_cycle_check_none_source"):       # the second starts at node n // 2
             self.assertTrue(entry not in rules["kinds"] or entry in rules["excluded_entries"], entry)
 
 
@@ -143,6 +167,13 @@ class DrawsInTheOrderOfTheNodes(unittest.TestCase):
         rules = verify.load_relabel()
         self.assertTrue("swap_double_as_networkx" not in rules["kinds"]
                         or "swap_double_as_networkx" in rules["excluded_entries"])
+        # the connected swap: a path of four with a loop at each end, and each node called by the next number
+        spec = yaml.safe_load((ROOT / "harness" / "manifest" / "readings.yaml").read_text())["swap_connected_as_networkx"]
+        path, loops = replace(fx, n=4, src=[0, 1, 2, 0, 3], tgt=[1, 2, 3, 0, 3]), replace(fx, n=4, src=[1, 2, 3, 1, 0], tgt=[2, 3, 0, 1, 0])
+        self.assertEqual(readings.cell("swap_connected_as_networkx", spec, path), [(0, 1, 4)])
+        self.assertEqual(readings.cell("swap_connected_as_networkx", spec, loops), [(1, 1, 5)])
+        self.assertTrue("swap_connected_as_networkx" not in rules["kinds"]
+                        or "swap_connected_as_networkx" in rules["excluded_entries"])
 
 
 if __name__ == "__main__":

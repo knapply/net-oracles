@@ -86,6 +86,10 @@ betweenness_weighted_as_bctpy	node
 betweenness_weighted_strength	node
 betweenness_weighted_strength_as_graphtool	node
 betweenness_weighted_strength_as_networkx	node
+blockmodel_least_generalized_k3	graph
+blockmodel_least_regular	graph
+blockmodel_least_structural	graph
+blockmodel_least_structural_k3	graph
 blockmodel_search_generalized_k3	graph
 blockmodel_search_regular	graph
 blockmodel_search_structural	graph
@@ -147,6 +151,7 @@ clustering_zero	node
 clustering_zero_as_boost	node
 clustering_zero_as_jgrapht	node
 cocitation	couples
+color_independent_set	node
 compactness	graph
 compactness_weighted	graph
 compare_adjusted_rand	graph
@@ -207,7 +212,9 @@ core_k2_as_networkx	nodes
 core_periphery	graph
 core_periphery_correlation	graph
 core_periphery_minres	graph
+core_periphery_minres_coreness	node
 core_periphery_ones	graph
+core_periphery_weighted	graph
 core_periphery_zeros	graph
 core_shell	nodes
 core_shell_as_networkx	nodes
@@ -429,6 +436,7 @@ factions_errors_k3	graph
 fast_greedy_membership	node
 flow_betweenness	node
 flow_betweenness_all_pairs	node
+flow_betweenness_capacity	node
 flow_betweenness_fractional	node
 flow_betweenness_max	node
 flow_betweenness_normalized	node
@@ -458,7 +466,6 @@ gm_adjacency_as_graphtool	pair
 gm_adjacency_as_rustworkx	pair
 gm_adjacency_weighted	pair
 gm_adjacency_weighted_as_graphtool	pair
-gm_adjacency_weighted_as_rustworkx	pair
 gm_aperiodic	graph
 gm_bethe_hessian	pair
 gm_bethe_hessian_weighted	pair
@@ -491,7 +498,6 @@ gmx_transition	pair
 gmx_transition_as_graphtool	pair
 group_geometry_lonlat	graph
 group_geometry_planar	graph
-grpcl_value	graph
 gsp_adjacency	graph
 gsp_laplacian	graph
 gsp_laplacian_weighted	graph
@@ -538,6 +544,9 @@ hits_hubs_networkx	node
 hits_hubs_networkx_as_graphblas	node
 hopcroft_karp	graph
 infomap_codelength	graph
+infomap_native	graph
+infomap_partition	graph
+infomap_quality	graph
 information_centrality	node
 information_centrality_weighted	node
 information_centrality_weighted_as_sna	node
@@ -608,6 +617,9 @@ lp_resource_allocation_all	couples
 lp_resource_allocation_non_edges	couples
 lr_qap_null	graph
 matching_max	graph
+matching_max_weight	graph
+matching_max_weight_card	graph
+matching_min_weight	graph
 max_cliques	groups
 max_cliques_as_graphtool	groups
 max_cliques_min3	groups
@@ -667,7 +679,6 @@ nxs_digraphical	graph
 nxs_find_cycle_check_ignore	graph
 nxs_find_cycle_check_ignore_source	graph
 nxs_find_cycle_check_none	graph
-nxs_find_cycle_check_none_source	graph
 nxs_find_cycle_check_original	graph
 nxs_find_cycle_check_reverse	graph
 nxs_forest_counts	graph
@@ -679,6 +690,7 @@ nxs_triangle_list	groups
 onion_layers	node
 optimal_modularity	graph
 optimal_modularity_resolution	graph
+optimal_modularity_weighted	graph
 ord_degeneracy_width	graph
 ord_mcs_chordal	graph
 pagerank	node
@@ -716,6 +728,21 @@ pl_outerplanar	graph
 pl_planar	graph
 pn_centrality	node
 pn_centrality_coupled	node
+project_first	ends
+project_first_as_igraph	ends
+project_first_correlation	ends
+project_first_cosine	ends
+project_first_covariance	ends
+project_first_jaccard	ends
+project_first_loops	ends
+project_first_newman	ends
+project_first_overlap	ends
+project_second	ends
+project_second_as_igraph	ends
+project_second_correlation	ends
+project_second_cosine	ends
+project_second_covariance_loops	ends
+project_second_newman	ends
 proximity_knn_lonlat	graph
 proximity_knn_planar	graph
 proximity_prestige	node
@@ -754,7 +781,6 @@ rst_edge_freq_nx_weighted	line
 rst_edge_freq_weighted	line
 rw_valid	graph
 rw_valid_weighted	graph
-rws_nodes_weighted	graph
 saom_sim_density	graph
 saom_sim_reciprocity	graph
 sbm_dl_b1	graph
@@ -820,6 +846,7 @@ st_perfect	graph
 st_planar	graph
 st_polynomials	graph
 st_regular	graph
+st_tournament	graph
 strength_all_as_tnet	node
 structural_equivalence_correlation	matrix
 structural_equivalence_correlation_as_sna	matrix
@@ -829,6 +856,7 @@ structural_equivalence_euclidean_weighted	matrix
 structural_equivalence_euclidean_weighted_as_blockmodeling	matrix
 structural_equivalence_hamming	matrix
 swap_connected	graph
+swap_connected_as_networkx	graph
 swap_directed	graph
 swap_double	graph
 swap_double_as_networkx	graph
@@ -863,6 +891,15 @@ tree_mst_weight	graph
 tree_mst_weight_weighted	graph
 triad_census	graph
 truss_numbers	line
+twomode_betweenness	node
+twomode_betweenness_raw	node
+twomode_closeness	node
+twomode_closeness_ignore	node
+twomode_closeness_raw	node
+twomode_degree	node
+twomode_degree_raw	node
+twomode_density	graph
+twomode_eigenvector	node
 vertex_cover	graph
 vf2pp_induced_cycle4	graph
 vf2pp_induced_feedforward	graph
@@ -881,7 +918,6 @@ voronoi_modularity	graph
 voronoi_radius1	node
 voronoi_weighted	node
 walktrap	graph
-walktrap_steps2	graph
 walktrap_weighted	graph
 wl_hash	graph
 wl_hash_iter1	graph
