@@ -8935,6 +8935,13 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The check of the zero divisors took `2 if sym else 1` in the PageRank of the definitions for a constant in place of a quotient. It is how often a self-loop enters the sum of its row, and nothing is divided there; the constants that stand for a quotient keep their rows."
+items = [
+  "harness/zero_division.tsv: rows of site: + site / spectral.pagerank / sym -> 1",
+]
+
+[[loosened]]
 from = "commit"
 why = "Distances on the globe: an allowed error of 1e-9 m was below one rounding of the earth's radius, 1.4e-9."
 commits = ["f59369526"]
