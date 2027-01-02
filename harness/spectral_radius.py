@@ -19,6 +19,8 @@ eigensolver, or works them out in more digits, and proves that no other lies abo
 so each solve is of the block balanced by powers of two, D^-1 B D, which has the same eigenvalues and is formed without rounding. A radius not known to MEET is not given."""
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 import radius_digits
@@ -122,9 +124,11 @@ def of_ties(n: int, src, tgt, w) -> float:
     """The largest modulus of an eigenvalue of the n x n matrix whose element (src[k], tgt[k]) is the sum of the w[k] of its
     ties. Declined, with the reason, where it is not known to MEET."""
     src, tgt, w = np.asarray(src, dtype=np.int64), np.asarray(tgt, dtype=np.int64), np.asarray(w, dtype=float)
-    if (w < 0).any():               # ties of both signs may cancel
-        where, back = np.unique(src * n + tgt, return_inverse=True)
-        src, tgt, w = where // n, where % n, np.bincount(back, weights=w)
+    if (w < 0).any():               # ties of both signs may cancel: each sum exactly, rounded once (0.1 + 0.2 + 0.3 - 0.1 - 0.2 - 0.3
+        where, back = np.unique(src * n + tgt, return_inverse=True)     # is 1.1e-16 added one by one, a tie that is not there)
+        order = np.argsort(back, kind="stable")
+        parts = np.split(w[order], np.flatnonzero(np.diff(back[order])) + 1)
+        src, tgt, w = where // n, where % n, np.array([math.fsum(x) for x in parts])
     keep = w != 0
     src, tgt, w = src[keep], tgt[keep], w[keep]
     comp = components(n, src, tgt)

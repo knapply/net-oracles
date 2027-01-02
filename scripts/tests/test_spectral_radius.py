@@ -143,6 +143,13 @@ class Exact(unittest.TestCase):
         a = np.array([[0, 3, 0], [3, 0.5, 3], [0, 3, 0]])
         self.assertLess(off(sr.of_network(fx, True), float(np.linalg.eigvalsh(a)[-1])), 1e-14)
 
+    def test_parallel_ties_that_cancel_are_no_tie(self):
+        """An arc 0 -> 1 of 1, and six from 1 to 0 of 0.1, 0.2, 0.3, -0.1, -0.2 and -0.3: they add up to 0, so no walk returns
+        and every eigenvalue is 0. Added one by one in doubles they are 1.1e-16, a tie that gave the radius 1.05e-8."""
+        for back in ([0.1, 0.2, 0.3, -0.1, -0.2, -0.3], [0.1, -0.1, 0.2, -0.2, 0.3, -0.3], [1.0, 2.0, 3.0, -1.0, -2.0, -3.0]):
+            self.assertEqual(sr.of_ties(2, [0] + [1] * 6, [1] + [0] * 6, [1.0] + back), 0.0)
+        self.assertLess(off(sr.of_ties(2, [0] + [1] * 6, [1] + [0] * 6, [1.0, 0.1, 0.2, 0.3, -0.1, -0.2, -0.25]), math.sqrt(0.05)), 2e-14)
+
 
 class Digits(unittest.TestCase):
     """harness/radius_digits.py on whole-number matrices S J S^-1 without a zero, whose eigenvalues are those of J."""
