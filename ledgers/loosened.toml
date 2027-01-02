@@ -8709,10 +8709,10 @@ items = [
 
 [[loosened]]
 from = "commit"
-why = "The null deviance of lr_qap is not asked again on a renamed network: it has a value only where the whole model has a maximum, which the numbering of the nodes decides."
-commits = ["02ea52f62"]
+why = "The double swap as NetworkX draws it is not asked again on a renamed network: under another numbering its swaps meet two self-loops and lose an edge, 52 edges or 51 on multi_loops_und."
+commits = ["0facbe1f1"]
 items = [
-  "runner/catalog/relabel.toml: rules.excluded_entries: + gm_adjacency_weighted_as_rustworkx, lr_qap_null, rws_nodes_weighted",
+  "runner/catalog/relabel.toml: rules.excluded_entries: + gm_adjacency_weighted_as_rustworkx, lr_qap_null, rws_nodes_weighted, swap_double_as_networkx",
 ]
 
 [[loosened]]
