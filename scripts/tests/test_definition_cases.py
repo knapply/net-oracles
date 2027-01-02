@@ -243,6 +243,23 @@ class TieTypesOfOneWeight(unittest.TestCase):
         self.assertEqual([float(x) for x in got], [0.0, 1.0, 2.0])
 
 
+class NoWeightAtAll(unittest.TestCase):
+    """The leading eigenvector method has no value where the weights add up to 0 (0 / 0). Whether they do was asked of
+    their sum in doubles, and the division was made in fractions."""
+
+    def test_a_star_whose_weights_cancel_has_no_value_in_any_order(self):
+        """Six ties of 0.1, 0.2, 0.3, -0.1, -0.2 and -0.3 from one node: 0 in all, as 1, 2, 3, -1, -2 and -3. In doubles they
+        are 1.1e-16 in this order, which passed for weight, and the script stopped at a division by 0; in the order 0.1,
+        -0.1, 0.2, -0.2, 0.3, -0.3 they are 0 and the answer was nan."""
+        star = [(0, v) for v in range(1, 7)]
+        for weights in ([0.1, 0.2, 0.3, -0.1, -0.2, -0.3], [0.1, -0.1, 0.2, -0.2, 0.3, -0.3], [1.0, 2.0, 3.0, -1.0, -2.0, -3.0],
+                        [0.7, 1.4, 2.1, -0.7, -1.4, -2.1]):
+            with self.subTest(weights=weights):
+                got = cell("groups_definition_oracle", "leading_eigen_weighted", graph(7, star, weights=weights))
+                self.assertEqual(len(got), 1)
+                self.assertTrue(math.isnan(float(got[0])))
+
+
 class RowsThatAddUpToNothing(unittest.TestCase):
     """The weight matrix of the network autocorrelation models is divided row by row by the sum of the row, and a row whose
     weights add up to 0 is handed over as it is (manifest/inference.yaml). Whether they do was asked of their sum in doubles."""

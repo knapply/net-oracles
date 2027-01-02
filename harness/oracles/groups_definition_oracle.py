@@ -538,7 +538,9 @@ def leading_eigen(fx, weighted, output, smallest=2):
     n = fx.n
     k = a.sum(axis=1)
     two_m = k.sum()
-    if two_m == 0:
+    # whether there is weight at all is asked of the exact sum: ties of 0.1, 0.2, 0.3, -0.1, -0.2 and -0.3 add up to 0
+    # and, in doubles, to 1.1e-16 or to 0 by their order
+    if not sum(x for row in exact for x in row):
         labels = list(range(n))
     else:
         labels = [0] * n
