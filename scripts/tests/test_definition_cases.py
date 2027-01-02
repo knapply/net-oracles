@@ -63,6 +63,19 @@ def close(test, got, want, tol=1e-12):
         test.assertTrue((a != a and b != b) or abs(a - b) <= tol, (got, want))
 
 
+class ATieThatCancels(unittest.TestCase):
+    def test_onnela_of_a_triangle_whose_one_side_cancels(self):
+        """Parallel ties 0.3, -0.1 and -0.2 add up to no weight, so the triangle has the intensity 0. As doubles they add up to 2.8e-17,
+        and the cube root made -3.4e-6 of it."""
+        edges = [(0, 1), (0, 1), (0, 1), (1, 2), (2, 0), (2, 3)]
+        fx = graph(4, edges, weights=[0.3, -0.1, -0.2, 0.7, 0.7, 0.1])
+        whole = graph(4, edges, weights=[3.0, -1.0, -2.0, 7.0, 7.0, 1.0])
+        for entry in ("clustering_onnela", "average_clustering_onnela"):
+            got = value_or_none("descriptive_definition_oracle", entry, fx)
+            self.assertEqual(got, value_or_none("descriptive_definition_oracle", entry, whole), entry)
+            self.assertTrue(got is None or not any(got), (entry, got))
+
+
 class OneNumberThroughout(unittest.TestCase):
     """A profile, or a set of ties, that is one number has no correlation with anything (0/0). Its variance in doubles need not be 0:
     that of three times 0.1 is 1.9e-34, and a correlation made from it is rounding of any size."""
