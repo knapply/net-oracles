@@ -385,11 +385,16 @@ def weight_matrix(fx, weighted):
     for u, v, x in zip(fx.src, fx.tgt, fx.weights or [1.0] * len(fx.src)):
         if u != v:
             for p, q in ((u, v),) if fx.directed else ((u, v), (v, u)):
+                w[p, q] = w[p, q] + x if weighted else 1.0
                 rows[p][q] = rows[p].get(q, 0) + Fraction(repr(float(x))) if weighted else Fraction(1)
+    sums = w.sum(axis=1)
     for p, row in enumerate(rows):
-        total = sum(row.values())
-        for q, x in row.items():
-            w[p, q] = float(x / total) if total else float(x)
+        if not sum(row.values()):
+            sums[p] = 0.0
+            for q, x in row.items():
+                w[p, q] = float(x)
+    nz = sums != 0
+    w[nz] = w[nz] / sums[nz, None]
     return w
 
 
