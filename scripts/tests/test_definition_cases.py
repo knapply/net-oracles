@@ -213,6 +213,20 @@ say(c(1 / 3, 1e16, -1e16, 1, 1, -1 / 3))       # no decimals of 15 digits: added
         self.assertEqual(r.stdout.split("\n")[:5], ["0 0 0 0 ", "0 0 0 0 ", "0 1 1 0 ", "0 -1 -1 0 ", "0 1 1 0 "], r.stdout)
 
 
+class OneMatchingInOtherUnits(unittest.TestCase):
+    """The heaviest matching of a network is that of the same network with every weight times one number. A total of 0
+    was held to a power of two (the denominator of the doubles), so K4 with three ties of w and three of -w was answered
+    for w = 1 and declined for w = 0.1."""
+
+    def test_the_same_ties_times_one_number(self):
+        k4 = [(0, 1), (2, 3), (0, 2), (1, 3), (0, 3), (1, 2)]
+        for w in (1.0, 0.5, 0.1, 0.7):
+            with self.subTest(w=w):
+                got = cell("structure_nx_definition_oracle", "st_mwm", graph(4, k4, weights=[w, -w] * 3))
+                self.assertEqual([float(x) for row in got for x in (row if isinstance(row, (list, tuple)) else [row])],
+                                 [w, 1.0, 0.0, 2.0, 0.0, 2.0])
+
+
 class RowsThatAddUpToNothing(unittest.TestCase):
     """The weight matrix of the network autocorrelation models is divided row by row by the sum of the row, and a row whose
     weights add up to 0 is handed over as it is (manifest/inference.yaml). Whether they do was asked of their sum in doubles."""

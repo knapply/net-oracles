@@ -627,8 +627,12 @@ def least_of_size(n, pairs, weights, size):
         if found is None:
             return None
         total, left_open = found
-        # the weights are multiples of one power of two, and so are the totals: two that differ, differ by that much
-        if left_open <= SEEN * abs(total) or left_open * max(w.denominator for _p, w in kept) < 1:
+        # the weights are multiples of one number, the largest of which each is a multiple, and so are the totals: two that
+        # differ, differ by that much. It is the network's own unit: with a power of two in its place (the denominator of
+        # the doubles), ties of 0.1, -0.1, 0.2, -0.2, 0.3 and -0.3 on four nodes were declined, and of 1 to -3 answered.
+        below = math.lcm(*(w.denominator for _p, w in kept))
+        if left_open <= SEEN * abs(total) or left_open * below < math.gcd(*(int(w * below) for _p, w in kept)) \
+                or not any(w for _p, w in kept):
             return float(total)
         ends = {min(w for _p, w in kept), max(w for _p, w in kept)}
         gone = [(p, w) for p, w in kept if w in ends and edge_program(
