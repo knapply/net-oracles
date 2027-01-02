@@ -9,7 +9,7 @@ import math
 from collections import Counter
 from fractions import Fraction
 
-from runner import again
+from runner import again, cancels, scaled
 from runner.again import MOST, held
 
 
@@ -302,6 +302,78 @@ def greedy_on_more(weighted):
     return rule
 
 
+def held_by_size(value, goes, rel=again.CLOSE, abs_=1e-12, order=False, room=None):
+    """`held` for an entry whose numbers go with the weights (`goes`: the manifest's `scaled`, runner/scaled.py). The absolute
+    room is `abs_` times the size of the values that are due, as where the entry itself is judged, and never more than
+    `abs_`: a flat 1e-12 is everything beside a distance of 2e-13, and a sum of such distances that was nine times too large
+    passed as right.
+
+    `room(g)`: for a value that is a small difference of large numbers, how far each number of a side that works in double
+    precision may lie from the exact one, from the network alone (None: nothing follows). A number passes within the room
+    above and that beside it. Without it the rule asked for digits that no such side has: what is left of two sums near
+    600000 that cancel is off by 1e-10, and an absolute 1e-12 called it wrong."""
+    def rule(g, v, own_rel=0.0, own_abs=0.0):
+        try:
+            due = value(g)
+        except again.TooLarge:
+            return None
+        if due is None:
+            return None
+        v = sorted(v) if order else v
+        size = scaled.size({"scaled": goes}, due, lambda: [w for *_e, w in g.edges])
+        r, a = max(rel, own_rel), max(abs_ * size, own_abs)
+        said = again.compared(due, v, r, a)
+        more = room(g) if said and room is not None and len(due) == len(v) else None
+        if more is None or len(more) != len(due):
+            return said
+        for i, (x, y) in enumerate(zip(due, v)):
+            x, y = float(x), float(y)
+            if again.compared([x], [y], r, a) and not (math.isfinite(x) and math.isfinite(y)
+                                                     and abs(x - y) <= max(a, r * max(abs(x), abs(y))) + more[i]):
+                return f"index {i}: {x!r} is due"
+        return ""
+    return rule
+
+
+def vitality_room(g):
+    """The rounding of a closeness vitality on lengths, the sum of the distances less that without the node, for a side that
+    adds up both in full: runner/cancels.py `vitality`, the bound that the entry is judged by (manifest `conditioned: vitality`)."""
+    return cancels.bound("vitality", g.n, g.edges, g.directed, {"fn": "dm_closeness_vitality", "weighted": True})
+
+
+def modularity_room(g):
+    """The rounding of the modularity matrix with weights, B_uv = A_uv - k_u k_v / m (k the out- and in-strengths and m their
+    total; of an undirected network the row sums of A and their total), for a side that works in double precision.
+
+    Such a side adds up the d_u weights at u, the d_v at v, all q of them for m and the p of the cell, in some order, so each
+    sum is within gamma_(terms) of its sum of absolute values (runner/cancels.py gamma); it multiplies, divides and subtracts,
+    three roundings more. With K_u, K_v and M those sums of absolute values, the term k_u k_v / m is off by at most
+    K_u K_v / |m| (gamma_(d_u) + gamma_(d_v) + gamma_q M / |m| + gamma_3) to first order, the cell by gamma_(p + 1) of its sum
+    of absolute values, and the difference rounds by u |B_uv|. Where a cell holds what its row and column lead to expect, A_uv
+    and the term are nearly equal and B_uv is far smaller than either: the bound goes with them, not with B_uv. The weights
+    are taken as they are held. None where m is not larger than its own rounding: the matrix is 0 / 0 or not settled."""
+    cell, mass, terms = {}, {}, {}
+    for a, c, w in g.edges:
+        for i, j in ((a, c),) if g.directed or a == c else ((a, c), (c, a)):
+            cell[i, j] = cell.get((i, j), Fraction(0)) + Fraction(w)
+            mass[i, j] = mass.get((i, j), 0.0) + abs(w)
+            terms[i, j] = terms.get((i, j), 0) + 1
+    row, col = ([[Fraction(0), 0.0, 0] for _ in range(g.n)] for _ in range(2))
+    for (i, j), w in cell.items():
+        for s in (row[i], col[j]):
+            s[0] += w
+            s[1] += mass[i, j]
+            s[2] += terms[i, j]
+    total, whole, q = sum(s[0] for s in row), math.fsum(s[1] for s in row), sum(s[2] for s in row)
+    if not q or not abs(float(total)) > 2 * cancels.gamma(q) * whole:
+        return None
+    gamma, m = cancels.gamma, abs(float(total))
+    return [(1 + 1e-6) * (row[i][1] * col[j][1] / m * (gamma(row[i][2]) + gamma(col[j][2]) + gamma(q) * whole / m + gamma(3))
+                          + gamma(terms.get((i, j), 0) + 1) * mass.get((i, j), 0.0)
+                          + cancels.U * abs(float(cell.get((i, j), 0) - row[i][0] * col[j][0] / total)))
+            for i in range(g.n) for j in range(g.n)]
+
+
 def without(rule, number, stands_for):
     """A rule of runner/again.py whose `number` says that there is none: held with what stands for that here."""
     def value(g):
@@ -380,6 +452,7 @@ PROVEN = {
     "cyc_girth": without(again.girth, -2, math.inf),                                     # no cycle
     "nxo_local_global_weighted": without(again.spread(True), -1, math.nan),              # no class
     "nxo_harmonic_function": without(again.spread(False), -1, math.nan),
+    "dm_closeness_vitality_weighted": held_by_size(again.vitality("weights"), 1, room=vitality_room),
     "walks_ppr_push_weighted": held(personal_rank_weighted, 2e-9),
     "cx_cbc": held(communicability_betweenness, 1e-7, 1e-9),
     "eigenvector": leading_vector(False, 2, True),
