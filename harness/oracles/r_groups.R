@@ -268,6 +268,13 @@ igraph_values <- function(spec, g, meta) {
 # correlation over cores with both patterns non-constant; NaN when the ties
 # are constant or no core qualifies. Weighted (core_periphery_weighted): the
 # tie values are the edge weights, parallel edges summed, loops dropped.
+# Whether the values are one number, but for the rounding of the sums they are (the ties of parallel edges, added in the order
+# of the file: 0.1 + 0.2 + 0.3 is 0.6000000000000001 and 0.3 + 0.2 + 0.1 is 0.6). Not by their variance, which is above 0
+# for two such sums, and a correlation with them is made of rounding. The bound is that of same_throughout in
+# groups_definition_oracle.py: a sum of k weights of one sign is within k 1.2e-16 of itself, so 1e-12 of the largest holds
+# up to some 4,000 parallel edges, and two ties that differ differ by a digit of a weight.
+same_throughout <- function(x) length(x) == 0L || diff(range(x)) <= 1e-12 * max(abs(x))
+
 stats_core_periphery <- function(spec, g, meta) {
   e <- spec$params
   if (!identical(e$fn, "core_periphery")) return(NULL)
@@ -294,7 +301,7 @@ stats_core_periphery <- function(spec, g, meta) {
   I <- row(a)[keep]
   J <- col(a)[keep]
   x <- a[keep]
-  if (n < 2 || length(x) < 2 || stats::var(x) == 0) return(NaN)
+  if (n < 2 || length(x) < 2 || same_throughout(x)) return(NaN)
   best <- -Inf
   for (k in 0:(2^n - 1)) {
     core <- bitwAnd(k, 2^(0:(n - 1))) > 0
@@ -308,7 +315,7 @@ stats_core_periphery <- function(spec, g, meta) {
       d <- as.numeric(if (identical(e$links, "ones")) !neither else both)
       y <- x
     }
-    if (length(y) < 2 || stats::var(y) == 0 || stats::var(d) == 0) next
+    if (length(y) < 2 || same_throughout(y) || same_throughout(d)) next
     best <- max(best, stats::cor(y, d))
   }
   if (is.infinite(best)) NaN else best

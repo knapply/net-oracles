@@ -8,6 +8,8 @@ import importlib
 import importlib.util
 import math
 import random
+import shutil
+import subprocess
 import sys
 import types
 import unittest
@@ -91,6 +93,36 @@ class OneNumberThroughout(unittest.TestCase):
             one = cell("positions_definition_oracle", "concor", fx)
             self.assertEqual(sorted(sorted(v for v in range(9) if one[p[v]] == b) for b in set(one)), [[0, 1, 4, 5, 7], [2, 6, 8], [3]])
             self.assertIsNone(value_or_none("positions_definition_oracle", "concor_depth2", fx))
+
+    @unittest.skipUnless(shutil.which("Rscript") and subprocess.run(
+        ["Rscript", "-e", "stopifnot(requireNamespace('igraph', quietly = TRUE))"], capture_output=True).returncode == 0,
+        "R with igraph is not installed")
+    def test_ties_that_are_one_sum_in_another_order_have_no_core_in_r_either(self):
+        """Four nodes, every pair joined by three edges of 0.1, 0.2 and 0.3: every tie is their sum, 3/5 whatever the doubles are
+        read as. Added in the order of the file one pair comes to 0.6000000000000001 and five to 0.6, and the variance of the six
+        is above 0: R's side gave 0.7071 (links left out), 0.4082 and 0.9129 for the core of that pair, where the definition
+        has no value. With the weights 1, 2 and 3 both had none."""
+        code = """
+for (x in parse("harness/oracles/r_groups.R"))
+  if (is.call(x) && identical(x[[1]], quote(`<-`)) && as.character(x[[2]])[1] %in% c("same_throughout", "stats_core_periphery")) eval(x)
+decline <- function(why) stop(why)
+pairs <- t(utils::combn(4, 2))
+fit <- function(w, links) {
+  g <- igraph::add_edges(igraph::make_empty_graph(4, directed = FALSE), as.vector(t(pairs[rep(1:6, each = 3), ])), weight = w)
+  stats_core_periphery(list(params = list(fn = "core_periphery", links = links, weighted = TRUE)), g, list(n = 4, directed = FALSE))
+}
+up <- c(0.1, 0.2, 0.3); down <- c(0.3, 0.2, 0.1)
+for (links in c("missing", "ones", "zeros")) cat(fit(c(up, rep(down, 5)), links), fit(c(1, 2, 3, rep(c(3, 2, 1), 5)), links), "")
+cat(fit(c(up, rep(down, 4), 0.3, 0.2, 0.2), "missing"), "\n")     # a tie that differs keeps its core
+"""
+        r = subprocess.run(["Rscript", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        got = r.stdout.split()
+        self.assertEqual(got[:6], ["NaN"] * 6, r.stdout)
+        self.assertGreater(float(got[6]), 0.5, r.stdout)
+        edges = [(i, j) for i in range(4) for j in range(i + 1, 4) for _ in range(3)]
+        fx = graph(4, edges, weights=[0.1, 0.2, 0.3] + [0.3, 0.2, 0.1] * 5)
+        for links in ("missing", "ones", "zeros"):
+            self.assertTrue(math.isnan(groups.discrete_cp(fx, links, True)[0]))
 
 
 class SpectralBipartivity(unittest.TestCase):
