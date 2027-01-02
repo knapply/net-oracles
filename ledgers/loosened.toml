@@ -8849,6 +8849,29 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
+why = "The second computation that a candidate is asked against when no value settles its row. It lets more pass in two entries, where two large sums cancel: a closeness vitality of 0 beside sums of 600000 comes out as 6e-11 in doubles, and a cell of the modularity matrix likewise; each has the rounding worked out for it, which the first judgement allowed already. It lets fewer pass in all ten: the absolute room goes with the size of the values, where a flat 1e-12 passed a distance ten times too large on a tie of 1e-13 (runner/tests/test_judge_cases.py)."
+items = [
+  "runner/proven.py: PROVEN: does b4051c80536e -> 6828d1f01330",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "A pair or a node whose weights add up to 0 as written has no share of them: clustering, disparity filter, constraint, effective size, hierarchy, PageRank and the matrices of the powers were given a share of the 2.8e-17 that doubles leave, and values up to 1e32. The right answer, or none, takes the place of a wrong one on such networks; the catalogue has none (scripts/tests/test_definition_cases.py, WeightsThatCancelInTenths)."
+items = [
+  "harness/contacts.py: the file: does 2b1d3ded3850 -> 1f56ae2d4eb1",
+  "harness/oracles/backbone_definition_oracle.py: the file: does 86a97e23cbee -> acbdc4f90ef3",
+  "harness/oracles/descriptive_definition_oracle.py: the file: does 6e0ca15f37a3 -> 36839cb8b4c0",
+  "harness/oracles/groups_definition_oracle.py: the file: does e385ff8c7d14 -> eb27a367111f",
+  "harness/oracles/nx_power_definition_oracle.py: the file: does 3bec10362e8c -> 076e505cb84e",
+  "harness/oracles/positions_definition_oracle.py: the file: does 0bf5064640ba -> 532d748b1b70",
+  "harness/oracles/roles_definition_oracle.py: the file: does 7449f5879f9b -> 9f88c74c01e0",
+  "harness/oracles/spectral_definition_oracle.py: the file: does 961650c69fe3 -> 799c6a3f08cc",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
 why = "The best modularity and the best matching are given also where the weights are decimals: the proof asks by how much two totals can differ, and takes the largest unit of which every weight is a multiple, as it did for whole numbers. Ten equal ties of 0.1 in a star were declined, and of 1 answered. What is given is proved as before."
 items = [
   "harness/oracles/partitions_exact.py: the file: does 2d566c11c57b -> 23109482373e",
@@ -8878,25 +8901,19 @@ items = [
 ]
 
 [[loosened]]
-from = "item"
-lets_pass = ""
+from = "commit"
+why = "The register of the scripts' arithmetic has the sums of weights as written."
+commits = ["95deccd9e"]
 items = [
-  "harness/contacts.py: the file: does 2b1d3ded3850 -> 1f56ae2d4eb1",
-  "harness/oracles/backbone_definition_oracle.py: the file: does 86a97e23cbee -> acbdc4f90ef3",
-  "harness/oracles/descriptive_definition_oracle.py: the file: does 6e0ca15f37a3 -> 36839cb8b4c0",
-  "harness/oracles/nx_power_definition_oracle.py: the file: does 3bec10362e8c -> 076e505cb84e",
-  "harness/oracles/positions_definition_oracle.py: the file: does 0bf5064640ba -> 532d748b1b70",
-  "harness/oracles/spectral_definition_oracle.py: the file: does 961650c69fe3 -> 799c6a3f08cc",
-  "runner/proven.py: PROVEN: does b4051c80536e -> 6828d1f01330",
+  "harness/tool_arithmetic.tsv: rows of file: + file / line / kind / entries",
+  "harness/tool_arithmetic.tsv: rows of r_groups.R: + r_groups.R / same_throughout <- function(x) length(x) == 0L || diff(ra... (b79146f6f0)",
+  "harness/tool_arithmetic.tsv: rows of r_inference.R: + r_inference.R / if (!length(w) || !all(is.finite(w))) return(none) / input / -, r_inference.R / if (all(abs(whole / 10^k - w) <= .Machine$double.eps *... (773eb4da35), r_inference.R / if (sum(abs(whole)) < 2^53) { / input / -, r_inference.R / none <- !is.na(total) & total == 0 / input / -, r_inference.R / w[shares, ] <- w[shares, ] / rs[shares] / input / -, r_inference.R / whole <- round(w * 10^k) / input / -",
 ]
 
 [[loosened]]
-from = "item"
-lets_pass = ""
-why = "(before: Whether weights cancel, or two sums of weights are equal, is asked of the decimals they are written as and not of sums in doubles: 0.1 + 0.2 + 0.3 - 0.1 - 0.2 - 0.3 is no tie, and was one of 1.1e-16. The right answer takes the place of a wrong one on such networks; the catalogue has none, and no value of it moves (scripts/tests/test_definition_cases.py).)"
+from = "beside"
 items = [
-  "harness/oracles/groups_definition_oracle.py: the file: does e385ff8c7d14 -> eb27a367111f",
-  "harness/oracles/roles_definition_oracle.py: the file: does 7449f5879f9b -> 9f88c74c01e0",
+  "harness/tool_arithmetic.tsv: rows of r_signed.R: + r_signed.R / if (!length(w) || !all(is.finite(w))) return(w) / input / -, r_signed.R / if (all(abs(whole / 10^k - w) <= .Machine$double.eps * ab... (b3d40c07ed), r_signed.R / whole <- round(w * 10^k) / input / -",
 ]
 
 [[corrected]]
