@@ -159,7 +159,7 @@ fuzz/causes.py	_louvain_ends()	dbbd6e049e0d
 fuzz/causes.py	_matrix()	f4361ff9d48f
 fuzz/causes.py	_maximal_blocks()	a5e88de928ba
 fuzz/causes.py	_mean_within_slack()	4cdb4f16d7f7
-fuzz/causes.py	_missed_leading()	43c40234c616
+fuzz/causes.py	_missed_leading()	0a8b12fcfa93
 fuzz/causes.py	_modularity()	2741a2a91d3d
 fuzz/causes.py	_modularity_of_no_division()	7214517cc7f3
 fuzz/causes.py	_named_first()	994f3552e4ea
@@ -660,7 +660,7 @@ fuzz/compare.py	tolerance()	5c34e5b0731c
 fuzz/compare.py	undefined()	0659ec14a94e
 fuzz/compare.py	uniform()	cb4623b95ec3
 fuzz/compare.py	weighted_edges()	9b52879f7eac
-fuzz/conditions.py	CONDITIONS	6cc3e6f5a2a2
+fuzz/conditions.py	CONDITIONS	2d4cd17cb8b1
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
