@@ -737,12 +737,14 @@ project_first_jaccard	ends
 project_first_loops	ends
 project_first_newman	ends
 project_first_overlap	ends
+project_first_product	ends
 project_second	ends
 project_second_as_igraph	ends
 project_second_correlation	ends
 project_second_cosine	ends
 project_second_covariance_loops	ends
 project_second_newman	ends
+project_second_product	ends
 proximity_knn_lonlat	graph
 proximity_knn_planar	graph
 proximity_prestige	node
