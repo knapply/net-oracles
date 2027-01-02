@@ -9,7 +9,7 @@ from fractions import Fraction
 from itertools import combinations, permutations
 
 from runner import objects
-from runner.objects import NotDecided, b, check, group, no_more, node, node_set, written
+from runner.objects import NotDecided, b, check, group, no_longer, node, node_set, written
 
 
 def judged(*args, **known):
@@ -89,7 +89,9 @@ def _cut_tree(g, params, lines):
     """[the ties are a tree on all nodes; for every two nodes the smallest weight on the tree's path between them is the least
     capacity of a cut that separates them]: what NetworkX and igraph both document of a Gomory-Hu tree. Several trees have it, and
     which one a tool builds follows the order in which it takes the nodes. Object: a line u, v, weight per tie of the tree.
-    Not decided on a negative weight, or where the flows are too many to work out here."""
+    Not decided on a negative weight, or where the flows are too many to work out here. A weight of the tree is held to the least
+    capacity but for the rounding of a sum of as many doubles as the network has ties (objects.no_longer): a relative 1e-9 passed
+    1000000 for the least cut of 1000000.0001, which leaves out a whole tie of 0.0001."""
     rows = [group(ln) for ln in lines]
     if any(len(r) != 3 or node(g, r[0]) is None or node(g, r[1]) is None or not math.isfinite(r[2]) for r in rows):
         return [0.0, 0.0]
@@ -101,7 +103,9 @@ def _cut_tree(g, params, lines):
     if "cuts" not in g.found:
         g.found["cuts"] = least_cuts(g)
     due, scale = g.found["cuts"]
-    return [1.0, b(all(no_more(x, float(Fraction(due[e], scale))) and no_more(float(Fraction(due[e], scale)), x) for e, x in got.items()))]
+    terms = max(1, len(g.edges))            # a capacity is a sum of at most so many weights
+    return [1.0, b(all(no_longer(x, float(Fraction(due[e], scale)), terms) and no_longer(float(Fraction(due[e], scale)), x, terms)
+                       for e, x in got.items()))]
 
 
 @check("st_edge_cut_valid")
@@ -131,11 +135,14 @@ def _st_edge_cut(g, params, lines):
     return [b(len(ties) == fewest), b(max_flow(cap, 0, g.n - 1)[0] == 0)]
 
 
-def triples_betweenness(g):
+def triples_betweenness(g, only=None):
     """{(a, c, e): the sum over the ordered pairs s != t of all nodes of the share of the shortest s-t paths, by weight, that meet
     a, c or e}, a < c < e, the ends of a path counted. Of the shortest paths through x and then z those with y between them are the share
     sigma(x, y) sigma(y, z) / sigma(x, z), whatever their ends, so tables over pairs of nodes are enough. Lengths are the weights as they
-    are written, in whole numbers; the caller sees that all are above 0 and no pair of nodes has two ties."""
+    are written, in whole numbers; the caller sees that all are above 0 and no pair of nodes has two ties. With `only`, the groups
+    named alone, and in fractions: the counts of paths are whole numbers, so nothing is rounded."""
+    part = (lambda x, y: Fraction(x, y)) if only is not None else (lambda x, y: x / y)
+    unit = Fraction(1) if only is not None else 1.0
     n, scale = g.n, math.lcm(1, *(written(w).denominator for *_e, w in g.edges))
     near = [{} for _ in range(n)]
     for x, y, w in g.edges:
@@ -158,10 +165,10 @@ def triples_betweenness(g):
                     paths[w] = paths[v] + (paths[w] if best.get(w) == far + x else 0)
                     best[w] = far + x
                     heapq.heappush(queue, (far + x, w))
-        through = [float(x >= 0) for x in dist]
+        through = [unit * (x >= 0) for x in dist]
         for v in reversed(order):
-            through[v] += sum(paths[v] / paths[w] * through[w] for w, x in near[v].items() if dist[w] == dist[v] + x)
-        through[s] = len(order) - 1.0                # every path that leaves s meets s; the one that stays is none
+            through[v] += sum(part(paths[v], paths[w]) * through[w] for w, x in near[v].items() if dist[w] == dist[v] + x)
+        through[s] = (len(order) - 1) * unit               # every path that leaves s meets s; the one that stays is none
         d.append(dist)
         sigma.append(paths)
         sent.append(through)
@@ -169,14 +176,15 @@ def triples_betweenness(g):
     def share(x, y, z):
         """Of the shortest x-z paths, those through y."""
         on = d[x][y] >= 0 and d[y][z] >= 0 and d[x][y] + d[y][z] == d[x][z]
-        return sigma[x][y] * sigma[y][z] / sigma[x][z] if on else 0.0
+        return part(sigma[x][y] * sigma[y][z], sigma[x][z]) if on else 0 * unit
     one = [sum(sent[s][v] for s in range(n)) for v in range(n)]
-    two = [[sum(share(s, x, z) * sent[s][z] for s in range(n) if s != z) if x != z else 0.0 for z in range(n)] for x in range(n)]
+    asked = range(n) if only is None else sorted({v for x in only for v in x})       # the table over the nodes of the groups asked
+    two = {x: {z: sum(share(s, x, z) * sent[s][z] for s in range(n) if s != z) if x != z else 0 * unit for z in asked} for x in asked}
 
     def met(a, c, e):
         return (one[a] + one[c] + one[e] - sum(two[x][z] for x in (a, c, e) for z in (a, c, e) if x != z)
                 + sum(two[x][z] * share(x, y, z) for x, y, z in permutations((a, c, e)) if two[x][z]))
-    return {three: met(*three) for three in combinations(range(n), 3)}
+    return {three: met(*three) for three in (combinations(range(n), 3) if only is None else sorted({tuple(sorted(x)) for x in only}))}
 
 
 @check("prominent_three_valid")
@@ -184,7 +192,11 @@ def _prominent_three(g, params, lines):
     """[three nodes; the value is the group betweenness of the three with the ends counted and the weights as lengths, not
     divided, to two decimals; no three nodes have a larger one]: true of every group of three that may be called the most
     prominent, in whichever order a search lists its members. An undirected pair counts once. Object: the value, then the three nodes.
-    Not decided where a length is 0 or below, or two ties join a pair: which paths are then the shortest is another choice."""
+    Not decided where a length is 0 or below, or two ties join a pair: which paths are then the shortest is another choice.
+    Which group has the most is a comparison of fractions: the groups that rounding leaves within 1e-9 of the most are counted
+    again without it, so that a group with a little less than another is not called the one with the most (before, 1/105950 of a
+    path less beside 17196 passed). A tool that adds the shares in doubles is left the rounding of that sum (objects.no_longer,
+    with as many terms as there are ordered pairs of nodes), and no more."""
     flat = [x for ln in lines for x in group(ln)]
     three = node_set(g, flat[1:])
     if g.n < 3 or three is None or len(three) != 3:
@@ -195,5 +207,12 @@ def _prominent_three(g, params, lines):
     if "threes" not in g.found:
         g.found["threes"] = triples_betweenness(g)
     by, pairs = g.found["threes"], 1 if g.directed else 2
-    own, top = by[tuple(sorted(three))] / pairs, max(by.values()) / pairs
-    return [1.0, b(abs(flat[0] - own) <= 0.005 + 1e-9), b(top - own <= 1e-9 * max(1.0, top))]
+    mine = tuple(sorted(three))
+    own, top = by[mine] / pairs, max(by.values()) / pairs
+    best = top - own <= 1e-9 * max(1.0, top)
+    if best:
+        near = [k for k, x in by.items() if top - x / pairs <= 1e-9 * max(1.0, top)]
+        if len(near) > 1:
+            exact = triples_betweenness(g, near)
+            best = no_longer(max(exact.values()), exact[mine], g.n * (g.n - 1))
+    return [1.0, b(abs(flat[0] - own) <= 0.005 + 1e-9), b(best)]

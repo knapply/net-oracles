@@ -547,7 +547,8 @@ def _optimal_modularity(fx, weighted, gamma):
         return best
     if fx.n > MILP_MAX_NODES:
         return "skip"
-    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.optimize import Bounds, LinearConstraint
+    from milp_proved import milp
     from scipy.sparse import lil_matrix
     n = fx.n
     a = np.zeros((n, n))
@@ -590,6 +591,8 @@ def _optimal_modularity(fx, weighted, gamma):
     if not res.success:
         return "skip"
     x = np.round(res.x)
+    if not seen(fx, weighted, gamma, pairs, x):
+        return "skip"
     label = list(range(n))
 
     def find(v):
@@ -602,6 +605,33 @@ def _optimal_modularity(fx, weighted, gamma):
         if xv > 0.5:
             label[find(i)] = find(j)
     return modularity(fx, [find(v) for v in range(n)], weighted, gamma)
+
+
+SEEN = Fraction(1, 10**10)      # of a modularity: what the integer program may leave of it open
+
+
+def seen(fx, weighted, gamma, pairs, x) -> bool:
+    """Whether the program's partition has the largest modularity to SEEN of it. The solver ends 2e-6 from the best total
+    with the largest cost at 1e6, and 1e-12 of the total (milp_proved.closed): a share of the largest cost, beside which the
+    modularity itself can be small. With one tie of 1e14 and three triangles of weight 1 on eleven nodes it put every
+    node alone, modularity 0, where the triangles and the heavy pair give 1.8e-13. So what is left open, in fractions, is
+    held against the modularity found; or it is less than the least by which two totals can differ, the costs being
+    multiples of one fraction (whole weights: 1 over their sum)."""
+    n, gamma = fx.n, Fraction(gamma)
+    a = [[Fraction(0)] * n for _ in range(n)]
+    for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
+        w = Fraction(fx.weights[i]) if weighted else Fraction(1)
+        for u, v in ((s, t),) if fx.directed else ((s, t), (t, s)):
+            a[u][v] += w
+    kout, kin = [sum(r) for r in a], [sum(r[v] for r in a) for v in range(n)]
+    total = sum(kout)
+    cost = [a[i][j] + a[j][i] - gamma * (kout[i] * kin[j] + kout[j] * kin[i]) / total for i, j in pairs]
+    found = sum((c for c, xv in zip(cost, x) if xv > 0.5), Fraction(0))
+    left_open = (2 * max(map(abs, cost)) + abs(found)) / 10**12
+    if left_open * math.lcm(*(c.denominator for c in cost)) < 1:
+        return True
+    alone = sum((a[v][v] - gamma * kout[v] * kin[v] / total for v in range(n)), Fraction(0))
+    return left_open <= SEEN * abs(alone + found)
 
 
 # ---- Exact optima of the objectives a heuristic search works on ---------------------

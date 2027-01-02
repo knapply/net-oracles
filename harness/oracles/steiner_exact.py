@@ -102,7 +102,8 @@ def dreyfus_wagner(n, edges, terms):
 def integer_programme(n, edges, terms, top):
     """The edges that HiGHS takes for the least weight at which the first terminal reaches every other one; `top` counts as 1."""
     import numpy as np
-    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.optimize import Bounds, LinearConstraint
+    from milp_proved import milp
     from scipy.sparse import coo_matrix
     m, sinks = len(edges), terms[1:]
     # columns: the m edges, then for every sink the 2 m arcs

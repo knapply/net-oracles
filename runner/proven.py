@@ -75,9 +75,10 @@ def leading_vector(weighted, loops, into, simple=False, unit=False):
             return "the vector due has the size 1 and a sum above 0"
         if not below:
             return perron.judged(a, x)
-        if np.linalg.norm(a @ x - top * x) > 1e-7 * top:
+        left = float(np.linalg.norm(a @ x - top * x))
+        if left > 1e-7 * top:
             return f"no eigenvector of the largest eigenvalue {float(top)!r}"
-        return ""
+        return "" if perron.near_the_line(a, top, left) else None       # beside an eigenvalue that near, as little is left of a wrong vector
     return rule
 
 
@@ -309,6 +310,72 @@ def without(rule, number, stands_for):
     return held(value)
 
 
+def pairs_near(weighted, kind="laplacian", count=3, last=False, drops=False):
+    """laplacian_pairs of runner/again.py, and right only where what a vector leaves over holds it to its eigenvector. That rule passes
+    a vector of length 1 that leaves 1e-11 of the largest row sum, beside whatever other eigenvalue: with two ties of weights 1 and
+    0.99999997 the adjacency matrix has 1 and 0.99999997, and 1, 1, 0.0002, 0.0002 over its length leaves 8.5e-12 where
+    1, 1, 0, 0 over its length is due. A vector of a symmetric matrix lies no further from the eigenvector than what it leaves over the distance
+    to the nearest other eigenvalue: right is what that holds within the room, 1e-10 or the tool's own, and the length as near 1;
+    what the older rule passes beyond that is not decided. The rounding of a solver, n times 2^-52 of the largest row sum, is left
+    to every vector: beside a tie of weight 1e6 the best vector in doubles leaves 1e-10."""
+    before = again.laplacian_pairs(weighted, kind, count, last, drops)
+
+    def rule(g, v, rel=0.0, abs_=0.0):
+        import numpy as np
+        said = before(g, v, rel, abs_)
+        if said != "":
+            return said
+        n, k = g.n, min(count, g.n)
+        m = np.zeros((n, n))
+        for a, b, w in g.edges:
+            w = w if weighted else 1.0
+            if kind == "adjacency":
+                m[a, b] += w
+                m[b, a] += w if a != b else 0
+            elif a != b:
+                m[a, a] += w
+                m[b, b] += w
+                m[a, b] -= w
+                m[b, a] -= w
+        all_, room = np.linalg.eigvalsh(m), max(again.CLOSE, rel, abs_)
+        rounding = n * 2.0 ** -52 * abs(m).sum(axis=1).max()        # what a solver leaves of its own vector (fuzz/compare.py _eigen_bound)
+        for i in range(k):
+            x = np.array(v[2 * k + i * n:2 * k + (i + 1) * n], dtype=float)
+            if np.isnan(x).any():
+                continue
+            gap = min(sorted(abs(y - v[i]) for y in all_)[1:2], default=math.inf)
+            if abs(np.linalg.norm(x) - 1) > room or np.linalg.norm(m @ x - v[i] * x) > room * gap + rounding:
+                return None
+        return ""
+    return rule
+
+
+def hubs_near(hubs):
+    """hub_scores of runner/again.py, and right only where what the scores leave over holds them to the vector. That rule passes what
+    leaves 1e-8 of the largest eigenvalue t of A A', beside whatever other eigenvalue, and a sum within 1e-9 of 1: one score of
+    0.00064 raised by a millionth of itself passed, where the entry asks for 2e-11. The scores lie no further from the vector, as a share
+    of their length, than what they leave over the distance from t to the next eigenvalue: right is what that holds within the room,
+    1e-10 or the tool's own, and the sum as near 1; what the older rule passes beyond that is not decided."""
+    before = again.hub_scores(hubs)
+
+    def rule(g, v, rel=0.0, abs_=0.0):
+        import numpy as np
+        said = before(g, v, rel, abs_)
+        if said != "" or not g.edges:
+            return said
+        n = g.n
+        a = np.zeros((n, n))
+        for x, y, _w in g.edges:
+            a[x, y] += 1
+            if not g.directed and x != y:
+                a[y, x] += 1
+        m, x = a @ a.T if hubs else a.T @ a, np.array(v, dtype=float)
+        t, room = np.linalg.eigvalsh(m), max(again.CLOSE, rel, n * abs_)
+        near = n == 1 or np.linalg.norm(m @ x - t[-1] * x) <= room * (t[-1] - t[-2]) * np.linalg.norm(x)
+        return "" if near and abs(x.sum() - 1) <= room else None
+    return rule
+
+
 PROVEN = {
     "cyc_girth": without(again.girth, -2, math.inf),                                     # no cycle
     "nxo_local_global_weighted": without(again.spread(True), -1, math.nan),              # no class
@@ -326,6 +393,14 @@ PROVEN = {
     "bonacich_weighted_rescale": held(bonacich(0.5, True), 1e-9, 1e-9),
     "bb_mlf": held(likelihood, 1e-9),
     "bb_mlf_directed": held(likelihood, 1e-9),
+    "eig_laplacian_smallest": pairs_near(False),
+    "eig_laplacian_smallest_lanczos": pairs_near(False),
+    "eig_laplacian_weighted": pairs_near(True),
+    "eig_adjacency_smallest": pairs_near(False, "adjacency", 2),
+    "eig_adjacency_largest": pairs_near(False, "adjacency", 3, True),
+    "eig_adjacency_largest_lanczos": pairs_near(False, "adjacency", 3, True),
+    "hits_authorities_networkx": hubs_near(False),
+    "hits_hubs_networkx": hubs_near(True),
     "fast_greedy": greedy_on_more(False),
     "fast_greedy_weighted": greedy_on_more(True),
 }

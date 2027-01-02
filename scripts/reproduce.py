@@ -214,7 +214,7 @@ def compare_small(path: str, ref: bytes, new: bytes, t: Tally):
 
 # --------------------------------------------------------------- sized tier
 
-SUMMARY_EXACT = ("n", "kind", "nan", "pinf", "ninf", "members", "idx", "len", "sha", "nonfin", "lens")
+SUMMARY_EXACT = ("n", "kind", "nan", "pinf", "ninf", "members", "idx", "len", "sha", "nonfin", "lens", "na", "nas")
 # What a summary of groups (kind "tuple") gained when it began to hold every row (sized.py: the hash
 # of the group sizes, the counts of NaN and infinite members, the hash where a group holds an
 # infinity, the projections of the members): a summary from before has none of them.
@@ -227,7 +227,11 @@ def compare_record(ra: dict, rb: dict, t: Tally, where: str):
         return [(where + " (record kind)", "full" if "full" in ra else "summary",
                  "full" if "full" in rb else "summary")]
     if "full" in ra:
-        return cell(t, ra["full"], rb["full"], where)
+        out = cell(t, ra["full"], rb["full"], where)
+        # the places of the cells that are no value, which JSON spells as it spells NaN (sized.py)
+        if not t.text(ra.get("na"), rb.get("na")):
+            out.append((f"{where} na", ra.get("na"), rb.get("na")))
+        return out
     sa, sb = ra["summary"], rb["summary"]
     out = []
     for k in sorted(set(sa) | set(sb)):
@@ -242,6 +246,8 @@ def compare_record(ra: dict, rb: dict, t: Tally, where: str):
             continue
         if sa.get("kind") == "tuple" and "lens" not in sa and k in GROUP_BINDING and k not in sa:
             continue    # the regeneration adds it; nothing committed to compare it with
+        if k in ("na", "nas") and "na" not in sa:
+            continue    # a committed summary from before NA was told from NaN counts both in `nan`, which is compared
         if k in SUMMARY_EXACT:
             if not t.text(sa.get(k), sb.get(k)):
                 out.append((f"{where} {k}", sa.get(k), sb.get(k)))

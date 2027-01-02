@@ -10,6 +10,7 @@ import random
 import sys
 import tempfile
 import unittest
+from fractions import Fraction
 from unittest import mock
 
 from runner import candidate, cells, config, guarded, lazy, objects, planarity, program, references as refs, verify
@@ -518,6 +519,24 @@ class Planted(unittest.TestCase):
         for lines in (good * 2, good * 4, [NA], [3, 0, 1]):
             with self.assertRaises(objects.ObjectError):
                 held("three_best_matchings", two, lines)
+
+    @IN_PROCESS
+    def test_a_matching_without_a_light_tie_is_not_the_heaviest(self):
+        """Ties of weights 1 and 1e-10 that share no node: both together weigh 1.0000000001, in fractions, and the first alone 1. To a
+        relative 1e-9 the first alone passed for a heaviest matching, and for a heaviest b-matching."""
+        self.assertGreater(Fraction("1.0") + Fraction("1e-10"), Fraction("1.0"))
+        for light in (1e-10, 1e-8, 1e-5):
+            two = graph(4, [(0, 1, 1.0), (2, 3, light)], weighted=True)
+            both = [2, 0, 1, 2, 3]
+            self.assertEqual(held("three_best_matchings", two, both * 3), [1.0] * 3)
+            self.assertEqual(held("three_best_matchings", two, [1, 0, 1] + both * 2), [0.0, 1.0, 1.0], light)
+            self.assertEqual(held("three_bmatchings", two, [2, 0, 1] * 3), [1.0] * 3)
+            self.assertEqual(held("three_bmatchings", two, [2, 0, 1, 1, 0, 2, 0, 1]), [1.0, 0.0, 1.0], light)
+        # of the matchings with the most pairs, the one that is 1e-10 of the total lighter is not the heaviest, nor the heavier one the lightest
+        path = graph(4, [(0, 1, 1.0), (1, 2, 5.0), (2, 3, 1.0), (0, 2, 1.0), (1, 3, 1.0 + 1e-10)], weighted=True)
+        heavy, light = [2, 0, 2, 1, 3], [2, 0, 1, 2, 3]
+        self.assertEqual(held("three_best_matchings", path, [1, 1, 2] + heavy + light), [1.0] * 3)
+        self.assertEqual(held("three_best_matchings", path, [1, 1, 2] + light + heavy), [1.0, 0.0, 0.0])
 
     def test_two_factors(self):
         ring = graph(6, [(v, (v + 1) % 6) for v in range(6)] + [(0, 3)])

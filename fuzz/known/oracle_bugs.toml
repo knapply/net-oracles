@@ -295,6 +295,18 @@ gives = [0]
 cause = ["leading_modulus_tied", "other_is_perron"]
 what = "As for eigenvector_weighted (F104), without weights: on the 26-node directed cycle, whose 26 eigenvalues all have modulus 1, R igraph's eigen_centrality gives 0 where the Perron vector (all ones, scale max) is unique and the definition, python-igraph and graph-tool give 1"
 
+# The same beside Gephi, whose iteration over a digraph is at no eigenvector after its steps (F014) and is worked out; fuzz.md, O15.
+[[key]]
+entry = "eigenvector"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["gephi"]
+when = ["directed"]
+within = {abs = 2.0}
+cause = ["missed_repeated_leading_vector", "other_is_gephis_iterate"]
+what = "As the key below, beside Gephi's own iterate: on 25 nodes whose leading eigenvalue 1 is there four times R igraph gives 0.1610 at a node whose only tied node of the vector has 0.1887"
+
 # Found when the vectors that igraph documents as not unique were held to the leading eigenspace; fuzz.md, O15.
 [[key]]
 entry = "eigenvector"
@@ -340,11 +352,22 @@ class = "oracle_bug"
 group = "O15"
 against = ["gephi"]
 when = ["directed"]
-# 0 at every node and nothing else: the cause has other ways to miss the vector as well
-gives = [0]
 within = {abs = 2.0}
 cause = ["missed_leading_vector_weighted", "other_is_gephis_iterate"]
-what = "As the key above, beside Gephi, which reads no weights: 0 at every node of 211 whose leading eigenvalue is 21.146 and the next in size -19.624, where Gephi gives its iteration on the arcs without their weights"
+what = "As the key above, beside Gephi, which reads no weights: 0 at every node of 211 whose leading eigenvalue is 21.146 and the next in size -19.624, where Gephi gives its iteration on the arcs without their weights; on 110 nodes with weights below 0 the vector of 0.062 + 4.558 i, the pair of largest size, to three thousandths, where the leading eigenvalue is 3.530"
+
+# Hosted fuzz of seed 20270101900 (s033_tree); fuzz.md, O15.
+[[key]]
+entry = "eigenvector"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["gephi"]
+when = ["directed"]
+gives = [0]
+within = {abs = 2.0}
+cause = ["missed_leading_vector", "other_is_gephis_iterate"]
+what = "As the key above, without weights: 0 at every node of 10 whose leading eigenvalue 1 two loops have, where Gephi gives its iteration"
 
 [[key]]
 entry = "eig_adjacency_largest_lanczos"
@@ -994,8 +1017,7 @@ tool = "pyigraph"
 class = "oracle_bug"
 group = "O32"
 against = ["definition", "networkx", "graphtool"]
-# the definition stops at 5,000 edges or 20 seconds; the cause proves each set igraph lacks by its node connectivity
-alone = ["networkx"]
+# the definition stops at 5,000 edges or 20 seconds; the cause works out the maximal sets itself and holds the other side to them
 # a list of node sets has no size of difference
 within = {shape = true}
 cause = "blocks_not_maximal"
@@ -1899,3 +1921,42 @@ within = {abs = 2.0}
 cause = "plane_of_another_pair"
 outside = true
 what = "On 5 nodes with weights below 0 the eigenvalue of largest real part is 2.143 +- 1.230i, so there is no leading eigenvector in real numbers (C62). python-igraph gives a vector of the plane of that pair and R igraph one of the plane of -1.713 +- 2.711i, the pair of smallest real part and largest size (F470); version 1.6.0 gives python-igraph's in each of 400 calls"
+
+# Hosted fuzz of seed 20270101900 (m002_cycle); fuzz.md, O15.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["definition", "graphtool"]
+when = ["directed"]
+gives = [0]
+within = {abs = 2.0}
+cause = ["zeros_on_a_ring_of_arcs", "other_is_perron_weighted"]
+what = "0 at every node of a directed ring of 106 whose weights go from 1.2e-6 to 9.7e5, where the one vector, known in closed form, is above 0 everywhere and graph-tool has it to 4e-12"
+
+# Hosted fuzz of seed 20270101900 (m002_cycle); fuzz.md, O15.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["pyigraph"]
+when = ["directed"]
+gives = [0]
+within = {abs = 2.0}
+cause = ["zeros_on_a_ring_of_arcs", "other_is_of_a_ring_within_rounding"]
+what = "As the key above, beside python-igraph, whose vector is that of a matrix within a rounding of this one (O62)"
+
+# Hosted fuzz of seed 20270101900 (m002_cycle); fuzz.md, O15.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O15"
+against = ["gephi"]
+when = ["directed"]
+gives = [0]
+within = {abs = 2.0}
+cause = ["zeros_on_a_ring_of_arcs", "other_is_gephis_iterate"]
+what = "As the key above, beside Gephi, which reads no weights and gives 1 everywhere on a ring"

@@ -9,8 +9,10 @@ from __future__ import annotations
 import heapq
 import math
 import re
+import sys
 from collections import defaultdict
 from fractions import Fraction
+from pathlib import Path
 
 
 class Network:
@@ -597,6 +599,7 @@ def ways_round(g: Network, twos=36) -> bool:
 
 def strong_part_of(g: Network, arcs=620, one_way=False) -> bool:
     """Whether the nodes of some strongly connected part of a digraph have `arcs` arcs among them, parallel ones once and loops left out,
+    at least four for each of them, since a sparser part has few cycles to cut,
     and the part is no complete digraph, whose answer is one of each two arcs whatever the order of the nodes; `one_way`: and some arc of it is
     without its opposite."""
     out, into = [set() for _ in range(g.n)], [set() for _ in range(g.n)]
@@ -633,10 +636,10 @@ def strong_part_of(g: Network, arcs=620, one_way=False) -> bool:
                 count[part[a]] += 1
                 if a not in out[b]:
                     single.add(part[a])
-    return any(k >= arcs and k < size[p] * (size[p] - 1) and (p in single or not one_way) for p, k in count.items())
+    return any(k >= max(arcs, 4 * size[p]) and k < size[p] * (size[p] - 1) and (p in single or not one_way) for p, k in count.items())
 
 
-def attenuated_walks_swell(g: Network, size=24, alpha=0.5) -> bool:
+def attenuated_walks_swell(g: Network, size=11, alpha=0.5) -> bool:
     """Whether in a digraph without a cycle the walks of some number k of arcs, each weighed as in attenuated_walks_grow, add up to 10^size
     times those of none. Their sum over all k ends all the same."""
     if not g.directed or g.n == 0 or any(w < 0 for w in g.weights) or not acyclic(g):
@@ -667,6 +670,22 @@ def isolates_change_parity(g: Network, ways=10 ** 9) -> bool:
     return g.n % 2 == 0 and even != odd and math.perm(max(even, odd), min(even, odd)) ** 2 >= ways
 
 
+def radius_not_enclosed(g: Network) -> bool:
+    """Whether harness/spectral_radius.py, which every script asks, ends at its limit of steps before its two bounds on the largest eigenvalue meet, and
+    so gives none. On a long directed ring whose weights are far apart they close in slowly."""
+    harness = str(Path(__file__).resolve().parents[1] / "harness")
+    if harness not in sys.path:
+        sys.path.append(harness)            # as its modules name each other
+    import spectral_radius
+    try:
+        spectral_radius.of_ties(g.n, [a for a, _b in g.edges] + [b for a, b in g.edges if not g.directed and a != b],
+                                [b for _a, b in g.edges] + [a for a, b in g.edges if not g.directed and a != b],
+                                [float(w) for w in g.weights] + [float(w) for (a, b), w in zip(g.edges, g.weights) if not g.directed and a != b])
+    except spectral_radius.unit.Declined as e:
+        return "is enclosed only between" in str(e)
+    return False
+
+
 CONDITIONS = {
     "no_tie": lambda g: not g.ties,                                                       # no edge between two different nodes
     "no_tie_first_bare": lambda g: g.n > 0 and not g.ties and not any(a == 0 for a, _b in g.edges),     # nor a loop at the first node
@@ -686,6 +705,7 @@ CONDITIONS = {
     "apart_without_0": lambda g: g.weighted and pieces(g, [t for t in g.ties if t[2]]) > 1,      # the edges of weight 0 taken away
     "triangle": triangle,
     "reaches_at_0": lambda g: g.weighted and reaches_at_0(g),
+    "mean_degree_over_80": lambda g: 2 * len(pairs := {(min(a, b), max(a, b)) for a, b, _w in g.ties if a != b}) > 80 * len({v for e in pairs for v in e}),
     "degeneracy_over_60": lambda g: g.n > 61 and degeneracy(g) > 60,
     "negative_closed_walk": lambda g: g.weighted and negative_closed_walk(g),
     "negative_closed_walk_ties": lambda g: g.weighted and negative_closed_walk(g, loops=False),      # without the loops
@@ -698,6 +718,8 @@ CONDITIONS = {
     "one_arc": one_arc,
     "attenuated_walks_grow": attenuated_walks_grow,
     "attenuated_walks_swell": attenuated_walks_swell,
+    "radius_not_enclosed": radius_not_enclosed,
+    "attenuated_walks_swell_at_080": lambda g: attenuated_walks_swell(g, 4, 0.8),
     "acyclic": lambda g: g.directed and acyclic(g),
     "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,
     "error_model_without_maximum": error_model_without_maximum,
@@ -721,7 +743,7 @@ CONDITIONS = {
     "typed_event_numbers_of_60_million": typed_event_numbers,
     "leading_parts_in_a_row": leading_parts_in_a_row,
     "isolates_change_parity": isolates_change_parity,
-    "strong_part_of_550_arcs": lambda g: strong_part_of(g, 550, True),
+    "strong_part_of_500_arcs": lambda g: strong_part_of(g, 500, True),
     "strong_part_of_620_arcs": strong_part_of,
     "ways_round_2_36": ways_round,
 }

@@ -113,12 +113,15 @@ def nearest_all(g, v):
 
 def _reaching(g):
     """For each node the least and the largest sum, over the nodes it reaches, of the mean weight of the ties on a shortest path
-    (lengths 1 / weight, of parallel ties the strongest) by the mean weight of a tie, over n - 1."""
+    (lengths 1 / weight, of parallel ties the strongest) by the mean weight of a tie, over n - 1; and what that is to be multiplied by
+    where the mean weight is that of every tie, the weaker parallel ones too."""
     best: dict = {}
+    every = []
     for a, b, w in g.edges:
         w = written(w)
         if w <= 0:
             raise TooLarge
+        every.append(w)
         k = (a, b) if g.directed else (min(a, b), max(a, b))
         best[k] = max(w, best.get(k, w))
     if g.n < 2 or not best or g.n * g.n * len(best) > again.WORK * 10:
@@ -161,15 +164,16 @@ def _reaching(g):
             low += min(lo / k for k, (lo, _h) in mine.items())
             high += max(hi / k for k, (_l, hi) in mine.items())
         ends.append((low / norm / (g.n - 1), high / norm / (g.n - 1)))
-    return ends
+    return ends, norm * len(every) / sum(every)
 
 
 def reaching(whole):
     """The local reaching centrality with weights, each path one of the shortest: a node's value lies between the least and the
-    largest that its shortest paths give, and is the answer where the two are one."""
+    largest that its shortest paths give, and is the answer where the two are one. The mean weight of a tie is that of the strongest
+    of parallel ones or that of all of them, the same for every node."""
     def rule(g, v):
         try:
-            ends = _reaching(g)
+            ends, by = _reaching(g)
         except TooLarge:
             return None
         if whole:
@@ -178,10 +182,17 @@ def reaching(whole):
                      sum(top[1] - lo for lo, _hi in ends) / (g.n - 1))]
         if len(v) != len(ends):
             return f"{len(ends)} numbers are due, not {len(v)}"
-        for i, (x, (lo, hi)) in enumerate(zip(v, ends)):
-            if not float(lo) * (1 - ROUND) - 1e-12 <= x <= float(hi) * (1 + ROUND) + 1e-12:
-                return f"index {i}: {x!r} is not between {float(lo)!r} and {float(hi)!r}, whatever shortest paths are taken"
-        return "" if all(lo == hi for lo, hi in ends) else None
+        said = ""
+        for times in dict.fromkeys((Fraction(1), by)):
+            off = next(((i, x, float(lo * times), float(hi * times)) for i, (x, (lo, hi)) in enumerate(zip(v, ends))
+                        if not float(lo * times) * (1 - ROUND) - 1e-12 <= x <= float(hi * times) * (1 + ROUND) + 1e-12), None)
+            if off is None:
+                return "" if all(lo == hi for lo, hi in ends) else None
+            i, x, lo, hi = off
+            said = said or f"index {i}: {x!r} is not between {lo!r} and {hi!r}, whatever shortest paths are taken"
+            if times != 1:
+                said += f"; nor, with every parallel tie in the mean weight, index {i} between {lo!r} and {hi!r}"
+        return said
     return rule
 
 
@@ -249,6 +260,14 @@ def _overstated(g, p, group):
     return float((total - _less(d, group, n)) / ((n - k) * (n - k - 1)))
 
 
+def _no_tie(v, k, n):
+    """Without a tie every group has the betweenness 0: k different nodes of the network are an answer, and so is no node (F291)."""
+    nodes = list(v[1:])
+    if list(v[:1]) == [0.0] and (not nodes or len(nodes) == len(set(nodes)) == k and all(x in range(n) for x in nodes)):
+        return ""
+    return f"0 is due without a tie, and {k} different nodes or none"
+
+
 def _group(g, v, k):
     if g.n < k + 2 or g.n * g.n * (len(g.edges) + g.n) * k > again.WORK * 3:
         raise TooLarge
@@ -259,9 +278,10 @@ def _group(g, v, k):
 
 def prominent_members(g, v):
     """The value and the two nodes in order, of a pair that has the most betweenness with endpoints: NetworkX looks for that
-    one, and where the network falls apart it need not be the one that has the most without them (F002). Without a tie no node is due (F291)."""
+    one, and where the network falls apart it need not be the one that has the most without them (F002). Without a tie every pair
+    has as much (_no_tie)."""
     if not any(near_of(g)):
-        return "" if list(v) == [0.0] else "0 and no node is due without a tie"
+        return _no_tie(v, 2, g.n) or ("" if list(v[1:]) == sorted(v[1:]) else "the nodes are not in order")
     try:
         group, wrong = _group(g, v, 2)
         if wrong or list(v[1:]) != sorted(v[1:]):
@@ -284,10 +304,10 @@ def prominent_members(g, v):
 
 def prominent_greedy(k):
     """The value of the group stated, and each node one whose joining gives the most betweenness with endpoints, any of them
-    where several do; without a tie a group of no nodes and 0 (F291)."""
+    where several do; without a tie any group (_no_tie)."""
     def rule(g, v):
         if not any(near_of(g)):
-            return "" if list(v) == [0.0] else "0 and no node is due without a tie"
+            return _no_tie(v, k, g.n)
         try:
             group, wrong = _group(g, v, k)
             if wrong:
@@ -298,7 +318,7 @@ def prominent_greedy(k):
                 more = _overstated(g, p, [int(y) for y in v[1:]])
                 if more is not None and abs(v[0] - more) <= 0.005 + 1e-9 < abs(v[0] - x):
                     return OVERSTATED
-            if abs(v[0] - x) > 0.005 + 1e-9:
+            if not abs(v[0] - x) <= 0.005 + 1e-9:       # no number in its place is as far from it
                 return f"the betweenness of the group is {x!r}"
             left, had = set(group), set()
             while left:                                 # the order in which they joined is not told

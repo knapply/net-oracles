@@ -59,7 +59,7 @@ PLANTS = {
     ("cx_reaching_local_weighted", "networkx"): [at(0, lambda x: x * 1.5 + 1), at(-1, -0.1), lambda v: v[1:]],
     ("cx_reaching_global_weighted", "networkx"): [at(0, lambda x: x + 0.5), at(0, -0.1)],
     ("nxo_prominent_group_members", "networkx"): [at(0, lambda x: x + 0.02), at(0, lambda x: x - 0.02), at(1, 0.5), lambda v: v[:2]],
-    ("nxo_prominent_greedy", "networkx"): [at(0, lambda x: x + 0.02), at(0, lambda x: x - 0.02), lambda v: [*v, 1.0]],
+    ("nxo_prominent_greedy", "networkx"): [at(0, lambda x: x + 0.02), at(0, lambda x: x - 0.02), lambda v: [*v, 1.0], at(0, math.nan)],
     ("network_lag_model", "sna"): [at(i, lambda x: x * 1.01 + 0.01) for i in range(5)],
     ("network_error_model", "sna"): [at(i, lambda x: x * 1.01 + 0.01) for i in (0, 1, 3, 4)],
     ("paths_goldberg_radzik_shift", "networkx"): [lambda v: [0.0], lambda v: [math.nan, 1.0]],
@@ -111,6 +111,54 @@ class AtLeast(unittest.TestCase):
                     if not met[i] and words.told(entry, side, g, plant(list(v)), block, name):
                         met[i] = 1
             self.assertTrue(all(met), (entry, side, met))
+
+
+class AGroupWithoutATie(unittest.TestCase):
+    """Every group has the betweenness 0 there: NetworkX's group of no nodes is not the only answer (F291)."""
+
+    def test_any_group_is_an_answer(self):
+        for entry, k in (("nxo_prominent_greedy", 3), ("nxo_prominent_group_members", 2)):
+            def said(*v):
+                return words.verdict(entry, "networkx", objects.Graph(6, False, [(1, 1, 1.0)], True), list(v))
+            for good in ((0.0,), (0.0, 0.0, 4.0, 5.0)[:k + 1], (0.0, 1.0, 2.0, 3.0)[:k + 1]):
+                self.assertEqual(said(*good), "", (entry, good))
+            for bad in ((), (0.1,), (math.nan,), (0.5, 0.0, 1.0, 2.0)[:k + 1], (0.0, 1.0), (0.0, 1.0, 1.0, 2.0)[:k + 1] if k == 3 else (0.0, 1.0, 1.0),
+                        (0.0, 1.0, 9.0, 2.0)[:k + 1], (0.0, 1.0, 2.5, 3.0)[:k + 1], (0.0, 1.0, math.nan, 3.0)[:k + 1], (0.0, 0.0, 1.0, 2.0, 3.0), (0.0, -1.0, 2.0, 3.0)[:k + 1]):
+                self.assertTrue(said(*bad), (entry, bad))
+        self.assertTrue(words.verdict("nxo_prominent_group_members", "networkx", objects.Graph(6, False, [], True), [0.0, 3.0, 1.0]))
+
+    def test_no_number_is_not_the_value_of_a_group(self):
+        """A path of five nodes and its three inner ones: 1.0 is the value that the rule works out, and no number in its place once passed."""
+        path = objects.Graph(5, False, [(v, v + 1, 1.0) for v in range(4)], True)
+        self.assertEqual(words.verdict("nxo_prominent_greedy", "networkx", path, [1.0, 1.0, 2.0, 3.0]), "")
+        for bad in (math.nan, math.inf, -math.inf, 1.02):
+            self.assertIn("the betweenness of the group is 1.0", words.verdict("nxo_prominent_greedy", "networkx", path, [bad, 1.0, 2.0, 3.0]))
+            self.assertTrue(words.verdict("nxo_prominent_group_members", "networkx", path, [bad, 1.0, 3.0]), bad)
+
+
+class TheMeanWeightOfATie(unittest.TestCase):
+    """cx_reaching_*_weighted: of parallel ties the strongest alone is on a shortest path; the mean that divides counts it alone, or all."""
+
+    def test_a_doubled_tie_worked_out_by_hand(self):
+        # ties 0-1 of 4 and of 2, and 1-2 of 3: the means of the paths are 4, 3.5 and 3, and the mean weight is 7 / 2 or 9 / 3
+        for directed, local in ((False, [3.75, 3.5, 3.25]), (True, [3.75, 1.5, 0.0])):
+            g = objects.Graph(3, directed, [(0, 1, 4.0), (0, 1, 2.0), (1, 2, 3.0)], True)
+            whole = sum(max(local) - x for x in local) / 2
+            for entry, sums in (("cx_reaching_local_weighted", local), ("cx_reaching_global_weighted", [whole])):
+                def said(v):
+                    return words.verdict(entry, "networkx", g, v)
+                for mean in (3.5, 3.0):
+                    self.assertEqual(said([x / mean for x in sums]), "", (entry, mean))
+                for bad in ([x / 3.25 for x in sums], [x / 2 for x in sums], [x / 9 for x in sums], [math.nan] * len(sums), [*sums, 1.0]):
+                    self.assertTrue(said(bad), (entry, bad))
+            # one mean for a node and the other for the rest
+            self.assertTrue(words.verdict("cx_reaching_local_weighted", "networkx", g, [local[0] / 3.5, local[1] / 3, local[2] / 3]))
+            self.assertTrue(words.verdict("cx_reaching_local_weighted", "networkx", g, [local[0] / 3, local[1] / 3.5, local[2] / 3.5]))
+
+    def test_without_parallel_ties_there_is_one_mean(self):
+        g = objects.Graph(3, False, [(0, 1, 4.0), (1, 2, 3.0)], True)
+        self.assertEqual(words.verdict("cx_reaching_local_weighted", "networkx", g, [3.75 / 3.5, 1.0, 3.25 / 3.5]), "")
+        self.assertTrue(words.verdict("cx_reaching_local_weighted", "networkx", g, [3.75 / 3, 3.5 / 3, 3.25 / 3]))
 
 
 class GephisIteration(unittest.TestCase):

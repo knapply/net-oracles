@@ -18,7 +18,8 @@ open_cases = 1
 # 17 to 12: five keys whose cause works out the right value of the other side (other_is_*) need no third side to say it
 # 12 to 11: O6 of cx_cbc works out the right value of the other side
 # 11 to 9: C9 of steiner_mehlhorn and steiner_mehlhorn_weighted went, whose trees are judged by what every right one has
-alone_keys = 9
+# 9 to 8: the cause of igraph's cohesive blocks (O32) works out the right sets and holds the other side to them
+alone_keys = 8
 # 296 to 0 (silence-trace): every script says why it gives no value, one line of stops.tsv per reason
 open_silences = 0
 # lines of silent.tsv and stops.tsv marked `sometimes`: the tool answers on some of the networks they are of, and nothing that the
@@ -41,7 +42,8 @@ open_silences = 0
 # 38 to 36: the two lines of nauty went; a digraph is given to it as an undirected graph now, and its search ends
 # 36 to 41 (seeds 20261230000 and 20261230500): graph-tool's list of all cycles, four lines (the refusal and the end of the process, of two scripts): of 28 networks
 # with a block of 2^36 ways round one is answered, its 407,855 cycles listed; and python-igraph's Leiden with weights, which with some seeds does not end (F490)
-sometimes_silences = 41
+# 42 to 44 (seed 20270101000): sna's lnam, whose search does not always end where the likelihood has no maximum, and remstats out of memory from 3,700 ties on, each time in other statistics, with the message that says so
+sometimes_silences = 45
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
@@ -77,7 +79,9 @@ toothless_keys = 3
 # 1.2 MB, too large to record; the cause gives graph-tool's value to its last places
 # 43 to 44 (seed 20261230100): one hundredth more on a number of 6.2e-8 in igraph's vector on a path of 115 nodes is below what igraph's own numbers are off
 # there (3e-9); every other plant on that network is refused, an error of 1e-6 at any node among them
-loose_keys = 45
+# 45 to 47 (seed 20261231800): one millionth more on a flow betweenness of 0.000775 is a third of what rounding a capacity of 863,220 beside it can do, for both
+# tools of the key; an error of 1% there, and every other plant, is refused
+loose_keys = 47
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the night of
 # seed 20261225000, and held against those of 20261221000, 20261223000 and 20261224000
 # 428 to 426: igraph's Girvan and Newman is judged as a run of the division
@@ -126,4 +130,11 @@ loose_keys = 45
 # 389 to 395 (seed 20261231000, 311 networks): every pair was worked out by hand first, both sides, from the edges alone. On 500 nodes with 102,844 ties
 # bctpy's clustering is its reading to 1e-15, and both Steiner trees join the 167 terminals with 166 ties; on 1,249 nodes every tie of both cut trees is the
 # greatest flow between its ends and the capacity of the cut it makes
-open_pairs = 407
+# 407 to 413 (seeds 20261231800 and 20261231900): every pair was worked out by hand first, both sides, from the edges alone. On 1,338 nodes bct's eccentricity
+# and radius are the distances to the nodes that are reached; on 105 nodes with 911,392 maximal cliques graph-tool lists all but the 8 nodes without a
+# tie (two lines); on 1,497 nodes a leading eigenvalue is there twelve times, and igraph's and sna's vectors are two mixtures (two lines); on 1,025 nodes
+# python-igraph's edge betweenness from a subset is half the formula in fractions. That is six lines more; on 366 nodes with 53,380 ties the betweenness from
+# seven nodes (three lines) and on 208 nodes the least cycle basis, by another method, four more; eight older ones begin at fewer nodes
+# 417 to 418 (seed 20270101900): igraph's clique number on 89 nodes with 5,221 arcs, 27, found again by a branch and bound of our own; the line for
+# degree mixing from a subset begins at 89 nodes, where both sides are right counted from the edges
+open_pairs = 419

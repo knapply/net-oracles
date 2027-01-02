@@ -150,6 +150,15 @@ class Again(unittest.TestCase):
         for entry in ("betweenness_normalized", "walktrap", "fast_greedy", "ged", "eig_laplacian_smallest"):
             self.assertIsNone(proven.AGAIN[entry](g, [0.0] * n), entry)
 
+    def test_three_parts_are_never_two_groups(self):
+        """Whatever the size: no merger joins two parts. Two parts of a large network are beyond the rule."""
+        rule, n = proven.AGAIN["walktrap_cut2"], 900
+        ties = [(i, i + 1, 1.0) for i in range(n - 1)]
+        three = objects.Graph(n, False, [e for e in ties if e[0] not in (300, 600)])
+        self.assertEqual(rule(three, [float("nan")] * n), "")
+        self.assertTrue(rule(three, [0.0] * n))
+        self.assertIsNone(rule(objects.Graph(n, False, [e for e in ties if e[0] != 300]), [0.0] * n))
+
     def test_a_complex_pair_at_the_top_has_no_vector(self):
         """The eigenvalues are -2.578, -0.989 +- 2.671i and 2.278 +- 0.598i: no real vector is due, whatever a tool gives."""
         rows = {0: (0, -2, 2, 2, -2), 1: (3, 0, 2, -2, 2), 2: (2, 3, 0, -2, 3), 3: (3, -2, 1, 0, 2), 4: (2, -2, -2, 2, 0)}

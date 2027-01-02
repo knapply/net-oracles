@@ -40,5 +40,99 @@ class Measured(unittest.TestCase):
         self.assertEqual(renaming.tolerance(wider, [5.0], [])["abs"], 1e-6)             # heavy values widen nothing
 
 
+class StartsAtTheFirstNode(unittest.TestCase):
+    def test_a_walk_that_starts_at_node_0_is_not_asked_again(self):
+        """rws_nodes_weighted holds min(5, what node 0 reaches): one tie 0 - 1 among four nodes gives [1, 2], and the same
+        network with the tie called 1 - 3 gives [1, 1]. No renaming of the fifteen networks showed it, so the list has the
+        entry as one that stays the same, and the probe has to leave it out by name."""
+        import importlib.util
+        from types import SimpleNamespace
+        from runner import verify
+        sys.path.insert(0, str(ROOT / "harness"))
+        at = ROOT / "harness" / "oracles" / "random_walks_definition_oracle.py"
+        spec = importlib.util.spec_from_file_location(at.stem, at)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        params = {"fn": "random_walk_sampling", "stat": "nodes", "weighted": True}
+        net = lambda a, b: SimpleNamespace(n=4, directed=False, weighted=True, src=[a], tgt=[b], weights=[0.5])
+        self.assertEqual(mod.compute(net(0, 1), params), [1, 2])
+        self.assertEqual(mod.compute(net(1, 3), params), [1, 1])
+        rules = verify.load_relabel()
+        for entry in ("rws_nodes", "rws_nodes_weighted"):
+            self.assertTrue(entry not in rules["kinds"] or entry in rules["excluded_entries"], entry)
+
+
+class ReadsTheOrderOfTheRows(unittest.TestCase):
+    def test_a_reading_that_counts_the_first_loop_once_is_not_asked_again(self):
+        """gm_adjacency_weighted_as_rustworkx on cut_node_multi, whose node 2 has the loops 4 and 1 in its rows 2 and 6: 4 + 2 * 1 = 6
+        on the diagonal as the rows stand and 1 + 2 * 4 = 9 with the two rows exchanged. The probe writes the rows in another
+        order, and neither renaming of the measurement had moved the one loop before the other."""
+        import warnings
+        from dataclasses import replace
+        from runner import verify
+        sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+        import common
+        import readings_definition_oracle as readings
+        import unit
+        entry = "gm_adjacency_weighted_as_rustworkx"
+        spec = common.load_manifest()[entry]
+        fx = common.load_fixture("cut_node_multi")
+        self.assertEqual([(a, b, w) for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a == b], [(2, 2, 4.0), (2, 2, 1.0)])
+        rows = list(range(len(fx.src)))
+        rows[2], rows[6] = 6, 2
+        other = replace(fx, src=[fx.src[i] for i in rows], tgt=[fx.tgt[i] for i in rows], weights=[fx.weights[i] for i in rows])
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            at = [[x for row in unit.answer(readings, entry, spec, g) for x in (row if isinstance(row, (tuple, list)) else (row,))][2 * fx.n + 2]
+                  for g in (fx, other)]
+        self.assertEqual(at, [6.0, 9.0])
+        rules = verify.load_relabel()
+        self.assertTrue(entry not in rules["kinds"] or entry in rules["excluded_entries"])
+
+
+class NoValueUnderAnotherNumbering(unittest.TestCase):
+    def test_a_deviance_that_waits_for_the_whole_model_is_not_asked_again(self):
+        """lr_qap_null reads the ties alone, and both reference scripts give it only where the whole model, whose covariates
+        are made from the numbers of the nodes, has a maximum. cut_node_multi has one as it stands and none with node i
+        called 2, 1, 3, 4, 0, 5: the probe would have asked for a value there that neither script gives."""
+        from dataclasses import replace
+        from runner import verify
+        sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+        import common
+        import inference_definition_oracle as inference
+        import unit
+        fx = common.load_fixture("cut_node_multi")
+        perm = [2, 1, 3, 4, 0, 5]
+        other = replace(fx, src=[perm[a] for a in fx.src], tgt=[perm[a] for a in fx.tgt])
+        e = {"fn": "lr_qap", "method": "dsp", "reps": 0, "seed": 1, "part": "null_deviance"}
+        self.assertEqual(len(inference.compute(fx, e)), 1)
+        with self.assertRaisesRegex(unit.Declined, "no maximum"):
+            inference.compute(other, e)
+        rules = verify.load_relabel()
+        self.assertTrue("lr_qap_null" not in rules["kinds"] or "lr_qap_null" in rules["excluded_entries"])
+
+
+class DrawsInTheOrderOfTheNodes(unittest.TestCase):
+    def test_a_seeded_swap_that_meets_two_loops_is_not_asked_again(self):
+        """NetworkX's double_edge_swap draws its nodes in their order, and where two of them are self-loops it makes one
+        edge of the two: on multi_loops_und the ten swaps keep the degrees and the 52 edges as the fixture stands, and
+        lose an edge under another numbering. The reading gives both, as NetworkX does."""
+        from dataclasses import replace
+        from runner import verify
+        import yaml
+        sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+        import common
+        import readings_definition_oracle as readings
+        spec = yaml.safe_load((ROOT / "harness" / "manifest" / "readings.yaml").read_text())["swap_double_as_networkx"]
+        fx = common.load_fixture("multi_loops_und")
+        perm = [14, 15, 12, 10, 7, 6, 4, 1, 18, 2, 9, 0, 8, 17, 16, 3, 11, 13, 5, 19]
+        other = replace(fx, src=[perm[a] for a in fx.src], tgt=[perm[a] for a in fx.tgt])
+        self.assertEqual(readings.cell("swap_double_as_networkx", spec, fx), [(1, 1, 52)])
+        self.assertEqual(readings.cell("swap_double_as_networkx", spec, other), [(0, 1, 51)])
+        rules = verify.load_relabel()
+        self.assertTrue("swap_double_as_networkx" not in rules["kinds"]
+                        or "swap_double_as_networkx" in rules["excluded_entries"])
+
+
 if __name__ == "__main__":
     unittest.main()

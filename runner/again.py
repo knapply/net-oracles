@@ -1051,6 +1051,8 @@ def walktrap(steps, output, weighted=False):
     """The first best level of walktrap_levels, its modularity, or the level of two groups."""
     def value(g):
         n, ends = g.n, whole(g, weighted)
+        if output == "cut" and len(components(g)) > 2:
+            return [NAN] * n            # no merger joins two parts of the network, whatever its size
         if ends is None or n > 500:
             raise TooLarge
         if not g.edges and output == "modularity":

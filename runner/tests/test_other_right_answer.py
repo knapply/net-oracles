@@ -35,6 +35,25 @@ class OtherRightAnswer(unittest.TestCase):
         for wrong in ([2.0], [3.0, 4.0], [1.0, 2.0, 4.0], [0.0, 1.0, 2.0], []):
             self.assertIs(holds("max_weight_clique_valid", TWO, wrong), False, wrong)
 
+    def test_no_value_is_not_a_nan(self):
+        """Where there is no tour, no k-factor and no diameter, the answer is NA, no value. A NaN is another answer (a formula
+        without a number), which a plain row refuses, and these three checks read it as NA: on two triangles and a node
+        alone a NaN passed as "there is none"."""
+        from runner import cells
+        nan = float("nan")
+        for none, want in ((cells.NA, True), (nan, False)):
+            self.assertIs(holds("christofides_tour_valid", TWO, [none]), want)
+            self.assertEqual(objects.CHECKS["christofides_tour_valid"](TWO, {}, [none]) == [1.0, 1.0, 1.0], want)
+        # 7 nodes: no set of ties meets every node once; and the node alone has no tie at all
+        self.assertEqual(objects.CHECKS["k_factors_valid"](TWO, {}, [cells.NA, cells.NA]), [1.0, 1.0])
+        for flat in ([nan, cells.NA], [cells.NA, nan], [nan, nan]):
+            with self.assertRaises(objects.ObjectError):
+                objects.CHECKS["k_factors_valid"](TWO, {}, flat)
+        # the independent set {0, 3, 6}, no closed pair drawn is not judged here; the diameter of a network in parts
+        answer = lambda far: [3.0, 0.0, 3.0, 6.0, 100.0, far, 0.0, 0.0, 0.0, 0.0]      # noqa: E731
+        self.assertEqual(objects.CHECKS["random_answers_valid"](TWO, {}, answer(cells.NA))[2], 1.0)
+        self.assertEqual(objects.CHECKS["random_answers_valid"](TWO, {}, answer(nan))[2], 0.0)
+
     def test_the_tour_either_way_round_and_no_other(self):
         """A path of 4 nodes: there and back is 6 long, twice the tree."""
         self.assertIs(holds("christofides_tour_valid", PATH, [6.0, 0.0, 1.0, 2.0, 3.0, 0.0]), True)
@@ -44,7 +63,8 @@ class OtherRightAnswer(unittest.TestCase):
             self.assertIs(holds("christofides_tour_valid", PATH, wrong), False, wrong)
 
     def test_no_tour_where_there_is_none(self):
-        none = float("nan")
+        from runner import cells
+        none = cells.NA
         self.assertIs(holds("christofides_tour_valid", TWO, [none]), True)
         self.assertIs(holds("christofides_tour_valid", PATH, [none]), False)
         for wrong in ([0.0], [14.0, *map(float, range(7)), 0.0], [none, none], []):

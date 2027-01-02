@@ -61,6 +61,38 @@ def close(test, got, want, tol=1e-12):
         test.assertTrue((a != a and b != b) or abs(a - b) <= tol, (got, want))
 
 
+class OneNumberThroughout(unittest.TestCase):
+    """A profile, or a set of ties, that is one number has no correlation with anything (0/0). Its variance in doubles need not be 0:
+    that of three times 0.1 is 1.9e-34, and a correlation made from it is rounding of any size."""
+
+    def test_a_complete_network_of_equal_ties_has_no_core(self):
+        """On the triangle with every tie 0.7 the search found a core and periphery that fit with 1.0."""
+        for n in (3, 4, 5):
+            for w in (0.1, 0.3, 0.5, 0.7):
+                edges = [(i, j) for i in range(n) for j in range(i + 1, n)]
+                fx = graph(n, edges, weights=[w] * len(edges))
+                for got in [groups.discrete_cp(fx, links, True) for links in ("missing", "ones", "zeros")] + [groups.continuous_cp(fx, True)]:
+                    self.assertTrue(len(got) == 1 and math.isnan(got[0]), (n, w, got))
+
+    def test_ties_that_differ_keep_their_core(self):
+        fx = graph(4, [(0, 1), (0, 2), (0, 3), (1, 2)], weights=[0.7, 0.7, 0.7, 0.1])
+        self.assertGreater(groups.discrete_cp(fx, "missing", True)[0], 0.5)
+
+    def test_concor_makes_no_block_from_a_column_that_does_not_vary(self):
+        """9 nodes. The first split leaves {2, 6, 8}, whose correlations are 1, -1/13, 1; -1/13, 1, 1; 1, 1, 1: the third column
+        is one number, so nothing correlates with it, and the second split has no sign to go by. Its rounding gave 0.82, and with it blocks
+        under some orders of the nodes, others under others."""
+        arcs = [(0, 1), (0, 7), (1, 0), (5, 1), (5, 4), (5, 7), (6, 2), (6, 8), (8, 2)]
+        rng = random.Random(1)
+        for k in range(20):
+            p = list(range(9))
+            rng.shuffle(p) if k else None
+            fx = graph(9, [(p[a], p[b]) for a, b in arcs], directed=True)
+            one = cell("positions_definition_oracle", "concor", fx)
+            self.assertEqual(sorted(sorted(v for v in range(9) if one[p[v]] == b) for b in set(one)), [[0, 1, 4, 5, 7], [2, 6, 8], [3]])
+            self.assertIsNone(value_or_none("positions_definition_oracle", "concor_depth2", fx))
+
+
 class SpectralBipartivity(unittest.TestCase):
     def test_a_network_whose_powers_grow_for_hundreds_of_steps(self):
         # K_n has the eigenvalue n - 1 once and -1 n - 1 times: exp(A)_ii = (e^(n-1) + (n - 1) / e) / n and cosh(A)_ii =
@@ -175,6 +207,23 @@ class StrengthsFarApart(unittest.TestCase):
         with self.assertRaisesRegex(unit.Declined, "not determined in double precision"):
             unit.answer(topography, "eigenvector_weighted", MANIFEST["eigenvector_weighted"], fx)
 
+
+    def test_a_repeated_eigenvalue_with_one_vector_is_answered_under_every_numbering(self):
+        """Arcs 0 <-> 3, 1 <-> 2 and 0 -> 1, 0 -> 2: the eigenvalue 1 twice, and x = A' x says x0 = x3, x1 = x0 + x2,
+        x2 = x0 + x1, so x0 = 0 and the in-scores are (0, 1, 1, 0) alone; the out-scores, x = A x with x1 = x2, x3 = x0 and x0 = x1 + x2 + x3,
+        are (1, 0, 0, 1). The solver returns the two eigenvalues as a complex
+        pair or as 1 - 1.1e-8 and 1 + 1.1e-8 by the numbering of the nodes, and under 2 of the 24 numberings the definition
+        had taken the second for another eigenvalue and declined."""
+        import itertools
+        arcs = [(0, 1), (0, 2), (0, 3), (1, 2), (2, 1), (3, 0)]
+        for perm in itertools.permutations(range(4)):
+            fx = graph(4, [(perm[a], perm[b]) for a, b in arcs], True)
+            for entry, ones in (("eigenvector", (1, 2)), ("eigenvector_sna", (0, 3))):
+                due = [0.0] * 4
+                for v in ones:
+                    due[perm[v]] = 1.0
+                got = unit.answer(topography, entry, MANIFEST[entry], fx)
+                self.assertEqual([x / max(got) for x in got], due, (entry, perm))
 
 class SwapsOfLoops(unittest.TestCase):
     def test_two_loops_become_one_edge(self):
@@ -1014,6 +1063,21 @@ class FeedbackSizes(unittest.TestCase):
                 self.assertEqual([alone.index(x) for x in alone], [beside.index(x) for x in beside[:n]], arcs)
                 kept += len(set(alone)) > 1
         self.assertGreater(kept, 10)
+
+    def test_the_blocks_of_concor_do_not_hang_on_the_names_of_the_nodes(self):
+        """Two networks of 4 nodes on which rounding chose the blocks, another choice for another order of the nodes: there is no
+        partition. And one that every order splits alike. Six orders of each are asked from outside."""
+        swaps = [(0, 1, 2, 3), (3, 2, 1, 0), (1, 2, 3, 0), (2, 0, 3, 1), (1, 0, 3, 2), (0, 3, 1, 2)]
+        for entry, arcs, want in (("concor_missing", [(0, 2), (0, 3), (1, 0), (1, 2)], None),
+                                  ("concor_missing", [(3, 0), (0, 2), (1, 0), (1, 2)], None),
+                                  ("concor", [(0, 1), (1, 2), (2, 0)], None),
+                                  ("concor", [(0, 1), (1, 0), (2, 3), (3, 2), (0, 2)], "one")):
+            got = set()
+            for q in swaps:
+                v = value_or_none("positions_definition_oracle", entry, graph(4, [(q[a], q[b]) for a, b in arcs], True))
+                got.add(None if v is None else frozenset(frozenset(k for k in range(4) if v[q[k]] == x) for x in set(v)))
+            self.assertEqual(len(got), 1, (entry, arcs, got))
+            self.assertEqual(got == {None}, want is None, (entry, arcs, got))
 
 
 class NoWeightAboveZero(unittest.TestCase):

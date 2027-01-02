@@ -248,6 +248,13 @@ class Matrices(Held):
         two = 5 / 14
         self.both("small_eigenvalue_left_whole_weighted", 6, ties(1e-9), [0.0], [two], [[two], [0.1]], [[0.0], [0.3]])
         self.assertFalse(holds("small_eigenvalue_left_whole_weighted", 6, ties(1e-8), [0.0], [two]))      # igraph divides there
+        # two small components left in one group beside a tie of 635: 9.4e-13 of modularity, and no other value so near passes
+        far = [(0, 4, 0.00188617), (5, 6, 635.037), (3, 1, 0.000100366), (2, 7, 0.00445137)]
+        t, o = 2.0275320630080972e-05, 2.0275321569284772e-05
+        held = lambda t, o: holds("small_eigenvalue_left_whole_weighted", 8, far, [t], [o])               # noqa: E731
+        self.assertTrue(held(t, o))
+        for x, y in ((o, o), (o, t), ((t + o) / 2, o), (t - 1e-13, o), (t + 1e-13, o), (o + 1e-13, o), (t, o + 1e-7)):
+            self.assertFalse(held(x, y), (x, y))
 
     def test_an_iteration_that_stops_early(self):
         import numpy as np
@@ -1033,6 +1040,236 @@ class SeedOfThe30th(Held):
         for bad in [tool, right[:-1], [(0, 0, 0)] * len(right), *(moved(right, *f) for f in faults)]:
             self.assertFalse(causes.holds(name, n, many, True, tool, bad))
         self.assertFalse(causes.holds(name, n, many[:2000], True, right[:3000], right[:3000]))
+
+
+class Seed20261231800(unittest.TestCase):
+    """The causes of the networks of seed 20261231800 (fuzz.md, C9, C24, C53, O32, H32)."""
+
+    def test_a_centralization_over_zero(self):
+        name, loops = "centralization_over_zero", [(0, 0, 1), (0, 0, 1), (1, 1, 1), (1, 1, 1)]
+        self.assertTrue(holds(name, 2, loops, [math.inf], [math.nan]))
+        for t, o in (([math.nan], [math.inf]), ([-math.inf], [math.nan]), ([1.0], [math.nan]), ([math.inf], [0.0]), ([math.inf], [math.inf]), ([], [math.nan]),
+                     ([math.inf] * 2, [math.nan])):
+            self.assertFalse(holds(name, 2, loops, t, o))
+        for n, edges in ((2, loops[:3]), (2, [(0, 1, 1)]), (3, [*loops, (2, 2, 1), (2, 2, 1)])):        # one leading part; three nodes
+            self.assertFalse(holds(name, n, edges, [math.inf], [math.nan]))
+
+    def test_a_run_of_the_division_is_carried_out(self):
+        name = "runs_of_the_division_drawn"
+        ring = [(v, (v + 1) % 6, 1) for v in range(6)]                                # all six edges tie, and then two or three
+        rng, runs = random.Random(1), {}
+        division = causes._Division(causes.Case(6, ring, False, [], []))
+        for _ in range(40):
+            q, best = division.run(rng.choice)
+            runs[q] = runs.get(q, set()) | set(best)
+        m, deg = 6, [2] * 6
+        for q, best in runs.items():
+            for part in best:                                                         # the modularity, counted here from its definition
+                inside = sum(any(u in g and v in g for g in part) for u, v, _w in ring)
+                self.assertEqual(Fraction(q), Fraction(inside, m) - sum(Fraction(sum(deg[v] for v in g), 2 * m) ** 2 for g in part))
+        labels = [[next(i for i, g in enumerate(part) if v in g) for v in range(6)] for best in runs.values() for part in best]
+        self.assertGreater(len(labels), 1)
+        for x in labels:
+            self.assertTrue(holds(name, 6, ring, x, labels[0]))
+        for bad in ([0] * 6, list(range(6)), [0, 1, 0, 1, 0, 1], [*labels[0][:5], math.nan], labels[0][:5]):
+            if bad not in labels:
+                self.assertFalse(holds(name, 6, ring, bad, labels[0]), bad)
+                self.assertFalse(holds(name, 6, ring, labels[0], bad), bad)
+        q = float(max(runs))
+        self.assertTrue(holds(name, 6, ring, [q], [q]))
+        for bad in (q + 1e-9, q / 2, -q, math.nan, math.inf):
+            self.assertFalse(holds(name, 6, ring, [bad], [q]))
+            self.assertFalse(holds(name, 6, ring, [q], [bad]))
+
+    def test_flows_beside_a_large_capacity(self):
+        name = "flows_of_large_capacities"
+        edges = [(0, 1, 863220.0), (1, 2, 1e-4), (0, 2, 3e-5), (2, 3, 2e-4)]
+        # by hand: node 0 passes 3e-5 of each of the flows 1-2 and 1-3; node 1 passes 1e-4 of 0-2 and 0-3; node 2 3e-5 of 0-1 and all of 0-3 and 1-3
+        right = [6e-5, 2e-4, 2.9e-4, 0.0]
+        room = causes.flows_in_rounding(4, False, edges)
+        self.assertEqual(room, 2 * 3 * 4 * 2.0 ** -53 * 863220.0)
+        near = [x + s * room / 2 for x, s in zip(right, (1, -1, 1, 0))]
+        self.assertTrue(holds(name, 4, edges, near, right) and holds(name, 4, edges, right, near))
+        for bad in ([x + 3 * room for x in right], [*right[:3], 1e-6], [x * 2 for x in right], [0.0] * 4, [math.nan, *right[1:]], [math.inf] * 4, right[:3]):
+            self.assertFalse(holds(name, 4, edges, bad, right))
+            self.assertFalse(holds(name, 4, edges, right, bad))
+
+    def test_the_sets_held_together_by_k_paths(self):
+        """The cut of fewer than k nodes is looked for between two nodes with fewer than k neighbours in common only, and the sets are those found over all subsets."""
+        rng = random.Random(3)
+        for _ in range(40):
+            n = rng.randint(4, 7)
+            edges = [(u, v, 1) for u in range(n) for v in range(u) if rng.random() < rng.choice((0.4, 0.6, 0.9))]
+            right = causes._blocks(causes.Case(n, edges, False, [], []))[1]
+            near = {v: {a + b - v for a, b, _w in edges if v in (a, b)} for v in range(n)}
+
+            def held(s, k):
+                """Whether no k - 1 nodes part the set"""
+                from itertools import combinations
+                def whole(s):
+                    seen, stack = {min(s)}, [min(s)]
+                    while stack:
+                        for w in near[stack.pop()] & s - seen:
+                            seen.add(w)
+                            stack.append(w)
+                    return seen == s
+                return len(s) > k and all(whole(s - set(x)) for z in range(k) for x in combinations(s, z))
+            subsets = [{v for v in range(n) if i >> v & 1} for i in range(1, 2 ** n)]
+            want = set()
+            for k in range(1, n):
+                good = [s for s in subsets if held(s, k)]
+                want |= {(k, frozenset(s)) for s in good if not any(s < t for t in good)}
+            self.assertEqual({(k, s) for k, s in right if len(s) > k}, want)
+
+    def test_nodes_all_tied_to_one_another(self):
+        from itertools import combinations
+        rng = random.Random(4)
+        for _ in range(150):
+            n = rng.randint(1, 9)
+            near = {v: set() for v in range(n)}
+            for u, v in combinations(range(n), 2):
+                if rng.random() < rng.choice((0.3, 0.7, 0.95)):
+                    near[u].add(v)
+                    near[v].add(u)
+            inside = frozenset(rng.sample(range(n), rng.randint(1, n)))
+            most = max(k for k in range(1, len(inside) + 1) if any(all(b in near[a] for a, b in combinations(x, 2)) for x in combinations(inside, k)))
+            self.assertEqual([causes._all_tied(near, inside, k) for k in range(1, n + 2)], [k <= most for k in range(1, n + 2)])
+
+    def test_a_set_of_a_large_network_has_two_names(self):
+        """Node 1001 at k = 1 and node 1 at k = 2 are the number 2001."""
+        n = 1010
+        edges = [*((v, v + 1, 1.0) for v in range(n - 1)), (0, 3, 1.0)]                # a square on a path
+        whole, square = tuple(float(1000 + v) for v in range(n)), (2000.0, 2001.0, 2002.0, 2003.0)
+        said = lambda t, o: causes.holds("blocks_not_maximal", n, edges, False, t, o)     # noqa: E731
+        self.assertTrue(said([whole], [whole, square]))
+        for t, o in (([whole], [whole]), ([whole], [whole, square[:3]]), ([whole[:-1]], [whole, square]), ([whole, square[:3]], [whole, square]), ([], [whole, square]),
+                     ([whole, square], [whole])):
+            self.assertFalse(said(t, o))
+
+
+class Seed20261231900(unittest.TestCase):
+    """The causes of the networks of seed 20261231900 (fuzz.md, C27, O15, O48)."""
+
+    def test_the_lightest_leaves_of_a_star_left_out(self):
+        name, n = "near_best_partition", 13
+        weights = [3e-6, 1e-5, 4e-4, 0.002, 0.03, 0.4, 7.0, 90.0, 1100.0, 23000.0, 150000.0, 240000.0]
+        edges = [(0, v, w) for v, w in enumerate(weights, 1)]
+        m = sum(map(Fraction, weights))
+
+        def apart(k):
+            """The modularity with the k lightest leaves each alone, from its definition"""
+            w = [Fraction(x) for x in weights]
+            return (m - sum(w[:k])) / m - ((2 * m - sum(w[:k])) ** 2 + sum(x * x for x in w[:k])) / (2 * m) ** 2
+        for k in range(4, 8):
+            self.assertTrue(-1e-7 < apart(k) < 0)
+            self.assertTrue(holds(name, n, edges, [float(apart(k))], [0.0]), k)
+        x = float(apart(7))
+        for bad in (0.0, -x, x * 1.01, x / 2, -1e-6, float(apart(10)), math.nan, math.inf):
+            self.assertFalse(holds(name, n, edges, [bad], [0.0]), bad)
+        for bad in (1e-9, x, 0.2, math.nan):
+            self.assertFalse(holds(name, n, edges, [x], [bad]), bad)
+
+    def test_the_shorter_of_two_loops(self):
+        arcs = [(1, 0, 2), (0, 0, 1), (2, 3, 3), (3, 1, 1), (3, 3, 0), (3, 3, 3), (1, 3, 3)]
+        for edges in (arcs, [*arcs[:4], arcs[5], arcs[4], arcs[6]]):
+            self.assertTrue(holds("loop_among_predecessors", 4, edges, [0, 2, 0, 6], [0, 2, 0, 2], True))
+            for bad in ([0, 2, 0, 2], [0, 2, 0, 5], [0, 2, 0, 10], [0, 3, 0, 6], [0, 2, 0, math.nan]):
+                self.assertFalse(holds("loop_among_predecessors", 4, edges, bad, [0, 2, 0, 2], True))
+            self.assertFalse(holds("loop_among_predecessors", 4, edges, [0, 2, 0, 6], [0, 2, 0, 3], True))
+        self.assertFalse(holds("loop_among_predecessors", 4, [*arcs[:4], *arcs[5:]], [0, 2, 0, 6], [0, 2, 0, 2], True))
+
+    def test_zero_beside_a_second_value_below_0(self):
+        """Three nodes tied to each other, the eigenvalue 2, a loop at a fourth and nodes without a tie."""
+        name, three = "missed_leading_vector_weighted", [(a, b, 1.0) for a in range(3) for b in range(3) if a != b]
+        for n, loop, due in ((190, -1.5, True), (190, 1.5, False), (190, -1.3, False), (150, -1.5, False), (150, -1.95, True), (190, 1.9, True)):
+            right = [1.0] * 3 + [0.0] * (n - 3)
+            self.assertEqual(holds(name, n, [*three, (3, 3, loop)], [0] * n, right, True), due, (n, loop))
+            self.assertFalse(holds(name, n, [*three, (3, 3, loop)], right, right, True))
+
+    def test_a_vector_of_another_value_not_converged(self):
+        """The eigenvalue 2 of three nodes tied to each other leads, and 0.1 +- 2.5 i of two others is larger in size: a vector of that plane, one element
+        of it moved by 0.002, is such a one on more than 100 nodes."""
+        name = "missed_leading_vector_weighted"
+        arcs = [*((a, b, 1.0) for a in range(3) for b in range(3) if a != b), (3, 3, 0.1), (4, 4, 0.1), (4, 3, 2.5), (3, 4, -2.5)]
+        for n, off, due in ((110, 0, True), (110, 0.002, True), (110, 0.005, False), (100, 0.002, False), (100, 0.0005, True)):
+            x = [0.0] * 3 + [1.0, 0.3, off] + [0.0] * (n - 6)
+            self.assertEqual(holds(name, n, arcs, x, [1.0] * 3 + [0.0] * (n - 3), True), due, (n, off))
+            self.assertFalse(holds(name, n, arcs, [v / 4 for v in x], [1.0] * 3 + [0.0] * (n - 3), True))        # not of igraph's scale
+        self.assertFalse(holds(name, 110, arcs, [0.0] * 9 + [0.25] + [0.0] * 100, [1.0] * 3 + [0.0] * 107, True))    # 0 everywhere, one element moved
+
+    def test_a_repeated_leading_value_missed_at_one_node(self):
+        """A cycle of three, a tie out of it and two loops: the eigenvalue 1 three times."""
+        arcs = [(0, 1, 1), (1, 2, 1), (2, 0, 1), (0, 3, 1), (4, 4, 1), (5, 5, 1)]
+        right, tool = [0.2, 0.2, 0.2, 0.2, 1.0, 0.0], [0.2, 0.2, 0.2, 0.18, 1.0, 0.0]
+        self.assertTrue(holds("missed_leading_vector", 6, arcs, tool, right, True))
+        self.assertTrue(causes.holds("other_is_leading_vector", 6, [(u, v, 1.0) for u, v, _w in arcs], True, rows(tool), rows(right)))
+        for good in (right, [0, 0, 0, 0, 1, 0], [1, 1, 1, 1, 0.5, 0.25]):
+            self.assertFalse(holds("missed_leading_vector", 6, arcs, good, right, True))
+        for bad in ([0.2, 0.2, 0.2, 0.9, 1.0, 0.0], [1, 0, 0, 0, 0, 0], [1, 0.5, 1, 1, 0, 0], [math.nan] * 6, [x / 2 for x in tool], [x * 0.99 for x in tool]):
+            self.assertFalse(holds("missed_leading_vector", 6, arcs, bad, right, True))
+            self.assertFalse(holds("missed_repeated_leading_vector", 6, arcs, bad, right, True))
+        self.assertTrue(holds("missed_repeated_leading_vector", 6, arcs, tool, right, True))
+        self.assertFalse(holds("missed_repeated_leading_vector", 6, arcs, [0] * 6, right, True))
+
+    def test_a_reading_is_asked_about_the_numbers_as_written(self):
+        """Edges of weight 2 and -2 between two nodes: the network's Laplacian has 0 twice, and that of the last edge alone -4 with one vector."""
+        import tempfile
+        half, nan = math.sqrt(0.5), math.nan
+        wrote = [-4.0, 0.0, 1.0, 1.0, half, -half, half, half]
+        blank = [-4.0, 0.0, 1.0, 1.0, nan, nan, nan, nan]
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "edges.csv").write_text("from,to,weight\n0,1,2.0\n1,0,-2.0\n")
+            meta = {"n": 2, "directed": False, "weighted": True}
+
+            def said(raw, st):
+                return triage.prover(Path(d), meta, {}, {}, {"networkit": [(x,) for x in st]}, "values", "eig_laplacian_weighted",
+                                     raw and {"networkit": [(x,) for x in raw]}).own("networkit")
+            self.assertEqual(said(wrote, blank), "")
+            self.assertEqual(said(None, wrote), "")
+            self.assertTrue(said(None, blank))
+            self.assertTrue(said([-4.0, 0.0, 1.0, 1.0, half, half, half, half], blank))
+
+    def test_zeros_on_a_ring_of_arcs(self):
+        """Weights 8, 1 and 1/8 around three nodes: r = 1, and x is 1/8, 1, 1."""
+        ring = [(0, 1, 8.0), (1, 2, 1.0), (2, 0, 0.125)]
+        name, other, none = "zeros_on_a_ring_of_arcs", "other_is_of_a_ring_within_rounding", [0.0] * 3
+        for a, b in zip(causes._vector_of_a_ring(causes.Case(3, ring, True, none, none)), [0.125, 1.0, 1.0], strict=True):
+            self.assertAlmostEqual(a, b, delta=1e-15)
+        self.assertTrue(holds(name, 3, ring, none, [0.125, 1, 1], True))
+        for bad in ([0, 0, 1e-300], [0.125, 1, 1], [math.nan] * 3, [0, 0]):
+            self.assertFalse(holds(name, 3, ring, bad, [0.125, 1, 1], True))
+        for arcs in ([*ring, (0, 2, 1.0)], ring[:2], [(0, 1, 8.0), (1, 0, 1.0), (2, 2, 0.125)], [*ring[:2], (2, 0, 0.0)], [*ring[:2], (2, 0, -1.0)]):
+            self.assertFalse(holds(name, 3, arcs, none, [1, 1, 1], True), arcs)
+        self.assertFalse(holds(name, 3, ring, none, [0.125, 1, 1], False))
+        # double precision knows this vector: no other one is within a rounding of it
+        for x in ([0.125, 1, 1], [0.13, 1, 1]):
+            self.assertFalse(holds(other, 3, ring, none, x, True))
+
+    def test_the_plane_of_a_pair_beside_a_real_root(self):
+        """B B x = -3 x on two nodes, and the eigenvalue 0 of a third."""
+        arcs = [(0, 1, 3.0), (1, 0, -1.0), (2, 0, 1.0)]
+        name = "plane_of_a_pair_beside_a_real_root"
+        for x in ([1, 0, 0], [0, 1, 0], [-0.5, 1, 0]):
+            self.assertTrue(holds(name, 3, arcs, x, [1, 1, 1], True), x)
+        for x in ([1, 0, 0.01], [0, 0, 1], [0, 0, 0], [0.5, 0, 0], [math.nan, 1, 0]):
+            self.assertFalse(holds(name, 3, arcs, x, [1, 1, 1], True), x)
+        self.assertFalse(holds(name, 3, [*arcs, (2, 2, 1.0)], [1, 0, 0], [1, 1, 1], True))          # the real root 1 leads
+        self.assertFalse(holds(name, 3, [(0, 1, 3.0), (1, 0, 1.0), (2, 0, 1.0)], [1, 0, 0], [1, 1, 1], True))
+        self.assertFalse(holds(name, 3, arcs, [1, 0, 0], [1, 1, 1], False))
+
+    def test_a_consensus_that_the_rounds_end_on_their_way(self):
+        """Four nodes and 11 arcs: the EM holds sna's structure from its 7th step to its 14th and ends elsewhere."""
+        arcs = [(3, 0), (2, 0), (1, 0), (0, 1), (1, 2), (1, 3), (2, 1), (2, 3), (0, 2), (3, 1), (0, 3)]
+        sna, end = [(0, 1, 0, 0), (0, 0, 0, 1), (1, 0, 0, 1), (1, 0, 0, 0)], [(0, 1, 0, 0), (0, 0, 0, 1), (1, 0, 0, 0), (0, 0, 0, 0)]
+
+        def says(t, o):
+            return causes.holds("two_consensus_fits", 4, [(u, v, 1.0) for u, v in arcs], True, [tuple(map(float, r)) for r in t], [tuple(map(float, r)) for r in o])
+        self.assertTrue(says(sna, end))
+        self.assertFalse(says(end, sna))
+        for i in range(4):
+            for j in range(4):
+                if i != j:                      # one cell of it turned
+                    self.assertFalse(says([tuple(1 - x if (i, j) == (a, b) else x for b, x in enumerate(r)) for a, r in enumerate(sna)], end), (i, j))
 
 
 if __name__ == "__main__":

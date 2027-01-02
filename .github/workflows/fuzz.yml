@@ -75,6 +75,8 @@ on:
       - "harness/eigen_terms.py"     # runner/eigen_space.py reads it
       - "harness/perron.py"          # fuzz/causes.py reads it
       - "harness/laplacian.py"       # fuzz/compare.py reads it
+      - "harness/spectral_radius.py"   # fuzz/conditions.py reads it
+      - "harness/radius_digits.py"     # harness/spectral_radius.py reads it
       - "harness/value_ranges.tsv"
       - "runner/schema.py"
       - "runner/sized.py"

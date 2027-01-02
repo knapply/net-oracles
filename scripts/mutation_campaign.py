@@ -199,6 +199,12 @@ MUTATIONS = [
      "the counts of NaN and infinite group members"),
     ("group-nonfinite", "sized.py", '            if nonfinite_sha(flat) != theirs.get("nonfin"):', "            if False:", ("ZGN",),
      "the positions of NaN and infinite group members"),
+    ("na-count", "sized.py", '        if k != theirs["na"]:', "        if False:", ("ZVN", "ZVA", "ZVG"), "NA told from NaN by its count"),
+    ("na-places", "sized.py", '        if places != theirs.get("nas"):', "        if False:", ("ZVP",), "NA told from NaN by its places"),
+    ("na-older-summary", "sized.py", '    return (None, NA_UNTOLD) if k else None', "    return None", ("ZVO",),
+     "NA beside a summary that cannot tell it is not judged"),
+    ("na-undeclared", "sized.py", '    if declared is not None and "NA" not in declared:', "    if False:", ("ZVD", "ZVO"),
+     "NA beside an older summary of an entry that declares none"),
     # ---- the layers (runner/layers.py)
     ("recompute", "layers.py", '    ok = d <= Fraction(float(spec.get("tol", 1e-12)))', "    ok = True", ("RQ",),
      "the reported quality recomputed"),

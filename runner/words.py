@@ -4,7 +4,7 @@ as it is, for the oracle scripts import it (runner/objects.py reads runner/tool_
 values anew."""
 import math
 
-from runner import again, at_least, in_words
+from runner import again, at_least, in_words, proven
 
 
 def coloured(strategy):
@@ -53,7 +53,11 @@ BESIDE = {("transitivity", "jgrapht"): at_least.triples_with_parallels,
           ("eigenvector", "gephi"): at_least.gephi_eigenvector(),
           ("eigenvector_undirected", "gephi"): at_least.gephi_eigenvector(either=True)}
 AT_LEAST |= BESIDE
-OWN = {**in_words.OWN, **AT_LEAST}
+# NetworKit's eigenpairs: the rule of runner/in_words.py passes a vector that leaves little beside whatever other eigenvalue
+# (runner/proven.py pairs_near); this one holds it to the distance of the nearest.
+NEAR = {(e, "networkit"): in_words.reads(in_words.one_a_pair, proven.pairs_near(e.endswith("weighted"), drops=True))
+        for e in ("eig_laplacian_smallest", "eig_laplacian_smallest_lanczos", "eig_laplacian_weighted")}
+OWN = {**in_words.OWN, **AT_LEAST, **NEAR}
 OF_ROWS = (*in_words.OF_ROWS, *SAMPLES.values())        # these read the rows of an answer, not one list of all its numbers
 # why no rule judges the others of harness/declared_unchecked.tsv
 _FIT = "a partial table of a fit whose optimizer stops short of its own maximum: how far is known by example only"
@@ -125,7 +129,7 @@ def on_proven_root(g, values, why, weighted, loops, into=True, simple=False) -> 
 
 
 def _verdict(entry, side, g, values) -> str | None:
-    rule = AT_LEAST.get((entry, side))
+    rule = AT_LEAST.get((entry, side)) or NEAR.get((entry, side))
     if rule is None:
         why = in_words.verdict(entry, side, g, values)
         if (entry, side) in EIGEN:

@@ -676,10 +676,16 @@ def value_matrix(fx, weighted):
     return a, mask
 
 
+def same_throughout(x) -> bool:
+    """Whether the values are one number, but for the rounding of the sums they are. Not by their variance: that of three times 0.1 is
+    1.9e-34 in doubles and not 0, and a correlation with it is made of rounding (up to 1.0 on a triangle of equal ties)."""
+    return len(x) == 0 or float(np.ptp(x)) <= 1e-12 * float(np.abs(x).max())
+
+
 def discrete_cp(fx, links, weighted):
     a, mask = value_matrix(fx, weighted)
     x_all = a[mask]
-    if fx.n < 2 or np.var(x_all) == 0:
+    if fx.n < 2 or same_throughout(x_all):
         return [math.nan]
     if 2 ** fx.n > MAX_PARTITIONS:
         return unit.nothing(f"more than {MAX_PARTITIONS} cores to try")
@@ -698,7 +704,7 @@ def discrete_cp(fx, links, weighted):
             keep = mask
             d = both[keep].astype(float)
         x = a[keep]
-        if len(x) < 2 or np.var(x) == 0 or np.var(d) == 0:
+        if len(x) < 2 or same_throughout(x) or same_throughout(d):
             continue
         r = np.corrcoef(x, d)[0, 1]
         best = max(best, r)
@@ -716,7 +722,7 @@ def minres_cp(fx, weighted, output):
     from scipy.optimize import Bounds
     a, mask = value_matrix(fx, weighted)
     x = a[mask]
-    if fx.n < 2 or np.var(x) == 0:
+    if fx.n < 2 or same_throughout(x):
         # Every pair has one value v (or there is no pair): the least residual is known exactly.
         # v >= 0: c_i = sqrt(v) for every i fits every pair, residual 0 (no pair: the empty sum).
         # v < 0: every product c_i c_j is at least 0, so c = 0 is best, v^2 for each pair.
@@ -774,11 +780,12 @@ def minres_cp(fx, weighted, output):
         return c / norm if norm > 0 else np.full(fx.n, math.nan)
     c, settled = polished(best.x)
     least, out = float(objective(c)[0]), unit_length(c)
+    if not settled:
+        # A star has no minimizer (the hub's c grows without end, the residual falls to 0): where the steps stop is no value,
+        # and neither is the residual there (4.2e-9 on the path of three nodes, where it has no least value and falls to 0).
+        raise unit.Declined("the search for the coreness does not settle: there may be no minimizer")
     if output == "residual":
         return [least]
-    if not settled:
-        # A star has no minimizer (the hub's c grows without end, the residual falls to 0): where the steps stop is no value.
-        raise unit.Declined("the search for the coreness does not settle: there may be no minimizer")
     # Another start may end at another point of the same residual (a mirror image, where the minimizer has not the
     # network's symmetry). Which of the two came first was decided by the rounding of the search: there is no one
     # coreness, and the value is nan, as for the networks above.
@@ -851,7 +858,7 @@ def star_limit_correlation(x, mask, n, directed):
 def continuous_cp(fx, weighted):
     a, mask = value_matrix(fx, weighted)
     x = a[mask]
-    if fx.n < 2 or np.var(x) == 0:
+    if fx.n < 2 or same_throughout(x):
         return [math.nan]
     xc = x - x.mean()
     varies = []

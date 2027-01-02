@@ -311,7 +311,7 @@ def _energy(g, params, lines):
 @rule("codelength_of_partition")
 def _codelength(g, params, lines):
     value, *lab = [x for ln in lines for x in objects.group(ln)]
-    flow, adj = objects.walk_flow(g), g.simple_adj()
+    flow, adj = objects.stated_flow(g, value, lab) or objects.walk_flow(g), g.simple_adj()
     idle = {name: layers.map_equation_of(flow, list(x)) for name, x in idle_partitions(adj).items()}
     name = min(idle, key=idle.get)
     if value < idle[name] - 1e-9 * max(1.0, idle[name]):
@@ -369,10 +369,10 @@ def _tour(g, d, tour, known, factor):
     """"" where the tour is shown to be a shortest one, or, with `factor`, is within twice the shortest and is not
     the index order."""
     length = optima.length_of(d, tour)
-    if factor and not is_index_tour(tour) and (objects.no_more(length, 2 * optima.tree_length(d)) or
-                                              objects.no_more(length, 2 * _at_least(g, d, known))):
+    if factor and not is_index_tour(tour) and (objects.no_longer(length, 2 * optima.tree_length(d), g.n * g.n) or
+                                              objects.no_longer(length, 2 * _at_least(g, d, known), g.n * g.n)):
         return ""                                  # a tour is no shorter than a spanning tree
-    if objects.no_more(length, known) and (g.n <= 12 or objects.no_more(length, _at_least(g, d, known))):
+    if objects.no_longer(length, known, g.n * g.n) and (g.n <= 12 or objects.no_longer(length, _at_least(g, d, known), g.n * g.n)):
         return ""
     if factor:
         return ("the nodes in index order, a tour that takes no search" if is_index_tour(tour) else
@@ -491,7 +491,7 @@ def _three_walks(g, params, lines):
     if any(w < 0 for x in near.values() for w in x.values()):
         return "with negative weights no length is held against the walks"
     for k, w in enumerate(objects._walks(g, lines)):
-        if not objects.no_more(sum(near[a][c] for a, c in zip(w, w[1:])), twice):
+        if not objects.no_longer(sum(near[a][c] for a, c in zip(w, w[1:])), twice, len(w) + g.n):
             return f"walk {k + 1} is longer than there and back along a lightest spanning tree"
     return ""
 

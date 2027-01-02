@@ -1195,6 +1195,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                                                      estimated.get(key), special),
                                "overlay": False, "sized": True, "tier": g["tier"], "sized_source": label,
                                "summary": summary, "exact": sizedmod.is_exact(mode, otol),
+                               "non_numbers": tuple(spec.get("non_numbers") or ()),
                                "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
                                **held_forms(spec, os_, key, gid, declared_on(declared, (gid, key, oracle), g), decl, waiver, special,
                                             tags, g, named_here),
@@ -2070,7 +2071,8 @@ def sized_outcome(meta, ours, tol):
     extremes, order statistics, top values and a seeded sample within the row's tolerance; the
     sha256 of the canonical text where the comparison is exact (zero tolerance, partition, sets).
     One-sided rows compare the sample on their side and, like every one-sided row, need finite
-    values; where the sample is not the whole vector there is nothing to pass (UNREAD)."""
+    values; where the sample is not the whole vector there is nothing to pass (UNREAD). NA, no value, is another answer
+    than NaN, as on a plain row: where an older summary cannot tell them the row is not judged (sized.na_apart)."""
     if meta.get("special") in ("ge", "le") and not sizedmod.whole(meta["summary"]):
         return Outcome.undecided, UNREAD
     mode = meta.get("special") or meta.get("mode", "values")
@@ -2078,9 +2080,12 @@ def sized_outcome(meta, ours, tol):
         i = next(k for k, v in enumerate(ours) if not math.isfinite(v))
         return Outcome.mismatch_value, f"index {i}: {ours[i]!r} (a one-sided row needs finite values)"
     ok, detail, shape = sizedmod.summary_agree(sizedmod.unflatten(ours, meta.get("mode", "values")),
-                                               meta["summary"], tol["rel"], tol["abs"], mode, meta.get("exact", False))
+                                               meta["summary"], tol["rel"], tol["abs"], mode, meta.get("exact", False),
+                                               meta.get("non_numbers"))
     if ok:
         return Outcome.match, ""               # what the summary can miss: by_summary
+    if ok is None:
+        return Outcome.undecided, detail       # NA beside a summary that does not tell it from NaN (sized.na_apart)
     return (Outcome.mismatch_shape if shape else Outcome.mismatch_value), detail
 
 
@@ -3457,8 +3462,12 @@ CHANGES_TRIED = 48          # single changes of an object before a check is said
 
 def changes_of(vals):
     """Single changes (index, value) of an object of whole numbers or labels: at up to 16 places spread over it, another number that the
-    object holds, and the next one up and down. No NaN or fraction: that only shows that the answer is read."""
+    object holds, and the next one up and down. No NaN or fraction: that only shows that the answer is read. An answer that there is
+    no such object (NA alone, objects.NONE_IS_AN_ANSWER) holds no number to change: its change is the object of one node in its
+    place, so that a check which passes "there is none" is shown to refuse an object where there is none."""
     n, held = len(vals), sorted({v for v in vals if math.isfinite(v)})
+    if vals and all(map(cells.is_na, vals)):
+        return [(0, 0.0)]
     out = []
     for i in sorted({(2 * k + 1) * n // 32 for k in range(16)}):
         v = vals[i]

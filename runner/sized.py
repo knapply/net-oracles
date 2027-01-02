@@ -56,6 +56,11 @@ Errors that know nothing of the weights cancel by chance alone. No run can ask m
 the definitions do not run on networks of this size. A reference of whole
 numbers is held at every index even where the row has a tolerance (`by_hash`). A one-sided row is not held to a summary at all (verify.UNREAD); `binds` tells the two apart, and runner/tests/test_sized.py holds every committed pack
 to the binding form.
+
+NA, no value, and NaN are two answers (runner/cells.py), on a sized network as on a small one. A summary counts both in `nan`
+and places both by `nonfin`, and says with `na` and `nas` how many of them are NA and where; a `full` record lists the places
+in `na`. A pack written before that spells both as null: a full record is then read as NaN, and beside a summary the entry's
+declared tokens decide, or the row is not judged (na_apart).
 """
 import gzip
 import hashlib
@@ -63,6 +68,8 @@ import json
 import math
 import os
 import random
+
+from . import cells
 
 SIZED_SCHEMA = 1
 TIERS = ("mid", "large")
@@ -180,6 +187,22 @@ def _text(vals):
     return "\n".join(out)
 
 
+def na_places(vals):
+    """(how many, the sha256 of the places) of the cells that are NA, no value (runner/cells.py), counted over the members
+    laid end to end; the hash is None without any. A NaN and an NA are two answers: the formula has no number here, and the
+    measure has no value here. Both are in `nan` and `nonfin`, which count and place every cell that is no number; `na` and
+    `nas` say which of those are NA, so that one in the place of the other does not pass."""
+    out = [str(i) for i, x in enumerate(x for v in vals for x in (v if isinstance(v, tuple) else (v,))) if cells.is_na(x)]
+    return len(out), (hashlib.sha256("\n".join(out).encode()).hexdigest() if out else None)
+
+
+def _with_na(s, vals):
+    s["na"], nas = na_places(vals)
+    if nas:
+        s["nas"] = nas
+    return s
+
+
 def summarize(vals, proj=True):
     n = len(vals)
     if any(isinstance(v, tuple) for v in vals):
@@ -204,7 +227,7 @@ def summarize(vals, proj=True):
             nf = nonfinite_sha(members)
             if nf:
                 s["nonfin"] = nf
-        return s
+        return _with_na(s, vals)
     fin = [v for v in vals if v == v and not math.isinf(v)]
     s = {"n": n, "nan": sum(1 for v in vals if v != v),
          "pinf": sum(1 for v in vals if v == math.inf),
@@ -227,7 +250,7 @@ def summarize(vals, proj=True):
         nf = nonfinite_sha(vals)
         if nf:
             s["nonfin"] = nf
-    return s
+    return _with_na(s, vals)
 
 # A floating-point vector longer than FULL_MAX is also pinned element by element, at the row's tolerance
 # scheme, by seeded random projections: for each of PROJ_BLOCKS contiguous blocks of positions and each
@@ -432,9 +455,39 @@ def _close(a, b, rel, abs_):
     return abs(a - b) <= abs_ + rel * max(abs(a), abs(b))
 
 
-def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
+NA_UNTOLD = ("NA (no value) in places where the reference has no number: its summary was written before NA was told from NaN, "
+             "and what the entry declares (non_numbers) does not settle which of them the reference holds there")
+
+
+def na_apart(ours, theirs, declared=None):
+    """What the places of NA (no value) say against a vector beside a summary: None, nothing; (False, why), they differ; (None,
+    why), it cannot be told. A summary with `na` counts and places the NA among its cells that are no number (na_places). One
+    written before that counts them with the NaN, and what they are is read from the tokens the manifest entry declares
+    (`declared`, its `non_numbers`; scripts/golden_audit.py holds the packs to them): NaN where it declares no NA, NA where
+    it declares no nan. Where it declares both, or the caller knows no declaration, a vector with an NA is not judged: it is
+    neither passed, as it was before, nor called wrong. A vector without one is held to the other checks as NaN."""
+    k, places = na_places(ours)
+    if "na" in theirs:
+        if k != theirs["na"]:
+            return False, f"NA (no value) at {k} places against {theirs['na']} (summary)"
+        if places != theirs.get("nas"):
+            return False, "the places of NA (no value) differ (summary)"
+        return None
+    nulls = theirs.get("nan", 0)
+    if not nulls:
+        return None                     # an NA of ours is then one NaN too many, which the count says
+    if declared is not None and "NA" not in declared:
+        return (False, f"NA (no value) at {k} places, and the reference has NaN: the entry declares no NA (summary)") if k else None
+    if declared is not None and "nan" not in declared:
+        mine = sum(1 for v in ours for x in (v if isinstance(v, tuple) else (v,)) if x != x)
+        return (False, f"NA (no value) at {k} places against {nulls} (summary)") if k != mine else None
+    return (None, NA_UNTOLD) if k else None
+
+
+def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False, declared=None):
     """(ok, detail, shape): whether a vector `ours` (canonical for the entry's mode, groups as
-    tuples) matches an oracle's summary; `shape` is True when the lengths differ."""
+    tuples) matches an oracle's summary; `shape` is True when the lengths differ. `ok` is None where the
+    summary cannot tell (na_apart), with the reason in `detail`; `declared`: the entry's `non_numbers`."""
     if len(ours) != theirs["n"]:
         return False, f"length {len(ours)} against {theirs['n']} (summary)", True
     mine = summarize(ours, proj=False)
@@ -446,6 +499,9 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
         for k in ("nan", "pinf", "ninf"):
             if k in theirs and mine[k] != theirs[k]:
                 return False, f"{k} count {mine[k]} against {theirs[k]} (summary)", False
+        na = na_apart(ours, theirs, declared)
+        if na:
+            return (*na, False)
         sample = list(zip(theirs["idx"], mine["val"], theirs["val"], mine["len"], theirs["len"]))
         if "lens" in theirs and mine["lens"] != theirs["lens"]:
             for i, a, b, la, lb in sample:
@@ -482,6 +538,9 @@ def summary_agree(ours, theirs, rel, abs_, mode="values", exact=False):
     for k in ("nan", "pinf", "ninf"):
         if mine[k] != theirs[k]:
             return False, f"{k} count {mine[k]} against {theirs[k]} (summary)", False
+    na = na_apart(ours, theirs, declared)
+    if na:
+        return (*na, False)
     if mode in ("ge", "le"):
         for i, b in zip(theirs["idx"], theirs["val"]):
             a = ours[i]
@@ -603,6 +662,8 @@ def summaries_agree(a: dict, b: dict, tol: dict, mode: str = "values") -> tuple[
             return False, f"{k} count {a[k]} against {b[k]}"
     if ("proj" in a and "proj" in b) and a.get("nonfin") != b.get("nonfin"):
         return False, "the positions of NaN or infinite values differ"
+    if "na" in a and "na" in b and (a["na"], a.get("nas")) != (b["na"], b.get("nas")):
+        return False, "the places of NA (no value) differ"
     why = sample()
     if why:
         return False, why
@@ -707,6 +768,20 @@ def _dec(v):
     return float("nan") if v is None else float(v)
 
 
+def _full(rec):
+    """The values of a `full` record. JSON spells every cell that is no number as null; `na` lists those of them that are NA, no
+    value, by their place among the members laid end to end (a record without it holds none, or was written before)."""
+    vals, na, i = [], set(rec.get("na") or ()), 0
+    for v in rec["full"]:
+        if isinstance(v, list):
+            vals.append(tuple(cells.NA if i + j in na else _dec(x) for j, x in enumerate(v)))
+            i += len(v)
+        else:
+            vals.append(cells.NA if i in na else _dec(v))
+            i += 1
+    return vals
+
+
 def pack_path(d, oracle, fixture):
     return os.path.join(d, GOLDEN, oracle, fixture + ".json.gz")
 
@@ -729,7 +804,7 @@ def lookup(pack, entry):
     rec = pack["entries"].get(entry)
     if rec is not None:
         if "full" in rec:
-            return "full", [_dec(v) for v in rec["full"]]
+            return "full", _full(rec)
         return "summary", rec["summary"]
     if entry in pack.get("skipped", {}):
         return "skipped", pack["skipped"][entry]

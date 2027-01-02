@@ -978,7 +978,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         or (kind == "spectrum" and (params.get("kind") != "laplacian" or not params.get("weighted")
                                                     or spec.get("applies_to") != "undirected"))
                         or (kind == "vitality" and not params.get("weighted"))
-                        or (kind == "classical_scaling" and (params.get("output") not in ("points", "stress") or params.get("weighted")))
+                        or (kind == "classical_scaling" and (params.get("output") not in ("points", "stress", "eigenvalues") or params.get("weighted")))
                         or (kind == "pair_correlation" and (params.get("mode") != "correlation" or spec.get("applies_to") != "directed"))
                         or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
                     problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "
@@ -987,7 +987,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                     "signless Laplacian; eigenvector: not simple or symmetrized; hits: with "
                                     "uniqueness hits; group_endpoints: unweighted group betweenness; assortativity: "
                                     "unweighted and normalized; path_sums: weighted, unreachable nodes ignored, of the key players the distance fragmentation; "
-                                    "modularity_matrix: weighted; classical_scaling: the points of the hop distances and their stress; "
+                                    "modularity_matrix: weighted; classical_scaling: the points of the hop distances, their stress and the eigenvalues; "
                                     "vitality: weighted; pair_correlation: reciprocity as a correlation, directed)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")

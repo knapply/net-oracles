@@ -625,10 +625,12 @@ def unbroken(broken: list, asked: tuple[str, str], rule, *args) -> str | None:
         return f"{BROKE}{type(e).__name__}: {e}"[:200]
 
 
-def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, entry: str = ""):
+def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, entry: str = "", raw: dict | None = None):
     """prove(name): a function of an object check's name giving (holds, detail) of the check on that side's answer
     (runner/declared.py has_property), each asked once. A check that breaks says nothing of the answer: it does not
-    hold, so that the pair is reported. `cache["broken"]`: the rules that broke on the graph (unbroken)."""
+    hold, so that the pair is reported. `cache["broken"]`: the rules that broke on the graph (unbroken). `raw`: the sides as they
+    were written, where `st` has a vector left out that the network itself leaves open (pairs_written): a side that reads another
+    network is held to its words with all its numbers."""
     done: dict = {}
     broken = cache.setdefault("broken", [])
 
@@ -667,7 +669,7 @@ def prover(gpath: Path, meta: dict, params, cache: dict, st: dict, mode: str, en
         """What is wrong with the answer of a side that declares its difference in words, beside what the words say
         (runner/words.py); empty: nothing; None: not decided, or no rule."""
         if side not in owned:
-            owned[side] = unbroken(broken, (entry, side), words.verdict, entry, side, network(), st[side]) if isinstance(st[side], list) else None
+            owned[side] = unbroken(broken, (entry, side), words.verdict, entry, side, network(), (raw or st)[side]) if isinstance(st[side], list) else None
         return owned[side]
     owned: dict = {}
     prove.own = own
@@ -1204,6 +1206,7 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
                     blocks[kind] = between_of(spec, meta["n"], read_edges((gdir / g / "edges.csv").read_text()),
                                               meta["directed"])
                 between = blocks[kind]
+            raw = st
             if spec.get("uniqueness"):
                 sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
                 if sub is not None and spec["uniqueness"] == "eigenpairs":
@@ -1211,7 +1214,7 @@ def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law
             other = other_vector(manifest, entry, g, tags, vdir, files) if sub is not None else None
             named = named_fn(vdir, g, entry, st, bounds_fn(gdir / g, meta, manifest, blocks), files)
             rng = range_fn(gdir / g, meta, entry, blocks)
-            prove = prover(gdir / g, meta, spec.get("params"), blocks, st, spec.get("compare", "values"), entry)
+            prove = prover(gdir / g, meta, spec.get("params"), blocks, st, spec.get("compare", "values"), entry, raw)
             cond = cond_of(gdir / g, meta, spec, blocks)
             unjudged = ""
         except Exception as e:                      # noqa: BLE001
