@@ -8902,6 +8902,14 @@ items = [
 
 [[loosened]]
 from = "commit"
+why = "Distances on the globe: an allowed error of 1e-9 m was below one rounding of the earth's radius, 1.4e-9."
+commits = ["f59369526"]
+items = [
+  "group_geometry_lonlat: tolerance abs: 1e-09 -> 1e-08",
+]
+
+[[loosened]]
+from = "commit"
 why = "The register of the scripts' arithmetic has the sums of weights as written."
 commits = ["95deccd9e"]
 items = [
