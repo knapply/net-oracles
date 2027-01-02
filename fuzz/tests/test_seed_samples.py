@@ -34,6 +34,15 @@ class SeedSamples(unittest.TestCase):
         ok, detail = compare.compare(sample(1), sample(2), "distribution", 0, 0)
         self.assertTrue(ok, detail)
 
+    def test_one_partition_added_up_by_two_programs_is_one_law(self):
+        """The modularity 631 / 51200 of the path 0 - 1 - 2 - 3 with weights 1, 1, 158 in two groups, as NetworkX and
+        python-igraph add it up: one ten-place value each way of the border (runner/tests/test_layers.py)."""
+        one, other = 0.012324218750000058, 0.012324218749999782
+        a, b = [(one, 2.0)] * 20, [(other, 2.0)] * 20
+        ok, detail = compare.compare(a, b, "distribution", 0, 0)
+        self.assertTrue(ok, detail)
+        self.assertFalse(compare.compare(a, [(other + 2e-10, 2.0)] * 20, "distribution", 0, 0)[0])    # another quality
+
     def test_the_order_of_the_seeds_does_not_matter(self):
         a = sample(3)
         self.assertTrue(compare.compare(a, list(reversed(a)), "distribution", 0, 0)[0])

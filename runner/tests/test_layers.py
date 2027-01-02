@@ -233,6 +233,33 @@ class Properties(unittest.TestCase):
 
 
 class Tests(unittest.TestCase):
+    def test_two_sums_of_one_quality_are_one_value(self):
+        """The path 0 - 1 - 2 - 3 with weights 1, 1, 158, groups {0, 1} and {2, 3}: the modularity is 631 / 51200, on the
+        border of two values of ten places, and NetworkX 3.7 and python-igraph 1.0.0 add it up on either side of it."""
+        from fractions import Fraction
+        m, inside, degrees = 160, 1 + 158, (3, 317)
+        exact = Fraction(inside, m) - sum(Fraction(d, 2 * m) ** 2 for d in degrees)
+        self.assertEqual(exact, Fraction(631, 51200))
+        self.assertEqual(exact * 10**11 % 10, 5)                                    # a tie of the eleventh place
+        one, other = 0.012324218750000058, 0.012324218749999782                     # what the two libraries give
+        for x in (one, other):
+            self.assertLess(abs(Fraction(x) - exact), Fraction(1, 10**15))
+        self.assertNotEqual(round(one, layers.STAT_DIGITS), round(other, layers.STAT_DIGITS))
+        a, b = layers.as_one([one] * 20 + [0.25] * 20, [other] * 20 + [0.25] * 20)
+        self.assertEqual(a, b)
+        self.assertTrue(all(p == 1.0 for _t, _x, p in layers.two_sample(a, b)))
+        # plants: another quality stays another value, 2e-10 away as well as far away, and on either side
+        for shift in (2e-10, -2e-10, 1e-3):
+            a, b = layers.as_one([one] * 20, [other + shift] * 20)
+            self.assertNotEqual(a, b, shift)
+            self.assertTrue(all(p < 1e-8 for _t, _x, p in layers.two_sample(a, b)), shift)
+        nan, inf = math.nan, math.inf
+        a, b = layers.as_one([nan, inf, -inf, 1.0], [1.0 + 2e-16, inf])
+        self.assertTrue(a[0] != a[0] and a[1:] == [inf, -inf, 1.0] and b == [1.0, inf])
+        # no chain: values each within the step of the next are not all one, a group is no wider than the step
+        a, _b = layers.as_one([0.0, 0.7e-10, 1.4e-10, 2.1e-10], [])
+        self.assertEqual(a, [0.0, 0.0, 1.4e-10, 1.4e-10])
+
     def test_against_scipy(self):
         from scipy import stats
         rng = random.Random(3)

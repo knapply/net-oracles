@@ -493,9 +493,8 @@ def compare_distribution(spec: dict, va, vb, away=()) -> tuple[str, str]:
     for j, name in enumerate(names):
         if name in away:
             continue
-        # rounded as the randomized lane rounds: two tools' float sums of one partition agree
-        xa = [round(t[j], layers.STAT_DIGITS) for t in a if len(t) > j]
-        xb = [round(t[j], layers.STAT_DIGITS) for t in b if len(t) > j]
+        # two tools' float sums of one partition are one value (layers.as_one; rounding each parts them at a border)
+        xa, xb = layers.as_one([t[j] for t in a if len(t) > j], [t[j] for t in b if len(t) > j])
         tests += [(name, t, x, p) for t, x, p in layers.two_sample(xa, xb)]
     rej = layers.holm([p for *_r, p in tests], alpha)
     bad = [f"{n} {t} {x:.3g} (p {p:.2g})" for (n, t, x, p), r in zip(tests, rej) if r]
