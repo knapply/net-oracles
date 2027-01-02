@@ -117,6 +117,9 @@ CASES = {
     "attenuated_walks_swell_at_080": ([(200, [(k, k + 1) for k in range(199)], [2000 if k % 2 else 0.2 for k in range(199)], True),
                                        (30, [(k, k + 1) for k in range(29)], [2.0] * 29, True)],                       # 1.6 ** 28 / 30 at the most
                                       [(30, [(k, k + 1) for k in range(29)], [1.2] * 29, True), (3, [(0, 1)], None, True), (0, [], [], True)]),
+    # a ring of 200 whose weights are 1e-6 for 100 arcs and 1e6 for the next 100: the bounds close in by a little at each step
+    "radius_not_enclosed": ([(200, [(k, (k + 1) % 200) for k in range(200)], [1e-6 if k < 100 else 1e6 for k in range(200)], True)],
+                            [(200, [(k, (k + 1) % 200) for k in range(200)], None, True), (200, [(k, k + 1) for k in range(199)], [1e6] * 199, True), (3, PATH), (0, [], [], True)]),
     "attenuated_walks_swell": ([(200, [(k, k + 1) for k in range(199)], [2000 if k % 2 else 0.2 for k in range(199)], True),
                                 (60, [(k, k + 1) for k in range(59)], [2000 if k % 2 else 0.2 for k in range(59)], True),
                                 (20, [(k, k + 1) for k in range(19)], [2000 if k % 2 else 0.2 for k in range(19)], True)],

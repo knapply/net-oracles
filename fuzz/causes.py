@@ -1951,6 +1951,23 @@ def plane_of_a_complex_pair(c) -> bool:
     return known is not None and all(_in_plane(known[0], rows, known[3], known[2]) for rows in (c.t, c.o))
 
 
+@cause
+def plane_of_a_pair_beside_a_real_root(c) -> bool:
+    """As plane_of_a_complex_pair, where a real eigenvalue has the same largest real part as the complex pair: the order by real parts
+    does not say which comes first, and the tool's vector is of the real plane of the pair, no eigenvector. On 36 nodes with weights below 0 the
+    eigenvalues are 0 and +- i sqrt(3), and python-igraph's vector x solves B B x = -3 x, B the weights into each node."""
+    if not c.directed or not 1 < c.n <= 200 or all(w >= 0 for *_e, w in c.edges):
+        return False
+    a = _matrix(c, True)
+    from runner import perron
+    known = perron.values(a)
+    if known is None or known[1] > 1e-7 * abs(known[0]).max():
+        return False
+    size = abs(known[0]).max()
+    top = [y for y in known[0] if y.real >= max(known[0].real) - 1e-6 * size]
+    return any(abs(y.imag) <= 1e-6 * size for y in top) and any(y.imag > 1e-6 * size and _in_plane(a, c.t, y, size) for y in top)
+
+
 def _near_vector_of_no_cycle(c, rows) -> bool:
     """Whether the values, one a node and the largest 1, are the real part of an eigenvector of B + E, B the weights into each node, for an E of
     2-norm n u ||B||_2 at most (_backward_error): what an iteration that has ended gives, whatever B is. The imaginary part is no longer than
@@ -2288,6 +2305,39 @@ def missed_repeated_leading_vector(c) -> bool:
     z = _spectrum(_matrix(c, False))
     root, size = max(z.real), np.abs(z).max()
     return sum(bool(abs(x - root) <= 1e-6 * size < math.inf) for x in z) > 1
+
+
+def _vector_of_a_ring(c) -> list[float] | None:
+    """The leading eigenvector of the weights of a directed ring, the largest element 1: each node has one arc in and one out, they join all, and
+    the weights are above 0. Every eigenvalue has the size of the geometric mean r of the weights, one of them is r, and x_v = w x_u / r along
+    each arc u -> v: above 0 at every node, and the only such vector up to its length. None on any other network."""
+    out = {u: (v, w) for u, v, w in c.edges}
+    if not c.directed or c.n < 3 or not len(c.edges) == len(out) == len({v for v, _w in out.values()}) == c.n or not all(0 < w < math.inf for *_e, w in c.edges):
+        return None
+    mean = math.fsum(math.log(w) for *_e, w in c.edges) / c.n
+    logs, v = {0: [0.0]}, 0
+    for _ in range(c.n - 1):
+        u, (v, w) = v, out[v]
+        if v in logs:
+            return None                     # more rings than one
+        logs[v] = [*logs[u], math.log(w) - mean]
+    size = {v: math.fsum(x) for v, x in logs.items()}
+    top = max(size.values())
+    return [math.exp(size[v] - top) for v in range(c.n)]
+
+
+@cause
+def zeros_on_a_ring_of_arcs(c) -> bool:
+    """The tool gives 0 at every node of a directed ring whose weights are above 0, where the one vector is above 0 everywhere (_vector_of_a_ring).
+    As leading_modulus_tied_weighted, for weights so far apart that an eigensolver in double precision has not the spectrum."""
+    return len(c.t) == c.n and not any(x != 0 for r in c.t for x in r) and _vector_of_a_ring(c) is not None
+
+
+@defined
+def other_is_of_a_ring_within_rounding(c) -> bool:
+    """The other side's vector on a directed ring is that of a matrix within a rounding of its weights (tool_of_a_matrix_within_rounding)."""
+    x = _vector_of_a_ring(c)
+    return x is not None and tool_of_a_matrix_within_rounding(Case(c.n, c.edges, c.directed, c.o, [(y,) for y in x]))
 
 
 @cause
@@ -6005,8 +6055,9 @@ def _informants(x, p):
 def two_consensus_fits(c) -> bool:
     """The other side's structure is where the informant model's EM leads from the shares of the reports of the
     harness (informant k turns the dyads with (i + 2 j + 3 k) % 5 = 0, i + j + 3 k undirected); the tool's is
-    another fixed point of the same step, the majority of the reports but for at most two cells, and without a tie
-    only if that, or the network, has none."""
+    another fixed point of the same step, the majority of the reports but for at most two cells or one that the steps
+    of the EM pass through on their way (sna ends after at most 30 rounds: on a network of 4 nodes the EM holds sna's structure
+    from its 7th step to its 14th and is at rest after 104), and without a tie only if the majority, or the network, has none."""
     import numpy as np
     if len(c.t) != c.n or len(c.o) != c.n or c.n < 2 or any(len(r) != c.n for r in c.t + c.o):
         return False
@@ -6018,10 +6069,11 @@ def two_consensus_fits(c) -> bool:
     i, j = np.indices((c.n, c.n))
     off = i != j
     x = np.array([(a ^ (((i + (2 if c.directed else 1) * j + 3 * k) % 5 == 0) & off))[off] for k in range(c.n)], dtype=float)
-    p, last = x.mean(0), None
+    p, last, way = x.mean(0), None, set()
     for _ in range(10000):
         one, none = _informants(x, p)
         p, last = 1 / (1 + np.exp(np.clip(none - one, -700, 700))), p
+        way.add(tuple(p > 0.5))
         if np.abs(p - last).max() < 1e-12:
             break
     t, o, most = np.array(c.t), np.array(c.o), x.mean(0) > 0.5
@@ -6029,7 +6081,7 @@ def two_consensus_fits(c) -> bool:
         return False
     one, none = _informants(x, t[off])
     return bool(((one > none) == (t[off] == 1)).all()) and (bool(t.any() == most.any()) or not c.ties) \
-        and int((t[off] != most).sum()) <= 2
+        and (int((t[off] != most).sum()) <= 2 or tuple(t[off] == 1) in way)
 
 
 def _joined_groups(c, rows) -> bool:

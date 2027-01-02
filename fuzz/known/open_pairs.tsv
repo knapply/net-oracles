@@ -82,6 +82,7 @@ centralization_closeness_sna	sna	*	untested	1671	the reading has no value on a n
 centralization_eigenvector	igraph	sna	words	1497	the words have no rule, and nothing else has a value there. Worked out apart on 1,497 nodes, 12 ties of which share no node: the leading eigenvalue is there twelve times, sna's vector is that of one tie, (1497 - 2) / 1495 = 1, and igraph's a mixture with the sum 3.168
 centralization_eigenvector	sna	igraph	unjudged	1497	the words have no rule, and nothing else has a value there. Worked out apart on 1,497 nodes, 12 ties of which share no node: the leading eigenvalue is there twelve times, sna's vector is that of one tie, (1497 - 2) / 1495 = 1, and igraph's a mixture with the sum 3.168
 clapprox_all	definition	networkx	unjudged	1472	the formula worked out a second time does not reach a network of that size
+clique_number	igraph	jgrapht	unjudged	89	no other side has a value on a network so dense. Worked out apart on 89 nodes with 5,221 of their 7,832 arcs: the largest clique of the network without directions has 27 nodes, igraph's number; JGraphT's 13 is its own reading, as declared
 closeness	igraph	boost	unjudged	1472	the formula worked out a second time does not reach a network of that size
 closeness	igraph	graphtool	unjudged	1472	the formula worked out a second time does not reach a network of that size
 closeness	igraph	netrankr	unjudged	1472	the formula worked out a second time does not reach a network of that size
@@ -324,7 +325,7 @@ louvain_quality_weighted	igraph	networkx	unjudged	0	the formula has no one value
 max_cliques	graphtool	*	untested	105	the reading has no value there: the time of the script is up. Worked out apart on 105 nodes with 911,392 maximal cliques: graph-tool's are all of them but the 8 nodes without a tie
 max_cliques	graphtool	jgrapht	unjudged	105	a list of 911,384 cliques is not worked out a second time. Worked out apart: graph-tool's are right, all but the 8 nodes without a tie, and 8,451 of JGraphT's 8,459 are no maximal cliques of a digraph read without directions
 max_cliques	jgrapht	*	words	401	its words have a rule (runner/in_words.py), which does not decide there: more than 400 nodes
-mixing_degree_subset	definition	networkx	unjudged	92	the third side, graph-tool, has no value there, and the entry has no formula worked out a second time
+mixing_degree_subset	definition	networkx	unjudged	89	the third side, graph-tool, has no value there, and the entry has no formula worked out a second time
 nx_eppstein	definition	networkx	unjudged	61	the check of the thing found is tried on networks up to 60 nodes, and a search may be cut short on larger ones
 nx_greedy_modularity	definition	networkx	unjudged	61	the check of the thing found is tried on networks up to 60 nodes, and a search may be cut short on larger ones
 nx_greedy_modularity_res	definition	networkx	unjudged	61	the check of the thing found is tried on networks up to 60 nodes, and a search may be cut short on larger ones

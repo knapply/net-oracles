@@ -1210,6 +1210,48 @@ class Seed20261231900(unittest.TestCase):
             self.assertTrue(said(None, blank))
             self.assertTrue(said([-4.0, 0.0, 1.0, 1.0, half, half, half, half], blank))
 
+    def test_zeros_on_a_ring_of_arcs(self):
+        """Weights 8, 1 and 1/8 around three nodes: r = 1, and x is 1/8, 1, 1."""
+        ring = [(0, 1, 8.0), (1, 2, 1.0), (2, 0, 0.125)]
+        name, other, none = "zeros_on_a_ring_of_arcs", "other_is_of_a_ring_within_rounding", [0.0] * 3
+        for a, b in zip(causes._vector_of_a_ring(causes.Case(3, ring, True, none, none)), [0.125, 1.0, 1.0], strict=True):
+            self.assertAlmostEqual(a, b, delta=1e-15)
+        self.assertTrue(holds(name, 3, ring, none, [0.125, 1, 1], True))
+        for bad in ([0, 0, 1e-300], [0.125, 1, 1], [math.nan] * 3, [0, 0]):
+            self.assertFalse(holds(name, 3, ring, bad, [0.125, 1, 1], True))
+        for arcs in ([*ring, (0, 2, 1.0)], ring[:2], [(0, 1, 8.0), (1, 0, 1.0), (2, 2, 0.125)], [*ring[:2], (2, 0, 0.0)], [*ring[:2], (2, 0, -1.0)]):
+            self.assertFalse(holds(name, 3, arcs, none, [1, 1, 1], True), arcs)
+        self.assertFalse(holds(name, 3, ring, none, [0.125, 1, 1], False))
+        # double precision knows this vector: no other one is within a rounding of it
+        for x in ([0.125, 1, 1], [0.13, 1, 1]):
+            self.assertFalse(holds(other, 3, ring, none, x, True))
+
+    def test_the_plane_of_a_pair_beside_a_real_root(self):
+        """B B x = -3 x on two nodes, and the eigenvalue 0 of a third."""
+        arcs = [(0, 1, 3.0), (1, 0, -1.0), (2, 0, 1.0)]
+        name = "plane_of_a_pair_beside_a_real_root"
+        for x in ([1, 0, 0], [0, 1, 0], [-0.5, 1, 0]):
+            self.assertTrue(holds(name, 3, arcs, x, [1, 1, 1], True), x)
+        for x in ([1, 0, 0.01], [0, 0, 1], [0, 0, 0], [0.5, 0, 0], [math.nan, 1, 0]):
+            self.assertFalse(holds(name, 3, arcs, x, [1, 1, 1], True), x)
+        self.assertFalse(holds(name, 3, [*arcs, (2, 2, 1.0)], [1, 0, 0], [1, 1, 1], True))          # the real root 1 leads
+        self.assertFalse(holds(name, 3, [(0, 1, 3.0), (1, 0, 1.0), (2, 0, 1.0)], [1, 0, 0], [1, 1, 1], True))
+        self.assertFalse(holds(name, 3, arcs, [1, 0, 0], [1, 1, 1], False))
+
+    def test_a_consensus_that_the_rounds_end_on_their_way(self):
+        """Four nodes and 11 arcs: the EM holds sna's structure from its 7th step to its 14th and ends elsewhere."""
+        arcs = [(3, 0), (2, 0), (1, 0), (0, 1), (1, 2), (1, 3), (2, 1), (2, 3), (0, 2), (3, 1), (0, 3)]
+        sna, end = [(0, 1, 0, 0), (0, 0, 0, 1), (1, 0, 0, 1), (1, 0, 0, 0)], [(0, 1, 0, 0), (0, 0, 0, 1), (1, 0, 0, 0), (0, 0, 0, 0)]
+
+        def says(t, o):
+            return causes.holds("two_consensus_fits", 4, [(u, v, 1.0) for u, v in arcs], True, [tuple(map(float, r)) for r in t], [tuple(map(float, r)) for r in o])
+        self.assertTrue(says(sna, end))
+        self.assertFalse(says(end, sna))
+        for i in range(4):
+            for j in range(4):
+                if i != j:                      # one cell of it turned
+                    self.assertFalse(says([tuple(1 - x if (i, j) == (a, b) else x for b, x in enumerate(r)) for a, r in enumerate(sna)], end), (i, j))
+
 
 if __name__ == "__main__":
     unittest.main()

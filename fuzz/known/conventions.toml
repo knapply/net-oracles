@@ -1228,6 +1228,19 @@ cause = "plane_of_a_complex_pair"
 outside = true
 what = "With a weight below 0 the eigenvalue of largest real part can be one of a complex pair, 3.044 +- 2.109i on 8 nodes, and there is no leading eigenvector in real numbers: igraph and python-igraph each give the real part of some multiple of the complex vector, and neither is an eigenvector"
 
+# Hosted fuzz of seed 20270101900 (m005_gnp_sparse); fuzz.md, C62.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "pyigraph"
+against = ["gephi"]
+class = "convention"
+group = "C62"
+when = ["directed", "negative_weights"]
+# the bound: two vectors whose largest element is 1 in size
+within = {abs = 2.0}
+cause = ["plane_of_a_pair_beside_a_real_root", "other_is_gephis_iterate"]
+what = "As the key above, where a real eigenvalue shares the largest real part: 0 and +- 1.732i on 36 nodes. python-igraph gives the real part of a multiple of the complex vector, which is no eigenvector; Gephi reads no weights"
+
 # Hosted fuzz of seed 20261230400 (m002_cycle); fuzz.md, C64.
 [[key]]
 entry = "eigenvector_weighted"

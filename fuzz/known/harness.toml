@@ -182,7 +182,7 @@ group = "H13"
 against = ["definition"]
 within = {labels = true}
 cause = "two_consensus_fits"
-what = "The informant reports the harness builds flip dyads by residue class mod 5, so informants k and k + 5 report alike and share their errors; the likelihood then has a higher maximum at such a shared report (those informants fitted as perfect) than at the network, which the definition oracle's EM reaches and sna's IPF fit, staying at the majority structure, does not"
+what = "The informant reports the harness builds flip dyads by residue class mod 5, so informants k and k + 5 report alike and share their errors; the likelihood then has a higher maximum at such a shared report (those informants fitted as perfect) than at the network, which the definition oracle's EM reaches and sna's IPF fit, staying at the majority structure, or ending after its 30 rounds at one that the EM passes on its way, does not"
 
 [[key]]
 entry = "eigenvector_networkx"

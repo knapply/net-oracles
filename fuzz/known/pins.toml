@@ -135,4 +135,6 @@ loose_keys = 47
 # tie (two lines); on 1,497 nodes a leading eigenvalue is there twelve times, and igraph's and sna's vectors are two mixtures (two lines); on 1,025 nodes
 # python-igraph's edge betweenness from a subset is half the formula in fractions. That is six lines more; on 366 nodes with 53,380 ties the betweenness from
 # seven nodes (three lines) and on 208 nodes the least cycle basis, by another method, four more; eight older ones begin at fewer nodes
-open_pairs = 417
+# 417 to 418 (seed 20270101900): igraph's clique number on 89 nodes with 5,221 arcs, 27, found again by a branch and bound of our own; the line for
+# degree mixing from a subset begins at 89 nodes, where both sides are right counted from the edges
+open_pairs = 418

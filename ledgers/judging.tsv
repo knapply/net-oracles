@@ -255,6 +255,7 @@ fuzz/causes.py	_unit_currents()	ad9a145bf83e
 fuzz/causes.py	_unit_flows()	726aacad0bca
 fuzz/causes.py	_upper_tail()	5d52d09e1387
 fuzz/causes.py	_value_arcs()	aa8a285bc9d4
+fuzz/causes.py	_vector_of_a_ring()	2e969eb4e36a
 fuzz/causes.py	_voronoi_best()	d99c398ba599
 fuzz/causes.py	_voronoi_cells()	922ea9f067f8
 fuzz/causes.py	_voronoi_field()	13a9747c8af7
@@ -477,6 +478,7 @@ fuzz/causes.py	other_is_least_ratio()	8f83302daa21
 fuzz/causes.py	other_is_lightest()	f19b4e6beed0
 fuzz/causes.py	other_is_lightest_of_most()	f7c939130185
 fuzz/causes.py	other_is_modularity()	172a89bcb190
+fuzz/causes.py	other_is_of_a_ring_within_rounding()	acf4bb70cbab
 fuzz/causes.py	other_is_pagerank()	290b1baf93ee
 fuzz/causes.py	other_is_pagerank_weighted()	eaacdc3f6901
 fuzz/causes.py	other_is_perron()	f14402e19510
@@ -516,6 +518,7 @@ fuzz/causes.py	paths_repeated()	18be7e95131d
 fuzz/causes.py	per_graph()	4121beafa903
 fuzz/causes.py	period_iterate()	dc35f9ac9cfa
 fuzz/causes.py	plane_of_a_complex_pair()	8017fad10ea6
+fuzz/causes.py	plane_of_a_pair_beside_a_real_root()	cad9ab7980e9
 fuzz/causes.py	plane_of_another_pair()	5993260567e9
 fuzz/causes.py	potential_digits()	d6c0622d7269
 fuzz/causes.py	potential_digits_pairs()	c66c37003df5
@@ -557,7 +560,7 @@ fuzz/causes.py	total_weight_zero()	7e5b9a7568a6
 fuzz/causes.py	tree_edges_not_judgeable()	8f29a1d03f24
 fuzz/causes.py	tree_pairs_not_judgeable()	cba83bc7ac7a
 fuzz/causes.py	trophic_digits()	db4ed04ecc10
-fuzz/causes.py	two_consensus_fits()	02c8916d2bb7
+fuzz/causes.py	two_consensus_fits()	e3f3f61122e5
 fuzz/causes.py	two_groups_of_another_run()	9479a7da4411
 fuzz/causes.py	two_nodes_or_no_ties()	fa0c9f51b526
 fuzz/causes.py	unit_information_digits()	22a54d8e1b93
@@ -589,6 +592,7 @@ fuzz/causes.py	zero_tie_reach_rows()	5901f20643d1
 fuzz/causes.py	zero_ties_in_constraint()	375b633d5850
 fuzz/causes.py	zero_ties_in_effective_size()	e60f7755049d
 fuzz/causes.py	zero_ties_not_communicating()	75758e3c4449
+fuzz/causes.py	zeros_on_a_ring_of_arcs()	7fdbd6d824a4
 fuzz/compare.py	BETWEEN_COMPONENTS	cf47f92c4e1c
 fuzz/compare.py	BOUNDS	e6cc1a2fe5b3
 fuzz/compare.py	CONDITIONED	82c937d63a9b
@@ -656,7 +660,7 @@ fuzz/compare.py	tolerance()	5c34e5b0731c
 fuzz/compare.py	undefined()	0659ec14a94e
 fuzz/compare.py	uniform()	cb4623b95ec3
 fuzz/compare.py	weighted_edges()	9b52879f7eac
-fuzz/conditions.py	CONDITIONS	09f141ae0fcf
+fuzz/conditions.py	CONDITIONS	6cc3e6f5a2a2
 fuzz/conditions.py	Network.__init__()	89ed845137f4
 fuzz/conditions.py	Network.pairs()	58fc40cc0dec
 fuzz/conditions.py	Network.strengths()	9a72630b1edc
@@ -686,6 +690,7 @@ fuzz/conditions.py	one_arc()	a261555117a9
 fuzz/conditions.py	one_path()	9bfc2fb0d1db
 fuzz/conditions.py	parts()	e19278819080
 fuzz/conditions.py	pieces()	f16182325ea0
+fuzz/conditions.py	radius_not_enclosed()	38bf21de1c10
 fuzz/conditions.py	reaches_at_0()	7753bb467ebc
 fuzz/conditions.py	ring_of_length_0()	a08f6a7e54c9
 fuzz/conditions.py	shortest()	197721230d41

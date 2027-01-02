@@ -9,8 +9,10 @@ from __future__ import annotations
 import heapq
 import math
 import re
+import sys
 from collections import defaultdict
 from fractions import Fraction
+from pathlib import Path
 
 
 class Network:
@@ -668,6 +670,22 @@ def isolates_change_parity(g: Network, ways=10 ** 9) -> bool:
     return g.n % 2 == 0 and even != odd and math.perm(max(even, odd), min(even, odd)) ** 2 >= ways
 
 
+def radius_not_enclosed(g: Network) -> bool:
+    """Whether harness/spectral_radius.py, which every script asks, ends at its limit of steps before its two bounds on the largest eigenvalue meet, and
+    so gives none. On a long directed ring whose weights are far apart they close in slowly."""
+    harness = str(Path(__file__).resolve().parents[1] / "harness")
+    if harness not in sys.path:
+        sys.path.append(harness)            # as its modules name each other
+    import spectral_radius
+    try:
+        spectral_radius.of_ties(g.n, [a for a, _b in g.edges] + [b for a, b in g.edges if not g.directed and a != b],
+                                [b for _a, b in g.edges] + [a for a, b in g.edges if not g.directed and a != b],
+                                [float(w) for w in g.weights] + [float(w) for (a, b), w in zip(g.edges, g.weights) if not g.directed and a != b])
+    except spectral_radius.unit.Declined as e:
+        return "is enclosed only between" in str(e)
+    return False
+
+
 CONDITIONS = {
     "no_tie": lambda g: not g.ties,                                                       # no edge between two different nodes
     "no_tie_first_bare": lambda g: g.n > 0 and not g.ties and not any(a == 0 for a, _b in g.edges),     # nor a loop at the first node
@@ -699,6 +717,7 @@ CONDITIONS = {
     "one_arc": one_arc,
     "attenuated_walks_grow": attenuated_walks_grow,
     "attenuated_walks_swell": attenuated_walks_swell,
+    "radius_not_enclosed": radius_not_enclosed,
     "attenuated_walks_swell_at_080": lambda g: attenuated_walks_swell(g, 4, 0.8),
     "acyclic": lambda g: g.directed and acyclic(g),
     "nilpotent_iteration_unfinished": nilpotent_iteration_unfinished,

@@ -98,8 +98,8 @@ def reasons(script: Path, call_of: str = "unit.Declined") -> set[str]:
 
 
 SHARED = {"spectral_radius"}         # modules of harness/ whose functions the scripts import, and that decline
-# A radius of ties without a sign is always enclosed closely enough (scripts/tests/test_spectral_radius.py): if one ever
-# is not, the night is red.
+# A radius of ties without a sign that its bounds do not enclose closely enough within their steps: one line of stops.tsv for every
+# script, by a condition that asks the same function.
 NEVER = re.compile(r"^the largest eigenvalue is enclosed only between ")
 
 
