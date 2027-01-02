@@ -352,11 +352,9 @@ class = "oracle_bug"
 group = "O15"
 against = ["gephi"]
 when = ["directed"]
-# 0 at every node and nothing else: the cause has other ways to miss the vector as well
-gives = [0]
 within = {abs = 2.0}
 cause = ["missed_leading_vector_weighted", "other_is_gephis_iterate"]
-what = "As the key above, beside Gephi, which reads no weights: 0 at every node of 211 whose leading eigenvalue is 21.146 and the next in size -19.624, where Gephi gives its iteration on the arcs without their weights"
+what = "As the key above, beside Gephi, which reads no weights: 0 at every node of 211 whose leading eigenvalue is 21.146 and the next in size -19.624, where Gephi gives its iteration on the arcs without their weights; on 110 nodes with weights below 0 the vector of 0.062 + 4.558 i, the pair of largest size, to three thousandths, where the leading eigenvalue is 3.530"
 
 # Hosted fuzz of seed 20270101900 (s033_tree); fuzz.md, O15.
 [[key]]

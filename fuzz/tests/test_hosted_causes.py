@@ -1178,6 +1178,23 @@ class Seed20261231900(unittest.TestCase):
             self.assertFalse(holds("loop_among_predecessors", 4, edges, [0, 2, 0, 6], [0, 2, 0, 3], True))
         self.assertFalse(holds("loop_among_predecessors", 4, [*arcs[:4], *arcs[5:]], [0, 2, 0, 6], [0, 2, 0, 2], True))
 
+    def test_zero_beside_a_second_value_below_0(self):
+        """Three nodes tied to each other, the eigenvalue 2, a loop at a fourth and nodes without a tie."""
+        name, three = "missed_leading_vector_weighted", [(a, b, 1.0) for a in range(3) for b in range(3) if a != b]
+        for n, loop, due in ((190, -1.5, True), (190, 1.5, False), (190, -1.3, False), (150, -1.5, False), (150, -1.95, True), (190, 1.9, True)):
+            right = [1.0] * 3 + [0.0] * (n - 3)
+            self.assertEqual(holds(name, n, [*three, (3, 3, loop)], [0] * n, right, True), due, (n, loop))
+            self.assertFalse(holds(name, n, [*three, (3, 3, loop)], right, right, True))
+
+    def test_a_vector_of_another_value_not_converged(self):
+        """The eigenvalue 2 of three nodes tied to each other leads, and 0.1 +- 2.5 i of two others is larger in size: a vector of that plane, one element
+        of it moved by 0.002, is such a one on more than 100 nodes."""
+        name = "missed_leading_vector_weighted"
+        arcs = [*((a, b, 1.0) for a in range(3) for b in range(3) if a != b), (3, 3, 0.1), (4, 4, 0.1), (4, 3, 2.5), (3, 4, -2.5)]
+        for n, off, due in ((110, 0, True), (110, 0.002, True), (110, 0.005, False), (100, 0.002, False), (100, 0.0005, True)):
+            x = [0.0] * 3 + [1.0, 0.3, off] + [0.0] * (n - 6)
+            self.assertEqual(holds(name, n, arcs, x, [1.0] * 3 + [0.0] * (n - 3), True), due, (n, off))
+
     def test_a_repeated_leading_value_missed_at_one_node(self):
         """A cycle of three, a tie out of it and two loops: the eigenvalue 1 three times."""
         arcs = [(0, 1, 1), (1, 2, 1), (2, 0, 1), (0, 3, 1), (4, 4, 1), (5, 5, 1)]

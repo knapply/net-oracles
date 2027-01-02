@@ -2202,11 +2202,11 @@ def tool_of_a_matrix_within_rounding(c) -> bool:
 def _missed_leading(c, weighted) -> bool:
     """The tool's vector is not of the leading eigenvalue of a digraph's matrix a^T, in one of the ways that R igraph's Arnoldi
     iteration misses it: 0 at every node where another eigenvalue has at least 19/20 of the leading one's size (0.92 above 150 nodes: 19.62 beside
-    21.15 on 211), or with weights on
+    21.15 on 211; 0.7 there if that one is a number below 0: -1.432 beside 2.010 on 190), or with weights on
     three nodes, a loop among them, with three real eigenvalues and the second at least 2/5 of the leading one's size (seen, not derived:
     on 163 of 7,133 random networks of three nodes, from 0.43 on, the same in every call; on none of 26,588 of four to nine whose
     second is below 19/20), the real part of
-    an eigenvector of another eigenvalue (to a thousandth: it has not converged to that one either), that real part with its values below 0 set to 0
+    an eigenvector of another eigenvalue (to a thousandth, above 100 nodes to three: it has not converged to that one either), that real part with its values below 0 set to 0
     (_positive_part_of_another, every element to 1e-8), or where the leading eigenvalue r is repeated a vector x that is no eigenvector, though
     x a^T x is r within a two-hundredth (1.00003 for 1; 1.0039 for 1, which is there four times), its largest element 1."""
     import numpy as np
@@ -2217,12 +2217,14 @@ def _missed_leading(c, weighted) -> bool:
     size, root = np.sort(abs(z)), max(z.real)
     if not x.any():
         three = weighted and c.n == 3 and a.diagonal().any() and abs(z.imag).max() <= 1e-9 * size[-1]
-        near = 0.4 if three else 0.92 if c.n > 150 else 0.95
+        second = z[np.argsort(abs(z))[-2]] if len(z) > 1 else 0
+        below = second.real < 0 and abs(second.imag) <= 1e-9 * size[-1]
+        near = 0.4 if three else 0.95 if c.n <= 150 else 0.7 if below else 0.92
         return len(z) > 1 and size[-2] >= near * size[-1] > 1e-9 * abs(a).max()
     top, x = x.max(), x / np.linalg.norm(x)
     if sum(abs(z - root) <= 1e-6 * size[-1]) > 1:
         return bool(abs(top - 1) <= 1e-9 and abs(x @ a.T @ x - root) <= 5e-3 * size[-1])
-    return _of_another_eigenvalue(a, [(y,) for y in (x if x.sum() >= 0 else -x)], 1e-3) or _positive_part_of_another(a, x, root, size[-1])
+    return _of_another_eigenvalue(a, [(y,) for y in (x if x.sum() >= 0 else -x)], 3e-3 if c.n > 100 else 1e-3) or _positive_part_of_another(a, x, root, size[-1])
 
 
 def _positive_part_of_another(a, x, root, size) -> bool:

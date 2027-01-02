@@ -416,7 +416,7 @@ class Within(unittest.TestCase):
         known = triage.load_known(ROOT / "fuzz" / "known")
         for entry in ("eigenvector", "eigenvector_weighted"):
             keys = [k for k in known[(entry, "igraph")] if k["group"] == "O15" and "gives" in k]
-            self.assertEqual(len(keys), 5 if entry == "eigenvector_weighted" else 2)        # one each beside Gephi, and three of a ring with weights far apart
+            self.assertEqual(len(keys), 4 if entry == "eigenvector_weighted" else 2)        # with weights three of a ring whose weights lie far apart; without, one beside Gephi
             for key in keys:
                 self.assertTrue(triage.gives(key, [0.0, 0.0]))
                 self.assertFalse(triage.gives(key, [5.96e-8, 4.3143e-5, 1.0]))

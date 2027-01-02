@@ -55,4 +55,5 @@ pyigraph	cx_bc_sampled_weighted	length_below_1e-9_of_a_distance	0	igraph takes t
 pyigraph	cx_bc_subset_nx_weighted	length_below_1e-9_of_a_distance	0	igraph takes two path lengths within 1e-10 of each other for equal: the script does not ask it where an edge is shorter than 1e-9 of the largest distance
 networkx	hits_authorities_networkx	sometimes	70	the two largest singular values lie close together (0.003% apart on a star of 730 nodes): NetworkX's 200,000 steps do not meet 1e-13, and the script writes nothing
 networkx	hits_hubs_networkx	sometimes	70	the two largest singular values lie close together (0.003% apart on a star of 730 nodes): NetworkX's 200,000 steps do not meet 1e-13, and the script writes nothing
+igraph	max_cliques	sometimes	165	as in the line below, on 165 nodes with 24,749 of their 27,060 arcs (m006_gnp_dense of seed 20270101950)
 igraph	max_cliques_min3	sometimes	101	the maximal cliques of a dense graph fill the memory limit (8,047,157 on 101 nodes with 4,090 of their 5,050 pairs tied), and R ends before it can say so or says that its memory is exhausted (as for max_cliques in stops.tsv)

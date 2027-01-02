@@ -43,7 +43,7 @@ open_silences = 0
 # 36 to 41 (seeds 20261230000 and 20261230500): graph-tool's list of all cycles, four lines (the refusal and the end of the process, of two scripts): of 28 networks
 # with a block of 2^36 ways round one is answered, its 407,855 cycles listed; and python-igraph's Leiden with weights, which with some seeds does not end (F490)
 # 42 to 44 (seed 20270101000): sna's lnam, whose search does not always end where the likelihood has no maximum, and remstats out of memory from 3,700 ties on, each time in other statistics, with the message that says so
-sometimes_silences = 44
+sometimes_silences = 45
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
@@ -137,4 +137,4 @@ loose_keys = 47
 # seven nodes (three lines) and on 208 nodes the least cycle basis, by another method, four more; eight older ones begin at fewer nodes
 # 417 to 418 (seed 20270101900): igraph's clique number on 89 nodes with 5,221 arcs, 27, found again by a branch and bound of our own; the line for
 # degree mixing from a subset begins at 89 nodes, where both sides are right counted from the edges
-open_pairs = 418
+open_pairs = 419

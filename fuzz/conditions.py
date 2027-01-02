@@ -705,6 +705,7 @@ CONDITIONS = {
     "apart_without_0": lambda g: g.weighted and pieces(g, [t for t in g.ties if t[2]]) > 1,      # the edges of weight 0 taken away
     "triangle": triangle,
     "reaches_at_0": lambda g: g.weighted and reaches_at_0(g),
+    "mean_degree_over_80": lambda g: 2 * len(pairs := {(min(a, b), max(a, b)) for a, b, _w in g.ties if a != b}) > 80 * len({v for e in pairs for v in e}),
     "degeneracy_over_60": lambda g: g.n > 61 and degeneracy(g) > 60,
     "negative_closed_walk": lambda g: g.weighted and negative_closed_walk(g),
     "negative_closed_walk_ties": lambda g: g.weighted and negative_closed_walk(g, loops=False),      # without the loops
