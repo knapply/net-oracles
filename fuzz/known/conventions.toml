@@ -1232,7 +1232,7 @@ what = "With a weight below 0 the eigenvalue of largest real part can be one of 
 [[key]]
 entry = "eigenvector_weighted"
 tool = "pyigraph"
-against = ["gephi"]
+against = ["gephi", "definition", "graphtool"]
 class = "convention"
 group = "C62"
 when = ["directed", "negative_weights"]
