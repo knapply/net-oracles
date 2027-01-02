@@ -76,6 +76,38 @@ class ATieThatCancels(unittest.TestCase):
             self.assertTrue(got is None or not any(got), (entry, got))
 
 
+class WeightsThatCancelInTenths(unittest.TestCase):
+    """The same network with its weights in whole numbers and in tenths. What is a share, or has no unit, is the same of both, also where
+    the weights of a pair or of a node add up to 0: 0.1 + 0.2 - 0.3 is 2.8e-17 or 5.6e-17 in doubles, and a share of that is anything."""
+    PAIR = (4, [(0, 1), (0, 1), (0, 1), (1, 2), (2, 0), (2, 3)], [3, -1, -2, 7, 7, 1])              # the ties of 0 and 1 cancel
+    NODE = (5, [(0, 1), (0, 2), (0, 3), (1, 2), (2, 3), (3, 4)], [1, 2, -3, 5, 11, 4])              # the ties of 0 cancel
+    ENTRIES = {"descriptive_definition_oracle": ("clustering_barrat", "clustering_onnela"),
+               "backbone_definition_oracle": ("bb_disparity", "bb_disparity_directed"),
+               "positions_definition_oracle": ("constraint_weighted", "effective_size_weighted"),
+               "roles_definition_oracle": ("hierarchy_weighted",),
+               "groups_definition_oracle": ("leading_eigen_weighted",),
+               "nx_power_definition_oracle": ("nxp_eigenvector_weighted_capped", "nxp_pagerank_personalized_weighted"),
+               "spectral_definition_oracle": ("pagerank_weighted", "pagerank_weighted_networkx_damping_060")}
+
+    def test_the_same_in_whole_numbers_and_in_tenths(self):
+        held = 0
+        for script, entries in self.ENTRIES.items():
+            for entry in entries:
+                for n, edges, whole in (self.PAIR, self.NODE):
+                    for directed in (False, True):
+                        if MANIFEST[entry].get("applies_to") == ("undirected" if directed else "directed"):
+                            continue
+                        a, b = (value_or_none(script, entry, graph(n, edges, directed, w))
+                                for w in ([float(x) for x in whole], [x / 10 for x in whole]))
+                        self.assertEqual(a is None, b is None, (entry, edges, directed, a, b))
+                        if a is not None:
+                            held += 1
+                            self.assertEqual(len(a), len(b), entry)
+                            for x, y in zip(a, b):
+                                self.assertTrue(x != x and y != y or abs(x - y) <= 1e-9 * (1 + abs(x)), (entry, edges, directed, a, b))
+        self.assertGreater(held, 25)
+
+
 class OneNumberThroughout(unittest.TestCase):
     """A profile, or a set of ties, that is one number has no correlation with anything (0/0). Its variance in doubles need not be 0:
     that of three times 0.1 is 1.9e-34, and a correlation made from it is rounding of any size."""

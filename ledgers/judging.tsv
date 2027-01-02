@@ -1098,7 +1098,7 @@ harness/check_manifest.py	uniqueness_problems()	24dd5349d1d3
 harness/check_manifest.py	uniqueness_table()	2837eb5d89de
 harness/closure.py	the file	c49ca336ba8f
 harness/common.py	the file	155867d3bdb6
-harness/contacts.py	the file	2b1d3ded3850
+harness/contacts.py	the file	1f56ae2d4eb1
 harness/derived/construct.py	the file	ad55cf648643
 harness/derived/flow_check.py	the file	c61b8de3ee39
 harness/derived/generators_ext.py	the file	5b3a34c46a2d
@@ -1126,7 +1126,7 @@ harness/oracles/aut_reduce.py	the file	1af33f003b9c
 harness/oracles/automorphisms_definition_oracle.py	the file	e8b3c0248f8b
 harness/oracles/automorphisms_nauty_oracle.py	the file	50a7c19c8d44
 harness/oracles/automorphisms_networkx_oracle.py	the file	0a04a9974068
-harness/oracles/backbone_definition_oracle.py	the file	86a97e23cbee
+harness/oracles/backbone_definition_oracle.py	the file	acbdc4f90ef3
 harness/oracles/bct_oracle.py	the file	137568ddbacc
 harness/oracles/bctpy_oracle.py	the file	7a3695f56874
 harness/oracles/between_exact.py	the file	3e92e21e53ce
@@ -1171,7 +1171,7 @@ harness/oracles/cycle_ratio_networkx_oracle.py	the file	cf2a23f4e327
 harness/oracles/cycles_definition_oracle.py	the file	85f414d8d575
 harness/oracles/cycles_networkx_oracle.py	the file	9dba853fbe82
 harness/oracles/cycles_pyigraph_oracle.py	the file	d1192cdb4a0b
-harness/oracles/descriptive_definition_oracle.py	the file	6e0ca15f37a3
+harness/oracles/descriptive_definition_oracle.py	the file	36839cb8b4c0
 harness/oracles/descriptive_more_definition_oracle.py	the file	162c82243d3d
 harness/oracles/descriptive_more_networkx_oracle.py	the file	4eace8b26633
 harness/oracles/descriptive_networkx_oracle.py	the file	cb02d57671cc
@@ -1206,7 +1206,7 @@ harness/oracles/graphtool_more_oracle.py	the file	4b6e6ac9e264
 harness/oracles/graphtool_oracle.py	the file	41e4a2b09acc
 harness/oracles/graphtool_search_oracle.py	the file	bbe2287f3c16
 harness/oracles/graspologic_oracle.py	the file	cae549103670
-harness/oracles/groups_definition_oracle.py	the file	d0e5866aba0f
+harness/oracles/groups_definition_oracle.py	the file	eb27a367111f
 harness/oracles/groups_networkx_oracle.py	the file	8e2e43b24f7f
 harness/oracles/implicit_definition_oracle.py	the file	2e4f45ad1794
 harness/oracles/implicit_networkx_oracle.py	the file	7761dae7386d
@@ -1244,7 +1244,7 @@ harness/oracles/nauty_reduce.py	the file	82d95ed0270b
 harness/oracles/networkit_oracle.py	the file	f1f643bed995
 harness/oracles/nx_order_definition_oracle.py	the file	d40802535716
 harness/oracles/nx_order_networkx_oracle.py	the file	6116f532bcb8
-harness/oracles/nx_power_definition_oracle.py	the file	3bec10362e8c
+harness/oracles/nx_power_definition_oracle.py	the file	076e505cb84e
 harness/oracles/nx_power_networkx_oracle.py	the file	47799302ffdc
 harness/oracles/nx_shims_cdindex_oracle.py	the file	d246a8b87a09
 harness/oracles/nx_shims_definition_oracle.py	the file	9e7b02549b7c
@@ -1258,7 +1258,7 @@ harness/oracles/paths_pyigraph_oracle.py	the file	562afafc17df
 harness/oracles/planarity_boost_oracle.py	the file	9c448474ae5a
 harness/oracles/planarity_definition_oracle.py	the file	42e2a21df9d4
 harness/oracles/planarity_networkx_oracle.py	the file	ae10137a4d67
-harness/oracles/positions_definition_oracle.py	the file	0bf5064640ba
+harness/oracles/positions_definition_oracle.py	the file	532d748b1b70
 harness/oracles/positions_networkx_oracle.py	the file	0286e8974787
 harness/oracles/published_oracle.py	the file	e1b022fcfdc2
 harness/oracles/pyigraph_oracle.py	the file	e28e01850f13
@@ -1306,7 +1306,7 @@ harness/oracles/resilience_definition_oracle.py	the file	73ef09b70234
 harness/oracles/resilience_networkx_oracle.py	the file	1d649100e2b6
 harness/oracles/rewiring_definition_oracle.py	the file	897281a99719
 harness/oracles/rewiring_networkx_oracle.py	the file	6463e717d192
-harness/oracles/roles_definition_oracle.py	the file	5246b8fe99ff
+harness/oracles/roles_definition_oracle.py	the file	9f88c74c01e0
 harness/oracles/roles_networkx_oracle.py	the file	37aaa9920ad8
 harness/oracles/rustworkx_oracle.py	the file	d8fd09435bef
 harness/oracles/sbm_definition_oracle.py	the file	b8d8bff5228d
@@ -1319,7 +1319,7 @@ harness/oracles/sknetwork_oracle.py	the file	c45e6c093ced
 harness/oracles/spatial_definition_oracle.py	the file	147cbd892fef
 harness/oracles/spatial_points.py	the file	07b5232bc5b4
 harness/oracles/spatial_scipy_oracle.py	the file	fa057959115c
-harness/oracles/spectral_definition_oracle.py	the file	961650c69fe3
+harness/oracles/spectral_definition_oracle.py	the file	799c6a3f08cc
 harness/oracles/spectral_matrices_definition_oracle.py	the file	e5ec3827ee08
 harness/oracles/spectral_matrices_networkx_oracle.py	the file	c4f3a1c2134b
 harness/oracles/spectral_networkx_oracle.py	the file	e8d9b9d3bc16
@@ -2691,18 +2691,22 @@ runner/program.py	step()	a278afab123a
 runner/program.py	the lines outside every function	1265089df5fb
 runner/program.py	written()	def2d63eafd7
 runner/proven.py	AGAIN	eebb7eeb1834
-runner/proven.py	PROVEN	b4051c80536e
+runner/proven.py	BY_SIZE	29f099bc585a
+runner/proven.py	PROVEN	6828d1f01330
 runner/proven.py	bonacich()	b3c37c0863a5
 runner/proven.py	communicability_betweenness()	205e04f770e7
 runner/proven.py	greedy_on_more()	ff1d324f304f
+runner/proven.py	held_by_size()	efea6bac0560
 runner/proven.py	hubs_near()	6fc46dd30747
 runner/proven.py	katz()	b66e592b97a7
 runner/proven.py	kemeny_weighted()	f961726ddc0d
 runner/proven.py	leading_vector()	e5da273956a2
 runner/proven.py	likelihood()	f2983e20da80
+runner/proven.py	modularity_room()	b722d0ee0462
 runner/proven.py	one_leading_line()	656dd475fa67
 runner/proven.py	pairs_near()	aa4024969105
 runner/proven.py	personal_rank_weighted()	3e03f10d6a65
+runner/proven.py	vitality_room()	2ce5f426cad3
 runner/proven.py	without()	9acfab16e62d
 runner/randomized.py	(MATCH, FAIL, DOC)	488a2d2a5113
 runner/randomized.py	AGAIN	f2f17fcd92c4

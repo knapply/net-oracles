@@ -79,6 +79,15 @@ def matrix(fx, weighted):
         a[u, v] += w
         if not fx.directed and u != v:
             a[v, u] += w
+    if weighted and fx.weighted and min(fx.weights, default=0) < 0:     # weights that cancel as written leave no tie, and no negative one
+        from fractions import Fraction
+        cells = {}
+        for u, v, w in zip(fx.src, fx.tgt, fx.weights):
+            for p in {(u, v)} if fx.directed else {(u, v), (v, u)}:
+                cells[p] = cells.get(p, 0) + Fraction(repr(float(w)))
+        for p, w in cells.items():
+            if not w:
+                a[p] = 0.0
     return a
 
 

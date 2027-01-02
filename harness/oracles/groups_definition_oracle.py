@@ -354,7 +354,7 @@ def modularity_matrix(fx, weighted, simple):
             if s == t or key in seen:
                 continue
             seen.add(key)
-        w = Fraction(fx.weights[i]) if weighted else Fraction(1)
+        w = Fraction(repr(float(fx.weights[i]))) if weighted else Fraction(1)       # as written: 0.3 - 0.1 - 0.2 is no tie
         if s == t:
             a[s][s] += 2 * w
         else:

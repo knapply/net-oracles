@@ -11,8 +11,10 @@ from fractions import Fraction
 
 def tie_cells(fx, weighted: bool) -> list[dict]:
     """Row i: {j: z_ij} for the ties of i, every other cell being 0, in one unit that makes every weight whole (p does not
-    depend on the unit). Parallel edges add up, a loop is no tie, and a tie whose weights cancel keeps its cell of 0."""
-    ws = [Fraction(w) for w in fx.weights] if weighted else [Fraction(1)] * len(fx.src)
+    depend on the unit). Parallel edges add up, a loop is no tie, and a tie whose weights cancel keeps its cell of 0. They are
+    added as the decimals they are written as: a node with ties of 0.1, 0.2 and -0.3 has no strength to take shares of, and in the
+    doubles nearest them 2.8e-17 of one, which made an effective size of -5e15."""
+    ws = [Fraction(repr(float(w))) for w in fx.weights] if weighted else [Fraction(1)] * len(fx.src)
     unit = math.lcm(1, *{w.denominator for w in ws}) * (1 if fx.directed else 2)
     z = [{} for _ in range(fx.n)]
     for s, t, w in zip(fx.src, fx.tgt, ws):

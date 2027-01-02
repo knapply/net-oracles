@@ -87,15 +87,14 @@ def weight_matrix(fx):
     """Total weight between two distinct nodes over every edge joining them,
     in either direction, as exact fractions. Weights that cancel as the decimals they are written as (0.3 - 0.1 - 0.2) leave 0:
     the doubles nearest them leave 2.8e-17, whose cube root is 3e-6."""
-    w, written = {}, {}
+    w = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a == b:
             continue
-        x = Fraction(fx.weights[i])
+        x = Fraction(repr(float(fx.weights[i])))
         key = (min(a, b), max(a, b))
         w[key] = w.get(key, Fraction(0)) + x
-        written[key] = written.get(key, 0) + Fraction(repr(float(fx.weights[i])))
-    return {key: x if written[key] else Fraction(0) for key, x in w.items()}
+    return w
 
 
 def path_arcs(fx, mode, weighted, strength):

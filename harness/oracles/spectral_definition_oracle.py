@@ -63,6 +63,24 @@ def defined(values):
 
 # ---- Adjacency matrices -------------------------------------------------------
 
+def cancelled(fx, a, weighted, sym, loop=1):
+    """Sets to 0 the cells of `a` whose weights cancel as the decimals they are written as (0.3 - 0.1 - 0.2 leaves 2.8e-17 in
+    doubles), and returns the rows that add up to 0 so. `loop`: how often an undirected loop counts."""
+    if not (weighted and fx.weighted) or min(fx.weights, default=0) >= 0:
+        return np.flatnonzero(a.sum(axis=1) == 0)
+    cells = {}
+    for s, t, w in zip(fx.src, fx.tgt, fx.weights):
+        w = Fraction(repr(float(w)))
+        for i, j in ((s, t),) if s == t or not sym else ((s, t), (t, s)):
+            cells[i, j] = cells.get((i, j), 0) + (loop * w if s == t else w)
+    rows = [Fraction(0)] * fx.n
+    for (i, j), w in cells.items():
+        rows[i] += w
+        if not w:
+            a[i, j] = 0.0
+    return np.array([i for i in range(fx.n) if not rows[i]], dtype=int)
+
+
 def adjacency(fx, weighted=False, loops="twice", undirected=False, simple=False):
     """A[i, j] = total weight of arcs i -> j. Undirected edges (and, with
     `undirected`, directed arcs) count both ways; an undirected self-loop
@@ -86,6 +104,8 @@ def adjacency(fx, weighted=False, loops="twice", undirected=False, simple=False)
             a[s, t] += w
             if sym:
                 a[t, s] += w
+    if not simple:
+        cancelled(fx, a, weighted, sym)
     return a
 
 
@@ -103,7 +123,10 @@ def pagerank(fx, e):
         rule(e["personalization"], n), dtype=float)
     p = p / p.sum()
     out = a.sum(axis=1)
-    dangling = out == 0
+    sym = not (e.get("directed", True) and fx.directed)
+    times = {"twice": 2 if sym else 1, "once": 1, "ignore": 0}[e.get("loops", "twice")]
+    dangling = np.zeros(n, dtype=bool)          # a node whose weights cancel has no shares of them to hand on
+    dangling[cancelled(fx, a, e.get("weighted", False), sym, times)] = True
     jump = p if e.get("dangling", "personalized") == "personalized" else np.ones(n) / n
     # Column-stochastic transition matrix M: M[i, j] = probability of
     # moving from j to i.

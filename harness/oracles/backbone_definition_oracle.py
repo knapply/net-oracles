@@ -97,7 +97,8 @@ def at_least(k: int, t: int, p: Fraction) -> Fraction:
 
 
 def pvalues(fx, model: str):
-    ws = [Fraction(w) for w in (fx.weights if fx.weights is not None else [1.0] * len(fx.src))]
+    # the decimals the weights are written as: whether those of a node cancel hangs on it, and a share of 2.8e-17 is a p-value of 1e32
+    ws = [Fraction(repr(float(w))) for w in (fx.weights if fx.weights is not None else [1.0] * len(fx.src))]
     lists = incident(fx, ws)
     sums = {end: sum(x) for end, x in lists.items()}        # once a node and side, not once an edge
     if model == "mlf" and any(w.denominator != 1 for w in ws):

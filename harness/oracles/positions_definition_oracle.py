@@ -70,13 +70,14 @@ def groups_for(rule: str, n: int) -> list[int]:
 
 def tie_matrix(fx, weighted: bool):
     """a[i][k]: total weight (or count, or 0/1) of edges i -> k, no loops.
-    Undirected edges are entered in both directions."""
+    Undirected edges are entered in both directions. Weights are added as the decimals they are written as: 0.1 + 0.2 - 0.3 is no
+    tie and no strength, and 2.8e-17 of one in the doubles nearest them, which a share of it divides by."""
     n = fx.n
     a = [[Fraction(0)] * n for _ in range(n)]
     for e, (s, t) in enumerate(zip(fx.src, fx.tgt)):
         if s == t:
             continue
-        w = Fraction(fx.weights[e]) if weighted else Fraction(1)
+        w = Fraction(repr(float(fx.weights[e]))) if weighted else Fraction(1)
         a[s][t] += w
         if not fx.directed:
             a[t][s] += w

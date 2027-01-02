@@ -650,7 +650,7 @@ def block_model(fx, spec):
     for e, (s, t) in enumerate(zip(fx.src, fx.tgt)):
         if s == t and not loops:
             continue
-        x = Fraction(fx.weights[e]) if weighted else Fraction(1)
+        x = Fraction(repr(float(fx.weights[e]))) if weighted else Fraction(1)      # as written: 0.3 - 0.1 - 0.2 is no tie
         pairs_ = [(s, t)] if fx.directed or s == t else [(s, t), (t, s)]
         for i, j in pairs_:
             a[i][j] = a[i][j] + x if weighted else Fraction(1)
