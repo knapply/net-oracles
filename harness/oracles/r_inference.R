@@ -117,6 +117,32 @@ adjacency <- function(fx, weighted = FALSE, loops = TRUE, simple = FALSE) {
   m
 }
 
+# Which nodes have ties to others whose weights add up to exactly 0, asked of the decimals the weights are written as, as
+# inference_definition_oracle.py asks it (weight_matrix), and not of their sum in doubles: 0.1 + 0.2 - 0.3 is 5.6e-17 there,
+# and 0.1, 0.2, 0.3, -0.1, -0.2, -0.3 add up to 0 or to 1.1e-16 by the order and by the machine's long doubles. The weights
+# are taken as whole numbers of 10^-k, the least k at which each weight is such a number within a unit of its last place
+# (R does not always read a decimal as the nearest double: 24 of 200,000 weights of six digits between 1e-6 and 1e6 are
+# the next one), and those are added, which is exact below 2^53; where there is no such k up to 15 (a weight of more
+# digits), or the sum could pass 2^53, no row is said to add up to 0 and the sums in doubles decide as before.
+rows_of_no_sum <- function(fx) {
+  none <- rep(FALSE, fx$n)
+  keep <- fx$from != fx$to
+  from <- c(fx$from[keep], if (!fx$directed) fx$to[keep]) + 1L
+  w <- c(fx$weight[keep], if (!fx$directed) fx$weight[keep])
+  if (!length(w) || !all(is.finite(w))) return(none)
+  for (k in 0:15) {
+    whole <- round(w * 10^k)
+    if (all(abs(whole / 10^k - w) <= .Machine$double.eps * abs(w))) {
+      if (sum(abs(whole)) < 2^53) {
+        total <- unname(tapply(whole, factor(from, levels = seq_len(fx$n)), sum))
+        none <- !is.na(total) & total == 0
+      }
+      break
+    }
+  }
+  none
+}
+
 # The loop over entries and fixtures is run_oracle of harness/unit.R, which prints why a cell has no
 # value: the tool's error (refused) or the script's own reason (decline).
 
@@ -256,7 +282,8 @@ compute <- function(variant, spec, fx) {
     network_autocorrelation_model = {
       w <- if (isTRUE(e$weighted)) adjacency(fx, weighted = TRUE, loops = FALSE) else m
       rs <- rowSums(w)
-      w[rs != 0, ] <- w[rs != 0, ] / rs[rs != 0]
+      shares <- rs != 0 & !(isTRUE(e$weighted) & rows_of_no_sum(fx))
+      w[shares, ] <- w[shares, ] / rs[shares]
       y <- num7(n)
       x <- cbind(1, (3 * (seq_len(n) - 1)) %% 5)
       # two coefficients, rho and sigma: four numbers fitted to n

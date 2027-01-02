@@ -125,6 +125,48 @@ cat(fit(c(up, rep(down, 4), 0.3, 0.2, 0.2), "missing"), "\n")     # a tie that d
             self.assertTrue(math.isnan(groups.discrete_cp(fx, links, True)[0]))
 
 
+class RowsThatAddUpToNothing(unittest.TestCase):
+    """The weight matrix of the network autocorrelation models is divided row by row by the sum of the row, and a row whose
+    weights add up to 0 is handed over as it is (manifest/inference.yaml). Whether they do was asked of their sum in doubles."""
+    ARCS = [(0, v) for v in range(1, 7)] + [(v, v % 6 + 1) for v in range(1, 7)]
+
+    def test_ties_that_cancel_are_no_shares_of_their_rounding(self):
+        """Node 0 has ties of 0.1, 0.2, 0.3, -0.1, -0.2 and -0.3: they add up to 0, and to 1.1e-16 in doubles, by which the row was
+        divided (9e14 for 0.1), and the model was declined as fitting exactly. The value is that of the row as written: with rho
+        on a grid of 400,000 points and a ternary search, rho = 0.1228060, beta = 0.3122862, 2.3228069, sigma = 0.6701663,
+        log-likelihood -7.1309670 (NumPy alone; the maximum is flat, so rho holds to some 1e-8)."""
+        inference = importlib.import_module("inference_definition_oracle")
+        for order in ([1, 2, 3, -1, -2, -3], [1, -1, 2, -2, 3, -3], [3, -2, 1, -3, 2, -1]):
+            ends = {1: 1, 2: 2, 3: 3, -1: 4, -2: 5, -3: 6}
+            arcs = [(0, ends[x]) for x in order] + self.ARCS[6:]
+            fx = graph(7, arcs, directed=True, weights=[x / 10 for x in order] + [1.0] * 6)
+            self.assertEqual(inference.weight_matrix(fx, True)[0].tolist(), [0.0, 0.1, 0.2, 0.3, -0.1, -0.2, -0.3])
+            got = cell("inference_definition_oracle", "network_lag_model_weighted", fx)
+            close(self, [float(x) for row in got for x in row], [0.3122862, 2.3228069, 0.1228060, 0.6701663, -7.1309670], 2e-7)
+
+    def test_a_sum_that_is_0_as_written_is_0(self):
+        inference = importlib.import_module("inference_definition_oracle")
+        fx = graph(4, [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)], directed=True, weights=[0.1, 0.2, -0.3, 2.0, -2.0, 0.7])
+        w = inference.weight_matrix(fx, True)
+        self.assertEqual([w[0].tolist(), w[1].tolist(), w[2].tolist()], [[0.0, 0.1, 0.2, -0.3], [0.0, 0.0, 2.0, -2.0], [0.0, 0.0, 0.0, 1.0]])
+
+    @unittest.skipUnless(shutil.which("Rscript"), "R is not installed")
+    def test_r_asks_the_decimals_too(self):
+        code = """
+for (x in parse("harness/oracles/r_inference.R"))
+  if (is.call(x) && identical(x[[1]], quote(`<-`)) && as.character(x[[2]])[1] == "rows_of_no_sum") eval(x)
+fx <- function(from, to, weight, n, directed = TRUE) list(n = n, from = from, to = to, weight = weight, directed = directed)
+say <- function(x) cat(as.integer(rows_of_no_sum(x)), "\n")
+say(fx(c(0,0,0,0,0,0, 1,2), c(1,2,3,4,5,6, 2,1), c(0.1,0.2,0.3,-0.1,-0.2,-0.3, 0.1, 0.000161476), 7))
+say(fx(c(0,0,0, 1,1, 2), c(1,2,3, 0,2, 3), c(0.1,0.2,-0.3, 2,-2, 0.7), 4))
+say(fx(c(0,0,1), c(1,2,2), c(0.7,-0.7,0.7), 3, FALSE))
+say(fx(c(0,0,1,1), c(1,2,0,2), c(1e16, -1e16, 1/3, -1/3), 3))      # no decimals of 15 digits, or sums past 2^53: the doubles decide
+say(fx(integer(), integer(), numeric(), 3))
+"""
+        r = subprocess.run(["Rscript", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(r.stdout.split("\n")[:5], ["1 0 0 0 0 0 0 ", "1 1 0 0 ", "1 0 1 ", "0 0 0 ", "0 0 0 "], r.stdout)
+
+
 class SpectralBipartivity(unittest.TestCase):
     def test_a_network_whose_powers_grow_for_hundreds_of_steps(self):
         # K_n has the eigenvalue n - 1 once and -1 n - 1 times: exp(A)_ii = (e^(n-1) + (n - 1) / e) / n and cosh(A)_ii =

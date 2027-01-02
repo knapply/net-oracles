@@ -376,23 +376,20 @@ def nacf_exact(fx, e):
 # ---- network autocorrelation models ---------------------------------------
 
 def weight_matrix(fx, weighted):
+    """W of the models: each row of the ties (their weights added, loops left out) divided by its sum, and a row whose sum is 0 as it
+    is. Whether it is 0 is asked of the decimals the weights are written as, as rho_in_no_term asks it, and not of their sum in
+    doubles: ties of 0.1, 0.2, 0.3, -0.1, -0.2 and -0.3 add up to 1.1e-16 there, and the row divided by it was 9e14 times itself."""
     n = fx.n
     w = np.zeros((n, n))
-    weights = fx.weights or [1.0] * len(fx.src)
-    for u, v, x in zip(fx.src, fx.tgt, weights):
-        if u == v:
-            continue
-        if weighted:
-            w[u, v] += x
-            if not fx.directed:
-                w[v, u] += x
-        else:
-            w[u, v] = 1.0
-            if not fx.directed:
-                w[v, u] = 1.0
-    sums = w.sum(axis=1)
-    nz = sums != 0
-    w[nz] = w[nz] / sums[nz, None]
+    rows = [{} for _ in range(n)]
+    for u, v, x in zip(fx.src, fx.tgt, fx.weights or [1.0] * len(fx.src)):
+        if u != v:
+            for p, q in ((u, v),) if fx.directed else ((u, v), (v, u)):
+                rows[p][q] = rows[p].get(q, 0) + Fraction(repr(float(x))) if weighted else Fraction(1)
+    for p, row in enumerate(rows):
+        total = sum(row.values())
+        for q, x in row.items():
+            w[p, q] = float(x / total) if total else float(x)
     return w
 
 
