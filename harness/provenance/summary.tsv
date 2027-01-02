@@ -5,7 +5,7 @@ count	what
 1902	of those, computed again within the tolerance by a job that succeeded
 0	of those, computed again within the tolerance by a job in which another script failed
 0	of those, never computed by a recorded run
-9021	written by a job that failed
-8792	of those, computed again by a job that succeeded
+8882	written by a job that failed
+8882	of those, computed again by a job that succeeded
 2042	computed again last by a job that failed
 2042	of those, written by a job that succeeded
