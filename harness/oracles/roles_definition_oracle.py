@@ -562,13 +562,16 @@ def eigenvector_centralization(fx, normalized):
 # ---- Regular and automorphic equivalence ------------------------------------------
 
 def tie_values(fx, weighted):
-    val = defaultdict(float)
+    """{(a, b): the weight of the tie from a to b}, the weights of parallel edges added as the decimals they are written
+    as: two ties are of one type where their weights are equal, and 0.1 + 0.2 + 0.3 and 0.3 + 0.2 + 0.1 differ in the
+    last digit when added in doubles, which put their ends in two classes."""
+    val = defaultdict(Fraction)
     for e, (s, t) in enumerate(zip(fx.src, fx.tgt)):
         if s == t:
             continue
-        x = fx.weights[e] if weighted else 1.0
+        x = Fraction(repr(float(fx.weights[e]))) if weighted else Fraction(1)
         for a, b in ([(s, t)] if fx.directed else [(s, t), (t, s)]):
-            val[(a, b)] = val[(a, b)] + x if weighted else 1.0
+            val[(a, b)] = val[(a, b)] + x if weighted else Fraction(1)
     return val
 
 

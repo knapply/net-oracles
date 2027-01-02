@@ -227,6 +227,22 @@ class OneMatchingInOtherUnits(unittest.TestCase):
                                  [w, 1.0, 0.0, 2.0, 0.0, 2.0])
 
 
+class TieTypesOfOneWeight(unittest.TestCase):
+    """Weighted regular equivalence matches ties of one type, the weights of the pair both ways. Whether two weights are
+    one was asked of the sums of parallel edges in doubles."""
+
+    def test_one_sum_in_another_order_is_one_type(self):
+        """0 - 1 with ties of 0.1, 0.2 and 0.3 and 1 - 2 with 0.3, 0.2 and 0.1: both 0.6, so every node has a tie of that
+        type to an equivalent one and all are one class, as with 1, 2 and 3. In doubles the sums are 0.6000000000000001
+        and 0.6, and each node was a class of its own."""
+        pairs = [(0, 1)] * 3 + [(1, 2)] * 3
+        for weights in ([0.1, 0.2, 0.3, 0.3, 0.2, 0.1], [1.0, 2.0, 3.0, 3.0, 2.0, 1.0], [0.3, 0.1, 0.2, 0.2, 0.3, 0.1]):
+            got = cell("roles_definition_oracle", "regular_equivalence_weighted", graph(3, pairs, weights=weights))
+            self.assertEqual([float(x) for x in got], [0.0, 0.0, 0.0])
+        got = cell("roles_definition_oracle", "regular_equivalence_weighted", graph(3, pairs, weights=[0.1, 0.2, 0.3, 0.3, 0.2, 0.2]))
+        self.assertEqual([float(x) for x in got], [0.0, 1.0, 2.0])
+
+
 class RowsThatAddUpToNothing(unittest.TestCase):
     """The weight matrix of the network autocorrelation models is divided row by row by the sum of the row, and a row whose
     weights add up to 0 is handed over as it is (manifest/inference.yaml). Whether they do was asked of their sum in doubles."""
