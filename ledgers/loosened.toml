@@ -8902,19 +8902,19 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "more"
-why = "Two samples of one partition at every seed were two laws where its quality lies on the border of two rounded values: 631/51200 on a path of four nodes, which NetworkX and igraph add up 3e-16 apart. The values are now grouped by what occurs, no wider than 1e-10 as before; a quality 2e-10 away still differs (runner/tests/test_layers.py). The committed seed samples group exactly as they did."
-items = [
-  "fuzz/compare.py: same_law(): does 41487a4b0c75 -> 9cd5e9920c21",
-  "scripts/agreement.py: compare_distribution(): does b5305ea69ca7 -> 0d09695f0f4a",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "fewer"
 why = "A group named by no number or by an infinity was taken for a group; every other check of labels refuses it (runner/tests/test_objects.py, test_girvan_newman)."
 items = [
   "runner/objects.py: _girvan_newman(): does cba0fbf584e2 -> da2a1fa60c30",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Two samples of one partition at every seed were two laws where its quality lies on the border of two rounded values: 631/51200 on a path of four nodes, which NetworkX and igraph add up 3e-16 apart. The values are now grouped by what occurs, no wider than 1e-10 as before; a quality 2e-10 away still differs (runner/tests/test_layers.py). The committed seed samples group exactly as they did."
+items = [
+  "fuzz/compare.py: same_law(): does 41487a4b0c75 -> c27722033817",
+  "scripts/agreement.py: compare_distribution(): does b5305ea69ca7 -> 2a327c38d949",
 ]
 
 [[loosened]]
