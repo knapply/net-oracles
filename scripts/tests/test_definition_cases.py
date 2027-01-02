@@ -140,6 +140,26 @@ class TiesOfOneWeight(unittest.TestCase):
         self.assertEqual([tuple(map(int, row)) for row in got], [(2, 3)])
 
 
+class TiesThatCancel(unittest.TestCase):
+    """The symmetrized network has no tie where the weights of a pair cancel (manifest/descriptive_more.yaml). Whether they
+    do was asked of their sum in doubles."""
+
+    def test_weights_that_cancel_leave_no_tie(self):
+        """Two nodes with six ties of 0.1, 0.2, 0.3, -0.1, -0.2 and -0.3: they add up to 0, as 1, 2, 3, -1, -2 and -3 do, and
+        to 1.1e-16 in doubles, which was a tie: of weight 1 by the weak and the strong rule."""
+        for weights in ([0.1, 0.2, 0.3, -0.1, -0.2, -0.3], [1.0, 2.0, 3.0, -1.0, -2.0, -3.0], [0.1, 0.2, -0.3, 0.7, -0.7, 0.0]):
+            fx = graph(2, [(0, 1)] * 6, weights=weights)
+            for rule in ("weak", "strong", "sum", "max", "min", "mean", "product", "upper", "lower"):
+                with self.subTest(weights=weights, rule=rule):
+                    self.assertEqual(cell("descriptive_more_definition_oracle", f"symmetrize_{rule}", fx), [])
+
+    def test_weights_that_do_not_cancel_are_added_as_before(self):
+        fx = graph(2, [(0, 1)] * 6, weights=[0.1, 0.2, 0.3, -0.1, -0.2, -0.25])
+        self.assertEqual([tuple(row) for row in cell("descriptive_more_definition_oracle", "symmetrize_weak", fx)], [(0, 1, 1.0)])
+        got = cell("descriptive_more_definition_oracle", "symmetrize_upper", fx)
+        self.assertEqual([tuple(row) for row in got], [(0, 1, 0.1 + 0.2 + 0.3 - 0.1 - 0.2 - 0.25)])
+
+
 class RowsThatAddUpToNothing(unittest.TestCase):
     """The weight matrix of the network autocorrelation models is divided row by row by the sum of the row, and a row whose
     weights add up to 0 is handed over as it is (manifest/inference.yaml). Whether they do was asked of their sum in doubles."""

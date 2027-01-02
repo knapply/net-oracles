@@ -211,19 +211,23 @@ def ego_composition(fx, e):
 
 def pair_weights(fx):
     """{(low, high): [a, b]} with a = W[low][high], b = W[high][low]; parallel
-    weights added in input order, loops dropped."""
-    w = {}
+    weights added in input order, loops dropped. Weights that cancel leave 0 and no rounding of it: whether they do is
+    asked of the decimals they are written as (0.1 + 0.2 + 0.3 - 0.1 - 0.2 - 0.3 is 1.1e-16 added in doubles, a tie that
+    is not there)."""
+    w, exact = {}, {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a == b:
             continue
         x = fx.weights[i] if fx.weighted else 1.0
         lo, hi = min(a, b), max(a, b)
-        entry = w.setdefault((lo, hi), [0.0, 0.0])
-        if fx.directed:
-            entry[0 if a == lo else 1] += x
-        else:
-            entry[0] += x
-            entry[1] += x
+        entry, sums = w.setdefault((lo, hi), [0.0, 0.0]), exact.setdefault((lo, hi), [0, 0])
+        for side in ((0 if a == lo else 1,) if fx.directed else (0, 1)):
+            entry[side] += x
+            sums[side] += Fraction(repr(float(x)))
+    for pair, sums in exact.items():
+        for side in (0, 1):
+            if not sums[side]:
+                w[pair][side] = 0.0
     return w
 
 
