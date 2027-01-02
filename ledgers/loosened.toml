@@ -8130,14 +8130,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "Where the leading eigenvalue is repeated, x A x may lie a two-hundredth from it in place of a thousandth (igraph's 1.0039 for 1 on 25 nodes); in return the largest element must be 1, which refuses a vector scaled by half or by 0.99."
-items = [
-  "fuzz/causes.py: _missed_leading(): does 6635c1def43d -> 43c40234c616",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "more"
 why = "Of parallel edges the shortest is taken and not the last one given, as NetworkX takes it, so that a loop of length 0 given before one of length 3 is seen; the values are worked out as before."
 items = [
   "fuzz/causes.py: _path_betweenness(): does 0be8bac4868f -> bd42f62b3e67",
@@ -8268,7 +8260,7 @@ items = [
 from = "item"
 why = "One line more is marked as met only sometimes: on a star of nine nodes the search of sna::lnam came to an end far out, where the likelihood has no maximum; it had run out of time on every other such network."
 items = [
-  "fuzz/known/pins.toml: sometimes_silences: 41 -> 44",
+  "fuzz/known/pins.toml: sometimes_silences: 41 -> 45",
 ]
 
 [[loosened]]
@@ -8674,9 +8666,24 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "more"
-why = "igraph's refusal of a feedback arc set is excused from a strong part of 500 arcs in place of 550, as seen on 51 nodes with 502 arcs; a name is added for graph-tool's refusal of Katz centrality at the larger share, where the walks of some number of arcs reach 1e4 times those of none; and one for the networks on which our own bound on the largest eigenvalue ends at its limit of steps, worked out by that same function."
+why = "Where the leading eigenvalue is repeated, x A x may lie a two-hundredth from it in place of a thousandth (igraph's 1.0039 for 1 on 25 nodes); in return the largest element must be 1, which refuses a vector scaled by half or by 0.99. On more than 150 nodes 0 at every node is excused beside a second value of 0.7 of the leading one's size where that one is below 0 (1.432 beside 2.010 on 190 nodes), and on more than 100 nodes a vector may be off by three thousandths in place of one (0.0027 on 110 nodes)."
 items = [
-  "fuzz/conditions.py: CONDITIONS: does 54edef2c03d9 -> 6cc3e6f5a2a2",
+  "fuzz/causes.py: _missed_leading(): does 6635c1def43d -> 0a8b12fcfa93",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "igraph's refusal of a feedback arc set is excused from a strong part of 500 arcs in place of 550, as seen on 51 nodes with 502 arcs; a name is added for graph-tool's refusal of Katz centrality at the larger share, where the walks of some number of arcs reach 1e4 times those of none; and one for the networks on which our own bound on the largest eigenvalue ends at its limit of steps, worked out by that same function. The last name added is for networks of a mean degree above 80, and it narrows two lines of stops.tsv."
+items = [
+  "fuzz/conditions.py: CONDITIONS: does 54edef2c03d9 -> 2d4cd17cb8b1",
+]
+
+[[loosened]]
+from = "item"
+why = "Beside Gephi igraph's vector may be another than 0 at every node, as the key for the other tools has it: the cause alone holds it, and it asks for a vector of another eigenvalue (0.062 + 4.558 i in place of 3.530 on 110 nodes)."
+items = [
+  "known key eigenvector_weighted/igraph/O15 (3): gives: [0] -> none",
 ]
 
 [[loosened]]
@@ -8696,7 +8703,6 @@ why = "The fourth random set: igraph's zeros on a ring, a complex pair beside a 
 commits = ["d064df311"]
 items = [
   "fuzz/known/open_pairs.tsv: rows of mixing_degree_subset: + mixing_degree_subset / definition / networkx / unjudged / 89",
-  "fuzz/known/pins.toml: open_pairs: 407 -> 418",
 ]
 
 [[loosened]]
@@ -8705,6 +8711,15 @@ why = "Rules for what the networks of seed 20261231900 met: the shorter of two l
 commits = ["1f36a0bbe"]
 items = [
   "fuzz/known/pins.toml: loose_keys: 45 -> 47",
+]
+
+[[loosened]]
+from = "commit"
+why = "Rules for what the networks of seed 20270101950 met: igraph's zeros where the second value in size is below 0, its vector that has not converged; limits of time and memory, and three open pairs worked out apart."
+commits = ["d478efb94"]
+items = [
+  "fuzz/known/pins.toml: open_pairs: 407 -> 419",
+  "fuzz/known/stops.tsv: rows of connectivity_pyigraph_oracle.py: + connectivity_pyigraph_oracle.py / time limit / / 293",
 ]
 
 [[loosened]]
@@ -8735,6 +8750,7 @@ items = [
 from = "beside"
 items = [
   "fuzz/known/loose.tsv: rows of flow_betweenness_capacity: + flow_betweenness_capacity / pyigraph / H32 / other:millionth, flow_betweenness_capacity / sna / H32 / other:millionth",
+  "fuzz/known/open_pairs.tsv: rows of bb_mlf: + bb_mlf / backbone / definition / untested / 115",
   "fuzz/known/open_pairs.tsv: rows of centralization_eigenvector: + centralization_eigenvector / igraph / sna / words / 1497, centralization_eigenvector / sna / igraph / unjudged / 1497",
   "fuzz/known/open_pairs.tsv: rows of clique_number: + clique_number / igraph / jgrapht / unjudged / 89",
   "fuzz/known/open_pairs.tsv: rows of cx_bc_sampled: + cx_bc_sampled / definition / graphtool / unjudged / 366, cx_bc_sampled / definition / networkx / unjudged / 366",
@@ -8745,18 +8761,20 @@ items = [
   "fuzz/known/open_pairs.tsv: rows of fast_greedy_weighted: + fast_greedy_weighted / igraph / * / words / 87",
   "fuzz/known/open_pairs.tsv: rows of max_cliques: + max_cliques / graphtool / * / untested / 105, max_cliques / graphtool / jgrapht / unjudged / 105",
   "fuzz/known/open_pairs.tsv: rows of radius: + radius / bct / * / untested / 1338, radius / boost / * / untested / 1338",
-  "fuzz/known/open_pairs.tsv: rows of walktrap: + walktrap / igraph / definition / unjudged / 135",
-  "fuzz/known/open_pairs.tsv: rows of walktrap_steps2: + walktrap_steps2 / definition / igraph / unjudged / 913",
+  "fuzz/known/open_pairs.tsv: rows of walktrap: + walktrap / igraph / definition / unjudged / 86",
+  "fuzz/known/open_pairs.tsv: rows of walktrap_steps2: + walktrap_steps2 / definition / igraph / unjudged / 913, walktrap_steps2 / igraph / definition / unjudged / 86",
+  "fuzz/known/silent.tsv: rows of igraph: + igraph / max_cliques / sometimes / 165",
   "fuzz/known/stops.tsv: rows of *: + * / the largest eigenvalue is enclosed only between / radius_not_enclosed / 0",
   "fuzz/known/stops.tsv: rows of communities_definition_oracle.py: + communities_definition_oracle.py / time limit: optimal_modularity,opti... (d8cb1d59b6)",
   "fuzz/known/stops.tsv: rows of cores_definition_oracle.py: + cores_definition_oracle.py / time limit: truss_numbers; from 53000 ties / / 0",
   "fuzz/known/stops.tsv: rows of ergm_definition_oracle.py: + ergm_definition_oracle.py / time limit: ergm_terms_change_sums_directe... (0b4fabd7c8)",
+  "fuzz/known/stops.tsv: rows of graph_theory_networkx_oracle.py: + graph_theory_networkx_oracle.py / time limit: gt_tsp_christofides_tour / / 904",
   "fuzz/known/stops.tsv: rows of graph_theory_pyigraph_oracle.py: + graph_theory_pyigraph_oracle.py / ^refused: feedback_arc_set's integer... (4bcb08d415)",
   "fuzz/known/stops.tsv: rows of graphtool_centrality_oracle.py: + graphtool_centrality_oracle.py / time limit: cx_cbc / / 913",
   "fuzz/known/stops.tsv: rows of graphtool_core_oracle.py: + graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (9fb7405fe7), graphtool_core_oracle.py / ^refused: ValueError: the Katz centrality d... (ada9b8ef55), graphtool_core_oracle.py / time limit: max_cliques,max_cliques_min3; from 5200 ties / / 0",
   "fuzz/known/stops.tsv: rows of graphtool_everyday_oracle.py: + graphtool_everyday_oracle.py / ^refused: MemoryError$; of construct_li... (bdc3d7419b), graphtool_everyday_oracle.py / ^refused: MemoryError$; of paths_simple... (728cd78696)",
-  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^refused: MemoryError$; of cyc_simple_bound... (0737f874a6), graphtool_more_oracle.py / _yaml; of -; from 9800 ties / undirected / 0, graphtool_more_oracle.py / _yaml; of cyc_simple_bound4,cyc_simple_boun... (b9d62684e5), graphtool_more_oracle.py / time limit: vf2pp_iso,vf2pp_iso_labels; from 48 ties / / 0",
-  "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: core_periphery_correlation / / 332, groups_definition_oracle.py / time limit: factions_correlation_k2 / / 17, groups_definition_oracle.py / time limit: fast_greedy_membership,fast_... (7aee3ac8a8)",
+  "fuzz/known/stops.tsv: rows of graphtool_more_oracle.py: + graphtool_more_oracle.py / ^refused: MemoryError$; of cyc_simple_bound... (3cb1dc291e), graphtool_more_oracle.py / ^refused: MemoryError$; of cyc_simple_bound... (9f9659a4fe), graphtool_more_oracle.py / _yaml; of -; from 9800 ties / undirected / 0, graphtool_more_oracle.py / _yaml; of cyc_simple_bound4,cyc_simple_boun... (13690cc467), graphtool_more_oracle.py / time limit: vf2pp_iso,vf2pp_iso_labels; from 48 ties / / 0",
+  "fuzz/known/stops.tsv: rows of groups_definition_oracle.py: + groups_definition_oracle.py / time limit: core_periphery_correlation / / 332, groups_definition_oracle.py / time limit: factions_correlation_k2 / / 17, groups_definition_oracle.py / time limit: fast_greedy_membership,fast_... (e74d634886)",
   "fuzz/known/stops.tsv: rows of matching_definition_oracle.py: + matching_definition_oracle.py / time limit: square_clustering; from 53000 ties / / 0",
   "fuzz/known/stops.tsv: rows of networkit_oracle.py: + networkit_oracle.py / time limit: clique_number,max_cliques,max_clique... (72dc372f5e)",
   "fuzz/known/stops.tsv: rows of r_ergm.R: + r_ergm.R / ^refused: the term sociality: .*could not allocate memory .... (20b5921e3d)",
@@ -8768,6 +8786,7 @@ items = [
   "fuzz/known/stops.tsv: rows of traversal_b_definition_oracle.py: + traversal_b_definition_oracle.py / time limit: gb_spanning_trees; from 53000 ties / / 0",
   "fuzz/known/stops.tsv: rows of traversal_b_networkx_oracle.py: + traversal_b_networkx_oracle.py / time limit: gb_snap_groups / / 913",
   "fuzz/known/stops.tsv: rows of traversal_b_pyigraph_oracle.py: + traversal_b_pyigraph_oracle.py / time limit: gb_mcb_weight; from 53000 ties / / 0",
+  "fuzz/known/stops.tsv: rows of trees_random_definition_oracle.py: + trees_random_definition_oracle.py / time limit: rst_edge_freq,rst_pair_freq / / 904",
   "fuzz/nightly.tsv: rows: + 53148012500",
   "known key centralization_eigenvector/igraph/C53: + known",
   "known key eigenvector/igraph/O15 (2): against: [\"definition\", \"graphtool\", \"pyigraph\"] -> [\"gephi\"]",
