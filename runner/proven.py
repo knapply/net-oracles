@@ -453,6 +453,8 @@ PROVEN = {
     "nxo_local_global_weighted": without(again.spread(True), -1, math.nan),              # no class
     "nxo_harmonic_function": without(again.spread(False), -1, math.nan),
     "dm_closeness_vitality_weighted": held_by_size(again.vitality("weights"), 1, room=vitality_room),
+    "gm_modularity_weighted": held_by_size(again.modularity_matrix(True), 1, room=modularity_room),
+    "gmx_modularity_weighted": held_by_size(again.modularity_matrix(True), 1, room=modularity_room),
     "walks_ppr_push_weighted": held(personal_rank_weighted, 2e-9),
     "cx_cbc": held(communicability_betweenness, 1e-7, 1e-9),
     "eigenvector": leading_vector(False, 2, True),

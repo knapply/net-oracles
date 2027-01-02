@@ -79,5 +79,52 @@ class ClosenessVitalityOnLengths(unittest.TestCase):
         for wrong in ([1e-13, 1e-12], [0.0, 1e-13], [1e-13, 1e-13 * (1 + 1e-9)]):
             self.assertTrue(self.rule(g, wrong), wrong)
 
+
+def in_doubles_modularity_matrix(n, arcs):
+    """A - k_out k_in' / m in double precision, the arcs added in their order."""
+    a = [[0.0] * n for _ in range(n)]
+    for u, v, w in arcs:
+        a[u][v] += w
+    out, into = [sum(r) for r in a], [sum(r[v] for r in a) for v in range(n)]
+    m = sum(out)
+    return [a[u][v] - out[u] * into[v] / m for u in range(n) for v in range(n)]
+
+
+class ModularityMatrixWithWeights(unittest.TestCase):
+    """Arcs 0>1 a, 1>2 2a, 0>2 6a, 1>0 a, 2>1 2a: node 1 sends 3a, node 2 receives 8a, and 12a is sent in all, so the arc
+    1>2 weighs what is expected of it, 3a 8a / 12a = 2a, and its cell of the matrix is what two equal numbers leave."""
+    arcs = staticmethod(lambda a: [(0, 1, a), (1, 2, 2 * a), (0, 2, 6 * a), (1, 0, a), (2, 1, 2 * a)])
+
+    def test_a_cell_that_cancels_leaves_its_rounding(self):
+        arcs = [(0, 1, 100000.1), (1, 2, 200000.2), (0, 2, 600000.6), (1, 0, 100000.1), (2, 1, 200000.2)]
+        a = Fraction("100000.1")
+        self.assertEqual([Fraction(repr(w)) for *_e, w in arcs], [a, 2 * a, 6 * a, a, 2 * a])
+        self.assertEqual(2 * a - (a + 2 * a) * (2 * a + 6 * a) / (12 * a), 0)
+        held = [Fraction(w) for *_e, w in arcs]                           # as the weights are held: within 1e-10 of 0
+        self.assertLess(abs(held[1] - (held[1] + held[3]) * (held[1] + held[2]) / sum(held)), Fraction(1, 10**10))
+        got = in_doubles_modularity_matrix(3, arcs)
+        self.assertNotEqual(got[5], 0.0)
+        self.assertLess(abs(got[5]), 1e-10)
+        g = objects.Graph(3, True, arcs, True)
+        for entry in ("gm_modularity_weighted", "gmx_modularity_weighted"):
+            rule = proven.AGAIN[entry]
+            self.assertEqual(rule(g, got), "", entry)
+            self.assertEqual(rule(g, got[:5] + [4.850638409455618e-12] + got[6:]), "", entry)      # the definition's own value
+            self.assertEqual(rule(g, got[:5] + [0.0] + got[6:]), "", entry)
+            for wrong in (got[:5] + [1e-6] + got[6:], got[:5] + [-1e-6] + got[6:], [got[0] * (1 + 1e-9)] + got[1:],
+                          got[:1] + [got[2], got[1]] + got[3:], got[:5] + [math.nan] + got[6:]):
+                self.assertTrue(rule(g, wrong), (entry, wrong))
+
+    def test_light_weights_have_no_room_of_heavy_ones(self):
+        """One tie of 1e-13 between two nodes: k = (w, w), m = 2w, and the matrix is -w/2 on the diagonal and w/2 beside it.
+        Ten times that lies within a flat 1e-12 of it."""
+        g = objects.Graph(2, False, [(0, 1, 1e-13)], True)
+        for entry in ("gm_modularity_weighted", "gmx_modularity_weighted"):
+            rule = proven.AGAIN[entry]
+            self.assertEqual(rule(g, [-5e-14, 5e-14, 5e-14, -5e-14]), "", entry)
+            for wrong in ([-5e-14, 5e-13, 5e-14, -5e-14], [0.0, 5e-14, 5e-14, -5e-14], [-5e-14, 5e-14 * (1 + 1e-9), 5e-14, -5e-14]):
+                self.assertTrue(rule(g, wrong), (entry, wrong))
+
+
 if __name__ == "__main__":
     unittest.main()
