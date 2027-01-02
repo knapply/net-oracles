@@ -4398,14 +4398,19 @@ def pair_left_whole_groups(c) -> bool:
 
 
 def _rows_at_1(c, weighted):
-    """The ties, or their weights, with every row that does not add up to 0 scaled to 1: the W of the autocorrelation models."""
+    """The ties, or their weights, with every row that does not add up to 0 scaled to 1: the W of the autocorrelation models. Whether a
+    row adds up to 0 is asked of the decimals the weights are written as, as the definition asks it (weight_matrix of
+    inference_definition_oracle.py), and not of the sum in doubles."""
     import numpy as np
-    w = np.zeros((c.n, c.n))
+    rows = [{} for _ in range(c.n)]
     for u, v, z in c.ties:
         for i, j in ((u, v),) if c.directed else ((u, v), (v, u)):
-            w[i, j] = w[i, j] + z if weighted else 1.0
-    s = w.sum(axis=1)
-    w[s != 0] /= s[s != 0][:, None]
+            rows[i][j] = rows[i].get(j, 0) + Fraction(repr(float(z))) if weighted else Fraction(1)
+    w = np.zeros((c.n, c.n))
+    for i, row in enumerate(rows):
+        total = sum(row.values())
+        for j, x in row.items():
+            w[i, j] = float(x / total) if total else float(x)
     return w
 
 
