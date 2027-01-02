@@ -44,14 +44,15 @@ def edge_sign(u: int, v: int, w: float, signs: str) -> float:
 
 def sign_matrix(fx, signs: str) -> list[list[int]]:
     """Tie of each ordered pair: the sign of the summed weights of its
-    parallel edges (both directions of an undirected edge); loops dropped."""
+    parallel edges (both directions of an undirected edge); loops dropped. The sum is that of the weights as the
+    decimals they are written as: 0.1 + 0.2 + 0.3 - 0.1 - 0.2 - 0.3 is no tie, and 1.1e-16, a positive one, in doubles."""
     n = fx.n
-    total = [[0.0] * n for _ in range(n)]
+    total = [[Fraction(0)] * n for _ in range(n)]
     weights = fx.weights or [1.0] * len(fx.src)
     for u, v, w in zip(fx.src, fx.tgt, weights):
         if u == v:
             continue
-        s = edge_sign(u, v, w, signs)
+        s = Fraction(repr(float(edge_sign(u, v, w, signs))))
         total[u][v] += s
         if not fx.directed:
             total[v][u] += s

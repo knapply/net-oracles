@@ -183,6 +183,36 @@ class OneNetworkInOtherUnits(unittest.TestCase):
             close(self, [float(x) for x in got], [float(x) for x in plain], 1e-15)
 
 
+class SignsOfTiesThatCancel(unittest.TestCase):
+    """The tie of a pair in a signed network has the sign of the sum of its weights (signed_definition_oracle.py), and none
+    where they cancel. The sum was taken in doubles."""
+    SIX = [(0, 1)] * 6
+
+    def test_weights_that_cancel_are_no_tie(self):
+        """Two nodes without a tie have the PN index 1 each; with a positive tie (I - A / 2)^-1 1 = 2. Ties of 0.1, 0.2, 0.3,
+        -0.1, -0.2 and -0.3 cancel, as 1, 2, 3, -1, -2 and -3 do; their sum in doubles is 1.1e-16, which was a positive tie."""
+        for weights in ([0.1, 0.2, 0.3, -0.1, -0.2, -0.3], [1.0, 2.0, 3.0, -1.0, -2.0, -3.0], [0.1, 0.2, -0.3, 0.7, -0.7, 0.0]):
+            got = cell("signed_definition_oracle", "pn_centrality", graph(2, self.SIX, weights=weights))
+            self.assertEqual([float(x) for x in got], [1.0, 1.0])
+        got = cell("signed_definition_oracle", "pn_centrality", graph(2, self.SIX, weights=[0.1, 0.2, 0.3, -0.1, -0.2, -0.25]))
+        self.assertEqual([float(x) for x in got], [2.0, 2.0])
+
+    @unittest.skipUnless(shutil.which("Rscript"), "no R")
+    def test_r_hands_the_tool_the_same_signs(self):
+        code = """
+for (x in parse("harness/oracles/r_signed.R"))
+  if (is.call(x) && identical(x[[1]], quote(`<-`)) && as.character(x[[2]])[1] %in% c("sign_matrix", "whole_weights")) eval(x)
+say <- function(w) cat(sign_matrix(list(n = 2L, from = rep(0, 6), to = rep(1, 6), weight = w, directed = FALSE), "weights"), "\n")
+say(c(0.1, 0.2, 0.3, -0.1, -0.2, -0.3))
+say(c(0.1, 0.2, -0.3, 0.7, -0.7, 0))
+say(c(0.1, 0.2, 0.3, -0.1, -0.2, -0.25))
+say(c(0.1, 0.2, 0.3, -0.1, -0.2, -0.35))
+say(c(1 / 3, 1e16, -1e16, 1, 1, -1 / 3))       # no decimals of 15 digits: added in doubles, as before
+"""
+        r = subprocess.run(["Rscript", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(r.stdout.split("\n")[:5], ["0 0 0 0 ", "0 0 0 0 ", "0 1 1 0 ", "0 -1 -1 0 ", "0 1 1 0 "], r.stdout)
+
+
 class RowsThatAddUpToNothing(unittest.TestCase):
     """The weight matrix of the network autocorrelation models is divided row by row by the sum of the row, and a row whose
     weights add up to 0 is handed over as it is (manifest/inference.yaml). Whether they do was asked of their sum in doubles."""

@@ -176,15 +176,30 @@ limited <- function(expr) {
 sign_matrix <- function(fx, signs) {
   n <- fx$n
   m <- matrix(0, n, n)
+  whole <- if (identical(signs, "rule")) NULL else whole_weights(fx$weight)
   for (k in seq_along(fx$from)) {
     a <- fx$from[k]
     b <- fx$to[k]
     if (a == b) next
-    s <- if (identical(signs, "rule")) (if ((a + b) %% 3 == 0) -1 else 1) else fx$weight[k]
+    s <- if (identical(signs, "rule")) (if ((a + b) %% 3 == 0) -1 else 1) else whole[k]
     m[a + 1, b + 1] <- m[a + 1, b + 1] + s
     if (!fx$directed) m[b + 1, a + 1] <- m[b + 1, a + 1] + s
   }
   sign(m)
+}
+
+# The weights as whole numbers of one 10^-k, so that their sums are exact and those that cancel as the decimals they are
+# written as give 0, as signed_definition_oracle.py has it (sign_matrix): 0.1 + 0.2 + 0.3 - 0.1 - 0.2 - 0.3 is 1.1e-16 in
+# doubles, a positive tie. The least k at which each weight is such a number within a unit of its last place (R does not
+# always read a decimal as the nearest double); where there is none up to 15, or a sum could pass 2^53, the weights
+# themselves, added in doubles as before.
+whole_weights <- function(w) {
+  if (!length(w) || !all(is.finite(w))) return(w)
+  for (k in 0:15) {
+    whole <- round(w * 10^k)
+    if (all(abs(whole / 10^k - w) <= .Machine$double.eps * abs(w))) return(if (sum(abs(whole)) < 2^53) whole else w)
+  }
+  w
 }
 
 compute <- function(variant, spec, fx) {
