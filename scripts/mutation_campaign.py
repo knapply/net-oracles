@@ -153,6 +153,8 @@ MUTATIONS = [
      "            if False:\n                what = ", ("NRL",), "a failed renamed question fails the run"),
     ("renamed-seed", "verify.py", '    rng = random.Random("relabel:" + seed)', '    rng = random.Random("relabel:")',
      ("NRS",), "the run's seed decides the renaming"),
+    ("renamed-modes", "verify.py", 'graphs[rid_g]["type"] = renamed.of_nodes(g["type"], perm)', 'graphs[rid_g]["type"] = g["type"]', ("NRM",),
+     "the mode of a node moves with the node"),
     # ---- the sized summaries (runner/sized.py)
     ("sum", "sized.py",
      '    if abs(mine["sum"] - theirs["sum"]) > abs_ * nfin + rel * size + _room(rel, abs_, size):', "    if False:",
