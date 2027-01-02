@@ -285,6 +285,21 @@ class Partitions(unittest.TestCase):
         for wrong in ([-4.7e-14], [-9e-5], [0]):
             self.assertFalse(holds("near_best_partition", 10, star, wrong, [0]), wrong)
 
+    def test_a_partition_just_below_the_best_on_eleven_nodes(self):
+        """Seed 20270102010, s012_components: 678,570 partitions, of which those near the best are scored."""
+        arcs = [
+                (10, 3, 4.76073e-05), (10, 1, 269.19), (10, 6, 1.02664e-05), (3, 10, 0.000230873), (3, 1, 535274.0), (3, 4, 0.000295012),
+                (1, 3, 0.000475566), (1, 6, 2.37876), (4, 10, 0.00110478), (4, 3, 7.86761e-05), (4, 1, 1.28387e-05), (4, 6, 376418.0),
+                (6, 10, 91956.3), (6, 3, 0.000942599), (6, 1, 271.989), (6, 4, 7.13364e-06), (9, 5, 58.0685), (5, 9, 6.66537e-06),
+                (8, 0, 1.43934e-05), (2, 7, 0.000129907),
+        ]
+        best, near = 0.49729781816219626, 0.49729781814786383          # by fractions; igraph
+        self.assertTrue(holds("near_best_partition", 11, arcs, [near], [best], True))
+        for bad in (best, near - 1e-13, near + 1e-13, best - 1e-6, 0.0, math.nan):
+            self.assertFalse(holds("near_best_partition", 11, arcs, [bad], [best], True), bad)
+        for bad in (best + 1e-11, near, 0.0, math.nan):
+            self.assertFalse(holds("near_best_partition", 11, arcs, [near], [bad], True), bad)
+
     def test_a_mixture_beside_an_iteration_that_has_not_ended(self):
         def explained(x, y, edges=None, directed=False):
             return holds("mixture_of_parts_beside_an_iterate", 10, edges or ties, x, y, directed)

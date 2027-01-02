@@ -82,11 +82,11 @@ centralization_betweenness	sna	igraph	untested	1082	the reading has no value on 
 centralization_closeness_sna	sna	*	untested	1671	the reading has no value on a network of that size: the time of the script is up
 centralization_eigenvector	igraph	sna	words	1497	the words have no rule, and nothing else has a value there. Worked out apart on 1,497 nodes, 12 ties of which share no node: the leading eigenvalue is there twelve times, sna's vector is that of one tie, (1497 - 2) / 1495 = 1, and igraph's a mixture with the sum 3.168
 centralization_eigenvector	sna	igraph	unjudged	1497	the words have no rule, and nothing else has a value there. Worked out apart on 1,497 nodes, 12 ties of which share no node: the leading eigenvalue is there twelve times, sna's vector is that of one tie, (1497 - 2) / 1495 = 1, and igraph's a mixture with the sum 3.168
-clapprox_all	definition	networkx	unjudged	1472	the formula worked out a second time does not reach a network of that size
+clapprox_all	definition	networkx	unjudged	1428	the formula worked out a second time does not reach a network of that size
 clique_number	igraph	jgrapht	unjudged	89	no other side has a value on a network so dense. Worked out apart on 89 nodes with 5,221 of their 7,832 arcs: the largest clique of the network without directions has 27 nodes, igraph's number; JGraphT's 13 is its own reading, as declared
-closeness	igraph	boost	unjudged	1472	the formula worked out a second time does not reach a network of that size
-closeness	igraph	graphtool	unjudged	1472	the formula worked out a second time does not reach a network of that size
-closeness	igraph	netrankr	unjudged	1472	the formula worked out a second time does not reach a network of that size
+closeness	igraph	boost	unjudged	1428	the formula worked out a second time does not reach a network of that size
+closeness	igraph	graphtool	unjudged	1428	the formula worked out a second time does not reach a network of that size
+closeness	igraph	netrankr	unjudged	1428	the formula worked out a second time does not reach a network of that size
 clustering_barrat	definition	graphtool	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 clustering_barrat	definition	igraph	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
 clustering_barrat	definition	pyigraph	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
@@ -299,7 +299,7 @@ hits_hubs_networkx	graphblas	*	untested	0	the reading has no value there: the ve
 infomap_quality	igraph	*	words	0	the block has no form: the manifest gives the reason in words
 information_centrality	sna	*	words	0	its words have a rule (runner/in_words.py), which does not decide there: several parts with a tie, for which sna's documentation gives no formula, or more than 400 nodes
 information_centrality_weighted	definition	sna	unjudged	0	the formula has no one value there: a repeated or complex leading eigenvalue, an answer that is not unique, weights of 0 or below, a network of one node, or a badly conditioned number
-information_centrality_weighted	networkx	sna	unjudged	409	the formula worked out a second time does not reach a network of that size
+information_centrality_weighted	networkx	sna	unjudged	366	the formula worked out a second time does not reach a network of that size
 katz	graphtool	*	untested	1391	the reading has no value on a network of that size: the time of the script is up
 katz	networkit	definition	untested	2517	the reading has no value on a network of that size: the time of the script is up
 katz	networkit	graphblas	untested	2517	the reading has no value on a network of that size: the time of the script is up

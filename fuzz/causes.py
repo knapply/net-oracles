@@ -5032,28 +5032,42 @@ def _lightest_apart(n, edges) -> list:
 @cause
 def near_best_partition(c) -> bool:
     """The tool's modularity is that of a partition and lies below the best one's, the other side's, by no more than the 1e-7 to which its
-    integer program is solved. Every partition of up to 10 nodes is scored in whole numbers; on more nodes, where the best is one group of
-    all (0), those that leave the nodes of the least strengths, each alone, out of that group."""
+    integer program is solved. The partitions are scored in whole numbers, the strongest nodes placed first: a beginning is
+    left where all the ties still to come, were they inside groups, could not bring it within 2e-7 of the other side's number, and the
+    cause does not hold where that takes more than 400,000 steps. On more than 10 nodes, where the best is one group of all
+    (0), the partitions that leave the nodes of the least strengths, each alone, out of that group are tried first."""
     t, o = c.flat(c.t), c.flat(c.o)
     exact = [(u, v, Fraction(w)) for u, v, w in c.edges]
-    if len(t) != 1 or len(o) != 1 or not c.n or any(w < 0 for *_e, w in exact) or not any(w for *_e, w in exact):
+    if len(t) != 1 or len(o) != 1 or not all(map(math.isfinite, t + o)) or not c.n or any(w < 0 for *_e, w in exact) or not any(w for *_e, w in exact):
         return False
-    if c.n > 10:
-        return o[0] == 0 and not c.directed and -1e-7 <= t[0] < 0 and any(abs(t[0] - x) <= min(1e-15, 1e-3 * abs(x)) < math.inf for x in _lightest_apart(c.n, exact))
+    if c.n > 10 and (o[0] == 0 and not c.directed and -1e-7 <= t[0] < 0 and any(abs(t[0] - x) <= min(1e-15, 1e-3 * abs(x)) < math.inf for x in _lightest_apart(c.n, exact))):
+        return True
     unit = 2 * math.lcm(*(w.denominator for *_e, w in exact))       # twice, so that half a strength is whole too
-    out, into, tie = [0] * c.n, [0] * c.n, [[0] * c.n for _ in range(c.n)]
+    strength = [0] * c.n
     for u, v, w in exact:
-        x = int(w * unit)
+        strength[u] += w
+        strength[v] += w
+    place = {v: k for k, v in enumerate(sorted(range(c.n), key=lambda v: -strength[v]))}
+    out, into, tie = [0] * c.n, [0] * c.n, [[0] * c.n for _ in range(c.n)]
+    for a, b, w in exact:
+        u, v, x = place[a], place[b], int(w * unit)
         out[u] += x
         into[v] += x
         tie[max(u, v)][min(u, v)] += x
     total = sum(out)
     if not c.directed:
         out = into = [(x + y) // 2 for x, y in zip(out, into)]
-    values = set()
+    rest = [0] * (c.n + 1)          # the ties that the nodes from v on bring
+    for v in reversed(range(c.n)):
+        rest[v] = rest[v + 1] + sum(tie[v])
+    values, floor, steps = set(), (Fraction(o[0]) - Fraction(2, 10 ** 7)) * total ** 2, 0
 
     def split(groups, v, inside, chance):
         """`groups`: the nodes, the strength out and the strength in of each; `chance`: the sum of the products of the two."""
+        nonlocal steps
+        steps += 1
+        if steps > 400_000 or (inside + rest[v]) * total - chance < floor:
+            return
         if v == c.n:
             values.add(inside * total - chance)
             return
@@ -5063,6 +5077,8 @@ def near_best_partition(c) -> bool:
             groups[k] = nodes, x, y
         split([*groups, ([v], out[v], into[v])], v + 1, inside + tie[v][v], chance + out[v] * into[v])
     split([], 0, 0, 0)
+    if steps > 400_000 or not values:
+        return False
     scores = [float(Fraction(x, total ** 2)) for x in values]
     best = max(scores)
     return abs(o[0] - best) <= 1e-12 and best - 1e-7 <= t[0] < best and any(abs(t[0] - x) <= 1e-15 for x in scores)
