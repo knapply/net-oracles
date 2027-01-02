@@ -8266,14 +8266,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "The residual of a core-periphery fit without a least value is declined as its coreness is; before, the place where the search stopped was written as the value."
-items = [
-  "harness/oracles/groups_definition_oracle.py: the file: does dbffaa3ae23e -> 59ba62735006",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "An answer that is worse than the bound, the shortest or the heaviest by one light tie is refused: the room was a relative 1e-9 of the total and is now the rounding of a sum of that many doubles."
 items = [
   "runner/objects.py: _closed_tour(): does 1577078b02c9 -> 9e740e4c0bb5",
@@ -8642,14 +8634,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "CONCOR has blocks only where every order of the nodes that is tried gives the same; before, rounding chose them on 192 of the 4,096 directed networks of 4 nodes, and another order of the nodes gave others."
-items = [
-  "harness/oracles/positions_definition_oracle.py: the file: does 6eff36afe6c8 -> ba118e5c41d5",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "A repeated largest eigenvalue with one eigenvector is answered under every order of the nodes; before, the order decided on 6 of the 218 directed networks of 4 nodes whether there was a reference value, and without one a wrong answer was not judged."
 items = [
   "harness/oracles/topography_definition_oracle.py: the file: does 4d7b4edeb8ca -> 514995f8ac75",
@@ -8708,6 +8692,30 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "cpnet's core of ties that are all one number bounds nothing and is refused, also where their variance in doubles is not 0 (three times 0.1: 1.9e-34)."
+items = [
+  "harness/oracles/cpnet_oracle.py: the file: does a94a18038968 -> dcbf9ea30bde",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "CONCOR has blocks only where every order of the nodes that is tried gives the same; before, rounding chose them on 192 of the 4,096 directed networks of 4 nodes, and another order of the nodes gave others. A column of one number has no correlation, as the rule has it, also where its standard deviation in doubles is not 0: on a network of 9 nodes its rounding gave blocks (scripts/tests/test_definition_cases.py). No value of the catalogue moves."
+items = [
+  "harness/oracles/positions_definition_oracle.py: the file: does 6eff36afe6c8 -> 0bf5064640ba",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The residual of a core-periphery fit without a least value is declined as its coreness is; before, the place where the search stopped was written as the value. Ties that are all one number have no core, also where their variance in doubles is not 0: a triangle of ties of 0.7 was given a fit of 1.0 (scripts/tests/test_definition_cases.py). No value of the catalogue moves."
+items = [
+  "harness/oracles/groups_definition_oracle.py: the file: does dbffaa3ae23e -> e385ff8c7d14",
+]
+
+[[loosened]]
 from = "commit"
 why = "Rules for what the networks of seed 20261231800 met: a centralization over 0, runs of the division carried out, flows beside a large capacity, sets of more than 1,000 nodes; k-connected sets found faster on dense networks; limits of time and memory, and six open pairs checked apart."
 commits = ["5a4c2f2a4"]
@@ -8741,6 +8749,14 @@ commits = ["d478efb94"]
 items = [
   "fuzz/known/pins.toml: open_pairs: 407 -> 419",
   "fuzz/known/stops.tsv: rows of connectivity_pyigraph_oracle.py: + connectivity_pyigraph_oracle.py / time limit / / 293",
+]
+
+[[loosened]]
+from = "commit"
+why = "scikit-network's HITS on Windows returns the residue on a real network, by the known fault of its sign."
+commits = ["afc1d18a3"]
+items = [
+  "harness/platforms/differences.tsv: rows of windows: + windows / sknetwork / hits_authorities_networkx / real_small_go_slim / differs, windows / sknetwork / hits_hubs_networkx / real_small_go_slim / differs",
 ]
 
 [[loosened]]
@@ -8809,6 +8825,7 @@ items = [
   "fuzz/known/stops.tsv: rows of traversal_b_pyigraph_oracle.py: + traversal_b_pyigraph_oracle.py / time limit: gb_mcb_weight; from 53000 ties / / 0",
   "fuzz/known/stops.tsv: rows of trees_random_definition_oracle.py: + trees_random_definition_oracle.py / time limit: rst_edge_freq,rst_pair_freq / / 904",
   "fuzz/nightly.tsv: rows: + 53148012500",
+  "harness/platforms/reasons.tsv: rows of windows: + windows / sknetwork / hits_authorities_networkx, windows / sknetwork / hits_hubs_networkx",
   "known key centralization_eigenvector/igraph/C53: + known",
   "known key eigenvector/igraph/O15 (2): against: [\"definition\", \"graphtool\", \"pyigraph\"] -> [\"gephi\"]",
   "known key eigenvector/igraph/O15 (2): cause: [\"missed_leading_vector\", \"other_is_leading_vector\"] -> [\"missed_repeated_leading_vector\", \"other_is_gephis_iterate\"]",

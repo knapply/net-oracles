@@ -58,3 +58,4 @@ runner/leading_eigen.py	eigh	scaled	each bound is in proportion to the mean abso
 runner/perron.py	eig, eigvals	scaled	the bounds of the largest eigenvalue are quotients of the matrix's own numbers after it is scaled part by part; the bound of the others is in proportion to the matrix
 runner/at_least.py	eigvals	unit	each row of the matrix is divided by its sum, so no weight changes its size; the values only say where rho has a pole
 harness/oracles/milp_proved.py	milp	scaled	no program of its own: each script names its units; the total counts where the bound of HiGHS meets it to 2e-6, 1e-6 being where HiGHS ends
+runner/cancels.py	eigh	scaled	the room left to an eigenvalue of classical scaling is in proportion to the 2-norm of the centred matrix and to its largest squared distance: a factor on every length is its square on both
